@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCAITECHS alert job v1.0 (14 Dec 2026, autopilot). Replaces the Zapier Alert Repeaters / 30-min Status Zaps.
+"""SCAITECHS alert job v1.1 (16 Dec 2026; v1.0 14 Dec 2026). Replaces the Zapier Alert Repeaters / 30-min Status Zaps.
 
 Free route only: runs in GitHub Actions (public repo, free minutes) and tells Flavio through
   1. one GitHub issue titled "Pipeline alert" (GitHub emails / pushes it to repository watchers), and
@@ -32,6 +32,12 @@ MORNING = LON.hour == 7
 
 
 def gh(method, path, body=None):
+    # v1.1, 16 Dec 2026: this repository is public, so alerts no longer go into GitHub issues (they exposed
+    # operational status). Issue calls are skipped; alerts go to ntfy only.
+    if "/issues" in path:
+        if method == "GET":
+            return []
+        return {"number": 0, "body": "", "updated_at": NOW.isoformat()}
     req = urllib.request.Request("https://api.github.com/" + path, method=method,
                                  data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json"})
@@ -125,7 +131,8 @@ def limits_alert():
     if worse:
         line = "Limits: " + "; ".join(f"{r['name']} {r['level']} ({r['detail'][:90]})" for r in worse[:3])
         gh("POST", f"repos/{REPO}/issues/{issue['number']}/comments", {"body": line})
-        if not QUIET:
+        # v1.1: without the issue there is no record of the previous levels, so ring once a day (morning) only
+        if MORNING:
             print("ntfy", ntfy("SCAITECHS limits", line, "high"))
 
 
