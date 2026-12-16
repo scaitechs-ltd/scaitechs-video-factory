@@ -1,0 +1,744 @@
+1
+00:00:00,000 --> 00:00:05,503
+Moving to Maximo Application Suite 9.2, episode eight:
+
+2
+00:00:05,503 --> 00:00:10,875
+Sizing Maximo Application Suite 9.2 on Azure.
+
+3
+00:00:10,875 --> 00:00:13,685
+How big should the cluster be?
+
+4
+00:00:13,685 --> 00:00:18,057
+The tempting answer is to copy the old hardware list.
+
+5
+00:00:18,057 --> 00:00:21,726
+That leads to oversized clusters for small estates, and
+
+6
+00:00:21,726 --> 00:00:24,224
+undersized ones where the old servers
+
+7
+00:00:24,224 --> 00:00:25,864
+were already saturated.
+
+8
+00:00:25,864 --> 00:00:29,143
+This episode shows a better way for Azure:
+
+9
+00:00:29,143 --> 00:00:32,812
+measure the workload you have, translate it into pods,
+
+10
+00:00:32,812 --> 00:00:36,793
+nodes and storage, then measure again after you move.
+
+11
+00:00:36,793 --> 00:00:39,981
+Here is where this episode fits.
+
+12
+00:00:39,981 --> 00:00:43,257
+On the left is on-premises Maximo 7.6,
+
+13
+00:00:43,257 --> 00:00:45,560
+whose workload we measure.
+
+14
+00:00:45,560 --> 00:00:48,836
+In the middle is the migration path,
+
+15
+00:00:48,836 --> 00:00:52,467
+where resources are sized, tested and right-sized.
+
+16
+00:00:52,467 --> 00:00:57,426
+On the right is Maximo Application Suite 9.2 on Azure.
+
+17
+00:00:57,426 --> 00:01:00,260
+This episode covers sizing for Oracle,
+
+18
+00:01:00,260 --> 00:01:04,333
+Db2 and SQL Server estates moving to Azure.
+
+19
+00:01:04,333 --> 00:01:07,659
+Three facts set the starting point.
+
+20
+00:01:07,659 --> 00:01:12,001
+The source must be Maximo 7.6.0.10, 7.6.1.2 or 7.6.1.3,
+
+21
+00:01:12,001 --> 00:01:15,881
+so an older estate needs an intermediate step,
+
+22
+00:01:15,881 --> 00:01:18,282
+which changes the baseline.
+
+23
+00:01:18,282 --> 00:01:22,162
+The database platform cannot change during the upgrade,
+
+24
+00:01:22,162 --> 00:01:27,336
+so the target engine is decided by the source engine.
+
+25
+00:01:27,336 --> 00:01:29,738
+And the architecture changes.
+
+26
+00:01:29,738 --> 00:01:33,617
+Maximo 7.6 ran as an EAR on WebSphere,
+
+27
+00:01:33,617 --> 00:01:36,574
+usually split into user interface, cron,
+
+28
+00:01:36,574 --> 00:01:38,976
+integration and report clusters.
+
+29
+00:01:38,976 --> 00:01:43,779
+Manage 9.2 runs as server bundles on Red Hat OpenShift,
+
+30
+00:01:43,779 --> 00:01:47,105
+each with its own pod count.
+
+31
+00:01:47,105 --> 00:01:52,371
+On top sit components that did not exist before: Suite Core,
+
+32
+00:01:52,371 --> 00:01:56,158
+the licensing service, MongoDB and the operators.
+
+33
+00:01:56,158 --> 00:01:59,022
+They add a fixed overhead.
+
+34
+00:01:59,022 --> 00:02:01,966
+Measure for at least four weeks, and
+
+35
+00:02:01,966 --> 00:02:05,626
+make sure the window includes the business peaks.
+
+36
+00:02:05,626 --> 00:02:08,570
+Month-end close, Monday morning start of shift,
+
+37
+00:02:08,570 --> 00:02:10,718
+large preventive maintenance runs, and
+
+38
+00:02:10,718 --> 00:02:12,787
+integration bursts are typical.
+
+39
+00:02:12,787 --> 00:02:14,856
+Capture concurrency, not licences.
+
+40
+00:02:14,856 --> 00:02:18,197
+A simple job can count the rows in
+
+41
+00:02:18,197 --> 00:02:21,857
+MAXSESSION every five minutes, and keep the history.
+
+42
+00:02:21,857 --> 00:02:24,006
+Count cron tasks and escalations,
+
+43
+00:02:24,006 --> 00:02:27,745
+integration messages per hour, report runs per hour, and
+
+44
+00:02:27,745 --> 00:02:30,212
+the attachment volume and growth.
+
+45
+00:02:30,212 --> 00:02:31,962
+On the application servers,
+
+46
+00:02:31,962 --> 00:02:34,111
+capture heap after garbage collection,
+
+47
+00:02:34,111 --> 00:02:37,771
+threads and CPU for each type of JVM.
+
+48
+00:02:37,771 --> 00:02:41,510
+On the database, capture the engine's own baseline, the
+
+49
+00:02:41,510 --> 00:02:43,658
+top 20 SQL statements, and
+
+50
+00:02:43,658 --> 00:02:46,125
+95th percentile I/O and latency.
+
+51
+00:02:46,125 --> 00:02:50,083
+Now map each measured workload to a bundle.
+
+52
+00:02:50,083 --> 00:02:53,266
+User interface JVMs become the ui bundle,
+
+53
+00:02:53,266 --> 00:02:55,933
+sized by peak concurrent users.
+
+54
+00:02:55,933 --> 00:03:00,406
+Cron JVMs become the cron bundle, sized by cron tasks,
+
+55
+00:03:00,406 --> 00:03:03,073
+escalations and preventive maintenance runs.
+
+56
+00:03:03,073 --> 00:03:05,826
+Integration JVMs become the mea bundle,
+
+57
+00:03:05,826 --> 00:03:08,924
+sized by messages per peak hour.
+
+58
+00:03:08,924 --> 00:03:12,107
+Report JVMs become the report bundle, and
+
+59
+00:03:12,107 --> 00:03:14,860
+the old messaging engine becomes the
+
+60
+00:03:14,860 --> 00:03:16,236
+standalonejms bundle.
+
+61
+00:03:16,236 --> 00:03:19,850
+IBM's performance guidance is to isolate these workloads
+
+62
+00:03:19,850 --> 00:03:22,517
+on different bundles in production.
+
+63
+00:03:22,517 --> 00:03:25,700
+Keep the all-in-one bundle for small or
+
+64
+00:03:25,700 --> 00:03:27,077
+non-production environments.
+
+65
+00:03:27,077 --> 00:03:30,690
+Users per ui pod is the most sensitive
+
+66
+00:03:30,690 --> 00:03:33,357
+assumption in the whole exercise.
+
+67
+00:03:33,357 --> 00:03:36,540
+IBM's performance team publishes reference figures of
+
+68
+00:03:36,540 --> 00:03:41,014
+roughly 50 to 75 users per Manage user interface pod
+
+69
+00:03:41,014 --> 00:03:43,337
+for a standard workload, and
+
+70
+00:03:43,337 --> 00:03:48,155
+30 to 40 for heavy work order or scheduling use.
+
+71
+00:03:48,155 --> 00:03:51,252
+Confirm they still hold for 9.2.
+
+72
+00:03:51,252 --> 00:03:54,865
+Start from the users per user interface JVM
+
+73
+00:03:54,865 --> 00:03:59,683
+you measured on premises, and validate with a load test.
+
+74
+00:03:59,683 --> 00:04:02,558
+Kubernetes schedules pods by their requests, and
+
+75
+00:04:02,558 --> 00:04:04,968
+constrains them by their limits.
+
+76
+00:04:04,968 --> 00:04:09,009
+Requests decide how many pods fit on a node, and
+
+77
+00:04:09,009 --> 00:04:12,195
+therefore how many worker nodes you need.
+
+78
+00:04:12,195 --> 00:04:15,770
+Set them close to measured usage at peak.
+
+79
+00:04:15,770 --> 00:04:19,345
+Limits cap what a pod can burst to.
+
+80
+00:04:19,345 --> 00:04:22,609
+Low requests copied from samples overpack nodes and
+
+81
+00:04:22,609 --> 00:04:24,629
+cause starvation at peak.
+
+82
+00:04:24,629 --> 00:04:28,670
+On heap, IBM notes that without an explicit maximum, the
+
+83
+00:04:28,670 --> 00:04:31,857
+JVM uses 75 percent of container memory.
+
+84
+00:04:31,857 --> 00:04:33,178
+A practical approach:
+
+85
+00:04:33,178 --> 00:04:36,053
+take the peak heap after garbage collection,
+
+86
+00:04:36,053 --> 00:04:38,540
+add 30 to 50 percent, and
+
+87
+00:04:38,540 --> 00:04:42,193
+size the pod memory limit so that 75 percent
+
+88
+00:04:42,193 --> 00:04:44,602
+of it covers that figure.
+
+89
+00:04:44,602 --> 00:04:49,032
+Then set the memory request equal to, or close to, the
+
+90
+00:04:49,032 --> 00:04:49,886
+limit.
+
+91
+00:04:49,886 --> 00:04:52,373
+Memory, unlike CPU, cannot be throttled,
+
+92
+00:04:52,373 --> 00:04:55,171
+so an overcommitted node kills pods.
+
+93
+00:04:55,171 --> 00:04:59,939
+The guide sizes a synthetic water company at three sizes:
+
+94
+00:04:59,939 --> 00:05:03,699
+100, 500 and 2,000 peak concurrent users.
+
+95
+00:05:03,699 --> 00:05:06,175
+Workers spread across three zones,
+
+96
+00:05:06,175 --> 00:05:11,310
+with at least two per zone, plus one spare node.
+
+97
+00:05:11,310 --> 00:05:15,070
+The small case needs six Standard_D16s_v5 workers.
+
+98
+00:05:15,070 --> 00:05:19,838
+It is floor-bound: the minimum of six, not the workload,
+
+99
+00:05:19,838 --> 00:05:21,764
+sets the size.
+
+100
+00:05:21,764 --> 00:05:25,615
+The medium case needs nine Standard_D16s_v5 workers, and
+
+101
+00:05:25,615 --> 00:05:27,541
+it is memory-bound.
+
+102
+00:05:27,541 --> 00:05:31,300
+The large case needs nine Standard_D32s_v5 workers.
+
+103
+00:05:31,300 --> 00:05:36,069
+Its CPU limits add up to about 1.37 times the
+
+104
+00:05:36,069 --> 00:05:37,536
+allocatable CPU.
+
+105
+00:05:37,536 --> 00:05:42,304
+That is acceptable, because not all pods burst at once,
+
+106
+00:05:42,304 --> 00:05:46,064
+but it must be watched in production.
+
+107
+00:05:46,064 --> 00:05:50,374
+Use separate machine sets for Manage and in-cluster Db2,
+
+108
+00:05:50,374 --> 00:05:53,675
+so they cannot starve each other.
+
+109
+00:05:53,675 --> 00:05:55,963
+Storage needs both types.
+
+110
+00:05:55,963 --> 00:05:59,659
+Single-writer block storage comes from Azure managed disks,
+
+111
+00:05:59,659 --> 00:06:01,507
+usually Premium SSD.
+
+112
+00:06:01,507 --> 00:06:05,995
+Shared storage comes from Azure Files Premium over NFS.
+
+113
+00:06:05,995 --> 00:06:10,131
+Do not use Azure Blob storage with CSI drivers,
+
+114
+00:06:10,131 --> 00:06:12,859
+because it lacks hard-link support.
+
+115
+00:06:12,859 --> 00:06:16,115
+Plan at least 300 gigabytes of operating
+
+116
+00:06:16,115 --> 00:06:18,402
+system disk per worker.
+
+117
+00:06:18,402 --> 00:06:19,018
+Attachments,
+
+118
+00:06:19,018 --> 00:06:22,274
+build archives and Db2 metadata and backups
+
+119
+00:06:22,274 --> 00:06:24,562
+go on shared storage.
+
+120
+00:06:24,562 --> 00:06:29,930
+MongoDB, Kafka and Db2 data and logs go on block storage.
+
+121
+00:06:29,930 --> 00:06:33,626
+Azure Files Premium is billed on provisioned capacity,
+
+122
+00:06:33,626 --> 00:06:36,882
+so size the attachment share from the
+
+123
+00:06:36,882 --> 00:06:39,170
+baseline volume plus growth.
+
+124
+00:06:39,170 --> 00:06:43,673
+The database method is the same for every engine.
+
+125
+00:06:43,673 --> 00:06:45,615
+CPU: peak cores used,
+
+126
+00:06:45,615 --> 00:06:49,765
+divided by a target utilisation such as 60 percent,
+
+127
+00:06:49,765 --> 00:06:51,619
+multiplied by growth.
+
+128
+00:06:51,619 --> 00:06:54,886
+Memory: the current cache plus an uplift,
+
+129
+00:06:54,886 --> 00:06:58,065
+with a floor per virtual CPU.
+
+130
+00:06:58,065 --> 00:07:00,890
+Storage: current size compounded by growth,
+
+131
+00:07:00,890 --> 00:07:03,716
+plus room for the upgrade itself,
+
+132
+00:07:03,716 --> 00:07:06,453
+because activation upgrades the schema.
+
+133
+00:07:06,453 --> 00:07:10,073
+I/O: the 95th percentile peak plus headroom.
+
+134
+00:07:10,073 --> 00:07:14,223
+On Azure, the virtual machine size caps total I/O,
+
+135
+00:07:14,223 --> 00:07:16,960
+however many disks you attach.
+
+136
+00:07:16,960 --> 00:07:21,551
+Latency: keep the primary database in the same region, and
+
+137
+00:07:21,551 --> 00:07:25,259
+ideally the same zone, as the Manage pods,
+
+138
+00:07:25,259 --> 00:07:28,438
+with round trips under 10 milliseconds.
+
+139
+00:07:28,438 --> 00:07:30,292
+Two engine notes.
+
+140
+00:07:30,292 --> 00:07:31,793
+For Oracle, a
+
+141
+00:07:31,793 --> 00:07:34,618
+constrained virtual CPU size can avoid
+
+142
+00:07:34,618 --> 00:07:36,914
+doubling the licence count.
+
+143
+00:07:36,914 --> 00:07:38,857
+And on managed tiers,
+
+144
+00:07:38,857 --> 00:07:43,801
+log write throughput often hits its limit before CPU does.
+
+145
+00:07:43,801 --> 00:07:48,207
+Sizing is a hypothesis until you measure after the move.
+
+146
+00:07:48,207 --> 00:07:51,119
+Put platform and database monitoring in place
+
+147
+00:07:51,119 --> 00:07:52,771
+before load testing.
+
+148
+00:07:52,771 --> 00:07:56,076
+Run load tests at peak, soak tests, and
+
+149
+00:07:56,076 --> 00:07:59,302
+failure tests against agreed service level objectives.
+
+150
+00:07:59,302 --> 00:08:02,607
+A useful target is that a standard transaction
+
+151
+00:08:02,607 --> 00:08:05,440
+completes in two seconds or less.
+
+152
+00:08:05,440 --> 00:08:09,532
+Compare the top 20 SQL statements with the baseline, and
+
+153
+00:08:09,532 --> 00:08:13,545
+re-run that list after every engine or schema change.
+
+154
+00:08:13,545 --> 00:08:16,849
+Review sizing monthly for the first quarter, and
+
+155
+00:08:16,849 --> 00:08:20,469
+only then buy reservations for the steady state.
+
+156
+00:08:20,469 --> 00:08:24,121
+The top risks are worth repeating.
+
+157
+00:08:24,121 --> 00:08:29,295
+Sizing from the hardware inventory instead of the workload.
+
+158
+00:08:29,295 --> 00:08:32,440
+Ignoring an intermediate upgrade step.
+
+159
+00:08:32,440 --> 00:08:37,106
+Planning a database platform change inside the upgrade.
+
+160
+00:08:37,106 --> 00:08:40,251
+Low requests copied from samples.
+
+161
+00:08:40,251 --> 00:08:43,396
+Virtual machine I/O caps overlooked.
+
+162
+00:08:43,396 --> 00:08:44,614
+Unsupported services,
+
+163
+00:08:44,614 --> 00:08:49,280
+such as Azure SQL Database or Cosmos DB.
+
+164
+00:08:49,280 --> 00:08:52,425
+And attachment storage discovered late.
+
+165
+00:08:52,425 --> 00:08:55,447
+Here is a short checklist.
+
+166
+00:08:55,447 --> 00:08:57,104
+Source version confirmed,
+
+167
+00:08:57,104 --> 00:09:00,125
+with any intermediate step planned.
+
+168
+00:09:00,125 --> 00:09:03,147
+Four-week capture window including month-end.
+
+169
+00:09:03,147 --> 00:09:05,193
+Concurrency sampler running.
+
+170
+00:09:05,193 --> 00:09:08,312
+IBM sizing calculator run and reconciled
+
+171
+00:09:08,312 --> 00:09:10,847
+with your own model.
+
+172
+00:09:10,847 --> 00:09:14,843
+Bundles mapped, with users per pod justified.
+
+173
+00:09:14,843 --> 00:09:20,301
+Node count respecting two workers per zone, plus one spare.
+
+174
+00:09:20,301 --> 00:09:23,810
+Database support and licence position confirmed.
+
+175
+00:09:23,810 --> 00:09:27,416
+And a right-sizing review booked for each
+
+176
+00:09:27,416 --> 00:09:30,438
+month of the first quarter.
+
+177
+00:09:30,438 --> 00:09:34,921
+This video is general information, not professional advice.
+
+178
+00:09:34,921 --> 00:09:38,040
+Always confirm details with the vendor's
+
+179
+00:09:38,040 --> 00:09:39,600
+official documentation.
+
+180
+00:09:39,600 --> 00:09:41,882
+Read the full guide,
+
+181
+00:09:41,882 --> 00:09:46,238
+with the sizing workbook and the worked example,
+
+182
+00:09:46,238 --> 00:09:48,935
+at www.scaitechs.com, in Guides.
+
+183
+00:09:48,935 --> 00:09:52,254
+Next in the series, episode nine:
+
+184
+00:09:52,254 --> 00:09:56,507
+sizing Maximo Application Suite 9.2 on AWS.
+
+185
+00:09:56,507 --> 00:09:59,722
+Subscribe to follow the series.
+
+186
+00:09:59,722 --> 00:10:01,900
+Thanks for watching.
+

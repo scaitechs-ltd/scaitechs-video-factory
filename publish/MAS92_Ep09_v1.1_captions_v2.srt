@@ -1,0 +1,699 @@
+1
+00:00:00,000 --> 00:00:01,517
+SCAITECHS.
+
+2
+00:00:01,517 --> 00:00:07,307
+Moving to Maximo Application Suite 9.2, episode nine:
+
+3
+00:00:07,307 --> 00:00:12,960
+Sizing Maximo Application Suite 9.2 on AWS.
+
+4
+00:00:12,960 --> 00:00:15,739
+Here is a common sizing mistake:
+
+5
+00:00:15,739 --> 00:00:19,299
+counting named users instead of measuring concurrency.
+
+6
+00:00:19,299 --> 00:00:24,684
+It can make a cluster two to three times too large, or
+
+7
+00:00:24,684 --> 00:00:28,244
+leave it too small at the peak.
+
+8
+00:00:28,244 --> 00:00:31,023
+This final episode applies the measure,
+
+9
+00:00:31,023 --> 00:00:34,236
+translate and measure again method to AWS,
+
+10
+00:00:34,236 --> 00:00:38,231
+with real AWS limits that change the answer.
+
+11
+00:00:38,231 --> 00:00:41,247
+Here is where this episode fits.
+
+12
+00:00:41,247 --> 00:00:44,346
+On the left is on-premises Maximo 7.6,
+
+13
+00:00:44,346 --> 00:00:46,524
+whose workload we measure.
+
+14
+00:00:46,524 --> 00:00:49,623
+In the middle is the migration path,
+
+15
+00:00:49,623 --> 00:00:53,058
+where resources are sized, tested and right-sized.
+
+16
+00:00:53,058 --> 00:00:57,749
+On the right is Maximo Application Suite 9.2 on AWS.
+
+17
+00:00:57,749 --> 00:01:01,267
+This episode covers sizing the cluster and the
+
+18
+00:01:01,267 --> 00:01:03,026
+database on AWS.
+
+19
+00:01:03,026 --> 00:01:05,242
+First, the starting point.
+
+20
+00:01:05,242 --> 00:01:09,673
+The source must be Maximo 7.6.0.10, 7.6.1.2 or 7.6.1.3, and
+
+21
+00:01:09,673 --> 00:01:14,020
+the database engine stays the same through the upgrade.
+
+22
+00:01:14,020 --> 00:01:18,025
+AWS describes three ways to run the suite: the
+
+23
+00:01:18,025 --> 00:01:21,178
+IBM-managed service, a dedicated IBM-managed option, and
+
+24
+00:01:21,178 --> 00:01:22,116
+customer-hosted.
+
+25
+00:01:22,116 --> 00:01:24,417
+For the customer-hosted route, the
+
+26
+00:01:24,417 --> 00:01:27,485
+sizing depends on the OpenShift model.
+
+27
+00:01:27,485 --> 00:01:30,212
+With ROSA hosted control planes, the
+
+28
+00:01:30,212 --> 00:01:34,643
+control plane lives in a Red Hat account, but routers,
+
+29
+00:01:34,643 --> 00:01:38,563
+registry and monitoring run on your worker nodes.
+
+30
+00:01:38,563 --> 00:01:42,484
+That overhead must be added to the workers.
+
+31
+00:01:42,484 --> 00:01:45,637
+ROSA classic keeps the control plane and
+
+32
+00:01:45,637 --> 00:01:47,938
+infrastructure nodes in your account,
+
+33
+00:01:47,938 --> 00:01:51,432
+with seven or nine instances at minimum.
+
+34
+00:01:51,432 --> 00:01:55,352
+Self-managed OpenShift on EC2 is the third option.
+
+35
+00:01:55,352 --> 00:01:56,801
+Whichever you choose,
+
+36
+00:01:56,801 --> 00:02:00,721
+get IBM's confirmation for the model in writing.
+
+37
+00:02:00,721 --> 00:02:05,476
+Start the baseline as soon as the project is approved.
+
+38
+00:02:05,476 --> 00:02:10,231
+It is cheap, and every later decision depends on it.
+
+39
+00:02:10,231 --> 00:02:12,524
+Cover a full business cycle,
+
+40
+00:02:12,524 --> 00:02:15,581
+at one to fifteen minute granularity.
+
+41
+00:02:15,581 --> 00:02:19,996
+Measure peak concurrent users, and the share of heavy users,
+
+42
+00:02:19,996 --> 00:02:23,138
+such as planners working in complex work
+
+43
+00:02:23,138 --> 00:02:24,921
+orders or scheduling.
+
+44
+00:02:24,921 --> 00:02:26,365
+Measure cron, escalation,
+
+45
+00:02:26,365 --> 00:02:28,997
+integration and report workloads separately.
+
+46
+00:02:28,997 --> 00:02:32,988
+Capture each JVM's live set after garbage collection, and
+
+47
+00:02:32,988 --> 00:02:35,196
+its thread pool use.
+
+48
+00:02:35,196 --> 00:02:38,762
+On the database, capture CPU, memory, I/O, throughput,
+
+49
+00:02:38,762 --> 00:02:41,480
+latency and the top SQL statements,
+
+50
+00:02:41,480 --> 00:02:44,112
+using each engine's own tools.
+
+51
+00:02:44,112 --> 00:02:46,766
+IBM provides a sizing calculator, and
+
+52
+00:02:46,766 --> 00:02:49,006
+its performance site publishes reference
+
+53
+00:02:49,006 --> 00:02:51,577
+figures from a standard workload.
+
+54
+00:02:51,577 --> 00:02:55,890
+IBM's reference figures are roughly 50 to 75 users per
+
+55
+00:02:55,890 --> 00:02:59,788
+Manage user interface pod for a standard workload, and
+
+56
+00:02:59,788 --> 00:03:04,433
+30 to 40 for heavy work order or scheduling use.
+
+57
+00:03:04,433 --> 00:03:07,087
+Each additional Manage pod requests one
+
+58
+00:03:07,087 --> 00:03:08,912
+core and two gigabytes,
+
+59
+00:03:08,912 --> 00:03:12,727
+with limits of six cores and ten gigabytes.
+
+60
+00:03:12,727 --> 00:03:16,957
+Keep CPU and memory limit overcommit below 300 percent.
+
+61
+00:03:16,957 --> 00:03:21,602
+Give each worker node at least 300 gigabytes of storage.
+
+62
+00:03:21,602 --> 00:03:25,500
+And an in-cluster Db2 Warehouse needs at least about
+
+63
+00:03:25,500 --> 00:03:29,813
+six cores and 18 gigabytes, on a dedicated worker, or
+
+64
+00:03:29,813 --> 00:03:31,970
+use an external database.
+
+65
+00:03:31,970 --> 00:03:35,453
+Treat these as a starting point to adjust
+
+66
+00:03:35,453 --> 00:03:38,937
+with your own baseline, not a guarantee, and
+
+67
+00:03:38,937 --> 00:03:43,167
+confirm with IBM that they still hold for 9.2.
+
+68
+00:03:43,167 --> 00:03:46,933
+A pod limit is not a heap size.
+
+69
+00:03:46,933 --> 00:03:50,782
+The Manage pod memory limit also covers Liberty caches,
+
+70
+00:03:50,782 --> 00:03:53,320
+compilation and the monitoring sidecar.
+
+71
+00:03:53,320 --> 00:03:57,578
+A heap equal to the pod limit gets the pod
+
+72
+00:03:57,578 --> 00:03:58,970
+killed under load,
+
+73
+00:03:58,970 --> 00:04:04,046
+so keep the heap at about 60 percent of the limit, and
+
+74
+00:04:04,046 --> 00:04:06,584
+verify with garbage collection logs.
+
+75
+00:04:06,584 --> 00:04:10,433
+On ROSA, nodes are grouped into machine pools, and
+
+76
+00:04:10,433 --> 00:04:13,871
+an instance type cannot be changed after the
+
+77
+00:04:13,871 --> 00:04:15,591
+pool is created.
+
+78
+00:04:15,591 --> 00:04:19,357
+Match the node family to the pod ratio.
+
+79
+00:04:19,357 --> 00:04:21,977
+General purpose families, such as m6i,
+
+80
+00:04:21,977 --> 00:04:25,007
+give one virtual CPU to four gigabytes,
+
+81
+00:04:25,007 --> 00:04:27,136
+which suits Manage bundles.
+
+82
+00:04:27,136 --> 00:04:30,984
+Memory-optimised families, such as r6i, give one to eight,
+
+83
+00:04:30,984 --> 00:04:33,932
+which suits in-cluster Db2 and MongoDB.
+
+84
+00:04:33,932 --> 00:04:37,289
+Compute-optimised families are rarely a good fit.
+
+85
+00:04:37,289 --> 00:04:40,318
+And keep one spare node per pool,
+
+86
+00:04:40,318 --> 00:04:44,494
+so an OpenShift upgrade can drain a node safely.
+
+87
+00:04:44,494 --> 00:04:47,457
+The guide's worked example uses a synthetic
+
+88
+00:04:47,457 --> 00:04:49,939
+water company at three sizes.
+
+89
+00:04:49,939 --> 00:04:50,900
+The method:
+
+90
+00:04:50,900 --> 00:04:54,664
+user interface pods equal concurrent users divided by 50,
+
+91
+00:04:54,664 --> 00:04:56,746
+plus ten percent spare.
+
+92
+00:04:56,746 --> 00:05:00,430
+Add the cron, integration, report and messaging pods.
+
+93
+00:05:00,430 --> 00:05:02,592
+Multiply by the per-pod requests,
+
+94
+00:05:02,592 --> 00:05:04,754
+add the foundation overhead, and
+
+95
+00:05:04,754 --> 00:05:08,438
+divide by the usable capacity of each node.
+
+96
+00:05:08,438 --> 00:05:12,522
+At about 100 users, that gives four m6i.4xlarge workers.
+
+97
+00:05:12,522 --> 00:05:15,805
+At about 500 users, six m6i.4xlarge workers.
+
+98
+00:05:15,805 --> 00:05:19,089
+At about 2,000 users, eight m6i.8xlarge workers.
+
+99
+00:05:19,089 --> 00:05:22,452
+All three stay well under IBM's 300 percent
+
+100
+00:05:22,452 --> 00:05:23,733
+overcommit guidance.
+
+101
+00:05:23,733 --> 00:05:27,497
+The CPU and memory node counts come out equal,
+
+102
+00:05:27,497 --> 00:05:31,581
+because the pod ratio matches the node family ratio.
+
+103
+00:05:31,581 --> 00:05:34,464
+That is the effect you want.
+
+104
+00:05:34,464 --> 00:05:39,787
+For the database, the method is the same for every engine.
+
+105
+00:05:39,787 --> 00:05:43,889
+CPU is the on-premises virtual CPU times peak utilisation,
+
+106
+00:05:43,889 --> 00:05:47,467
+times a 1.2 safety factor, times growth.
+
+107
+00:05:47,467 --> 00:05:51,569
+Memory is the database memory in use, times 1.2,
+
+108
+00:05:51,569 --> 00:05:53,402
+divided by 0.7.
+
+109
+00:05:53,402 --> 00:05:56,980
+Storage and I/O get headroom and growth.
+
+110
+00:05:56,980 --> 00:06:00,645
+Then check the instance class's own storage bandwidth,
+
+111
+00:06:00,645 --> 00:06:03,874
+which can cap throughput below what the
+
+112
+00:06:03,874 --> 00:06:05,707
+volume could deliver.
+
+113
+00:06:05,707 --> 00:06:09,285
+Storage limits on Amazon RDS are engine-specific.
+
+114
+00:06:09,285 --> 00:06:10,332
+With gp3,
+
+115
+00:06:10,332 --> 00:06:14,870
+Oracle gets a 12,000 IOPS baseline from 200 gigabytes, and
+
+116
+00:06:14,870 --> 00:06:17,139
+Db2 from 400 gigabytes.
+
+117
+00:06:17,139 --> 00:06:21,677
+SQL Server gets a 3,000 IOPS baseline at any size,
+
+118
+00:06:21,677 --> 00:06:25,255
+so provision its IOPS and throughput explicitly.
+
+119
+00:06:25,255 --> 00:06:29,357
+In the worked example, the largest case is memory-driven,
+
+120
+00:06:29,357 --> 00:06:33,371
+so the instance class moves up to db.r6i.12xlarge.
+
+121
+00:06:33,371 --> 00:06:37,473
+And keep the latency between Manage and the database
+
+122
+00:06:37,473 --> 00:06:40,178
+under 10 milliseconds for production.
+
+123
+00:06:40,178 --> 00:06:43,303
+Plan to be wrong, then measure.
+
+124
+00:06:43,303 --> 00:06:46,515
+Build the post-migration measurement plan before go-live,
+
+125
+00:06:46,515 --> 00:06:49,206
+not after the first incident.
+
+126
+00:06:49,206 --> 00:06:51,984
+Use OpenShift monitoring and Amazon CloudWatch
+
+127
+00:06:51,984 --> 00:06:54,761
+Container Insights for the cluster, and
+
+128
+00:06:54,761 --> 00:06:57,539
+Amazon RDS Database Insights with native
+
+129
+00:06:57,539 --> 00:06:59,796
+tools for the database.
+
+130
+00:06:59,796 --> 00:07:05,612
+Run load tests at peak, at one and a half times peak, and
+
+131
+00:07:05,612 --> 00:07:07,435
+with failure scenarios.
+
+132
+00:07:07,435 --> 00:07:10,560
+Agree service level objectives and alerts.
+
+133
+00:07:10,560 --> 00:07:15,074
+And commit to savings plans or reserved instances only after
+
+134
+00:07:15,074 --> 00:07:18,633
+one to three months of measured use.
+
+135
+00:07:18,633 --> 00:07:22,958
+The top risks on AWS: sizing from named users.
+
+136
+00:07:22,958 --> 00:07:27,368
+A source version that was not stepped up to a
+
+137
+00:07:27,368 --> 00:07:28,725
+supported level.
+
+138
+00:07:28,725 --> 00:07:33,050
+Assuming a managed database service is supported by IBM.
+
+139
+00:07:33,050 --> 00:07:37,375
+Hosted control plane overhead not counted on the workers.
+
+140
+00:07:37,375 --> 00:07:40,852
+Heap set equal to the pod limit.
+
+141
+00:07:40,852 --> 00:07:44,414
+Storage throughput or instance bandwidth set too low,
+
+142
+00:07:44,414 --> 00:07:46,619
+giving a slow month-end.
+
+143
+00:07:46,619 --> 00:07:49,333
+An integration backlog reprocessed after cutover,
+
+144
+00:07:49,333 --> 00:07:51,538
+saturating the integration pods.
+
+145
+00:07:51,538 --> 00:07:54,167
+And commitments bought before right-sizing.
+
+146
+00:07:54,167 --> 00:07:55,943
+Two tips first.
+
+147
+00:07:55,943 --> 00:08:00,341
+Keep the CPU to memory ratio of your pods aligned
+
+148
+00:08:00,341 --> 00:08:04,654
+with the node family ratio, to avoid stranded capacity.
+
+149
+00:08:04,654 --> 00:08:07,361
+And rehearse the upgrade on a
+
+150
+00:08:07,361 --> 00:08:09,644
+production-sized copy at least twice,
+
+151
+00:08:09,644 --> 00:08:14,042
+because the duration of the database upgrade step is itself
+
+152
+00:08:14,042 --> 00:08:17,509
+a sizing input for the cutover window.
+
+153
+00:08:17,509 --> 00:08:20,131
+Here is the final checklist.
+
+154
+00:08:20,131 --> 00:08:22,838
+Source version and database engine confirmed
+
+155
+00:08:22,838 --> 00:08:25,037
+against the compatibility report.
+
+156
+00:08:25,037 --> 00:08:29,011
+IBM confirmation in writing for the ROSA model and
+
+157
+00:08:29,011 --> 00:08:30,788
+the database service.
+
+158
+00:08:30,788 --> 00:08:33,832
+Baseline covering a full business cycle.
+
+159
+00:08:33,832 --> 00:08:36,877
+Sizing workbook completed with measured values.
+
+160
+00:08:36,877 --> 00:08:37,892
+Machine pools,
+
+161
+00:08:37,892 --> 00:08:40,936
+instance families and storage classes designed.
+
+162
+00:08:40,936 --> 00:08:43,981
+Latency measured in the target network.
+
+163
+00:08:43,981 --> 00:08:47,026
+Monitoring in place before load testing.
+
+164
+00:08:47,026 --> 00:08:48,886
+And right-sizing reviews booked,
+
+165
+00:08:48,886 --> 00:08:51,931
+with commitments deferred until after them.
+
+166
+00:08:51,931 --> 00:08:55,821
+This video is general information, not professional advice.
+
+167
+00:08:55,821 --> 00:08:58,528
+Always confirm details with the vendor's
+
+168
+00:08:58,528 --> 00:08:59,881
+official documentation.
+
+169
+00:08:59,881 --> 00:09:01,887
+Read the full guide,
+
+170
+00:09:01,887 --> 00:09:05,718
+with the sizing workbook and the database calculation,
+
+171
+00:09:05,718 --> 00:09:08,089
+at www.scaitechs.com, in Guides.
+
+172
+00:09:08,089 --> 00:09:10,460
+That completes the series.
+
+173
+00:09:10,460 --> 00:09:15,203
+Watch it again from episode one in the playlist, and
+
+174
+00:09:15,203 --> 00:09:17,118
+subscribe for more.
+
+175
+00:09:17,118 --> 00:09:19,033
+Thanks for watching.

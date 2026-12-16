@@ -1,0 +1,63 @@
+name: Translate website articles (IT, ES, FR)
+
+# v1.0, 13 Dec 2026 (Flavio): every English article on scaitechs.com gets Italian, Spanish and French versions.
+# Multi-layer: Gemini translation with the IT glossary, independent Gemini validation against the English,
+# automatic checks (links, numbers, structure, product names, English left), correction cycles.
+# Runs hourly until nothing is left, so new English articles are picked up on their own; 6 lanes in parallel.
+# The website rebuilds by itself within the hour when new translations land (scaitechs-website video_check job).
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "Most articles per lane in this run"
+        required: false
+        default: "25"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: translate-web
+  cancel-in-progress: false
+
+jobs:
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [it, es, fr]
+        lane: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools
+            web_i18n
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q requests
+      - name: Translate, validate and check
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: |
+          set +e
+          [ "${{ matrix.lane }}" = "0" ] && python3 tools/translate_articles.py ${{ matrix.lang }} --recheck
+          python3 tools/translate_articles.py ${{ matrix.lang }} --lane ${{ matrix.lane }} --lanes 2 --max ${{ github.event.inputs.max || '25' }}
+          rc=$?
+          if [ $rc -eq 4 ]; then echo "Gemini daily quota used up: deferred to the next hourly run"; exit 0; fi
+          exit $rc
+      - name: Commit the translations
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add web_i18n 2>/dev/null || true
+          if git diff --cached --quiet; then echo "No new translations"; exit 0; fi
+          git commit -m "Website translations ${{ matrix.lang }}, lane ${{ matrix.lane }} [translate-web]"
+          for i in 1 2 3 4 5 6 7 8; do git pull --rebase -q && git push -q && break; sleep $((5 + i * 3)); done

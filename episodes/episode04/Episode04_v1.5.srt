@@ -1,0 +1,760 @@
+1
+00:00:00,000 --> 00:00:06,060
+Maximo Application Suite 9 Integration, episode four:
+
+2
+00:00:06,060 --> 00:00:09,500
+lightweight integration governance.
+
+3
+00:00:09,500 --> 00:00:12,261
+Most organisations running Maximo have more
+
+4
+00:00:12,261 --> 00:00:14,935
+interfaces than anyone can list.
+
+5
+00:00:14,935 --> 00:00:17,178
+Some were never documented.
+
+6
+00:00:17,178 --> 00:00:21,578
+Some were changed by a partner without telling anyone.
+
+7
+00:00:21,578 --> 00:00:25,202
+Some still run under the account of someone
+
+8
+00:00:25,202 --> 00:00:27,445
+who left years ago.
+
+9
+00:00:27,445 --> 00:00:31,414
+The fix is not a thick governance manual.
+
+10
+00:00:31,414 --> 00:00:35,468
+It is a small set of artefacts and habits,
+
+11
+00:00:35,468 --> 00:00:39,437
+light enough that teams use them every time.
+
+12
+00:00:39,437 --> 00:00:43,553
+Every interface moves through the same stages, and
+
+13
+00:00:43,553 --> 00:00:46,591
+every stage updates the catalogue.
+
+14
+00:00:46,591 --> 00:00:50,218
+That is what keeps the catalogue current:
+
+15
+00:00:50,218 --> 00:00:53,354
+nobody has to audit it separately,
+
+16
+00:00:53,354 --> 00:00:56,882
+because it is the working record.
+
+17
+00:00:56,882 --> 00:01:01,390
+Keep one catalogue, with one row per interface.
+
+18
+00:01:01,390 --> 00:01:06,487
+A spreadsheet or a wiki table is enough to start;
+
+19
+00:01:06,487 --> 00:01:09,525
+an architecture tool helps later.
+
+20
+00:01:09,525 --> 00:01:13,543
+We group the fields in eight blocks.
+
+21
+00:01:13,543 --> 00:01:15,601
+Identity and status.
+
+22
+00:01:15,601 --> 00:01:17,659
+Parties and owners.
+
+23
+00:01:17,659 --> 00:01:19,717
+Pattern and trigger.
+
+24
+00:01:19,717 --> 00:01:20,894
+Manage artefacts,
+
+25
+00:01:20,894 --> 00:01:24,422
+from object structures to integration users.
+
+26
+00:01:24,422 --> 00:01:26,970
+Data classification and volumes.
+
+27
+00:01:26,970 --> 00:01:29,518
+Security and certificate expiry.
+
+28
+00:01:29,518 --> 00:01:33,046
+Operations, with service levels and alerts.
+
+29
+00:01:33,046 --> 00:01:37,555
+And lifecycle, with review dates and planned retirement.
+
+30
+00:01:37,555 --> 00:01:42,161
+The catalogue is also the starting point for any
+
+31
+00:01:42,161 --> 00:01:44,219
+upgrade impact assessment.
+
+32
+00:01:44,219 --> 00:01:47,764
+Use the same specification template for every interface,
+
+33
+00:01:47,764 --> 00:01:50,803
+so reviewers know where to look.
+
+34
+00:01:50,803 --> 00:01:53,926
+Ours uses sixteen headings, covering identity, owners,
+
+35
+00:01:53,926 --> 00:01:57,049
+pattern, mapping and payload, security, error handling,
+
+36
+00:01:57,049 --> 00:01:59,750
+ordering and idempotency, monitoring, audit, testing,
+
+37
+00:01:59,750 --> 00:02:01,523
+versioning and sign-off.
+
+38
+00:02:01,523 --> 00:02:05,912
+Three sections are the ones most often left thin, and
+
+39
+00:02:05,912 --> 00:02:08,529
+they matter most in operation.
+
+40
+00:02:08,529 --> 00:02:12,074
+Error handling should say which errors are retried,
+
+41
+00:02:12,074 --> 00:02:15,957
+how many times, and what happens after that.
+
+42
+00:02:15,957 --> 00:02:18,658
+Ordering and idempotency should name the
+
+43
+00:02:18,658 --> 00:02:21,359
+business key the receiver uses, and
+
+44
+00:02:21,359 --> 00:02:24,820
+how it treats duplicates and late messages.
+
+45
+00:02:24,820 --> 00:02:27,521
+Monitoring should state the alert thresholds,
+
+46
+00:02:27,521 --> 00:02:31,488
+for example any error on a critical interface for
+
+47
+00:02:31,488 --> 00:02:33,683
+more than fifteen minutes.
+
+48
+00:02:33,683 --> 00:02:37,228
+And keep field mappings as a table attached
+
+49
+00:02:37,228 --> 00:02:40,689
+to the specification, rather than in prose.
+
+50
+00:02:40,689 --> 00:02:43,295
+Use a short organisation prefix, and
+
+51
+00:02:43,295 --> 00:02:46,308
+avoid the prefixes reserved for product objects,
+
+52
+00:02:46,308 --> 00:02:48,019
+such as MX.
+
+53
+00:02:48,019 --> 00:02:50,625
+Object structures take the prefix, the
+
+54
+00:02:50,625 --> 00:02:52,416
+system and the object,
+
+55
+00:02:52,416 --> 00:02:55,837
+with a version suffix only when two major
+
+56
+00:02:55,837 --> 00:02:57,954
+versions run in parallel.
+
+57
+00:02:57,954 --> 00:02:58,932
+Enterprise services,
+
+58
+00:02:58,932 --> 00:03:02,759
+publish channels and invocation channels use the same stem,
+
+59
+00:03:02,759 --> 00:03:06,506
+with a suffix of ES, PC or IC.
+
+60
+00:03:06,506 --> 00:03:10,333
+End points are named by system and handler type,
+
+61
+00:03:10,333 --> 00:03:13,754
+with the same name in every environment, and
+
+62
+00:03:13,754 --> 00:03:15,871
+only the values differing.
+
+63
+00:03:15,871 --> 00:03:18,477
+Business Kafka topics carry domain, entity,
+
+64
+00:03:18,477 --> 00:03:20,595
+event and major version.
+
+65
+00:03:20,595 --> 00:03:24,015
+Integration users and security groups take an INT
+
+66
+00:03:24,015 --> 00:03:26,621
+prefix with the system and purpose,
+
+67
+00:03:26,621 --> 00:03:30,449
+plus A and B suffixes if you rotate keys
+
+68
+00:03:30,449 --> 00:03:32,159
+between two accounts.
+
+69
+00:03:32,159 --> 00:03:36,801
+And check the field lengths for these names in your own
+
+70
+00:03:36,801 --> 00:03:39,326
+configuration before fixing the convention.
+
+71
+00:03:39,326 --> 00:03:42,322
+Agree the versioning rules before the first
+
+72
+00:03:42,322 --> 00:03:44,023
+change request arrives.
+
+73
+00:03:44,023 --> 00:03:47,829
+An additive change, such as a new optional field,
+
+74
+00:03:47,829 --> 00:03:50,016
+is a minor version, and
+
+75
+00:03:50,016 --> 00:03:53,741
+consumers must ignore fields they do not recognise.
+
+76
+00:03:53,741 --> 00:03:58,357
+A breaking change, such as a removed or renamed field, a
+
+77
+00:03:58,357 --> 00:04:02,163
+changed type or meaning, or a new mandatory field,
+
+78
+00:04:02,163 --> 00:04:06,779
+is a new major version: a new object structure or topic,
+
+79
+00:04:06,779 --> 00:04:09,371
+run in parallel while consumers move,
+
+80
+00:04:09,371 --> 00:04:12,691
+with a retirement date in the catalogue.
+
+81
+00:04:12,691 --> 00:04:16,821
+Never change the meaning of a status mapping quietly.
+
+82
+00:04:16,821 --> 00:04:18,927
+Treat it as breaking.
+
+83
+00:04:18,927 --> 00:04:22,328
+REST consumers that use explicit field lists are
+
+84
+00:04:22,328 --> 00:04:24,920
+protected from new fields appearing, and
+
+85
+00:04:24,920 --> 00:04:27,916
+JSON schemas generated from the object structure
+
+86
+00:04:27,916 --> 00:04:30,507
+can be kept under version control,
+
+87
+00:04:30,507 --> 00:04:32,613
+next to the specification.
+
+88
+00:04:32,613 --> 00:04:35,843
+Manage integration artefacts, such as object structures,
+
+89
+00:04:35,843 --> 00:04:38,200
+channels, services, end points, scripts,
+
+90
+00:04:38,200 --> 00:04:40,994
+security groups and cron task instances,
+
+91
+00:04:40,994 --> 00:04:43,351
+move through Migration Manager packages,
+
+92
+00:04:43,351 --> 00:04:46,494
+as they did in Maximo 7.6.
+
+93
+00:04:46,494 --> 00:04:50,597
+Store each exported package in version control with the
+
+94
+00:04:50,597 --> 00:04:52,866
+interface ID and version.
+
+95
+00:04:52,866 --> 00:04:56,533
+End point values and credentials are set per
+
+96
+00:04:56,533 --> 00:05:00,549
+environment after import, never shipped in the package.
+
+97
+00:05:00,549 --> 00:05:04,215
+Custom Java for integration now goes into a
+
+98
+00:05:04,215 --> 00:05:07,009
+customisation archive and needs a rebuild,
+
+99
+00:05:07,009 --> 00:05:11,461
+which is a good reason to prefer automation scripts.
+
+100
+00:05:11,461 --> 00:05:14,255
+Platform configuration, such as Kafka, the
+
+101
+00:05:14,255 --> 00:05:16,175
+JMS bundle and certificates,
+
+102
+00:05:16,175 --> 00:05:19,754
+belongs to the platform team's change process.
+
+103
+00:05:19,754 --> 00:05:23,421
+Interfaces need the same environment ladder as the
+
+104
+00:05:23,421 --> 00:05:26,214
+rest of the system: development, test,
+
+105
+00:05:26,214 --> 00:05:28,048
+pre-production and production.
+
+106
+00:05:28,048 --> 00:05:31,627
+Partners often have fewer environments than you.
+
+107
+00:05:31,627 --> 00:05:35,294
+Agree early how your environments pair up, and
+
+108
+00:05:35,294 --> 00:05:38,524
+provide a simple mock service where they
+
+109
+00:05:38,524 --> 00:05:40,357
+cannot match yours.
+
+110
+00:05:40,357 --> 00:05:45,333
+A mock that accepts a request and logs it is enough
+
+111
+00:05:45,333 --> 00:05:47,603
+for most Manage-side tests.
+
+112
+00:05:47,603 --> 00:05:51,269
+Nothing that grants access is shared between environments,
+
+113
+00:05:51,269 --> 00:05:56,594
+so a key leaked from test can never reach production data.
+
+114
+00:05:56,594 --> 00:06:00,174
+Test data should be masked or synthetic.
+
+115
+00:06:00,174 --> 00:06:04,277
+And keep a regression collection for every live interface,
+
+116
+00:06:04,277 --> 00:06:08,729
+and run it after each Maximo Application Suite update.
+
+117
+00:06:08,729 --> 00:06:12,193
+Decide for each interface what is watched, and
+
+118
+00:06:12,193 --> 00:06:14,338
+who gets the alert.
+
+119
+00:06:14,338 --> 00:06:15,740
+For queued traffic,
+
+120
+00:06:15,740 --> 00:06:18,792
+error counts in Message Reprocessing and stuck
+
+121
+00:06:18,792 --> 00:06:20,937
+messages in Message Tracking.
+
+122
+00:06:20,937 --> 00:06:23,577
+For Kafka queues, consumer lag, and
+
+123
+00:06:23,577 --> 00:06:26,959
+whether the consuming cron tasks are running.
+
+124
+00:06:26,959 --> 00:06:31,166
+For JMS, watch queue depth that grows without consumption.
+
+125
+00:06:31,166 --> 00:06:33,805
+For REST, gateway dashboards showing volumes,
+
+126
+00:06:33,805 --> 00:06:36,857
+latency and error rates per partner key,
+
+127
+00:06:36,857 --> 00:06:40,734
+where a spike in 401 responses can mean a
+
+128
+00:06:40,734 --> 00:06:42,879
+misused or expired key.
+
+129
+00:06:42,879 --> 00:06:47,993
+Add certificate and key expiry alerts at 60 and 30 days, and
+
+130
+00:06:47,993 --> 00:06:50,220
+a daily reconciliation of counts
+
+131
+00:06:50,220 --> 00:06:54,427
+between source and target, wherever silent loss would hurt.
+
+132
+00:06:54,427 --> 00:06:57,536
+Two roles are most often missing.
+
+133
+00:06:57,536 --> 00:06:59,003
+The business owner,
+
+134
+00:06:59,003 --> 00:07:04,271
+who decides data rules and accepts the risk of a workaround.
+
+135
+00:07:04,271 --> 00:07:06,602
+And a named reprocessing owner,
+
+136
+00:07:06,602 --> 00:07:10,229
+who decides whether a failed message is fixed,
+
+137
+00:07:10,229 --> 00:07:12,042
+resubmitted or skipped.
+
+138
+00:07:12,042 --> 00:07:16,878
+Without them, errors sit in queues until a user complains.
+
+139
+00:07:16,878 --> 00:07:20,504
+Keep documentation short and in one place: a
+
+140
+00:07:20,504 --> 00:07:24,131
+catalogue row and a specification for every interface,
+
+141
+00:07:24,131 --> 00:07:25,944
+with version history.
+
+142
+00:07:25,944 --> 00:07:29,571
+Use the same diagram notation everywhere: source, mechanism,
+
+143
+00:07:29,571 --> 00:07:31,816
+queue or topic, target.
+
+144
+00:07:31,816 --> 00:07:35,442
+Scripts carry a header with the interface ID,
+
+145
+00:07:35,442 --> 00:07:39,414
+purpose and change history, and never any credentials.
+
+146
+00:07:39,414 --> 00:07:44,336
+And each interface has a runbook of a page or two:
+
+147
+00:07:44,336 --> 00:07:48,395
+how to check its health, reprocess a failed message,
+
+148
+00:07:48,395 --> 00:07:51,158
+rotate its key and certificates, and
+
+149
+00:07:51,158 --> 00:07:54,698
+who to call on the partner side.
+
+150
+00:07:54,698 --> 00:07:57,423
+A light review board keeps standards
+
+151
+00:07:57,423 --> 00:07:59,211
+without slowing delivery.
+
+152
+00:07:59,211 --> 00:08:02,786
+The board includes the integration lead as chair,
+
+153
+00:08:02,786 --> 00:08:05,937
+platform and security representatives, the business owner,
+
+154
+00:08:05,937 --> 00:08:09,087
+and the partner's technical lead when relevant,
+
+155
+00:08:09,087 --> 00:08:11,726
+with a quorum of three.
+
+156
+00:08:11,726 --> 00:08:15,728
+It meets for 30 minutes, weekly or fortnightly, and
+
+157
+00:08:15,728 --> 00:08:20,070
+takes urgent items by email against the same checklist.
+
+158
+00:08:20,070 --> 00:08:23,221
+Its inputs are the catalogue row, the
+
+159
+00:08:23,221 --> 00:08:25,860
+specification and a completed checklist.
+
+160
+00:08:25,860 --> 00:08:27,733
+Its outcomes are approved,
+
+161
+00:08:27,733 --> 00:08:31,309
+approved with conditions recorded in the catalogue, or
+
+162
+00:08:31,309 --> 00:08:32,246
+returned.
+
+163
+00:08:32,246 --> 00:08:36,247
+It looks at new interfaces, breaking changes, new partners,
+
+164
+00:08:36,247 --> 00:08:39,738
+new authentication methods and exceptions to policy.
+
+165
+00:08:39,738 --> 00:08:43,229
+Minor additive changes only need peer review.
+
+166
+00:08:43,229 --> 00:08:47,571
+And keep the board honest by tracking its conditions.
+
+167
+00:08:47,571 --> 00:08:50,721
+An approval with conditions is only useful
+
+168
+00:08:50,721 --> 00:08:53,020
+if someone checks, before go-live,
+
+169
+00:08:53,020 --> 00:08:55,660
+that the conditions were met.
+
+170
+00:08:55,660 --> 00:08:59,661
+Hold them as open items on the catalogue row,
+
+171
+00:08:59,661 --> 00:09:04,855
+so the next review of that interface starts by closing them.
+
+172
+00:09:04,855 --> 00:09:08,183
+We do not begin by writing policy.
+
+173
+00:09:08,183 --> 00:09:11,998
+We build the catalogue from what is actually running,
+
+174
+00:09:11,998 --> 00:09:15,407
+using the external systems, channels, end points, scripts,
+
+175
+00:09:15,407 --> 00:09:19,141
+cron tasks and integration users in each environment.
+
+176
+00:09:19,141 --> 00:09:22,550
+Then we fill the template for the five
+
+177
+00:09:22,550 --> 00:09:24,660
+interfaces that matter most.
+
+178
+00:09:24,660 --> 00:09:27,663
+That gives the team worked examples, and
+
+179
+00:09:27,663 --> 00:09:31,397
+the review board can start the following week.
+
+180
+00:09:31,397 --> 00:09:34,806
+The output is a populated interface catalogue, a
+
+181
+00:09:34,806 --> 00:09:36,998
+specification template with worked examples,
+
+182
+00:09:36,998 --> 00:09:40,001
+naming and versioning rules, a promotion checklist,
+
+183
+00:09:40,001 --> 00:09:41,786
+an alert list, and
+
+184
+00:09:41,786 --> 00:09:45,926
+a one-page terms of reference for the review board.
+
+185
+00:09:45,926 --> 00:09:51,014
+The full article is at scaitechs.com, in Insights.
+
+186
+00:09:51,014 --> 00:09:54,554
+Next in the series, episode five:
+
+187
+00:09:54,554 --> 00:09:59,199
+what breaks in integrations from Maximo 7.6 to
+
+188
+00:09:59,199 --> 00:10:02,075
+Maximo Application Suite 9.
+
+189
+00:10:02,075 --> 00:10:05,504
+Subscribe to follow the series.
+
+190
+00:10:05,504 --> 00:10:07,827
+Thanks for watching.
+

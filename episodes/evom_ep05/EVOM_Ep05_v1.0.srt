@@ -1,0 +1,380 @@
+1
+00:00:00,000 --> 00:00:06,125
+IBM Maximo 7.6 to MRI Evolution Migration Guide,
+
+2
+00:00:06,125 --> 00:00:11,375
+episode five: Reconciliation Framework and Checks.
+
+3
+00:00:11,375 --> 00:00:14,971
+Reconciliation rests on five equations, checked per object,
+
+4
+00:00:14,971 --> 00:00:19,423
+per scope unit and per dry run, by count and,
+
+5
+00:00:19,423 --> 00:00:22,077
+for financial objects, by value.
+
+6
+00:00:22,077 --> 00:00:23,104
+E1: the
+
+7
+00:00:23,104 --> 00:00:26,700
+source total equals what is in scope plus
+
+8
+00:00:26,700 --> 00:00:29,354
+what is excluded by rule.
+
+9
+00:00:29,354 --> 00:00:29,954
+E2:
+
+10
+00:00:29,954 --> 00:00:33,978
+what is in scope equals what is extracted plus
+
+11
+00:00:33,978 --> 00:00:36,632
+what a quality gate rejected.
+
+12
+00:00:36,632 --> 00:00:37,231
+E3:
+
+13
+00:00:37,231 --> 00:00:41,255
+what is extracted equals what is loaded plus the
+
+14
+00:00:41,255 --> 00:00:42,625
+load exceptions.
+
+15
+00:00:42,625 --> 00:00:43,224
+E4:
+
+16
+00:00:43,224 --> 00:00:48,104
+what is loaded equals what is verified in the target plus
+
+17
+00:00:48,104 --> 00:00:51,186
+the defects found after the load.
+
+18
+00:00:51,186 --> 00:00:55,638
+And E5: everything in the source at freeze is archived,
+
+19
+00:00:55,638 --> 00:00:58,721
+each record tagged with its bucket.
+
+20
+00:00:58,721 --> 00:01:02,659
+Every equation must close with zero unexplained variance.
+
+21
+00:01:02,659 --> 00:01:04,976
+Reconcile in both directions.
+
+22
+00:01:04,976 --> 00:01:06,491
+Source to target:
+
+23
+00:01:06,491 --> 00:01:11,036
+did every in-scope record arrive with the right content?
+
+24
+00:01:11,036 --> 00:01:15,224
+Join the extract to a target export on the
+
+25
+00:01:15,224 --> 00:01:17,095
+preserved Maximo code.
+
+26
+00:01:17,095 --> 00:01:21,729
+Target to source: did anything arrive that should not, or
+
+27
+00:01:21,729 --> 00:01:23,155
+arrive twice?
+
+28
+00:01:23,155 --> 00:01:27,343
+Look for target records with no Maximo code, or
+
+29
+00:01:27,343 --> 00:01:30,106
+with a code used twice.
+
+30
+00:01:30,106 --> 00:01:32,066
+And exclusion to archive:
+
+31
+00:01:32,066 --> 00:01:35,720
+is every excluded record in the archive?
+
+32
+00:01:35,720 --> 00:01:39,667
+The check catalogue turns that into twelve tests.
+
+33
+00:01:39,667 --> 00:01:42,756
+Counts per object and scope unit.
+
+34
+00:01:42,756 --> 00:01:44,129
+Status distributions.
+
+35
+00:01:44,129 --> 00:01:47,733
+Financial totals for open purchase orders and invoices,
+
+36
+00:01:47,733 --> 00:01:49,964
+equal to the penny.
+
+37
+00:01:49,964 --> 00:01:53,054
+Field fingerprints on every mapped field.
+
+38
+00:01:53,054 --> 00:01:56,229
+Building and location counts per level, and
+
+39
+00:01:56,229 --> 00:01:59,318
+every asset in its expected place.
+
+40
+00:01:59,318 --> 00:02:00,691
+Attribute coverage.
+
+41
+00:02:00,691 --> 00:02:02,150
+Planned maintenance schedules,
+
+42
+00:02:02,150 --> 00:02:06,955
+with no burst of overdue work in the first run.
+
+43
+00:02:06,955 --> 00:02:11,417
+No reference pointing to a dummy or missing record, and
+
+44
+00:02:11,417 --> 00:02:14,077
+no Maximo code loaded twice.
+
+45
+00:02:14,077 --> 00:02:15,965
+Then the people tests:
+
+46
+00:02:15,965 --> 00:02:19,569
+engineers can see and action their work, and
+
+47
+00:02:19,569 --> 00:02:22,315
+the agreed management reports give the
+
+48
+00:02:22,315 --> 00:02:24,975
+same totals on both sides.
+
+49
+00:02:24,975 --> 00:02:27,405
+On the IBM Maximo 7.6 side,
+
+50
+00:02:27,405 --> 00:02:30,897
+three SQL patterns do most of the work.
+
+51
+00:02:30,897 --> 00:02:34,010
+The full code is in the article.
+
+52
+00:02:34,010 --> 00:02:38,338
+First, a view that puts every work order in a bucket:
+
+53
+00:02:38,338 --> 00:02:42,210
+excluded as history, excluded by status, or in scope.
+
+54
+00:02:42,210 --> 00:02:44,640
+Status synonyms can exist at global,
+
+55
+00:02:44,640 --> 00:02:46,311
+organisation and site level,
+
+56
+00:02:46,311 --> 00:02:50,183
+so the view always picks the most specific one.
+
+57
+00:02:50,183 --> 00:02:54,511
+Because the extract and the ledger both read the same view,
+
+58
+00:02:54,511 --> 00:02:56,485
+they cannot drift apart.
+
+59
+00:02:56,485 --> 00:02:57,016
+Second,
+
+60
+00:02:57,016 --> 00:03:00,585
+an insert that writes the keys of every excluded
+
+61
+00:03:00,585 --> 00:03:02,939
+record into the exclusion register.
+
+62
+00:03:02,939 --> 00:03:06,128
+Third, the outstanding value of open purchase orders,
+
+63
+00:03:06,128 --> 00:03:10,076
+by site and currency, filtered on the internal status, and
+
+64
+00:03:10,076 --> 00:03:13,189
+guarded against lines received above their cost.
+
+65
+00:03:13,189 --> 00:03:15,998
+Every query labels its own result set,
+
+66
+00:03:15,998 --> 00:03:20,250
+so the output can be read without opening the script.
+
+67
+00:03:20,250 --> 00:03:22,503
+On the MRI Evolution side,
+
+68
+00:03:22,503 --> 00:03:25,591
+run the same counts and totals directly
+
+69
+00:03:25,591 --> 00:03:27,760
+where read access exists.
+
+70
+00:03:27,760 --> 00:03:32,099
+Where it does not, reconcile from the target's own exports,
+
+71
+00:03:32,099 --> 00:03:36,438
+list views or reports saved as CSV or Excel and
+
+72
+00:03:36,438 --> 00:03:39,025
+loaded into the staging area.
+
+73
+00:03:39,025 --> 00:03:41,612
+Record which method you used.
+
+74
+00:03:41,612 --> 00:03:44,700
+Auditors accept export-based reconciliation when the export
+
+75
+00:03:44,700 --> 00:03:48,538
+can be reproduced and its parameters are recorded.
+
+76
+00:03:48,538 --> 00:03:51,005
+Finally, the load exception register.
+
+77
+00:03:51,005 --> 00:03:55,541
+Every failed record gets an entry: the wave and file, the
+
+78
+00:03:55,541 --> 00:03:59,680
+record key, the error, the root cause, the resolution, the
+
+79
+00:03:59,680 --> 00:04:02,147
+outcome and a named owner.
+
+80
+00:04:02,147 --> 00:04:03,102
+For example,
+
+81
+00:04:03,102 --> 00:04:07,240
+an asset rejected because its asset type was missing turns
+
+82
+00:04:07,240 --> 00:04:11,299
+out to be a classification with no value mapping.
+
+83
+00:04:11,299 --> 00:04:15,039
+The mapping is added, the record is reloaded, and
+
+84
+00:04:15,039 --> 00:04:17,108
+the entry is closed.
+
+85
+00:04:17,108 --> 00:04:21,644
+A summary of this register is the answer to the board's
+
+86
+00:04:21,644 --> 00:04:24,509
+question about errors during the migration.
+
+87
+00:04:24,509 --> 00:04:26,658
+This video is general information,
+
+88
+00:04:26,658 --> 00:04:29,125
+not professional or legal advice.
+
+89
+00:04:29,125 --> 00:04:32,468
+Always confirm details with official guidance and the
+
+90
+00:04:32,468 --> 00:04:33,741
+vendor's documentation.
+
+91
+00:04:33,741 --> 00:04:39,079
+Read the full article at www.scaitechs.com, in Insights.
+
+92
+00:04:39,079 --> 00:04:43,373
+Next in the series, episode six: Issues,
+
+93
+00:04:43,373 --> 00:04:46,390
+Pitfalls and Lessons Learned.
+
+94
+00:04:46,390 --> 00:04:49,988
+Subscribe to follow the series.
+
+95
+00:04:49,988 --> 00:04:52,425
+Thanks for watching.
+

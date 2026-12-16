@@ -1,0 +1,856 @@
+1
+00:00:00,000 --> 00:00:01,599
+SCAITECHS.
+
+2
+00:00:01,599 --> 00:00:06,979
+Maximo Application Suite 9 Integration, episode three:
+
+3
+00:00:06,979 --> 00:00:10,032
+secure data exchange.
+
+4
+00:00:10,032 --> 00:00:13,194
+An integration user copied from an administrator.
+
+5
+00:00:13,194 --> 00:00:15,585
+A key that never expires.
+
+6
+00:00:15,585 --> 00:00:17,591
+A certificate nobody tracks.
+
+7
+00:00:17,591 --> 00:00:20,753
+A file left on a shared drive.
+
+8
+00:00:20,753 --> 00:00:25,072
+When we review an estate, the findings are rarely exotic.
+
+9
+00:00:25,072 --> 00:00:27,540
+Integrations move critical asset data under
+
+10
+00:00:27,540 --> 00:00:29,622
+accounts nobody signs in with,
+
+11
+00:00:29,622 --> 00:00:32,399
+which makes them easy to forget.
+
+12
+00:00:32,399 --> 00:00:34,117
+The principle is simple:
+
+13
+00:00:34,117 --> 00:00:36,537
+partners never reach Manage directly.
+
+14
+00:00:36,537 --> 00:00:39,035
+An API gateway handles partner authentication,
+
+15
+00:00:39,035 --> 00:00:40,675
+quotas and allow-lists.
+
+16
+00:00:40,675 --> 00:00:43,173
+An integration layer handles file transfer,
+
+17
+00:00:43,173 --> 00:00:44,813
+mapping and retries.
+
+18
+00:00:44,813 --> 00:00:47,701
+Manage sees a small number of well-defined
+
+19
+00:00:47,701 --> 00:00:48,951
+integration users.
+
+20
+00:00:48,951 --> 00:00:52,230
+Outbound calls leave through a known path, and
+
+21
+00:00:52,230 --> 00:00:55,821
+every component sends its logs to one place.
+
+22
+00:00:55,821 --> 00:01:00,193
+Each pattern in this episode is simple on its own.
+
+23
+00:01:00,193 --> 00:01:03,862
+The value comes from applying all of them, consistently,
+
+24
+00:01:03,862 --> 00:01:05,502
+to every interface.
+
+25
+00:01:05,502 --> 00:01:08,911
+Every hop should use TLS 1.2 or higher,
+
+26
+00:01:08,911 --> 00:01:12,644
+including connections that stay inside a corporate network.
+
+27
+00:01:12,644 --> 00:01:14,429
+In Maximo Application Suite,
+
+28
+00:01:14,429 --> 00:01:17,838
+inbound TLS terminates at the OpenShift route, or
+
+29
+00:01:17,838 --> 00:01:20,841
+at a gateway in front of it,
+
+30
+00:01:20,841 --> 00:01:24,980
+using the suite certificates that the platform team manages.
+
+31
+00:01:24,980 --> 00:01:26,360
+For outbound HTTPS,
+
+32
+00:01:26,360 --> 00:01:30,093
+Manage needs to trust the partner's certificate chain.
+
+33
+00:01:30,093 --> 00:01:34,638
+The WebSphere trust store of Maximo 7.6 no longer exists.
+
+34
+00:01:34,638 --> 00:01:35,206
+Instead,
+
+35
+00:01:35,206 --> 00:01:39,020
+you import certificates in PEM format into the Manage
+
+36
+00:01:39,020 --> 00:01:41,212
+configuration of the workspace, and
+
+37
+00:01:41,212 --> 00:01:43,728
+the operator updates the pods.
+
+38
+00:01:43,728 --> 00:01:46,730
+Import the full chain the partner presents:
+
+39
+00:01:46,730 --> 00:01:50,464
+intermediate and root, as well as the leaf.
+
+40
+00:01:50,464 --> 00:01:55,090
+Give each one an alias that says whose it is and
+
+41
+00:01:55,090 --> 00:01:56,875
+when it expires, and
+
+42
+00:01:56,875 --> 00:02:00,284
+record the expiry date in the interface catalogue,
+
+43
+00:02:00,284 --> 00:02:04,017
+with an alert 30 to 60 days ahead.
+
+44
+00:02:04,017 --> 00:02:08,237
+On mutual TLS: when a partner presents a client certificate,
+
+45
+00:02:08,237 --> 00:02:11,240
+validate it at the API gateway, and
+
+46
+00:02:11,240 --> 00:02:15,379
+have the gateway call Manage with an API key.
+
+47
+00:02:15,379 --> 00:02:18,788
+When a partner requires Manage to present a
+
+48
+00:02:18,788 --> 00:02:20,168
+client certificate outbound,
+
+49
+00:02:20,168 --> 00:02:24,307
+hold that certificate in the gateway or integration layer.
+
+50
+00:02:24,307 --> 00:02:27,715
+Prove any custom approach with the platform team
+
+51
+00:02:27,715 --> 00:02:29,825
+before committing to it.
+
+52
+00:02:29,825 --> 00:02:34,046
+And never use trust-all settings in scripts to make a
+
+53
+00:02:34,046 --> 00:02:36,156
+certificate error go away.
+
+54
+00:02:36,156 --> 00:02:39,889
+It removes the protection TLS exists to provide.
+
+55
+00:02:39,889 --> 00:02:42,756
+An API key is a bearer secret:
+
+56
+00:02:42,756 --> 00:02:46,321
+anyone holding it acts as that Manage user.
+
+57
+00:02:46,321 --> 00:02:47,948
+Four rules apply.
+
+58
+00:02:47,948 --> 00:02:51,978
+One integration user and one key per partner and purpose,
+
+59
+00:02:51,978 --> 00:02:53,218
+never shared.
+
+60
+00:02:53,218 --> 00:02:55,310
+An expiry on every key,
+
+61
+00:02:55,310 --> 00:02:58,875
+with the rotation date in the operations calendar.
+
+62
+00:02:58,875 --> 00:03:02,517
+Storage only in a vault, never in Git, email,
+
+63
+00:03:02,517 --> 00:03:04,144
+tickets or spreadsheets.
+
+64
+00:03:04,144 --> 00:03:07,399
+And a written revocation runbook: delete the key,
+
+65
+00:03:07,399 --> 00:03:12,126
+confirm a 401, issue a new key, and notify the partner.
+
+66
+00:03:12,126 --> 00:03:14,606
+Manage allows one key per user,
+
+67
+00:03:14,606 --> 00:03:19,023
+so rotating a key in place means a gap while the
+
+68
+00:03:19,023 --> 00:03:20,263
+partner switches.
+
+69
+00:03:20,263 --> 00:03:23,518
+Avoid that with two integration users per partner,
+
+70
+00:03:23,518 --> 00:03:26,695
+identical in security, and alternate between them.
+
+71
+00:03:26,695 --> 00:03:30,337
+Also set the system properties that block keys for
+
+72
+00:03:30,337 --> 00:03:32,042
+powerful system accounts, and
+
+73
+00:03:32,042 --> 00:03:35,219
+keep key encryption at rest switched on.
+
+74
+00:03:35,219 --> 00:03:38,474
+Only allow externally generated keys where a vault
+
+75
+00:03:38,474 --> 00:03:40,876
+produces them under strict control.
+
+76
+00:03:40,876 --> 00:03:43,761
+Integration users created by copying an administrator
+
+77
+00:03:43,761 --> 00:03:47,347
+can read and change everything, at every site.
+
+78
+00:03:47,347 --> 00:03:47,893
+Instead,
+
+79
+00:03:47,893 --> 00:03:51,557
+create a security group per interface or partner that
+
+80
+00:03:51,557 --> 00:03:55,222
+grants only the object structures and signature options the
+
+81
+00:03:55,222 --> 00:03:58,419
+interface needs, restricted to the relevant sites.
+
+82
+00:03:58,419 --> 00:04:01,303
+Enable the option to use the object
+
+83
+00:04:01,303 --> 00:04:02,941
+structure for authorisation.
+
+84
+00:04:02,941 --> 00:04:05,046
+You can then grant read,
+
+85
+00:04:05,046 --> 00:04:08,320
+insert or save rights on that structure without
+
+86
+00:04:08,320 --> 00:04:09,958
+exposing any application.
+
+87
+00:04:09,958 --> 00:04:12,063
+No access to administrative object
+
+88
+00:04:12,063 --> 00:04:14,558
+structures such as API keys, users,
+
+89
+00:04:14,558 --> 00:04:16,975
+security groups or system properties.
+
+90
+00:04:16,975 --> 00:04:19,470
+Data restrictions on sensitive fields the
+
+91
+00:04:19,470 --> 00:04:21,497
+integration must never read.
+
+92
+00:04:21,497 --> 00:04:23,212
+No start centre, and
+
+93
+00:04:23,212 --> 00:04:27,188
+no user interface access where it can be avoided.
+
+94
+00:04:27,188 --> 00:04:29,293
+And a quarterly access review,
+
+95
+00:04:29,293 --> 00:04:33,270
+plus an immediate one when a partner relationship ends.
+
+96
+00:04:33,270 --> 00:04:34,985
+In Maximo Application Suite,
+
+97
+00:04:34,985 --> 00:04:38,649
+integration users are managed like any other user, and
+
+98
+00:04:38,649 --> 00:04:43,015
+from version 9.2 they are stored in the Manage database.
+
+99
+00:04:43,015 --> 00:04:47,070
+How they count for AppPoints depends on your licence terms,
+
+100
+00:04:47,070 --> 00:04:50,734
+so confirm the entitlement type with the licence owner
+
+101
+00:04:50,734 --> 00:04:53,541
+before you create them in bulk.
+
+102
+00:04:53,541 --> 00:04:55,668
+Credentials for outbound end points,
+
+103
+00:04:55,668 --> 00:04:59,371
+Kafka and SFTP tend to drift into automation scripts,
+
+104
+00:04:59,371 --> 00:05:01,814
+plain system properties or spreadsheets.
+
+105
+00:05:01,814 --> 00:05:06,620
+Store each secret once, and inject it where it is needed.
+
+106
+00:05:06,620 --> 00:05:10,323
+In Manage, mark end point password properties as encrypted,
+
+107
+00:05:10,323 --> 00:05:13,553
+rather than holding them in clear text.
+
+108
+00:05:13,553 --> 00:05:15,680
+Platform secrets, such as database,
+
+109
+00:05:15,680 --> 00:05:17,808
+Kafka and object storage credentials,
+
+110
+00:05:17,808 --> 00:05:20,723
+are OpenShift secrets managed by the Maximo
+
+111
+00:05:20,723 --> 00:05:22,456
+Application Suite operators, and
+
+112
+00:05:22,456 --> 00:05:24,977
+many organisations add an external vault
+
+113
+00:05:24,977 --> 00:05:27,026
+synchronised into the cluster.
+
+114
+00:05:27,026 --> 00:05:31,123
+Keep a secrets inventory per interface: what the secret is,
+
+115
+00:05:31,123 --> 00:05:35,929
+where it lives, who owns it, and how often it rotates.
+
+116
+00:05:35,929 --> 00:05:39,137
+Object structures copied from the shipped MXAPI structures
+
+117
+00:05:39,137 --> 00:05:42,345
+expose far more fields than a partner needs,
+
+118
+00:05:42,345 --> 00:05:44,407
+often including names, phone numbers,
+
+119
+00:05:44,407 --> 00:05:46,393
+addresses or labour rates.
+
+120
+00:05:46,393 --> 00:05:48,455
+Build interface-specific object structures with
+
+121
+00:05:48,455 --> 00:05:52,427
+only the fields required, and classify each field as public,
+
+122
+00:05:52,427 --> 00:05:54,413
+internal, confidential or personal.
+
+123
+00:05:54,413 --> 00:05:55,329
+On REST,
+
+124
+00:05:55,329 --> 00:05:58,843
+agree explicit field lists in the interface contract.
+
+125
+00:05:58,843 --> 00:06:02,432
+On outbound, exclude fields in the object structure, and
+
+126
+00:06:02,432 --> 00:06:05,182
+blank values per partner where necessary.
+
+127
+00:06:05,182 --> 00:06:09,154
+Encrypting business fields within a payload in transit is a
+
+128
+00:06:09,154 --> 00:06:11,522
+job for the integration layer.
+
+129
+00:06:11,522 --> 00:06:15,111
+Record the lawful basis and retention for any personal
+
+130
+00:06:15,111 --> 00:06:18,701
+data in the interface specification, mask payloads in logs,
+
+131
+00:06:18,701 --> 00:06:21,527
+and never copy production data into test
+
+132
+00:06:21,527 --> 00:06:23,513
+environments without masking it.
+
+133
+00:06:23,513 --> 00:06:28,270
+An API gateway in front of the Manage API gives you partner
+
+134
+00:06:28,270 --> 00:06:31,109
+authentication with OAuth or mutual TLS, quotas,
+
+135
+00:06:31,109 --> 00:06:33,564
+IP allow-lists and consistent logging, and
+
+136
+00:06:33,564 --> 00:06:37,170
+keeps the Manage API key inside the gateway's vault,
+
+137
+00:06:37,170 --> 00:06:39,549
+rather than at the partner.
+
+138
+00:06:39,549 --> 00:06:42,388
+Restrict the Manage route itself to private
+
+139
+00:06:42,388 --> 00:06:44,076
+ingress where possible, and
+
+140
+00:06:44,076 --> 00:06:47,222
+keep administrative paths off the public internet.
+
+141
+00:06:47,222 --> 00:06:50,751
+Agree with the platform team where allow-lists live.
+
+142
+00:06:50,751 --> 00:06:53,974
+Settings added directly to routes that the operators
+
+143
+00:06:53,974 --> 00:06:56,045
+manage may not survive reconciliation,
+
+144
+00:06:56,045 --> 00:07:00,726
+so a gateway or load balancer is usually the safer place.
+
+145
+00:07:00,726 --> 00:07:02,030
+For outbound traffic,
+
+146
+00:07:02,030 --> 00:07:04,485
+egress rules should list every external
+
+147
+00:07:04,485 --> 00:07:06,557
+host Manage may call, and
+
+148
+00:07:06,557 --> 00:07:10,163
+an egress proxy or fixed IP gives partners a
+
+149
+00:07:10,163 --> 00:07:12,158
+stable address to allow-list.
+
+150
+00:07:12,158 --> 00:07:14,613
+Prefer private connectivity to cloud partners
+
+151
+00:07:14,613 --> 00:07:16,992
+where the data is sensitive.
+
+152
+00:07:16,992 --> 00:07:21,260
+When a partner disputes what was sent, you need evidence.
+
+153
+00:07:21,260 --> 00:07:24,461
+Enable Message Tracking on queued interfaces that matter,
+
+154
+00:07:24,461 --> 00:07:26,443
+with a purge policy.
+
+155
+00:07:26,443 --> 00:07:30,025
+For REST, generate a correlation ID at the caller,
+
+156
+00:07:30,025 --> 00:07:33,988
+log it at the gateway and the integration layer, and
+
+157
+00:07:33,988 --> 00:07:36,427
+where useful store the partner's reference
+
+158
+00:07:36,427 --> 00:07:38,408
+on the Manage record.
+
+159
+00:07:38,408 --> 00:07:41,228
+Use electronic audit on business-critical attributes, and
+
+160
+00:07:41,228 --> 00:07:45,191
+rely on the integration user's name in change history to
+
+161
+00:07:45,191 --> 00:07:48,316
+show which changes came through an interface.
+
+162
+00:07:48,316 --> 00:07:51,517
+Logs in Maximo Application Suite are pod logs,
+
+163
+00:07:51,517 --> 00:07:54,718
+which vanish on restart unless forwarded to a
+
+164
+00:07:54,718 --> 00:07:55,937
+central platform.
+
+165
+00:07:55,937 --> 00:07:58,681
+Set up log forwarding before go-live.
+
+166
+00:07:58,681 --> 00:08:01,200
+Many partners still exchange files.
+
+167
+00:08:01,200 --> 00:08:04,613
+Use SFTP with key-based authentication, and a separate,
+
+168
+00:08:04,613 --> 00:08:06,725
+restricted account per partner.
+
+169
+00:08:06,725 --> 00:08:10,544
+Encrypt and sign confidential files with PGP outside Manage,
+
+170
+00:08:10,544 --> 00:08:13,957
+publish a checksum or manifest per file, and
+
+171
+00:08:13,957 --> 00:08:16,151
+reject anything that fails decryption,
+
+172
+00:08:16,151 --> 00:08:17,858
+signature or checksum.
+
+173
+00:08:17,858 --> 00:08:21,189
+Name files with interface, timestamp and sequence.
+
+174
+00:08:21,189 --> 00:08:24,927
+Detect duplicates, so each file is processed once.
+
+175
+00:08:24,927 --> 00:08:27,933
+Archive originals for the retention period, and
+
+176
+00:08:27,933 --> 00:08:29,233
+quarantine failures.
+
+177
+00:08:29,233 --> 00:08:31,021
+In Maximo Application Suite,
+
+178
+00:08:31,021 --> 00:08:34,840
+file end points read and write to a persistent
+
+179
+00:08:34,840 --> 00:08:37,440
+volume rather than a server disk,
+
+180
+00:08:37,440 --> 00:08:41,259
+so an integration layer or managed file transfer service
+
+181
+00:08:41,259 --> 00:08:44,591
+usually moves files between SFTP and Manage.
+
+182
+00:08:44,591 --> 00:08:47,507
+The anti-patterns we find most often.
+
+183
+00:08:47,507 --> 00:08:50,909
+An administrator account, or a named person's account,
+
+184
+00:08:50,909 --> 00:08:53,907
+used by an interface: unlimited access, a
+
+185
+00:08:53,907 --> 00:08:58,443
+broken audit trail, and a failure when that person leaves.
+
+186
+00:08:58,443 --> 00:09:01,035
+One key shared by several partners,
+
+187
+00:09:01,035 --> 00:09:04,032
+so one partner cannot be revoked without
+
+188
+00:09:04,032 --> 00:09:05,733
+stopping the others.
+
+189
+00:09:05,733 --> 00:09:07,920
+Keys passed in the URL,
+
+190
+00:09:07,920 --> 00:09:12,457
+where they end up in proxy logs and monitoring tools.
+
+191
+00:09:12,457 --> 00:09:16,588
+Keys that never expire and have no named owner.
+
+192
+00:09:16,588 --> 00:09:19,180
+Retrying authentication failures in a loop,
+
+193
+00:09:19,180 --> 00:09:23,311
+which floods logs and can look like an attack.
+
+194
+00:09:23,311 --> 00:09:26,713
+Plain FTP or shared drives for files with
+
+195
+00:09:26,713 --> 00:09:28,819
+operational or personal data.
+
+196
+00:09:28,819 --> 00:09:32,546
+And production data copied to test without masking.
+
+197
+00:09:32,546 --> 00:09:36,272
+None of these needs new technology to fix.
+
+198
+00:09:36,272 --> 00:09:39,593
+Each needs an owner and a routine.
+
+199
+00:09:39,593 --> 00:09:43,468
+A security review starts from the interface catalogue.
+
+200
+00:09:43,468 --> 00:09:46,586
+We check each interface against these patterns:
+
+201
+00:09:46,586 --> 00:09:50,967
+who the integration user is and what it can reach,
+
+202
+00:09:50,967 --> 00:09:54,505
+where its key lives and when it expires,
+
+203
+00:09:54,505 --> 00:09:58,465
+which certificates it depends on, what data it carries,
+
+204
+00:09:58,465 --> 00:10:02,762
+how it reaches Manage, and where its logs go.
+
+205
+00:10:02,762 --> 00:10:06,300
+The output is a per-interface security checklist, a
+
+206
+00:10:06,300 --> 00:10:08,996
+remediation list ranked by exposure, and
+
+207
+00:10:08,996 --> 00:10:11,271
+documented routines for key rotation,
+
+208
+00:10:11,271 --> 00:10:14,388
+certificate renewal, access review and incident revocation,
+
+209
+00:10:14,388 --> 00:10:18,685
+that the operations team can run on its own.
+
+210
+00:10:18,685 --> 00:10:22,147
+The full article is at scaitechs.com, in Insights.
+
+211
+00:10:22,147 --> 00:10:24,555
+Next in the series, episode four:
+
+212
+00:10:24,555 --> 00:10:26,136
+lightweight integration governance.
+
+213
+00:10:26,136 --> 00:10:28,469
+Subscribe to follow the series.
+
+214
+00:10:28,469 --> 00:10:30,049
+Thanks for watching.
+

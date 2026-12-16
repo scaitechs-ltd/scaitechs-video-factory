@@ -1,0 +1,75 @@
+name: Article draft (Gemini fallback)
+
+# v1.3 14 Dec 2026 (autopilot; first v1.0): drafting worker that does not depend on Zapier.
+# Queue: push a job file queue/<CODE>.json ({"code","title","brief","version","date","notes"}) to the branch "drafts".
+# Every queued job without out/<CODE>.json.age is drafted in parallel (one matrix leg per job).
+# Output is ENCRYPTED with age to tools/drafts_age_recipient.txt (public key) and committed to the "drafts" branch as
+# out/<CODE>.json.age. The private key lives only in the private Drive Handover folder. Plain drafts never touch the repo.
+on:
+  push:
+    branches: [drafts]
+    paths: ["queue/*.json"]
+  workflow_dispatch:
+  schedule:
+    - cron: "10 8 * * *"   # v1.3: just after the Gemini free-tier daily reset (midnight Pacific); drafts jobs held with not_before
+
+permissions:
+  contents: write
+
+concurrency:
+  group: article-draft
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      codes: ${{ steps.p.outputs.codes }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: drafts }
+      - id: p
+        run: |
+          # v1.3: a job may carry "not_before" (ISO UTC) to wait for the next quota window (fresh Gemini quota = grounded drafts)
+          now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          codes=$(for f in queue/*.json; do c=$(basename "$f" .json); [ -f "out/$c.json.age" ] && continue
+                  nb=$(jq -r '.not_before // ""' "$f"); if [ -n "$nb" ] && [[ "$now" < "$nb" ]]; then echo "held until $nb: $c" >&2; continue; fi
+                  echo "$c"; done | jq -R . | jq -sc .)
+          echo "codes=$codes" >> "$GITHUB_OUTPUT"; echo "pending: $codes"
+
+  draft:
+    needs: plan
+    if: needs.plan.outputs.codes != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30   # expected 3-8 min; two Gemini models x 3 attempts with backoff
+    strategy:
+      fail-fast: false
+      max-parallel: 1     # free tier allows few requests per minute; one job at a time
+      matrix:
+        code: ${{ fromJson(needs.plan.outputs.codes) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: drafts }
+      - run: pip install requests && sudo apt-get install -y age >/dev/null
+      - name: Draft, review, revise
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_DRAFT_MODEL }}
+        run: |
+          python3 tools/article_draft_gemini.py "queue/${{ matrix.code }}.json" "$RUNNER_TEMP/out.json"
+          mkdir -p out
+          age -r "$(cat tools/drafts_age_recipient.txt)" -o "out/${{ matrix.code }}.json.age" "$RUNNER_TEMP/out.json"
+          rm -f "$RUNNER_TEMP/out.json"
+          python3 - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          print("Draft ${{ matrix.code }} encrypted to out/${{ matrix.code }}.json.age")
+          EOF
+      - name: Keep encrypted copy as artifact (backup if the push fails)
+        uses: actions/upload-artifact@v4
+        with: { name: "draft-${{ matrix.code }}", path: "out/${{ matrix.code }}.json.age", retention-days: 14 }
+      - name: Commit encrypted draft
+        run: |
+          git config user.name "scaitechs-drafter"; git config user.email "actions@users.noreply.github.com"
+          git add -f "out/${{ matrix.code }}.json.age"   # v1.3: out/ is in .gitignore (v1.0-v1.2 lost E04/E06/F02 here)
+          git commit -m "Encrypted draft ${{ matrix.code }} [drafter]"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin drafts && git push -q origin HEAD:drafts && exit 0; sleep $((i*7)); done; exit 1

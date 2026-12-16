@@ -1,0 +1,212 @@
+{
+ "name": "MAS92_Ep01_v1.6_Reel_v1.0",
+ "episode": "MAS92_Ep01_v1.6",
+ "title": "Moving Maximo 7.6 from Oracle to DB2 on Azure",
+ "series": "Moving to Maximo Application Suite 9.2",
+ "episode_label": "Episode 1 of 9",
+ "theme": "maximo",
+ "presenter": "M3",
+ "engine": "auto",
+ "style": 2,
+ "hook": "Many Maximo 7.6 estates still run on Oracle. IBM stopped fixes and support for Maximo 7.6.0 on 30 September 2021, so moving to Maximo Application Suite is overdue. Migrating to DB2 on Azure requires careful sequencing to avoid turning one project into two failures.",
+ "chapters": [
+  {
+   "title": "Where It Fits",
+   "narration": "Here is where this architecture fits. On the left is on-premises Maximo 7.6 with its WebSphere servers, database, reports, and integrations. On the right is Maximo Application Suite 9.2 on Red Hat OpenShift on Azure, linked by migrating data from Oracle to DB2.",
+   "visual": {
+    "type": "flow",
+    "items": [
+     {
+      "title": "On-premises Maximo 7.6",
+      "body": "WebSphere servers, Oracle database, reports, integrations"
+     },
+     {
+      "title": "Migration path",
+      "body": "Sequenced database conversion and platform upgrade"
+     },
+     {
+      "title": "Maximo Application Suite 9.2",
+      "body": "Red Hat OpenShift on Azure"
+     },
+     {
+      "title": "Database move",
+      "body": "Oracle to DB2 on Azure"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Why Move Off Oracle",
+   "narration": "Oracle is not forced out, as Maximo Manage continues to support Oracle, SQL Server, and DB2. Moving to DB2 is a conscious choice driven by operating model, suite alignment, and licence savings.",
+   "visual": {
+    "type": "cards",
+    "items": [
+     {
+      "title": "Oracle is supported",
+      "body": "Maximo Manage supports Oracle, SQL Server, and DB2"
+     },
+     {
+      "title": "Licence reduction",
+      "body": "Remove a separately licensed Oracle estate"
+     },
+     {
+      "title": "Suite alignment",
+      "body": "Native database automated by suite tooling"
+     },
+     {
+      "title": "Landing zone",
+      "body": "Simpler architecture on Azure"
+     }
+    ]
+   }
+  },
+  {
+   "title": "The Sequencing Rule",
+   "narration": "One foundational IBM rule shapes your plan. You cannot upgrade an Oracle-based Maximo Asset Management directly into a DB2-based Maximo Manage instance. The database platform change is a separate migration, executed either before or after the upgrade, but never inside the upgrade process itself.",
+   "visual": {
+    "type": "cards",
+    "items": [
+     {
+      "title": "No in-place platform change",
+      "body": "Oracle-based 7.6 cannot upgrade directly to DB2 Manage"
+     },
+     {
+      "title": "Separate migration",
+      "body": "Execute conversion before or after the upgrade"
+     },
+     {
+      "title": "No IBM conversion tool",
+      "body": "Prove community procedures in rehearsal"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Data Move Pattern",
+   "narration": "With no official conversion tool, we recommend a seven-step migration pattern. First, freeze the source release so target and source share identical fix packs and add-ons.",
+   "visual": {
+    "type": "flow",
+    "items": [
+     {
+      "title": "1. Freeze release",
+      "body": "Identical release, fix pack, and add-ons"
+     },
+     {
+      "title": "2. Clean DB2 schema",
+      "body": "Generated directly by Maximo"
+     },
+     {
+      "title": "3. Custom objects",
+      "body": "Deployed via Database Configuration"
+     },
+     {
+      "title": "4. Compare metadata",
+      "body": "Verify MAXOBJECT, MAXATTRIBUTE, and MAXSEQUENCE"
+     },
+     {
+      "title": "5. Move data",
+      "body": "Table by table with constraints held"
+     }
+    ]
+   }
+  },
+  {
+   "title": "The PL/SQL Estate",
+   "narration": "The heaviest migration costs sit in custom SQL, reports, and legacy PL/SQL code. Build an inventory from the data dictionary and identify every caller to decide whether to retire, replace, or convert. Replace trigger logic with native automation scripts, escalations, or cron tasks.",
+   "visual": {
+    "type": "flow",
+    "items": [
+     {
+      "title": "Inventory",
+      "body": "Data dictionary scan to identify all callers"
+     },
+     {
+      "title": "Retire",
+      "body": "Remove objects with no observed callers"
+     },
+     {
+      "title": "Replace",
+      "body": "Convert trigger logic into native automation scripts"
+     },
+     {
+      "title": "Convert",
+      "body": "Migrate remaining essential procedures"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Validation",
+   "narration": "Validation must be layered and automated so it executes identically across every rehearsal. Compare database structures, enforce zero-tolerance row count matches, and verify checksums across key ranges. Reconcile business totals, confirm sequences sit above the highest key, and run the Integrity Checker in report mode.",
+   "visual": {
+    "type": "cards",
+    "items": [
+     {
+      "title": "Structures",
+      "body": "Verify tables, columns, and data types"
+     },
+     {
+      "title": "Row counts",
+      "body": "Enforce zero tolerance across all tables"
+     },
+     {
+      "title": "Checksums",
+      "body": "Compare hash values across key ranges"
+     },
+     {
+      "title": "Business totals",
+      "body": "Reconcile work orders, inventory, and purchase orders"
+     },
+     {
+      "title": "Sequences",
+      "body": "Confirm sequences exceed highest allocated keys"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Top Risks",
+   "narration": "Six primary risks demand attention on your register. Watch for undocumented external callers reading Oracle directly, underestimated PL/SQL inventories, and unaligned sequences causing duplicate keys. Guard against shifted date mappings, multi-byte text truncation in DB2, and leaving circular logging active before go-live.",
+   "visual": {
+    "type": "cards",
+    "items": [
+     {
+      "title": "Hidden callers",
+      "body": "Direct database integrations breaking at cutover"
+     },
+     {
+      "title": "PL/SQL volume",
+      "body": "Code conversion estate larger than planned"
+     },
+     {
+      "title": "Key collisions",
+      "body": "Unsynchronised sequences generating duplicate keys"
+     },
+     {
+      "title": "Date offsets",
+      "body": "Mismatched timestamp and date conversions"
+     },
+     {
+      "title": "Text truncation",
+      "body": "Multi-byte character expansion exceeding column limits"
+     }
+    ]
+   }
+  }
+ ],
+ "why": "Automated layered validation guarantees that rehearsal findings remain repeatable and measurable.",
+ "cta": "Full video on scaitechs.com",
+ "disclaimer": "General information only, not professional advice. © SCAITECHS LTD.",
+ "avatar": {
+  "engine": "none",
+  "label": "AI presenter (synthetic, not a real person)",
+  "segments": [
+   "hook",
+   "title",
+   "why",
+   "cta"
+  ]
+ },
+ "max_seconds": 179,
+ "locked": false
+}
