@@ -1,0 +1,2075 @@
+{
+ "series_label": "BIRT Reporting in Maximo Application Suite 9.2",
+ "script": "script.md",
+ "sections": [
+  {
+   "id": "00",
+   "chapter": null,
+   "scenes": [
+    {
+     "chrome": "dark",
+     "title": "Hands-On BIRT Migration from Maximo 7.6 to Maximo Application Suite 9.2",
+     "subtitle": "SCAITECHS LTD · Data Analytics, Engineering and Solution Architecture",
+     "kicker": "BIRT Reporting in Maximo Application Suite 9.2 · Episode 1 of 7"
+    }
+   ]
+  },
+  {
+   "id": "01",
+   "chapter": "Why this guide",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "The Workbench Route",
+     "elements": [
+      {
+       "id": "c0",
+       "type": "box",
+       "x": 50,
+       "y": 40,
+       "w": 815,
+       "h": 294,
+       "title": "Inventory and triage",
+       "body": "Usage, owners, three buckets",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g01"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c1",
+       "type": "box",
+       "x": 895,
+       "y": 40,
+       "w": 815,
+       "h": 294,
+       "title": "Designer, import and security",
+       "body": "Matching versions, libraries first, where-clauses",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g01"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c2",
+       "type": "box",
+       "x": 50,
+       "y": 364,
+       "w": 815,
+       "h": 294,
+       "title": "Processing, testing, cut-over",
+       "body": "Report bundle, evidence, rollback",
+       "style": "navy",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g01"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c3",
+       "type": "box",
+       "x": 895,
+       "y": 364,
+       "w": 815,
+       "h": 294,
+       "title": "AI guardrail",
+       "body": "People review · client data out of public models · checked against real results",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g01"
+       ],
+       "pad": 26
+      }
+     ],
+     "steps": [
+      {
+       "at": "how many are still used",
+       "op": "fade",
+       "ids": [
+        "c0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "the practical steps",
+       "op": "fade",
+       "ids": [
+        "c1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "the practical steps",
+       "op": "spotlight",
+       "group": "g01",
+       "ids": [
+        "c1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "For each step",
+       "op": "fade",
+       "ids": [
+        "c2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "For each step",
+       "op": "spotlight",
+       "group": "g01",
+       "ids": [
+        "c2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "The guardrail is the same every time",
+       "op": "fade",
+       "ids": [
+        "c3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "The guardrail is the same every time",
+       "op": "spotlight",
+       "group": "g01",
+       "ids": [
+        "c3"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "end -2.0s",
+       "op": "undim",
+       "group": "g01"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "chapter": "Inventory",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "An Honest Inventory",
+     "elements": [
+      {
+       "id": "c0",
+       "type": "box",
+       "x": 50,
+       "y": 149,
+       "w": 533,
+       "h": 400,
+       "title": "REPORTUSAGELOG",
+       "body": "Run counts · last run · distinct users · average runtime, twelve months or more",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g02"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c1",
+       "type": "box",
+       "x": 613,
+       "y": 149,
+       "w": 533,
+       "h": 400,
+       "title": "Blind spot: REST runs",
+       "body": "May not appear in the log; ask the integration owners",
+       "style": "amber",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g02"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c2",
+       "type": "box",
+       "x": 1177,
+       "y": 149,
+       "w": 533,
+       "h": 400,
+       "title": "A named business owner",
+       "body": "For every report",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g02"
+       ],
+       "pad": 26
+      }
+     ],
+     "steps": [
+      {
+       "at": "Start by pulling the usage history",
+       "op": "fade",
+       "ids": [
+        "c0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Know the blind spots",
+       "op": "fade",
+       "ids": [
+        "c1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Know the blind spots",
+       "op": "spotlight",
+       "group": "g02",
+       "ids": [
+        "c1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "give every report a named business owner",
+       "op": "fade",
+       "ids": [
+        "c2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "give every report a named business owner",
+       "op": "spotlight",
+       "group": "g02",
+       "ids": [
+        "c2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "end -2.0s",
+       "op": "undim",
+       "group": "g02"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "chapter": "Triage",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Triage into Three Buckets",
+     "elements": [
+      {
+       "id": "n0",
+       "type": "box",
+       "x": 60,
+       "y": 60,
+       "w": 500,
+       "h": 320,
+       "title": "Retire",
+       "body": "No runs · no owner · duplicate",
+       "style": "red",
+       "opacity": 0.48,
+       "title_size": 32,
+       "body_size": 24,
+       "groups": [
+        "f03"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "a0",
+       "type": "arrow",
+       "x1": 566.0,
+       "y1": 220.0,
+       "x2": 624.0,
+       "y2": 220.0,
+       "groups": [
+        "f03"
+       ]
+      },
+      {
+       "id": "n1",
+       "type": "box",
+       "x": 630,
+       "y": 60,
+       "w": 500,
+       "h": 320,
+       "title": "Rebuild",
+       "body": "Fragile, deprecated scripting, or better as a standard report, saved query or dashboard",
+       "style": "amber",
+       "opacity": 0.48,
+       "title_size": 32,
+       "body_size": 24,
+       "groups": [
+        "f03"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "a1",
+       "type": "arrow",
+       "x1": 1136.0,
+       "y1": 220.0,
+       "x2": 1194.0,
+       "y2": 220.0,
+       "groups": [
+        "f03"
+       ]
+      },
+      {
+       "id": "n2",
+       "type": "box",
+       "x": 1200,
+       "y": 60,
+       "w": 500,
+       "h": 320,
+       "title": "Migrate",
+       "body": "Needed and sound: minimal change",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 32,
+       "body_size": 24,
+       "groups": [
+        "f03"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "band",
+       "type": "box",
+       "x": 60,
+       "y": 440,
+       "w": 1640,
+       "h": 170,
+       "title": "With AI: profile the rptdesign XML",
+       "body": "Approved infrastructure · strip connection details and data · spot-check in the designer",
+       "style": "dashed",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 22
+      }
+     ],
+     "steps": [
+      {
+       "at": "Retire: no runs",
+       "op": "spotlight",
+       "group": "f03",
+       "ids": [
+        "n0"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Rebuild: still needed",
+       "op": "spotlight",
+       "group": "f03",
+       "ids": [
+        "n1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Migrate: still needed",
+       "op": "spotlight",
+       "group": "f03",
+       "ids": [
+        "n2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "end -2.0s",
+       "op": "undim",
+       "group": "f03"
+      },
+      {
+       "at": "With AI",
+       "op": "fade",
+       "ids": [
+        "band"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "chapter": "Legacy designs",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Fragile Patterns to Find",
+     "elements": [
+      {
+       "id": "c0",
+       "type": "box",
+       "x": 50,
+       "y": 40,
+       "w": 815,
+       "h": 294,
+       "title": "Hard-coded paths and servers",
+       "body": "Absent inside a Maximo Application Suite pod",
+       "style": "amber",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g04"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c1",
+       "type": "box",
+       "x": 895,
+       "y": 40,
+       "w": 815,
+       "h": 294,
+       "title": "Database-specific SQL and custom Java",
+       "body": "Functions, classes on the classpath",
+       "style": "amber",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g04"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c2",
+       "type": "box",
+       "x": 50,
+       "y": 364,
+       "w": 815,
+       "h": 294,
+       "title": "One-paragraph description",
+       "body": "Purpose · tables · parameters · output",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g04"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c3",
+       "type": "box",
+       "x": 895,
+       "y": 364,
+       "w": 815,
+       "h": 294,
+       "title": "With AI: plain-English summary",
+       "body": "A draft: owner and developer confirm",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g04"
+       ],
+       "pad": 26
+      }
+     ],
+     "steps": [
+      {
+       "at": "hard-coded server names",
+       "op": "fade",
+       "ids": [
+        "c0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "direct SQL against database-specific functions",
+       "op": "fade",
+       "ids": [
+        "c1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "direct SQL against database-specific functions",
+       "op": "spotlight",
+       "group": "g04",
+       "ids": [
+        "c1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Write a one-paragraph description",
+       "op": "fade",
+       "ids": [
+        "c2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Write a one-paragraph description",
+       "op": "spotlight",
+       "group": "g04",
+       "ids": [
+        "c2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "With AI",
+       "op": "fade",
+       "ids": [
+        "c3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "With AI",
+       "op": "spotlight",
+       "group": "g04",
+       "ids": [
+        "c3"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "end -2.0s",
+       "op": "undim",
+       "group": "g04"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "chapter": "Designer set-up",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "One Reference Workstation",
+     "elements": [
+      {
+       "id": "c0",
+       "type": "box",
+       "x": 50,
+       "y": 40,
+       "w": 815,
+       "h": 294,
+       "title": "BIRT 4.21",
+       "body": "Manage in Maximo Application Suite 9.2; confirm for your exact release",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g05"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c1",
+       "type": "box",
+       "x": 895,
+       "y": 40,
+       "w": 815,
+       "h": 294,
+       "title": "Libraries from the target release",
+       "body": "Shared data source, styles, common elements",
+       "style": "navy",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g05"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c2",
+       "type": "box",
+       "x": 50,
+       "y": 364,
+       "w": 815,
+       "h": 294,
+       "title": "Source control",
+       "body": "Designs · libraries · resources: your rollback point",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g05"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c3",
+       "type": "box",
+       "x": 895,
+       "y": 364,
+       "w": 815,
+       "h": 294,
+       "title": "With AI: set-up checklist",
+       "body": "Tested on a clean workstation · no credentials in prompts",
+       "style": "amber",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g05"
+       ],
+       "pad": 26
+      }
+     ],
+     "steps": [
+      {
+       "at": "Match the designer to the runtime",
+       "op": "fade",
+       "ids": [
+        "c0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Point the designer's resource folder",
+       "op": "fade",
+       "ids": [
+        "c1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Point the designer's resource folder",
+       "op": "spotlight",
+       "group": "g05",
+       "ids": [
+        "c1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "source control",
+       "op": "fade",
+       "ids": [
+        "c2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "source control",
+       "op": "spotlight",
+       "group": "g05",
+       "ids": [
+        "c2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "With AI",
+       "op": "fade",
+       "ids": [
+        "c3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "With AI",
+       "op": "spotlight",
+       "group": "g05",
+       "ids": [
+        "c3"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "end -2.0s",
+       "op": "undim",
+       "group": "g05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "chapter": "Import",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Export, Clean and Import",
+     "elements": [
+      {
+       "id": "n0",
+       "type": "box",
+       "x": 60,
+       "y": 60,
+       "w": 358,
+       "h": 320,
+       "title": "One source of truth",
+       "body": "Files or database records",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f06"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "a0",
+       "type": "arrow",
+       "x1": 423.5,
+       "y1": 220.0,
+       "x2": 481.5,
+       "y2": 220.0,
+       "groups": [
+        "f06"
+       ]
+      },
+      {
+       "id": "n1",
+       "type": "box",
+       "x": 488,
+       "y": 60,
+       "w": 358,
+       "h": 320,
+       "title": "Libraries first",
+       "body": "Then report designs and resources",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f06"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "a1",
+       "type": "arrow",
+       "x1": 851.0,
+       "y1": 220.0,
+       "x2": 909.0,
+       "y2": 220.0,
+       "groups": [
+        "f06"
+       ]
+      },
+      {
+       "id": "n2",
+       "type": "box",
+       "x": 915,
+       "y": 60,
+       "w": 358,
+       "h": 320,
+       "title": "Confirm bulk method",
+       "body": "Check with IBM before hundreds of reports",
+       "style": "amber",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f06"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "a2",
+       "type": "arrow",
+       "x1": 1278.5,
+       "y1": 220.0,
+       "x2": 1336.5,
+       "y2": 220.0,
+       "groups": [
+        "f06"
+       ]
+      },
+      {
+       "id": "n3",
+       "type": "box",
+       "x": 1342,
+       "y": 60,
+       "w": 358,
+       "h": 320,
+       "title": "Register designs",
+       "body": "Archive carries code; Report Administration registers designs",
+       "style": "navy",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f06"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "band",
+       "type": "box",
+       "x": 60,
+       "y": 440,
+       "w": 1640,
+       "h": 170,
+       "title": "With AI: pre-import validation script",
+       "body": "Libraries exist · no absolute paths · parameter names match · reviewed, run on copies",
+       "style": "dashed",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 22
+      }
+     ],
+     "steps": [
+      {
+       "at": "Get a clean source of truth",
+       "op": "spotlight",
+       "group": "f06",
+       "ids": [
+        "n0"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Import libraries before reports",
+       "op": "spotlight",
+       "group": "f06",
+       "ids": [
+        "n1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "For bulk loads",
+       "op": "spotlight",
+       "group": "f06",
+       "ids": [
+        "n2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "The customisation archive delivers code",
+       "op": "spotlight",
+       "group": "f06",
+       "ids": [
+        "n3"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "end -2.0s",
+       "op": "undim",
+       "group": "f06"
+      },
+      {
+       "at": "With AI",
+       "op": "fade",
+       "ids": [
+        "band"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "chapter": "Resources",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Images, Fonts and Attachments",
+     "elements": [
+      {
+       "id": "c0",
+       "type": "box",
+       "x": 50,
+       "y": 40,
+       "w": 815,
+       "h": 294,
+       "title": "Images as report resources",
+       "body": "Imported with the design, not on a file system",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g07"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c1",
+       "type": "box",
+       "x": 895,
+       "y": 40,
+       "w": 815,
+       "h": 294,
+       "title": "Fonts",
+       "body": "Libra Bar Code 128 pre-installed; test any other",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g07"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c2",
+       "type": "box",
+       "x": 50,
+       "y": 364,
+       "w": 815,
+       "h": 294,
+       "title": "Attachments and printing",
+       "body": "New storage paths · with and without attachments · duplex",
+       "style": "amber",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g07"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c3",
+       "type": "box",
+       "x": 895,
+       "y": 364,
+       "w": 815,
+       "h": 294,
+       "title": "With AI: per-report checklist",
+       "body": "Confirmed by running the report in the target",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g07"
+       ],
+       "pad": 26
+      }
+     ],
+     "steps": [
+      {
+       "at": "import them with the design as report resources",
+       "op": "fade",
+       "ids": [
+        "c0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Libra Bar Code 128",
+       "op": "fade",
+       "ids": [
+        "c1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Libra Bar Code 128",
+       "op": "spotlight",
+       "group": "g07",
+       "ids": [
+        "c1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Attached documents in Manage",
+       "op": "fade",
+       "ids": [
+        "c2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Attached documents in Manage",
+       "op": "spotlight",
+       "group": "g07",
+       "ids": [
+        "c2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "With AI",
+       "op": "fade",
+       "ids": [
+        "c3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "With AI",
+       "op": "spotlight",
+       "group": "g07",
+       "ids": [
+        "c3"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "end -2.0s",
+       "op": "undim",
+       "group": "g07"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "08",
+   "chapter": "Security",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Keep Security Intact",
+     "elements": [
+      {
+       "id": "c0",
+       "type": "box",
+       "x": 50,
+       "y": 40,
+       "w": 815,
+       "h": 294,
+       "title": "Report and application security",
+       "body": "Map groups and review with owners",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g08"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c1",
+       "type": "box",
+       "x": 895,
+       "y": 40,
+       "w": 815,
+       "h": 294,
+       "title": "The where-clause contract",
+       "body": "Passed by Maximo; safe SQL for unbound parameters",
+       "style": "navy",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g08"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c2",
+       "type": "box",
+       "x": 50,
+       "y": 364,
+       "w": 815,
+       "h": 294,
+       "title": "Record limits",
+       "body": "Compare how group limits combine",
+       "style": "amber",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g08"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c3",
+       "type": "box",
+       "x": 895,
+       "y": 364,
+       "w": 815,
+       "h": 294,
+       "title": "With AI: parameter matrix",
+       "body": "Trimmed by a person · masked or synthetic data",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g08"
+       ],
+       "pad": 26
+      }
+     ],
+     "steps": [
+      {
+       "at": "Report Administration controls",
+       "op": "fade",
+       "ids": [
+        "c0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Respect the where-clause contract",
+       "op": "fade",
+       "ids": [
+        "c1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Respect the where-clause contract",
+       "op": "spotlight",
+       "group": "g08",
+       "ids": [
+        "c1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Compare record limit settings",
+       "op": "fade",
+       "ids": [
+        "c2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Compare record limit settings",
+       "op": "spotlight",
+       "group": "g08",
+       "ids": [
+        "c2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "With AI",
+       "op": "fade",
+       "ids": [
+        "c3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "With AI",
+       "op": "spotlight",
+       "group": "g08",
+       "ids": [
+        "c3"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "end -2.0s",
+       "op": "undim",
+       "group": "g08"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "09",
+   "chapter": "Report bundle",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Report Bundle Routing",
+     "elements": [
+      {
+       "id": "n0",
+       "type": "box",
+       "x": 60,
+       "y": 60,
+       "w": 358,
+       "h": 320,
+       "title": "User sessions",
+       "body": "Interactive bundle stays responsive",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f09"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "a0",
+       "type": "arrow",
+       "x1": 423.5,
+       "y1": 220.0,
+       "x2": 481.5,
+       "y2": 220.0,
+       "groups": [
+        "f09"
+       ]
+      },
+      {
+       "id": "n1",
+       "type": "box",
+       "x": 488,
+       "y": 60,
+       "w": 358,
+       "h": 320,
+       "title": "Report viewer route",
+       "body": "Points to the report bundle",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f09"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "a1",
+       "type": "arrow",
+       "x1": 851.0,
+       "y1": 220.0,
+       "x2": 909.0,
+       "y2": 220.0,
+       "groups": [
+        "f09"
+       ]
+      },
+      {
+       "id": "n2",
+       "type": "box",
+       "x": 915,
+       "y": 60,
+       "w": 358,
+       "h": 320,
+       "title": "Report bundle",
+       "body": "Queue manager on · concurrent runs sized to CPU and memory",
+       "style": "navy",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f09"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "a2",
+       "type": "arrow",
+       "x1": 1278.5,
+       "y1": 220.0,
+       "x2": 1336.5,
+       "y2": 220.0,
+       "groups": [
+        "f09"
+       ]
+      },
+      {
+       "id": "n3",
+       "type": "box",
+       "x": 1342,
+       "y": 60,
+       "w": 358,
+       "h": 320,
+       "title": "Scheduled reports",
+       "body": "REPORTSCHEDULE where the queue runs, off-peak",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f09"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "band",
+       "type": "box",
+       "x": 60,
+       "y": 440,
+       "w": 1640,
+       "h": 170,
+       "title": "With AI: schedule windows and runtime growth",
+       "body": "Aggregate, non-identifying fields only · confirmed by a load test",
+       "style": "dashed",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 22
+      }
+     ],
+     "steps": [
+      {
+       "at": "so long reports do not slow user sessions",
+       "op": "spotlight",
+       "group": "f09",
+       "ids": [
+        "n0"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "routes the report viewer",
+       "op": "spotlight",
+       "group": "f09",
+       "ids": [
+        "n1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Size the queue deliberately",
+       "op": "spotlight",
+       "group": "f09",
+       "ids": [
+        "n2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Scheduled reports, run by",
+       "op": "spotlight",
+       "group": "f09",
+       "ids": [
+        "n3"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "end -2.0s",
+       "op": "undim",
+       "group": "f09"
+      },
+      {
+       "at": "With AI",
+       "op": "fade",
+       "ids": [
+        "band"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "chapter": "Regression tests",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Pass Criteria per Report",
+     "elements": [
+      {
+       "id": "k0",
+       "type": "box",
+       "x": 50,
+       "y": 90,
+       "w": 1660,
+       "h": 116,
+       "title": "✓   Row counts match for the same parameters and data",
+       "body": "",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 28,
+       "align": "left",
+       "pad": 30
+      },
+      {
+       "id": "k1",
+       "type": "box",
+       "x": 50,
+       "y": 224,
+       "w": 1660,
+       "h": 116,
+       "title": "✓   Totals and calculated fields match to agreed precision",
+       "body": "",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 28,
+       "align": "left",
+       "pad": 30
+      },
+      {
+       "id": "k2",
+       "type": "box",
+       "x": 50,
+       "y": 358,
+       "w": 1660,
+       "h": 116,
+       "title": "✓   Every parameter case runs and returns the expected rows",
+       "body": "",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 28,
+       "align": "left",
+       "pad": 30
+      },
+      {
+       "id": "k3",
+       "type": "box",
+       "x": 50,
+       "y": 492,
+       "w": 1660,
+       "h": 116,
+       "title": "✓   PDF side by side: no unexpected layout, paging, font or image change",
+       "body": "",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 28,
+       "align": "left",
+       "pad": 30
+      }
+     ],
+     "steps": [
+      {
+       "at": "Row counts match",
+       "op": "fade",
+       "ids": [
+        "k0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Totals, subtotals and calculated fields",
+       "op": "fade",
+       "ids": [
+        "k1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Every case in the parameter matrix",
+       "op": "fade",
+       "ids": [
+        "k2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "side-by-side comparison of the PDF",
+       "op": "fade",
+       "ids": [
+        "k3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ],
+     "start": "start",
+     "end": "Freeze the data"
+    },
+    {
+     "chrome": "full",
+     "title": "Prove It with Evidence",
+     "elements": [
+      {
+       "id": "c0",
+       "type": "box",
+       "x": 50,
+       "y": 149,
+       "w": 533,
+       "h": 400,
+       "title": "Freeze the data",
+       "body": "Matching snapshots in both systems",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g101"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c1",
+       "type": "box",
+       "x": 613,
+       "y": 149,
+       "w": 533,
+       "h": 400,
+       "title": "Automate the comparison",
+       "body": "Text, numbers and page images; a person accepts or rejects",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g101"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c2",
+       "type": "box",
+       "x": 1177,
+       "y": 149,
+       "w": 533,
+       "h": 400,
+       "title": "With AI: tests and diff summaries",
+       "body": "AI never decides pass or fail; the owner signs off",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g101"
+       ],
+       "pad": 26
+      }
+     ],
+     "steps": [
+      {
+       "at": "Freeze the data",
+       "op": "fade",
+       "ids": [
+        "c0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "automate the comparison",
+       "op": "fade",
+       "ids": [
+        "c1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "automate the comparison",
+       "op": "spotlight",
+       "group": "g101",
+       "ids": [
+        "c1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "With AI",
+       "op": "fade",
+       "ids": [
+        "c2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "With AI",
+       "op": "spotlight",
+       "group": "g101",
+       "ids": [
+        "c2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "end -2.0s",
+       "op": "undim",
+       "group": "g101"
+      }
+     ],
+     "start": "Freeze the data",
+     "end": "end"
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "chapter": "Cut-over",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Cut-Over Sequence",
+     "elements": [
+      {
+       "id": "n0",
+       "type": "box",
+       "x": 60,
+       "y": 60,
+       "w": 272,
+       "h": 320,
+       "title": "1 Freeze and tag",
+       "body": "Final versions in source control",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f11"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "a0",
+       "type": "arrow",
+       "x1": 338.0,
+       "y1": 220.0,
+       "x2": 396.0,
+       "y2": 220.0,
+       "groups": [
+        "f11"
+       ]
+      },
+      {
+       "id": "n1",
+       "type": "box",
+       "x": 402,
+       "y": 60,
+       "w": 272,
+       "h": 320,
+       "title": "2 Deploy",
+       "body": "Libraries, designs, resources",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f11"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "a1",
+       "type": "arrow",
+       "x1": 680.0,
+       "y1": 220.0,
+       "x2": 738.0,
+       "y2": 220.0,
+       "groups": [
+        "f11"
+       ]
+      },
+      {
+       "id": "n2",
+       "type": "box",
+       "x": 744,
+       "y": 60,
+       "w": 272,
+       "h": 320,
+       "title": "3 Security and queue",
+       "body": "Queue manager only where intended",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f11"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "a2",
+       "type": "arrow",
+       "x1": 1022.0,
+       "y1": 220.0,
+       "x2": 1080.0,
+       "y2": 220.0,
+       "groups": [
+        "f11"
+       ]
+      },
+      {
+       "id": "n3",
+       "type": "box",
+       "x": 1086,
+       "y": 60,
+       "w": 272,
+       "h": 320,
+       "title": "4 Smoke test",
+       "body": "Most-used and critical scheduled reports",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f11"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "a3",
+       "type": "arrow",
+       "x1": 1364.0,
+       "y1": 220.0,
+       "x2": 1422.0,
+       "y2": 220.0,
+       "groups": [
+        "f11"
+       ]
+      },
+      {
+       "id": "n4",
+       "type": "box",
+       "x": 1428,
+       "y": 60,
+       "w": 272,
+       "h": 320,
+       "title": "5 Re-create schedules",
+       "body": "Recipients and frequencies with owners",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 21,
+       "groups": [
+        "f11"
+       ],
+       "pad": 24
+      },
+      {
+       "id": "band",
+       "type": "box",
+       "x": 60,
+       "y": 440,
+       "w": 1640,
+       "h": 170,
+       "title": "Rollback and runbook",
+       "body": "Re-import tagged design · Maximo 7.6 read-only window · AI runbook walked through by its users",
+       "style": "dashed",
+       "opacity": 0.48,
+       "title_size": 28,
+       "body_size": 22
+      }
+     ],
+     "steps": [
+      {
+       "at": "Freeze report changes",
+       "op": "spotlight",
+       "group": "f11",
+       "ids": [
+        "n0"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Deploy libraries, designs and resources",
+       "op": "spotlight",
+       "group": "f11",
+       "ids": [
+        "n1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Apply security and scheduling",
+       "op": "spotlight",
+       "group": "f11",
+       "ids": [
+        "n2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Smoke test the most-used reports",
+       "op": "spotlight",
+       "group": "f11",
+       "ids": [
+        "n3"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Re-create scheduled reports",
+       "op": "spotlight",
+       "group": "f11",
+       "ids": [
+        "n4"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "end -2.0s",
+       "op": "undim",
+       "group": "f11"
+      },
+      {
+       "at": "Keep rollback simple",
+       "op": "fade",
+       "ids": [
+        "band"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "chapter": "Summary",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "A Small Engineering Project",
+     "elements": [
+      {
+       "id": "c0",
+       "type": "box",
+       "x": 50,
+       "y": 40,
+       "w": 815,
+       "h": 294,
+       "title": "Measure and triage",
+       "body": "Retire what is not used",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g12"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c1",
+       "type": "box",
+       "x": 895,
+       "y": 40,
+       "w": 815,
+       "h": 294,
+       "title": "Match, import, secure",
+       "body": "Designer, libraries first, where-clauses",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g12"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c2",
+       "type": "box",
+       "x": 50,
+       "y": 364,
+       "w": 815,
+       "h": 294,
+       "title": "Process and prove",
+       "body": "Report bundle, evidence before cut-over",
+       "style": "navy",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g12"
+       ],
+       "pad": 26
+      },
+      {
+       "id": "c3",
+       "type": "box",
+       "x": 895,
+       "y": 364,
+       "w": 815,
+       "h": 294,
+       "title": "People in charge",
+       "body": "AI speeds the slow parts; owners sign off",
+       "style": "green",
+       "opacity": 0.48,
+       "title_size": 36,
+       "body_size": 27,
+       "groups": [
+        "g12"
+       ],
+       "pad": 26
+      }
+     ],
+     "steps": [
+      {
+       "at": "Measure what is really used",
+       "op": "fade",
+       "ids": [
+        "c0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "match the designer",
+       "op": "fade",
+       "ids": [
+        "c1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "match the designer",
+       "op": "spotlight",
+       "group": "g12",
+       "ids": [
+        "c1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "prove every report with evidence",
+       "op": "fade",
+       "ids": [
+        "c2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "prove every report with evidence",
+       "op": "spotlight",
+       "group": "g12",
+       "ids": [
+        "c2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Keep people in charge",
+       "op": "fade",
+       "ids": [
+        "c3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Keep people in charge",
+       "op": "spotlight",
+       "group": "g12",
+       "ids": [
+        "c3"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "end -2.0s",
+       "op": "undim",
+       "group": "g12"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "chapter": null,
+   "scenes": [
+    {
+     "chrome": "dark",
+     "layout": "endscreen",
+     "title": "Hands-On BIRT Migration from Maximo 7.6 to Maximo Application Suite 9.2",
+     "subtitle": "Read the full article at www.scaitechs.com/insights",
+     "kicker": "Episode 2: A SQL Dialect Cookbook for BIRT Data Sets: Oracle and SQL Server to IBM Db2"
+    }
+   ]
+  },
+  {
+   "id": "99",
+   "narration": "",
+   "hold": 20.0,
+   "chapter": null,
+   "scenes": [
+    {
+     "chrome": "dark",
+     "layout": "endscreen",
+     "title": "Hands-On BIRT Migration from Maximo 7.6 to Maximo Application Suite 9.2",
+     "subtitle": "Read the full article at www.scaitechs.com/insights",
+     "kicker": "Episode 2: A SQL Dialect Cookbook for BIRT Data Sets: Oracle and SQL Server to IBM Db2"
+    }
+   ]
+  }
+ ]
+}

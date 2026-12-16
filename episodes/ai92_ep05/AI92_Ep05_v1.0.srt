@@ -1,0 +1,448 @@
+1
+00:00:00,000 --> 00:00:06,894
+Maximo Application Suite 9.2 and AI, episode five: Scenario:
+
+2
+00:00:06,894 --> 00:00:14,375
+Getting Maximo 7.6 Pump Data Ready for Condition Insight.
+
+3
+00:00:14,375 --> 00:00:19,321
+Before we start: this is an illustrative scenario, a
+
+4
+00:00:19,321 --> 00:00:22,583
+synthetic example built for teaching.
+
+5
+00:00:22,583 --> 00:00:25,319
+It is entirely fictional.
+
+6
+00:00:25,319 --> 00:00:30,264
+The organisation, sites, codes and figures are invented, and
+
+7
+00:00:30,264 --> 00:00:35,210
+it does not refer to any real organisation, client,
+
+8
+00:00:35,210 --> 00:00:37,420
+engagement or incident.
+
+9
+00:00:37,420 --> 00:00:42,365
+The related article is Maximo Condition Insight and the
+
+10
+00:00:42,365 --> 00:00:48,258
+Maximo AI Service 9.2.0 Explained for IBM Maximo 7.6 Teams.
+
+11
+00:00:48,258 --> 00:00:52,385
+DEMO Water is a fictional water utility running IBM
+
+12
+00:00:52,385 --> 00:00:56,513
+Maximo 7.6 for about forty thousand assets across treatment
+
+13
+00:00:56,513 --> 00:00:59,674
+works, pumping stations and network sites.
+
+14
+00:00:59,674 --> 00:01:02,045
+It plans to upgrade to
+
+15
+00:01:02,045 --> 00:01:04,856
+Maximo Application Suite 9.2 within eighteen
+
+16
+00:01:04,856 --> 00:01:05,909
+months, and
+
+17
+00:01:05,909 --> 00:01:09,159
+wants to use Condition Insight on its
+
+18
+00:01:09,159 --> 00:01:11,442
+pumps soon after go-live.
+
+19
+00:01:11,442 --> 00:01:15,130
+The asset management lead asks a simple question:
+
+20
+00:01:15,130 --> 00:01:17,940
+if we switched it on tomorrow,
+
+21
+00:01:17,940 --> 00:01:22,419
+would it tell us anything useful about our pumps?
+
+22
+00:01:22,419 --> 00:01:25,142
+Nobody can answer with confidence.
+
+23
+00:01:25,142 --> 00:01:29,708
+Pump meters are read in different ways at different sites,
+
+24
+00:01:29,708 --> 00:01:32,079
+failure codes are entered inconsistently,
+
+25
+00:01:32,079 --> 00:01:35,328
+inspection results are mostly free text, and
+
+26
+00:01:35,328 --> 00:01:38,929
+the hierarchy was built site by site.
+
+27
+00:01:38,929 --> 00:01:42,178
+The constraints: read-only queries in production, a
+
+28
+00:01:42,178 --> 00:01:45,427
+limited clean-up budget, little workshop time, and
+
+29
+00:01:45,427 --> 00:01:49,028
+only synthetic data shared outside the system.
+
+30
+00:01:49,028 --> 00:01:50,516
+Three options.
+
+31
+00:01:50,516 --> 00:01:55,260
+Clean everything before the upgrade: too slow and costly.
+
+32
+00:01:55,260 --> 00:01:57,771
+Migrate as-is and fix later:
+
+33
+00:01:57,771 --> 00:02:02,049
+high risk of poor recommendations and lost trust.
+
+34
+00:02:02,049 --> 00:02:06,420
+Or targeted readiness for one asset class, the pumps,
+
+35
+00:02:06,420 --> 00:02:07,909
+then extend.
+
+36
+00:02:07,909 --> 00:02:11,257
+The team chooses the targeted route.
+
+37
+00:02:11,257 --> 00:02:15,628
+It starts by writing down the questions it wants
+
+38
+00:02:15,628 --> 00:02:18,605
+answered after the upgrade, for example:
+
+39
+00:02:18,605 --> 00:02:22,511
+which duty pumps show a worsening vibration trend,
+
+40
+00:02:22,511 --> 00:02:27,347
+why has one pump failed three times this year, and
+
+41
+00:02:27,347 --> 00:02:30,324
+what maintenance is recommended for pumps
+
+42
+00:02:30,324 --> 00:02:32,742
+with rising motor current.
+
+43
+00:02:32,742 --> 00:02:36,090
+Those questions decide which data matters.
+
+44
+00:02:36,090 --> 00:02:37,159
+Next, the
+
+45
+00:02:37,159 --> 00:02:40,902
+team profiles the data with simple read-only queries
+
+46
+00:02:40,902 --> 00:02:43,307
+on out-of-the-box Maximo 7.6 tables:
+
+47
+00:02:43,307 --> 00:02:48,386
+pump assets in scope and how many have an active meter,
+
+48
+00:02:48,386 --> 00:02:51,238
+closed corrective work with and without
+
+49
+00:02:51,238 --> 00:02:53,643
+failure and problem codes, and
+
+50
+00:02:53,643 --> 00:02:56,851
+meter readings older than ninety days.
+
+51
+00:02:56,851 --> 00:03:00,950
+The full illustrative SQL is in the article.
+
+52
+00:03:00,950 --> 00:03:05,049
+The synthetic results show three very different sites.
+
+53
+00:03:05,049 --> 00:03:06,118
+At DEMO-NORTH,
+
+54
+00:03:06,118 --> 00:03:10,306
+seventy-eight percent of pumps have an active meter and
+
+55
+00:03:10,306 --> 00:03:14,404
+fifty-two percent of corrective work carries failure codes.
+
+56
+00:03:14,404 --> 00:03:18,147
+At DEMO-SOUTH, only forty-one percent have a meter,
+
+57
+00:03:18,147 --> 00:03:20,552
+twenty-three percent have codes, and
+
+58
+00:03:20,552 --> 00:03:24,206
+forty-seven percent of run-hour meters are stale.
+
+59
+00:03:24,206 --> 00:03:26,522
+DEMO-EAST sits in between.
+
+60
+00:03:26,522 --> 00:03:30,710
+The pattern is clear: DEMO-SOUTH would give poor results,
+
+61
+00:03:30,710 --> 00:03:35,700
+and DEMO-NORTH is the best candidate for an early pilot.
+
+62
+00:03:35,700 --> 00:03:38,898
+Rather than fixing every pump, the
+
+63
+00:03:38,898 --> 00:03:42,595
+team ranks them by criticality and focuses
+
+64
+00:03:42,595 --> 00:03:47,692
+on the two highest levels, about nine hundred pumps.
+
+65
+00:03:47,692 --> 00:03:49,390
+Meters: retire duplicates,
+
+66
+00:03:49,390 --> 00:03:53,488
+standardise names and agree minimum reading frequencies.
+
+67
+00:03:53,488 --> 00:03:54,687
+Failure codes:
+
+68
+00:03:54,687 --> 00:03:58,384
+simplify the pump failure hierarchy and give
+
+69
+00:03:58,384 --> 00:04:00,982
+supervisors a short refresher.
+
+70
+00:04:00,982 --> 00:04:01,682
+Inspections:
+
+71
+00:04:01,682 --> 00:04:05,879
+turn the most common free-text checks into structured
+
+72
+00:04:05,879 --> 00:04:09,476
+forms planned for the new system.
+
+73
+00:04:09,476 --> 00:04:14,573
+Hierarchy: move pumps that sit under the wrong station.
+
+74
+00:04:14,573 --> 00:04:17,271
+Every correction goes through normal,
+
+75
+00:04:17,271 --> 00:04:21,468
+audited Maximo processes, never direct database updates, and
+
+76
+00:04:21,468 --> 00:04:25,665
+one shared register of data issues becomes a
+
+77
+00:04:25,665 --> 00:04:28,763
+go-live criterion for the pilot.
+
+78
+00:04:28,763 --> 00:04:30,931
+After the upgrade, the
+
+79
+00:04:30,931 --> 00:04:34,085
+pilot enables Condition Insight for the
+
+80
+00:04:34,085 --> 00:04:36,253
+critical pumps at DEMO-NORTH,
+
+81
+00:04:36,253 --> 00:04:39,899
+asks the target questions every week, and
+
+82
+00:04:39,899 --> 00:04:42,067
+records whether engineers accept,
+
+83
+00:04:42,067 --> 00:04:45,122
+adjust or reject each recommendation.
+
+84
+00:04:45,122 --> 00:04:48,275
+The illustrative outcome, invented for teaching:
+
+85
+00:04:48,275 --> 00:04:52,907
+critical pumps with a current run-hour meter rise from
+
+86
+00:04:52,907 --> 00:04:55,568
+sixty-one to ninety-two percent, and
+
+87
+00:04:55,568 --> 00:04:59,214
+corrective work with full failure codes from
+
+88
+00:04:59,214 --> 00:05:01,776
+thirty-seven to seventy-four percent.
+
+89
+00:05:01,776 --> 00:05:03,353
+Five lessons.
+
+90
+00:05:03,353 --> 00:05:06,408
+Start from questions, not data.
+
+91
+00:05:06,408 --> 00:05:08,970
+Profile before you promise.
+
+92
+00:05:08,970 --> 00:05:12,025
+Let criticality limit the work.
+
+93
+00:05:12,025 --> 00:05:15,080
+Fix through process, not scripts.
+
+94
+00:05:15,080 --> 00:05:18,628
+And measure acceptance, not just usage.
+
+95
+00:05:18,628 --> 00:05:21,288
+This video is general information,
+
+96
+00:05:21,288 --> 00:05:24,343
+not professional or legal advice.
+
+97
+00:05:24,343 --> 00:05:28,482
+Always confirm details with official guidance and the
+
+98
+00:05:28,482 --> 00:05:30,059
+vendor's documentation.
+
+99
+00:05:30,059 --> 00:05:34,084
+A reminder: this scenario is entirely fictional,
+
+100
+00:05:34,084 --> 00:05:37,456
+invented for teaching and simulation.
+
+101
+00:05:37,456 --> 00:05:43,113
+It is not based on, and does not refer to,
+
+102
+00:05:43,113 --> 00:05:47,681
+any real organisation, client, engagement or incident, and
+
+103
+00:05:47,681 --> 00:05:52,685
+any resemblance to a real case is coincidental.
+
+104
+00:05:52,685 --> 00:05:53,991
+Real products,
+
+105
+00:05:53,991 --> 00:05:58,015
+standards and regulations mentioned come only from
+
+106
+00:05:58,015 --> 00:05:59,865
+publicly available sources,
+
+107
+00:05:59,865 --> 00:06:03,781
+named on the related article page.
+
+108
+00:06:03,781 --> 00:06:08,785
+Read the full article at www.scaitechs.com, in Insights.
+
+109
+00:06:08,785 --> 00:06:13,897
+Next in the series, episode six: Reliability Strategies 9.2:
+
+110
+00:06:13,897 --> 00:06:17,269
+Location Strategies and Job Plans.
+
+111
+00:06:17,269 --> 00:06:20,642
+Subscribe to follow the series.
+
+112
+00:06:20,642 --> 00:06:22,926
+Thanks for watching.
+

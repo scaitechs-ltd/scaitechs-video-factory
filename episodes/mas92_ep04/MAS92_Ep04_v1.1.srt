@@ -1,0 +1,708 @@
+1
+00:00:00,000 --> 00:00:01,446
+SCAITECHS.
+
+2
+00:00:01,446 --> 00:00:06,969
+Moving to Maximo Application Suite 9.2, episode four:
+
+3
+00:00:06,969 --> 00:00:12,360
+OpenShift, Azure and DB2 for Maximo Teams.
+
+4
+00:00:12,360 --> 00:00:14,423
+You know Maximo well.
+
+5
+00:00:14,423 --> 00:00:16,169
+You have tuned WebSphere,
+
+6
+00:00:16,169 --> 00:00:18,311
+written automation scripts and fixed
+
+7
+00:00:18,311 --> 00:00:21,168
+integrations at two in the morning.
+
+8
+00:00:21,168 --> 00:00:24,818
+But you have never run Maximo on containers.
+
+9
+00:00:24,818 --> 00:00:27,754
+This episode gives you the vocabulary, the
+
+10
+00:00:27,754 --> 00:00:32,198
+shape of the platform and the daily habits you need.
+
+11
+00:00:32,198 --> 00:00:36,721
+With them, you can explain the target design to your team,
+
+12
+00:00:36,721 --> 00:00:39,657
+ask platform engineers the right questions, and
+
+13
+00:00:39,657 --> 00:00:41,720
+spot common mistakes early.
+
+14
+00:00:41,720 --> 00:00:44,510
+Here is where this episode fits.
+
+15
+00:00:44,510 --> 00:00:47,688
+On the left is on-premises Maximo 7.6.
+
+16
+00:00:47,688 --> 00:00:50,866
+In the middle is the migration path.
+
+17
+00:00:50,866 --> 00:00:54,122
+On the right is Maximo Application Suite 9.2
+
+18
+00:00:54,122 --> 00:00:56,137
+on Red Hat OpenShift.
+
+19
+00:00:56,137 --> 00:00:59,005
+This episode covers the target platform: OpenShift,
+
+20
+00:00:59,005 --> 00:01:02,183
+Azure and DB2, explained for Maximo teams.
+
+21
+00:01:02,183 --> 00:01:04,265
+Start with ten concepts.
+
+22
+00:01:04,265 --> 00:01:07,229
+A container is a packaged application with
+
+23
+00:01:07,229 --> 00:01:09,712
+everything it needs to run.
+
+24
+00:01:09,712 --> 00:01:14,277
+A pod is one or more containers that run together, and
+
+25
+00:01:14,277 --> 00:01:16,840
+it is the unit that starts,
+
+26
+00:01:16,840 --> 00:01:19,323
+stops and moves between machines.
+
+27
+00:01:19,323 --> 00:01:23,488
+A deployment keeps a set number of identical pods running,
+
+28
+00:01:23,488 --> 00:01:25,971
+and replaces any that fail.
+
+29
+00:01:25,971 --> 00:01:30,055
+A service gives those pods one stable internal name.
+
+30
+00:01:30,055 --> 00:01:33,820
+And a route publishes a service to the outside
+
+31
+00:01:33,820 --> 00:01:39,106
+world with a host name, so users and partners can reach it.
+
+32
+00:01:39,106 --> 00:01:40,366
+Five more.
+
+33
+00:01:40,366 --> 00:01:42,885
+A namespace, also called a project,
+
+34
+00:01:42,885 --> 00:01:45,326
+groups related resources and permissions.
+
+35
+00:01:45,326 --> 00:01:48,239
+An operator is software that installs and
+
+36
+00:01:48,239 --> 00:01:49,578
+runs an application,
+
+37
+00:01:49,578 --> 00:01:53,987
+by reading a custom resource that describes what you want.
+
+38
+00:01:53,987 --> 00:01:57,294
+A persistent volume claim asks for storage, and
+
+39
+00:01:57,294 --> 00:02:01,703
+a storage class says what kind of storage it gets.
+
+40
+00:02:01,703 --> 00:02:05,010
+Secrets and config maps hold passwords and settings
+
+41
+00:02:05,010 --> 00:02:07,057
+outside the container image.
+
+42
+00:02:07,057 --> 00:02:09,183
+And nodes are the machines,
+
+43
+00:02:09,183 --> 00:02:11,624
+created in groups by MachineSets.
+
+44
+00:02:11,624 --> 00:02:14,458
+Here is how they fit together.
+
+45
+00:02:14,458 --> 00:02:16,899
+A MachineSet gives you nodes.
+
+46
+00:02:16,899 --> 00:02:20,206
+An operator reads a custom resource and creates
+
+47
+00:02:20,206 --> 00:02:22,253
+deployments in a namespace.
+
+48
+00:02:22,253 --> 00:02:25,560
+Pods get settings from config maps and secrets,
+
+49
+00:02:25,560 --> 00:02:29,655
+storage from claims, an internal name from a service, and
+
+50
+00:02:29,655 --> 00:02:32,489
+an external address from a route.
+
+51
+00:02:32,489 --> 00:02:35,805
+Now picture the suite as four layers.
+
+52
+00:02:35,805 --> 00:02:39,607
+At the bottom is infrastructure: an Azure virtual network,
+
+53
+00:02:39,607 --> 00:02:43,327
+load balancers, DNS, and disk and file storage.
+
+54
+00:02:43,327 --> 00:02:46,724
+Above it is the platform: Red Hat OpenShift,
+
+55
+00:02:46,724 --> 00:02:50,526
+normally Azure Red Hat OpenShift, with its nodes, router,
+
+56
+00:02:50,526 --> 00:02:52,225
+registry and monitoring.
+
+57
+00:02:52,225 --> 00:02:55,622
+Next come the shared services: the certificate manager,
+
+58
+00:02:55,622 --> 00:02:57,806
+MongoDB for Core settings, the
+
+59
+00:02:57,806 --> 00:03:00,394
+Suite License Service for AppPoints, and
+
+60
+00:03:00,394 --> 00:03:02,901
+DB2 through the Db2u operator.
+
+61
+00:03:02,901 --> 00:03:06,703
+At the top sit Suite Core, which handles sign-in,
+
+62
+00:03:06,703 --> 00:03:09,695
+licences and administration, and Maximo Manage, the
+
+63
+00:03:09,695 --> 00:03:13,416
+application you know, running as several server bundles.
+
+64
+00:03:13,416 --> 00:03:14,444
+On Azure,
+
+65
+00:03:14,444 --> 00:03:18,472
+Microsoft states that Azure Red Hat OpenShift is the
+
+66
+00:03:18,472 --> 00:03:23,270
+preferred platform for the suite, where it meets your needs.
+
+67
+00:03:23,270 --> 00:03:26,869
+Microsoft and Red Hat run the control plane,
+
+68
+00:03:26,869 --> 00:03:29,954
+with a single joint support route.
+
+69
+00:03:29,954 --> 00:03:34,324
+Self-managed OpenShift is for cases that need more control.
+
+70
+00:03:34,324 --> 00:03:36,980
+Storage comes in two flavours.
+
+71
+00:03:36,980 --> 00:03:40,922
+Block disks, Azure Disk Premium SSD, serve databases.
+
+72
+00:03:40,922 --> 00:03:44,863
+Azure Files Premium over NFS serves anything shared.
+
+73
+00:03:44,863 --> 00:03:49,319
+Avoid Azure Blob storage through CSI, and SMB file shares,
+
+74
+00:03:49,319 --> 00:03:53,689
+because they lack the hard links some pods need.
+
+75
+00:03:53,689 --> 00:03:57,288
+The secure transfer required setting on the storage
+
+76
+00:03:57,288 --> 00:03:59,516
+account blocks NFS mounts.
+
+77
+00:03:59,516 --> 00:04:02,258
+Check your virtual CPU quota first,
+
+78
+00:04:02,258 --> 00:04:05,771
+because 44 cores is the install minimum.
+
+79
+00:04:05,771 --> 00:04:08,942
+And create new clusters with managed identities,
+
+80
+00:04:08,942 --> 00:04:11,598
+because you cannot convert later.
+
+81
+00:04:11,598 --> 00:04:15,908
+For DB2 on Azure there are two established routes.
+
+82
+00:04:15,908 --> 00:04:16,922
+In-cluster Db2u,
+
+83
+00:04:16,922 --> 00:04:20,048
+installed by the Maximo Application Suite command-line
+
+84
+00:04:20,048 --> 00:04:22,668
+tool or the Ansible collection.
+
+85
+00:04:22,668 --> 00:04:27,485
+Or DB2 on Azure virtual machines, run by your DBA team,
+
+86
+00:04:27,485 --> 00:04:30,949
+with HADR and Pacemaker for high availability.
+
+87
+00:04:30,949 --> 00:04:34,499
+A managed DB2 offering in your own Azure
+
+88
+00:04:34,499 --> 00:04:35,935
+subscription also exists,
+
+89
+00:04:35,935 --> 00:04:38,977
+but confirm suite support with IBM.
+
+90
+00:04:38,977 --> 00:04:42,442
+Whatever the route, check the Manage settings.
+
+91
+00:04:42,442 --> 00:04:44,217
+Use row-organised tables.
+
+92
+00:04:44,217 --> 00:04:46,921
+Set the DB2 workload to Maximo,
+
+93
+00:04:46,921 --> 00:04:50,808
+because the automation defaults to an analytics setting.
+
+94
+00:04:50,808 --> 00:04:53,850
+Increase the sequence cache to 50.
+
+95
+00:04:53,850 --> 00:04:58,160
+Keep the DB2 and Manage server time zones identical.
+
+96
+00:04:58,160 --> 00:05:01,202
+Give DB2 a dedicated, tainted MachineSet.
+
+97
+00:05:01,202 --> 00:05:05,934
+And run the DB2 setup for Manage before users arrive.
+
+98
+00:05:05,934 --> 00:05:10,355
+Two more Azure topics matter early: DNS and cost.
+
+99
+00:05:10,355 --> 00:05:13,995
+The default cluster domain produces browser trust warnings,
+
+100
+00:05:13,995 --> 00:05:17,549
+because its certificate authority is not trusted.
+
+101
+00:05:17,549 --> 00:05:19,889
+For anything beyond a sandbox,
+
+102
+00:05:19,889 --> 00:05:24,830
+delegate a sub-domain you control to an Azure DNS zone, and
+
+103
+00:05:24,830 --> 00:05:27,084
+use your own certificates.
+
+104
+00:05:27,084 --> 00:05:28,557
+On cost, the
+
+105
+00:05:28,557 --> 00:05:31,764
+Azure Red Hat OpenShift licence is billed
+
+106
+00:05:31,764 --> 00:05:34,105
+per worker virtual CPU, and
+
+107
+00:05:34,105 --> 00:05:37,659
+both licence and machines can be reserved.
+
+108
+00:05:37,659 --> 00:05:42,079
+Fewer, larger worker nodes waste less to per-node overhead.
+
+109
+00:05:42,079 --> 00:05:46,153
+Scale non-production machine sets down out of hours, and
+
+110
+00:05:46,153 --> 00:05:48,927
+share one non-production cluster across environments
+
+111
+00:05:48,927 --> 00:05:51,614
+by namespace where policy allows.
+
+112
+00:05:51,614 --> 00:05:55,204
+The install is driven by the Maximo Application
+
+113
+00:05:55,204 --> 00:05:59,137
+Suite command-line tool, which runs as a container.
+
+114
+00:05:59,137 --> 00:06:03,496
+Prepare your entitlement key and the AppPoint licence file.
+
+115
+00:06:03,496 --> 00:06:07,086
+Have a cluster ready, with both storage classes,
+
+116
+00:06:07,086 --> 00:06:10,164
+DNS and a certificate approach decided.
+
+117
+00:06:10,164 --> 00:06:13,754
+Choose the operator catalog version, and keep OpenShift,
+
+118
+00:06:13,754 --> 00:06:16,404
+catalog and tool versions aligned.
+
+119
+00:06:16,404 --> 00:06:19,909
+Run the tool and answer the prompts.
+
+120
+00:06:19,909 --> 00:06:21,362
+Before it starts,
+
+121
+00:06:21,362 --> 00:06:24,440
+it prints an equivalent non-interactive command.
+
+122
+00:06:24,440 --> 00:06:26,748
+Save it in source control:
+
+123
+00:06:26,748 --> 00:06:30,680
+it becomes your repeatable build for every environment.
+
+124
+00:06:30,680 --> 00:06:34,698
+Then watch the pipeline install the dependencies, then Core,
+
+125
+00:06:34,698 --> 00:06:37,775
+then Manage, and verify each route.
+
+126
+00:06:37,775 --> 00:06:40,520
+Day-two operations need new habits.
+
+127
+00:06:40,520 --> 00:06:44,240
+Your daily tools are the OpenShift console and
+
+128
+00:06:44,240 --> 00:06:48,403
+the oc command: get pods, read logs, read events,
+
+129
+00:06:48,403 --> 00:06:51,148
+describe, and restart a rollout.
+
+130
+00:06:51,148 --> 00:06:54,425
+When something fails, read the events first,
+
+131
+00:06:54,425 --> 00:06:57,170
+because they answer most questions.
+
+132
+00:06:57,170 --> 00:07:00,890
+Run must-gather before opening a support case, and
+
+133
+00:07:00,890 --> 00:07:02,750
+attach the output.
+
+134
+00:07:02,750 --> 00:07:05,495
+Never change a running pod.
+
+135
+00:07:05,495 --> 00:07:07,886
+Customisations go into the build,
+
+136
+00:07:07,886 --> 00:07:12,403
+through the customisation archive, never onto a live server.
+
+137
+00:07:12,403 --> 00:07:15,237
+And expect smaller, more frequent upgrades:
+
+138
+00:07:15,237 --> 00:07:17,628
+several catalog updates a year,
+
+139
+00:07:17,628 --> 00:07:21,702
+rather than one big upgrade every few years.
+
+140
+00:07:21,702 --> 00:07:25,368
+A few pitfalls appear again and again.
+
+141
+00:07:25,368 --> 00:07:30,016
+In-cluster Kafka data is likely to be lost in a
+
+142
+00:07:30,016 --> 00:07:31,447
+disaster recovery.
+
+143
+00:07:31,447 --> 00:07:35,202
+The default cluster domain, left beyond a sandbox,
+
+144
+00:07:35,202 --> 00:07:37,616
+gives untrusted certificates that break
+
+145
+00:07:37,616 --> 00:07:39,493
+users and integrations.
+
+146
+00:07:39,493 --> 00:07:44,589
+Moving DB2 from version 11 to 12 without a licence file
+
+147
+00:07:44,589 --> 00:07:48,255
+fails or falls back to a trial.
+
+148
+00:07:48,255 --> 00:07:51,563
+Partner sources report that some user management
+
+149
+00:07:51,563 --> 00:07:53,976
+interfaces are removed in 9.2,
+
+150
+00:07:53,976 --> 00:07:56,748
+so check integrations before upgrading.
+
+151
+00:07:56,748 --> 00:08:00,503
+Storage access modes and the administrative permission mode
+
+152
+00:08:00,503 --> 00:08:04,168
+cannot be changed later without data loss.
+
+153
+00:08:04,168 --> 00:08:09,622
+And skipping releases: 9.0 must go through 9.1 to reach 9.2.
+
+154
+00:08:09,622 --> 00:08:12,783
+Finally, talking points for your team.
+
+155
+00:08:12,783 --> 00:08:14,714
+Maximo is still Maximo:
+
+156
+00:08:14,714 --> 00:08:19,631
+Manage 9.2 is the application we know, now in containers.
+
+157
+00:08:19,631 --> 00:08:22,002
+What changes is the platform:
+
+158
+00:08:22,002 --> 00:08:24,812
+operators replace the install runbook, and
+
+159
+00:08:24,812 --> 00:08:28,411
+configuration is declared, not patched by hand.
+
+160
+00:08:28,411 --> 00:08:31,660
+Core is the front door for sign-in,
+
+161
+00:08:31,660 --> 00:08:33,504
+licences and administration.
+
+162
+00:08:33,504 --> 00:08:37,543
+Manage runs as separate bundles that scale independently.
+
+163
+00:08:37,543 --> 00:08:41,582
+Data lives in DB2 and a small MongoDB.
+
+164
+00:08:41,582 --> 00:08:44,830
+Every environment is built from the same
+
+165
+00:08:44,830 --> 00:08:47,113
+command and catalog version.
+
+166
+00:08:47,113 --> 00:08:51,240
+And the first risks are the OpenShift version, storage,
+
+167
+00:08:51,240 --> 00:08:55,279
+DNS and certificates, Java 25 and removed interfaces.
+
+168
+00:08:55,279 --> 00:08:59,318
+This video is general information, not professional advice.
+
+169
+00:08:59,318 --> 00:09:02,127
+Always confirm details with the vendor's
+
+170
+00:09:02,127 --> 00:09:03,532
+official documentation.
+
+171
+00:09:03,532 --> 00:09:08,061
+Read the full primer, with the command cheat sheet, the
+
+172
+00:09:08,061 --> 00:09:11,283
+learning pack and a weekend study plan,
+
+173
+00:09:11,283 --> 00:09:13,547
+at www.scaitechs.com, in Guides.
+
+174
+00:09:13,547 --> 00:09:16,334
+Next in the series, episode five:
+
+175
+00:09:16,334 --> 00:09:19,469
+choosing the Maximo database on Azure.
+
+176
+00:09:19,469 --> 00:09:22,169
+Subscribe to follow the series.
+
+177
+00:09:22,169 --> 00:09:23,998
+Thanks for watching.
+

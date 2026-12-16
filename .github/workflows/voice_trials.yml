@@ -1,0 +1,35 @@
+name: Free narrator trials
+# Records samples/voice_trials/script.txt with free, commercially licensed engines (tools/voice_trials.py)
+# and commits samples/voices/<name>/Voice_Trial.mp3. Runs on a push to samples/voice_trials/** or by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["samples/voice_trials/**", "tools/voice_trials.py"]
+permissions:
+  contents: write
+jobs:
+  trial:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [qwen, chatterbox]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install
+        run: |
+          { sudo apt-get update -qq || echo "::warning::apt-get update had errors (third-party repo); continuing"; } && sudo apt-get install -y -qq ffmpeg sox libsox-dev >/dev/null
+          pip install -q --extra-index-url https://download.pytorch.org/whl/cpu torch torchaudio soundfile numpy
+          if [ "${{ matrix.engine }}" = qwen ]; then pip install -q qwen-tts; else pip install -q chatterbox-tts; fi
+      - name: Record
+        run: python3 tools/voice_trials.py ${{ matrix.engine }}
+      - name: Commit
+        run: |
+          git config user.name "voice-trials"; git config user.email "actions@github.com"
+          git add samples/voices
+          git commit -qm "Voice trial: ${{ matrix.engine }} [trial]" || exit 0
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q && break; sleep 7; done

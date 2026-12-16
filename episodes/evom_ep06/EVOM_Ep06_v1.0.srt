@@ -1,0 +1,272 @@
+1
+00:00:00,000 --> 00:00:05,769
+IBM Maximo 7.6 to MRI Evolution Migration Guide,
+
+2
+00:00:05,769 --> 00:00:11,400
+episode six: Issues, Pitfalls and Lessons Learned.
+
+3
+00:00:11,400 --> 00:00:15,812
+Start with the failures that show up during loads.
+
+4
+00:00:15,812 --> 00:00:19,012
+The loader rejects records for unknown references:
+
+5
+00:00:19,012 --> 00:00:23,078
+reference data was loaded in the wrong order, or
+
+6
+00:00:23,078 --> 00:00:25,759
+is missing in one environment.
+
+7
+00:00:25,759 --> 00:00:27,662
+Load in waves, and
+
+8
+00:00:27,662 --> 00:00:31,209
+check reference data parity before each wave.
+
+9
+00:00:31,209 --> 00:00:33,112
+Asset attributes go missing:
+
+10
+00:00:33,112 --> 00:00:36,659
+some classification attributes had no target field.
+
+11
+00:00:36,659 --> 00:00:38,562
+Check attribute coverage, and
+
+12
+00:00:38,562 --> 00:00:41,676
+agree a notes-field or archive rule.
+
+13
+00:00:41,676 --> 00:00:43,579
+Buildings appear twice: the
+
+14
+00:00:43,579 --> 00:00:46,347
+same building was held under different
+
+15
+00:00:46,347 --> 00:00:48,596
+Maximo codes or sites.
+
+16
+00:00:48,596 --> 00:00:51,278
+Merge duplicates before the load.
+
+17
+00:00:51,278 --> 00:00:54,046
+And financial totals do not match,
+
+18
+00:00:54,046 --> 00:00:57,246
+because of purchase order revisions, partial receipts,
+
+19
+00:00:57,246 --> 00:00:59,063
+currency or tax.
+
+20
+00:00:59,063 --> 00:01:02,696
+Use the current revision, agree the outstanding-value logic,
+
+21
+00:01:02,696 --> 00:01:05,810
+and keep the currency per line.
+
+22
+00:01:05,810 --> 00:01:08,902
+Then there are the day-one surprises.
+
+23
+00:01:08,902 --> 00:01:12,509
+Planned maintenance generates a flood of overdue tasks,
+
+24
+00:01:12,509 --> 00:01:16,460
+because last-done and next-due dates were not carried.
+
+25
+00:01:16,460 --> 00:01:20,840
+Carry them, and run a pilot generation before go-live.
+
+26
+00:01:20,840 --> 00:01:24,017
+Users report missing records that were in
+
+27
+00:01:24,017 --> 00:01:26,250
+fact excluded on purpose.
+
+28
+00:01:26,250 --> 00:01:30,287
+Publish the scope rules to users before go-live, and
+
+29
+00:01:30,287 --> 00:01:32,949
+keep the exclusion register searchable.
+
+30
+00:01:32,949 --> 00:01:36,127
+Characters are corrupted in descriptions after a
+
+31
+00:01:36,127 --> 00:01:37,931
+spreadsheet round trip.
+
+32
+00:01:37,931 --> 00:01:40,593
+Use UTF-8 end to end.
+
+33
+00:01:40,593 --> 00:01:43,685
+And leading zeros disappear from codes.
+
+34
+00:01:43,685 --> 00:01:46,004
+Treat codes as text, and
+
+35
+00:01:46,004 --> 00:01:49,525
+check their length after every manual step.
+
+36
+00:01:49,525 --> 00:01:53,041
+Some issues are about people and process.
+
+37
+00:01:53,041 --> 00:01:56,214
+Source and target teams disagree on totals,
+
+38
+00:01:56,214 --> 00:01:58,959
+because they keep separate spreadsheets with
+
+39
+00:01:58,959 --> 00:02:00,760
+different cut-off times.
+
+40
+00:02:00,760 --> 00:02:03,075
+Use one reconciliation area, and
+
+41
+00:02:03,075 --> 00:02:06,162
+snapshot both sides at agreed times.
+
+42
+00:02:06,162 --> 00:02:10,107
+Limited access to the live target blocks checks.
+
+43
+00:02:10,107 --> 00:02:13,624
+Contract for exports, and pre-approve read-only queries.
+
+44
+00:02:13,624 --> 00:02:17,140
+Scope keeps growing as later phases arrive.
+
+45
+00:02:17,140 --> 00:02:21,085
+Parameterise the extraction, with a ledger per phase.
+
+46
+00:02:21,085 --> 00:02:25,459
+And different organisations each assume another owns a step.
+
+47
+00:02:25,459 --> 00:02:29,489
+Agree a RACI per object and per step, and
+
+48
+00:02:29,489 --> 00:02:33,863
+treat the shared ledger as the agreement between teams.
+
+49
+00:02:33,863 --> 00:02:35,798
+Seven lessons recur.
+
+50
+00:02:35,798 --> 00:02:40,591
+Get the target data dictionary and loader templates for your
+
+51
+00:02:40,591 --> 00:02:43,448
+exact version before mapping starts.
+
+52
+00:02:43,448 --> 00:02:46,858
+Build the staging and reconciliation area first;
+
+53
+00:02:46,858 --> 00:02:51,097
+it pays back from the first dry run.
+
+54
+00:02:51,097 --> 00:02:54,415
+Keep exclusion keys, not just counts.
+
+55
+00:02:54,415 --> 00:02:58,654
+Preserve the source code on every migrated record.
+
+56
+00:02:58,654 --> 00:03:01,972
+Pilot planned maintenance generation before go-live.
+
+57
+00:03:01,972 --> 00:03:06,672
+Tell end users about the scope rules before go-live.
+
+58
+00:03:06,672 --> 00:03:10,543
+And archive and validate the history before the
+
+59
+00:03:10,543 --> 00:03:13,400
+IBM Maximo 7.6 licence ends.
+
+60
+00:03:13,400 --> 00:03:15,889
+This video is general information,
+
+61
+00:03:15,889 --> 00:03:18,746
+not professional or legal advice.
+
+62
+00:03:18,746 --> 00:03:22,616
+Always confirm details with official guidance and the
+
+63
+00:03:22,616 --> 00:03:24,091
+vendor's documentation.
+
+64
+00:03:24,091 --> 00:03:29,460
+Read the full article at www.scaitechs.com, in Insights.
+
+65
+00:03:29,460 --> 00:03:33,195
+Next in the series, episode seven:
+
+66
+00:03:33,195 --> 00:03:39,731
+Archiving the Data Left Behind and Retiring IBM Maximo 7.6.
+
+67
+00:03:39,731 --> 00:03:43,349
+Subscribe to follow the series.
+
+68
+00:03:43,349 --> 00:03:45,800
+Thanks for watching.
+

@@ -1,0 +1,736 @@
+1
+00:00:00,000 --> 00:00:05,584
+Moving to Maximo Application Suite 9.2, episode three:
+
+2
+00:00:05,584 --> 00:00:11,700
+Maximo Application Suite 9.2 on OpenShift with Db2.
+
+3
+00:00:11,700 --> 00:00:14,010
+Moving from Maximo 7.6 to
+
+4
+00:00:14,010 --> 00:00:18,373
+Maximo Application Suite 9.2 is not a fix pack.
+
+5
+00:00:18,373 --> 00:00:21,111
+The business data survives largely intact,
+
+6
+00:00:21,111 --> 00:00:25,132
+because the existing database is upgraded in place when
+
+7
+00:00:25,132 --> 00:00:28,212
+Maximo Manage is activated against it.
+
+8
+00:00:28,212 --> 00:00:31,805
+Almost everything around the database changes: the runtime,
+
+9
+00:00:31,805 --> 00:00:33,687
+the deployment model, identity,
+
+10
+00:00:33,687 --> 00:00:36,767
+storage and the way you patch.
+
+11
+00:00:36,767 --> 00:00:39,933
+This episode walks through that change, and
+
+12
+00:00:39,933 --> 00:00:43,868
+how to run it as a controlled programme.
+
+13
+00:00:43,868 --> 00:00:47,002
+Here is where this episode fits.
+
+14
+00:00:47,002 --> 00:00:51,441
+On the left is on-premises Maximo 7.6 on WebSphere.
+
+15
+00:00:51,441 --> 00:00:55,009
+In the middle is the migration path.
+
+16
+00:00:55,009 --> 00:00:58,665
+On the right is Maximo Application Suite 9.2
+
+17
+00:00:58,665 --> 00:01:03,540
+on Red Hat OpenShift, with Db2, on Azure or AWS.
+
+18
+00:01:03,540 --> 00:01:06,760
+This episode covers the upgrade itself, and
+
+19
+00:01:06,760 --> 00:01:10,329
+the platform that replaces the WebSphere cell.
+
+20
+00:01:10,329 --> 00:01:14,255
+A few facts frame the plan.
+
+21
+00:01:14,255 --> 00:01:20,361
+Maximo Application Suite 9.2 was released on 25 June 2026.
+
+22
+00:01:20,361 --> 00:01:24,396
+Maximo 7.6.1 reached the end of standard
+
+23
+00:01:24,396 --> 00:01:27,885
+support on 30 September 2025, and
+
+24
+00:01:27,885 --> 00:01:31,265
+Maximo 7.6.0 in September 2021.
+
+25
+00:01:31,265 --> 00:01:35,300
+The direct upgrade sources are Maximo Asset
+
+26
+00:01:35,300 --> 00:01:38,680
+Management 7.6.0.10, 7.6.1.2 or 7.6.1.3.
+
+27
+00:01:38,680 --> 00:01:42,715
+Maximo Manage 9.2 runs on Java 25,
+
+28
+00:01:42,715 --> 00:01:47,731
+so custom Java classes need recompiling and retesting.
+
+29
+00:01:47,731 --> 00:01:51,657
+And cross-platform upgrades are not supported.
+
+30
+00:01:51,657 --> 00:01:58,963
+If the source is Oracle or SQL Server and Db2 is the target,
+
+31
+00:01:58,963 --> 00:02:02,343
+plan a separate data migration.
+
+32
+00:02:02,343 --> 00:02:06,149
+Both clouds can run the same logical design.
+
+33
+00:02:06,149 --> 00:02:10,038
+One Red Hat OpenShift cluster per environment tier, or
+
+34
+00:02:10,038 --> 00:02:12,272
+a shared non-production cluster with
+
+35
+00:02:12,272 --> 00:02:13,595
+namespace separation.
+
+36
+00:02:13,595 --> 00:02:17,071
+Inside it run Suite Core and Maximo Manage,
+
+37
+00:02:17,071 --> 00:02:21,787
+with Db2 either in the cluster through the Db2u operator, or
+
+38
+00:02:21,787 --> 00:02:22,697
+external.
+
+39
+00:02:22,697 --> 00:02:26,999
+Around them sit MongoDB for Core, the Suite License Service,
+
+40
+00:02:26,999 --> 00:02:30,391
+the foundational services and a certificate manager.
+
+41
+00:02:30,391 --> 00:02:31,384
+On Azure,
+
+42
+00:02:31,384 --> 00:02:34,859
+Microsoft names Azure Red Hat OpenShift as the
+
+43
+00:02:34,859 --> 00:02:36,183
+preferred platform.
+
+44
+00:02:36,183 --> 00:02:37,590
+On AWS, the
+
+45
+00:02:37,590 --> 00:02:41,478
+managed equivalent is Red Hat OpenShift Service on AWS,
+
+46
+00:02:41,478 --> 00:02:43,216
+known as ROSA.
+
+47
+00:02:43,216 --> 00:02:47,105
+Plan the network for more than 800 pods, and
+
+48
+00:02:47,105 --> 00:02:50,497
+define both shared and single-writer storage classes.
+
+49
+00:02:50,497 --> 00:02:51,490
+For production,
+
+50
+00:02:51,490 --> 00:02:54,137
+prefer an even-numbered OpenShift release with
+
+51
+00:02:54,137 --> 00:02:55,875
+extended update support.
+
+52
+00:02:55,875 --> 00:02:58,967
+Before the upgrade, check seven prerequisites.
+
+53
+00:02:58,967 --> 00:03:02,575
+The source must be at a supported level,
+
+54
+00:03:02,575 --> 00:03:06,096
+with add-ons that have a Manage equivalent.
+
+55
+00:03:06,096 --> 00:03:10,133
+The database platform stays the same: Db2 to Db2,
+
+56
+00:03:10,133 --> 00:03:14,084
+Oracle to Oracle, SQL Server to SQL Server.
+
+57
+00:03:14,084 --> 00:03:15,974
+Metadata must be clean,
+
+58
+00:03:15,974 --> 00:03:20,011
+so run the Integrity Checker in report mode and
+
+59
+00:03:20,011 --> 00:03:21,815
+fix every error.
+
+60
+00:03:21,815 --> 00:03:25,422
+Document and disable custom triggers, procedures and views,
+
+61
+00:03:25,422 --> 00:03:27,656
+and reapply them afterwards.
+
+62
+00:03:27,656 --> 00:03:30,834
+Keep the Maximo 7.6 encryption property values,
+
+63
+00:03:30,834 --> 00:03:34,785
+because Manage needs them to read encrypted data.
+
+64
+00:03:34,785 --> 00:03:37,104
+Build the customisation archive, a
+
+65
+00:03:37,104 --> 00:03:40,626
+zip that mirrors the old folder structure.
+
+66
+00:03:40,626 --> 00:03:43,374
+And note what does not migrate,
+
+67
+00:03:43,374 --> 00:03:46,982
+such as Maximo Archiving and the old LDAP
+
+68
+00:03:46,982 --> 00:03:48,356
+synchronisation configuration.
+
+69
+00:03:48,356 --> 00:03:51,611
+The sequence itself has eight steps.
+
+70
+00:03:51,611 --> 00:03:55,319
+Build the OpenShift cluster and storage classes.
+
+71
+00:03:55,319 --> 00:03:58,665
+Install the platform dependencies, including MongoDB, the
+
+72
+00:03:58,665 --> 00:04:01,468
+Suite License Service and Db2.
+
+73
+00:04:01,468 --> 00:04:04,361
+Install Suite Core and configure identity,
+
+74
+00:04:04,361 --> 00:04:06,260
+mail and certificates.
+
+75
+00:04:06,260 --> 00:04:09,606
+Restore a copy of the production database
+
+76
+00:04:09,606 --> 00:04:11,957
+onto the target Db2.
+
+77
+00:04:11,957 --> 00:04:15,303
+Install Manage with the same components and
+
+78
+00:04:15,303 --> 00:04:18,649
+industry solutions, pointed at the restored database,
+
+79
+00:04:18,649 --> 00:04:22,356
+with the encryption keys and archive address.
+
+80
+00:04:22,356 --> 00:04:22,989
+Activate:
+
+81
+00:04:22,989 --> 00:04:27,601
+Manage upgrades the database and builds the server images.
+
+82
+00:04:27,601 --> 00:04:31,399
+Rerun the Integrity Checker, and check users, attachments,
+
+83
+00:04:31,399 --> 00:04:33,298
+reports and integrations.
+
+84
+00:04:33,298 --> 00:04:34,835
+Then smoke test,
+
+85
+00:04:34,835 --> 00:04:38,543
+followed by full regression and performance tests.
+
+86
+00:04:38,543 --> 00:04:42,702
+Remember that the schema upgrade is one way.
+
+87
+00:04:42,702 --> 00:04:46,048
+Always rehearse on a restored copy, and
+
+88
+00:04:46,048 --> 00:04:48,399
+keep the original backup.
+
+89
+00:04:48,399 --> 00:04:50,636
+For teams who know WebSphere,
+
+90
+00:04:50,636 --> 00:04:54,862
+most familiar ideas still exist, in a new place.
+
+91
+00:04:54,862 --> 00:04:57,099
+The deployment manager becomes operators,
+
+92
+00:04:57,099 --> 00:05:00,165
+which reconcile custom resources such as the
+
+93
+00:05:00,165 --> 00:05:01,491
+Manage workspace.
+
+94
+00:05:01,491 --> 00:05:04,142
+JVM clusters for user interface, integration,
+
+95
+00:05:04,142 --> 00:05:07,208
+cron and reports become Manage server bundles,
+
+96
+00:05:07,208 --> 00:05:10,191
+each with its own pod count.
+
+97
+00:05:10,191 --> 00:05:13,256
+Building and deploying the EAR becomes a
+
+98
+00:05:13,256 --> 00:05:15,494
+customisation archive, referenced by address,
+
+99
+00:05:15,494 --> 00:05:17,234
+built on activation.
+
+100
+00:05:17,234 --> 00:05:21,459
+Service integration bus queues become Liberty JMS, or Kafka.
+
+101
+00:05:21,459 --> 00:05:24,940
+And log files on disk become pod logs,
+
+102
+00:05:24,940 --> 00:05:28,751
+read with the oc command and forwarded centrally.
+
+103
+00:05:28,751 --> 00:05:31,609
+Three areas catch teams late.
+
+104
+00:05:31,609 --> 00:05:33,084
+First, identity.
+
+105
+00:05:33,084 --> 00:05:36,496
+The suite handles sign-in itself, through LDAP,
+
+106
+00:05:36,496 --> 00:05:38,985
+SAML or OpenID Connect, and
+
+107
+00:05:38,985 --> 00:05:41,014
+the old directory synchronisation
+
+108
+00:05:41,014 --> 00:05:43,411
+set-up does not migrate.
+
+109
+00:05:43,411 --> 00:05:47,283
+Map every human and system account before the
+
+110
+00:05:47,283 --> 00:05:51,525
+first rehearsal, and move integrations to API keys.
+
+111
+00:05:51,525 --> 00:05:56,227
+Treat any RMI-based batch client as a rewrite item.
+
+112
+00:05:56,227 --> 00:05:57,702
+Second, licences.
+
+113
+00:05:57,702 --> 00:06:01,114
+AppPoints replace named and concurrent Maximo licences,
+
+114
+00:06:01,114 --> 00:06:05,447
+so build the licence model from real login data,
+
+115
+00:06:05,447 --> 00:06:08,305
+not from the old contract.
+
+116
+00:06:08,305 --> 00:06:09,781
+Third, certificates.
+
+117
+00:06:09,781 --> 00:06:13,653
+Trust now runs in three directions: inbound routes,
+
+118
+00:06:13,653 --> 00:06:16,972
+outbound end points and internal services.
+
+119
+00:06:16,972 --> 00:06:21,306
+Use a custom domain with certificates you control, and
+
+120
+00:06:21,306 --> 00:06:24,625
+register every outbound end point early.
+
+121
+00:06:24,625 --> 00:06:28,177
+Experienced teams fall into the same traps.
+
+122
+00:06:28,177 --> 00:06:30,516
+Editing a live pod: the
+
+123
+00:06:30,516 --> 00:06:34,069
+operator reverts it at the next reconcile.
+
+124
+00:06:34,069 --> 00:06:38,574
+A JVM heap close to the pod memory limit: the
+
+125
+00:06:38,574 --> 00:06:42,559
+pod is killed for running out of memory.
+
+126
+00:06:42,559 --> 00:06:46,198
+Running critical integrations on the Liberty JMS server,
+
+127
+00:06:46,198 --> 00:06:50,616
+which is a single pod and not highly available.
+
+128
+00:06:50,616 --> 00:06:52,956
+Automatic approval of operator updates,
+
+129
+00:06:52,956 --> 00:06:55,641
+which can upgrade production unexpectedly.
+
+130
+00:06:55,641 --> 00:06:59,280
+Forgetting egress: a locked-down cluster cannot reach mail,
+
+131
+00:06:59,280 --> 00:07:03,699
+directory or partner end points until rules are opened.
+
+132
+00:07:03,699 --> 00:07:06,384
+And restarting to fix everything.
+
+133
+00:07:06,384 --> 00:07:10,023
+Deleting a pod is the new restart, and
+
+134
+00:07:10,023 --> 00:07:14,875
+it hides the evidence, so collect logs and events first.
+
+135
+00:07:14,875 --> 00:07:16,344
+For most organisations,
+
+136
+00:07:16,344 --> 00:07:19,022
+we recommend a three-phase programme.
+
+137
+00:07:19,022 --> 00:07:22,651
+A platform foundation phase: cluster, storage, Db2, MongoDB,
+
+138
+00:07:22,651 --> 00:07:24,466
+identity and certificates.
+
+139
+00:07:24,466 --> 00:07:26,367
+An upgrade rehearsal phase,
+
+140
+00:07:26,367 --> 00:07:29,996
+with at least two full rehearsals on a
+
+141
+00:07:29,996 --> 00:07:32,674
+production-sized copy of the database.
+
+142
+00:07:32,674 --> 00:07:37,081
+And a cutover phase, with a defined fallback window.
+
+143
+00:07:37,081 --> 00:07:40,278
+For a mid-sized estate with moderate customisation,
+
+144
+00:07:40,278 --> 00:07:44,684
+five to eight months of elapsed time is realistic.
+
+145
+00:07:44,684 --> 00:07:48,313
+Plan a four to six week ramp-up for
+
+146
+00:07:48,313 --> 00:07:51,424
+WebSphere administrators, paired with platform engineers.
+
+147
+00:07:51,424 --> 00:07:55,484
+And raise firewall and DNS requests in week one,
+
+148
+00:07:55,484 --> 00:07:59,459
+because they often take longer than the build.
+
+149
+00:07:59,459 --> 00:08:01,228
+A few tips.
+
+150
+00:08:01,228 --> 00:08:06,028
+Restore the Maximo 7.6 database on the target Db2 early, and
+
+151
+00:08:06,028 --> 00:08:08,639
+run the Integrity Checker there.
+
+152
+00:08:08,639 --> 00:08:11,755
+Keep a one-page decision log for storage
+
+153
+00:08:11,755 --> 00:08:13,608
+classes and access modes,
+
+154
+00:08:13,608 --> 00:08:16,639
+which cannot easily be changed later.
+
+155
+00:08:16,639 --> 00:08:18,913
+Script the attachment copy, and
+
+156
+00:08:18,913 --> 00:08:21,524
+run it incrementally during rehearsals.
+
+157
+00:08:21,524 --> 00:08:23,798
+Separate the user interface, integration,
+
+158
+00:08:23,798 --> 00:08:26,914
+cron and report bundles from the first
+
+159
+00:08:26,914 --> 00:08:28,262
+non-production environment.
+
+160
+00:08:28,262 --> 00:08:32,557
+Turn on Db2 archive logging before the first rehearsal.
+
+161
+00:08:32,557 --> 00:08:38,115
+Keep a do not edit pods rule visible on the team board.
+
+162
+00:08:38,115 --> 00:08:40,810
+And build a synthetic smoke-test pack:
+
+163
+00:08:40,810 --> 00:08:43,926
+one work order lifecycle, one purchase order,
+
+164
+00:08:43,926 --> 00:08:47,379
+one message each way, and one report.
+
+165
+00:08:47,379 --> 00:08:50,531
+Here is a short checklist.
+
+166
+00:08:50,531 --> 00:08:56,225
+Source at a supported level, on the same database platform.
+
+167
+00:08:56,225 --> 00:08:59,478
+OpenShift version checked against the IBM
+
+168
+00:08:59,478 --> 00:09:01,105
+compatibility report.
+
+169
+00:09:01,105 --> 00:09:04,257
+Storage classes defined and tested.
+
+170
+00:09:04,257 --> 00:09:09,443
+Customisation archive built on Java 25 from source control.
+
+171
+00:09:09,443 --> 00:09:12,595
+Server bundles separated and sized.
+
+172
+00:09:12,595 --> 00:09:17,272
+Operator catalog pinned, with manual approval in production.
+
+173
+00:09:17,272 --> 00:09:19,915
+Two timed rehearsals complete.
+
+174
+00:09:19,915 --> 00:09:26,117
+And the fallback plan and go or no-go criteria signed off.
+
+175
+00:09:26,117 --> 00:09:30,795
+This video is general information, not professional advice.
+
+176
+00:09:30,795 --> 00:09:34,048
+Always confirm details with the vendor's
+
+177
+00:09:34,048 --> 00:09:35,675
+official documentation.
+
+178
+00:09:35,675 --> 00:09:40,310
+Read the full guide, with the mapping table, the
+
+179
+00:09:40,310 --> 00:09:43,959
+day-two runbook outline and a worked example,
+
+180
+00:09:43,959 --> 00:09:46,523
+at www.scaitechs.com, in Guides.
+
+181
+00:09:46,523 --> 00:09:50,172
+Next in the series, episode four: OpenShift,
+
+182
+00:09:50,172 --> 00:09:53,722
+Azure and Db2 for Maximo teams.
+
+183
+00:09:53,722 --> 00:09:56,779
+Subscribe to follow the series.
+
+184
+00:09:56,779 --> 00:09:58,850
+Thanks for watching.
+
