@@ -1,0 +1,736 @@
+1
+00:00:00,000 --> 00:00:05,106
+Moving to Maximo Application Suite 9.2, episode seven:
+
+2
+00:00:05,106 --> 00:00:08,389
+Choosing the Right Platform for
+
+3
+00:00:08,389 --> 00:00:11,550
+Maximo Application Suite 9.2.
+
+4
+00:00:11,550 --> 00:00:14,431
+Platform decisions for Maximo are often made
+
+5
+00:00:14,431 --> 00:00:16,456
+for the wrong reasons.
+
+6
+00:00:16,456 --> 00:00:18,870
+We have always used it.
+
+7
+00:00:18,870 --> 00:00:21,674
+It comes free with the suite.
+
+8
+00:00:21,674 --> 00:00:23,699
+The vendor said so.
+
+9
+00:00:23,699 --> 00:00:26,580
+Each of those may contain a truth,
+
+10
+00:00:26,580 --> 00:00:29,773
+but none is enough on its own.
+
+11
+00:00:29,773 --> 00:00:31,798
+This episode is vendor-neutral.
+
+12
+00:00:31,798 --> 00:00:36,237
+It gives you a method to choose the database and the
+
+13
+00:00:36,237 --> 00:00:39,118
+hosting for Maximo Application Suite 9.2, and
+
+14
+00:00:39,118 --> 00:00:41,143
+to defend that choice.
+
+15
+00:00:41,143 --> 00:00:44,227
+Here is where this episode fits.
+
+16
+00:00:44,227 --> 00:00:47,738
+On the left is on-premises Maximo 7.6.
+
+17
+00:00:47,738 --> 00:00:50,907
+In the middle is the migration path,
+
+18
+00:00:50,907 --> 00:00:54,077
+which starts with assessing and choosing the
+
+19
+00:00:54,077 --> 00:00:55,875
+database and hosting.
+
+20
+00:00:55,875 --> 00:00:59,473
+On the right is Maximo Application Suite 9.2
+
+21
+00:00:59,473 --> 00:01:01,700
+on Red Hat OpenShift.
+
+22
+00:01:01,700 --> 00:01:04,441
+This episode covers that first choice,
+
+23
+00:01:04,441 --> 00:01:07,096
+which shapes everything after it.
+
+24
+00:01:07,096 --> 00:01:11,972
+The first key message: there are two decisions, not one.
+
+25
+00:01:11,972 --> 00:01:15,194
+The database engine for Maximo Manage, and
+
+26
+00:01:15,194 --> 00:01:18,764
+the place where Red Hat OpenShift runs.
+
+27
+00:01:18,764 --> 00:01:19,809
+They interact,
+
+28
+00:01:19,809 --> 00:01:23,815
+but score them separately before you combine them.
+
+29
+00:01:23,815 --> 00:01:27,472
+For the database, Manage supports three families: Db2,
+
+30
+00:01:27,472 --> 00:01:29,736
+Oracle and SQL Server.
+
+31
+00:01:29,736 --> 00:01:32,958
+For hosting, the options are on-premises OpenShift,
+
+32
+00:01:32,958 --> 00:01:37,486
+Azure Red Hat OpenShift, Red Hat OpenShift Service on AWS,
+
+33
+00:01:37,486 --> 00:01:40,185
+and OpenShift on IBM Cloud.
+
+34
+00:01:40,185 --> 00:01:43,842
+Add self-managed OpenShift on a public cloud, or
+
+35
+00:01:43,842 --> 00:01:46,977
+the IBM-run software as a service.
+
+36
+00:01:46,977 --> 00:01:52,724
+Remember too that the rest of the suite has its own needs.
+
+37
+00:01:52,724 --> 00:01:56,294
+Maximo Monitor, for example, uses Db2 Warehouse.
+
+38
+00:01:56,294 --> 00:01:59,171
+Before scoring, understand four constraints.
+
+39
+00:01:59,171 --> 00:02:02,141
+The upgrade keeps the database platform,
+
+40
+00:02:02,141 --> 00:02:06,410
+so any engine change is a separate project.
+
+41
+00:02:06,410 --> 00:02:11,143
+Db2's Oracle compatibility mode does not remove the rewrite.
+
+42
+00:02:11,143 --> 00:02:16,340
+IBM has stated it is not officially supported for Manage.
+
+43
+00:02:16,340 --> 00:02:20,238
+Every piece of Oracle-specific code around Maximo must
+
+44
+00:02:20,238 --> 00:02:22,744
+therefore be inventoried and rewritten,
+
+45
+00:02:22,744 --> 00:02:25,621
+including SQL inside Maximo itself.
+
+46
+00:02:25,621 --> 00:02:29,519
+The same applies to SQL Server code when
+
+47
+00:02:29,519 --> 00:02:32,396
+moving away from SQL Server.
+
+48
+00:02:32,396 --> 00:02:34,902
+Support windows set the clock:
+
+49
+00:02:34,902 --> 00:02:38,243
+an out-of-support source shortens every timeline.
+
+50
+00:02:38,243 --> 00:02:40,656
+And entitlements are contract-specific.
+
+51
+00:02:40,656 --> 00:02:45,018
+Db2 and OpenShift entitlements depend on your own contract,
+
+52
+00:02:45,018 --> 00:02:48,823
+so have the licence team check it.
+
+53
+00:02:48,823 --> 00:02:51,434
+The method uses ten criteria,
+
+54
+00:02:51,434 --> 00:02:56,366
+with default weights that add up to one hundred.
+
+55
+00:02:56,366 --> 00:02:59,848
+IBM support and roadmap alignment, fifteen.
+
+56
+00:02:59,848 --> 00:03:03,329
+Licensing and five-year total cost, fifteen.
+
+57
+00:03:03,329 --> 00:03:06,327
+Migration effort and risk, fifteen.
+
+58
+00:03:06,327 --> 00:03:09,325
+Skills and operating model, ten.
+
+59
+00:03:09,325 --> 00:03:10,486
+High availability,
+
+60
+00:03:10,486 --> 00:03:13,967
+disaster recovery and recovery objectives, ten.
+
+61
+00:03:13,967 --> 00:03:16,482
+Performance and latency, five.
+
+62
+00:03:16,482 --> 00:03:19,963
+Security, compliance and data residency, ten.
+
+63
+00:03:19,963 --> 00:03:22,478
+Reporting and analytics, five.
+
+64
+00:03:22,478 --> 00:03:24,992
+Exit and lock-in, five.
+
+65
+00:03:24,992 --> 00:03:27,023
+And timeline, ten.
+
+66
+00:03:27,023 --> 00:03:31,955
+Raise a weight when it matters more to you.
+
+67
+00:03:31,955 --> 00:03:36,501
+For example, raise security for public sector work, or
+
+68
+00:03:36,501 --> 00:03:40,949
+timeline when a support end date is close.
+
+69
+00:03:40,949 --> 00:03:43,077
+Whatever weights you choose,
+
+70
+00:03:43,077 --> 00:03:46,075
+agree them before anyone scores.
+
+71
+00:03:46,075 --> 00:03:48,991
+The scoring method has six steps.
+
+72
+00:03:48,991 --> 00:03:50,367
+Agree the options,
+
+73
+00:03:50,367 --> 00:03:54,498
+typically three to six combinations of database and hosting.
+
+74
+00:03:54,498 --> 00:03:57,413
+Agree the weights before anyone scores.
+
+75
+00:03:57,413 --> 00:04:01,625
+Score each option from one to five on each criterion,
+
+76
+00:04:01,625 --> 00:04:05,350
+with the evidence recorded next to the score.
+
+77
+00:04:05,350 --> 00:04:07,132
+Calculate the weighted score,
+
+78
+00:04:07,132 --> 00:04:10,857
+which gives a number between one and five.
+
+79
+00:04:10,857 --> 00:04:11,829
+Test sensitivity:
+
+80
+00:04:11,829 --> 00:04:16,446
+move each of the top three weights by five points, and
+
+81
+00:04:16,446 --> 00:04:18,956
+see whether the ranking changes.
+
+82
+00:04:18,956 --> 00:04:22,682
+Then record the decision, with a review date.
+
+83
+00:04:22,682 --> 00:04:24,787
+One rule comes first.
+
+84
+00:04:24,787 --> 00:04:27,379
+Some conditions should remove an option,
+
+85
+00:04:27,379 --> 00:04:29,485
+not lower its score.
+
+86
+00:04:29,485 --> 00:04:33,696
+No support route from IBM, a failed security control, a
+
+87
+00:04:33,696 --> 00:04:38,231
+missed legal date, or a licence term you cannot change.
+
+88
+00:04:38,231 --> 00:04:41,147
+Apply these hard constraints before scoring.
+
+89
+00:04:41,147 --> 00:04:43,767
+The guide's worked example scores three
+
+90
+00:04:43,767 --> 00:04:46,387
+synthetic organisations: a water utility, a
+
+91
+00:04:46,387 --> 00:04:48,598
+defence logistics operator and a
+
+92
+00:04:48,598 --> 00:04:50,317
+facilities services company.
+
+93
+00:04:50,317 --> 00:04:52,528
+From the same ten criteria,
+
+94
+00:04:52,528 --> 00:04:55,475
+they reach three different first choices.
+
+95
+00:04:55,475 --> 00:04:58,504
+The weights did most of the work,
+
+96
+00:04:58,504 --> 00:05:01,534
+which is why weights must reflect each
+
+97
+00:05:01,534 --> 00:05:03,253
+organisation's real priorities.
+
+98
+00:05:03,253 --> 00:05:07,429
+In one profile, two options tied near the top.
+
+99
+00:05:07,429 --> 00:05:12,014
+A tie like that needs discussion, not a coin toss.
+
+100
+00:05:12,014 --> 00:05:15,453
+And every first choice still carried an open
+
+101
+00:05:15,453 --> 00:05:17,991
+item to confirm with IBM.
+
+102
+00:05:17,991 --> 00:05:21,348
+The method does not remove that need.
+
+103
+00:05:21,348 --> 00:05:24,295
+It shows exactly where it is.
+
+104
+00:05:24,295 --> 00:05:27,957
+The guide lists twenty questions for a steering group.
+
+105
+00:05:27,957 --> 00:05:29,465
+Here are six.
+
+106
+00:05:29,465 --> 00:05:33,199
+Which exact versions and hosting service have we chosen, and
+
+107
+00:05:33,199 --> 00:05:35,138
+where is the compatibility report
+
+108
+00:05:35,138 --> 00:05:37,005
+extract that shows support?
+
+109
+00:05:37,005 --> 00:05:40,739
+Does the plan change the database engine, and if so,
+
+110
+00:05:40,739 --> 00:05:44,401
+is that a separate project with its own budget?
+
+111
+00:05:44,401 --> 00:05:46,698
+How many database objects and engine-specific
+
+112
+00:05:46,698 --> 00:05:50,360
+queries have we counted, and who will rewrite them?
+
+113
+00:05:50,360 --> 00:05:54,453
+Has a full-size copy of production been migrated in a trial,
+
+114
+00:05:54,453 --> 00:05:57,038
+and how long did it take?
+
+115
+00:05:57,038 --> 00:06:00,054
+What recovery objectives has the business agreed, and
+
+116
+00:06:00,054 --> 00:06:01,921
+have we demonstrated them?
+
+117
+00:06:01,921 --> 00:06:06,014
+And if we needed to leave this platform in five years,
+
+118
+00:06:06,014 --> 00:06:07,881
+what would it take?
+
+119
+00:06:07,881 --> 00:06:11,256
+If more than three questions have no evidence-based answer,
+
+120
+00:06:11,256 --> 00:06:14,200
+the decision is not ready for sign-off.
+
+121
+00:06:14,200 --> 00:06:17,705
+The guide also lists common bad reasons for
+
+122
+00:06:17,705 --> 00:06:19,458
+choosing a platform.
+
+123
+00:06:19,458 --> 00:06:21,711
+Our cloud strategy says so:
+
+124
+00:06:21,711 --> 00:06:23,964
+strategies usually have exception processes,
+
+125
+00:06:23,964 --> 00:06:29,055
+so use the strategy as a weight, not as the answer.
+
+126
+00:06:29,055 --> 00:06:32,560
+The vendor said it is the best fit:
+
+127
+00:06:32,560 --> 00:06:35,230
+every vendor has a commercial interest,
+
+128
+00:06:35,230 --> 00:06:38,235
+so ask for evidence and references.
+
+129
+00:06:38,235 --> 00:06:41,740
+We will sort out the database after go-live:
+
+130
+00:06:41,740 --> 00:06:45,662
+valid only if that later migration is planned and
+
+131
+00:06:45,662 --> 00:06:47,832
+funded from the start.
+
+132
+00:06:47,832 --> 00:06:50,503
+Compatibility mode will handle the PL/SQL:
+
+133
+00:06:50,503 --> 00:06:52,339
+for Manage on Db2,
+
+134
+00:06:52,339 --> 00:06:55,760
+Oracle compatibility mode is not officially supported.
+
+135
+00:06:55,760 --> 00:06:58,848
+It worked for another organisation: their weights,
+
+136
+00:06:58,848 --> 00:07:01,852
+skills and constraints are not yours.
+
+137
+00:07:01,852 --> 00:07:05,357
+And it is the cheapest in year one,
+
+138
+00:07:05,357 --> 00:07:08,779
+which leads straight to our next point.
+
+139
+00:07:08,779 --> 00:07:12,496
+Year one hides migration, exit and growth costs,
+
+140
+00:07:12,496 --> 00:07:14,797
+so model five years.
+
+141
+00:07:14,797 --> 00:07:17,099
+Count only future costs.
+
+142
+00:07:17,099 --> 00:07:19,931
+Licences you already bought are sunk,
+
+143
+00:07:19,931 --> 00:07:22,674
+unless they can be repurposed.
+
+144
+00:07:22,674 --> 00:07:26,834
+Check whether any entitlement is being paid for twice,
+
+145
+00:07:26,834 --> 00:07:30,552
+for example OpenShift or database fees on top
+
+146
+00:07:30,552 --> 00:07:32,410
+of suite entitlements.
+
+147
+00:07:32,410 --> 00:07:35,242
+And remember that managed services remove
+
+148
+00:07:35,242 --> 00:07:37,986
+infrastructure tasks, not database ownership.
+
+149
+00:07:37,986 --> 00:07:40,376
+Query tuning, indexes, data quality,
+
+150
+00:07:40,376 --> 00:07:43,562
+security and restore testing remain yours.
+
+151
+00:07:43,562 --> 00:07:48,466
+The top risks are a combination that IBM does not support,
+
+152
+00:07:48,466 --> 00:07:50,359
+hidden engine-specific code, and
+
+153
+00:07:50,359 --> 00:07:53,456
+two migrations squeezed into one window.
+
+154
+00:07:53,456 --> 00:07:56,209
+Latency between OpenShift and the database,
+
+155
+00:07:56,209 --> 00:07:58,102
+untested disaster recovery, and
+
+156
+00:07:58,102 --> 00:08:01,199
+a skills gap follow close behind.
+
+157
+00:08:01,199 --> 00:08:03,436
+Some practical tips help.
+
+158
+00:08:03,436 --> 00:08:06,189
+Run the scoring workshop with someone
+
+159
+00:08:06,189 --> 00:08:10,577
+independent of the vendors, and record who scored what.
+
+160
+00:08:10,577 --> 00:08:15,051
+Generate the compatibility report on the day you decide, and
+
+161
+00:08:15,051 --> 00:08:17,718
+file it with the decision.
+
+162
+00:08:17,718 --> 00:08:20,901
+Ask IBM three written questions for each
+
+163
+00:08:20,901 --> 00:08:22,278
+short-listed combination.
+
+164
+00:08:22,278 --> 00:08:25,805
+Is it supported for our exact versions?
+
+165
+00:08:25,805 --> 00:08:29,763
+How are support cases handled on this hosting?
+
+166
+00:08:29,763 --> 00:08:33,290
+What database does the IBM-managed offering use?
+
+167
+00:08:33,290 --> 00:08:36,904
+Do a full-size trial migration of the leading
+
+168
+00:08:36,904 --> 00:08:39,141
+option before final sign-off.
+
+169
+00:08:39,141 --> 00:08:41,464
+And keep the workbook alive:
+
+170
+00:08:41,464 --> 00:08:45,421
+re-score at each major release and contract renewal.
+
+171
+00:08:45,421 --> 00:08:46,454
+Applied honestly,
+
+172
+00:08:46,454 --> 00:08:49,207
+this method will sometimes confirm the
+
+173
+00:08:49,207 --> 00:08:53,164
+decision you already made, and sometimes overturn it.
+
+174
+00:08:53,164 --> 00:08:56,262
+Either way, you will know why.
+
+175
+00:08:56,262 --> 00:09:00,219
+This video is general information, not professional advice.
+
+176
+00:09:00,219 --> 00:09:02,972
+Always confirm details with the vendor's
+
+177
+00:09:02,972 --> 00:09:04,349
+official documentation.
+
+178
+00:09:04,349 --> 00:09:06,582
+Read the full guide,
+
+179
+00:09:06,582 --> 00:09:11,351
+with the scoring scales and the total cost model,
+
+180
+00:09:11,351 --> 00:09:13,989
+at www.scaitechs.com, in Guides.
+
+181
+00:09:13,989 --> 00:09:17,237
+Next in the series, episode eight:
+
+182
+00:09:17,237 --> 00:09:21,397
+sizing Maximo Application Suite 9.2 on Azure.
+
+183
+00:09:21,397 --> 00:09:24,543
+Subscribe to follow the series.
+
+184
+00:09:24,543 --> 00:09:26,674
+Thanks for watching.
+

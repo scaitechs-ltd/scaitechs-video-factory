@@ -1,0 +1,260 @@
+1
+00:00:00,000 --> 00:00:02,754
+Many Maximo 7.6 estates still run
+
+2
+00:00:02,754 --> 00:00:05,508
+on ORACLE. IBM stopped fixes and
+
+3
+00:00:05,508 --> 00:00:08,262
+support for Maximo 7.6.0 on 30
+
+4
+00:00:08,262 --> 00:00:11,016
+September 2021, so moving to Maximo
+
+5
+00:00:11,016 --> 00:00:13,770
+Application Suite is overdue. Migrating to
+
+6
+00:00:13,770 --> 00:00:16,524
+DB2 on Azure requires careful sequencing
+
+7
+00:00:16,524 --> 00:00:19,278
+to avoid turning one project into
+
+8
+00:00:19,278 --> 00:00:20,196
+two failures.
+
+9
+00:00:21,037 --> 00:00:23,384
+Moving to Maximo Application Suite
+
+10
+00:00:23,384 --> 00:00:25,730
+9.2, episode 1 of 9:
+
+11
+00:00:25,730 --> 00:00:28,076
+Moving Maximo 7.6 from ORACLE
+
+12
+00:00:28,076 --> 00:00:29,953
+to DB2 on Azure.
+
+13
+00:00:30,324 --> 00:00:33,035
+Where It Fits. Here is where
+
+14
+00:00:33,035 --> 00:00:35,747
+this architecture fits. On the left
+
+15
+00:00:35,747 --> 00:00:38,458
+is on-premises Maximo 7.6 with its
+
+16
+00:00:38,458 --> 00:00:41,170
+WebSphere servers, database, reports, and integrations.
+
+17
+00:00:41,170 --> 00:00:43,881
+On the right is Maximo Application
+
+18
+00:00:43,881 --> 00:00:46,592
+Suite 9.2 on Red Hat OpenShift
+
+19
+00:00:46,592 --> 00:00:49,304
+on Azure, linked by migrating data
+
+20
+00:00:49,304 --> 00:00:51,111
+from ORACLE to DB2.
+
+21
+00:00:51,978 --> 00:00:54,709
+Why Move Off ORACLE. ORACLE is
+
+22
+00:00:54,709 --> 00:00:57,441
+not forced out, as Maximo Manage
+
+23
+00:00:57,441 --> 00:01:00,173
+continues to support ORACLE, SQL SERVER,
+
+24
+00:01:00,173 --> 00:01:02,904
+and DB2. Moving to DB2 is
+
+25
+00:01:02,904 --> 00:01:05,636
+a conscious choice driven by operating
+
+26
+00:01:05,636 --> 00:01:08,368
+model, suite alignment, and licence savings.
+
+27
+00:01:09,051 --> 00:01:11,760
+The Sequencing Rule. One foundational IBM
+
+28
+00:01:11,760 --> 00:01:14,470
+rule shapes your plan. You cannot
+
+29
+00:01:14,470 --> 00:01:17,180
+upgrade an ORACLE-based Maximo Asset Management
+
+30
+00:01:17,180 --> 00:01:19,890
+directly into a DB2-based Maximo Manage
+
+31
+00:01:19,890 --> 00:01:22,600
+instance. The database platform change is
+
+32
+00:01:22,600 --> 00:01:25,310
+a separate migration, executed either before
+
+33
+00:01:25,310 --> 00:01:28,020
+or after the upgrade, but never
+
+34
+00:01:28,020 --> 00:01:30,278
+inside the upgrade process itself.
+
+35
+00:01:31,162 --> 00:01:33,916
+Data Move Pattern. With no official
+
+36
+00:01:33,916 --> 00:01:36,671
+conversion tool, we recommend a seven-step
+
+37
+00:01:36,671 --> 00:01:39,425
+migration pattern. First, freeze the source
+
+38
+00:01:39,425 --> 00:01:42,179
+release so target and source share
+
+39
+00:01:42,179 --> 00:01:44,474
+identical fix packs and add-ons.
+
+40
+00:01:45,029 --> 00:01:47,740
+The PL/SQL Estate. The heaviest migration
+
+41
+00:01:47,740 --> 00:01:50,452
+costs sit in custom SQL, reports,
+
+42
+00:01:50,452 --> 00:01:53,163
+and legacy PL/SQL code. Build an
+
+43
+00:01:53,163 --> 00:01:55,875
+inventory from the data dictionary and
+
+44
+00:01:55,875 --> 00:01:58,586
+identify every caller to decide whether
+
+45
+00:01:58,586 --> 00:02:01,297
+to retire, replace, or convert. Replace
+
+46
+00:02:01,297 --> 00:02:04,009
+trigger logic with native automation scripts,
+
+47
+00:02:04,009 --> 00:02:05,816
+escalations, or cron tasks.
+
+48
+00:02:06,683 --> 00:02:09,394
+Validation. Validation must be layered and
+
+49
+00:02:09,394 --> 00:02:12,105
+automated so it executes identically across
+
+50
+00:02:12,105 --> 00:02:14,817
+every rehearsal. Compare database structures, enforce
+
+51
+00:02:14,817 --> 00:02:17,528
+zero-tolerance row count matches, and verify
+
+52
+00:02:17,528 --> 00:02:20,240
+checksums across key ranges. Reconcile business
+
+53
+00:02:20,240 --> 00:02:22,951
+totals, confirm sequences sit above the
+
+54
+00:02:22,951 --> 00:02:25,662
+highest key, and run the Integrity
+
+55
+00:02:25,662 --> 00:02:27,470
+Checker in report mode.
+
+56
+00:02:28,336 --> 00:02:31,051
+Top Risks. Six primary risks demand
+
+57
+00:02:31,051 --> 00:02:33,766
+attention on your register. Watch for
+
+58
+00:02:33,766 --> 00:02:36,480
+undocumented external callers reading ORACLE directly,
+
+59
+00:02:36,480 --> 00:02:39,195
+underestimated PL/SQL inventories, and unaligned sequences
+
+60
+00:02:39,195 --> 00:02:41,910
+causing duplicate keys. Guard against shifted
+
+61
+00:02:41,910 --> 00:02:44,624
+date mappings, multi-byte text truncation in
+
+62
+00:02:44,624 --> 00:02:47,339
+DB2, and leaving circular logging active
+
+63
+00:02:47,339 --> 00:02:48,244
+before go-live.
+
+64
+00:02:49,073 --> 00:02:52,018
+Automated layered validation guarantees that rehearsal
+
+65
+00:02:52,018 --> 00:02:54,471
+findings remain repeatable and measurable.
+

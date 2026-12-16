@@ -1,0 +1,5444 @@
+{
+ "series_label": "Maximo Application Suite 9 · Integration",
+ "script": "script.md",
+ "sections": [
+  {
+   "id": "T0",
+   "narration": "",
+   "hold": 7.0,
+   "scenes": [
+    {
+     "chrome": "dark",
+     "layout": "opening",
+     "kicker": "Maximo Application Suite 9 Integration · Episode 1 of 5",
+     "title": "MIF, REST API or MxLoader in Maximo Application Suite 9",
+     "subtitle": "Synchronous versus asynchronous, pros and cons, risks, a decision guide and the tests that prove it",
+     "note": "The full guide · about 13 minutes",
+     "items": [
+      "Three routes, side by side for years",
+      "Three front doors, one object structure",
+      "Synchronous: the caller waits",
+      "Asynchronous: accepted now, processed later",
+      "Sequential and continuous queues",
+      "Outbound: publish and invocation channels",
+      "Pros and cons",
+      "Where MxLoader fits",
+      "Risks and pitfalls",
+      "The decision guide",
+      "Most landscapes are hybrid",
+      "Extending from MIF to the REST API, step by step",
+      "Tests that prove each route",
+      "A free estimator, and what good looks like"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "00",
+   "scenes": [
+    {
+     "chrome": "plain",
+     "start": "start",
+     "end": "Elsewhere",
+     "world": [
+      1760,
+      780
+     ],
+     "elements": [
+      {
+       "id": "lane",
+       "type": "text",
+       "x": 110,
+       "y": 90,
+       "text": "Sequential queue: one message at a time, in order",
+       "size": 34,
+       "weight": "SemiBold",
+       "color": "#0B2361"
+      },
+      {
+       "id": "m1",
+       "type": "box",
+       "x": 110,
+       "y": 170,
+       "w": 300,
+       "h": 190,
+       "title": "Message 1",
+       "body": "Processed",
+       "style": "green",
+       "title_size": 28,
+       "body_size": 21
+      },
+      {
+       "id": "a1",
+       "type": "arrow",
+       "x1": 416,
+       "y1": 265,
+       "x2": 494,
+       "y2": 265
+      },
+      {
+       "id": "m2",
+       "type": "box",
+       "x": 500,
+       "y": 170,
+       "w": 300,
+       "h": 190,
+       "title": "Message 2",
+       "body": "Purchase order revision",
+       "title_size": 28,
+       "body_size": 21
+      },
+      {
+       "id": "m2e",
+       "type": "box",
+       "x": 500,
+       "y": 170,
+       "w": 300,
+       "h": 190,
+       "title": "Message 2",
+       "body": "Fails validation: queue stops",
+       "style": "red",
+       "opacity": 0,
+       "title_size": 28,
+       "body_size": 21
+      },
+      {
+       "id": "a2",
+       "type": "arrow",
+       "x1": 806,
+       "y1": 265,
+       "x2": 884,
+       "y2": 265
+      },
+      {
+       "id": "m3",
+       "type": "box",
+       "x": 890,
+       "y": 170,
+       "w": 300,
+       "h": 190,
+       "title": "Message 3",
+       "body": "Order",
+       "title_size": 28,
+       "body_size": 21
+      },
+      {
+       "id": "m3w",
+       "type": "box",
+       "x": 890,
+       "y": 170,
+       "w": 300,
+       "h": 190,
+       "title": "Message 3",
+       "body": "Waiting",
+       "style": "grey",
+       "opacity": 0,
+       "title_size": 28,
+       "body_size": 21
+      },
+      {
+       "id": "a3",
+       "type": "arrow",
+       "x1": 1196,
+       "y1": 265,
+       "x2": 1274,
+       "y2": 265
+      },
+      {
+       "id": "m4",
+       "type": "box",
+       "x": 1280,
+       "y": 170,
+       "w": 300,
+       "h": 190,
+       "title": "Message 4",
+       "body": "Order",
+       "title_size": 28,
+       "body_size": 21
+      },
+      {
+       "id": "m4w",
+       "type": "box",
+       "x": 1280,
+       "y": 170,
+       "w": 300,
+       "h": 190,
+       "title": "Message 4",
+       "body": "Waiting",
+       "style": "grey",
+       "opacity": 0,
+       "title_size": 28,
+       "body_size": 21
+      },
+      {
+       "id": "cnt",
+       "type": "counter",
+       "x": 110,
+       "y": 440,
+       "label": "Orders waiting behind message 2: ",
+       "size": 40,
+       "color": "#D93F45",
+       "opacity": 0
+      },
+      {
+       "id": "cnt2",
+       "type": "counter",
+       "x": 110,
+       "y": 515,
+       "label": "Minutes since the queue stopped: ",
+       "size": 32,
+       "color": "#C77A00",
+       "opacity": 0
+      },
+      {
+       "id": "alert",
+       "type": "box",
+       "x": 1000,
+       "y": 420,
+       "w": 580,
+       "h": 200,
+       "title": "Alerts sent: none",
+       "body": "Nobody is watching queue depth or the age of the oldest message",
+       "style": "dashed",
+       "opacity": 0,
+       "title_size": 28,
+       "body_size": 22
+      },
+      {
+       "id": "note",
+       "type": "text",
+       "x": 110,
+       "y": 690,
+       "text": "Synthetic example",
+       "size": 20,
+       "weight": "Regular",
+       "color": "#7A879F"
+      }
+     ],
+     "steps": [
+      {
+       "at": "A purchase order revision",
+       "op": "fade",
+       "ids": [
+        "m2e"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "every order behind it waits",
+       "op": "fade",
+       "ids": [
+        "m3w",
+        "m4w",
+        "cnt",
+        "cnt2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "every order behind it waits",
+       "op": "counter",
+       "id": "cnt",
+       "from": 0,
+       "to": 37,
+       "dur": 7
+      },
+      {
+       "at": "every order behind it waits",
+       "op": "counter",
+       "id": "cnt2",
+       "from": 0,
+       "to": 48,
+       "dur": 7
+      },
+      {
+       "at": "Nobody is alerted",
+       "op": "fade",
+       "ids": [
+        "alert"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "chrome": "plain",
+     "start": "Elsewhere",
+     "end": "This guide shows",
+     "world": [
+      1760,
+      780
+     ],
+     "elements": [
+      {
+       "id": "win",
+       "type": "window",
+       "x": 110,
+       "y": 50,
+       "w": 1540,
+       "h": 660,
+       "title": "Customer portal (mock-up)"
+      },
+      {
+       "id": "h",
+       "type": "text",
+       "x": 170,
+       "y": 140,
+       "text": "New service request",
+       "size": 32,
+       "weight": "Bold",
+       "color": "#0B2361"
+      },
+      {
+       "id": "spin",
+       "type": "spinner",
+       "x": 196,
+       "y": 262,
+       "r": 22
+      },
+      {
+       "id": "sending",
+       "type": "text",
+       "x": 240,
+       "y": 244,
+       "text": "Sending request to Maximo…",
+       "size": 26,
+       "weight": "Medium",
+       "color": "#3A4A68"
+      },
+      {
+       "id": "to",
+       "type": "box",
+       "x": 170,
+       "y": 210,
+       "w": 600,
+       "h": 120,
+       "title": "Request timed out",
+       "body": "The portal never saw the success response",
+       "style": "red",
+       "opacity": 0
+      },
+      {
+       "id": "rt",
+       "type": "box",
+       "x": 810,
+       "y": 210,
+       "w": 600,
+       "h": 120,
+       "title": "Retrying",
+       "body": "The same request is sent again",
+       "style": "amber",
+       "opacity": 0
+      },
+      {
+       "id": "th",
+       "type": "row",
+       "x": 170,
+       "y": 380,
+       "w": 1420,
+       "h": 64,
+       "cols": [
+        "Service request",
+        "Description",
+        "Location",
+        "Created"
+       ],
+       "widths": [
+        300,
+        560,
+        330,
+        230
+       ],
+       "header": true
+      },
+      {
+       "id": "r1",
+       "type": "row",
+       "x": 170,
+       "y": 452,
+       "w": 1420,
+       "h": 70,
+       "cols": [
+        "SR-10431",
+        "Leaking valve in plant room",
+        "Building B, level 1",
+        "09:14:02"
+       ],
+       "widths": [
+        300,
+        560,
+        330,
+        230
+       ],
+       "header": false,
+       "opacity": 0
+      },
+      {
+       "id": "r2",
+       "type": "row",
+       "x": 170,
+       "y": 530,
+       "w": 1420,
+       "h": 70,
+       "cols": [
+        "SR-10432",
+        "Leaking valve in plant room",
+        "Building B, level 1",
+        "09:14:33"
+       ],
+       "widths": [
+        300,
+        560,
+        330,
+        230
+       ],
+       "header": false,
+       "opacity": 0
+      },
+      {
+       "id": "dup",
+       "type": "text",
+       "x": 170,
+       "y": 630,
+       "text": "Two identical records (synthetic example)",
+       "size": 24,
+       "weight": "SemiBold",
+       "color": "#C77A00",
+       "opacity": 0
+      }
+     ],
+     "steps": [
+      {
+       "at": "Elsewhere",
+       "op": "fade",
+       "ids": [
+        "r1"
+       ],
+       "to": 1,
+       "dur": 0.6
+      },
+      {
+       "at": "times out",
+       "op": "fade",
+       "ids": [
+        "spin",
+        "sending"
+       ],
+       "to": 0,
+       "dur": 0.3
+      },
+      {
+       "at": "times out",
+       "op": "fade",
+       "ids": [
+        "to"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "It retries",
+       "op": "fade",
+       "ids": [
+        "rt"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "two identical service requests",
+       "op": "fade",
+       "ids": [
+        "r2",
+        "dup"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "two identical service requests",
+       "op": "spotlight",
+       "ids": [
+        "r1",
+        "r2"
+       ]
+      }
+     ]
+    },
+    {
+     "chrome": "dark",
+     "layout": "contents",
+     "start": "This guide shows",
+     "end": "end",
+     "title": "In this guide",
+     "items": [
+      "Three routes, side by side for years",
+      "Three front doors, one object structure",
+      "Synchronous: the caller waits",
+      "Asynchronous: accepted now, processed later",
+      "Sequential and continuous queues",
+      "Outbound: publish and invocation channels",
+      "Pros and cons",
+      "Where MxLoader fits",
+      "Risks and pitfalls",
+      "The decision guide",
+      "Most landscapes are hybrid",
+      "Extending from MIF to the REST API, step by step",
+      "Tests that prove each route",
+      "A free estimator, and what good looks like"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "01",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Three routes, side by side for years",
+     "world": [
+      1870,
+      730
+     ],
+     "elements": [
+      {
+       "id": "n6",
+       "type": "box",
+       "x": 45,
+       "y": 120,
+       "w": 255,
+       "h": 290,
+       "title": "Maximo 6",
+       "body": "Maximo Enterprise Adapter: integration objects and interfaces",
+       "groups": [
+        "tl",
+        "tl2"
+       ]
+      },
+      {
+       "id": "e1",
+       "type": "arrow",
+       "x1": 304,
+       "y1": 265,
+       "x2": 341,
+       "y2": 265,
+       "groups": [
+        "tl",
+        "tl2"
+       ]
+      },
+      {
+       "id": "n71",
+       "type": "box",
+       "x": 345,
+       "y": 120,
+       "w": 255,
+       "h": 290,
+       "title": "Maximo 7.1",
+       "body": "Integration framework: object structures, channels, JMS queues",
+       "groups": [
+        "tl",
+        "tl2"
+       ]
+      },
+      {
+       "id": "e2",
+       "type": "arrow",
+       "x1": 604,
+       "y1": 265,
+       "x2": 641,
+       "y2": 265,
+       "groups": [
+        "tl",
+        "tl2"
+       ]
+      },
+      {
+       "id": "n75",
+       "type": "box",
+       "x": 645,
+       "y": 120,
+       "w": 255,
+       "h": 290,
+       "title": "Maximo 7.5",
+       "body": "OSLC integration, later used by the work centres and mobile apps",
+       "groups": [
+        "tl",
+        "tl2"
+       ]
+      },
+      {
+       "id": "e3",
+       "type": "arrow",
+       "x1": 904,
+       "y1": 265,
+       "x2": 941,
+       "y2": 265,
+       "groups": [
+        "tl",
+        "tl2"
+       ]
+      },
+      {
+       "id": "n7602",
+       "type": "box",
+       "x": 945,
+       "y": 120,
+       "w": 255,
+       "h": 290,
+       "title": "Maximo 7.6.0.2",
+       "body": "JSON API, later with API keys, bulk requests and file import",
+       "groups": [
+        "tl",
+        "tl2"
+       ]
+      },
+      {
+       "id": "e4",
+       "type": "arrow",
+       "x1": 1204,
+       "y1": 265,
+       "x2": 1241,
+       "y2": 265,
+       "groups": [
+        "tl",
+        "tl2"
+       ]
+      },
+      {
+       "id": "n761",
+       "type": "box",
+       "x": 1245,
+       "y": 120,
+       "w": 255,
+       "h": 290,
+       "title": "Maximo 7.6.1",
+       "body": "Kafka joins JMS as a message provider",
+       "groups": [
+        "tl",
+        "tl2"
+       ]
+      },
+      {
+       "id": "e5",
+       "type": "arrow",
+       "x1": 1504,
+       "y1": 265,
+       "x2": 1541,
+       "y2": 265,
+       "groups": [
+        "tl",
+        "tl2"
+       ]
+      },
+      {
+       "id": "nmas",
+       "type": "box",
+       "x": 1545,
+       "y": 120,
+       "w": 280,
+       "h": 290,
+       "title": "Maximo Application\nSuite 9",
+       "body": "JMS provider inside the cluster. API keys replace MAXAUTH",
+       "style": "navy",
+       "groups": [
+        "tl",
+        "tl2"
+       ]
+      },
+      {
+       "id": "restnote",
+       "type": "text",
+       "x": 345,
+       "y": 425,
+       "text": "REST API (/maxrest) followed in later releases",
+       "size": 21,
+       "weight": "Medium",
+       "color": "#3A4A68",
+       "opacity": 0
+      },
+      {
+       "id": "band",
+       "type": "box",
+       "x": 45,
+       "y": 480,
+       "w": 1780,
+       "h": 150,
+       "title": "MxLoader",
+       "body": "The free Excel tool by Bruno Portaluri: the everyday loading tool of many Maximo teams",
+       "style": "dashed",
+       "opacity": 0,
+       "groups": [
+        "tl2"
+       ]
+      }
+     ],
+     "steps": [
+      {
+       "at": "start",
+       "op": "camera",
+       "fit": [
+        "n6",
+        "n71",
+        "n75",
+        "n7602",
+        "n761",
+        "nmas"
+       ],
+       "maxz": 1.2,
+       "dur": 0.01,
+       "padx": 70,
+       "clamp": false
+      },
+      {
+       "at": "The integration framework",
+       "op": "camera",
+       "fit": [
+        "n6",
+        "n71",
+        "n75",
+        "n7602"
+       ],
+       "maxz": 1.5,
+       "dur": 1.4
+      },
+      {
+       "at": "The integration framework",
+       "op": "spotlight",
+       "group": "tl",
+       "ids": [
+        "n71"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "replacing the Maximo Enterprise Adapter",
+       "op": "spotlight",
+       "group": "tl",
+       "ids": [
+        "n6"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "A first REST API",
+       "op": "spotlight",
+       "group": "tl",
+       "ids": [
+        "n71"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "A first REST API",
+       "op": "fade",
+       "ids": [
+        "restnote"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Maximo 7.5 added",
+       "op": "spotlight",
+       "group": "tl",
+       "ids": [
+        "n75"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "From Maximo 7.6.0.2",
+       "op": "camera",
+       "fit": [
+        "n71",
+        "n75",
+        "n7602",
+        "n761"
+       ],
+       "maxz": 1.5,
+       "dur": 1.4
+      },
+      {
+       "at": "From Maximo 7.6.0.2",
+       "op": "spotlight",
+       "group": "tl",
+       "ids": [
+        "n7602"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Kafka joined JMS",
+       "op": "camera",
+       "fit": [
+        "n75",
+        "n7602",
+        "n761",
+        "nmas"
+       ],
+       "maxz": 1.5,
+       "dur": 1.4
+      },
+      {
+       "at": "Kafka joined JMS",
+       "op": "spotlight",
+       "group": "tl",
+       "ids": [
+        "n761"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Alongside them, MxLoader",
+       "op": "camera",
+       "fit": [
+        "n6",
+        "nmas",
+        "band"
+       ],
+       "maxz": 1.2,
+       "dur": 1.8,
+       "padx": 70,
+       "clamp": false
+      },
+      {
+       "at": "Alongside them, MxLoader",
+       "op": "spotlight",
+       "group": "tl2",
+       "ids": [
+        "band"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "What Maximo Application Suite changes",
+       "op": "spotlight",
+       "group": "tl2",
+       "ids": [
+        "nmas"
+       ],
+       "frame": true,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Three front doors, one object structure",
+     "end": "Three design rules follow",
+     "elements": [
+      {
+       "id": "d1",
+       "type": "box",
+       "x": 40,
+       "y": 70,
+       "w": 330,
+       "h": 130,
+       "title": "MIF channels",
+       "body": "Enterprise services, publish channels",
+       "style": "blue",
+       "groups": [
+        "g"
+       ]
+      },
+      {
+       "id": "d2",
+       "type": "box",
+       "x": 40,
+       "y": 285,
+       "w": 330,
+       "h": 130,
+       "title": "REST API",
+       "body": "JSON over HTTPS",
+       "style": "blue",
+       "groups": [
+        "g"
+       ]
+      },
+      {
+       "id": "d3",
+       "type": "box",
+       "x": 40,
+       "y": 500,
+       "w": 330,
+       "h": 130,
+       "title": "MxLoader",
+       "body": "Excel workbook",
+       "style": "blue",
+       "groups": [
+        "g"
+       ]
+      },
+      {
+       "id": "x1",
+       "type": "arrow",
+       "x1": 376,
+       "y1": 135,
+       "x2": 554,
+       "y2": 300,
+       "groups": [
+        "g"
+       ]
+      },
+      {
+       "id": "x2",
+       "type": "arrow",
+       "x1": 376,
+       "y1": 350,
+       "x2": 554,
+       "y2": 350,
+       "groups": [
+        "g"
+       ]
+      },
+      {
+       "id": "x3",
+       "type": "arrow",
+       "x1": 376,
+       "y1": 565,
+       "x2": 554,
+       "y2": 400,
+       "groups": [
+        "g"
+       ]
+      },
+      {
+       "id": "os",
+       "type": "box",
+       "x": 560,
+       "y": 200,
+       "w": 400,
+       "h": 300,
+       "title": "Object structure",
+       "body": "Main object, children, fields and security options",
+       "style": "navy",
+       "title_size": 30,
+       "body_size": 22,
+       "groups": [
+        "g"
+       ]
+      },
+      {
+       "id": "y1",
+       "type": "arrow",
+       "x1": 966,
+       "y1": 300,
+       "x2": 1104,
+       "y2": 135,
+       "groups": [
+        "g"
+       ]
+      },
+      {
+       "id": "y2",
+       "type": "arrow",
+       "x1": 966,
+       "y1": 350,
+       "x2": 1104,
+       "y2": 350,
+       "groups": [
+        "g"
+       ]
+      },
+      {
+       "id": "y3",
+       "type": "arrow",
+       "x1": 966,
+       "y1": 400,
+       "x2": 1104,
+       "y2": 565,
+       "groups": [
+        "g"
+       ]
+      },
+      {
+       "id": "r1",
+       "type": "box",
+       "x": 1110,
+       "y": 70,
+       "w": 610,
+       "h": 130,
+       "title": "Business rules and automation scripts",
+       "body": "Run whichever door the data uses",
+       "groups": [
+        "g"
+       ]
+      },
+      {
+       "id": "r2",
+       "type": "box",
+       "x": 1110,
+       "y": 285,
+       "w": 610,
+       "h": 130,
+       "title": "Security",
+       "body": "Integration user, security group, API key",
+       "groups": [
+        "g"
+       ]
+      },
+      {
+       "id": "r3",
+       "type": "box",
+       "x": 1110,
+       "y": 500,
+       "w": 610,
+       "h": 130,
+       "title": "Manage database",
+       "body": "One commit per message, request or bulk item",
+       "groups": [
+        "g"
+       ]
+      }
+     ],
+     "steps": [
+      {
+       "at": "all three routes end in the same place",
+       "op": "spotlight",
+       "group": "g",
+       "ids": [
+        "os"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "MIF channels, the REST API and MxLoader",
+       "op": "camera",
+       "fit": [
+        "d1",
+        "d2",
+        "d3",
+        "os"
+       ],
+       "maxz": 1.3,
+       "dur": 1.4
+      },
+      {
+       "at": "MIF channels, the REST API and MxLoader",
+       "op": "spotlight",
+       "group": "g",
+       "ids": [
+        "d1",
+        "d2",
+        "d3"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "so the same business rules",
+       "op": "camera",
+       "fit": [
+        "os",
+        "r1",
+        "r2",
+        "r3"
+       ],
+       "maxz": 1.3,
+       "dur": 1.4
+      },
+      {
+       "at": "so the same business rules",
+       "op": "spotlight",
+       "group": "g",
+       "ids": [
+        "r1"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "whichever door the data uses",
+       "op": "camera",
+       "fit": "full",
+       "maxz": 1.5,
+       "dur": 1.6
+      },
+      {
+       "at": "whichever door the data uses",
+       "op": "undim",
+       "group": "g"
+      }
+     ]
+    },
+    {
+     "chrome": "full",
+     "title": "Three design rules",
+     "start": "Three design rules follow",
+     "elements": [
+      {
+       "id": "b1",
+       "type": "box",
+       "x": 50,
+       "y": 90,
+       "w": 530,
+       "h": 440,
+       "title": "1  One object structure per interface",
+       "body": "Copied from the shipped MXAPI structures, never edited in place",
+       "opacity": 0,
+       "title_size": 30,
+       "body_size": 24,
+       "pad": 34
+      },
+      {
+       "id": "b2",
+       "type": "box",
+       "x": 615,
+       "y": 90,
+       "w": 530,
+       "h": 440,
+       "title": "2  One integration user per partner",
+       "body": "Its own security group, so each API key carries only the rights that partner needs",
+       "opacity": 0,
+       "title_size": 30,
+       "body_size": 24,
+       "pad": 34
+      },
+      {
+       "id": "b3",
+       "type": "box",
+       "x": 1180,
+       "y": 90,
+       "w": 530,
+       "h": 440,
+       "title": "3  Validation in the object structure",
+       "body": "Or in an automation script, not in the route, so changing route never changes behaviour",
+       "opacity": 0,
+       "title_size": 30,
+       "body_size": 24,
+       "pad": 34
+      }
+     ],
+     "steps": [
+      {
+       "at": "Build one object structure",
+       "op": "fade",
+       "ids": [
+        "b1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Give every partner",
+       "op": "fade",
+       "ids": [
+        "b1"
+       ],
+       "to": 0.48,
+       "dur": 0.5
+      },
+      {
+       "at": "Give every partner",
+       "op": "fade",
+       "ids": [
+        "b2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "And keep validation",
+       "op": "fade",
+       "ids": [
+        "b2"
+       ],
+       "to": 0.48,
+       "dur": 0.5
+      },
+      {
+       "at": "And keep validation",
+       "op": "fade",
+       "ids": [
+        "b3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "so changing route never changes behaviour",
+       "op": "fade",
+       "ids": [
+        "b1",
+        "b2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Synchronous: the caller waits",
+     "end": "One connection, one answer",
+     "elements": [
+      {
+       "id": "l1",
+       "type": "box",
+       "x": 40,
+       "y": 30,
+       "w": 300,
+       "h": 100,
+       "title": "Caller",
+       "body": "Portal or partner"
+      },
+      {
+       "id": "l2",
+       "type": "box",
+       "x": 380,
+       "y": 30,
+       "w": 300,
+       "h": 100,
+       "title": "Gateway",
+       "body": "TLS, quotas"
+      },
+      {
+       "id": "l3",
+       "type": "box",
+       "x": 720,
+       "y": 30,
+       "w": 300,
+       "h": 100,
+       "title": "Manage REST API",
+       "body": ""
+      },
+      {
+       "id": "l4",
+       "type": "box",
+       "x": 1060,
+       "y": 30,
+       "w": 300,
+       "h": 100,
+       "title": "Object structure",
+       "body": "and rules"
+      },
+      {
+       "id": "l5",
+       "type": "box",
+       "x": 1400,
+       "y": 30,
+       "w": 300,
+       "h": 100,
+       "title": "Manage database",
+       "body": ""
+      },
+      {
+       "id": "wait",
+       "type": "box",
+       "x": 40,
+       "y": 545,
+       "w": 300,
+       "h": 100,
+       "title": "The caller waits",
+       "body": "One open connection",
+       "style": "amber"
+      },
+      {
+       "id": "m1",
+       "type": "arrow",
+       "x1": 190,
+       "y1": 200,
+       "x2": 530,
+       "y2": 200,
+       "opacity": 0
+      },
+      {
+       "id": "t1",
+       "type": "text",
+       "x": 200,
+       "y": 158,
+       "text": "POST JSON + API key from a vault",
+       "size": 20,
+       "weight": "SemiBold",
+       "color": "#0B2361",
+       "opacity": 0
+      },
+      {
+       "id": "m2",
+       "type": "arrow",
+       "x1": 530,
+       "y1": 270,
+       "x2": 870,
+       "y2": 270,
+       "opacity": 0
+      },
+      {
+       "id": "t2",
+       "type": "text",
+       "x": 540,
+       "y": 228,
+       "text": "TLS, quotas, correlation ID",
+       "size": 20,
+       "weight": "SemiBold",
+       "color": "#0B2361",
+       "opacity": 0
+      },
+      {
+       "id": "m3",
+       "type": "arrow",
+       "x1": 870,
+       "y1": 340,
+       "x2": 1210,
+       "y2": 340,
+       "opacity": 0
+      },
+      {
+       "id": "t3",
+       "type": "text",
+       "x": 880,
+       "y": 298,
+       "text": "Key resolved to a user, validated",
+       "size": 20,
+       "weight": "SemiBold",
+       "color": "#0B2361",
+       "opacity": 0
+      },
+      {
+       "id": "m4",
+       "type": "arrow",
+       "x1": 1210,
+       "y1": 410,
+       "x2": 1550,
+       "y2": 410,
+       "opacity": 0
+      },
+      {
+       "id": "t4",
+       "type": "text",
+       "x": 1220,
+       "y": 368,
+       "text": "Save: commit or roll back",
+       "size": 20,
+       "weight": "SemiBold",
+       "color": "#0B2361",
+       "opacity": 0
+      },
+      {
+       "id": "m5",
+       "type": "arrow",
+       "x1": 1550,
+       "y1": 490,
+       "x2": 200,
+       "y2": 490,
+       "opacity": 0,
+       "dashed": true
+      },
+      {
+       "id": "t5",
+       "type": "text",
+       "x": 560,
+       "y": 505,
+       "text": "Success code with the new record's location, or an error code with a JSON body",
+       "size": 20,
+       "weight": "SemiBold",
+       "color": "#0B2361",
+       "opacity": 0
+      }
+     ],
+     "steps": [
+      {
+       "at": "start",
+       "op": "camera",
+       "fit": [
+        "l1",
+        "l2",
+        "l3",
+        "l4",
+        "l5",
+        "wait"
+       ],
+       "maxz": 1.0,
+       "dur": 0.01
+      },
+      {
+       "at": "A typical call posts JSON",
+       "op": "camera",
+       "fit": [
+        "l1",
+        "l2",
+        "l3",
+        "wait"
+       ],
+       "maxz": 1.3,
+       "dur": 1.4
+      },
+      {
+       "at": "A typical call posts JSON",
+       "op": "fade",
+       "ids": [
+        "m1",
+        "t1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "The gateway applies",
+       "op": "fade",
+       "ids": [
+        "m2",
+        "t2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Manage resolves the key",
+       "op": "camera",
+       "fit": [
+        "l3",
+        "l4",
+        "l5"
+       ],
+       "maxz": 1.3,
+       "dur": 1.4
+      },
+      {
+       "at": "Manage resolves the key",
+       "op": "fade",
+       "ids": [
+        "m3",
+        "t3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "commits or rolls back",
+       "op": "fade",
+       "ids": [
+        "m4",
+        "t4"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "The caller receives",
+       "op": "camera",
+       "fit": "full",
+       "maxz": 1.5,
+       "dur": 1.6
+      },
+      {
+       "at": "The caller receives",
+       "op": "fade",
+       "ids": [
+        "m5",
+        "t5"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "chrome": "full",
+     "title": "Synchronous: the caller waits",
+     "start": "One connection, one answer",
+     "elements": [
+      {
+       "id": "win",
+       "type": "window",
+       "x": 230,
+       "y": 30,
+       "w": 1300,
+       "h": 620,
+       "title": "API client (generic mock-up)"
+      },
+      {
+       "id": "req",
+       "type": "text",
+       "x": 290,
+       "y": 120,
+       "text": "POST  /maximo/api/os/mxapiasset",
+       "size": 30,
+       "weight": "Bold",
+       "color": "#0B2361"
+      },
+      {
+       "id": "hdr",
+       "type": "text",
+       "x": 290,
+       "y": 175,
+       "text": "Header: apikey (from the vault)",
+       "size": 24,
+       "weight": "Regular",
+       "color": "#3A4A68"
+      },
+      {
+       "id": "body",
+       "type": "text",
+       "x": 290,
+       "y": 230,
+       "text": "{ \"assetnum\": \"PUMP-0001\", \"siteid\": \"SITE1\", \"description\": \"Cooling water pump\" }",
+       "size": 24,
+       "weight": "Regular",
+       "color": "#3A4A68"
+      },
+      {
+       "id": "ok",
+       "type": "box",
+       "x": 290,
+       "y": 320,
+       "w": 1180,
+       "h": 150,
+       "title": "Success response",
+       "body": "Location of the new record returned at once: the caller knows it was saved",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 30,
+       "body_size": 24
+      },
+      {
+       "id": "own",
+       "type": "box",
+       "x": 290,
+       "y": 495,
+       "w": 1180,
+       "h": 110,
+       "title": "The caller owns every retry",
+       "body": "",
+       "style": "amber",
+       "opacity": 0,
+       "title_size": 28
+      },
+      {
+       "id": "syn",
+       "type": "text",
+       "x": 1290,
+       "y": 610,
+       "text": "Synthetic example",
+       "size": 18,
+       "weight": "Regular",
+       "color": "#7A879F"
+      }
+     ],
+     "steps": [
+      {
+       "at": "One connection, one answer",
+       "op": "fade",
+       "ids": [
+        "ok"
+       ],
+       "to": 1,
+       "dur": 0.6
+      },
+      {
+       "at": "the caller owns every retry",
+       "op": "fade",
+       "ids": [
+        "own"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Asynchronous: accepted now, processed later",
+     "end": "The REST API is synchronous by default",
+     "elements": [
+      {
+       "id": "s",
+       "type": "box",
+       "x": 30,
+       "y": 60,
+       "w": 290,
+       "h": 140,
+       "title": "Sender",
+       "body": "Partner system",
+       "groups": [
+        "f"
+       ]
+      },
+      {
+       "id": "es",
+       "type": "box",
+       "x": 380,
+       "y": 60,
+       "w": 290,
+       "h": 140,
+       "title": "Enterprise service",
+       "body": "Accepts and stores",
+       "groups": [
+        "f"
+       ]
+      },
+      {
+       "id": "q",
+       "type": "box",
+       "x": 730,
+       "y": 60,
+       "w": 290,
+       "h": 140,
+       "title": "Inbound queue",
+       "body": "or a Kafka topic",
+       "style": "blue",
+       "groups": [
+        "f"
+       ]
+      },
+      {
+       "id": "c",
+       "type": "box",
+       "x": 1080,
+       "y": 60,
+       "w": 290,
+       "h": 140,
+       "title": "Consumer",
+       "body": "Processes later",
+       "groups": [
+        "f"
+       ]
+      },
+      {
+       "id": "os",
+       "type": "box",
+       "x": 1430,
+       "y": 60,
+       "w": 290,
+       "h": 140,
+       "title": "Object structure",
+       "body": "Same rules as REST",
+       "groups": [
+        "f"
+       ]
+      },
+      {
+       "id": "f1",
+       "type": "arrow",
+       "x1": 324,
+       "y1": 130,
+       "x2": 376,
+       "y2": 130
+      },
+      {
+       "id": "f2",
+       "type": "arrow",
+       "x1": 674,
+       "y1": 130,
+       "x2": 726,
+       "y2": 130
+      },
+      {
+       "id": "f3",
+       "type": "arrow",
+       "x1": 1024,
+       "y1": 130,
+       "x2": 1076,
+       "y2": 130,
+       "dashed": true
+      },
+      {
+       "id": "f4",
+       "type": "arrow",
+       "x1": 1374,
+       "y1": 130,
+       "x2": 1426,
+       "y2": 130
+      },
+      {
+       "id": "tp",
+       "type": "text",
+       "x": 1012,
+       "y": 215,
+       "text": "time passes",
+       "size": 20,
+       "weight": "Medium",
+       "color": "#7A879F"
+      },
+      {
+       "id": "ack",
+       "type": "arrow",
+       "x1": 520,
+       "y1": 250,
+       "x2": 180,
+       "y2": 250,
+       "opacity": 0,
+       "dashed": true
+      },
+      {
+       "id": "ackt",
+       "type": "text",
+       "x": 120,
+       "y": 268,
+       "text": "Acknowledgement, not a result",
+       "size": 21,
+       "weight": "SemiBold",
+       "color": "#0B2361",
+       "opacity": 0
+      },
+      {
+       "id": "e1",
+       "type": "arrow",
+       "x1": 875,
+       "y1": 206,
+       "x2": 875,
+       "y2": 374,
+       "opacity": 0,
+       "color": "#D93F45"
+      },
+      {
+       "id": "err",
+       "type": "box",
+       "x": 730,
+       "y": 380,
+       "w": 290,
+       "h": 140,
+       "title": "Error queue",
+       "body": "Failed message waits",
+       "style": "red",
+       "opacity": 0
+      },
+      {
+       "id": "e2",
+       "type": "arrow",
+       "x1": 1024,
+       "y1": 450,
+       "x2": 1076,
+       "y2": 450,
+       "opacity": 0
+      },
+      {
+       "id": "rep",
+       "type": "box",
+       "x": 1080,
+       "y": 380,
+       "w": 400,
+       "h": 140,
+       "title": "Message Reprocessing",
+       "body": "An administrator fixes the data and reprocesses, without a resend",
+       "style": "amber",
+       "opacity": 0
+      }
+     ],
+     "steps": [
+      {
+       "at": "start",
+       "op": "camera",
+       "fit": [
+        "s",
+        "es",
+        "q",
+        "c",
+        "os"
+       ],
+       "maxz": 1.0,
+       "dur": 0.01
+      },
+      {
+       "at": "enterprise services writing to inbound queues",
+       "op": "spotlight",
+       "group": "f",
+       "ids": [
+        "es",
+        "q"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "REST file imports sent with the async option",
+       "op": "spotlight",
+       "group": "f",
+       "ids": [
+        "c"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "The sender gets an acknowledgement",
+       "op": "undim",
+       "group": "f"
+      },
+      {
+       "at": "The sender gets an acknowledgement",
+       "op": "fade",
+       "ids": [
+        "ack",
+        "ackt"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Errors surface inside Maximo",
+       "op": "camera",
+       "fit": [
+        "q",
+        "c",
+        "err",
+        "rep"
+       ],
+       "maxz": 1.3,
+       "dur": 1.4
+      },
+      {
+       "at": "Errors surface inside Maximo",
+       "op": "fade",
+       "ids": [
+        "e1",
+        "err"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "reprocesses the message",
+       "op": "fade",
+       "ids": [
+        "e2",
+        "rep"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "The labels are not absolute",
+       "op": "camera",
+       "fit": "full",
+       "maxz": 1.5,
+       "dur": 1.6
+      }
+     ]
+    },
+    {
+     "chrome": "full",
+     "title": "The labels are not absolute",
+     "start": "The REST API is synchronous by default",
+     "elements": [
+      {
+       "id": "win",
+       "type": "window",
+       "x": 40,
+       "y": 30,
+       "w": 1040,
+       "h": 620,
+       "title": "REST file import (generic mock-up)"
+      },
+      {
+       "id": "req",
+       "type": "text",
+       "x": 90,
+       "y": 115,
+       "text": "POST  /maximo/api/os/mxapiasset?async=1",
+       "size": 26,
+       "weight": "Bold",
+       "color": "#0B2361"
+      },
+      {
+       "id": "hdr",
+       "type": "text",
+       "x": 90,
+       "y": 165,
+       "text": "Body: file with 1,000 records (synthetic)",
+       "size": 22,
+       "weight": "Regular",
+       "color": "#3A4A68"
+      },
+      {
+       "id": "st",
+       "type": "box",
+       "x": 90,
+       "y": 225,
+       "w": 940,
+       "h": 190,
+       "title": "Status URL",
+       "body": "Totals: 1,000 received · 997 processed · 3 errors · error file link",
+       "style": "blue",
+       "opacity": 0,
+       "title_size": 28,
+       "body_size": 24
+      },
+      {
+       "id": "cron",
+       "type": "box",
+       "x": 90,
+       "y": 440,
+       "w": 940,
+       "h": 150,
+       "title": "Processed later by a cron task",
+       "body": "On its schedule: an asynchronous load through the REST API",
+       "opacity": 0,
+       "title_size": 26,
+       "body_size": 22
+      },
+      {
+       "id": "mif",
+       "type": "box",
+       "x": 1130,
+       "y": 60,
+       "w": 590,
+       "h": 260,
+       "title": "MIF can be synchronous too",
+       "body": "Object structure services and invocation channels answer at once",
+       "style": "navy",
+       "opacity": 0,
+       "title_size": 28,
+       "body_size": 23
+      },
+      {
+       "id": "model",
+       "type": "box",
+       "x": 1130,
+       "y": 360,
+       "w": 590,
+       "h": 230,
+       "title": "What matters",
+       "body": "The processing model, not the product name",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 30,
+       "body_size": 24
+      }
+     ],
+     "steps": [
+      {
+       "at": "its asynchronous file import",
+       "op": "fade",
+       "ids": [
+        "st"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "+2.5s",
+       "op": "fade",
+       "ids": [
+        "cron"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "And MIF object structure services",
+       "op": "fade",
+       "ids": [
+        "mif"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "What matters is the processing model",
+       "op": "fade",
+       "ids": [
+        "model"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Sequential and continuous queues",
+     "elements": [
+      {
+       "id": "lab1",
+       "type": "text",
+       "x": 40,
+       "y": 15,
+       "text": "Sequential queue: order kept, the flow stops at the first error",
+       "size": 26,
+       "weight": "SemiBold",
+       "color": "#0B2361",
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "q1",
+       "type": "box",
+       "x": 40,
+       "y": 65,
+       "w": 250,
+       "h": 120,
+       "title": "Message 1",
+       "body": "Processed",
+       "style": "green",
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "qa1",
+       "type": "arrow",
+       "x1": 294,
+       "y1": 125,
+       "x2": 336,
+       "y2": 125,
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "q2",
+       "type": "box",
+       "x": 340,
+       "y": 65,
+       "w": 250,
+       "h": 120,
+       "title": "Message 2",
+       "body": "Order revision",
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "qa2",
+       "type": "arrow",
+       "x1": 594,
+       "y1": 125,
+       "x2": 636,
+       "y2": 125,
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "q3",
+       "type": "box",
+       "x": 640,
+       "y": 65,
+       "w": 250,
+       "h": 120,
+       "title": "Message 3",
+       "body": "Order",
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "qa3",
+       "type": "arrow",
+       "x1": 894,
+       "y1": 125,
+       "x2": 936,
+       "y2": 125,
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "q4",
+       "type": "box",
+       "x": 940,
+       "y": 65,
+       "w": 250,
+       "h": 120,
+       "title": "Message 4",
+       "body": "Order",
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "q2e",
+       "type": "box",
+       "x": 340,
+       "y": 65,
+       "w": 250,
+       "h": 120,
+       "title": "Message 2",
+       "body": "Fails: queue stops",
+       "style": "red",
+       "opacity": 0
+      },
+      {
+       "id": "q3w",
+       "type": "box",
+       "x": 640,
+       "y": 65,
+       "w": 250,
+       "h": 120,
+       "title": "Message 3",
+       "body": "Waiting",
+       "style": "grey",
+       "opacity": 0
+      },
+      {
+       "id": "q4w",
+       "type": "box",
+       "x": 940,
+       "y": 65,
+       "w": 250,
+       "h": 120,
+       "title": "Message 4",
+       "body": "Waiting",
+       "style": "grey",
+       "opacity": 0
+      },
+      {
+       "id": "adm",
+       "type": "box",
+       "x": 1250,
+       "y": 65,
+       "w": 470,
+       "h": 120,
+       "title": "Administrator",
+       "body": "Fixes or deletes the message, then the queue resumes",
+       "style": "amber",
+       "opacity": 0
+      },
+      {
+       "id": "lab2",
+       "type": "text",
+       "x": 40,
+       "y": 245,
+       "text": "Continuous queue: the flow keeps moving, order not guaranteed",
+       "size": 26,
+       "weight": "SemiBold",
+       "color": "#0B2361",
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "c1",
+       "type": "box",
+       "x": 40,
+       "y": 295,
+       "w": 250,
+       "h": 120,
+       "title": "Message 1",
+       "body": "Processed",
+       "style": "green",
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "ca1",
+       "type": "arrow",
+       "x1": 294,
+       "y1": 355,
+       "x2": 336,
+       "y2": 355,
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "c2",
+       "type": "box",
+       "x": 340,
+       "y": 295,
+       "w": 250,
+       "h": 120,
+       "title": "Message 2",
+       "body": "Meter reading",
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "ca2",
+       "type": "arrow",
+       "x1": 594,
+       "y1": 355,
+       "x2": 636,
+       "y2": 355,
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "c3",
+       "type": "box",
+       "x": 640,
+       "y": 295,
+       "w": 250,
+       "h": 120,
+       "title": "Message 3",
+       "body": "Processed",
+       "style": "green",
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "ca3",
+       "type": "arrow",
+       "x1": 894,
+       "y1": 355,
+       "x2": 936,
+       "y2": 355,
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "c4",
+       "type": "box",
+       "x": 940,
+       "y": 295,
+       "w": 250,
+       "h": 120,
+       "title": "Message 4",
+       "body": "Processed",
+       "style": "green",
+       "groups": [
+        "L"
+       ]
+      },
+      {
+       "id": "c2e",
+       "type": "box",
+       "x": 340,
+       "y": 295,
+       "w": 250,
+       "h": 120,
+       "title": "Message 2",
+       "body": "Fails",
+       "style": "red",
+       "opacity": 0
+      },
+      {
+       "id": "down",
+       "type": "arrow",
+       "x1": 465,
+       "y1": 421,
+       "x2": 465,
+       "y2": 489,
+       "opacity": 0,
+       "color": "#D93F45"
+      },
+      {
+       "id": "err",
+       "type": "box",
+       "x": 300,
+       "y": 495,
+       "w": 560,
+       "h": 110,
+       "title": "Error queue",
+       "body": "The failed message waits for reprocessing",
+       "style": "red",
+       "opacity": 0
+      },
+      {
+       "id": "mon",
+       "type": "box",
+       "x": 1000,
+       "y": 470,
+       "w": 720,
+       "h": 160,
+       "title": "Monitoring (mock-up)",
+       "body": "Queue depth: 12  ·  Age of oldest message: 48 min  ·  Errors: 1",
+       "style": "navy",
+       "opacity": 0,
+       "title_size": 26,
+       "body_size": 22
+      }
+     ],
+     "steps": [
+      {
+       "at": "Sequential queues process",
+       "op": "spotlight",
+       "group": "L",
+       "ids": [
+        "lab1",
+        "q1",
+        "qa1",
+        "q2",
+        "qa2",
+        "q3",
+        "qa3",
+        "q4"
+       ],
+       "frame": false,
+       "dur": 0.5
+      },
+      {
+       "at": "stop at the first error",
+       "op": "fade",
+       "ids": [
+        "q2e",
+        "q3w",
+        "q4w"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "until someone fixes",
+       "op": "fade",
+       "ids": [
+        "adm"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Continuous queues process",
+       "op": "fade",
+       "ids": [
+        "q2e",
+        "q3w",
+        "q4w",
+        "adm"
+       ],
+       "to": 0.48,
+       "dur": 0.5
+      },
+      {
+       "at": "Continuous queues process",
+       "op": "spotlight",
+       "group": "L",
+       "ids": [
+        "lab2",
+        "c1",
+        "ca1",
+        "c2",
+        "ca2",
+        "c3",
+        "ca3",
+        "c4"
+       ],
+       "frame": false,
+       "dur": 0.5
+      },
+      {
+       "at": "move failures to an error queue",
+       "op": "fade",
+       "ids": [
+        "c2e",
+        "down",
+        "err"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Outbound queues are sequential by default",
+       "op": "undim",
+       "group": "L"
+      },
+      {
+       "at": "Outbound queues are sequential by default",
+       "op": "fade",
+       "ids": [
+        "q2e",
+        "q3w",
+        "q4w",
+        "adm"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Monitor queue depth",
+       "op": "fade",
+       "ids": [
+        "mon"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Outbound: publish and invocation channels",
+     "elements": [
+      {
+       "id": "ph",
+       "type": "text",
+       "x": 60,
+       "y": 10,
+       "text": "Publish channel",
+       "size": 30,
+       "weight": "Bold",
+       "color": "#0B2361",
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "p1",
+       "type": "box",
+       "x": 60,
+       "y": 70,
+       "w": 760,
+       "h": 105,
+       "title": "Event in Manage",
+       "body": "For example a status change",
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "pa1",
+       "type": "arrow",
+       "x1": 440,
+       "y1": 181,
+       "x2": 440,
+       "y2": 219,
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "p2",
+       "type": "box",
+       "x": 60,
+       "y": 225,
+       "w": 760,
+       "h": 105,
+       "title": "Outbound queue",
+       "body": "The message is sent later; Manage retries on failure",
+       "style": "blue",
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "pa2",
+       "type": "arrow",
+       "x1": 440,
+       "y1": 336,
+       "x2": 440,
+       "y2": 374,
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "p3",
+       "type": "box",
+       "x": 60,
+       "y": 380,
+       "w": 760,
+       "h": 105,
+       "title": "External system",
+       "body": "Receives the message when it is ready",
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "pf",
+       "type": "box",
+       "x": 60,
+       "y": 520,
+       "w": 760,
+       "h": 110,
+       "title": "User transaction finishes without waiting",
+       "body": "",
+       "style": "green",
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "ih",
+       "type": "text",
+       "x": 940,
+       "y": 10,
+       "text": "Invocation channel",
+       "size": 30,
+       "weight": "Bold",
+       "color": "#0B2361",
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "i1",
+       "type": "box",
+       "x": 940,
+       "y": 70,
+       "w": 760,
+       "h": 105,
+       "title": "User action",
+       "body": "For example a budget check",
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "ia1",
+       "type": "arrow",
+       "x1": 1320,
+       "y1": 181,
+       "x2": 1320,
+       "y2": 219,
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "i2",
+       "type": "box",
+       "x": 940,
+       "y": 225,
+       "w": 760,
+       "h": 105,
+       "title": "Invocation channel",
+       "body": "Calls the external system now",
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "ia2",
+       "type": "arrow",
+       "x1": 1320,
+       "y1": 336,
+       "x2": 1320,
+       "y2": 374,
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "i3",
+       "type": "box",
+       "x": 940,
+       "y": 380,
+       "w": 760,
+       "h": 105,
+       "title": "External system answers",
+       "body": "Give it a short time-out",
+       "groups": [
+        "o"
+       ]
+      },
+      {
+       "id": "if",
+       "type": "box",
+       "x": 940,
+       "y": 520,
+       "w": 760,
+       "h": 110,
+       "title": "The user waits; a slow partner slows Maximo",
+       "body": "",
+       "style": "red",
+       "groups": [
+        "o"
+       ]
+      }
+     ],
+     "steps": [
+      {
+       "at": "A publish channel catches",
+       "op": "spotlight",
+       "group": "o",
+       "ids": [
+        "ph",
+        "p1",
+        "pa1",
+        "p2",
+        "pa2",
+        "p3",
+        "pf"
+       ],
+       "frame": false,
+       "dur": 0.5
+      },
+      {
+       "at": "An invocation channel calls",
+       "op": "spotlight",
+       "group": "o",
+       "ids": [
+        "ih",
+        "i1",
+        "ia1",
+        "i2",
+        "ia2",
+        "i3",
+        "if"
+       ],
+       "frame": false,
+       "dur": 0.5
+      },
+      {
+       "at": "Most outbound traffic belongs",
+       "op": "spotlight",
+       "group": "o",
+       "ids": [
+        "ph",
+        "p1",
+        "pa1",
+        "p2",
+        "pa2",
+        "p3",
+        "pf"
+       ],
+       "frame": false,
+       "dur": 0.5
+      },
+      {
+       "at": "Keep invocation channels for the few",
+       "op": "undim",
+       "group": "o"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Pros and cons of each route",
+     "end": "By route",
+     "elements": [
+      {
+       "id": "hd",
+       "type": "row",
+       "x": 90,
+       "y": 90,
+       "w": 1580,
+       "h": 84,
+       "cols": [
+        "",
+        "Synchronous",
+        "Asynchronous"
+       ],
+       "widths": [
+        400,
+        590,
+        590
+       ],
+       "header": true
+      },
+      {
+       "id": "r1",
+       "type": "row",
+       "x": 90,
+       "y": 190,
+       "w": 1580,
+       "h": 92,
+       "cols": [
+        "Coupling",
+        "Tight: both sides must be up",
+        "Loose: the queue absorbs outages"
+       ],
+       "widths": [
+        400,
+        590,
+        590
+       ],
+       "header": false,
+       "opacity": 0,
+       "size": 26
+      },
+      {
+       "id": "r2",
+       "type": "row",
+       "x": 90,
+       "y": 294,
+       "w": 1580,
+       "h": 92,
+       "cols": [
+        "Latency",
+        "Milliseconds",
+        "Seconds to minutes"
+       ],
+       "widths": [
+        400,
+        590,
+        590
+       ],
+       "header": false,
+       "opacity": 0,
+       "size": 26
+      },
+      {
+       "id": "r3",
+       "type": "row",
+       "x": 90,
+       "y": 398,
+       "w": 1580,
+       "h": 92,
+       "cols": [
+        "Partner outage",
+        "Becomes your outage",
+        "Messages wait in the queue"
+       ],
+       "widths": [
+        400,
+        590,
+        590
+       ],
+       "header": false,
+       "opacity": 0,
+       "size": 26
+      },
+      {
+       "id": "r4",
+       "type": "row",
+       "x": 90,
+       "y": 502,
+       "w": 1580,
+       "h": 92,
+       "cols": [
+        "Main risk",
+        "Retries and duplicates",
+        "A silent backlog"
+       ],
+       "widths": [
+        400,
+        590,
+        590
+       ],
+       "header": false,
+       "opacity": 0,
+       "size": 26
+      }
+     ],
+     "steps": [
+      {
+       "at": "Synchronous couples",
+       "op": "fade",
+       "ids": [
+        "r1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "latency is milliseconds",
+       "op": "fade",
+       "ids": [
+        "r2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "a partner's outage",
+       "op": "fade",
+       "ids": [
+        "r3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "the risk is a silent backlog",
+       "op": "fade",
+       "ids": [
+        "r4"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "chrome": "full",
+     "title": "Pros and cons of each route",
+     "start": "By route",
+     "elements": [
+      {
+       "id": "c1",
+       "type": "card",
+       "x": 50,
+       "y": 40,
+       "w": 530,
+       "h": 620,
+       "kicker": "Synchronous",
+       "heading": "REST API",
+       "top": "#13A3E6",
+       "pros": [
+        "Simple, immediate feedback",
+        "Easy to test with Postman",
+        "No queue set-up"
+       ],
+       "cons": [
+        "The caller must handle retries",
+        "Duplicates when calls are retried"
+       ],
+       "groups": [
+        "cards"
+       ]
+      },
+      {
+       "id": "c2",
+       "type": "card",
+       "x": 615,
+       "y": 40,
+       "w": 530,
+       "h": 620,
+       "kicker": "Asynchronous",
+       "heading": "MIF",
+       "top": "#0E9F8E",
+       "pros": [
+        "Survives outages",
+        "Keeps order where needed",
+        "Administrators can reprocess"
+       ],
+       "cons": [
+        "More configuration",
+        "Errors invisible to the sender"
+       ],
+       "groups": [
+        "cards"
+       ]
+      },
+      {
+       "id": "c3",
+       "type": "card",
+       "x": 1180,
+       "y": 40,
+       "w": 530,
+       "h": 620,
+       "kicker": "Excel tool",
+       "heading": "MxLoader",
+       "top": "#6B5BD6",
+       "pros": [
+        "Fast to prepare",
+        "Business users understand Excel"
+       ],
+       "cons": [
+        "A desktop tool",
+        "Not an unattended interface"
+       ],
+       "groups": [
+        "cards"
+       ]
+      },
+      {
+       "id": "mock",
+       "type": "box",
+       "x": 80,
+       "y": 545,
+       "w": 470,
+       "h": 95,
+       "title": "POST /maximo/api/os/mxapisr",
+       "body": "API client mock-up: success response",
+       "style": "navy",
+       "opacity": 0,
+       "title_size": 22,
+       "body_size": 18
+      }
+     ],
+     "steps": [
+      {
+       "at": "By route",
+       "op": "spotlight",
+       "group": "cards",
+       "ids": [
+        "c1"
+       ],
+       "frame": true,
+       "dur": 0.6
+      },
+      {
+       "at": "easy to test with Postman",
+       "op": "fade",
+       "ids": [
+        "mock"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Asynchronous MIF survives",
+       "op": "fade",
+       "ids": [
+        "mock"
+       ],
+       "to": 0,
+       "dur": 0.3
+      },
+      {
+       "at": "Asynchronous MIF survives",
+       "op": "spotlight",
+       "group": "cards",
+       "ids": [
+        "c2"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "MxLoader is fast to prepare",
+       "op": "spotlight",
+       "group": "cards",
+       "ids": [
+        "c3"
+       ],
+       "frame": true,
+       "dur": 0.5
+      },
+      {
+       "at": "Use the cons as a checklist",
+       "op": "undim",
+       "group": "cards"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "08",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Where MxLoader fits",
+     "elements": [
+      {
+       "id": "win",
+       "type": "window",
+       "x": 40,
+       "y": 30,
+       "w": 1010,
+       "h": 610,
+       "title": "Excel workbook (generic mock-up)"
+      },
+      {
+       "id": "hd",
+       "type": "row",
+       "x": 70,
+       "y": 105,
+       "w": 950,
+       "h": 58,
+       "cols": [
+        "Location",
+        "Description",
+        "Site",
+        "Result"
+       ],
+       "widths": [
+        210,
+        390,
+        150,
+        200
+       ],
+       "header": true,
+       "size": 22
+      },
+      {
+       "id": "r0",
+       "type": "row",
+       "x": 70,
+       "y": 172,
+       "w": 950,
+       "h": 62,
+       "cols": [
+        "WH-0101",
+        "Main warehouse, bay 1",
+        "SITE1",
+        ""
+       ],
+       "widths": [
+        210,
+        390,
+        150,
+        200
+       ],
+       "header": false,
+       "size": 22
+      },
+      {
+       "id": "ok0",
+       "type": "box",
+       "x": 830,
+       "y": 181,
+       "w": 176,
+       "h": 44,
+       "title": "Updated",
+       "body": "",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 18,
+       "pad": 8
+      },
+      {
+       "id": "r1",
+       "type": "row",
+       "x": 70,
+       "y": 242,
+       "w": 950,
+       "h": 62,
+       "cols": [
+        "WH-0102",
+        "Main warehouse, bay 2",
+        "SITE1",
+        ""
+       ],
+       "widths": [
+        210,
+        390,
+        150,
+        200
+       ],
+       "header": false,
+       "size": 22
+      },
+      {
+       "id": "ok1",
+       "type": "box",
+       "x": 830,
+       "y": 251,
+       "w": 176,
+       "h": 44,
+       "title": "Updated",
+       "body": "",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 18,
+       "pad": 8
+      },
+      {
+       "id": "r2",
+       "type": "row",
+       "x": 70,
+       "y": 312,
+       "w": 950,
+       "h": 62,
+       "cols": [
+        "PLANT-B1",
+        "Plant room, building B",
+        "SITE1",
+        ""
+       ],
+       "widths": [
+        210,
+        390,
+        150,
+        200
+       ],
+       "header": false,
+       "size": 22
+      },
+      {
+       "id": "ok2",
+       "type": "box",
+       "x": 830,
+       "y": 321,
+       "w": 176,
+       "h": 44,
+       "title": "Updated",
+       "body": "",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 18,
+       "pad": 8
+      },
+      {
+       "id": "r3",
+       "type": "row",
+       "x": 70,
+       "y": 382,
+       "w": 950,
+       "h": 62,
+       "cols": [
+        "YARD-07",
+        "Outdoor yard 7",
+        "SITE9",
+        ""
+       ],
+       "widths": [
+        210,
+        390,
+        150,
+        200
+       ],
+       "header": false,
+       "size": 22
+      },
+      {
+       "id": "ok3",
+       "type": "box",
+       "x": 830,
+       "y": 391,
+       "w": 176,
+       "h": 44,
+       "title": "Invalid site",
+       "body": "",
+       "style": "red",
+       "opacity": 0,
+       "title_size": 18,
+       "pad": 8
+      },
+      {
+       "id": "r4",
+       "type": "row",
+       "x": 70,
+       "y": 452,
+       "w": 950,
+       "h": 62,
+       "cols": [
+        "ROOF-A",
+        "Roof, building A",
+        "SITE1",
+        ""
+       ],
+       "widths": [
+        210,
+        390,
+        150,
+        200
+       ],
+       "header": false,
+       "size": 22
+      },
+      {
+       "id": "ok4",
+       "type": "box",
+       "x": 830,
+       "y": 461,
+       "w": 176,
+       "h": 44,
+       "title": "Updated",
+       "body": "",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 18,
+       "pad": 8
+      },
+      {
+       "id": "syn",
+       "type": "text",
+       "x": 70,
+       "y": 545,
+       "text": "Synthetic data",
+       "size": 18,
+       "weight": "Regular",
+       "color": "#7A879F"
+      },
+      {
+       "id": "ch0",
+       "type": "box",
+       "x": 1100,
+       "y": 30,
+       "w": 620,
+       "h": 80,
+       "title": "Cutover and wave loads",
+       "body": "",
+       "style": "blue",
+       "opacity": 0,
+       "title_size": 24
+      },
+      {
+       "id": "ch1",
+       "type": "box",
+       "x": 1100,
+       "y": 130,
+       "w": 620,
+       "h": 80,
+       "title": "Bulk corrections by administrators",
+       "body": "",
+       "style": "blue",
+       "opacity": 0,
+       "title_size": 24
+      },
+      {
+       "id": "ch2",
+       "type": "box",
+       "x": 1100,
+       "y": 230,
+       "w": 620,
+       "h": 80,
+       "title": "Test data",
+       "body": "",
+       "style": "blue",
+       "opacity": 0,
+       "title_size": 24
+      },
+      {
+       "id": "ch3",
+       "type": "box",
+       "x": 1100,
+       "y": 330,
+       "w": 620,
+       "h": 80,
+       "title": "Reconciliation extracts",
+       "body": "",
+       "style": "blue",
+       "opacity": 0,
+       "title_size": 24
+      },
+      {
+       "id": "warn",
+       "type": "box",
+       "x": 1100,
+       "y": 440,
+       "w": 620,
+       "h": 200,
+       "title": "A weekly sheet = an interface",
+       "body": "Unattended, scheduled or audited work deserves a REST or MIF design",
+       "style": "amber",
+       "opacity": 0,
+       "title_size": 28,
+       "body_size": 22
+      },
+      {
+       "id": "prac",
+       "type": "box",
+       "x": 1100,
+       "y": 440,
+       "w": 620,
+       "h": 200,
+       "title": "Run sheets safely",
+       "body": "Version control · names by wave and date · a dedicated user with an API key",
+       "style": "navy",
+       "opacity": 0,
+       "title_size": 28,
+       "body_size": 22
+      }
+     ],
+     "steps": [
+      {
+       "at": "showing each row's result",
+       "op": "fade",
+       "ids": [
+        "ok0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "showing each row's result +1.2s",
+       "op": "fade",
+       "ids": [
+        "ok1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "showing each row's result +2.4s",
+       "op": "fade",
+       "ids": [
+        "ok2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "showing each row's result +3.6s",
+       "op": "fade",
+       "ids": [
+        "ok3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "showing each row's result +4.8s",
+       "op": "fade",
+       "ids": [
+        "ok4"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "cutover and wave loads",
+       "op": "fade",
+       "ids": [
+        "ch0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "bulk corrections",
+       "op": "fade",
+       "ids": [
+        "ch1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "test data",
+       "op": "fade",
+       "ids": [
+        "ch2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "reconciliation extracts",
+       "op": "fade",
+       "ids": [
+        "ch3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "If a sheet runs every week",
+       "op": "fade",
+       "ids": [
+        "warn"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Keep sheets under version control",
+       "op": "fade",
+       "ids": [
+        "warn"
+       ],
+       "to": 0,
+       "dur": 0.4
+      },
+      {
+       "at": "Keep sheets under version control",
+       "op": "fade",
+       "ids": [
+        "prac"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "09",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Risks and pitfalls to plan for",
+     "end": "So name three owners",
+     "elements": [
+      {
+       "id": "h0",
+       "type": "box",
+       "x": 40,
+       "y": 15,
+       "w": 540,
+       "h": 80,
+       "title": "REST API fails loudly",
+       "body": "",
+       "style": "red",
+       "title_size": 24
+      },
+      {
+       "id": "p00",
+       "type": "box",
+       "x": 40,
+       "y": 115,
+       "w": 540,
+       "h": 104,
+       "title": "A time-out after a successful save",
+       "body": "Fix: pass your own reference in a unique field",
+       "opacity": 0,
+       "title_size": 22,
+       "body_size": 19,
+       "pad": 18
+      },
+      {
+       "id": "p01",
+       "type": "box",
+       "x": 40,
+       "y": 233,
+       "w": 540,
+       "h": 104,
+       "title": "PATCH with a partial child array",
+       "body": "Fix: use the MERGE patch type",
+       "opacity": 0,
+       "title_size": 22,
+       "body_size": 19,
+       "pad": 18
+      },
+      {
+       "id": "p02",
+       "type": "box",
+       "x": 40,
+       "y": 351,
+       "w": 540,
+       "h": 104,
+       "title": "Bulk reports success, items failed",
+       "body": "Fix: read every item's status",
+       "opacity": 0,
+       "title_size": 22,
+       "body_size": 19,
+       "pad": 18
+      },
+      {
+       "id": "p03",
+       "type": "box",
+       "x": 40,
+       "y": 469,
+       "w": 540,
+       "h": 104,
+       "title": "One shared API key",
+       "body": "One leak exposes every interface",
+       "opacity": 0,
+       "title_size": 22,
+       "body_size": 19,
+       "pad": 18
+      },
+      {
+       "id": "h1",
+       "type": "box",
+       "x": 610,
+       "y": 15,
+       "w": 540,
+       "h": 80,
+       "title": "MIF fails quietly",
+       "body": "",
+       "style": "amber",
+       "title_size": 24
+      },
+      {
+       "id": "p10",
+       "type": "box",
+       "x": 610,
+       "y": 115,
+       "w": 540,
+       "h": 104,
+       "title": "One bad message stops a sequential queue",
+       "body": "Fix: monitor depth and errors",
+       "opacity": 0,
+       "title_size": 22,
+       "body_size": 19,
+       "pad": 18
+      },
+      {
+       "id": "p11",
+       "type": "box",
+       "x": 610,
+       "y": 233,
+       "w": 540,
+       "h": 104,
+       "title": "An older change overwrites a newer one",
+       "body": "On a continuous queue: keep order where it matters",
+       "opacity": 0,
+       "title_size": 22,
+       "body_size": 19,
+       "pad": 18
+      },
+      {
+       "id": "p12",
+       "type": "box",
+       "x": 610,
+       "y": 351,
+       "w": 540,
+       "h": 104,
+       "title": "Partners that wrote directly to JMS",
+       "body": "May need a new route after the move",
+       "opacity": 0,
+       "title_size": 22,
+       "body_size": 19,
+       "pad": 18
+      },
+      {
+       "id": "h2",
+       "type": "box",
+       "x": 1180,
+       "y": 15,
+       "w": 540,
+       "h": 80,
+       "title": "MxLoader fails when used as an interface",
+       "body": "",
+       "style": "blue",
+       "title_size": 24
+      },
+      {
+       "id": "p20",
+       "type": "box",
+       "x": 1180,
+       "y": 115,
+       "w": 540,
+       "h": 104,
+       "title": "A weekly sheet becomes an interface",
+       "body": "No owner and no audit trail",
+       "opacity": 0,
+       "title_size": 22,
+       "body_size": 19,
+       "pad": 18
+      }
+     ],
+     "steps": [
+      {
+       "at": "A time-out after a successful save",
+       "op": "fade",
+       "ids": [
+        "p00"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "A PATCH with a partial",
+       "op": "fade",
+       "ids": [
+        "p01"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "A bulk call can report",
+       "op": "fade",
+       "ids": [
+        "p02"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "And one shared API key",
+       "op": "fade",
+       "ids": [
+        "p03"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "One bad message stops",
+       "op": "fade",
+       "ids": [
+        "p10"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "A continuous queue can let",
+       "op": "fade",
+       "ids": [
+        "p11"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "And Maximo 7.6 partners",
+       "op": "fade",
+       "ids": [
+        "p12"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "MxLoader fails when",
+       "op": "fade",
+       "ids": [
+        "p20"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "MIF fails quietly",
+       "op": "fade",
+       "ids": [
+        "h0",
+        "p00",
+        "p01",
+        "p02",
+        "p03"
+       ],
+       "to": 0.48,
+       "dur": 0.5
+      },
+      {
+       "at": "MxLoader fails when",
+       "op": "fade",
+       "ids": [
+        "h1",
+        "p10",
+        "p11",
+        "p12"
+       ],
+       "to": 0.48,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "chrome": "full",
+     "title": "Name three owners from day one",
+     "start": "So name three owners",
+     "elements": [
+      {
+       "id": "o1",
+       "type": "box",
+       "x": 50,
+       "y": 120,
+       "w": 530,
+       "h": 360,
+       "title": "Owner 1",
+       "body": "Watches queues and errors",
+       "style": "navy",
+       "opacity": 0,
+       "title_size": 34,
+       "body_size": 28
+      },
+      {
+       "id": "o2",
+       "type": "box",
+       "x": 615,
+       "y": 120,
+       "w": 530,
+       "h": 360,
+       "title": "Owner 2",
+       "body": "Rotates API keys",
+       "style": "navy",
+       "opacity": 0,
+       "title_size": 34,
+       "body_size": 28
+      },
+      {
+       "id": "o3",
+       "type": "box",
+       "x": 1180,
+       "y": 120,
+       "w": 530,
+       "h": 360,
+       "title": "Owner 3",
+       "body": "Runs the regression suite after each update",
+       "style": "navy",
+       "opacity": 0,
+       "title_size": 34,
+       "body_size": 28
+      }
+     ],
+     "steps": [
+      {
+       "at": "who watches queues",
+       "op": "fade",
+       "ids": [
+        "o1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "who rotates API keys",
+       "op": "fade",
+       "ids": [
+        "o2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "who runs the regression suite",
+       "op": "fade",
+       "ids": [
+        "o3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "The decision guide",
+     "world": [
+      1760,
+      1080
+     ],
+     "elements": [
+      {
+       "id": "q0",
+       "type": "box",
+       "x": 60,
+       "y": 40,
+       "w": 640,
+       "h": 150,
+       "title": "1   One-off, or run by an administrator?",
+       "body": "",
+       "style": "blue",
+       "opacity": 1,
+       "title_size": 26,
+       "align": "left",
+       "pad": 28
+      },
+      {
+       "id": "ya0",
+       "type": "arrow",
+       "x1": 706,
+       "y1": 115,
+       "x2": 814,
+       "y2": 115,
+       "opacity": 0
+      },
+      {
+       "id": "yt0",
+       "type": "text",
+       "x": 722,
+       "y": 70,
+       "text": "Yes",
+       "size": 22,
+       "weight": "Bold",
+       "color": "#1E9A62",
+       "opacity": 0
+      },
+      {
+       "id": "a0",
+       "type": "box",
+       "x": 820,
+       "y": 40,
+       "w": 880,
+       "h": 150,
+       "title": "MxLoader, or REST file import with the async option for large files",
+       "body": "",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 24,
+       "align": "left",
+       "pad": 28
+      },
+      {
+       "id": "n0",
+       "type": "arrow",
+       "x1": 380,
+       "y1": 196,
+       "x2": 380,
+       "y2": 254,
+       "opacity": 1
+      },
+      {
+       "id": "nt0",
+       "type": "text",
+       "x": 396,
+       "y": 208,
+       "text": "No",
+       "size": 22,
+       "weight": "Bold",
+       "color": "#7A879F",
+       "opacity": 1
+      },
+      {
+       "id": "q1",
+       "type": "box",
+       "x": 60,
+       "y": 260,
+       "w": 640,
+       "h": 150,
+       "title": "2   Does the caller need the result now, and can it retry and handle errors?",
+       "body": "",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 26,
+       "align": "left",
+       "pad": 28
+      },
+      {
+       "id": "ya1",
+       "type": "arrow",
+       "x1": 706,
+       "y1": 335,
+       "x2": 814,
+       "y2": 335,
+       "opacity": 0
+      },
+      {
+       "id": "yt1",
+       "type": "text",
+       "x": 722,
+       "y": 290,
+       "text": "Yes",
+       "size": 22,
+       "weight": "Bold",
+       "color": "#1E9A62",
+       "opacity": 0
+      },
+      {
+       "id": "a1",
+       "type": "box",
+       "x": 820,
+       "y": 260,
+       "w": 880,
+       "h": 150,
+       "title": "REST API, synchronous: bulk for batches, idempotent keys. Cannot handle errors? Middleware with queues and retries in front",
+       "body": "",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 24,
+       "align": "left",
+       "pad": 28
+      },
+      {
+       "id": "n1",
+       "type": "arrow",
+       "x1": 380,
+       "y1": 416,
+       "x2": 380,
+       "y2": 474,
+       "opacity": 0.48
+      },
+      {
+       "id": "nt1",
+       "type": "text",
+       "x": 396,
+       "y": 428,
+       "text": "No",
+       "size": 22,
+       "weight": "Bold",
+       "color": "#7A879F",
+       "opacity": 0.48
+      },
+      {
+       "id": "q2",
+       "type": "box",
+       "x": 60,
+       "y": 480,
+       "w": 640,
+       "h": 150,
+       "title": "3   Must changes to the same record keep their order?",
+       "body": "",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 26,
+       "align": "left",
+       "pad": 28
+      },
+      {
+       "id": "ya2",
+       "type": "arrow",
+       "x1": 706,
+       "y1": 555,
+       "x2": 814,
+       "y2": 555,
+       "opacity": 0
+      },
+      {
+       "id": "yt2",
+       "type": "text",
+       "x": 722,
+       "y": 510,
+       "text": "Yes",
+       "size": 22,
+       "weight": "Bold",
+       "color": "#1E9A62",
+       "opacity": 0
+      },
+      {
+       "id": "a2",
+       "type": "box",
+       "x": 820,
+       "y": 480,
+       "w": 880,
+       "h": 150,
+       "title": "MIF sequential queue, ideally one per partner",
+       "body": "",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 24,
+       "align": "left",
+       "pad": 28
+      },
+      {
+       "id": "n2",
+       "type": "arrow",
+       "x1": 380,
+       "y1": 636,
+       "x2": 380,
+       "y2": 694,
+       "opacity": 0.48
+      },
+      {
+       "id": "nt2",
+       "type": "text",
+       "x": 396,
+       "y": 648,
+       "text": "No",
+       "size": 22,
+       "weight": "Bold",
+       "color": "#7A879F",
+       "opacity": 0.48
+      },
+      {
+       "id": "q3",
+       "type": "box",
+       "x": 60,
+       "y": 700,
+       "w": 640,
+       "h": 150,
+       "title": "4   High volume or bursts?",
+       "body": "",
+       "style": "blue",
+       "opacity": 0.48,
+       "title_size": 26,
+       "align": "left",
+       "pad": 28
+      },
+      {
+       "id": "ya3",
+       "type": "arrow",
+       "x1": 706,
+       "y1": 775,
+       "x2": 814,
+       "y2": 775,
+       "opacity": 0
+      },
+      {
+       "id": "yt3",
+       "type": "text",
+       "x": 722,
+       "y": 730,
+       "text": "Yes",
+       "size": 22,
+       "weight": "Bold",
+       "color": "#1E9A62",
+       "opacity": 0
+      },
+      {
+       "id": "a3",
+       "type": "box",
+       "x": 820,
+       "y": 700,
+       "w": 880,
+       "h": 150,
+       "title": "Continuous queue or Kafka, with an error queue and reprocessing",
+       "body": "",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 24,
+       "align": "left",
+       "pad": 28
+      },
+      {
+       "id": "n3",
+       "type": "arrow",
+       "x1": 380,
+       "y1": 856,
+       "x2": 380,
+       "y2": 914,
+       "opacity": 0.48
+      },
+      {
+       "id": "none",
+       "type": "box",
+       "x": 60,
+       "y": 920,
+       "w": 1640,
+       "h": 120,
+       "title": "None applies: prefer REST for new work, and keep MIF that already works",
+       "body": "",
+       "style": "dashed",
+       "opacity": 0.48,
+       "title_size": 26
+      }
+     ],
+     "steps": [
+      {
+       "at": "start",
+       "op": "camera",
+       "fit": [
+        "q0",
+        "a0"
+       ],
+       "maxz": 1.15,
+       "dur": 0.01,
+       "padx": 60
+      },
+      {
+       "at": "Then use MxLoader",
+       "op": "fade",
+       "ids": [
+        "ya0",
+        "yt0",
+        "a0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "One: is it",
+       "op": "camera",
+       "fit": [
+        "q0",
+        "a0"
+       ],
+       "maxz": 1.15,
+       "dur": 1.4,
+       "padx": 60
+      },
+      {
+       "at": "Two: does",
+       "op": "fade",
+       "ids": [
+        "q1",
+        "n0",
+        "nt0",
+        "n1",
+        "nt1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Then use the REST API",
+       "op": "fade",
+       "ids": [
+        "ya1",
+        "yt1",
+        "a1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Two: does",
+       "op": "camera",
+       "fit": [
+        "q1",
+        "a1"
+       ],
+       "maxz": 1.15,
+       "dur": 1.4,
+       "padx": 60
+      },
+      {
+       "at": "Three: must",
+       "op": "fade",
+       "ids": [
+        "q2",
+        "n1",
+        "nt1",
+        "n2",
+        "nt2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Then use a MIF sequential",
+       "op": "fade",
+       "ids": [
+        "ya2",
+        "yt2",
+        "a2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Three: must",
+       "op": "camera",
+       "fit": [
+        "q2",
+        "a2"
+       ],
+       "maxz": 1.15,
+       "dur": 1.4,
+       "padx": 60
+      },
+      {
+       "at": "Four: high",
+       "op": "fade",
+       "ids": [
+        "q3",
+        "n2",
+        "nt2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Then use a continuous queue",
+       "op": "fade",
+       "ids": [
+        "ya3",
+        "yt3",
+        "a3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Four: high",
+       "op": "camera",
+       "fit": [
+        "q3",
+        "a3"
+       ],
+       "maxz": 1.15,
+       "dur": 1.4,
+       "padx": 60
+      },
+      {
+       "at": "If none applies",
+       "op": "fade",
+       "ids": [
+        "none",
+        "n3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "If none applies",
+       "op": "camera",
+       "fit": [
+        "q3",
+        "a3",
+        "none"
+       ],
+       "maxz": 1.0,
+       "dur": 1.4,
+       "padx": 60
+      },
+      {
+       "at": "Record the four answers",
+       "op": "camera",
+       "fit": "full",
+       "maxz": 1.5,
+       "dur": 1.8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Most landscapes are hybrid",
+     "elements": [
+      {
+       "id": "mm",
+       "type": "box",
+       "x": 690,
+       "y": 260,
+       "w": 380,
+       "h": 170,
+       "title": "Maximo Manage",
+       "body": "",
+       "style": "navy",
+       "title_size": 34
+      },
+      {
+       "id": "pt",
+       "type": "box",
+       "x": 40,
+       "y": 30,
+       "w": 440,
+       "h": 130,
+       "title": "Service portal",
+       "body": "Creates requests over REST and shows the number at once",
+       "opacity": 0.48,
+       "title_size": 24,
+       "body_size": 19
+      },
+      {
+       "id": "apt",
+       "type": "arrow",
+       "x1": 486,
+       "y1": 95,
+       "x2": 684,
+       "y2": 280.0,
+       "opacity": 0.48
+      },
+      {
+       "id": "fa",
+       "type": "box",
+       "x": 40,
+       "y": 290,
+       "w": 440,
+       "h": 130,
+       "title": "Field app",
+       "body": "Looks up assets",
+       "opacity": 0.48,
+       "title_size": 24,
+       "body_size": 19
+      },
+      {
+       "id": "afa",
+       "type": "arrow",
+       "x1": 486,
+       "y1": 355,
+       "x2": 684,
+       "y2": 345.0,
+       "opacity": 0.48
+      },
+      {
+       "id": "mx",
+       "type": "box",
+       "x": 40,
+       "y": 550,
+       "w": 440,
+       "h": 130,
+       "title": "MxLoader",
+       "body": "Cutover loads run by an administrator",
+       "opacity": 0.48,
+       "title_size": 24,
+       "body_size": 19
+      },
+      {
+       "id": "amx",
+       "type": "arrow",
+       "x1": 486,
+       "y1": 615,
+       "x2": 684,
+       "y2": 410.0,
+       "opacity": 0.48
+      },
+      {
+       "id": "fi",
+       "type": "box",
+       "x": 1280,
+       "y": 30,
+       "w": 440,
+       "h": 130,
+       "title": "Finance and ERP",
+       "body": "Costs through a publish channel",
+       "opacity": 0.48,
+       "title_size": 24,
+       "body_size": 19
+      },
+      {
+       "id": "afi",
+       "type": "arrow",
+       "x1": 1274,
+       "y1": 95,
+       "x2": 1076,
+       "y2": 280.0,
+       "opacity": 0.48
+      },
+      {
+       "id": "md",
+       "type": "box",
+       "x": 1280,
+       "y": 290,
+       "w": 440,
+       "h": 130,
+       "title": "Master data",
+       "body": "Arrives through a queued enterprise service",
+       "opacity": 0.48,
+       "title_size": 24,
+       "body_size": 19
+      },
+      {
+       "id": "amd",
+       "type": "arrow",
+       "x1": 1274,
+       "y1": 355,
+       "x2": 1076,
+       "y2": 345.0,
+       "opacity": 0.48
+      },
+      {
+       "id": "il",
+       "type": "box",
+       "x": 1280,
+       "y": 550,
+       "w": 440,
+       "h": 130,
+       "title": "Integration layer",
+       "body": "Keeps mapping and retries out of Manage",
+       "opacity": 0.48,
+       "title_size": 24,
+       "body_size": 19
+      },
+      {
+       "id": "ail",
+       "type": "arrow",
+       "x1": 1274,
+       "y1": 615,
+       "x2": 1076,
+       "y2": 410.0,
+       "opacity": 0.48
+      },
+      {
+       "id": "lab",
+       "type": "box",
+       "x": 520,
+       "y": 40,
+       "w": 720,
+       "h": 150,
+       "title": "Synchronous at the edge",
+       "body": "Asynchronous at the core",
+       "style": "blue",
+       "opacity": 0,
+       "title_size": 30,
+       "body_size": 26
+      }
+     ],
+     "steps": [
+      {
+       "at": "A service portal",
+       "op": "fade",
+       "ids": [
+        "pt",
+        "apt"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "A field app",
+       "op": "fade",
+       "ids": [
+        "fa",
+        "afa"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "an administrator runs cutover",
+       "op": "fade",
+       "ids": [
+        "mx",
+        "amx"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Costs flow to finance",
+       "op": "fade",
+       "ids": [
+        "fi",
+        "afi"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "master data arrives",
+       "op": "fade",
+       "ids": [
+        "md",
+        "amd"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "An integration layer",
+       "op": "fade",
+       "ids": [
+        "il",
+        "ail"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "A service portal",
+       "op": "camera",
+       "fit": [
+        "pt",
+        "fa",
+        "mm"
+       ],
+       "maxz": 1.25,
+       "dur": 1.4
+      },
+      {
+       "at": "Costs flow to finance",
+       "op": "camera",
+       "fit": [
+        "mm",
+        "fi",
+        "md"
+       ],
+       "maxz": 1.25,
+       "dur": 1.4
+      },
+      {
+       "at": "an administrator runs cutover",
+       "op": "camera",
+       "fit": [
+        "mx",
+        "mm",
+        "il"
+       ],
+       "maxz": 1.0,
+       "dur": 1.4
+      },
+      {
+       "at": "The pattern that works",
+       "op": "camera",
+       "fit": "full",
+       "maxz": 1.5,
+       "dur": 1.6
+      },
+      {
+       "at": "The pattern that works",
+       "op": "fade",
+       "ids": [
+        "lab"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Extending from MIF to the REST API, step by step",
+     "elements": [
+      {
+       "id": "s0",
+       "type": "box",
+       "x": 20,
+       "y": 30,
+       "w": 310,
+       "h": 300,
+       "title": "1  Inventory",
+       "body": "Every channel, service, end point, cron task and MxLoader sheet",
+       "style": "blue",
+       "opacity": 1,
+       "title_size": 26,
+       "body_size": 21,
+       "pad": 26
+      },
+      {
+       "id": "sa0",
+       "type": "arrow",
+       "x1": 334,
+       "y1": 180,
+       "x2": 361,
+       "y2": 180,
+       "opacity": 0.6
+      },
+      {
+       "id": "s1",
+       "type": "box",
+       "x": 365,
+       "y": 30,
+       "w": 310,
+       "h": 300,
+       "title": "2  Classify",
+       "body": "Synchronous or asynchronous, with order, volume and who fixes errors",
+       "opacity": 0.48,
+       "title_size": 26,
+       "body_size": 21,
+       "pad": 26
+      },
+      {
+       "id": "sa1",
+       "type": "arrow",
+       "x1": 679,
+       "y1": 180,
+       "x2": 706,
+       "y2": 180,
+       "opacity": 0.6
+      },
+      {
+       "id": "s2",
+       "type": "box",
+       "x": 710,
+       "y": 30,
+       "w": 310,
+       "h": 300,
+       "title": "3  Prepare",
+       "body": "Object structures, an integration user and an API key per partner",
+       "opacity": 0.48,
+       "title_size": 26,
+       "body_size": 21,
+       "pad": 26
+      },
+      {
+       "id": "sa2",
+       "type": "arrow",
+       "x1": 1024,
+       "y1": 180,
+       "x2": 1051,
+       "y2": 180,
+       "opacity": 0.6
+      },
+      {
+       "id": "s3",
+       "type": "box",
+       "x": 1055,
+       "y": 30,
+       "w": 310,
+       "h": 300,
+       "title": "4  Run alongside",
+       "body": "The new path next to MIF, compared record by record",
+       "opacity": 0.48,
+       "title_size": 26,
+       "body_size": 21,
+       "pad": 26
+      },
+      {
+       "id": "sa3",
+       "type": "arrow",
+       "x1": 1369,
+       "y1": 180,
+       "x2": 1396,
+       "y2": 180,
+       "opacity": 0.6
+      },
+      {
+       "id": "s4",
+       "type": "box",
+       "x": 1400,
+       "y": 30,
+       "w": 310,
+       "h": 300,
+       "title": "5  Cut over and retire",
+       "body": "One interface at a time, with regression evidence",
+       "opacity": 0.48,
+       "title_size": 26,
+       "body_size": 21,
+       "pad": 26
+      },
+      {
+       "id": "start1",
+       "type": "box",
+       "x": 20,
+       "y": 380,
+       "w": 830,
+       "h": 140,
+       "title": "Start with",
+       "body": "Interfaces already synchronous in spirit: lookups and portal requests",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 26,
+       "body_size": 21
+      },
+      {
+       "id": "leave",
+       "type": "box",
+       "x": 880,
+       "y": 380,
+       "w": 830,
+       "h": 140,
+       "title": "Leave on MIF for now",
+       "body": "Stable, queued finance and master data flows, until a partner change gives a reason",
+       "style": "amber",
+       "opacity": 0,
+       "title_size": 26,
+       "body_size": 21
+      },
+      {
+       "id": "ext",
+       "type": "box",
+       "x": 430,
+       "y": 555,
+       "w": 900,
+       "h": 100,
+       "title": "Extend, do not replace",
+       "body": "",
+       "style": "navy",
+       "opacity": 0,
+       "title_size": 32
+      }
+     ],
+     "steps": [
+      {
+       "at": "start",
+       "op": "camera",
+       "fit": [
+        "s0",
+        "s1",
+        "s2"
+       ],
+       "maxz": 1.25,
+       "dur": 0.01
+      },
+      {
+       "at": "Classify each",
+       "op": "fade",
+       "ids": [
+        "s1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Prepare object structures",
+       "op": "fade",
+       "ids": [
+        "s2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Run the new path",
+       "op": "fade",
+       "ids": [
+        "s3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Then cut over",
+       "op": "fade",
+       "ids": [
+        "s4"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Run the new path",
+       "op": "camera",
+       "fit": [
+        "s2",
+        "s3",
+        "s4"
+       ],
+       "maxz": 1.25,
+       "dur": 1.4
+      },
+      {
+       "at": "Start with interfaces",
+       "op": "camera",
+       "fit": "full",
+       "maxz": 1.5,
+       "dur": 1.6
+      },
+      {
+       "at": "Start with interfaces",
+       "op": "fade",
+       "ids": [
+        "start1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Leave stable",
+       "op": "fade",
+       "ids": [
+        "leave"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "Many MIF channels remain",
+       "op": "fade",
+       "ids": [
+        "ext"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "Tests that prove each route",
+     "end": "Keep the suite in a Postman collection",
+     "elements": [
+      {
+       "id": "hr",
+       "type": "text",
+       "x": 40,
+       "y": 10,
+       "text": "REST API",
+       "size": 28,
+       "weight": "Bold",
+       "color": "#0B2361"
+      },
+      {
+       "id": "hm",
+       "type": "text",
+       "x": 920,
+       "y": 10,
+       "text": "MIF",
+       "size": 28,
+       "weight": "Bold",
+       "color": "#0B2361"
+      },
+      {
+       "id": "r0",
+       "type": "box",
+       "x": 40,
+       "y": 60,
+       "w": 820,
+       "h": 96,
+       "title": "T01  Valid create",
+       "body": "Success and the new record's location",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 24,
+       "body_size": 20,
+       "align": "left",
+       "pad": 26
+      },
+      {
+       "id": "r1",
+       "type": "box",
+       "x": 40,
+       "y": 172,
+       "w": 820,
+       "h": 96,
+       "title": "T02  Invalid site",
+       "body": "Rejected; nothing is saved",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 24,
+       "body_size": 20,
+       "align": "left",
+       "pad": 26
+      },
+      {
+       "id": "r2",
+       "type": "box",
+       "x": 40,
+       "y": 284,
+       "w": 820,
+       "h": 96,
+       "title": "T03  Same create sent twice",
+       "body": "No duplicate",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 24,
+       "body_size": 20,
+       "align": "left",
+       "pad": 26
+      },
+      {
+       "id": "r3",
+       "type": "box",
+       "x": 40,
+       "y": 396,
+       "w": 820,
+       "h": 96,
+       "title": "T04  Bulk of 100, three invalid",
+       "body": "Each item reported",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 24,
+       "body_size": 20,
+       "align": "left",
+       "pad": 26
+      },
+      {
+       "id": "r4",
+       "type": "box",
+       "x": 40,
+       "y": 508,
+       "w": 820,
+       "h": 96,
+       "title": "T05  Revoked key",
+       "body": "Refused",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 24,
+       "body_size": 20,
+       "align": "left",
+       "pad": 26
+      },
+      {
+       "id": "m0",
+       "type": "box",
+       "x": 920,
+       "y": 60,
+       "w": 800,
+       "h": 96,
+       "title": "T08  Sequential queue, bad message",
+       "body": "Stops, then resumes after the fix",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 24,
+       "body_size": 20,
+       "align": "left",
+       "pad": 26
+      },
+      {
+       "id": "m1",
+       "type": "box",
+       "x": 920,
+       "y": 172,
+       "w": 800,
+       "h": 96,
+       "title": "T09  Continuous queue, bad message",
+       "body": "Moved to the error queue",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 24,
+       "body_size": 20,
+       "align": "left",
+       "pad": 26
+      },
+      {
+       "id": "m2",
+       "type": "box",
+       "x": 920,
+       "y": 284,
+       "w": 800,
+       "h": 96,
+       "title": "T10  Slow invocation channel",
+       "body": "Times out with a clear message",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 24,
+       "body_size": 20,
+       "align": "left",
+       "pad": 26
+      }
+     ],
+     "steps": [
+      {
+       "at": "a valid create returns",
+       "op": "fade",
+       "ids": [
+        "r0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "an invalid site is rejected",
+       "op": "fade",
+       "ids": [
+        "r1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "the same create sent twice",
+       "op": "fade",
+       "ids": [
+        "r2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "a bulk of one hundred",
+       "op": "fade",
+       "ids": [
+        "r3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "a revoked key is refused",
+       "op": "fade",
+       "ids": [
+        "r4"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "a sequential queue stops",
+       "op": "fade",
+       "ids": [
+        "m0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "a continuous queue moves it",
+       "op": "fade",
+       "ids": [
+        "m1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "a slow invocation channel",
+       "op": "fade",
+       "ids": [
+        "m2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "chrome": "full",
+     "title": "Tests that prove each route",
+     "start": "Keep the suite in a Postman collection",
+     "elements": [
+      {
+       "id": "pc",
+       "type": "box",
+       "x": 40,
+       "y": 60,
+       "w": 520,
+       "h": 170,
+       "title": "Postman collection and data sets",
+       "body": "Happy path, invalid data, duplicates, volume",
+       "style": "navy",
+       "title_size": 26,
+       "body_size": 20
+      },
+      {
+       "id": "pa",
+       "type": "arrow",
+       "x1": 300,
+       "y1": 236,
+       "x2": 300,
+       "y2": 314
+      },
+      {
+       "id": "nw",
+       "type": "box",
+       "x": 40,
+       "y": 320,
+       "w": 520,
+       "h": 150,
+       "title": "Pipeline (Newman)",
+       "body": "Runs after every update",
+       "style": "blue",
+       "opacity": 0,
+       "title_size": 26,
+       "body_size": 21
+      },
+      {
+       "id": "pb",
+       "type": "arrow",
+       "x1": 566,
+       "y1": 395,
+       "x2": 694,
+       "y2": 300,
+       "opacity": 0
+      },
+      {
+       "id": "tw",
+       "type": "box",
+       "x": 700,
+       "y": 190,
+       "w": 460,
+       "h": 200,
+       "title": "Test Manage workspace",
+       "body": "REST API, enterprise services, publish channels",
+       "title_size": 26,
+       "body_size": 20
+      },
+      {
+       "id": "ev",
+       "type": "box",
+       "x": 700,
+       "y": 440,
+       "w": 460,
+       "h": 150,
+       "title": "Results kept as evidence",
+       "body": "",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 26
+      },
+      {
+       "id": "win",
+       "type": "window",
+       "x": 1220,
+       "y": 30,
+       "w": 500,
+       "h": 600,
+       "title": "Collection runner (mock-up)",
+       "opacity": 0
+      },
+      {
+       "id": "res",
+       "type": "text",
+       "x": 1260,
+       "y": 110,
+       "text": "T01  passed   212 ms\nT02  passed   188 ms\nT03  passed   240 ms\nT04  passed   1.9 s\nT05  passed   95 ms\nT08  passed   3.1 s\nT09  passed   2.4 s\nT10  passed   5.0 s",
+       "size": 24,
+       "weight": "Medium",
+       "color": "#1E9A62",
+       "opacity": 0
+      },
+      {
+       "id": "syn",
+       "type": "text",
+       "x": 1260,
+       "y": 560,
+       "text": "Synthetic results",
+       "size": 18,
+       "weight": "Regular",
+       "color": "#7A879F",
+       "opacity": 0
+      }
+     ],
+     "steps": [
+      {
+       "at": "run it with Newman",
+       "op": "fade",
+       "ids": [
+        "nw",
+        "pb"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "run it with Newman +1s",
+       "op": "fade",
+       "ids": [
+        "win",
+        "res",
+        "syn"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "keep the results as evidence",
+       "op": "fade",
+       "ids": [
+        "ev"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "narration": "No free tool chooses the route for you, but free tools give you the numbers. Measure throughput with Apache JMeter or Grafana k6, explore object structures in the Swagger pages of your own Manage, and build the tests in Postman. Our free Excel estimator then applies the decision guide to your interface list, scores the risks and produces a one-page report for the design review. What good looks like: a route decision for every interface, with its reasons; one object structure and integration user per partner; monitored queues where they matter; and a regression suite after every update. The full guide, with every diagram and the free estimator, is at www.scaitechs.com, in Insights. Thanks for watching.",
+   "scenes": [
+    {
+     "chrome": "full",
+     "title": "A free estimator for your interface list",
+     "end": "What good looks like",
+     "elements": [
+      {
+       "id": "win",
+       "type": "window",
+       "x": 40,
+       "y": 30,
+       "w": 1010,
+       "h": 610,
+       "title": "SCAITECHS route estimator (mock-up)"
+      },
+      {
+       "id": "hd",
+       "type": "row",
+       "x": 70,
+       "y": 105,
+       "w": 950,
+       "h": 58,
+       "cols": [
+        "Interface (synthetic)",
+        "Route",
+        "Risk"
+       ],
+       "widths": [
+        420,
+        330,
+        200
+       ],
+       "header": true,
+       "size": 22
+      },
+      {
+       "id": "e0",
+       "type": "row",
+       "x": 70,
+       "y": 172,
+       "w": 950,
+       "h": 62,
+       "cols": [
+        "Portal service requests",
+        "REST API",
+        "Low"
+       ],
+       "widths": [
+        420,
+        330,
+        200
+       ],
+       "header": false,
+       "opacity": 0,
+       "size": 22
+      },
+      {
+       "id": "e1",
+       "type": "row",
+       "x": 70,
+       "y": 242,
+       "w": 950,
+       "h": 62,
+       "cols": [
+        "Finance cost postings",
+        "MIF publish channel",
+        "Medium"
+       ],
+       "widths": [
+        420,
+        330,
+        200
+       ],
+       "header": false,
+       "opacity": 0,
+       "size": 22
+      },
+      {
+       "id": "e2",
+       "type": "row",
+       "x": 70,
+       "y": 312,
+       "w": 950,
+       "h": 62,
+       "cols": [
+        "Master data",
+        "MIF sequential queue",
+        "Medium"
+       ],
+       "widths": [
+        420,
+        330,
+        200
+       ],
+       "header": false,
+       "opacity": 0,
+       "size": 22
+      },
+      {
+       "id": "e3",
+       "type": "row",
+       "x": 70,
+       "y": 382,
+       "w": 950,
+       "h": 62,
+       "cols": [
+        "Meter readings",
+        "Kafka, continuous",
+        "Low"
+       ],
+       "widths": [
+        420,
+        330,
+        200
+       ],
+       "header": false,
+       "opacity": 0,
+       "size": 22
+      },
+      {
+       "id": "e4",
+       "type": "row",
+       "x": 70,
+       "y": 452,
+       "w": 950,
+       "h": 62,
+       "cols": [
+        "Cutover loads",
+        "MxLoader",
+        "Low"
+       ],
+       "widths": [
+        420,
+        330,
+        200
+       ],
+       "header": false,
+       "opacity": 0,
+       "size": 22
+      },
+      {
+       "id": "tl0",
+       "type": "box",
+       "x": 1100,
+       "y": 30,
+       "w": 620,
+       "h": 90,
+       "title": "Throughput",
+       "body": "Apache JMeter or Grafana k6",
+       "style": "blue",
+       "opacity": 0,
+       "title_size": 22,
+       "body_size": 19
+      },
+      {
+       "id": "tl1",
+       "type": "box",
+       "x": 1100,
+       "y": 135,
+       "w": 620,
+       "h": 90,
+       "title": "Object structures",
+       "body": "Swagger pages of your own Manage",
+       "style": "blue",
+       "opacity": 0,
+       "title_size": 22,
+       "body_size": 19
+      },
+      {
+       "id": "tl2",
+       "type": "box",
+       "x": 1100,
+       "y": 240,
+       "w": 620,
+       "h": 90,
+       "title": "Tests",
+       "body": "Postman",
+       "style": "blue",
+       "opacity": 0,
+       "title_size": 22,
+       "body_size": 19
+      },
+      {
+       "id": "rep",
+       "type": "box",
+       "x": 1100,
+       "y": 370,
+       "w": 620,
+       "h": 270,
+       "title": "One-page report",
+       "body": "Routes, capacity and risk scores for the design review",
+       "style": "navy",
+       "opacity": 0,
+       "title_size": 30,
+       "body_size": 22
+      }
+     ],
+     "steps": [
+      {
+       "at": "Measure throughput",
+       "op": "fade",
+       "ids": [
+        "tl0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "explore object structures",
+       "op": "fade",
+       "ids": [
+        "tl1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "build the tests in Postman",
+       "op": "fade",
+       "ids": [
+        "tl2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "applies the decision guide",
+       "op": "fade",
+       "ids": [
+        "e0",
+        "e1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "to your interface list",
+       "op": "fade",
+       "ids": [
+        "e2",
+        "e3",
+        "e4"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "produces a one-page report",
+       "op": "fade",
+       "ids": [
+        "rep"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "chrome": "full",
+     "title": "What good looks like",
+     "start": "What good looks like",
+     "end": "The full guide",
+     "elements": [
+      {
+       "id": "g0",
+       "type": "box",
+       "x": 160,
+       "y": 40,
+       "w": 1440,
+       "h": 120,
+       "title": "✓   A route decision for every interface",
+       "body": "With its reasons",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 30,
+       "body_size": 22,
+       "align": "left",
+       "pad": 40
+      },
+      {
+       "id": "g1",
+       "type": "box",
+       "x": 160,
+       "y": 190,
+       "w": 1440,
+       "h": 120,
+       "title": "✓   One object structure and integration user per partner",
+       "body": "",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 30,
+       "body_size": 22,
+       "align": "left",
+       "pad": 40
+      },
+      {
+       "id": "g2",
+       "type": "box",
+       "x": 160,
+       "y": 340,
+       "w": 1440,
+       "h": 120,
+       "title": "✓   Monitored queues where they matter",
+       "body": "",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 30,
+       "body_size": 22,
+       "align": "left",
+       "pad": 40
+      },
+      {
+       "id": "g3",
+       "type": "box",
+       "x": 160,
+       "y": 490,
+       "w": 1440,
+       "h": 120,
+       "title": "✓   A regression suite after every update",
+       "body": "",
+       "style": "green",
+       "opacity": 0,
+       "title_size": 30,
+       "body_size": 22,
+       "align": "left",
+       "pad": 40
+      }
+     ],
+     "steps": [
+      {
+       "at": "a route decision for every interface",
+       "op": "fade",
+       "ids": [
+        "g0"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "one object structure and integration user",
+       "op": "fade",
+       "ids": [
+        "g1"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "monitored queues where they matter",
+       "op": "fade",
+       "ids": [
+        "g2"
+       ],
+       "to": 1,
+       "dur": 0.5
+      },
+      {
+       "at": "a regression suite after every update",
+       "op": "fade",
+       "ids": [
+        "g3"
+       ],
+       "to": 1,
+       "dur": 0.5
+      }
+     ]
+    },
+    {
+     "chrome": "dark",
+     "layout": "endscreen",
+     "start": "The full guide",
+     "end": "end",
+     "title": "Read the full guide",
+     "subtitle": "Every diagram and the free estimator at www.scaitechs.com/insights",
+     "note": "Episode 2: Maximo and Maximo Application Suite integration patterns that hold up"
+    }
+   ]
+  },
+  {
+   "id": "99",
+   "narration": "",
+   "hold": 12.0,
+   "scenes": [
+    {
+     "chrome": "dark",
+     "layout": "endscreen",
+     "title": "Read the full guide",
+     "subtitle": "Every diagram and the free estimator at www.scaitechs.com/insights",
+     "note": "Episode 2: Maximo and Maximo Application Suite integration patterns that hold up"
+    }
+   ]
+  }
+ ]
+}

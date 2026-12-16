@@ -1,0 +1,636 @@
+1
+00:00:00,000 --> 00:00:05,566
+Maximo Application Suite 9.2 and AI, episode two:
+
+2
+00:00:05,566 --> 00:00:12,325
+Connecting External AI Agents Through the Maximo MCP Server.
+
+3
+00:00:12,325 --> 00:00:14,680
+With Maximo Application Suite 9.2,
+
+4
+00:00:14,680 --> 00:00:17,819
+IBM ships a Maximo MCP server.
+
+5
+00:00:17,819 --> 00:00:19,738
+According to IBM's announcement,
+
+6
+00:00:19,738 --> 00:00:23,836
+it lets organisations bring their own AI agents and
+
+7
+00:00:23,836 --> 00:00:27,063
+connect them to Maximo Manage APIs, and
+
+8
+00:00:27,063 --> 00:00:30,726
+IBM's article on Maximo Assistant adds that external
+
+9
+00:00:30,726 --> 00:00:35,260
+agents and tools can be combined with Maximo's own agents
+
+10
+00:00:35,260 --> 00:00:37,528
+and tools through it.
+
+11
+00:00:37,528 --> 00:00:39,882
+For integration and data teams,
+
+12
+00:00:39,882 --> 00:00:42,673
+this is the most architecturally significant
+
+13
+00:00:42,673 --> 00:00:45,463
+part of the 9.2 AI story,
+
+14
+00:00:45,463 --> 00:00:49,998
+because it changes how AI tools from outside the Maximo
+
+15
+00:00:49,998 --> 00:00:53,574
+estate can reach asset and work data.
+
+16
+00:00:53,574 --> 00:00:58,544
+In this episode: what MCP is, what IBM has said publicly,
+
+17
+00:00:58,544 --> 00:01:00,899
+where the server sits, and
+
+18
+00:01:00,899 --> 00:01:04,126
+the questions our architects ask before any
+
+19
+00:01:04,126 --> 00:01:06,829
+agent goes near production data.
+
+20
+00:01:06,829 --> 00:01:09,827
+The Model Context Protocol, or MCP,
+
+21
+00:01:09,827 --> 00:01:13,293
+is an open-source standard for connecting AI
+
+22
+00:01:13,293 --> 00:01:15,728
+applications to external systems.
+
+23
+00:01:15,728 --> 00:01:19,662
+Its own documentation compares it to a USB-C
+
+24
+00:01:19,662 --> 00:01:24,440
+port for AI applications: one standard plug, many devices.
+
+25
+00:01:24,440 --> 00:01:26,969
+An MCP server exposes capabilities:
+
+26
+00:01:26,969 --> 00:01:31,746
+tools that perform actions, and resources that provide data.
+
+27
+00:01:31,746 --> 00:01:35,681
+An MCP client sits inside an AI application,
+
+28
+00:01:35,681 --> 00:01:38,678
+such as a chat assistant, a
+
+29
+00:01:38,678 --> 00:01:42,612
+code editor or an enterprise agent platform, and
+
+30
+00:01:42,612 --> 00:01:45,985
+connects to one or more servers.
+
+31
+00:01:45,985 --> 00:01:49,919
+The AI application decides, from the user's request,
+
+32
+00:01:49,919 --> 00:01:54,228
+which tools to call and with what inputs.
+
+33
+00:01:54,228 --> 00:01:57,226
+That breadth is the point: a
+
+34
+00:01:57,226 --> 00:02:03,033
+system that offers an MCP server can be reached by many AI
+
+35
+00:02:03,033 --> 00:02:06,874
+clients without a bespoke connector for each.
+
+36
+00:02:06,874 --> 00:02:10,918
+From IBM's public announcement and articles for 9.2,
+
+37
+00:02:10,918 --> 00:02:12,459
+four points.
+
+38
+00:02:12,459 --> 00:02:16,022
+The server lets organisations connect their own
+
+39
+00:02:16,022 --> 00:02:19,584
+agents to Maximo Manage APIs, across EAM,
+
+40
+00:02:19,584 --> 00:02:22,088
+ERP and IoT platforms.
+
+41
+00:02:22,088 --> 00:02:26,999
+External agents and tools can work alongside Maximo's own.
+
+42
+00:02:26,999 --> 00:02:30,562
+AI-assisted create and update actions are described,
+
+43
+00:02:30,562 --> 00:02:33,162
+including changing work order status,
+
+44
+00:02:33,162 --> 00:02:35,761
+creating follow-up work orders and
+
+45
+00:02:35,761 --> 00:02:37,783
+creating service requests.
+
+46
+00:02:37,783 --> 00:02:42,309
+And IBM's 9.2 solution brief explains that MCP server
+
+47
+00:02:42,309 --> 00:02:45,872
+capabilities and Maximo APIs together let organisations
+
+48
+00:02:45,872 --> 00:02:48,472
+plug in their own agents,
+
+49
+00:02:48,472 --> 00:02:51,938
+external AI frameworks and orchestration tools.
+
+50
+00:02:51,938 --> 00:02:55,983
+An IBM community blog adds useful framing: the
+
+51
+00:02:55,983 --> 00:02:58,582
+server exposes business capabilities rather
+
+52
+00:02:58,582 --> 00:03:01,182
+than raw REST endpoints, the
+
+53
+00:03:01,182 --> 00:03:04,745
+existing REST APIs remain the foundation, and
+
+54
+00:03:04,745 --> 00:03:07,826
+the server does not itself solve
+
+55
+00:03:07,826 --> 00:03:09,848
+orchestration across systems.
+
+56
+00:03:09,848 --> 00:03:15,337
+That is a community post, so we treat it as context,
+
+57
+00:03:15,337 --> 00:03:16,878
+not specification.
+
+58
+00:03:16,878 --> 00:03:22,848
+At the time of writing we have not found a public IBM
+
+59
+00:03:22,848 --> 00:03:27,855
+document listing the full set of MCP tools or the
+
+60
+00:03:27,855 --> 00:03:29,396
+authentication model.
+
+61
+00:03:29,396 --> 00:03:33,825
+Read the product documentation for your exact release.
+
+62
+00:03:33,825 --> 00:03:37,897
+Here is our own illustration of a typical pattern;
+
+63
+00:03:37,897 --> 00:03:41,448
+it is not an IBM reference architecture.
+
+64
+00:03:41,448 --> 00:03:46,300
+A user talks to an AI application or agent platform.
+
+65
+00:03:46,300 --> 00:03:49,938
+Its MCP client calls the Maximo MCP server,
+
+66
+00:03:49,938 --> 00:03:53,143
+which is governed by Maximo security, and
+
+67
+00:03:53,143 --> 00:03:55,915
+the server works through the Maximo
+
+68
+00:03:55,915 --> 00:04:00,333
+Manage APIs on work orders, assets and service requests.
+
+69
+00:04:00,333 --> 00:04:02,153
+Three observations follow.
+
+70
+00:04:02,153 --> 00:04:04,492
+The agent is outside Maximo:
+
+71
+00:04:04,492 --> 00:04:08,130
+its reasoning happens outside the Maximo boundary, and
+
+72
+00:04:08,130 --> 00:04:12,202
+the quality of its decisions depends on its model,
+
+73
+00:04:12,202 --> 00:04:15,320
+its prompts and its other tools.
+
+74
+00:04:15,320 --> 00:04:19,392
+Maximo security is the last line of control: the
+
+75
+00:04:19,392 --> 00:04:21,731
+identity the agent uses, and
+
+76
+00:04:21,731 --> 00:04:24,070
+the security groups behind it,
+
+77
+00:04:24,070 --> 00:04:27,188
+define what it can actually do.
+
+78
+00:04:27,188 --> 00:04:30,740
+And orchestration is a separate design decision.
+
+79
+00:04:30,740 --> 00:04:34,812
+If an agent must check an ERP purchase order,
+
+80
+00:04:34,812 --> 00:04:39,316
+read a sensor platform and then raise a work order,
+
+81
+00:04:39,316 --> 00:04:42,089
+something has to coordinate those steps,
+
+82
+00:04:42,089 --> 00:04:45,640
+handle errors and keep an audit trail.
+
+83
+00:04:45,640 --> 00:04:47,546
+That is integration architecture,
+
+84
+00:04:47,546 --> 00:04:51,098
+not a feature of the MCP server.
+
+85
+00:04:51,098 --> 00:04:53,079
+Five design questions.
+
+86
+00:04:53,079 --> 00:04:56,946
+One: whose identity does the agent use?
+
+87
+00:04:56,946 --> 00:05:01,851
+Acting as the signed-in user keeps audit trails honest and
+
+88
+00:05:01,851 --> 00:05:03,832
+respects existing access.
+
+89
+00:05:03,832 --> 00:05:07,793
+A shared service identity is simpler but tends
+
+90
+00:05:07,793 --> 00:05:10,340
+to gather broad rights, and
+
+91
+00:05:10,340 --> 00:05:13,830
+reusing old Maximo 7.6 integration accounts for
+
+92
+00:05:13,830 --> 00:05:18,169
+agents would be a mistake in our view.
+
+93
+00:05:18,169 --> 00:05:22,980
+Two: which actions are allowed, and in what order?
+
+94
+00:05:22,980 --> 00:05:25,526
+We recommend stages: read-only first,
+
+95
+00:05:25,526 --> 00:05:29,016
+then draft actions that a person confirms,
+
+96
+00:05:29,016 --> 00:05:32,506
+then bounded write actions within a limited
+
+97
+00:05:32,506 --> 00:05:34,581
+site or asset class,
+
+98
+00:05:34,581 --> 00:05:39,392
+each stage with its own success and rollback criteria.
+
+99
+00:05:39,392 --> 00:05:42,788
+Three: how is every call audited?
+
+100
+00:05:42,788 --> 00:05:46,278
+Maximo's audit covers the record side; the
+
+101
+00:05:46,278 --> 00:05:50,239
+agent platform must cover the reasoning side, and
+
+102
+00:05:50,239 --> 00:05:54,107
+joining the two is a design task.
+
+103
+00:05:54,107 --> 00:05:57,502
+Four: what protects against bad instructions?
+
+104
+00:05:57,502 --> 00:06:01,935
+General risks for any MCP deployment include an agent
+
+105
+00:06:01,935 --> 00:06:05,425
+misled by text inside data it reads,
+
+106
+00:06:05,425 --> 00:06:07,972
+overly broad tool permissions, and
+
+107
+00:06:07,972 --> 00:06:10,896
+careless credentials in client configuration.
+
+108
+00:06:10,896 --> 00:06:12,971
+These are general concerns,
+
+109
+00:06:12,971 --> 00:06:17,310
+not issues reported against the Maximo MCP server.
+
+110
+00:06:17,310 --> 00:06:20,706
+Five: how do we test it?
+
+111
+00:06:20,706 --> 00:06:23,253
+Behaviour is not fully deterministic,
+
+112
+00:06:23,253 --> 00:06:28,629
+so keep a fixed set of test prompts with expected outcomes,
+
+113
+00:06:28,629 --> 00:06:30,704
+run on synthetic data,
+
+114
+00:06:30,704 --> 00:06:34,100
+after every model or configuration change.
+
+115
+00:06:34,100 --> 00:06:38,723
+IBM Maximo 7.6 does not include the MCP server,
+
+116
+00:06:38,723 --> 00:06:43,837
+but much of the groundwork is the same as for
+
+117
+00:06:43,837 --> 00:06:45,903
+any good integration.
+
+118
+00:06:45,903 --> 00:06:47,575
+Inventory current integrations:
+
+119
+00:06:47,575 --> 00:06:50,722
+every Maximo Integration Framework publish channel,
+
+120
+00:06:50,722 --> 00:06:54,755
+enterprise service, object structure and REST consumer.
+
+121
+00:06:54,755 --> 00:06:59,279
+Agents will join this landscape, not replace it.
+
+122
+00:06:59,279 --> 00:07:02,427
+Review API keys and integration users:
+
+123
+00:07:02,427 --> 00:07:06,558
+Maximo 7.6.1 already has an API keys application,
+
+124
+00:07:06,558 --> 00:07:13,049
+so check who holds keys and what each mapped user can do.
+
+125
+00:07:13,049 --> 00:07:14,721
+Tidy object structures,
+
+126
+00:07:14,721 --> 00:07:18,754
+removing unused ones and documenting the rest.
+
+127
+00:07:18,754 --> 00:07:23,377
+Define the first agent use cases now, choosing low-risk,
+
+128
+00:07:23,377 --> 00:07:24,950
+high-value ones.
+
+129
+00:07:24,950 --> 00:07:28,098
+And agree an AI governance owner,
+
+130
+00:07:28,098 --> 00:07:32,622
+which is easier before the upgrade than after.
+
+131
+00:07:32,622 --> 00:07:34,655
+Three approaches compare.
+
+132
+00:07:34,655 --> 00:07:38,722
+The built-in Maximo Assistant stays inside Maximo security
+
+133
+00:07:38,722 --> 00:07:42,304
+and the user interface and is IBM-supported,
+
+134
+00:07:42,304 --> 00:07:46,758
+but is limited to IBM's tools and roadmap.
+
+135
+00:07:46,758 --> 00:07:51,792
+An external agent through the Maximo MCP server reuses the
+
+136
+00:07:51,792 --> 00:07:55,858
+organisation's chosen AI platform on a consistent standard,
+
+137
+00:07:55,858 --> 00:08:00,312
+but identity, audit and orchestration must be designed.
+
+138
+00:08:00,312 --> 00:08:04,378
+Custom code calling REST APIs directly gives full
+
+139
+00:08:04,378 --> 00:08:06,993
+control and works without MCP,
+
+140
+00:08:06,993 --> 00:08:11,446
+but every AI client needs its own connector.
+
+141
+00:08:11,446 --> 00:08:16,965
+In our view most organisations will use more than one: the
+
+142
+00:08:16,965 --> 00:08:20,063
+built-in assistant for everyday users, and
+
+143
+00:08:20,063 --> 00:08:24,129
+the MCP server for a small number of
+
+144
+00:08:24,129 --> 00:08:26,163
+governed cross-system agents.
+
+145
+00:08:26,163 --> 00:08:30,713
+The MCP server opens Maximo to the wider AI
+
+146
+00:08:30,713 --> 00:08:33,811
+ecosystem through an open standard, and
+
+147
+00:08:33,811 --> 00:08:36,425
+moves responsibility to identity, permissions,
+
+148
+00:08:36,425 --> 00:08:38,459
+orchestration and testing.
+
+149
+00:08:38,459 --> 00:08:41,557
+We approach it as integration architecture
+
+150
+00:08:41,557 --> 00:08:44,074
+first and AI second.
+
+151
+00:08:44,074 --> 00:08:46,688
+This video is general information,
+
+152
+00:08:46,688 --> 00:08:49,690
+not professional or legal advice.
+
+153
+00:08:49,690 --> 00:08:53,756
+Always confirm details with official guidance and the
+
+154
+00:08:53,756 --> 00:08:55,305
+vendor's documentation.
+
+155
+00:08:55,305 --> 00:09:01,023
+Read the full article at www.scaitechs.com, in Insights.
+
+156
+00:09:01,023 --> 00:09:05,622
+Next in the series, episode three: Scenario:
+
+157
+00:09:05,622 --> 00:09:11,962
+A Governed AI Agent Pilot at a Transport Operator.
+
+158
+00:09:11,962 --> 00:09:15,816
+Subscribe to follow the series.
+
+159
+00:09:15,816 --> 00:09:18,426
+Thanks for watching.
+

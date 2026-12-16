@@ -1,0 +1,316 @@
+1
+00:00:00,000 --> 00:00:05,498
+IBM Maximo 7.6 to MRI Evolution Migration Guide,
+
+2
+00:00:05,498 --> 00:00:07,069
+episode seven:
+
+3
+00:00:07,069 --> 00:00:14,400
+Archiving the Data Left Behind and Retiring IBM Maximo 7.6.
+
+4
+00:00:14,400 --> 00:00:16,335
+After a selective migration,
+
+5
+00:00:16,335 --> 00:00:19,590
+most IBM Maximo 7.6 data stays behind:
+
+6
+00:00:19,590 --> 00:00:23,285
+closed and cancelled work orders, completed purchase orders,
+
+7
+00:00:23,285 --> 00:00:26,980
+paid and cancelled invoices, inactive assets and locations,
+
+8
+00:00:26,980 --> 00:00:29,267
+historical transactions and attachments.
+
+9
+00:00:29,267 --> 00:00:33,842
+The archive must also hold a copy of the migrated
+
+10
+00:00:33,842 --> 00:00:37,009
+records as they were at cut-over.
+
+11
+00:00:37,009 --> 00:00:42,023
+That way history and current data can be joined later, and
+
+12
+00:00:42,023 --> 00:00:43,519
+equation E5 closes:
+
+13
+00:00:43,519 --> 00:00:47,214
+everything in the source at freeze is archived,
+
+14
+00:00:47,214 --> 00:00:49,501
+tagged with its bucket.
+
+15
+00:00:49,501 --> 00:00:52,194
+There are five platform options.
+
+16
+00:00:52,194 --> 00:00:55,408
+Databricks, with Delta Lake on cloud storage:
+
+17
+00:00:55,408 --> 00:00:59,926
+cheap storage for any volume, with SQL and Python access,
+
+18
+00:00:59,926 --> 00:01:04,791
+but it needs views and access control for business users.
+
+19
+00:01:04,791 --> 00:01:07,136
+Microsoft Fabric or Azure Synapse,
+
+20
+00:01:07,136 --> 00:01:11,567
+well integrated with Power BI, with capacity to govern.
+
+21
+00:01:11,567 --> 00:01:16,084
+A read-only Azure SQL or SQL SERVER database: simple, and
+
+22
+00:01:16,084 --> 00:01:18,430
+existing reports can be reused,
+
+23
+00:01:18,430 --> 00:01:21,123
+but cost grows with size.
+
+24
+00:01:21,123 --> 00:01:25,640
+A full read-only copy of IBM Maximo 7.6: familiar screens,
+
+25
+00:01:25,640 --> 00:01:28,854
+but the licence and infrastructure carry on,
+
+26
+00:01:28,854 --> 00:01:31,982
+so it is the most expensive.
+
+27
+00:01:31,982 --> 00:01:34,762
+And a commercial application retirement product,
+
+28
+00:01:34,762 --> 00:01:40,061
+with retention and legal hold built in, at a licence cost.
+
+29
+00:01:40,061 --> 00:01:43,380
+Build the archive in eight steps.
+
+30
+00:01:43,380 --> 00:01:48,544
+Freeze IBM Maximo 7.6 as read-only after the final cut-over.
+
+31
+00:01:48,544 --> 00:01:51,494
+Export every table you must retain,
+
+32
+00:01:51,494 --> 00:01:53,892
+with metadata and attachments.
+
+33
+00:01:53,892 --> 00:01:56,381
+Land the raw exports unchanged,
+
+34
+00:01:56,381 --> 00:01:59,240
+with checksums and row counts.
+
+35
+00:01:59,240 --> 00:02:02,651
+Build conformed tables keyed on Maximo keys,
+
+36
+00:02:02,651 --> 00:02:05,048
+adding each record's bucket.
+
+37
+00:02:05,048 --> 00:02:08,460
+Publish business views: asset, location, work order,
+
+38
+00:02:08,460 --> 00:02:11,318
+purchase order and invoice history.
+
+39
+00:02:11,318 --> 00:02:14,730
+Re-point the reports people still need, and
+
+40
+00:02:14,730 --> 00:02:18,049
+test them against the old system.
+
+41
+00:02:18,049 --> 00:02:22,844
+Close equation E5 by count, value and hash sample, and
+
+42
+00:02:22,844 --> 00:02:24,319
+get sign-off.
+
+43
+00:02:24,319 --> 00:02:26,809
+Then apply retention, legal hold,
+
+44
+00:02:26,809 --> 00:02:29,667
+access roles and audit logging.
+
+45
+00:02:29,667 --> 00:02:32,090
+Because every migrated record keeps its
+
+46
+00:02:32,090 --> 00:02:33,756
+original Maximo code, the
+
+47
+00:02:33,756 --> 00:02:38,375
+archive can be more useful than the old system ever was.
+
+48
+00:02:38,375 --> 00:02:41,555
+A building's full maintenance history from the archive
+
+49
+00:02:41,555 --> 00:02:45,113
+can sit next to its current tasks and planned
+
+50
+00:02:45,113 --> 00:02:48,975
+maintenance from MRI Evolution, in one Power BI model.
+
+51
+00:02:48,975 --> 00:02:50,830
+To end the licence:
+
+52
+00:02:50,830 --> 00:02:54,791
+get the archive signed off by data owners and
+
+53
+00:02:54,791 --> 00:02:55,803
+records management;
+
+54
+00:02:55,803 --> 00:02:59,765
+keep a final encrypted backup under the retention policy,
+
+55
+00:02:59,765 --> 00:03:03,305
+and test the restore once; retire integrations, accounts,
+
+56
+00:03:03,305 --> 00:03:05,160
+certificates and servers, and
+
+57
+00:03:05,160 --> 00:03:09,122
+end contracts in line with their notice periods; and
+
+58
+00:03:09,122 --> 00:03:11,313
+file a decommissioning certificate.
+
+59
+00:03:11,313 --> 00:03:13,505
+Watch for four pitfalls.
+
+60
+00:03:13,505 --> 00:03:15,781
+Exporting only the excluded records,
+
+61
+00:03:15,781 --> 00:03:20,502
+then finding you need the history of migrated ones too.
+
+62
+00:03:20,502 --> 00:03:22,778
+Losing the meaning of statuses,
+
+63
+00:03:22,778 --> 00:03:25,391
+so export the synonym domains.
+
+64
+00:03:25,391 --> 00:03:26,824
+Forgetting attachments, or
+
+65
+00:03:26,824 --> 00:03:30,280
+the links that tie them to records.
+
+66
+00:03:30,280 --> 00:03:33,820
+And reaching the licence end date before the
+
+67
+00:03:33,820 --> 00:03:35,591
+archive is validated.
+
+68
+00:03:35,591 --> 00:03:39,890
+Build the archive alongside the migration, not after it.
+
+69
+00:03:39,890 --> 00:03:42,166
+This video is general information,
+
+70
+00:03:42,166 --> 00:03:44,779
+not professional or legal advice.
+
+71
+00:03:44,779 --> 00:03:48,319
+Always confirm details with official guidance and the
+
+72
+00:03:48,319 --> 00:03:49,668
+vendor's documentation.
+
+73
+00:03:49,668 --> 00:03:54,274
+Read the full article at www.scaitechs.com, in Insights.
+
+74
+00:03:54,274 --> 00:03:58,479
+That completes the IBM Maximo 7.6 to MRI
+
+75
+00:03:58,479 --> 00:04:01,083
+Evolution Migration Guide series.
+
+76
+00:04:01,083 --> 00:04:05,288
+Watch the other episodes in the playlist, and
+
+77
+00:04:05,288 --> 00:04:09,393
+see our related series on the channel.
+
+78
+00:04:09,393 --> 00:04:12,497
+Subscribe to follow the series.
+
+79
+00:04:12,497 --> 00:04:14,600
+Thanks for watching.
+

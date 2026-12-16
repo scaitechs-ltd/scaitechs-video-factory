@@ -1,0 +1,74 @@
+name: Upload to YouTube
+
+# Uploads episodes whose latest Gemini review is GREEN to the SCAITECHS LTD channel, with captions and playlist.
+# Daily run at 20:40 UTC (20:40 London in winter, 21:40 in summer) picks up anything GREEN not yet uploaded.
+# Automatic runs only when the repository variable YT_AUTO_UPLOAD is 'true' (off by default since 14 Dec 2026).
+# Needs the repository secrets YT_CLIENT_ID, YT_CLIENT_SECRET and YT_REFRESH_TOKEN.
+# 15 Dec 2026: dispatch only; the automatic triggers only produced skipped runs.
+on:
+  workflow_dispatch:
+    inputs:
+      episodes:
+        description: "Episode folders or names, space separated (blank = nothing; ALL = every GREEN episode not yet uploaded, needs Flavio OK)"
+        required: false
+        default: ""
+      privacy:
+        description: "Privacy of the new videos"
+        type: choice
+        options: [public, unlisted, private]
+        default: public
+      playlist:
+        description: "Playlist name (blank = the playlist named in the description)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: youtube-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    # skips cleanly (notice only) while the YT_* secrets are not set; the Zapier feed route covers YouTube meanwhile
+    # 14 Dec 2026: automatic runs (schedule / after each website publish) are OFF unless the repository variable
+    # YT_AUTO_UPLOAD is 'true'. A blank automatic run uploads every GREEN episode not in uploads/uploaded.json, which does
+    # not know about earlier Zapier uploads, so it duplicated public videos at 21:42. Manual dispatch is unchanged.
+    if: github.event_name == 'workflow_dispatch' || (vars.YT_AUTO_UPLOAD == 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requests
+        run: python -m pip install --quiet requests
+
+      - name: Upload
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          EPISODES: ${{ github.event.inputs.episodes != 'ALL' && github.event.inputs.episodes || '' }}
+          YT_ALLOW_ALL: ${{ github.event.inputs.episodes == 'ALL' && 'true' || 'false' }}
+          PRIVACY: ${{ github.event.inputs.privacy || 'public' }}
+          PLAYLIST: ${{ github.event.inputs.playlist }}
+        run: python tools/youtube_upload.py --episodes "$EPISODES" --privacy "$PRIVACY" --playlist "$PLAYLIST"
+
+      - name: Record what was uploaded
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add uploads/uploaded.json
+          if git diff --cached --quiet; then echo "Nothing to record"; exit 0; fi
+          git commit -m "YouTube upload record [upload]"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done
