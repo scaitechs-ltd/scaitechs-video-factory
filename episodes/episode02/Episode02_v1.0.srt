@@ -1,0 +1,864 @@
+1
+00:00:00,000 --> 00:00:01,407
+SCAITECHS.
+
+2
+00:00:01,407 --> 00:00:06,139
+Maximo Application Suite 9 Integration, episode two:
+
+3
+00:00:06,139 --> 00:00:10,104
+integration patterns that hold up.
+
+4
+00:00:10,104 --> 00:00:13,140
+Two interfaces in the same Maximo estate.
+
+5
+00:00:13,140 --> 00:00:15,806
+One has run quietly for years.
+
+6
+00:00:15,806 --> 00:00:18,843
+The other raises a ticket every week.
+
+7
+00:00:18,843 --> 00:00:21,509
+The difference is rarely the technology.
+
+8
+00:00:21,509 --> 00:00:24,989
+It is whether the pattern was chosen for the
+
+9
+00:00:24,989 --> 00:00:26,989
+need or for convenience, and
+
+10
+00:00:26,989 --> 00:00:28,989
+whether anyone designed what happens
+
+11
+00:00:28,989 --> 00:00:30,914
+when a message fails.
+
+12
+00:00:30,914 --> 00:00:34,535
+Before anyone picks REST, a queue or a file,
+
+13
+00:00:34,535 --> 00:00:37,308
+ask four questions for each interface.
+
+14
+00:00:37,308 --> 00:00:40,543
+Who starts the exchange: a partner, Manage, or
+
+15
+00:00:40,543 --> 00:00:42,931
+a person running a load?
+
+16
+00:00:42,931 --> 00:00:47,322
+What happens if the receiver is down: can the sender resend,
+
+17
+00:00:47,322 --> 00:00:50,480
+or must the message wait somewhere safe?
+
+18
+00:00:50,480 --> 00:00:54,794
+Does the sender need an answer inside its own transaction?
+
+19
+00:00:54,794 --> 00:00:56,489
+And does order matter,
+
+20
+00:00:56,489 --> 00:01:00,109
+for example a status change that must not arrive
+
+21
+00:01:00,109 --> 00:01:02,497
+before the record it changes?
+
+22
+00:01:02,497 --> 00:01:06,041
+The answers usually point clearly to one pattern.
+
+23
+00:01:06,041 --> 00:01:10,431
+When they do not, the interface is often doing two jobs,
+
+24
+00:01:10,431 --> 00:01:14,437
+such as a real-time update and a nightly reconciliation, and
+
+25
+00:01:14,437 --> 00:01:16,902
+is better split into two interfaces
+
+26
+00:01:16,902 --> 00:01:18,905
+with one pattern each.
+
+27
+00:01:18,905 --> 00:01:21,284
+Inbound, there are four patterns.
+
+28
+00:01:21,284 --> 00:01:22,588
+Synchronous REST: the
+
+29
+00:01:22,588 --> 00:01:25,811
+partner calls the REST and JSON API and
+
+30
+00:01:25,811 --> 00:01:28,189
+gets the result at once.
+
+31
+00:01:28,189 --> 00:01:31,412
+It is simple, fast and easy to test,
+
+32
+00:01:31,412 --> 00:01:35,402
+but the partner owns retries and must cope with Manage
+
+33
+00:01:35,402 --> 00:01:37,397
+being unavailable during maintenance.
+
+34
+00:01:37,397 --> 00:01:39,469
+The queued enterprise service: the
+
+35
+00:01:39,469 --> 00:01:43,842
+partner posts a message over HTTP, SOAP or a queue, and
+
+36
+00:01:43,842 --> 00:01:46,988
+Manage processes it from an inbound queue.
+
+37
+00:01:46,988 --> 00:01:50,211
+The queue absorbs outages, sequential queues preserve order,
+
+38
+00:01:50,211 --> 00:01:53,050
+and Message Reprocessing gives operators a place
+
+39
+00:01:53,050 --> 00:01:55,045
+to correct and resubmit.
+
+40
+00:01:55,045 --> 00:01:58,191
+It suits partners that fire and forget.
+
+41
+00:01:58,191 --> 00:01:58,728
+File-based:
+
+42
+00:01:58,728 --> 00:02:03,101
+CSV or XML files land in a controlled location and are
+
+43
+00:02:03,101 --> 00:02:06,708
+loaded through a file enterprise service or the REST
+
+44
+00:02:06,708 --> 00:02:08,319
+import file action.
+
+45
+00:02:08,319 --> 00:02:11,541
+It is still common with older partners, and
+
+46
+00:02:11,541 --> 00:02:14,687
+it needs secure transfer and duplicate detection.
+
+47
+00:02:14,687 --> 00:02:18,294
+And bulk loads: REST bulk, import file and MxLoader,
+
+48
+00:02:18,294 --> 00:02:21,516
+for cutover and one-off migration loads, where preview,
+
+49
+00:02:21,516 --> 00:02:24,355
+error files and reloads matter more than
+
+50
+00:02:24,355 --> 00:02:25,583
+real-time behaviour.
+
+51
+00:02:25,583 --> 00:02:27,852
+Outbound has four as well.
+
+52
+00:02:27,852 --> 00:02:29,828
+The event-driven publish channel: a
+
+53
+00:02:29,828 --> 00:02:32,902
+change on the channel's main object creates a
+
+54
+00:02:32,902 --> 00:02:34,513
+message that is filtered,
+
+55
+00:02:34,513 --> 00:02:38,612
+transformed and delivered through a queue to an end point.
+
+56
+00:02:38,612 --> 00:02:42,052
+This is the standard way for Manage to tell
+
+57
+00:02:42,052 --> 00:02:43,955
+other systems about changes.
+
+58
+00:02:43,955 --> 00:02:45,199
+Partner pull: the
+
+59
+00:02:45,199 --> 00:02:48,273
+partner queries the REST API on a schedule
+
+60
+00:02:48,273 --> 00:02:50,542
+using a change date filter.
+
+61
+00:02:50,542 --> 00:02:54,714
+Simple to start, but it puts polling load on Manage, and
+
+62
+00:02:54,714 --> 00:02:57,715
+every partner implements its own delta logic.
+
+63
+00:02:57,715 --> 00:02:59,691
+The invocation channel or script:
+
+64
+00:02:59,691 --> 00:03:02,400
+Manage calls another system during a transaction,
+
+65
+00:03:02,400 --> 00:03:06,572
+for example to validate an address or fetch a price, and
+
+66
+00:03:06,572 --> 00:03:08,475
+waits for the answer.
+
+67
+00:03:08,475 --> 00:03:10,451
+Keep these calls fast, and
+
+68
+00:03:10,451 --> 00:03:14,916
+design what the user sees when the other system is down.
+
+69
+00:03:14,916 --> 00:03:18,356
+And the reporting copy: for analytics and high-volume reads,
+
+70
+00:03:18,356 --> 00:03:21,796
+replicate to a reporting store rather than paging through
+
+71
+00:03:21,796 --> 00:03:24,065
+the transactional API every night.
+
+72
+00:03:24,065 --> 00:03:27,125
+Synchronous designs are easier to reason about: the
+
+73
+00:03:27,125 --> 00:03:29,748
+caller knows immediately whether it worked.
+
+74
+00:03:29,748 --> 00:03:31,643
+Their weakness is coupling.
+
+75
+00:03:31,643 --> 00:03:34,339
+If Manage is slow or unavailable, the
+
+76
+00:03:34,339 --> 00:03:37,034
+caller is slow or failing too, and
+
+77
+00:03:37,034 --> 00:03:40,459
+during a Maximo Application Suite update or a pod
+
+78
+00:03:40,459 --> 00:03:44,612
+restart that can mean a burst of failures on the partner
+
+79
+00:03:44,612 --> 00:03:45,414
+side.
+
+80
+00:03:45,414 --> 00:03:48,037
+Queued designs decouple the two sides.
+
+81
+00:03:48,037 --> 00:03:51,097
+Messages wait during outages, can be throttled, and
+
+82
+00:03:51,097 --> 00:03:53,720
+failures are visible in one place.
+
+83
+00:03:53,720 --> 00:03:55,323
+The cost is operational:
+
+84
+00:03:55,323 --> 00:03:58,747
+someone has to watch queue depth and error counts,
+
+85
+00:03:58,747 --> 00:04:02,463
+decide whether a failure blocks the queue, and reprocess.
+
+86
+00:04:02,463 --> 00:04:05,523
+Choose queued designs when the sender cannot resend,
+
+87
+00:04:05,523 --> 00:04:09,239
+when volumes arrive in bursts, or when order matters.
+
+88
+00:04:09,239 --> 00:04:12,664
+Choose synchronous REST when the partner is a modern
+
+89
+00:04:12,664 --> 00:04:15,287
+application that already handles retries well.
+
+90
+00:04:15,287 --> 00:04:17,015
+The outbound model in
+
+91
+00:04:17,015 --> 00:04:19,844
+Maximo Application Suite 9 is unchanged.
+
+92
+00:04:19,844 --> 00:04:23,929
+An event on the main object of a publish channel's
+
+93
+00:04:23,929 --> 00:04:26,444
+object structure creates a message, the
+
+94
+00:04:26,444 --> 00:04:30,136
+external system routes it through an outbound queue, and
+
+95
+00:04:30,136 --> 00:04:32,965
+an end point handler delivers it.
+
+96
+00:04:32,965 --> 00:04:35,793
+What changes is the plumbing underneath.
+
+97
+00:04:35,793 --> 00:04:39,014
+The WebSphere service integration bus is gone.
+
+98
+00:04:39,014 --> 00:04:42,314
+Queues come from the built-in Liberty JMS provider,
+
+99
+00:04:42,314 --> 00:04:44,828
+available since Maximo Application Suite 8.8,
+
+100
+00:04:44,828 --> 00:04:50,014
+from an external JMS provider such as IBM MQ, or from Kafka.
+
+101
+00:04:50,014 --> 00:04:54,492
+End point handlers include HTTP for JSON or XML, Kafka, JMS,
+
+102
+00:04:54,492 --> 00:04:56,614
+file and web service, and
+
+103
+00:04:56,614 --> 00:04:59,442
+automation scripts can act as handlers.
+
+104
+00:04:59,442 --> 00:05:02,349
+Outbound calls now leave from OpenShift pods,
+
+105
+00:05:02,349 --> 00:05:03,685
+so firewall rules,
+
+106
+00:05:03,685 --> 00:05:06,199
+proxies and the source addresses partners
+
+107
+00:05:06,199 --> 00:05:08,242
+allow-list all need revisiting.
+
+108
+00:05:08,242 --> 00:05:11,542
+Partner certificates for outbound HTTPS are imported into
+
+109
+00:05:11,542 --> 00:05:13,584
+the Manage workspace configuration.
+
+110
+00:05:13,584 --> 00:05:16,020
+And filter publish channels tightly.
+
+111
+00:05:16,020 --> 00:05:20,498
+A channel that fires on every save of a work order,
+
+112
+00:05:20,498 --> 00:05:24,505
+whether or not a mapped field changed, multiplies traffic.
+
+113
+00:05:24,505 --> 00:05:28,591
+Skip rules or scripts that compare the changed fields with
+
+114
+00:05:28,591 --> 00:05:31,812
+the mapped ones are worth the effort.
+
+115
+00:05:31,812 --> 00:05:35,093
+Kafka appears in two quite different roles, and
+
+116
+00:05:35,093 --> 00:05:38,687
+mixing them up causes confusion in design reviews.
+
+117
+00:05:38,687 --> 00:05:41,500
+First, Kafka as the queue provider.
+
+118
+00:05:41,500 --> 00:05:45,172
+Manage can use Kafka topics as its integration queues,
+
+119
+00:05:45,172 --> 00:05:48,375
+inbound and outbound, in place of JMS.
+
+120
+00:05:48,375 --> 00:05:51,266
+Each topic behaves as a point-to-point queue,
+
+121
+00:05:51,266 --> 00:05:53,766
+cron tasks consume the messages, and
+
+122
+00:05:53,766 --> 00:05:56,188
+partners never see these topics.
+
+123
+00:05:56,188 --> 00:05:59,001
+A few behaviours differ from JMS.
+
+124
+00:05:59,001 --> 00:06:02,282
+Messages are not deleted after processing but expire
+
+125
+00:06:02,282 --> 00:06:04,704
+with the topic's retention period.
+
+126
+00:06:04,704 --> 00:06:08,376
+The message size limit in Manage must match the
+
+127
+00:06:08,376 --> 00:06:09,626
+broker setting.
+
+128
+00:06:09,626 --> 00:06:13,298
+And a failed message cannot be deleted from Manage,
+
+129
+00:06:13,298 --> 00:06:16,189
+so it has to be skipped through
+
+130
+00:06:16,189 --> 00:06:19,001
+Message Reprocessing to release the queue.
+
+131
+00:06:19,001 --> 00:06:22,205
+Second, Kafka as a business end point.
+
+132
+00:06:22,205 --> 00:06:26,267
+A publish channel whose end point uses the Kafka handler
+
+133
+00:06:26,267 --> 00:06:30,252
+publishes to a topic that other systems subscribe to.
+
+134
+00:06:30,252 --> 00:06:33,142
+This is an event streaming interface, and
+
+135
+00:06:33,142 --> 00:06:36,814
+it deserves its own contract: topic name, message key,
+
+136
+00:06:36,814 --> 00:06:40,018
+schema, retention, and who may consume it.
+
+137
+00:06:40,018 --> 00:06:42,518
+Treat the first as platform configuration,
+
+138
+00:06:42,518 --> 00:06:46,502
+owned by the team that runs Maximo Application Suite.
+
+139
+00:06:46,502 --> 00:06:49,002
+Treat the second as an interface,
+
+140
+00:06:49,002 --> 00:06:51,815
+with a specification like any other.
+
+141
+00:06:51,815 --> 00:06:54,173
+Error handling is a design decision,
+
+142
+00:06:54,173 --> 00:06:57,564
+not something to add after the first incident.
+
+143
+00:06:57,564 --> 00:07:01,396
+For each interface, record how each error class is handled,
+
+144
+00:07:01,396 --> 00:07:04,418
+who is told, and who may reprocess.
+
+145
+00:07:04,418 --> 00:07:05,671
+For queued traffic,
+
+146
+00:07:05,671 --> 00:07:07,661
+Message Reprocessing and Message Tracking
+
+147
+00:07:07,661 --> 00:07:09,577
+remain the operator's tools.
+
+148
+00:07:09,577 --> 00:07:13,409
+For REST traffic, the caller needs its own error store,
+
+149
+00:07:13,409 --> 00:07:17,537
+holding the payload, the BMXAA code and a correlation ID.
+
+150
+00:07:17,537 --> 00:07:19,821
+Two choices deserve explicit agreement.
+
+151
+00:07:19,821 --> 00:07:23,285
+First, whether a failed message must block the queue,
+
+152
+00:07:23,285 --> 00:07:24,907
+which is sequential, or
+
+153
+00:07:24,907 --> 00:07:28,002
+can be set aside while later messages continue,
+
+154
+00:07:28,002 --> 00:07:29,550
+which is continuous.
+
+155
+00:07:29,550 --> 00:07:31,540
+A blocked queue protects order,
+
+156
+00:07:31,540 --> 00:07:36,036
+but can hold up a whole partner for one bad record.
+
+157
+00:07:36,036 --> 00:07:39,426
+Second, who may edit a payload before reprocessing.
+
+158
+00:07:39,426 --> 00:07:41,784
+Editing is sometimes the fastest fix,
+
+159
+00:07:41,784 --> 00:07:45,543
+but limit it to named roles, and log it.
+
+160
+00:07:45,543 --> 00:07:47,927
+Messages will occasionally be delivered twice,
+
+161
+00:07:47,927 --> 00:07:50,609
+after a time-out or a retry.
+
+162
+00:07:50,609 --> 00:07:54,780
+Design receivers so that a repeated message does no harm.
+
+163
+00:07:54,780 --> 00:07:56,792
+Use a stable business key,
+
+164
+00:07:56,792 --> 00:07:59,921
+such as work order number and site, and
+
+165
+00:07:59,921 --> 00:08:03,794
+apply a change only if its change date is newer
+
+166
+00:08:03,794 --> 00:08:06,104
+than what is already held.
+
+167
+00:08:06,104 --> 00:08:07,370
+For outbound events,
+
+168
+00:08:07,370 --> 00:08:10,499
+include enough of the record that the receiver
+
+169
+00:08:10,499 --> 00:08:12,883
+can act on the latest state,
+
+170
+00:08:12,883 --> 00:08:16,309
+rather than replaying a sequence of partial changes.
+
+171
+00:08:16,309 --> 00:08:19,438
+That is what idempotent means in practice: the
+
+172
+00:08:19,438 --> 00:08:22,865
+same message twice, and the same result once.
+
+173
+00:08:22,865 --> 00:08:25,484
+Five patterns we steer away from.
+
+174
+00:08:25,484 --> 00:08:27,085
+Chains of synchronous calls,
+
+175
+00:08:27,085 --> 00:08:30,868
+where Manage calls a middleware service that calls a third
+
+176
+00:08:30,868 --> 00:08:33,487
+system that calls back into Manage.
+
+177
+00:08:33,487 --> 00:08:36,833
+Every link adds latency and a failure point.
+
+178
+00:08:36,833 --> 00:08:40,616
+Break the chain with a queue where an answer is
+
+179
+00:08:40,616 --> 00:08:42,508
+not needed straight away.
+
+180
+00:08:42,508 --> 00:08:44,763
+Desktop tools as production interfaces.
+
+181
+00:08:44,763 --> 00:08:48,183
+A spreadsheet macro run by one person every Monday
+
+182
+00:08:48,183 --> 00:08:50,802
+works until that person is away.
+
+183
+00:08:50,802 --> 00:08:54,585
+If a load is regular, give it an owner, a
+
+184
+00:08:54,585 --> 00:08:56,185
+schedule and monitoring, or
+
+185
+00:08:56,185 --> 00:08:58,804
+replace it with a proper interface.
+
+186
+00:08:58,804 --> 00:08:59,968
+Aggressive polling.
+
+187
+00:08:59,968 --> 00:09:03,024
+A partner querying every minute for changes that
+
+188
+00:09:03,024 --> 00:09:06,807
+happen a few times a day costs capacity and hides
+
+189
+00:09:06,807 --> 00:09:08,699
+failures inside normal noise.
+
+190
+00:09:08,699 --> 00:09:11,027
+One object structure for every partner,
+
+191
+00:09:11,027 --> 00:09:14,082
+so any change affects them all and every
+
+192
+00:09:14,082 --> 00:09:15,974
+partner sees every field.
+
+193
+00:09:15,974 --> 00:09:18,593
+Give each interface its own structure.
+
+194
+00:09:18,593 --> 00:09:20,921
+And mapping logic scattered across layers,
+
+195
+00:09:20,921 --> 00:09:23,904
+which makes every change a three-team investigation.
+
+196
+00:09:23,904 --> 00:09:26,959
+Decide where mapping lives for each interface, and
+
+197
+00:09:26,959 --> 00:09:28,487
+keep it there.
+
+198
+00:09:28,487 --> 00:09:32,594
+Our approach is a short workshop per interface group.
+
+199
+00:09:32,594 --> 00:09:35,171
+We answer the four questions, and
+
+200
+00:09:35,171 --> 00:09:38,956
+record the chosen pattern with its reason in the
+
+201
+00:09:38,956 --> 00:09:40,245
+interface catalogue.
+
+202
+00:09:40,245 --> 00:09:42,016
+We design error classes,
+
+203
+00:09:42,016 --> 00:09:45,721
+queue behaviour and reprocessing rights before build starts.
+
+204
+00:09:45,721 --> 00:09:50,311
+And we test failure paths as carefully as the happy path:
+
+205
+00:09:50,311 --> 00:09:54,418
+partner down, bad data, expired key and duplicate delivery.
+
+206
+00:09:54,418 --> 00:09:59,411
+The output is a pattern and a reason for each interface, a
+
+207
+00:09:59,411 --> 00:10:01,988
+queue and error handling design, and
+
+208
+00:10:01,988 --> 00:10:05,371
+a set of failure tests that run before
+
+209
+00:10:05,371 --> 00:10:07,867
+go-live and after every upgrade.
+
+210
+00:10:07,867 --> 00:10:11,446
+The full article, with the inbound and outbound comparisons,
+
+211
+00:10:11,446 --> 00:10:13,807
+is at scaitechs.com, in Insights.
+
+212
+00:10:13,807 --> 00:10:16,243
+Next in the series, episode three:
+
+213
+00:10:16,243 --> 00:10:19,061
+secure data exchange for Maximo and Maximo
+
+214
+00:10:19,061 --> 00:10:20,279
+Application Suite.
+
+215
+00:10:20,279 --> 00:10:22,640
+Subscribe to follow the series.
+
+216
+00:10:22,640 --> 00:10:24,239
+Thanks for watching.
+

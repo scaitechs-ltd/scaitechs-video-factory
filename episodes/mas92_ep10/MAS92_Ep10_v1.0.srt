@@ -1,0 +1,648 @@
+1
+00:00:00,000 --> 00:00:05,525
+Moving to Maximo Application Suite 9.2, episode ten:
+
+2
+00:00:05,525 --> 00:00:07,104
+Pre-Migration Discovery,
+
+3
+00:00:07,104 --> 00:00:11,314
+from Maximo 7.6 on ORACLE to
+
+4
+00:00:11,314 --> 00:00:16,050
+Maximo Application Suite 9.2 on DB2.
+
+5
+00:00:16,050 --> 00:00:19,756
+Most Maximo 7.6 estates on ORACLE have been
+
+6
+00:00:19,756 --> 00:00:23,020
+customised for a decade or more, and
+
+7
+00:00:23,020 --> 00:00:25,755
+the documentation rarely keeps up.
+
+8
+00:00:25,755 --> 00:00:28,579
+Reports run in BIRT and Cognos,
+
+9
+00:00:28,579 --> 00:00:32,284
+logic hides in PL/SQL packages and triggers, and
+
+10
+00:00:32,284 --> 00:00:36,343
+nobody is quite sure which fields are standard.
+
+11
+00:00:36,343 --> 00:00:39,167
+Before anyone designs the move to
+
+12
+00:00:39,167 --> 00:00:43,666
+Maximo Application Suite 9.2 on DB2, you need evidence.
+
+13
+00:00:43,666 --> 00:00:47,372
+This episode shows how to collect it, read-only,
+
+14
+00:00:47,372 --> 00:00:49,666
+in about two weeks.
+
+15
+00:00:49,666 --> 00:00:53,284
+Here is where this episode fits.
+
+16
+00:00:53,284 --> 00:00:57,003
+On the left is on-premises Maximo 7.6,
+
+17
+00:00:57,003 --> 00:01:01,626
+with its ORACLE database, reports, scripts and integrations.
+
+18
+00:01:01,626 --> 00:01:05,747
+In the middle is the migration path.
+
+19
+00:01:05,747 --> 00:01:11,376
+On the right is Maximo Application Suite 9.2 on DB2.
+
+20
+00:01:11,376 --> 00:01:15,095
+This episode works entirely on the left:
+
+21
+00:01:15,095 --> 00:01:20,723
+it measures the source before any design decision is made.
+
+22
+00:01:20,723 --> 00:01:24,662
+Three things change at once: the database, the
+
+23
+00:01:24,662 --> 00:01:28,038
+application platform and often the hosting.
+
+24
+00:01:28,038 --> 00:01:32,446
+IBM's upgrade guidance is clear that the database platform
+
+25
+00:01:32,446 --> 00:01:35,916
+does not change inside the upgrade itself,
+
+26
+00:01:35,916 --> 00:01:41,637
+so the move from ORACLE to DB2 is its own step.
+
+27
+00:01:41,637 --> 00:01:44,076
+The risks are predictable.
+
+28
+00:01:44,076 --> 00:01:47,452
+ORACLE-only SQL in relationships and reports.
+
+29
+00:01:47,452 --> 00:01:53,173
+Empty strings that ORACLE stores as NULL and DB2 does not.
+
+30
+00:01:53,173 --> 00:01:53,829
+Indexes,
+
+31
+00:01:53,829 --> 00:01:57,768
+views and code created directly in ORACLE that
+
+32
+00:01:57,768 --> 00:02:00,207
+Maximo knows nothing about.
+
+33
+00:02:00,207 --> 00:02:04,521
+And custom Java built for an older runtime.
+
+34
+00:02:04,521 --> 00:02:09,056
+The answer is a discovery pack: ten read-only SQL scripts,
+
+35
+00:02:09,056 --> 00:02:13,154
+run as the Maximo schema owner on a restored
+
+36
+00:02:13,154 --> 00:02:14,985
+copy of production.
+
+37
+00:02:14,985 --> 00:02:18,561
+Script zero zero is the pre-flight check.
+
+38
+00:02:18,561 --> 00:02:22,223
+It confirms the ORACLE release, the character set,
+
+39
+00:02:22,223 --> 00:02:25,014
+every installed product and add-on, and
+
+40
+00:02:25,014 --> 00:02:27,804
+that every column the pack needs
+
+41
+00:02:27,804 --> 00:02:30,508
+exists in your fix pack.
+
+42
+00:02:30,508 --> 00:02:35,391
+A run-all script then writes one output file per script.
+
+43
+00:02:35,391 --> 00:02:39,839
+The scripts are not read out in this video.
+
+44
+00:02:39,839 --> 00:02:42,629
+Subscribers can download the full pack,
+
+45
+00:02:42,629 --> 00:02:46,728
+with the diagrams and a sample of every output,
+
+46
+00:02:46,728 --> 00:02:48,123
+from www.scaitechs.com.
+
+47
+00:02:48,123 --> 00:02:52,006
+Script zero one inventories every BIRT report: description,
+
+48
+00:02:52,006 --> 00:02:54,041
+application, standard or custom,
+
+49
+00:02:54,041 --> 00:02:58,386
+executions in the last twelve months, last run, schedules,
+
+50
+00:02:58,386 --> 00:03:02,640
+and the security groups that can run it.
+
+51
+00:03:02,640 --> 00:03:07,355
+It also flags reports whose SQL uses ORACLE-only syntax.
+
+52
+00:03:07,355 --> 00:03:10,776
+The expected outcome is a report register,
+
+53
+00:03:10,776 --> 00:03:12,811
+already sorted into migrate,
+
+54
+00:03:12,811 --> 00:03:15,215
+review and retirement candidates.
+
+55
+00:03:15,215 --> 00:03:19,468
+Script zero two does the same for Cognos.
+
+56
+00:03:19,468 --> 00:03:21,964
+Cognos definitions live outside Maximo,
+
+57
+00:03:21,964 --> 00:03:25,848
+in the content store and the audit database,
+
+58
+00:03:25,848 --> 00:03:30,101
+so request access to both on day one.
+
+59
+00:03:30,101 --> 00:03:34,163
+Script zero three snapshots the whole data dictionary and
+
+60
+00:03:34,163 --> 00:03:37,360
+classifies every object and attribute as standard,
+
+61
+00:03:37,360 --> 00:03:39,175
+add-on or custom.
+
+62
+00:03:39,175 --> 00:03:41,940
+It uses the user-defined flags, the
+
+63
+00:03:41,940 --> 00:03:45,570
+industry solution prefixes and, best of all, a
+
+64
+00:03:45,570 --> 00:03:50,409
+comparison with a clean installation of the same fix pack.
+
+65
+00:03:50,409 --> 00:03:54,471
+Script zero four lists every logical relationship and scans
+
+66
+00:03:54,471 --> 00:03:57,236
+every place Maximo stores SQL text,
+
+67
+00:03:57,236 --> 00:04:00,001
+flagging ORACLE-only functions such as NVL,
+
+68
+00:04:00,001 --> 00:04:01,816
+DECODE and ROWNUM.
+
+69
+00:04:01,816 --> 00:04:05,446
+The outcome is a data dictionary with an
+
+70
+00:04:05,446 --> 00:04:10,285
+origin for every field, and a rewrite list for DB2.
+
+71
+00:04:10,285 --> 00:04:13,966
+Script zero five reconciles what physically exists in
+
+72
+00:04:13,966 --> 00:04:17,121
+ORACLE with what Maximo knows about.
+
+73
+00:04:17,121 --> 00:04:18,611
+Any index, view,
+
+74
+00:04:18,611 --> 00:04:22,730
+synonym or database link that Maximo does not know
+
+75
+00:04:22,730 --> 00:04:25,972
+will not be recreated on DB2, and
+
+76
+00:04:25,972 --> 00:04:30,003
+function-based or ORACLE Text indexes need a redesign.
+
+77
+00:04:30,003 --> 00:04:33,246
+Script zero six inventories PL/SQL packages, procedures,
+
+78
+00:04:33,246 --> 00:04:36,050
+triggers, sequences and scheduled jobs, and
+
+79
+00:04:36,050 --> 00:04:39,205
+scores each one for conversion complexity.
+
+80
+00:04:39,205 --> 00:04:44,639
+If some code has already been converted, by hand or with AI,
+
+81
+00:04:44,639 --> 00:04:48,320
+it goes into a tracker with a reviewer,
+
+82
+00:04:48,320 --> 00:04:52,351
+test evidence and a result comparison against ORACLE.
+
+83
+00:04:52,351 --> 00:04:55,747
+Script zero seven measures volumes: the
+
+84
+00:04:55,747 --> 00:05:00,203
+largest tables with their indexes and large objects,
+
+85
+00:05:00,203 --> 00:05:03,068
+growth by year, attachments, and
+
+86
+00:05:03,068 --> 00:05:07,949
+the audit and log tables worth archiving first.
+
+87
+00:05:07,949 --> 00:05:11,345
+Script zero eight inventories the customisations
+
+88
+00:05:11,345 --> 00:05:15,271
+that decide compatibility: Java classes, automation scripts,
+
+89
+00:05:15,271 --> 00:05:18,136
+workflows, escalations, cron tasks, integrations,
+
+90
+00:05:18,136 --> 00:05:20,364
+properties and security.
+
+91
+00:05:20,364 --> 00:05:24,290
+It ends with a one-page scorecard, and
+
+92
+00:05:24,290 --> 00:05:28,747
+each item gets a first-pass category: portable, review,
+
+93
+00:05:28,747 --> 00:05:30,975
+rework, or retire.
+
+94
+00:05:30,975 --> 00:05:35,471
+Every item then goes through the same decision tree.
+
+95
+00:05:35,471 --> 00:05:39,966
+Has it been used in the last twelve months?
+
+96
+00:05:39,966 --> 00:05:44,021
+If not, and no owner objects, retire it.
+
+97
+00:05:44,021 --> 00:05:47,195
+Does it match the standard baseline?
+
+98
+00:05:47,195 --> 00:05:50,897
+Then it moves with the platform and only
+
+99
+00:05:50,897 --> 00:05:53,189
+needs a regression test.
+
+100
+00:05:53,189 --> 00:05:57,332
+If it is custom, does it contain ORACLE-only SQL,
+
+101
+00:05:57,332 --> 00:06:00,506
+custom Java, PL/SQL, files or messaging?
+
+102
+00:06:00,506 --> 00:06:03,239
+If yes, it is rework.
+
+103
+00:06:03,239 --> 00:06:05,971
+If not, it is review.
+
+104
+00:06:05,971 --> 00:06:10,467
+Retiring before you migrate is the biggest saving available.
+
+105
+00:06:10,467 --> 00:06:14,736
+Keep a short watch-list for the database move.
+
+106
+00:06:14,736 --> 00:06:18,634
+COALESCE instead of NVL, CASE instead of DECODE,
+
+107
+00:06:18,634 --> 00:06:21,604
+FETCH FIRST instead of ROWNUM, and
+
+108
+00:06:21,604 --> 00:06:26,337
+ANSI joins instead of the ORACLE outer join marker.
+
+109
+00:06:26,337 --> 00:06:29,215
+Recursive queries replace CONNECT BY.
+
+110
+00:06:29,215 --> 00:06:33,020
+Sequences must restart above the migrated values.
+
+111
+00:06:33,020 --> 00:06:37,382
+And agree a data rule for empty strings early,
+
+112
+00:06:37,382 --> 00:06:41,651
+because those differences return results without any error.
+
+113
+00:06:41,651 --> 00:06:45,034
+Public sources repeat the same lessons.
+
+114
+00:06:45,034 --> 00:06:48,511
+Community reports describe a converted database that
+
+115
+00:06:48,511 --> 00:06:52,458
+upgraded cleanly but then failed on encryption settings,
+
+116
+00:06:52,458 --> 00:06:56,310
+so test sign-in and encrypted properties early.
+
+117
+00:06:56,310 --> 00:06:59,318
+Reports run through integrations may not
+
+118
+00:06:59,318 --> 00:07:01,855
+appear in the usage log,
+
+119
+00:07:01,855 --> 00:07:05,708
+so confirm with owners before retiring them.
+
+120
+00:07:05,708 --> 00:07:09,560
+Missing text indexes have stopped upgrade runs.
+
+121
+00:07:09,560 --> 00:07:11,628
+And published case studies,
+
+122
+00:07:11,628 --> 00:07:14,165
+from utilities to public-sector estates,
+
+123
+00:07:14,165 --> 00:07:18,112
+all started with an assessment that classified every
+
+124
+00:07:18,112 --> 00:07:20,555
+customisation before the upgrade.
+
+125
+00:07:20,555 --> 00:07:23,600
+AI can shorten this work considerably.
+
+126
+00:07:23,600 --> 00:07:27,153
+Use it to summarise each package and script
+
+127
+00:07:27,153 --> 00:07:28,591
+for the workshops,
+
+128
+00:07:28,591 --> 00:07:32,566
+to produce a first-pass conversion of ORACLE SQL, and
+
+129
+00:07:32,566 --> 00:07:34,766
+to find duplicate reports.
+
+130
+00:07:34,766 --> 00:07:38,234
+But treat every output as a draft.
+
+131
+00:07:38,234 --> 00:07:42,209
+Keep production data and credentials out of public tools,
+
+132
+00:07:42,209 --> 00:07:45,762
+review every conversion for NULL and empty-string behaviour,
+
+133
+00:07:45,762 --> 00:07:50,922
+and prove it by comparing results on the same restored data.
+
+134
+00:07:50,922 --> 00:07:54,201
+The plan runs in five phases.
+
+135
+00:07:54,201 --> 00:07:56,205
+Mobilise in week one,
+
+136
+00:07:56,205 --> 00:07:59,940
+with read-only access and the Cognos databases.
+
+137
+00:07:59,940 --> 00:08:03,675
+Automated discovery in weeks one and two.
+
+138
+00:08:03,675 --> 00:08:07,865
+Analysis and classification in weeks two and three.
+
+139
+00:08:07,865 --> 00:08:12,510
+Disposition workshops with owners in weeks three and four.
+
+140
+00:08:12,510 --> 00:08:15,880
+Then the migration design and roadmap in
+
+141
+00:08:15,880 --> 00:08:17,884
+weeks four and five,
+
+142
+00:08:17,884 --> 00:08:22,530
+with an estimate built on evidence rather than recollection.
+
+143
+00:08:22,530 --> 00:08:25,712
+Here is a short checklist.
+
+144
+00:08:25,712 --> 00:08:26,944
+Pre-flight run,
+
+145
+00:08:26,944 --> 00:08:30,742
+with no missing columns and no pending
+
+146
+00:08:30,742 --> 00:08:32,384
+configuration changes.
+
+147
+00:08:32,384 --> 00:08:36,593
+All scripts run on a restored copy.
+
+148
+00:08:36,593 --> 00:08:40,801
+Cognos content store and audit data collected.
+
+149
+00:08:40,801 --> 00:08:44,496
+Every item classified against a baseline.
+
+150
+00:08:44,496 --> 00:08:49,218
+Every item given a disposition and an owner.
+
+151
+00:08:49,218 --> 00:08:52,913
+Converted code tracked with test evidence.
+
+152
+00:08:52,913 --> 00:08:57,635
+And the design signed off before execution starts.
+
+153
+00:08:57,635 --> 00:09:02,357
+This video is general information, not professional advice.
+
+154
+00:09:02,357 --> 00:09:05,642
+Always confirm details with the vendor's
+
+155
+00:09:05,642 --> 00:09:07,284
+official documentation.
+
+156
+00:09:07,284 --> 00:09:12,655
+Read the full guide, with the diagrams and sample outputs,
+
+157
+00:09:12,655 --> 00:09:15,340
+at www.scaitechs.com, in Guides.
+
+158
+00:09:15,340 --> 00:09:20,091
+Subscribers can download the complete discovery pack there.
+
+159
+00:09:20,091 --> 00:09:25,461
+Related guides cover the same journey from SQL SERVER, and
+
+160
+00:09:25,461 --> 00:09:27,630
+staying on ORACLE.
+
+161
+00:09:27,630 --> 00:09:30,832
+Subscribe to follow the series.
+
+162
+00:09:30,832 --> 00:09:33,001
+Thanks for watching.
+

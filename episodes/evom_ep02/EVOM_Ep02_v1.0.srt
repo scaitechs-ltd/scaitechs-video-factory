@@ -1,0 +1,332 @@
+1
+00:00:00,000 --> 00:00:05,305
+IBM Maximo 7.6 to MRI Evolution Migration Guide,
+
+2
+00:00:05,305 --> 00:00:07,453
+episode two: Scope,
+
+3
+00:00:07,453 --> 00:00:12,000
+Business Criteria and the Exclusion Register.
+
+4
+00:00:12,000 --> 00:00:14,671
+Start with the business criteria.
+
+5
+00:00:14,671 --> 00:00:15,274
+Locations,
+
+6
+00:00:15,274 --> 00:00:19,754
+buildings and assets usually move when they are active or
+
+7
+00:00:19,754 --> 00:00:22,080
+operating and inside the scope;
+
+8
+00:00:22,080 --> 00:00:25,182
+decommissioned or disposed ones stay behind.
+
+9
+00:00:25,182 --> 00:00:29,231
+Work orders move when they are still open: waiting,
+
+10
+00:00:29,231 --> 00:00:32,333
+approved, in progress or on hold.
+
+11
+00:00:32,333 --> 00:00:35,951
+Completed, closed and cancelled work stays behind, and
+
+12
+00:00:35,951 --> 00:00:39,053
+so does anything flagged as history.
+
+13
+00:00:39,053 --> 00:00:42,154
+Tasks follow their parent work order.
+
+14
+00:00:42,154 --> 00:00:44,480
+Purchase orders move when approved,
+
+15
+00:00:44,480 --> 00:00:46,807
+in progress or partly received,
+
+16
+00:00:46,807 --> 00:00:49,477
+using the current revision only.
+
+17
+00:00:49,477 --> 00:00:52,234
+Invoices move when they are entered,
+
+18
+00:00:52,234 --> 00:00:54,474
+approved or awaiting payment.
+
+19
+00:00:54,474 --> 00:00:57,662
+And master data follows references, not status:
+
+20
+00:00:57,662 --> 00:01:02,056
+anything referenced by a migrated record moves with it.
+
+21
+00:01:02,056 --> 00:01:05,244
+Always test statuses through their internal values,
+
+22
+00:01:05,244 --> 00:01:08,776
+never the names a client has configured.
+
+23
+00:01:08,776 --> 00:01:12,055
+Every rule goes into an exclusion register.
+
+24
+00:01:12,055 --> 00:01:17,014
+It holds one row per rule: an identifier with a version, a
+
+25
+00:01:17,014 --> 00:01:20,773
+plain English statement approved by the data owner, the
+
+26
+00:01:20,773 --> 00:01:23,732
+exact SQL condition stored as text, the
+
+27
+00:01:23,732 --> 00:01:26,291
+child objects excluded with it, and
+
+28
+00:01:26,291 --> 00:01:30,370
+where the excluded data ends up in the archive.
+
+29
+00:01:30,370 --> 00:01:32,929
+Each time the rules run, the
+
+30
+00:01:32,929 --> 00:01:37,008
+register also stores the keys of every excluded record.
+
+31
+00:01:37,008 --> 00:01:39,488
+That is the important part.
+
+32
+00:01:39,488 --> 00:01:42,767
+Without keys, excluded is just an assertion.
+
+33
+00:01:42,767 --> 00:01:45,246
+With keys, it is evidence.
+
+34
+00:01:45,246 --> 00:01:46,635
+Rules interact.
+
+35
+00:01:46,635 --> 00:01:50,717
+An open work order on an inactive asset, or
+
+36
+00:01:50,717 --> 00:01:53,062
+an active preventive maintenance record
+
+37
+00:01:53,062 --> 00:01:55,407
+pointing to a disposed location,
+
+38
+00:01:55,407 --> 00:01:58,967
+is caught by two rules that disagree.
+
+39
+00:01:58,967 --> 00:02:03,049
+So every dry run produces a conflict report, and
+
+40
+00:02:03,049 --> 00:02:06,696
+each class of conflict is settled with the
+
+41
+00:02:06,696 --> 00:02:09,388
+business before the next run.
+
+42
+00:02:09,388 --> 00:02:11,646
+Three tie-breaks are common.
+
+43
+00:02:11,646 --> 00:02:15,728
+Open work wins: the asset and location come too,
+
+44
+00:02:15,728 --> 00:02:17,551
+flagged for review.
+
+45
+00:02:17,551 --> 00:02:21,112
+Master data follows references, whatever its status.
+
+46
+00:02:21,112 --> 00:02:23,891
+And completeness wins over tidiness: a
+
+47
+00:02:23,891 --> 00:02:26,670
+partly received purchase order moves with
+
+48
+00:02:26,670 --> 00:02:29,796
+its outstanding lines, never silently dropped.
+
+49
+00:02:29,796 --> 00:02:32,705
+Many facilities management programmes move in phases,
+
+50
+00:02:32,705 --> 00:02:37,107
+by contract, customer or region, rather than all at once.
+
+51
+00:02:37,107 --> 00:02:40,409
+So give every selection rule a scope parameter,
+
+52
+00:02:40,409 --> 00:02:43,632
+such as organisation, site, region or contract.
+
+53
+00:02:43,632 --> 00:02:47,720
+A later phase can then be extracted on its own,
+
+54
+00:02:47,720 --> 00:02:50,236
+without re-running the main migration, and
+
+55
+00:02:50,236 --> 00:02:53,538
+each phase gets its own ledger stating exactly
+
+56
+00:02:53,538 --> 00:02:55,975
+which criteria its totals reflect.
+
+57
+00:02:55,975 --> 00:03:00,041
+Before any load, run the data quality gates.
+
+58
+00:03:00,041 --> 00:03:01,102
+Mandatory fields:
+
+59
+00:03:01,102 --> 00:03:05,256
+an asset with no description or type is fixed,
+
+60
+00:03:05,256 --> 00:03:07,112
+defaulted or rejected.
+
+61
+00:03:07,112 --> 00:03:07,731
+Referential:
+
+62
+00:03:07,731 --> 00:03:12,327
+an asset in an out-of-scope location brings the location in,
+
+63
+00:03:12,327 --> 00:03:14,183
+or is rejected.
+
+64
+00:03:14,183 --> 00:03:15,244
+Formats: postcodes,
+
+65
+00:03:15,244 --> 00:03:18,868
+phone numbers and email addresses are cleansed.
+
+66
+00:03:18,868 --> 00:03:20,370
+Domain mapping: a
+
+67
+00:03:20,370 --> 00:03:24,083
+Maximo value with no mapped MRI Evolution value
+
+68
+00:03:24,083 --> 00:03:27,707
+extends the mapping table, or is rejected.
+
+69
+00:03:27,707 --> 00:03:28,767
+Duplicates: the
+
+70
+00:03:28,767 --> 00:03:33,275
+same building held twice is merged before the load.
+
+71
+00:03:33,275 --> 00:03:38,755
+Every gate writes to an error log with the rule, the record,
+
+72
+00:03:38,755 --> 00:03:41,584
+the action and who approved it,
+
+73
+00:03:41,584 --> 00:03:46,180
+because the number of errors caught before the migration is
+
+74
+00:03:46,180 --> 00:03:50,688
+one of the first questions every steering board asks.
+
+75
+00:03:50,688 --> 00:03:53,074
+This video is general information,
+
+76
+00:03:53,074 --> 00:03:55,814
+not professional or legal advice.
+
+77
+00:03:55,814 --> 00:03:59,527
+Always confirm details with official guidance and the
+
+78
+00:03:59,527 --> 00:04:00,941
+vendor's documentation.
+
+79
+00:04:00,941 --> 00:04:06,151
+Read the full article at www.scaitechs.com, in Insights.
+
+80
+00:04:06,151 --> 00:04:09,775
+Next in the series, episode three:
+
+81
+00:04:09,775 --> 00:04:13,286
+Object Mapping and Load Order.
+
+82
+00:04:13,286 --> 00:04:16,797
+Subscribe to follow the series.
+
+83
+00:04:16,797 --> 00:04:19,175
+Thanks for watching.
+

@@ -1,0 +1,95 @@
+name: Publish to website storage
+
+# Uploads every GREEN episode (latest review GREEN, or GREEN in reviews/manual_verdicts.json) from the
+# chosen render runs to the website's Azure blob container: MP4 plus WebVTT captions (product names kept
+# whole with tools/fix_srt_names_v3.py). Paths mas92/<file> and int/<file>. Results: uploads/web_uploaded.json.
+# Auth is keyless: GitHub OIDC -> Entra ID app scaitechs-github-actions (federated credential for main,
+# role Storage Blob Data Contributor on storage account scaitechsvideos only). Repository VARIABLES
+# AZURE_CLIENT_ID / AZURE_TENANT_ID / AZURE_SUBSCRIPTION_ID (identifiers, not secrets). The secret
+# AZURE_VIDEOS_SAS_URL is only a fallback, used if the keyless login fails.
+# Render run ids come from .github/triggers/render_runs.txt unless given by hand.
+on:
+  workflow_run:
+    workflows: ["Gemini review"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: ["reviews/manual_verdicts.json", ".github/triggers/publish_web.txt"]
+  schedule:
+    - cron: "10,25,40,55 * * * *"   # safety net every 15 min
+  workflow_dispatch:
+    inputs:
+      run_ids:
+        description: "Render video run ids, space separated (blank = .github/triggers/render_runs.txt)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+  id-token: write
+
+concurrency:
+  group: publish-web
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # after a review, only when the review run itself succeeded
+    # v1.5 (13 Dec 2026): publish after every review run, even a partly failed one; publishing is idempotent and
+    # only takes GREEN episodes not yet in storage, so one broken video never holds back the others
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: python -m pip install --quiet requests
+
+      - name: Download the rendered videos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IN_IDS: ${{ github.event.inputs.run_ids }}
+        run: |
+          IDS="$IN_IDS"
+          # automatic: only the render runs that hold GREEN episodes not yet in storage (idempotent)
+          [ -z "$IDS" ] && IDS=$(python tools/publish_web.py --plan)
+          echo "Render runs to publish from: ${IDS:-none}"
+          mkdir -p rendered
+          for id in $IDS; do
+            gh run download "$id" -R "$GITHUB_REPOSITORY" --pattern 'video-*' -D "rendered/$id" || echo "::warning::run $id: no artifacts"
+          done
+          find rendered -name '*.mp4' | sort
+
+      - name: Azure login (keyless, OIDC)
+        id: azlogin
+        if: vars.AZURE_CLIENT_ID != ''
+        continue-on-error: true
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Upload GREEN episodes
+        env:
+          AZ_LOGIN: ${{ steps.azlogin.outcome }}
+          AZURE_VIDEOS_SAS_URL: ${{ secrets.AZURE_VIDEOS_SAS_URL }}
+        run: python tools/publish_web.py rendered
+
+      - name: Commit the upload record
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          # Skip commits where only checked_at moved (avoids a timestamp-only commit every 15 minutes)
+          if git diff -U0 uploads/web_uploaded.json | grep -E '^[-+] ' | grep -vq '"checked_at"'; then :; else echo "Only checked_at changed: not recorded"; git checkout -- uploads/web_uploaded.json; exit 0; fi
+          git add uploads/web_uploaded.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Website storage upload record [publish-web]"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done

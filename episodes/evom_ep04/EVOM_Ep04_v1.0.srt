@@ -1,0 +1,344 @@
+1
+00:00:00,000 --> 00:00:05,703
+IBM Maximo 7.6 to MRI Evolution Migration Guide,
+
+2
+00:00:05,703 --> 00:00:11,950
+episode four: Architecture, ETL Options, Costs and Risks.
+
+3
+00:00:11,950 --> 00:00:14,427
+Here is a reference architecture.
+
+4
+00:00:14,427 --> 00:00:17,784
+Extract from a read-only clone of the IBM
+
+5
+00:00:17,784 --> 00:00:20,341
+Maximo 7.6 database, never from production,
+
+6
+00:00:20,341 --> 00:00:23,218
+using SQL views parameterised by scope.
+
+7
+00:00:23,218 --> 00:00:26,574
+Land everything in a staging and reconciliation area,
+
+8
+00:00:26,574 --> 00:00:29,930
+with the source snapshot, the mapping tables, the
+
+9
+00:00:29,930 --> 00:00:32,408
+ledgers and the error log.
+
+10
+00:00:32,408 --> 00:00:36,164
+Transform with the value mapping and the quality gates,
+
+11
+00:00:36,164 --> 00:00:39,520
+then load into MRI Evolution through the vendor's
+
+12
+00:00:39,520 --> 00:00:42,397
+documented import routes, environment by environment.
+
+13
+00:00:42,397 --> 00:00:46,153
+Bring an export of the target back into the
+
+14
+00:00:46,153 --> 00:00:48,310
+staging area for reconciliation, and
+
+15
+00:00:48,310 --> 00:00:51,187
+move excluded history to the archive.
+
+16
+00:00:51,187 --> 00:00:54,943
+The staging area is the heart of the design:
+
+17
+00:00:54,943 --> 00:00:57,500
+it makes every step repeatable, and
+
+18
+00:00:57,500 --> 00:01:02,375
+it keeps the evidence of every dry run in one place.
+
+19
+00:01:02,375 --> 00:01:06,151
+For ETL there is no single right tool.
+
+20
+00:01:06,151 --> 00:01:09,188
+Plain SQL scripts and views cost nothing
+
+21
+00:01:09,188 --> 00:01:10,994
+extra and are transparent,
+
+22
+00:01:10,994 --> 00:01:14,770
+but you build the orchestration and logging yourself.
+
+23
+00:01:14,770 --> 00:01:18,629
+SQL SERVER Integration Services is mature and well logged,
+
+24
+00:01:18,629 --> 00:01:19,942
+but ageing.
+
+25
+00:01:19,942 --> 00:01:22,979
+Azure Data Factory and Microsoft Fabric pipelines
+
+26
+00:01:22,979 --> 00:01:26,345
+are managed and scalable, with consumption costs.
+
+27
+00:01:26,345 --> 00:01:30,203
+Databricks handles very large volumes and can share a
+
+28
+00:01:30,203 --> 00:01:32,009
+platform with the archive,
+
+29
+00:01:32,009 --> 00:01:35,375
+but it is heavy for small loads.
+
+30
+00:01:35,375 --> 00:01:38,330
+Pentaho is open source and flexible.
+
+31
+00:01:38,330 --> 00:01:41,778
+And spreadsheet templates are familiar to CAFM teams,
+
+32
+00:01:41,778 --> 00:01:43,912
+but error-prone at volume.
+
+33
+00:01:43,912 --> 00:01:46,129
+A mixed approach is common:
+
+34
+00:01:46,129 --> 00:01:48,755
+SQL for extraction and reconciliation, the
+
+35
+00:01:48,755 --> 00:01:51,382
+vendor's loader for the import, and
+
+36
+00:01:51,382 --> 00:01:53,927
+a pipeline tool to orchestrate.
+
+37
+00:01:53,927 --> 00:01:55,374
+For staging, a
+
+38
+00:01:55,374 --> 00:01:58,948
+dedicated SQL SERVER or Azure SQL database is
+
+39
+00:01:58,948 --> 00:02:02,011
+isolated and cheap at small scale.
+
+40
+00:02:02,011 --> 00:02:05,160
+A lakehouse unifies staging and the archive,
+
+41
+00:02:05,160 --> 00:02:08,224
+but adds complexity for small programmes.
+
+42
+00:02:08,224 --> 00:02:09,670
+Whichever you choose,
+
+43
+00:02:09,670 --> 00:02:13,244
+it must receive snapshots or exports from every
+
+44
+00:02:13,244 --> 00:02:15,031
+MRI Evolution environment.
+
+45
+00:02:15,031 --> 00:02:18,180
+MRI Evolution is offered as browser-based software,
+
+46
+00:02:18,180 --> 00:02:19,627
+including UK-hosted SaaS,
+
+47
+00:02:19,627 --> 00:02:23,116
+where direct database access is usually limited.
+
+48
+00:02:23,116 --> 00:02:26,264
+So agree early, ideally in the contract,
+
+49
+00:02:26,264 --> 00:02:28,562
+how load files are submitted,
+
+50
+00:02:28,562 --> 00:02:31,711
+whether read-only queries or scheduled exports are
+
+51
+00:02:31,711 --> 00:02:33,583
+available for reconciliation, and
+
+52
+00:02:33,583 --> 00:02:36,731
+what data extraction is provided at the
+
+53
+00:02:36,731 --> 00:02:38,944
+end of the contract.
+
+54
+00:02:38,944 --> 00:02:42,068
+Plan for six cost lines.
+
+55
+00:02:42,068 --> 00:02:46,300
+The IBM Maximo 7.6 licence during dual running,
+
+56
+00:02:46,300 --> 00:02:50,935
+now that regular support for 7.6.1 has ended.
+
+57
+00:02:50,935 --> 00:02:54,663
+The MRI Evolution subscription and its environments,
+
+58
+00:02:54,663 --> 00:02:57,888
+because the number of test environments
+
+59
+00:02:57,888 --> 00:03:00,507
+limits your dry runs.
+
+60
+00:03:00,507 --> 00:03:05,143
+The migration team, often drawn from several organisations.
+
+61
+00:03:05,143 --> 00:03:08,266
+The staging and archive platform.
+
+62
+00:03:08,266 --> 00:03:10,987
+Data cleansing by the business,
+
+63
+00:03:10,987 --> 00:03:13,607
+which is frequently under-estimated.
+
+64
+00:03:13,607 --> 00:03:17,335
+And decommissioning: building and validating the archive,
+
+65
+00:03:17,335 --> 00:03:19,451
+and re-pointing reports.
+
+66
+00:03:19,451 --> 00:03:22,482
+And five risks to manage.
+
+67
+00:03:22,482 --> 00:03:27,077
+Different teams own the source and the target, and
+
+68
+00:03:27,077 --> 00:03:28,739
+hand-offs lose information:
+
+69
+00:03:28,739 --> 00:03:32,748
+share one reconciliation area and one ledger.
+
+70
+00:03:32,748 --> 00:03:34,899
+Target environments drift apart:
+
+71
+00:03:34,899 --> 00:03:38,908
+check reference data parity before each load.
+
+72
+00:03:38,908 --> 00:03:43,014
+Access to the target for checks is limited:
+
+73
+00:03:43,014 --> 00:03:47,023
+contract for exports and reconcile from them.
+
+74
+00:03:47,023 --> 00:03:51,129
+Scope grows in later phases: parameterise the extraction,
+
+75
+00:03:51,129 --> 00:03:54,160
+with a ledger per phase.
+
+76
+00:03:54,160 --> 00:03:57,778
+And extracts contain personal data: encrypt them,
+
+77
+00:03:57,778 --> 00:04:02,275
+minimise personal fields, and set a retention period.
+
+78
+00:04:02,275 --> 00:04:04,915
+This video is general information,
+
+79
+00:04:04,915 --> 00:04:07,946
+not professional or legal advice.
+
+80
+00:04:07,946 --> 00:04:12,053
+Always confirm details with official guidance and the
+
+81
+00:04:12,053 --> 00:04:13,617
+vendor's documentation.
+
+82
+00:04:13,617 --> 00:04:19,141
+Read the full article at www.scaitechs.com, in Insights.
+
+83
+00:04:19,141 --> 00:04:22,984
+Next in the series, episode five:
+
+84
+00:04:22,984 --> 00:04:26,106
+Reconciliation Framework and Checks.
+
+85
+00:04:26,106 --> 00:04:29,829
+Subscribe to follow the series.
+
+86
+00:04:29,829 --> 00:04:32,351
+Thanks for watching.
+

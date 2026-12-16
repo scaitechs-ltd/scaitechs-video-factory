@@ -1,0 +1,756 @@
+1
+00:00:00,000 --> 00:00:01,333
+SCAITECHS.
+
+2
+00:00:01,333 --> 00:00:06,421
+Moving to Maximo Application Suite 9.2, episode one:
+
+3
+00:00:06,421 --> 00:00:12,600
+Moving Maximo 7.6 from Oracle to DB2 on Azure.
+
+4
+00:00:12,600 --> 00:00:16,515
+Many Maximo 7.6 estates still run on Oracle.
+
+5
+00:00:16,515 --> 00:00:20,089
+IBM stopped fixes and support for Maximo 7.6.0
+
+6
+00:00:20,089 --> 00:00:21,961
+on 30 September 2021,
+
+7
+00:00:21,961 --> 00:00:26,727
+so the move to Maximo Application Suite is already overdue.
+
+8
+00:00:26,727 --> 00:00:28,599
+At the same time,
+
+9
+00:00:28,599 --> 00:00:34,216
+many teams want to leave Oracle and land on DB2 in Azure.
+
+10
+00:00:34,216 --> 00:00:37,365
+This episode shows how to do both,
+
+11
+00:00:37,365 --> 00:00:41,705
+without turning one hard project into two failed ones.
+
+12
+00:00:41,705 --> 00:00:44,709
+Here is where this episode fits.
+
+13
+00:00:44,709 --> 00:00:47,797
+On the left is on-premises Maximo 7.6,
+
+14
+00:00:47,797 --> 00:00:50,468
+with its WebSphere servers, its database,
+
+15
+00:00:50,468 --> 00:00:52,638
+its reports and integrations.
+
+16
+00:00:52,638 --> 00:00:56,059
+In the middle is the migration path.
+
+17
+00:00:56,059 --> 00:00:59,564
+On the right is Maximo Application Suite 9.2
+
+18
+00:00:59,564 --> 00:01:03,403
+on Red Hat OpenShift, on Azure or AWS.
+
+19
+00:01:03,403 --> 00:01:05,657
+This episode covers the database:
+
+20
+00:01:05,657 --> 00:01:09,162
+moving the Maximo data from Oracle to DB2,
+
+21
+00:01:09,162 --> 00:01:11,749
+with Azure as the target.
+
+22
+00:01:11,749 --> 00:01:14,744
+First, a fact that surprises people.
+
+23
+00:01:14,744 --> 00:01:17,323
+Oracle is not forced out.
+
+24
+00:01:17,323 --> 00:01:21,566
+Maximo Manage still supports Oracle, SQL Server and DB2.
+
+25
+00:01:21,566 --> 00:01:25,476
+Moving to DB2 is a choice, driven by cost,
+
+26
+00:01:25,476 --> 00:01:28,886
+operating model and alignment with the suite.
+
+27
+00:01:28,886 --> 00:01:31,465
+The main reasons are clear.
+
+28
+00:01:31,465 --> 00:01:34,876
+You remove a separately licensed Oracle estate.
+
+29
+00:01:34,876 --> 00:01:38,786
+You align with the database that IBM's own tooling
+
+30
+00:01:38,786 --> 00:01:41,365
+deploys and automates by default.
+
+31
+00:01:41,365 --> 00:01:44,776
+And you simplify the Azure landing zone.
+
+32
+00:01:44,776 --> 00:01:48,187
+Be careful with the business case, though.
+
+33
+00:01:48,187 --> 00:01:52,929
+Moving Oracle to Azure does not remove its licence cost, and
+
+34
+00:01:52,929 --> 00:01:56,423
+the DB2 entitlement under the suite should be
+
+35
+00:01:56,423 --> 00:01:59,002
+confirmed with IBM in writing.
+
+36
+00:01:59,002 --> 00:02:01,996
+Staying on Oracle is reasonable too.
+
+37
+00:02:01,996 --> 00:02:04,659
+That applies with an enterprise Oracle
+
+38
+00:02:04,659 --> 00:02:09,317
+agreement with spare capacity, or a strong Oracle DBA team.
+
+39
+00:02:09,317 --> 00:02:14,059
+It also applies with a heavy PL/SQL estate that would cost
+
+40
+00:02:14,059 --> 00:02:17,470
+more to convert than the licence saving.
+
+41
+00:02:17,470 --> 00:02:20,060
+One IBM rule shapes everything.
+
+42
+00:02:20,060 --> 00:02:23,152
+You cannot upgrade an Oracle-based Maximo Asset
+
+43
+00:02:23,152 --> 00:02:26,159
+Management into a DB2-based Maximo Manage.
+
+44
+00:02:26,159 --> 00:02:29,251
+The platform change is a separate migration,
+
+45
+00:02:29,251 --> 00:02:34,348
+done either before the upgrade or after it, never inside it.
+
+46
+00:02:34,348 --> 00:02:38,275
+There is also no IBM-documented procedure for converting a
+
+47
+00:02:38,275 --> 00:02:41,283
+Maximo database from Oracle to DB2.
+
+48
+00:02:41,283 --> 00:02:42,703
+Community methods exist,
+
+49
+00:02:42,703 --> 00:02:46,212
+but prove them in your own rehearsals and
+
+50
+00:02:46,212 --> 00:02:48,802
+confirm them with IBM Support.
+
+51
+00:02:48,802 --> 00:02:51,392
+That leaves three sequencing options.
+
+52
+00:02:51,392 --> 00:02:55,654
+Option one: upgrade on Oracle, then convert to DB2.
+
+53
+00:02:55,654 --> 00:03:00,333
+Option two: convert to DB2 on Maximo 7.6, then upgrade.
+
+54
+00:03:00,333 --> 00:03:03,006
+Option three: a single combined move,
+
+55
+00:03:03,006 --> 00:03:06,432
+which is not an IBM upgrade path.
+
+56
+00:03:06,432 --> 00:03:11,111
+Our view is to choose between options one and two.
+
+57
+00:03:11,111 --> 00:03:14,202
+Option one suits estates whose Oracle licence
+
+58
+00:03:14,202 --> 00:03:19,299
+can run a few more months, with a heavy PL/SQL inventory.
+
+59
+00:03:19,299 --> 00:03:23,978
+Option two suits estates where Oracle must be retired early.
+
+60
+00:03:23,978 --> 00:03:27,069
+Keep option three for estates that are
+
+61
+00:03:27,069 --> 00:03:28,824
+being redesigned anyway.
+
+62
+00:03:28,824 --> 00:03:29,863
+On Azure,
+
+63
+00:03:29,863 --> 00:03:32,635
+Microsoft's guidance prefers Azure Red Hat
+
+64
+00:03:32,635 --> 00:03:34,887
+OpenShift for the suite.
+
+65
+00:03:34,887 --> 00:03:39,305
+For the DB2 database there are three realistic options.
+
+66
+00:03:39,305 --> 00:03:42,943
+Option A is DB2 inside the OpenShift cluster,
+
+67
+00:03:42,943 --> 00:03:45,628
+deployed by the DB2 operator.
+
+68
+00:03:45,628 --> 00:03:49,699
+It is automated and aligned with the suite, and
+
+69
+00:03:49,699 --> 00:03:52,384
+it suits most new landings.
+
+70
+00:03:52,384 --> 00:03:56,369
+Option B is DB2 on Azure virtual machines.
+
+71
+00:03:56,369 --> 00:03:58,707
+It gives full DBA control,
+
+72
+00:03:58,707 --> 00:04:02,259
+with high availability through HADR and Pacemaker.
+
+73
+00:04:02,259 --> 00:04:07,196
+Option C is DB2 Warehouse on Cloud Pak for Data, the
+
+74
+00:04:07,196 --> 00:04:09,535
+tested pattern in Microsoft's guide,
+
+75
+00:04:09,535 --> 00:04:13,086
+at the cost of an extra platform.
+
+76
+00:04:13,086 --> 00:04:17,503
+We found no first-party managed DB2 service on Azure.
+
+77
+00:04:17,503 --> 00:04:21,488
+Whichever you choose, get four things right early.
+
+78
+00:04:21,488 --> 00:04:24,693
+The in-cluster route needs both ReadWriteOnce and
+
+79
+00:04:24,693 --> 00:04:26,512
+ReadWriteMany storage classes.
+
+80
+00:04:26,512 --> 00:04:29,717
+Avoid Azure Blob storage through CSI drivers,
+
+81
+00:04:29,717 --> 00:04:32,402
+because it lacks hard-link support.
+
+82
+00:04:32,402 --> 00:04:35,607
+Switch DB2 from circular logging to archive
+
+83
+00:04:35,607 --> 00:04:37,426
+logging before go-live.
+
+84
+00:04:37,426 --> 00:04:40,977
+And spread worker nodes across availability zones.
+
+85
+00:04:40,977 --> 00:04:45,125
+With no IBM conversion tool for this case, the
+
+86
+00:04:45,125 --> 00:04:48,302
+pattern we recommend has seven steps.
+
+87
+00:04:48,302 --> 00:04:50,684
+First, freeze the source release:
+
+88
+00:04:50,684 --> 00:04:55,273
+source and target must be at the identical Maximo release,
+
+89
+00:04:55,273 --> 00:04:57,568
+fix pack and add-ons.
+
+90
+00:04:57,568 --> 00:05:02,157
+Second, let Maximo create a clean target schema on DB2,
+
+91
+00:05:02,157 --> 00:05:04,892
+rather than translating Oracle DDL.
+
+92
+00:05:04,892 --> 00:05:05,510
+Third,
+
+93
+00:05:05,510 --> 00:05:07,893
+deploy custom objects through Database
+
+94
+00:05:07,893 --> 00:05:11,952
+Configuration or migration packages, so Maximo creates them.
+
+95
+00:05:11,952 --> 00:05:15,217
+Fourth, compare the metadata, such as MAXOBJECT,
+
+96
+00:05:15,217 --> 00:05:18,835
+MAXATTRIBUTE and MAXSEQUENCE, before any data moves.
+
+97
+00:05:18,835 --> 00:05:22,101
+Fifth, move the data table by table,
+
+98
+00:05:22,101 --> 00:05:24,483
+with constraints and triggers held,
+
+99
+00:05:24,483 --> 00:05:29,425
+using an ETL tool or a scripted unload and load.
+
+100
+00:05:29,425 --> 00:05:33,485
+Sixth, reset sequences above the highest value moved.
+
+101
+00:05:33,485 --> 00:05:35,867
+Seventh, re-enable constraints, run RUNSTATS,
+
+102
+00:05:35,867 --> 00:05:40,368
+run the Integrity Checker in report mode, and reconcile.
+
+103
+00:05:40,368 --> 00:05:44,796
+The main costs are rarely in the Maximo tables.
+
+104
+00:05:44,796 --> 00:05:48,877
+They sit in custom SQL scattered across where clauses,
+
+105
+00:05:48,877 --> 00:05:51,569
+automation scripts, reports and integrations.
+
+106
+00:05:51,569 --> 00:05:52,611
+Above all,
+
+107
+00:05:52,611 --> 00:05:57,560
+they sit in the PL/SQL that has grown around the database:
+
+108
+00:05:57,560 --> 00:06:00,686
+packages, procedures, triggers and scheduled jobs.
+
+109
+00:06:00,686 --> 00:06:04,333
+Build an inventory from the data dictionary, and
+
+110
+00:06:04,333 --> 00:06:07,459
+record the caller of every object.
+
+111
+00:06:07,459 --> 00:06:09,717
+Then decide per object.
+
+112
+00:06:09,717 --> 00:06:12,843
+Retire anything with no observed callers.
+
+113
+00:06:12,843 --> 00:06:15,621
+Replace trigger logic with automation scripts,
+
+114
+00:06:15,621 --> 00:06:17,879
+escalations or cron tasks.
+
+115
+00:06:17,879 --> 00:06:20,136
+Convert only what remains.
+
+116
+00:06:20,136 --> 00:06:23,783
+Do not create the Maximo database with Oracle
+
+117
+00:06:23,783 --> 00:06:25,259
+compatibility settings, and
+
+118
+00:06:25,259 --> 00:06:28,819
+keep converted code in a separate schema.
+
+119
+00:06:28,819 --> 00:06:32,379
+Autonomous transactions and database links need refactoring.
+
+120
+00:06:32,379 --> 00:06:36,026
+Oracle Scheduler jobs must each be mapped, or
+
+121
+00:06:36,026 --> 00:06:38,718
+they will be silently dropped.
+
+122
+00:06:38,718 --> 00:06:39,326
+Finally,
+
+123
+00:06:39,326 --> 00:06:42,973
+scan every text column that can hold SQL
+
+124
+00:06:42,973 --> 00:06:46,185
+for Oracle functions, such as NVL, DECODE,
+
+125
+00:06:46,185 --> 00:06:51,048
+ROWNUM and SYSDATE, and track the hit list to zero.
+
+126
+00:06:51,048 --> 00:06:53,416
+Validation should be layered, and
+
+127
+00:06:53,416 --> 00:06:57,098
+automated so that it runs the same way
+
+128
+00:06:57,098 --> 00:06:58,940
+in every rehearsal.
+
+129
+00:06:58,940 --> 00:07:00,343
+Compare structures.
+
+130
+00:07:00,343 --> 00:07:04,815
+Compare row counts for every table, with zero tolerance.
+
+131
+00:07:04,815 --> 00:07:07,182
+Compare checksums by key range,
+
+132
+00:07:07,182 --> 00:07:11,216
+so a difference points to the exact rows.
+
+133
+00:07:11,216 --> 00:07:12,707
+Reconcile business totals,
+
+134
+00:07:12,707 --> 00:07:15,951
+such as open work orders by status,
+
+135
+00:07:15,951 --> 00:07:19,108
+inventory values and purchase order totals.
+
+136
+00:07:19,108 --> 00:07:23,580
+Check that every sequence is above the highest key.
+
+137
+00:07:23,580 --> 00:07:26,824
+Run the Integrity Checker in report mode,
+
+138
+00:07:26,824 --> 00:07:31,296
+never in repair mode unless Maximo support directs it.
+
+139
+00:07:31,296 --> 00:07:34,015
+Then run functional smoke tests.
+
+140
+00:07:34,015 --> 00:07:36,821
+Agree acceptance criteria and sign-off owners
+
+141
+00:07:36,821 --> 00:07:39,100
+before the first rehearsal.
+
+142
+00:07:39,100 --> 00:07:43,222
+Budget for at least three full, timed rehearsals, and
+
+143
+00:07:43,222 --> 00:07:45,589
+freeze configuration between the last
+
+144
+00:07:45,589 --> 00:07:47,431
+rehearsal and production.
+
+145
+00:07:47,431 --> 00:07:50,237
+Keep Oracle read-only, not shut down,
+
+146
+00:07:50,237 --> 00:07:52,955
+until the business signs off.
+
+147
+00:07:52,955 --> 00:07:56,980
+Six risks deserve a place on every register.
+
+148
+00:07:56,980 --> 00:08:01,092
+Unknown external systems that read or write Oracle directly,
+
+149
+00:08:01,092 --> 00:08:03,367
+and break at cutover.
+
+150
+00:08:03,367 --> 00:08:07,392
+A PL/SQL estate that is larger than estimated.
+
+151
+00:08:07,392 --> 00:08:09,755
+Sequences that are not realigned,
+
+152
+00:08:09,755 --> 00:08:12,467
+causing duplicate keys after go-live.
+
+153
+00:08:12,467 --> 00:08:17,367
+Date and time mapping that loses time or shifts dates.
+
+154
+00:08:17,367 --> 00:08:20,954
+Multi-byte text that exceeds DB2 byte lengths.
+
+155
+00:08:20,954 --> 00:08:23,754
+And backup that is not production-ready,
+
+156
+00:08:23,754 --> 00:08:26,904
+because circular logging was left on.
+
+157
+00:08:26,904 --> 00:08:30,107
+A few tips from the guide.
+
+158
+00:08:30,107 --> 00:08:34,735
+Never translate Maximo DDL: let Maximo build the schema, and
+
+159
+00:08:34,735 --> 00:08:36,603
+move only data.
+
+160
+00:08:36,603 --> 00:08:40,341
+Compare MAXATTRIBUTE on both sides before loading anything,
+
+161
+00:08:40,341 --> 00:08:44,434
+because most load failures trace back to metadata.
+
+162
+00:08:44,434 --> 00:08:48,616
+Generate sequence resets from MAXSEQUENCE with a query, and
+
+163
+00:08:48,616 --> 00:08:51,375
+keep it in version control.
+
+164
+00:08:51,375 --> 00:08:54,222
+Run RUNSTATS straight after the load,
+
+165
+00:08:54,222 --> 00:08:57,426
+before the first user logs in.
+
+166
+00:08:57,426 --> 00:09:02,409
+Set the DB2 workload setting for Maximo on day one.
+
+167
+00:09:02,409 --> 00:09:06,591
+Purge audit and logging tables before the move, the
+
+168
+00:09:06,591 --> 00:09:09,795
+cheapest way to shorten the window.
+
+169
+00:09:09,795 --> 00:09:14,333
+And rehearse the rollback decision, not just the cutover.
+
+170
+00:09:14,333 --> 00:09:16,972
+Here is a short checklist.
+
+171
+00:09:16,972 --> 00:09:21,313
+Licence position for DB2 and Oracle confirmed in writing.
+
+172
+00:09:21,313 --> 00:09:24,463
+Supported versions checked in the IBM software
+
+173
+00:09:24,463 --> 00:09:27,953
+product compatibility report, known as the SPCR.
+
+174
+00:09:27,953 --> 00:09:30,592
+Sequencing option chosen and justified.
+
+175
+00:09:30,592 --> 00:09:34,507
+PL/SQL inventory complete, with a decision per object.
+
+176
+00:09:34,507 --> 00:09:37,572
+Archive logging, backups and restores tested.
+
+177
+00:09:37,572 --> 00:09:40,211
+Three timed rehearsals with reconciliation.
+
+178
+00:09:40,211 --> 00:09:43,275
+And rollback criteria agreed before cutover.
+
+179
+00:09:43,275 --> 00:09:47,191
+This video is general information, not professional advice.
+
+180
+00:09:47,191 --> 00:09:49,915
+Always confirm details with the vendor's
+
+181
+00:09:49,915 --> 00:09:51,277
+official documentation.
+
+182
+00:09:51,277 --> 00:09:55,362
+Read the full guide, with the effort template, the
+
+183
+00:09:55,362 --> 00:09:58,143
+risk register and a worked example,
+
+184
+00:09:58,143 --> 00:10:00,403
+at www.scaitechs.com, in Guides.
+
+185
+00:10:00,403 --> 00:10:03,184
+Next in the series, episode two:
+
+186
+00:10:03,184 --> 00:10:05,966
+migrating BIRT and Cognos reports to
+
+187
+00:10:05,966 --> 00:10:08,225
+Maximo Application Suite 9.2.
+
+188
+00:10:08,225 --> 00:10:10,920
+Subscribe to follow the series.
+
+189
+00:10:10,920 --> 00:10:12,745
+Thanks for watching.
+

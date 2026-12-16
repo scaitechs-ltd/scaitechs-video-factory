@@ -1,0 +1,748 @@
+1
+00:00:00,000 --> 00:00:05,114
+Moving to Maximo Application Suite 9.2, episode two:
+
+2
+00:00:05,114 --> 00:00:09,010
+Migrating BIRT and Cognos Reports to
+
+3
+00:00:09,010 --> 00:00:12,175
+Maximo Application Suite 9.2.
+
+4
+00:00:12,175 --> 00:00:16,397
+Most Maximo 7.6 estates carry hundreds of custom reports.
+
+5
+00:00:16,397 --> 00:00:20,206
+Some run every day and drive statutory returns.
+
+6
+00:00:20,206 --> 00:00:24,842
+Many have not been run for a year or more.
+
+7
+00:00:24,842 --> 00:00:27,905
+The move to Maximo Application Suite 9.2
+
+8
+00:00:27,905 --> 00:00:30,140
+changes the reporting engine, the
+
+9
+00:00:30,140 --> 00:00:32,790
+Java version and the runtime, and
+
+10
+00:00:32,790 --> 00:00:35,356
+sometimes the database as well.
+
+11
+00:00:35,356 --> 00:00:38,750
+Reporting is often treated as an afterthought.
+
+12
+00:00:38,750 --> 00:00:42,641
+This episode shows how to treat it as a
+
+13
+00:00:42,641 --> 00:00:44,794
+workstream of its own.
+
+14
+00:00:44,794 --> 00:00:47,933
+Here is where this episode fits.
+
+15
+00:00:47,933 --> 00:00:51,159
+On the left is on-premises Maximo 7.6,
+
+16
+00:00:51,159 --> 00:00:54,735
+with its BIRT and Cognos Analytics reports.
+
+17
+00:00:54,735 --> 00:00:57,961
+In the middle is the migration path,
+
+18
+00:00:57,961 --> 00:01:01,536
+where reports are triaged, migrated and tested.
+
+19
+00:01:01,536 --> 00:01:05,198
+On the right is Maximo Application Suite 9.2,
+
+20
+00:01:05,198 --> 00:01:07,902
+where reports run in containers.
+
+21
+00:01:07,902 --> 00:01:12,000
+This episode covers the reports: what stays, what changes,
+
+22
+00:01:12,000 --> 00:01:15,575
+and how to move them with evidence.
+
+23
+00:01:15,575 --> 00:01:17,328
+Good news first.
+
+24
+00:01:17,328 --> 00:01:20,417
+BIRT is still the native reporting engine
+
+25
+00:01:20,417 --> 00:01:22,587
+in Maximo Manage 9.2.
+
+26
+00:01:22,587 --> 00:01:25,258
+Reports are still registered in Report
+
+27
+00:01:25,258 --> 00:01:28,347
+Administration and stored in the database, and
+
+28
+00:01:28,347 --> 00:01:31,018
+libraries are still imported before the
+
+29
+00:01:31,018 --> 00:01:33,189
+designs that use them.
+
+30
+00:01:33,189 --> 00:01:35,860
+Designs are still XML files, and
+
+31
+00:01:35,860 --> 00:01:38,531
+well-built reports on SQL data sets
+
+32
+00:01:38,531 --> 00:01:40,284
+usually survive unchanged.
+
+33
+00:01:40,284 --> 00:01:42,037
+Now the changes.
+
+34
+00:01:42,037 --> 00:01:46,378
+Maximo 7.6 reports were built with the BIRT 4.3.1 designer,
+
+35
+00:01:46,378 --> 00:01:50,301
+and IBM states that BIRT moves to version 4.21
+
+36
+00:01:50,301 --> 00:01:53,724
+with the Java 25 move in 9.2.
+
+37
+00:01:53,724 --> 00:01:56,395
+Reports run in containerised server bundles
+
+38
+00:01:56,395 --> 00:02:01,905
+on Red Hat OpenShift, not on a server you can log into.
+
+39
+00:02:01,905 --> 00:02:04,576
+Pod file systems do not persist,
+
+40
+00:02:04,576 --> 00:02:08,416
+so anything written to local disk is lost.
+
+41
+00:02:08,416 --> 00:02:11,922
+And Cognos Analytics 12 is integrated as a
+
+42
+00:02:11,922 --> 00:02:14,927
+standalone installation, under your own licence.
+
+43
+00:02:14,927 --> 00:02:17,238
+Start with the inventory.
+
+44
+00:02:17,238 --> 00:02:20,527
+On day one, export every report design,
+
+45
+00:02:20,527 --> 00:02:23,372
+library and resource to source control,
+
+46
+00:02:23,372 --> 00:02:27,461
+before anyone opens them in a newer designer.
+
+47
+00:02:27,461 --> 00:02:32,439
+Turn on report usage logging now, if it is off.
+
+48
+00:02:32,439 --> 00:02:36,528
+Even three months of data improves the triage.
+
+49
+00:02:36,528 --> 00:02:41,062
+Then put every report in one of five buckets.
+
+50
+00:02:41,062 --> 00:02:43,907
+Retire: not run in twelve months,
+
+51
+00:02:43,907 --> 00:02:47,996
+with no schedule and no owner who objects.
+
+52
+00:02:47,996 --> 00:02:49,951
+Replace with standard: a
+
+53
+00:02:49,951 --> 00:02:53,596
+lightly changed copy of an IBM report.
+
+54
+00:02:53,596 --> 00:02:56,885
+Lift and shift: SQL data sets only,
+
+55
+00:02:56,885 --> 00:03:00,085
+no scripts and no external resources.
+
+56
+00:03:00,085 --> 00:03:02,041
+Remediate: scripted data sets,
+
+57
+00:03:02,041 --> 00:03:06,664
+Oracle-specific SQL on a database move, images by path, or
+
+58
+00:03:06,664 --> 00:03:08,086
+embedded Java.
+
+59
+00:03:08,086 --> 00:03:09,597
+Rebuild or move:
+
+60
+00:03:09,597 --> 00:03:12,442
+business-critical reports that are undocumented, or
+
+61
+00:03:12,442 --> 00:03:15,198
+better served by another tool.
+
+62
+00:03:15,198 --> 00:03:18,487
+Agree the retirement rule with the business
+
+63
+00:03:18,487 --> 00:03:21,687
+before you show them the list.
+
+64
+00:03:21,687 --> 00:03:25,776
+Retiring unused reports is the biggest saving available.
+
+65
+00:03:25,776 --> 00:03:30,115
+To size the work, rate each report on three axes,
+
+66
+00:03:30,115 --> 00:03:33,118
+each scored from one to three.
+
+67
+00:03:33,118 --> 00:03:33,702
+Complexity:
+
+68
+00:03:33,702 --> 00:03:37,624
+from a single SQL data set to scripted data
+
+69
+00:03:37,624 --> 00:03:39,793
+sets and Java calls.
+
+70
+00:03:39,793 --> 00:03:44,549
+Usage and criticality: from a few runs a year to statutory,
+
+71
+00:03:44,549 --> 00:03:46,301
+customer-facing or scheduled.
+
+72
+00:03:46,301 --> 00:03:48,971
+Dependencies: from none to external files,
+
+73
+00:03:48,971 --> 00:03:51,558
+custom Java or database-specific SQL.
+
+74
+00:03:51,558 --> 00:03:53,310
+Multiply the three.
+
+75
+00:03:53,310 --> 00:03:56,314
+The product gives a T-shirt size.
+
+76
+00:03:56,314 --> 00:04:00,235
+A score of one or two is extra small,
+
+77
+00:04:00,235 --> 00:04:03,239
+about a quarter of a day.
+
+78
+00:04:03,239 --> 00:04:07,995
+A score of twenty-seven is extra large, five to ten days,
+
+79
+00:04:07,995 --> 00:04:10,999
+and a candidate for a rebuild.
+
+80
+00:04:10,999 --> 00:04:14,503
+Treat these bands as a starting point, and
+
+81
+00:04:14,503 --> 00:04:17,924
+recalibrate them after the first ten reports.
+
+82
+00:04:17,924 --> 00:04:21,863
+If the database moves from Oracle to Db2, the
+
+83
+00:04:21,863 --> 00:04:24,461
+SQL inside reports moves too.
+
+84
+00:04:24,461 --> 00:04:28,820
+The common rewrites are well known: COALESCE instead of NVL,
+
+85
+00:04:28,820 --> 00:04:30,663
+CASE instead of DECODE,
+
+86
+00:04:30,663 --> 00:04:35,022
+ANSI joins instead of the Oracle outer join marker, and
+
+87
+00:04:35,022 --> 00:04:37,620
+FETCH FIRST instead of ROWNUM.
+
+88
+00:04:37,620 --> 00:04:41,056
+The dangerous differences are the silent ones.
+
+89
+00:04:41,056 --> 00:04:42,062
+Empty strings,
+
+90
+00:04:42,062 --> 00:04:46,001
+NULL handling in concatenation and outer joins can return
+
+91
+00:04:46,001 --> 00:04:48,599
+different results without any error.
+
+92
+00:04:48,599 --> 00:04:50,862
+So prefer ANSI SQL everywhere:
+
+93
+00:04:50,862 --> 00:04:55,136
+it runs on both databases and keeps options open.
+
+94
+00:04:55,136 --> 00:04:59,411
+Format dates and numbers in BIRT, not in SQL.
+
+95
+00:04:59,411 --> 00:05:00,836
+And on Db2,
+
+96
+00:05:00,836 --> 00:05:03,937
+long analytical queries can hold locks that
+
+97
+00:05:03,937 --> 00:05:06,116
+Oracle readers never take.
+
+98
+00:05:06,116 --> 00:05:09,217
+Use uncommitted read where dirty reads are
+
+99
+00:05:09,217 --> 00:05:13,072
+acceptable for reporting, or a read-only reporting copy.
+
+100
+00:05:13,072 --> 00:05:16,327
+Tooling saves weeks on a large estate.
+
+101
+00:05:16,327 --> 00:05:18,867
+Because report designs are XML, a
+
+102
+00:05:18,867 --> 00:05:21,725
+short script can scan every file.
+
+103
+00:05:21,725 --> 00:05:25,060
+It lists each data set, extracts its SQL,
+
+104
+00:05:25,060 --> 00:05:27,203
+detects scripts and flags Oracle-specific
+
+105
+00:05:27,203 --> 00:05:29,664
+patterns and absolute file paths.
+
+106
+00:05:29,664 --> 00:05:33,396
+Load the result straight into the triage sheet, and
+
+107
+00:05:33,396 --> 00:05:37,048
+sort it by Oracle patterns and script usage.
+
+108
+00:05:37,048 --> 00:05:40,303
+That sorted list is your effort map.
+
+109
+00:05:40,303 --> 00:05:43,240
+Open-source SQL converters can handle many Oracle
+
+110
+00:05:43,240 --> 00:05:44,193
+constructs automatically,
+
+111
+00:05:44,193 --> 00:05:47,845
+but use them for a first pass only.
+
+112
+00:05:47,845 --> 00:05:48,797
+The empty-string,
+
+113
+00:05:48,797 --> 00:05:52,925
+NULL and outer join behaviour still needs a human review,
+
+114
+00:05:52,925 --> 00:05:56,260
+and every converted query must be proved by
+
+115
+00:05:56,260 --> 00:05:57,530
+output comparison.
+
+116
+00:05:57,530 --> 00:06:00,554
+The runtime brings its own changes.
+
+117
+00:06:00,554 --> 00:06:03,242
+Use a dedicated report server bundle,
+
+118
+00:06:03,242 --> 00:06:07,106
+so long-running reports do not slow interactive users.
+
+119
+00:06:07,106 --> 00:06:11,810
+Check the Red Hat OpenShift route timeout for that bundle.
+
+120
+00:06:11,810 --> 00:06:15,338
+A router timeout shorter than the Maximo report
+
+121
+00:06:15,338 --> 00:06:17,942
+timeout ends long reports early.
+
+122
+00:06:17,942 --> 00:06:21,050
+Replace logos and images referenced by file
+
+123
+00:06:21,050 --> 00:06:23,234
+path with embedded images.
+
+124
+00:06:23,234 --> 00:06:26,342
+Recompile any custom Java that reports call,
+
+125
+00:06:26,342 --> 00:06:29,366
+because Java versions have moved on.
+
+126
+00:06:29,366 --> 00:06:32,810
+And inventory every scheduled and emailed report.
+
+127
+00:06:32,810 --> 00:06:36,338
+These are the reports most likely to stop
+
+128
+00:06:36,338 --> 00:06:37,766
+without anyone noticing,
+
+129
+00:06:37,766 --> 00:06:42,050
+so monitor the queue and email delivery during hypercare.
+
+130
+00:06:42,050 --> 00:06:45,054
+Cognos Analytics is a separate decision.
+
+131
+00:06:45,054 --> 00:06:48,975
+From Maximo Manage 9.0 you can integrate an existing
+
+132
+00:06:48,975 --> 00:06:51,228
+standalone Cognos Analytics 12 installation,
+
+133
+00:06:51,228 --> 00:06:53,397
+under your own licence.
+
+134
+00:06:53,397 --> 00:06:56,067
+Confirm the entitlement and the deployment
+
+135
+00:06:56,067 --> 00:06:57,820
+option before design.
+
+136
+00:06:57,820 --> 00:07:02,576
+If the database also moves to Db2, every Cognos data source,
+
+137
+00:07:02,576 --> 00:07:06,080
+package and native SQL query has to be
+
+138
+00:07:06,080 --> 00:07:07,832
+re-pointed and retested.
+
+139
+00:07:07,832 --> 00:07:10,919
+Suite identity brings a namespace change, and
+
+140
+00:07:10,919 --> 00:07:14,340
+content can lose its ownership and permissions.
+
+141
+00:07:14,340 --> 00:07:17,427
+Reassign schedules to service accounts before importing
+
+142
+00:07:17,427 --> 00:07:20,014
+archives into the new environment.
+
+143
+00:07:20,014 --> 00:07:22,684
+Group deployment archives by business area,
+
+144
+00:07:22,684 --> 00:07:28,191
+so each can be migrated, tested and signed off on its own.
+
+145
+00:07:28,191 --> 00:07:32,112
+And where a BIRT report and a Cognos report
+
+146
+00:07:32,112 --> 00:07:34,699
+duplicate each other, keep one.
+
+147
+00:07:34,699 --> 00:07:39,001
+Testing is where reporting projects are won or lost.
+
+148
+00:07:39,001 --> 00:07:41,700
+Build an output comparison harness before
+
+149
+00:07:41,700 --> 00:07:43,049
+remediation starts.
+
+150
+00:07:43,049 --> 00:07:47,435
+Run each report on the old and new systems, and
+
+151
+00:07:47,435 --> 00:07:49,628
+compare the outputs automatically.
+
+152
+00:07:49,628 --> 00:07:54,352
+Always compare restored copies from the same point in time.
+
+153
+00:07:54,352 --> 00:07:58,232
+Comparing live systems wastes days on false differences.
+
+154
+00:07:58,232 --> 00:08:01,775
+Treat time zones as a test case, and
+
+155
+00:08:01,775 --> 00:08:04,811
+run date-parameter reports around midnight UTC.
+
+156
+00:08:04,811 --> 00:08:07,510
+Record sign-off per report, with evidence,
+
+157
+00:08:07,510 --> 00:08:10,968
+in the same sheet as the triage.
+
+158
+00:08:10,968 --> 00:08:14,511
+The harness then becomes the regression pack for
+
+159
+00:08:14,511 --> 00:08:16,704
+every future Manage update.
+
+160
+00:08:16,704 --> 00:08:20,457
+The top risks follow from all this.
+
+161
+00:08:20,457 --> 00:08:24,668
+Silent data differences after the move to Db2.
+
+162
+00:08:24,668 --> 00:08:29,428
+Scripted data sets or custom Java that fail on the
+
+163
+00:08:29,428 --> 00:08:32,265
+new Java and BIRT versions.
+
+164
+00:08:32,265 --> 00:08:35,103
+Scheduled reports that stop unnoticed.
+
+165
+00:08:35,103 --> 00:08:38,856
+Security grants lost after the identity change.
+
+166
+00:08:38,856 --> 00:08:41,693
+Cognos content that loses ownership.
+
+167
+00:08:41,693 --> 00:08:45,904
+And scope creep from reports that nobody uses.
+
+168
+00:08:45,904 --> 00:08:49,050
+Here is a short checklist.
+
+169
+00:08:49,050 --> 00:08:53,212
+All report designs exported to source control.
+
+170
+00:08:53,212 --> 00:08:57,881
+Usage data available, and the retirement list agreed.
+
+171
+00:08:57,881 --> 00:09:03,058
+Every report rated, sized and placed in a bucket.
+
+172
+00:09:03,058 --> 00:09:05,291
+Oracle-specific SQL converted, and
+
+173
+00:09:05,291 --> 00:09:08,437
+custom Java recompiled or removed.
+
+174
+00:09:08,437 --> 00:09:11,178
+Cognos data sources re-pointed, and
+
+175
+00:09:11,178 --> 00:09:13,309
+namespace ownership reassigned.
+
+176
+00:09:13,309 --> 00:09:17,470
+Output comparison run for every in-scope report.
+
+177
+00:09:17,470 --> 00:09:21,632
+And sign-off recorded per report, with evidence.
+
+178
+00:09:21,632 --> 00:09:26,301
+This video is general information, not professional advice.
+
+179
+00:09:26,301 --> 00:09:29,549
+Always confirm details with the vendor's
+
+180
+00:09:29,549 --> 00:09:31,173
+official documentation.
+
+181
+00:09:31,173 --> 00:09:36,048
+Read the full guide, with sample inventory SQL, the
+
+182
+00:09:36,048 --> 00:09:40,405
+impact model and a worked example, at www.scaitechs.com,
+
+183
+00:09:40,405 --> 00:09:42,064
+in Guides.
+
+184
+00:09:42,064 --> 00:09:45,384
+Next in the series, episode three:
+
+185
+00:09:45,384 --> 00:09:50,155
+Maximo Application Suite 9.2 on OpenShift with Db2.
+
+186
+00:09:50,155 --> 00:09:53,371
+Subscribe to follow the series.
+
+187
+00:09:53,371 --> 00:09:55,549
+Thanks for watching.
+
