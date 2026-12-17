@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SCAITECHS alert job v1.1 (16 Dec 2026; v1.0 14 Dec 2026). Replaces the Zapier Alert Repeaters / 30-min Status Zaps.
+"""SCAITECHS alert job v1.2 (17 Dec 2026; v1.0 14 Dec 2026). Replaces the Zapier Alert Repeaters / 30-min Status Zaps.
 
 Free route only: runs in GitHub Actions (public repo, free minutes) and tells Flavio through
   1. one GitHub issue titled "Pipeline alert" (GitHub emails / pushes it to repository watchers), and
@@ -16,6 +16,7 @@ import datetime
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
 
@@ -46,17 +47,22 @@ def gh(method, path, body=None):
 
 
 def site_up():
+    # v1.2, 17 Dec 2026: the home page must really open. A 4xx reply (except 429, too many requests) or a page
+    # without the site name, such as a hosting placeholder, now counts as down. The result is printed in the log.
     for _ in range(2):
         try:
             req = urllib.request.Request(WEBSITE, headers={"User-Agent": "scaitechs-alert/1.0"})
             with urllib.request.urlopen(req, timeout=20) as r:
-                if r.status < 500:
+                named = b"scaitechs" in r.read(500000).lower()
+                print(f"Website check: HTTP {r.status}, site name on page: {named}")
+                if named:
                     return True
         except urllib.error.HTTPError as e:
-            if e.code < 500:
+            print(f"Website check: HTTP {e.code}")
+            if e.code == 429:
                 return True
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"Website check: no answer ({type(e).__name__})")
     return False
 
 
