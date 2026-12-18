@@ -187,6 +187,42 @@ def translate(L, lane, lanes, mx):
         print(f"Gemini free quota used up ({e}); continuing next hour"); sys.exit(QUOTA_EXIT)
 
 
+# ---------------- video page texts ----------------
+def video_strings(L):
+    """titles, descriptions and series names of every current video, for the Italian/Spanish/French Videos pages
+    (web_i18n/<lang>/_videos.json, read by the website build); same layers as the subtitles"""
+    key = os.environ.get("GEMINI_API_KEY") or sys.exit("GEMINI_API_KEY secret is not set")
+    models = [m for m in [os.environ.get("GEMINI_MODEL", "").strip()] if m] + TA.DEFAULT_MODELS
+    en = set()
+    for ej in glob.glob(f"{ROOT}/episodes/*/episode.json"):
+        d = os.path.dirname(ej)
+        yd = f"{d}/youtube_description.txt"
+        if os.path.exists(yd):
+            lines = [l.strip() for l in open(yd, encoding="utf-8") if l.strip()]
+            m = re.search(r'series "([^"]+)"', lines[0]) if lines else None
+            if m: en.add(m.group(1))
+            if len(lines) > 1: en.add(lines[1])
+    for v in jload(f"{ROOT}/status/pipeline.json", {}).get("episodes", {}).values():
+        if v.get("title"): en.add(v["title"])
+    path = f"{ROOT}/web_i18n/{L}/_videos.json"
+    have = jload(path, {})
+    todo = sorted(x for x in en if x not in have)
+    print(f"{L}: {len(todo)} video page texts to translate")
+    for i in range(0, len(todo), 40):
+        chunk = todo[i:i + 40]
+        fake = [{"time": "", "text": t} for t in chunk]
+        try:
+            texts, fails, _ = translate_one(key, models, L, {"title": "SCAITECHS video titles and descriptions"}, fake)
+        except TA.Quota:
+            print("quota used up: continuing next hour"); break
+        if not fails:
+            have.update(dict(zip(chunk, texts)))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            json.dump(have, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        else:
+            print("  chunk held back:", fails)
+
+
 # ---------------- website storage ----------------
 def upload():
     import publish_web as P
@@ -255,4 +291,7 @@ if __name__ == "__main__":
     ap.add_argument("cmd"); ap.add_argument("lang", nargs="?")
     ap.add_argument("--lane", type=int, default=0); ap.add_argument("--lanes", type=int, default=1); ap.add_argument("--max", type=int, default=100)
     a = ap.parse_args()
-    {"inventory": inventory, "upload": upload, "youtube": youtube}.get(a.cmd, lambda: translate(a.lang, a.lane, a.lanes, a.max))()
+    if a.cmd == "strings":
+        video_strings(a.lang)
+    else:
+        {"inventory": inventory, "upload": upload, "youtube": youtube}.get(a.cmd, lambda: translate(a.lang, a.lane, a.lanes, a.max))()
