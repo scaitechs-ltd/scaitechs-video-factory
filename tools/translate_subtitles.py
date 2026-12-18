@@ -157,7 +157,7 @@ def translate(L, lane, lanes, mx):
     key = os.environ.get("GEMINI_API_KEY") or sys.exit("GEMINI_API_KEY secret is not set")
     models = [m for m in [os.environ.get("GEMINI_MODEL", "").strip()] if m] + TA.DEFAULT_MODELS
     # the article translations go first: wait while any is not yet ok
-    pending = [f for f in glob.glob(f"{ROOT}/web_i18n/*/*.json") if jload(f, {}).get("status") != "ok"]
+    pending = [f for f in glob.glob(f"{ROOT}/web_i18n/*/*.json") if not f.endswith("_videos.json") and jload(f, {}).get("status") != "ok"]
     if pending:
         print(f"{len(pending)} article translations still pending: subtitles wait for the next hourly run"); return
     items = jload(f"{OUT}/inventory.json", {}).get("items") or inventory()
