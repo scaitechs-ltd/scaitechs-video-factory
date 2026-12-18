@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""Italian, Spanish and French subtitles for every SCAITECHS video and 3-minute Short (v1.0, 18 Dec 2026, Flavio).
+
+Narration stays English. For each current video and Short in website storage:
+  layer 1  cue-by-cue translation of the English WebVTT with the SCAITECHS IT glossary (Gemini)
+  layer 2  independent validation against the English (Gemini, separate call)
+  layer 3  automatic checks: same cue count and timings (kept from the English file), numbers, product names,
+           no English left; line wrapping to at most 2 lines of 42 characters is done here, not by the model
+  layer 4  up to two correction cycles; still failing -> status "needs_attention", never published
+Outputs subtitles_i18n/<lang>/<storage path>.<lang>.vtt plus subtitles_i18n/status.json.
+
+usage:
+  translate_subtitles.py inventory                       list every current video and Short -> subtitles_i18n/inventory.json
+  translate_subtitles.py translate <lang> [--lane K --lanes N] [--max N]
+  translate_subtitles.py upload                          copy passed files to website storage next to the English VTT
+  translate_subtitles.py youtube                         add the IT/ES/FR caption tracks on YouTube (quota-aware)
+env: GEMINI_API_KEY, GEMINI_MODEL; for upload AZ_LOGIN / AZURE_VIDEOS_SAS_URL (as publish_web.py);
+     for youtube YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN.
+"""
+import argparse, collections, glob, json, os, re, sys, time, textwrap
+import requests
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import translate_articles as TA            # glossary, Gemini caller, quota handling
+
+OUT = os.path.join(ROOT, "subtitles_i18n")
+BLOB = "https://scaitechsvideos.blob.core.windows.net/videos/"
+LANGS = {"it": "Italiano", "es": "Español", "fr": "Français"}
+QUOTA_EXIT = 4
+base = lambda n: n.split("_v")[0]
+
+
+def jload(p, default):
+    try:
+        return json.load(open(p, encoding="utf-8"))
+    except Exception:
+        return default
+
+
+# ---------------- inventory ----------------
+def inventory():
+    pipe = jload(f"{ROOT}/status/pipeline.json", {}).get("episodes", {})
+    cur = {k: v for k, v in pipe.items() if "superseded" not in (v.get("next") or "") and v.get("website_storage")}
+    web = jload(f"{ROOT}/uploads/web_uploaded.json", {}).get("uploaded", {})
+    reels = jload(f"{ROOT}/uploads/reels_uploaded.json", {}).get("uploaded", {})
+    items = []
+    latest = {}
+    for k in cur:
+        latest[base(k)] = k
+    for b, k in sorted(latest.items()):
+        w = web.get(k, {})
+        if w.get("vtt"):
+            items.append({"name": k, "kind": "video", "title": cur[k].get("title", ""), "vtt": w["vtt"], "mp4": w.get("mp4")})
+    rl = {}
+    for k, v in sorted(reels.items(), key=lambda kv: kv[1].get("at", "")):
+        if v.get("mp4"):
+            v = dict(v); v.setdefault("vtt", v["mp4"][:-4] + ".vtt")    # most reels were stored without a recorded VTT: try the usual path
+            rl[base(k)] = (k, v)
+    for b, (k, v) in sorted(rl.items()):
+        t = cur.get(latest.get(b, ""), {}).get("title", "")
+        items.append({"name": k, "kind": "short", "title": t, "vtt": v["vtt"], "mp4": v.get("mp4")})
+    os.makedirs(OUT, exist_ok=True)
+    json.dump({"generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "items": items},
+              open(f"{OUT}/inventory.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"inventory: {sum(i['kind'] == 'video' for i in items)} videos, {sum(i['kind'] == 'short' for i in items)} Shorts")
+    return items
+
+
+# ---------------- VTT ----------------
+TS = re.compile(r"^\s*(\d[\d:.,]+\s*-->\s*\d[\d:.,]+.*)$")
+
+
+def parse_vtt(text):
+    cues, cur = [], None
+    for line in text.replace("\r", "").split("\n"):
+        if TS.match(line):
+            cur = {"time": line.strip(), "lines": []}; cues.append(cur)
+        elif cur is not None:
+            if line.strip():
+                cur["lines"].append(line.strip())
+            else:
+                cur = None
+    return [{"time": c["time"], "text": " ".join(c["lines"])} for c in cues if c["lines"]]
+
+
+def wrap(t):
+    lines = textwrap.wrap(t, 42, break_long_words=False)
+    if len(lines) > 2:                       # rebalance into two lines rather than cutting text
+        half = len(t) // 2
+        cut = t.rfind(" ", 0, half + 10) if " " in t else half
+        lines = [t[:cut].strip(), t[cut:].strip()]
+    return "\n".join(lines)
+
+
+def write_vtt(cues, texts):
+    out = ["WEBVTT", ""]
+    for i, (c, t) in enumerate(zip(cues, texts), 1):
+        out += [str(i), c["time"], wrap(t), ""]
+    return "\n".join(out)
+
+
+# ---------------- translation ----------------
+LIST = {"type": "OBJECT", "properties": {"cues": {"type": "ARRAY", "items": {"type": "STRING"}}}, "required": ["cues"]}
+VLIST = {"type": "OBJECT", "properties": {"verdict": {"type": "STRING", "enum": ["PASS", "FIXED"]},
+         "issues": {"type": "ARRAY", "items": {"type": "STRING"}}, "cues": {"type": "ARRAY", "items": {"type": "STRING"}}},
+         "required": ["verdict", "issues", "cues"]}
+
+
+def checks(en, tr):
+    fails = []
+    if len(en) != len(tr):
+        return [f"cue count differs: english {len(en)}, translated {len(tr)}"]
+    num = lambda s: collections.Counter(re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?<=\d),(?=\d)", ".", re.sub(r"(?<=\d)[\s\u00a0\u202f.,](?=\d{3}\b)", "", s))))
+    bad = [i + 1 for i, (a, b) in enumerate(zip(en, tr)) if num(a) - num(b)]
+    if bad:
+        fails.append(f"numbers missing in cues {bad[:12]}")
+    for name in TA.KEEP:
+        if " ".join(en).count(name) and not " ".join(tr).count(name):
+            fails.append(f"product name '{name}' lost")
+    if re.search(r"\bMAS\b", " ".join(tr)) and not re.search(r"\bMAS\b", " ".join(en)):
+        fails.append("'MAS' abbreviation introduced")
+    empty = [i + 1 for i, t in enumerate(tr) if not t.strip()]
+    if empty:
+        fails.append(f"empty cues {empty[:12]}")
+    stop = r"\b(the|and|with|which|that|this|from|your|you|when|what|before|after|into|should|would|every)\b"
+    words = max(1, len(" ".join(tr).split()))
+    if len(re.findall(stop, " ".join(tr), re.I)) / words > 0.03:
+        fails.append("English left untranslated")
+    return fails
+
+
+def translate_one(key, models, L, item, en_cues):
+    lang = TA.LANG[L]
+    en = [c["text"] for c in en_cues]
+    rules = (f"These are the subtitles of a narrated SCAITECHS LTD video ('{item['title']}'). Translate each cue into {lang}. "
+             f"{TA.REGISTER[L]}\n{TA.GLOSSARY}\nSubtitle rules: exactly one translated string per English cue, same order, same count; "
+             "a cue may end mid-sentence where the English does; keep it concise for reading speed; no line breaks.")
+    m1, t = TA.gemini(key, models, f"{rules}\n\nReturn JSON {{cues: [...]}}.\n\nENGLISH CUES:\n{json.dumps(en, ensure_ascii=False)}", LIST)
+    m2, v = TA.gemini(key, models, f"You are an independent senior {lang} subtitle editor. Compare cue by cue with the English and fix every "
+                      f"mistranslation, omission, addition, wrong term, register error and English left. {rules}\nReturn verdict, issues and the full corrected cue list.\n\n"
+                      f"ENGLISH CUES:\n{json.dumps(en, ensure_ascii=False)}\n\n{lang.upper()} CUES:\n{json.dumps(t['cues'], ensure_ascii=False)}", VLIST)
+    cur, log = v["cues"], [f"translation {m1}", f"validation {m2}: {v['verdict']}, {len(v['issues'])} issues"]
+    fails = checks(en, cur)
+    for cycle in (1, 2):
+        if not fails:
+            break
+        _, f = TA.gemini(key, models, f"The {lang} subtitles failed these checks: {fails}. Correct them. {rules}\nReturn verdict FIXED, issues and the full cue list.\n\n"
+                         f"ENGLISH CUES:\n{json.dumps(en, ensure_ascii=False)}\n\n{lang.upper()} CUES:\n{json.dumps(cur, ensure_ascii=False)}", VLIST)
+        cur = f["cues"]; fails = checks(en, cur); log.append(f"correction {cycle}: {'passed' if not fails else fails}")
+    return cur, fails, log
+
+
+def translate(L, lane, lanes, mx):
+    key = os.environ.get("GEMINI_API_KEY") or sys.exit("GEMINI_API_KEY secret is not set")
+    models = [m for m in [os.environ.get("GEMINI_MODEL", "").strip()] if m] + TA.DEFAULT_MODELS
+    # the article translations go first: wait while any is not yet ok
+    pending = [f for f in glob.glob(f"{ROOT}/web_i18n/*/*.json") if jload(f, {}).get("status") != "ok"]
+    if pending:
+        print(f"{len(pending)} article translations still pending: subtitles wait for the next hourly run"); return
+    items = jload(f"{OUT}/inventory.json", {}).get("items") or inventory()
+    st_path = f"{OUT}/status_{L}_{lane}.json"
+    status = {}
+    for p in glob.glob(f"{OUT}/status_{L}_*.json"):
+        status.update(jload(p, {}))
+    todo = [i for i in items if status.get(i["name"], {}).get("status") != "ok"]
+    todo = [i for n, i in enumerate(todo) if n % lanes == lane][:mx]
+    print(f"{L} lane {lane}: {len(todo)} to translate")
+    mine = jload(st_path, {})
+    try:
+        for it in todo:
+            r = requests.get(BLOB + it["vtt"], timeout=60)
+            if r.status_code != 200:
+                print(f"  {it['name']}: English subtitles not reachable ({r.status_code})"); continue
+            cues = parse_vtt(r.content.decode("utf-8", "ignore"))
+            texts, fails, log = translate_one(key, models, L, it, cues)
+            ok = not fails
+            if ok:
+                dest = f"{OUT}/{L}/{it['vtt'][:-4]}.{L}.vtt"
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                open(dest, "w", encoding="utf-8").write(write_vtt(cues, texts))
+            mine[it["name"]] = {"status": "ok" if ok else "needs_attention", "checks": fails, "log": log, "vtt": it["vtt"],
+                                "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            json.dump(mine, open(st_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            print(f"  {it['name']}: {mine[it['name']]['status']} {fails if fails else ''}")
+    except TA.Quota as e:
+        print(f"Gemini free quota used up ({e}); continuing next hour"); sys.exit(QUOTA_EXIT)
+
+
+# ---------------- website storage ----------------
+def upload():
+    import publish_web as P
+    rec = jload(f"{OUT}/uploaded.json", {})
+    n = 0
+    for f in sorted(glob.glob(f"{OUT}/*/**/*.vtt", recursive=True)):
+        rel = os.path.relpath(f, OUT).split(os.sep, 1)[1]            # strip the language folder
+        mt = os.path.getmtime(f)
+        if rec.get(rel, {}).get("mtime") == mt and rec[rel].get("status") in (200, 201):
+            continue
+        code = P.az_put(rel, f, "text/vtt")[0]
+        rec[rel] = {"status": code, "mtime": mt, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}; n += 1
+        print(f"  {rel}: {code}")
+    json.dump(rec, open(f"{OUT}/uploaded.json", "w"), indent=1)
+    print(f"uploaded {n} subtitle files")
+
+
+# ---------------- YouTube ----------------
+def youtube():
+    import youtube_upload as Y
+    tok = Y.access_token()
+    h = {"Authorization": f"Bearer {tok}"}
+    done = jload(f"{OUT}/youtube.json", {})
+    # every upload on the channel, by title
+    ch = requests.get(f"{Y.YT}/channels", params={"part": "contentDetails", "mine": "true"}, headers=h, timeout=60).json()
+    up = ch["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+    vids, tokp = [], None
+    while True:
+        r = requests.get(f"{Y.YT}/playlistItems", params={"part": "snippet,status", "playlistId": up, "maxResults": 50, "pageToken": tokp or ""},
+                         headers=h, timeout=60).json()
+        vids += [(i["snippet"]["resourceId"]["videoId"], i["snippet"]["title"], i.get("status", {}).get("privacyStatus")) for i in r.get("items", [])]
+        tokp = r.get("nextPageToken")
+        if not tokp:
+            break
+    items = jload(f"{OUT}/inventory.json", {}).get("items", [])
+    norm = lambda s: re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+    for it in items:
+        want = norm(it["title"] + (" in 3 Minutes" if it["kind"] == "short" else ""))
+        match = [v for v in vids if v[2] == "public" and norm(v[1]).startswith(want) and ((" shorts" in norm(v[1])) == (it["kind"] == "short"))]
+        if not match or not it["title"]:
+            done.setdefault(it["name"], {})["youtube"] = "not found on the channel"; continue
+        vid = match[0][0]
+        done.setdefault(it["name"], {})["video_id"] = vid
+        for L, label in LANGS.items():
+            f = f"{OUT}/{L}/{it['vtt'][:-4]}.{L}.vtt"
+            if done[it["name"]].get(L) == "ok" or not os.path.exists(f):
+                continue
+            try:
+                boundary = "scaitechs-subs"
+                meta = json.dumps({"snippet": {"videoId": vid, "language": L, "name": label, "isDraft": False}})
+                body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n--{boundary}\r\n"
+                        f"Content-Type: text/vtt\r\n\r\n").encode() + open(f, "rb").read() + f"\r\n--{boundary}--".encode()
+                r = requests.post(f"{Y.YT_UP}/captions", params={"uploadType": "multipart", "part": "snippet"}, data=body, timeout=120,
+                                  headers={**h, "Content-Type": f"multipart/related; boundary={boundary}"})
+                if r.status_code == 403 and "quota" in r.text.lower():
+                    print("YouTube daily quota used up: the rest continues tomorrow"); json.dump(done, open(f"{OUT}/youtube.json", "w"), indent=1); return
+                done[it["name"]][L] = "ok" if r.status_code in (200, 201) else f"error {r.status_code}: {r.text[:150]}"
+            except Exception as e:
+                done[it["name"]][L] = f"error {e}"
+            print(f"  {it['name']} {L}: {done[it['name']][L]}")
+    json.dump(done, open(f"{OUT}/youtube.json", "w"), ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd"); ap.add_argument("lang", nargs="?")
+    ap.add_argument("--lane", type=int, default=0); ap.add_argument("--lanes", type=int, default=1); ap.add_argument("--max", type=int, default=100)
+    a = ap.parse_args()
+    {"inventory": inventory, "upload": upload, "youtube": youtube}.get(a.cmd, lambda: translate(a.lang, a.lane, a.lanes, a.max))()
