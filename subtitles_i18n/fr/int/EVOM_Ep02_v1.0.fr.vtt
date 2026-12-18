@@ -1,0 +1,387 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.305
+Guide de migration d' IBM Maximo 7.6 vers
+MRI Evolution,
+
+2
+00:00:05.305 --> 00:00:07.453
+épisode deux : périmètre,
+
+3
+00:00:07.453 --> 00:00:12.000
+critères métier et registre des
+exclusions.
+
+4
+00:00:12.000 --> 00:00:14.671
+Commencez par les critères métier.
+
+5
+00:00:14.671 --> 00:00:15.274
+Les emplacements,
+
+6
+00:00:15.274 --> 00:00:19.754
+les bâtiments et les actifs sont généralement
+déplacés lorsqu'ils sont actifs ou
+
+7
+00:00:19.754 --> 00:00:22.080
+en service et compris dans le périmètre ;
+
+8
+00:00:22.080 --> 00:00:25.182
+ceux qui sont mis hors service ou cédés
+restent sur place.
+
+9
+00:00:25.182 --> 00:00:29.231
+Les bons de travail sont déplacés lorsqu'ils
+sont encore ouverts : en attente,
+
+10
+00:00:29.231 --> 00:00:32.333
+approuvés, en cours ou suspendus.
+
+11
+00:00:32.333 --> 00:00:35.951
+Les travaux terminés, clôturés et annulés
+restent sur place, tout
+
+12
+00:00:35.951 --> 00:00:39.053
+comme tout élément marqué comme
+historique.
+
+13
+00:00:39.053 --> 00:00:42.154
+Les tâches suivent leur bon de travail
+parent.
+
+14
+00:00:42.154 --> 00:00:44.480
+Les bons de commande sont déplacés
+lorsqu'ils sont approuvés,
+
+15
+00:00:44.480 --> 00:00:46.807
+en cours ou partiellement reçus,
+
+16
+00:00:46.807 --> 00:00:49.477
+en utilisant uniquement la révision
+actuelle.
+
+17
+00:00:49.477 --> 00:00:52.234
+Les factures sont déplacées lorsqu'elles
+sont saisies,
+
+18
+00:00:52.234 --> 00:00:54.474
+approuvées ou en attente de paiement.
+
+19
+00:00:54.474 --> 00:00:57.662
+Et les données de référence suivent les
+références, et non le statut :
+
+20
+00:00:57.662 --> 00:01:02.056
+tout élément référencé par un
+enregistrement migré est déplacé avec lui.
+
+21
+00:01:02.056 --> 00:01:05.244
+Testez toujours les statuts via leurs
+valeurs internes,
+
+22
+00:01:05.244 --> 00:01:08.776
+jamais via les noms configurés par un
+client.
+
+23
+00:01:08.776 --> 00:01:12.055
+Chaque règle figure dans un registre des
+exclusions.
+
+24
+00:01:12.055 --> 00:01:17.014
+Il contient une ligne par règle : un
+identifiant avec une version,
+
+25
+00:01:17.014 --> 00:01:20.773
+un énoncé en français simple approuvé par
+le propriétaire des données,
+
+26
+00:01:20.773 --> 00:01:23.732
+la condition SQL exacte stockée sous forme
+de texte,
+
+27
+00:01:23.732 --> 00:01:26.291
+les objets enfants exclus avec elle et
+
+28
+00:01:26.291 --> 00:01:30.370
+l'endroit où les données exclues
+aboutissent dans l'archive.
+
+29
+00:01:30.370 --> 00:01:32.929
+À chaque exécution des règles,
+
+30
+00:01:32.929 --> 00:01:37.008
+le registre stocke également les clés de
+chaque enregistrement exclu.
+
+31
+00:01:37.008 --> 00:01:39.488
+C'est la partie importante.
+
+32
+00:01:39.488 --> 00:01:42.767
+Sans clés, une exclusion n'est qu'une
+affirmation.
+
+33
+00:01:42.767 --> 00:01:45.246
+Avec des clés, c'est une preuve.
+
+34
+00:01:45.246 --> 00:01:46.635
+Les règles interagissent.
+
+35
+00:01:46.635 --> 00:01:50.717
+Un bon de travail ouvert sur un actif
+inactif ou
+
+36
+00:01:50.717 --> 00:01:53.062
+un enregistrement de maintenance
+préventive planifiée actif
+
+37
+00:01:53.062 --> 00:01:55.407
+pointant vers un emplacement cédé
+
+38
+00:01:55.407 --> 00:01:58.967
+est capturé par deux règles
+contradictoires.
+
+39
+00:01:58.967 --> 00:02:03.049
+Par conséquent, chaque simulation produit
+un rapport de conflits et
+
+40
+00:02:03.049 --> 00:02:06.696
+chaque type de conflit est réglé avec
+
+41
+00:02:06.696 --> 00:02:09.388
+l'entreprise avant l'exécution suivante.
+
+42
+00:02:09.388 --> 00:02:11.646
+Trois départages sont courants.
+
+43
+00:02:11.646 --> 00:02:15.728
+Les travaux ouverts l'emportent : l'actif et
+l'emplacement sont également transférés,
+
+44
+00:02:15.728 --> 00:02:17.551
+signalés pour révision.
+
+45
+00:02:17.551 --> 00:02:21.112
+Les données de référence suivent les
+références, quel que soit leur statut.
+
+46
+00:02:21.112 --> 00:02:23.891
+Et l'exhaustivité l'emporte sur la
+propreté :
+
+47
+00:02:23.891 --> 00:02:26.670
+un bon de commande partiellement reçu est
+déplacé avec
+
+48
+00:02:26.670 --> 00:02:29.796
+ses lignes non réglées, sans jamais être
+abandonné silencieusement.
+
+49
+00:02:29.796 --> 00:02:32.705
+De nombreux programmes de gestion des
+installations sont migrés par phases,
+
+50
+00:02:32.705 --> 00:02:37.107
+par contrat, client ou région, plutôt que
+tous en même temps.
+
+51
+00:02:37.107 --> 00:02:40.409
+Attribuez donc à chaque règle de sélection
+un paramètre de périmètre,
+
+52
+00:02:40.409 --> 00:02:43.632
+tel que l'organisation, le site, la région
+ou le contrat.
+
+53
+00:02:43.632 --> 00:02:47.720
+Une phase ultérieure peut alors être
+extraite seule,
+
+54
+00:02:47.720 --> 00:02:50.236
+sans réexécuter la migration principale,
+et
+
+55
+00:02:50.236 --> 00:02:53.538
+chaque phase obtient son propre registre
+indiquant précisément
+
+56
+00:02:53.538 --> 00:02:55.975
+les critères reflétés par ses totaux.
+
+57
+00:02:55.975 --> 00:03:00.041
+Avant tout chargement, exécutez les
+contrôles de qualité des données.
+
+58
+00:03:00.041 --> 00:03:01.102
+Champs obligatoires :
+
+59
+00:03:01.102 --> 00:03:05.256
+un actif sans description ni type est
+corrigé,
+
+60
+00:03:05.256 --> 00:03:07.112
+doté d'une valeur par défaut ou rejeté.
+
+61
+00:03:07.112 --> 00:03:07.731
+Référentiel :
+
+62
+00:03:07.731 --> 00:03:12.327
+un actif situé dans un emplacement hors
+périmètre y intègre l'emplacement,
+
+63
+00:03:12.327 --> 00:03:14.183
+ou est rejeté.
+
+64
+00:03:14.183 --> 00:03:15.244
+Formats : les codes postaux,
+
+65
+00:03:15.244 --> 00:03:18.868
+les numéros de téléphone et les adresses
+e-mail sont nettoyés.
+
+66
+00:03:18.868 --> 00:03:20.370
+Correspondance de domaine :
+
+67
+00:03:20.370 --> 00:03:24.083
+une valeur Maximo sans valeur MRI
+Evolution correspondante
+
+68
+00:03:24.083 --> 00:03:27.707
+étend la table de correspondance ou est
+rejetée.
+
+69
+00:03:27.707 --> 00:03:28.767
+Doublons :
+
+70
+00:03:28.767 --> 00:03:33.275
+le même bâtiment détenu deux fois est
+fusionné avant le chargement.
+
+71
+00:03:33.275 --> 00:03:38.755
+Chaque contrôle consigne dans un journal
+des erreurs la règle, l'enregistrement,
+
+72
+00:03:38.755 --> 00:03:41.584
+l'action et la personne qui l'a approuvée,
+
+73
+00:03:41.584 --> 00:03:46.180
+car le nombre d'erreurs détectées avant la
+migration est
+
+74
+00:03:46.180 --> 00:03:50.688
+l'une des premières questions posées par
+tout comité de pilotage.
+
+75
+00:03:50.688 --> 00:03:53.074
+Cette vidéo fournit des informations
+générales,
+
+76
+00:03:53.074 --> 00:03:55.814
+et non des conseils professionnels ou
+juridiques.
+
+77
+00:03:55.814 --> 00:03:59.527
+Confirmez toujours les détails auprès des
+orientations officielles et de la
+
+78
+00:03:59.527 --> 00:04:00.941
+documentation du fournisseur.
+
+79
+00:04:00.941 --> 00:04:06.151
+Lisez l'article complet sur
+www.scaitechs.com, dans Insights.
+
+80
+00:04:06.151 --> 00:04:09.775
+Prochain épisode de la série, épisode
+trois :
+
+81
+00:04:09.775 --> 00:04:13.286
+Correspondance des objets et ordre de
+chargement.
+
+82
+00:04:13.286 --> 00:04:16.797
+Abonnez-vous pour suivre la série.
+
+83
+00:04:16.797 --> 00:04:19.175
+Merci d'avoir visionné cette vidéo.

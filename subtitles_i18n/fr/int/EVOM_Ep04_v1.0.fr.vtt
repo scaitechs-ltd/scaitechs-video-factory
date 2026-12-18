@@ -1,0 +1,395 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.703
+Guide de migration d'IBM Maximo 7.6 vers
+MRI Evolution,
+
+2
+00:00:05.703 --> 00:00:11.950
+épisode quatre : Architecture, options
+ETL, coûts et risques.
+
+3
+00:00:11.950 --> 00:00:14.427
+Voici une architecture de référence.
+
+4
+00:00:14.427 --> 00:00:17.784
+Extraction à partir d'un clone en lecture
+seule de la
+
+5
+00:00:17.784 --> 00:00:20.341
+base de données d'IBM Maximo 7.6, jamais
+de la production,
+
+6
+00:00:20.341 --> 00:00:23.218
+en utilisant des vues SQL paramétrées par
+périmètre.
+
+7
+00:00:23.218 --> 00:00:26.574
+Déposez l'ensemble dans une zone de
+staging et de rapprochement,
+
+8
+00:00:26.574 --> 00:00:29.930
+avec l'instantané source, les tables de
+correspondance,
+
+9
+00:00:29.930 --> 00:00:32.408
+les journaux et le journal des erreurs.
+
+10
+00:00:32.408 --> 00:00:36.164
+Transformez avec la correspondance des
+valeurs et les barrières de qualité,
+
+11
+00:00:36.164 --> 00:00:39.520
+puis chargez dans MRI Evolution via les
+canaux d'importation
+
+12
+00:00:39.520 --> 00:00:42.397
+documentés par l'éditeur, environnement
+par environnement.
+
+13
+00:00:42.397 --> 00:00:46.153
+Ramenez un export de la cible dans la
+
+14
+00:00:46.153 --> 00:00:48.310
+zone de staging pour le rapprochement, et
+
+15
+00:00:48.310 --> 00:00:51.187
+déplacez l'historique exclu vers
+l'archive.
+
+16
+00:00:51.187 --> 00:00:54.943
+La zone de staging est le cœur de la
+conception :
+
+17
+00:00:54.943 --> 00:00:57.500
+elle rend chaque étape répétable, et
+
+18
+00:00:57.500 --> 00:01:02.375
+elle conserve la traçabilité de chaque
+simulation au même endroit.
+
+19
+00:01:02.375 --> 00:01:06.151
+Pour l'ETL, il n'y a pas un seul outil
+idéal.
+
+20
+00:01:06.151 --> 00:01:09.188
+Les scripts et vues SQL simples ne coûtent
+rien
+
+21
+00:01:09.188 --> 00:01:10.994
+de plus et sont transparents,
+
+22
+00:01:10.994 --> 00:01:14.770
+mais vous concevez vous-même
+l'orchestration et la journalisation.
+
+23
+00:01:14.770 --> 00:01:18.629
+SQL SERVER Integration Services est mature
+et bien journalisé,
+
+24
+00:01:18.629 --> 00:01:19.942
+mais vieillissant.
+
+25
+00:01:19.942 --> 00:01:22.979
+Les pipelines Azure Data Factory et
+Microsoft Fabric
+
+26
+00:01:22.979 --> 00:01:26.345
+sont gérés et évolutifs, avec des coûts à
+l'usage.
+
+27
+00:01:26.345 --> 00:01:30.203
+Databricks gère de très grands volumes et
+peut partager une
+
+28
+00:01:30.203 --> 00:01:32.009
+plate-forme avec l'archive,
+
+29
+00:01:32.009 --> 00:01:35.375
+mais il est lourd pour de petites charges.
+
+30
+00:01:35.375 --> 00:01:38.330
+Pentaho est open source et flexible.
+
+31
+00:01:38.330 --> 00:01:41.778
+Et les modèles de tableur sont familiers
+aux équipes CAFM,
+
+32
+00:01:41.778 --> 00:01:43.912
+mais sources d'erreurs en grand volume.
+
+33
+00:01:43.912 --> 00:01:46.129
+Une approche mixte est courante :
+
+34
+00:01:46.129 --> 00:01:48.755
+SQL pour l'extraction et le rapprochement,
+l'outil
+
+35
+00:01:48.755 --> 00:01:51.382
+de chargement de l'éditeur pour
+l'importation, et
+
+36
+00:01:51.382 --> 00:01:53.927
+un outil de pipeline pour l'orchestration.
+
+37
+00:01:53.927 --> 00:01:55.374
+Pour le staging, une
+
+38
+00:01:55.374 --> 00:01:58.948
+base de données SQL SERVER ou Azure SQL
+dédiée est
+
+39
+00:01:58.948 --> 00:02:02.011
+isolée et peu coûteuse à petite échelle.
+
+40
+00:02:02.011 --> 00:02:05.160
+Un lakehouse unifie le staging et
+l'archive,
+
+41
+00:02:05.160 --> 00:02:08.224
+mais ajoute de la complexité pour les
+petits programmes.
+
+42
+00:02:08.224 --> 00:02:09.670
+Quel que soit votre choix,
+
+43
+00:02:09.670 --> 00:02:13.244
+il doit recevoir des instantanés ou des
+exports de chaque
+
+44
+00:02:13.244 --> 00:02:15.031
+environnement MRI Evolution.
+
+45
+00:02:15.031 --> 00:02:18.180
+MRI Evolution est proposé comme un
+logiciel sur navigateur,
+
+46
+00:02:18.180 --> 00:02:19.627
+incluant le SaaS hébergé au Royaume-Uni,
+
+47
+00:02:19.627 --> 00:02:23.116
+où l'accès direct aux bases de données est
+généralement limité.
+
+48
+00:02:23.116 --> 00:02:26.264
+ convenez donc tôt, idéalement dans le
+contrat,
+
+49
+00:02:26.264 --> 00:02:28.562
+de la manière dont les fichiers de
+chargement sont soumis,
+
+50
+00:02:28.562 --> 00:02:31.711
+si des requêtes en lecture seule ou des
+exports planifiés sont
+
+51
+00:02:31.711 --> 00:02:33.583
+disponibles pour le rapprochement, et
+
+52
+00:02:33.583 --> 00:02:36.731
+de l'extraction de données fournie à
+
+53
+00:02:36.731 --> 00:02:38.944
+la fin du contrat.
+
+54
+00:02:38.944 --> 00:02:42.068
+Prévoyez six postes de coûts.
+
+55
+00:02:42.068 --> 00:02:46.300
+La licence d'IBM Maximo 7.6 pendant la
+double exploitation,
+
+56
+00:02:46.300 --> 00:02:50.935
+maintenant que le support régulier pour la
+version 7.6.1 est terminé.
+
+57
+00:02:50.935 --> 00:02:54.663
+L'abonnement à MRI Evolution et ses
+environnements,
+
+58
+00:02:54.663 --> 00:02:57.888
+car le nombre d'environnements de test
+
+59
+00:02:57.888 --> 00:03:00.507
+limite vos simulations.
+
+60
+00:03:00.507 --> 00:03:05.143
+L'équipe de migration, souvent composée de
+plusieurs organisations.
+
+61
+00:03:05.143 --> 00:03:08.266
+La plate-forme de staging et d'archive.
+
+62
+00:03:08.266 --> 00:03:10.987
+Le nettoyage des données par l'entreprise,
+
+63
+00:03:10.987 --> 00:03:13.607
+qui est fréquemment sous-estimé.
+
+64
+00:03:13.607 --> 00:03:17.335
+Et la mise hors service : construction et
+validation de l'archive,
+
+65
+00:03:17.335 --> 00:03:19.451
+et mise à jour des rapports.
+
+66
+00:03:19.451 --> 00:03:22.482
+Et cinq risques à gérer.
+
+67
+00:03:22.482 --> 00:03:27.077
+Différentes équipes possèdent la source et
+la cible, et
+
+68
+00:03:27.077 --> 00:03:28.739
+les transferts perdent des informations :
+
+69
+00:03:28.739 --> 00:03:32.748
+partagez une zone de rapprochement et un
+journal.
+
+70
+00:03:32.748 --> 00:03:34.899
+Les environnements cibles divergent :
+
+71
+00:03:34.899 --> 00:03:38.908
+vérifiez la parité des données de
+référence avant chaque chargement.
+
+72
+00:03:38.908 --> 00:03:43.014
+L'accès à la cible pour les contrôles est
+limité :
+
+73
+00:03:43.014 --> 00:03:47.023
+contractualisez les exports et effectuez
+le rapprochement à partir de ceux-ci.
+
+74
+00:03:47.023 --> 00:03:51.129
+Le périmètre s'élargit dans les phases
+ultérieures : paramétrez l'extraction,
+
+75
+00:03:51.129 --> 00:03:54.160
+avec un journal par phase.
+
+76
+00:03:54.160 --> 00:03:57.778
+Et les exports contiennent des données
+personnelles : chiffrez-les,
+
+77
+00:03:57.778 --> 00:04:02.275
+minimisez les champs personnels et
+définissez une période de conservation.
+
+78
+00:04:02.275 --> 00:04:04.915
+Cette vidéo fournit des informations
+générales,
+
+79
+00:04:04.915 --> 00:04:07.946
+et non des conseils professionnels ou
+juridiques.
+
+80
+00:04:07.946 --> 00:04:12.053
+Confirmez toujours les détails avec les
+directives officielles et la
+
+81
+00:04:12.053 --> 00:04:13.617
+documentation de l'éditeur.
+
+82
+00:04:13.617 --> 00:04:19.141
+Lisez l'article complet sur
+www.scaitechs.com, dans la section Insights.
+
+83
+00:04:19.141 --> 00:04:22.984
+Prochaine étape de la série, épisode cinq
+:
+
+84
+00:04:22.984 --> 00:04:26.106
+Cadre de rapprochement et contrôles.
+
+85
+00:04:26.106 --> 00:04:29.829
+Abonnez-vous pour suivre la série.
+
+86
+00:04:29.829 --> 00:04:32.351
+Merci d'avoir visionné cette vidéo.
