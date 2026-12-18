@@ -1,0 +1,337 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.503
+Guide de migration IBM Maximo 7.6 vers MRI
+Evolution,
+
+2
+00:00:05.503 --> 00:00:10.875
+épisode trois : Object Mapping and Load
+Order.
+
+3
+00:00:10.875 --> 00:00:13.649
+Conservez deux couches de mapping
+séparées,
+
+4
+00:00:13.649 --> 00:00:17.204
+dans la documentation et dans le code.
+
+5
+00:00:17.204 --> 00:00:21.713
+Le mapping structurel indique quelle table
+et quel champ IBM Maximo 7.6
+
+6
+00:00:21.713 --> 00:00:25.268
+alimente quelle entité et quel champ MRI
+Evolution.
+
+7
+00:00:25.268 --> 00:00:28.042
+Le mapping de valeurs traduit les statuts,
+classifications, corps de métier,
+
+8
+00:00:28.042 --> 00:00:32.030
+priorités et unités en valeurs de
+référence MRI Evolution.
+
+9
+00:00:32.030 --> 00:00:36.105
+Conservez les tables de mapping de valeurs
+comme des données de référence contrôlées,
+
+10
+00:00:36.105 --> 00:00:38.880
+propriété du métier et versionnées,
+
+11
+00:00:38.880 --> 00:00:41.134
+jamais enfouies dans des scripts.
+
+12
+00:00:41.134 --> 00:00:44.342
+Et préservez le code Maximo d'origine sur
+
+13
+00:00:44.342 --> 00:00:45.816
+chaque enregistrement migré,
+
+14
+00:00:45.816 --> 00:00:51.105
+afin que chacun puisse être retracé
+jusqu'à sa source.
+
+15
+00:00:51.105 --> 00:00:54.883
+Dans MRI Evolution, les enregistrements
+pointent les uns vers les autres.
+
+16
+00:00:54.883 --> 00:00:58.332
+Une tâche pointe vers son bâtiment, son
+emplacement, son actif,
+
+17
+00:00:58.332 --> 00:00:59.728
+son corps de métier et son client,
+
+18
+00:00:59.728 --> 00:01:03.177
+grâce à des identifiants que le système
+cible gère lui-même,
+
+19
+00:01:03.177 --> 00:01:07.365
+et qui peuvent différer d'un environnement
+à un autre.
+
+20
+00:01:07.365 --> 00:01:11.224
+Accordez-vous donc tôt avec votre
+fournisseur MRI Evolution sur la manière
+
+21
+00:01:11.224 --> 00:01:14.263
+dont les références seront résolues lors
+de chaque chargement,
+
+22
+00:01:14.263 --> 00:01:17.301
+en utilisant les outils d'importation
+documentés du fournisseur, et
+
+23
+00:01:17.301 --> 00:01:20.257
+testez l'approche dans chaque
+environnement.
+
+24
+00:01:20.257 --> 00:01:23.706
+Et ne réutilisez jamais de fichiers de
+chargement préparés d'un
+
+25
+00:01:23.706 --> 00:01:25.431
+environnement à un autre.
+
+26
+00:01:25.431 --> 00:01:28.161
+Chargez en sept vagues.
+
+27
+00:01:28.161 --> 00:01:32.046
+Premièrement, les données de référence :
+listes de valeurs, statuts, priorités,
+
+28
+00:01:32.046 --> 00:01:34.776
+corps de métier et types d'actifs.
+
+29
+00:01:34.776 --> 00:01:38.557
+Deuxièmement, les parties : clients,
+fournisseurs et techniciens.
+
+30
+00:01:38.557 --> 00:01:43.387
+Troisièmement, la structure : les bâtiments, puis
+les emplacements niveau par niveau.
+
+31
+00:01:43.387 --> 00:01:47.692
+Quatrièmement, les actifs, avec leurs
+attributs et compteurs.
+
+32
+00:01:47.692 --> 00:01:53.047
+Cinquièmement, les stocks, avec les soldes
+d'ouverture à la date de cutover.
+
+33
+00:01:53.047 --> 00:01:57.352
+Sixièmement, la maintenance préplanifiée :
+modèles de tâches et gammes.
+
+34
+00:01:57.352 --> 00:02:00.187
+Et enfin, les transactions ouvertes :
+tâches,
+
+35
+00:02:00.187 --> 00:02:02.917
+bons de commande et factures.
+
+36
+00:02:02.917 --> 00:02:07.223
+Vérifiez à la fin de chaque vague.
+
+37
+00:02:07.223 --> 00:02:12.158
+Une référence manquante trouvée dans la
+vague trois coûte peu ;
+
+38
+00:02:12.158 --> 00:02:16.988
+trouvée dans la vague sept, c'est un re-
+load.
+
+39
+00:02:16.988 --> 00:02:19.739
+Quelques notes par objet.
+
+40
+00:02:19.739 --> 00:02:21.247
+Bâtiments et emplacements :
+
+41
+00:02:21.247 --> 00:02:25.862
+Maximo détient chaque emplacement dans une
+seule table avec une hiérarchie,
+
+42
+00:02:25.862 --> 00:02:29.145
+tandis que MRI Evolution sépare les
+bâtiments des
+
+43
+00:02:29.145 --> 00:02:31.009
+emplacements qu'ils contiennent.
+
+44
+00:02:31.009 --> 00:02:33.848
+Décidez quel niveau devient le bâtiment,
+
+45
+00:02:33.848 --> 00:02:36.599
+puis remodelez les niveaux inférieurs.
+
+46
+00:02:36.599 --> 00:02:37.221
+Actifs :
+
+47
+00:02:37.221 --> 00:02:41.835
+attendez-vous à ce que de nombreuses classifications
+correspondent à un seul type d'actif, et
+
+48
+00:02:41.835 --> 00:02:44.586
+que certains attributs n'aient pas de
+cible.
+
+49
+00:02:44.586 --> 00:02:50.088
+Convenez d'une règle pour chaque attribut
+: mapper, fusionner, conserver comme note,
+
+50
+00:02:50.088 --> 00:02:51.951
+ou archiver uniquement.
+
+51
+00:02:51.951 --> 00:02:55.678
+Maintenance préplanifiée : transférez les dates de dernière
+réalisation et de prochaine échéance, ou
+
+52
+00:02:55.678 --> 00:03:01.091
+la cible générera une vague de travaux en
+retard dès le premier jour.
+
+53
+00:03:01.091 --> 00:03:06.061
+Testez d'abord trois mois de génération de
+planning sur un projet pilote.
+
+54
+00:03:06.061 --> 00:03:10.231
+Work orders : déplacez les travaux ouverts
+avec leur statut, leur priorité,
+
+55
+00:03:10.231 --> 00:03:12.095
+leurs dates et leurs références.
+
+56
+00:03:12.095 --> 00:03:15.378
+Et bons de commande : utilisez la révision
+actuelle,
+
+57
+00:03:15.378 --> 00:03:18.218
+transférez les quantités et valeurs en
+cours, et
+
+58
+00:03:18.218 --> 00:03:22.300
+conservez l'historique de réception et de
+paiement dans l'archive.
+
+59
+00:03:22.300 --> 00:03:26.100
+Trois documents permettent de garder le
+mapping sous contrôle : une
+
+60
+00:03:26.100 --> 00:03:28.995
+spécification de mapping par objet,
+versionnée ; les
+
+61
+00:03:28.995 --> 00:03:32.795
+tables de mapping de valeurs comme données
+de référence contrôlées ; et
+
+62
+00:03:32.795 --> 00:03:37.047
+un runbook de chargement par vague, avec
+pré-contrôles, étapes de chargement,
+
+63
+00:03:37.047 --> 00:03:38.946
+post-contrôles et retour arrière.
+
+64
+00:03:38.946 --> 00:03:41.389
+Cette vidéo fournit des informations
+générales,
+
+65
+00:03:41.389 --> 00:03:44.194
+et non des conseils professionnels ou
+juridiques.
+
+66
+00:03:44.194 --> 00:03:47.993
+Confirmez toujours les détails avec les
+recommandations officielles et la
+
+67
+00:03:47.993 --> 00:03:49.441
+documentation du fournisseur.
+
+68
+00:03:49.441 --> 00:03:54.792
+Lisez l'article complet sur
+www.scaitechs.com, dans Insights.
+
+69
+00:03:54.792 --> 00:04:00.259
+Prochain épisode de la série, épisode
+quatre : Architecture, ETL Options,
+
+70
+00:04:00.259 --> 00:04:02.701
+Costs and Risks.
+
+71
+00:04:02.701 --> 00:04:06.307
+Abonnez-vous pour suivre la série.
+
+72
+00:04:06.307 --> 00:04:08.750
+Merci d'avoir visionné.

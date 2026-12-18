@@ -1,0 +1,986 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.819
+Intégration de Maximo Application Suite 9,
+épisode cinq :
+
+2
+00:00:04.819 --> 00:00:10.289
+ce qui casse dans les intégrations de
+Maximo 7.6 vers
+
+3
+00:00:10.289 --> 00:00:13.675
+Maximo Application Suite 9.
+
+4
+00:00:13.675 --> 00:00:17.841
+Lorsque les organisations planifient le
+passage de Maximo 7.6 à
+
+5
+00:00:17.841 --> 00:00:19.791
+Maximo Application Suite 9,
+
+6
+00:00:19.791 --> 00:00:24.312
+les intégrations sont rarement le premier
+élément sur la liste.
+
+7
+00:00:24.312 --> 00:00:27.059
+Elles prennent souvent le plus de temps.
+
+8
+00:00:27.059 --> 00:00:30.339
+Non pas que le framework d'intégration
+change beaucoup :
+
+9
+00:00:30.339 --> 00:00:33.973
+les structures d'objets, les canaux et la
+logique sont conservés.
+
+10
+00:00:33.973 --> 00:00:38.139
+C'est parce que presque chaque changement
+se produit au
+
+11
+00:00:38.139 --> 00:00:40.532
+niveau de la frontière d'une interface, et
+
+12
+00:00:40.532 --> 00:00:45.496
+chaque frontière a un partenaire avec son
+propre calendrier de version.
+
+13
+00:00:45.496 --> 00:00:51.025
+La porte d'entrée est le changement qui
+touche le plus de partenaires.
+
+14
+00:00:51.025 --> 00:00:52.565
+Dans Maximo 7.6,
+
+15
+00:00:52.565 --> 00:00:55.919
+les clients sans interface graphique
+envoyaient couramment un en-tête MAXAUTH,
+
+16
+00:00:55.919 --> 00:00:59.635
+utilisaient une authentification basique
+ou maintenaient une session.
+
+17
+00:00:59.635 --> 00:01:02.082
+Dans Maximo Application Suite 9,
+
+18
+00:01:02.082 --> 00:01:06.251
+ces options ne sont pas disponibles pour
+les appels API.
+
+19
+00:01:06.251 --> 00:01:09.604
+Les utilisateurs sont gérés par la suite,
+et
+
+20
+00:01:09.604 --> 00:01:14.317
+les appels d'intégration utilisent une clé
+API Manage dans un en-tête,
+
+21
+00:01:14.317 --> 00:01:18.033
+avec des jetons OIDC également documentés
+pour REST.
+
+22
+00:01:18.033 --> 00:01:22.293
+La FAQ Manage d'IBM indique que
+l'intégration
+
+23
+00:01:22.293 --> 00:01:25.193
+HTTP et SOAP entrante nécessite également
+une clé API,
+
+24
+00:01:25.193 --> 00:01:29.815
+de sorte que même les interfaces qui n'ont
+jamais utilisé REST sont affectées.
+
+25
+00:01:29.815 --> 00:01:32.171
+Les URL changent également.
+
+26
+00:01:32.171 --> 00:01:36.884
+Manage est accessible via un nom d'hôte
+construit à partir de
+
+27
+00:01:36.884 --> 00:01:39.331
+l'espace de travail et du domaine de la
+suite,
+
+28
+00:01:39.331 --> 00:01:42.594
+plutôt que d'un serveur d'application
+fixe.
+
+29
+00:01:42.594 --> 00:01:44.588
+Les configurations des partenaires, les
+entrées DNS,
+
+30
+00:01:44.588 --> 00:01:47.941
+les règles de pare-feu et la documentation
+doivent toutes être mises à jour,
+
+31
+00:01:47.941 --> 00:01:53.017
+confirmez donc les noms d'hôtes exacts
+auprès de l'équipe de la plateforme.
+
+32
+00:01:53.017 --> 00:01:57.730
+Les clients utilisant toujours la legacy
+REST API sous /maxrest doivent
+
+33
+00:01:57.730 --> 00:02:02.352
+être réécrits vers l'API JSON actuelle sur
+/maximo/api.
+
+34
+00:02:02.352 --> 00:02:05.705
+Les clients utilisant RMI ne sont pas pris
+en charge, et
+
+35
+00:02:05.705 --> 00:02:07.609
+doivent également être réécrits.
+
+36
+00:02:07.609 --> 00:02:12.684
+Signalez les deux en amont, car la reprise
+du code incombe au partenaire.
+
+37
+00:02:12.684 --> 00:02:15.910
+À l'intérieur de Manage, le code Java
+personnalisé utilisé par les intégrations,
+
+38
+00:02:15.910 --> 00:02:19.571
+tel que les classes de traitement, les
+user exits et les gestionnaires,
+
+39
+00:02:19.571 --> 00:02:24.453
+ne va plus dans un fichier EAR sur un
+serveur d'application.
+
+40
+00:02:24.453 --> 00:02:26.371
+Dans Maximo Application Suite,
+
+41
+00:02:26.371 --> 00:02:30.033
+il est empaqueté dans une archive de
+personnalisation référencée
+
+42
+00:02:30.033 --> 00:02:32.387
+dans la configuration Manage, et
+
+43
+00:02:32.387 --> 00:02:35.525
+chaque modification implique une
+reconstruction pilotée par l'opérateur.
+
+44
+00:02:35.525 --> 00:02:37.443
+Examinez chaque classe, et
+
+45
+00:02:37.443 --> 00:02:40.233
+déplacez la logique vers des scripts
+d'automatisation
+
+46
+00:02:40.233 --> 00:02:42.151
+lorsque cela est pratique,
+
+47
+00:02:42.151 --> 00:02:45.726
+ce qui supprime la reconstruction lors des
+changements futurs.
+
+48
+00:02:45.726 --> 00:02:49.300
+Le bus d'intégration de services WebSphere
+a disparu.
+
+49
+00:02:49.300 --> 00:02:52.962
+Les files d'attente proviennent du
+fournisseur JMS Liberty intégré,
+
+50
+00:02:52.962 --> 00:02:57.844
+d'un fournisseur JMS externe tel qu'IBM MQ
+ou de Kafka.
+
+51
+00:02:57.844 --> 00:03:00.198
+Recréez la configuration des files
+d'attente, et
+
+52
+00:03:00.198 --> 00:03:03.772
+examinez le comportement des files
+d'attente séquentielles et continues.
+
+53
+00:03:03.772 --> 00:03:08.742
+Établissez ensuite un plan pour vider les
+anciennes files d'attente lors du cutover,
+
+54
+00:03:08.742 --> 00:03:13.188
+afin qu'aucun message ne soit perdu ou
+traité deux fois.
+
+55
+00:03:13.188 --> 00:03:15.542
+Si Kafka est choisi,
+
+56
+00:03:15.542 --> 00:03:18.767
+l'équipe des opérations doit apprendre ses
+différences :
+
+57
+00:03:18.767 --> 00:03:21.557
+les messages expirent avec la rétention
+des rubriques au lieu
+
+58
+00:03:21.557 --> 00:03:23.475
+d'être supprimés, et
+
+59
+00:03:23.475 --> 00:03:25.829
+les messages échoués sont ignorés grâce à
+
+60
+00:03:25.829 --> 00:03:27.224
+Message Reprocessing.
+
+61
+00:03:27.224 --> 00:03:29.633
+Passons ensuite aux frontières de la
+plateforme.
+
+62
+00:03:29.633 --> 00:03:30.282
+Certificats :
+
+63
+00:03:30.282 --> 00:03:33.710
+les chaînes de certificats des partenaires
+passent du
+
+64
+00:03:33.710 --> 00:03:38.064
+trust store WebSphere à des fichiers PEM
+importés dans
+
+65
+00:03:38.064 --> 00:03:39.547
+la configuration de l'espace de travail
+Manage.
+
+66
+00:03:39.547 --> 00:03:42.512
+Collectez chaque chaîne, importez-la et
+
+67
+00:03:42.512 --> 00:03:44.921
+testez chaque point de terminaison
+sortant.
+
+68
+00:03:44.921 --> 00:03:45.569
+Fichiers :
+
+69
+00:03:45.569 --> 00:03:49.461
+les points de terminaison de fichiers et
+le répertoire global d'intégration passent
+
+70
+00:03:49.461 --> 00:03:53.723
+d'un disque de serveur à un volume
+persistant.
+
+71
+00:03:53.723 --> 00:03:56.224
+Les interfaces basées sur des fichiers
+doivent généralement être reconçues,
+
+72
+00:03:56.224 --> 00:04:00.116
+avec une couche d'intégration ou un
+transfert de fichiers géré
+
+73
+00:04:00.116 --> 00:04:03.451
+déplaçant les fichiers entre SFTP et
+Manage.
+
+74
+00:04:03.451 --> 00:04:04.563
+Réseau sortant :
+
+75
+00:04:04.563 --> 00:04:08.454
+les appels partent désormais des nœuds de
+travail OpenShift ou
+
+76
+00:04:08.454 --> 00:04:10.030
+d'une adresse de sortie,
+
+77
+00:04:10.030 --> 00:04:13.458
+de sorte que les partenaires doivent mettre à jour
+leurs listes d'autorisations, et
+
+78
+00:04:13.458 --> 00:04:15.867
+les paramètres de proxy doivent être
+vérifiés.
+
+79
+00:04:15.867 --> 00:04:19.295
+Les utilisateurs d'intégration sont gérés
+par la suite,
+
+80
+00:04:19.295 --> 00:04:23.650
+stockés dans la base de données Manage à
+partir de la version 9.2, et
+
+81
+00:04:23.650 --> 00:04:26.522
+peuvent nécessiter une attribution de
+licence.
+
+82
+00:04:26.522 --> 00:04:32.174
+C'est le bon moment pour remplacer les
+comptes puissants ou partagés.
+
+83
+00:04:32.174 --> 00:04:34.212
+Et la planification et la surveillance :
+
+84
+00:04:34.212 --> 00:04:39.030
+les tâches cron s'exécutent dans un lot
+cron sur OpenShift, et
+
+85
+00:04:39.030 --> 00:04:42.458
+la surveillance passe de la console
+WebSphere à
+
+86
+00:04:42.458 --> 00:04:45.423
+la surveillance OpenShift et aux journaux
+de pods acheminés,
+
+87
+00:04:45.423 --> 00:04:49.685
+de sorte que les alertes et les dashboards
+doivent être reconstruits.
+
+88
+00:04:49.685 --> 00:04:53.092
+Place maintenant à l'évaluation, en cinq
+étapes.
+
+89
+00:04:53.092 --> 00:04:56.025
+Étape 1 : constituer l'inventaire.
+
+90
+00:04:56.025 --> 00:04:59.527
+Répertoriez chaque client, canal, service
+d'entreprise, point de terminaison,
+
+91
+00:04:59.527 --> 00:05:03.028
+file d'attente, script, tâche cron et
+utilisateur d'intégration,
+
+92
+00:05:03.028 --> 00:05:06.057
+à partir de la configuration de chaque
+environnement,
+
+93
+00:05:06.057 --> 00:05:08.517
+plutôt qu'à partir de la documentation.
+
+94
+00:05:08.517 --> 00:05:12.019
+Les journaux de la passerelle et du
+serveur web révèlent des appelants
+
+95
+00:05:12.019 --> 00:05:16.845
+dont personne ne se souvient, en particulier les
+anciens clients REST et SOAP.
+
+96
+00:05:16.845 --> 00:05:20.820
+Les champs du catalogue de l'épisode
+quatre constituent
+
+97
+00:05:20.820 --> 00:05:23.280
+une bonne structure pour cela.
+
+98
+00:05:23.280 --> 00:05:26.118
+Étape 2 : évaluer l'impact.
+
+99
+00:05:26.118 --> 00:05:29.506
+Pour chaque interface, indiquez les zones
+concernées :
+
+100
+00:05:29.506 --> 00:05:33.351
+méthode d'authentification, dépendance
+d'URL, REST ou RMI hérité,
+
+101
+00:05:33.351 --> 00:05:36.281
+Java personnalisé, comportement des files
+d'attente, certificats, fichiers,
+
+102
+00:05:36.281 --> 00:05:38.661
+chemin réseau et utilisateur.
+
+103
+00:05:38.661 --> 00:05:42.965
+Une interface qui nécessite seulement une
+nouvelle clé et
+
+104
+00:05:42.965 --> 00:05:45.345
+une URL demande peu d'efforts.
+
+105
+00:05:45.345 --> 00:05:47.817
+Une interface avec du Java personnalisé,
+un
+
+106
+00:05:47.817 --> 00:05:52.120
+dépôt de fichiers et un partenaire sur une
+ancienne bibliothèque
+
+107
+00:05:52.120 --> 00:05:55.874
+cliente constitue un projet à part
+entière.
+
+108
+00:05:55.874 --> 00:06:00.185
+Étape 3 : convenir d'un plan de reprise
+avec chaque partenaire.
+
+109
+00:06:00.185 --> 00:06:03.313
+La majeure partie du travail se situe en
+dehors de Manage,
+
+110
+00:06:03.313 --> 00:06:07.285
+chaque partenaire a donc besoin d'une
+liste claire : nouvelle URL,
+
+111
+00:06:07.285 --> 00:06:11.258
+nouvelle méthode d'authentification avec
+transmission de clé via un coffre,
+
+112
+00:06:11.258 --> 00:06:13.541
+nouvelles adresses source à autoriser,
+
+113
+00:06:13.541 --> 00:06:16.161
+changements de certificats et dates de
+test.
+
+114
+00:06:16.161 --> 00:06:19.627
+Les partenaires ayant de longs cycles de
+publication passent en premier.
+
+115
+00:06:19.627 --> 00:06:22.670
+Étape 4 : le prouver en test.
+
+116
+00:06:22.670 --> 00:06:26.642
+Construisez une suite de régression
+d'appels REST et de messages MIF
+
+117
+00:06:26.642 --> 00:06:28.502
+pour chaque interface,
+
+118
+00:06:28.502 --> 00:06:32.052
+y compris les cas négatifs tels que des
+données erronées, une
+
+119
+00:06:32.052 --> 00:06:35.941
+mauvaise clé et un partenaire inactif.
+
+120
+00:06:35.941 --> 00:06:39.068
+Exécutez-la sur l'environnement de test
+mis à niveau,
+
+121
+00:06:39.068 --> 00:06:42.618
+puis à nouveau lors des pics de volume, et
+conservez-la :
+
+122
+00:06:42.618 --> 00:06:46.929
+elle devient le test de fumée après chaque
+mise à jour ultérieure.
+
+123
+00:06:46.929 --> 00:06:49.550
+Étape 5 : répéter le cutover.
+
+124
+00:06:49.550 --> 00:06:53.100
+Décidez de la manière dont les files
+d'attente sont vidées avant le changement,
+
+125
+00:06:53.100 --> 00:06:57.073
+de la façon dont les messages arrivant
+pendant la fenêtre sont retenus, et
+
+126
+00:06:57.073 --> 00:07:01.384
+si une interface s'exécute en parallèle
+pendant une période.
+
+127
+00:07:01.384 --> 00:07:04.934
+Convenez d'un point de retour en arrière
+avec chaque partenaire, et
+
+128
+00:07:04.934 --> 00:07:06.371
+chronométrez la répétition,
+
+129
+00:07:06.371 --> 00:07:10.682
+afin que la véritable fenêtre de cutover
+repose sur des faits avérés.
+
+130
+00:07:10.682 --> 00:07:12.569
+Selon notre expérience, les
+
+131
+00:07:12.569 --> 00:07:14.885
+changements côté Manage représentent
+rarement la
+
+132
+00:07:14.885 --> 00:07:17.544
+plus grande partie du travail.
+
+133
+00:07:17.544 --> 00:07:19.860
+Créer des utilisateurs d'intégration,
+émettre des clés,
+
+134
+00:07:19.860 --> 00:07:22.175
+importer des certificats et recréer des
+files d'attente
+
+135
+00:07:22.175 --> 00:07:24.405
+sont des tâches bien maîtrisées.
+
+136
+00:07:24.405 --> 00:07:27.493
+L'effort se concentre sur trois points.
+
+137
+00:07:27.493 --> 00:07:30.667
+Reprise du travail par le partenaire :
+chaque partenaire ayant utilisé MAXAUTH,
+
+138
+00:07:30.667 --> 00:07:34.698
+l'authentification basique ou l'API REST
+héritée doit
+
+139
+00:07:34.698 --> 00:07:39.072
+modifier et tester son client, selon son
+propre calendrier.
+
+140
+00:07:39.072 --> 00:07:40.102
+Les interfaces basées sur des fichiers,
+
+141
+00:07:40.102 --> 00:07:43.704
+qui nécessitent souvent une nouvelle
+conception de transfert plutôt
+
+142
+00:07:43.704 --> 00:07:45.934
+qu'un changement de configuration.
+
+143
+00:07:45.934 --> 00:07:47.392
+Et le Java personnalisé,
+
+144
+00:07:47.392 --> 00:07:52.281
+où chaque classe doit être réécrite sous
+forme de script, ou
+
+145
+00:07:52.281 --> 00:07:55.798
+empaquetée et reconstruite, puis testée en
+non-régression.
+
+146
+00:07:55.798 --> 00:07:58.457
+Certaines surprises reviennent
+régulièrement.
+
+147
+00:07:58.457 --> 00:08:01.630
+Des interfaces que personne n'avait répertoriées
+apparaissent dans les journaux de la passerelle
+
+148
+00:08:01.630 --> 00:08:04.289
+pendant le premier cycle de test.
+
+149
+00:08:04.289 --> 00:08:07.463
+La modification de la liste d'autorisations d'un
+partenaire nécessite une demande
+
+150
+00:08:07.463 --> 00:08:09.693
+de changement qui prend des semaines.
+
+151
+00:08:09.693 --> 00:08:14.153
+Une file d'attente séquentielle qui n'a
+jamais connu d'erreurs se bloque dès le
+
+152
+00:08:14.153 --> 00:08:16.469
+premier mauvais message en test,
+
+153
+00:08:16.469 --> 00:08:19.556
+car la gestion des erreurs n'a jamais été
+conçue.
+
+154
+00:08:19.556 --> 00:08:24.017
+Et la surveillance qui consistait
+auparavant à regarder une
+
+155
+00:08:24.017 --> 00:08:25.904
+console n'a pas d'équivalent,
+
+156
+00:08:25.904 --> 00:08:29.849
+tant que les alertes ne sont pas
+construites sur la nouvelle plateforme.
+
+157
+00:08:29.849 --> 00:08:33.154
+Une check-list pour le plan.
+
+158
+00:08:33.154 --> 00:08:38.058
+Inventaire complet pour chaque environnement,
+avec des propriétaires désignés.
+
+159
+00:08:38.058 --> 00:08:42.002
+Authentification connue pour chaque client, avec
+signalement des clients MAXAUTH,
+
+160
+00:08:42.002 --> 00:08:45.840
+basiques et REST hérités.
+
+161
+00:08:45.840 --> 00:08:51.276
+Clés API planifiées par partenaire, avec
+expiration et rotation.
+
+162
+00:08:51.276 --> 00:08:56.713
+Nouvelles URL communiquées, et
+modifications DNS et de pare-feu soumises.
+
+163
+00:08:56.713 --> 00:09:01.084
+Code Java personnalisé converti en scripts
+ou empaqueté.
+
+164
+00:09:01.084 --> 00:09:05.988
+Fournisseur de files d'attente configuré,
+et plan de vidage rédigé.
+
+165
+00:09:05.988 --> 00:09:09.293
+Chaînes de certificats importées et
+testées.
+
+166
+00:09:09.293 --> 00:09:11.531
+Interfaces de fichiers reconçues.
+
+167
+00:09:11.531 --> 00:09:15.369
+Adresses de sortie convenues et listes
+d'autorisations mises à jour.
+
+168
+00:09:15.369 --> 00:09:17.608
+Clients non pris en charge réécrits.
+
+169
+00:09:17.608 --> 00:09:21.445
+Paramètres de suivi, de retraitement et de
+purge réappliqués.
+
+170
+00:09:21.445 --> 00:09:25.816
+Suite de régression validée, y compris au
+volume de pointe.
+
+171
+00:09:25.816 --> 00:09:27.522
+Surveillance reconstruite.
+
+172
+00:09:27.522 --> 00:09:30.933
+Et plans de retour en arrière et
+d'exécution parallèle convenus
+
+173
+00:09:30.933 --> 00:09:33.172
+avec chaque partenaire.
+
+174
+00:09:33.172 --> 00:09:37.649
+Consultez également les notes de version
+d'IBM pour le correctif
+
+175
+00:09:37.649 --> 00:09:40.954
+spécifique que vous ciblez.
+
+176
+00:09:40.954 --> 00:09:43.832
+Les correctifs modifient des détails, et
+
+177
+00:09:43.832 --> 00:09:47.670
+les notes de version font autorité.
+
+178
+00:09:47.670 --> 00:09:49.480
+Pour les interfaces à haut risque,
+
+179
+00:09:49.480 --> 00:09:52.936
+un court run parallèle réduit la pression
+sur le
+
+180
+00:09:52.936 --> 00:09:54.253
+week-end de cutover.
+
+181
+00:09:54.253 --> 00:09:55.240
+En sortie, un
+
+182
+00:09:55.240 --> 00:09:59.519
+canal de publication sur la nouvelle plateforme
+peut envoyer des données vers le
+
+183
+00:09:59.519 --> 00:10:02.975
+point de terminaison de test d'un partenaire
+pendant que le système Maximo 7.6
+
+184
+00:10:02.975 --> 00:10:04.374
+sert toujours la production,
+
+185
+00:10:04.374 --> 00:10:07.830
+afin que le partenaire voie les formats de
+message et les
+
+186
+00:10:07.830 --> 00:10:09.970
+volumes réels avant le basculement.
+
+187
+00:10:09.970 --> 00:10:10.957
+En entrée,
+
+188
+00:10:10.957 --> 00:10:15.647
+un partenaire peut pointer une copie de
+son client vers l'environnement de test
+
+189
+00:10:15.647 --> 00:10:18.280
+mis à niveau avec des données de type
+production, et
+
+190
+00:10:18.280 --> 00:10:20.831
+comparer les résultats enregistrement par
+enregistrement.
+
+191
+00:10:20.831 --> 00:10:23.053
+Aucun des deux ne remplace la suite de
+régression,
+
+192
+00:10:23.053 --> 00:10:26.098
+mais les deux détectent des problèmes de
+mapping et d'authentification
+
+193
+00:10:26.098 --> 00:10:28.237
+que les tests synthétiques manquent.
+
+194
+00:10:28.237 --> 00:10:31.396
+Nous exécutons l'inventaire et
+l'évaluation de l'impact en amont,
+
+195
+00:10:31.396 --> 00:10:34.180
+idéalement avant que le plan de mise à
+niveau ne soit figé,
+
+196
+00:10:34.180 --> 00:10:37.339
+car la liste de reprise des partenaires
+fixe souvent
+
+197
+00:10:37.339 --> 00:10:38.543
+le chemin critique.
+
+198
+00:10:38.543 --> 00:10:42.078
+Nous convenons ensuite du plan de reprise
+avec chaque partenaire,
+
+199
+00:10:42.078 --> 00:10:44.861
+construisons la suite de régression sur le
+premier
+
+200
+00:10:44.861 --> 00:10:46.516
+environnement de test mis à niveau, et
+
+201
+00:10:46.516 --> 00:10:49.977
+utilisons chaque répétition pour
+raccourcir la fenêtre de cutover.
+
+202
+00:10:49.977 --> 00:10:52.760
+Au moment où la date est réservée,
+
+203
+00:10:52.760 --> 00:10:55.543
+chaque interface a un propriétaire, un
+changement,
+
+204
+00:10:55.543 --> 00:10:57.123
+un test et une solution de repli connus.
+
+205
+00:10:57.123 --> 00:11:00.787
+L'article complet, avec la check-list
+d'évaluation,
+
+206
+00:11:00.787 --> 00:11:03.857
+se trouve sur scaitechs.com, dans
+Insights.
+
+207
+00:11:03.857 --> 00:11:06.431
+Cela conclut la série.
+
+208
+00:11:06.431 --> 00:11:09.600
+Chaque épisode se trouve dans la playlist,
+
+209
+00:11:09.600 --> 00:11:12.175
+en commençant par l'épisode zéro.
+
+210
+00:11:12.175 --> 00:11:15.244
+Abonnez-vous pour la prochaine série.
+
+211
+00:11:15.244 --> 00:11:17.324
+Merci d'avoir visionné cette vidéo.
