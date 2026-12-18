@@ -49,7 +49,7 @@ jobs:
           git add subtitles_i18n web_i18n 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "Subtitles ${{ matrix.lang }} lane ${{ matrix.lane }} [subtitles]"
-          for i in 1 2 3 4 5 6 7 8; do git pull --rebase -q && git push -q && break; sleep $((5 + i * 3)); done
+          for i in 1 2 3 4 5 6 7 8; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((5 + i * 3)); done
 
   publish:
     needs: translate
@@ -89,4 +89,4 @@ jobs:
           git add subtitles_i18n 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "Subtitles published [subtitles]"
-          for i in 1 2 3 4 5 6; do git pull --rebase -q && git push -q && break; sleep 7; done
+          for i in 1 2 3 4 5 6; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep 7; done

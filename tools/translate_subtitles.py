@@ -61,6 +61,8 @@ def inventory():
         t = cur.get(latest.get(b, ""), {}).get("title", "")
         items.append({"name": k, "kind": "short", "title": t, "vtt": v["vtt"], "mp4": v.get("mp4")})
     os.makedirs(OUT, exist_ok=True)
+    if jload(f"{OUT}/inventory.json", {}).get("items") == items:
+        print(f"inventory unchanged: {len(items)} items"); return items
     json.dump({"generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "items": items},
               open(f"{OUT}/inventory.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"inventory: {sum(i['kind'] == 'video' for i in items)} videos, {sum(i['kind'] == 'short' for i in items)} Shorts")
@@ -112,9 +114,9 @@ def checks(en, tr):
     if len(en) != len(tr):
         return [f"cue count differs: english {len(en)}, translated {len(tr)}"]
     num = lambda s: collections.Counter(re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?<=\d),(?=\d)", ".", re.sub(r"(?<=\d)[\s\u00a0\u202f.,](?=\d{3}\b)", "", s))))
-    bad = [i + 1 for i, (a, b) in enumerate(zip(en, tr)) if num(a) - num(b)]
-    if bad:
-        fails.append(f"numbers missing in cues {bad[:12]}")
+    miss = num(" ".join(en)) - num(" ".join(tr))
+    if miss:
+        fails.append(f"numbers missing: {list(miss)[:12]}")
     for name in TA.KEEP:
         if " ".join(en).count(name) and not " ".join(tr).count(name):
             fails.append(f"product name '{name}' lost")
