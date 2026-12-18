@@ -1,0 +1,392 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.703
+Guía de migración de IBM Maximo 7.6 a MRI
+Evolution,
+
+2
+00:00:05.703 --> 00:00:11.950
+episodio cuatro: Arquitectura, opciones de
+ETL, costes y riesgos.
+
+3
+00:00:11.950 --> 00:00:14.427
+Aquí tiene una arquitectura de referencia.
+
+4
+00:00:14.427 --> 00:00:17.784
+Extraiga de un clon de solo lectura de la
+
+5
+00:00:17.784 --> 00:00:20.341
+base de datos de IBM Maximo 7.6, nunca de
+producción,
+
+6
+00:00:20.341 --> 00:00:23.218
+utilizando vistas SQL parametrizadas por
+alcance.
+
+7
+00:00:23.218 --> 00:00:26.574
+Deposite todo en un área de ensayo y
+conciliación,
+
+8
+00:00:26.574 --> 00:00:29.930
+con la instantánea de origen, las tablas
+de mapeo,
+
+9
+00:00:29.930 --> 00:00:32.408
+los registros y el registro de errores.
+
+10
+00:00:32.408 --> 00:00:36.164
+Transforme con el mapeo de valores y los
+controles de calidad,
+
+11
+00:00:36.164 --> 00:00:39.520
+luego cargue en MRI Evolution a través de
+las rutas de importación
+
+12
+00:00:39.520 --> 00:00:42.397
+documentadas del proveedor, entorno por
+entorno.
+
+13
+00:00:42.397 --> 00:00:46.153
+Traiga una exportación del destino de
+vuelta al
+
+14
+00:00:46.153 --> 00:00:48.310
+área de ensayo para la conciliación, y
+
+15
+00:00:48.310 --> 00:00:51.187
+mueva el historial excluido al archivo.
+
+16
+00:00:51.187 --> 00:00:54.943
+El área de ensayo es el corazón del
+diseño:
+
+17
+00:00:54.943 --> 00:00:57.500
+hace que cada paso sea repetible, y
+
+18
+00:00:57.500 --> 00:01:02.375
+mantiene la evidencia de cada simulacro en
+un solo lugar.
+
+19
+00:01:02.375 --> 00:01:06.151
+Para ETL no hay una sola herramienta
+correcta.
+
+20
+00:01:06.151 --> 00:01:09.188
+Los scripts y vistas de SQL planos no
+cuestan nada
+
+21
+00:01:09.188 --> 00:01:10.994
+adicional y son transparentes,
+
+22
+00:01:10.994 --> 00:01:14.770
+pero usted mismo construye la orquestación
+y el registro.
+
+23
+00:01:14.770 --> 00:01:18.629
+SQL SERVER Integration Services es maduro
+y está bien registrado,
+
+24
+00:01:18.629 --> 00:01:19.942
+pero está envejeciendo.
+
+25
+00:01:19.942 --> 00:01:22.979
+Los pipelines de Azure Data Factory y
+Microsoft Fabric
+
+26
+00:01:22.979 --> 00:01:26.345
+están administrados y son escalables, con
+costes por consumo.
+
+27
+00:01:26.345 --> 00:01:30.203
+Databricks maneja volúmenes muy grandes y
+puede compartir una
+
+28
+00:01:30.203 --> 00:01:32.009
+plataforma con el archivo,
+
+29
+00:01:32.009 --> 00:01:35.375
+pero es pesado para cargas pequeñas.
+
+30
+00:01:35.375 --> 00:01:38.330
+Pentaho es de código abierto y flexible.
+
+31
+00:01:38.330 --> 00:01:41.778
+Y las plantillas de hojas de cálculo son
+familiares para los equipos de CAFM,
+
+32
+00:01:41.778 --> 00:01:43.912
+pero propensas a errores con volumen.
+
+33
+00:01:43.912 --> 00:01:46.129
+Un enfoque mixto es común:
+
+34
+00:01:46.129 --> 00:01:48.755
+SQL para la extracción y la conciliación,
+el
+
+35
+00:01:48.755 --> 00:01:51.382
+cargador del proveedor para la
+importación, y
+
+36
+00:01:51.382 --> 00:01:53.927
+una herramienta de pipeline para
+orquestar.
+
+37
+00:01:53.927 --> 00:01:55.374
+Para el ensayo, una
+
+38
+00:01:55.374 --> 00:01:58.948
+base de datos dedicada de SQL SERVER o
+Azure SQL es
+
+39
+00:01:58.948 --> 00:02:02.011
+aislada y económica a pequeña escala.
+
+40
+00:02:02.011 --> 00:02:05.160
+Un lakehouse unifica el ensayo y el
+archivo,
+
+41
+00:02:05.160 --> 00:02:08.224
+pero añade complejidad para programas
+pequeños.
+
+42
+00:02:08.224 --> 00:02:09.670
+Elija lo que elija,
+
+43
+00:02:09.670 --> 00:02:13.244
+debe recibir instantáneas o exportaciones
+de cada
+
+44
+00:02:13.244 --> 00:02:15.031
+entorno de MRI Evolution.
+
+45
+00:02:15.031 --> 00:02:18.180
+MRI Evolution se ofrece como software
+basado en navegador,
+
+46
+00:02:18.180 --> 00:02:19.627
+incluyendo SaaS alojado en el Reino Unido,
+
+47
+00:02:19.627 --> 00:02:23.116
+donde el acceso directo a la base de datos
+suele estar limitado.
+
+48
+00:02:23.116 --> 00:02:26.264
+Así que acuerde pronto, idealmente en el
+contrato,
+
+49
+00:02:26.264 --> 00:02:28.562
+cómo se envían los archivos de carga,
+
+50
+00:02:28.562 --> 00:02:31.711
+si hay consultas de solo lectura o
+exportaciones programadas
+
+51
+00:02:31.711 --> 00:02:33.583
+disponibles para la conciliación, y
+
+52
+00:02:33.583 --> 00:02:36.731
+qué extracción de datos se proporciona al
+
+53
+00:02:36.731 --> 00:02:38.944
+final del contrato.
+
+54
+00:02:38.944 --> 00:02:42.068
+Planifique seis líneas de coste.
+
+55
+00:02:42.068 --> 00:02:46.300
+La licencia de IBM Maximo 7.6 durante la
+ejecución dual,
+
+56
+00:02:46.300 --> 00:02:50.935
+ahora que el soporte regular para 7.6.1 ha
+finalizado.
+
+57
+00:02:50.935 --> 00:02:54.663
+La suscripción a MRI Evolution y sus
+entornos,
+
+58
+00:02:54.663 --> 00:02:57.888
+porque el número de entornos de prueba
+
+59
+00:02:57.888 --> 00:03:00.507
+limita sus simulacros.
+
+60
+00:03:00.507 --> 00:03:05.143
+El equipo de migración, a menudo compuesto
+por varias organizaciones.
+
+61
+00:03:05.143 --> 00:03:08.266
+La plataforma de ensayo y archivo.
+
+62
+00:03:08.266 --> 00:03:10.987
+La depuración de datos por parte de la
+empresa,
+
+63
+00:03:10.987 --> 00:03:13.607
+que a menudo se subestima.
+
+64
+00:03:13.607 --> 00:03:17.335
+Y el desmantelamiento: construcción y
+validación del archivo,
+
+65
+00:03:17.335 --> 00:03:19.451
+y redirección de informes.
+
+66
+00:03:19.451 --> 00:03:22.482
+Y cinco riesgos a gestionar.
+
+67
+00:03:22.482 --> 00:03:27.077
+Diferentes equipos poseen el origen y el
+destino, y
+
+68
+00:03:27.077 --> 00:03:28.739
+las transferencias pierden información:
+
+69
+00:03:28.739 --> 00:03:32.748
+comparta un área de conciliación y un
+registro.
+
+70
+00:03:32.748 --> 00:03:34.899
+Los entornos de destino se desvían:
+
+71
+00:03:34.899 --> 00:03:38.908
+compruebe la paridad de los datos de
+referencia antes de cada carga.
+
+72
+00:03:38.908 --> 00:03:43.014
+El acceso al destino para comprobaciones
+es limitado:
+
+73
+00:03:43.014 --> 00:03:47.023
+contrate exportaciones y concilie a partir
+de ellas.
+
+74
+00:03:47.023 --> 00:03:51.129
+El alcance crece en fases posteriores:
+parametrice la extracción,
+
+75
+00:03:51.129 --> 00:03:54.160
+con un registro por fase.
+
+76
+00:03:54.160 --> 00:03:57.778
+Y las extracciones contienen datos
+personales: cifrémelos,
+
+77
+00:03:57.778 --> 00:04:02.275
+minimice los campos personales y
+establezca un periodo de retención.
+
+78
+00:04:02.275 --> 00:04:04.915
+Este vídeo es información general,
+
+79
+00:04:04.915 --> 00:04:07.946
+no asesoramiento profesional ni legal.
+
+80
+00:04:07.946 --> 00:04:12.053
+Confirme siempre los detalles con la
+orientación oficial y la
+
+81
+00:04:12.053 --> 00:04:13.617
+documentación del proveedor.
+
+82
+00:04:13.617 --> 00:04:19.141
+Lea el artículo completo en
+www.scaitechs.com, en Insights.
+
+83
+00:04:19.141 --> 00:04:22.984
+Siguiente en la serie, episodio cinco:
+
+84
+00:04:22.984 --> 00:04:26.106
+Marco de conciliación y comprobaciones.
+
+85
+00:04:26.106 --> 00:04:29.829
+Suscríbase para seguir la serie.
+
+86
+00:04:29.829 --> 00:04:32.351
+Gracias por ver.

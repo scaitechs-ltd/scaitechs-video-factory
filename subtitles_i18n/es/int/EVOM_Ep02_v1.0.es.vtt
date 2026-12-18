@@ -1,0 +1,382 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.305
+Guía de migración de IBM Maximo 7.6 a MRI
+Evolution,
+
+2
+00:00:05.305 --> 00:00:07.453
+episodio dos: Alcance,
+
+3
+00:00:07.453 --> 00:00:12.000
+criterios de negocio y registro de
+exclusión.
+
+4
+00:00:12.000 --> 00:00:14.671
+Comience con los criterios de negocio.
+
+5
+00:00:14.671 --> 00:00:15.274
+Las ubicaciones,
+
+6
+00:00:15.274 --> 00:00:19.754
+los edificios y los activos suelen
+trasladarse cuando están activos o
+
+7
+00:00:19.754 --> 00:00:22.080
+en funcionamiento y dentro del alcance;
+
+8
+00:00:22.080 --> 00:00:25.182
+los dados de baja o descartados se quedan
+atrás.
+
+9
+00:00:25.182 --> 00:00:29.231
+Las órdenes de trabajo se trasladan cuando
+aún están abiertas: en espera,
+
+10
+00:00:29.231 --> 00:00:32.333
+aprobadas, en curso o retenidas.
+
+11
+00:00:32.333 --> 00:00:35.951
+El trabajo completado, cerrado y cancelado
+se queda atrás,
+
+12
+00:00:35.951 --> 00:00:39.053
+al igual que cualquier elemento marcado
+como histórico.
+
+13
+00:00:39.053 --> 00:00:42.154
+Las tareas siguen a su orden de trabajo
+principal.
+
+14
+00:00:42.154 --> 00:00:44.480
+Las órdenes de compra se trasladan cuando
+están aprobadas,
+
+15
+00:00:44.480 --> 00:00:46.807
+en curso o parcialmente recibidas,
+
+16
+00:00:46.807 --> 00:00:49.477
+utilizando únicamente la revisión actual.
+
+17
+00:00:49.477 --> 00:00:52.234
+Las facturas se trasladan cuando se
+introducen,
+
+18
+00:00:52.234 --> 00:00:54.474
+se aprueban o están pendientes de pago.
+
+19
+00:00:54.474 --> 00:00:57.662
+Y los datos maestros siguen las
+referencias, no el estado:
+
+20
+00:00:57.662 --> 00:01:02.056
+todo lo referido por un registro migrado
+se traslada con él.
+
+21
+00:01:02.056 --> 00:01:05.244
+Pruebe siempre los estados mediante sus
+valores internos,
+
+22
+00:01:05.244 --> 00:01:08.776
+nunca los nombres que un cliente haya
+configurado.
+
+23
+00:01:08.776 --> 00:01:12.055
+Cada regla se incluye en un registro de
+exclusión.
+
+24
+00:01:12.055 --> 00:01:17.014
+Contiene una fila por regla: un
+identificador con una versión,
+
+25
+00:01:17.014 --> 00:01:20.773
+una declaración en inglés sencillo
+aprobada por el propietario de los datos,
+
+26
+00:01:20.773 --> 00:01:23.732
+la condición SQL exacta almacenada como
+texto,
+
+27
+00:01:23.732 --> 00:01:26.291
+los objetos secundarios excluidos con ella
+y
+
+28
+00:01:26.291 --> 00:01:30.370
+dónde terminan los datos excluidos en el
+archivo.
+
+29
+00:01:30.370 --> 00:01:32.929
+Cada vez que se ejecutan las reglas,
+
+30
+00:01:32.929 --> 00:01:37.008
+el registro también almacena las claves de
+cada registro excluido.
+
+31
+00:01:37.008 --> 00:01:39.488
+Esa es la parte importante.
+
+32
+00:01:39.488 --> 00:01:42.767
+Sin claves, la exclusión es solo una
+afirmación.
+
+33
+00:01:42.767 --> 00:01:45.246
+Con claves, es una prueba.
+
+34
+00:01:45.246 --> 00:01:46.635
+Las reglas interactúan.
+
+35
+00:01:46.635 --> 00:01:50.717
+Una orden de trabajo abierta en un activo
+inactivo, o
+
+36
+00:01:50.717 --> 00:01:53.062
+un registro de mantenimiento preventivo
+activo
+
+37
+00:01:53.062 --> 00:01:55.407
+que apunta a una ubicación descartada,
+
+38
+00:01:55.407 --> 00:01:58.967
+es capturado por dos reglas que no
+coinciden.
+
+39
+00:01:58.967 --> 00:02:03.049
+Por lo tanto, cada simulacro produce un
+informe de conflictos, y
+
+40
+00:02:03.049 --> 00:02:06.696
+cada clase de conflicto se resuelve con el
+
+41
+00:02:06.696 --> 00:02:09.388
+negocio antes de la siguiente ejecución.
+
+42
+00:02:09.388 --> 00:02:11.646
+Tres desempates son habituales.
+
+43
+00:02:11.646 --> 00:02:15.728
+El trabajo abierto gana: el activo y la
+ubicación también se trasladan,
+
+44
+00:02:15.728 --> 00:02:17.551
+marcados para revisión.
+
+45
+00:02:17.551 --> 00:02:21.112
+Los datos maestros siguen las referencias,
+sea cual sea su estado.
+
+46
+00:02:21.112 --> 00:02:23.891
+Y la exhaustividad prevalece sobre el
+orden: una
+
+47
+00:02:23.891 --> 00:02:26.670
+orden de compra parcialmente recibida se
+traslada con
+
+48
+00:02:26.670 --> 00:02:29.796
+sus líneas pendientes, sin descartarse
+nunca en silencio.
+
+49
+00:02:29.796 --> 00:02:32.705
+Muchos programas de gestión de
+instalaciones se trasladan por fases,
+
+50
+00:02:32.705 --> 00:02:37.107
+por contrato, cliente o región, en lugar
+de todos a la vez.
+
+51
+00:02:37.107 --> 00:02:40.409
+Por lo tanto, proporcione a cada regla de
+selección un parámetro de alcance,
+
+52
+00:02:40.409 --> 00:02:43.632
+como organización, sitio, región o
+contrato.
+
+53
+00:02:43.632 --> 00:02:47.720
+Una fase posterior se puede extraer por sí
+sola,
+
+54
+00:02:47.720 --> 00:02:50.236
+sin volver a ejecutar la migración
+principal, y
+
+55
+00:02:50.236 --> 00:02:53.538
+cada fase obtiene su propio libro mayor
+que indica exactamente
+
+56
+00:02:53.538 --> 00:02:55.975
+qué criterios reflejan sus totales.
+
+57
+00:02:55.975 --> 00:03:00.041
+Antes de cualquier carga, ejecute las
+puertas de calidad de datos.
+
+58
+00:03:00.041 --> 00:03:01.102
+Campos obligatorios:
+
+59
+00:03:01.102 --> 00:03:05.256
+un activo sin descripción o tipo se
+corrige,
+
+60
+00:03:05.256 --> 00:03:07.112
+se establece por defecto o se rechaza.
+
+61
+00:03:07.112 --> 00:03:07.731
+Referencial:
+
+62
+00:03:07.731 --> 00:03:12.327
+un activo en una ubicación fuera de
+alcance incorpora la ubicación,
+
+63
+00:03:12.327 --> 00:03:14.183
+o es rechazado.
+
+64
+00:03:14.183 --> 00:03:15.244
+Formatos: códigos postales,
+
+65
+00:03:15.244 --> 00:03:18.868
+números de teléfono y direcciones de
+correo electrónico se depuran.
+
+66
+00:03:18.868 --> 00:03:20.370
+Mapeo de dominios:
+
+67
+00:03:20.370 --> 00:03:24.083
+un valor de Maximo sin un valor de MRI
+Evolution mapeado
+
+68
+00:03:24.083 --> 00:03:27.707
+amplía la tabla de mapeo o se rechaza.
+
+69
+00:03:27.707 --> 00:03:28.767
+Duplicados:
+
+70
+00:03:28.767 --> 00:03:33.275
+el mismo edificio registrado dos veces se
+fusiona antes de la carga.
+
+71
+00:03:33.275 --> 00:03:38.755
+Cada puerta escribe en un registro de
+errores con la regla, el registro,
+
+72
+00:03:38.755 --> 00:03:41.584
+la acción y quién lo aprobó,
+
+73
+00:03:41.584 --> 00:03:46.180
+porque el número de errores detectados
+antes de la migración es
+
+74
+00:03:46.180 --> 00:03:50.688
+una de las primeras preguntas que hace
+cualquier comité de dirección.
+
+75
+00:03:50.688 --> 00:03:53.074
+Este vídeo es información general,
+
+76
+00:03:53.074 --> 00:03:55.814
+no asesoramiento profesional ni legal.
+
+77
+00:03:55.814 --> 00:03:59.527
+Confirme siempre los detalles con la
+orientación oficial y la
+
+78
+00:03:59.527 --> 00:04:00.941
+documentación del proveedor.
+
+79
+00:04:00.941 --> 00:04:06.151
+Lea el artículo completo en
+www.scaitechs.com, en Insights.
+
+80
+00:04:06.151 --> 00:04:09.775
+Siguiente en la serie, episodio tres:
+
+81
+00:04:09.775 --> 00:04:13.286
+Mapeo de objetos y orden de carga.
+
+82
+00:04:13.286 --> 00:04:16.797
+Suscríbase para seguir la serie.
+
+83
+00:04:16.797 --> 00:04:19.175
+Gracias por ver el vídeo.
