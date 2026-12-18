@@ -1,0 +1,363 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.498
+Guía de migración de IBM Maximo 7.6 a MRI
+Evolution,
+
+2
+00:00:05.498 --> 00:00:07.069
+episodio siete:
+
+3
+00:00:07.069 --> 00:00:14.400
+Archivar los datos restantes y retirar IBM
+Maximo 7.6.
+
+4
+00:00:14.400 --> 00:00:16.335
+Tras una migración selectiva,
+
+5
+00:00:16.335 --> 00:00:19.590
+la mayor parte de los datos de IBM Maximo
+7.6 permanece:
+
+6
+00:00:19.590 --> 00:00:23.285
+órdenes de trabajo cerradas y canceladas,
+órdenes de compra completadas,
+
+7
+00:00:23.285 --> 00:00:26.980
+facturas pagadas y canceladas, activos y
+ubicaciones inactivos,
+
+8
+00:00:26.980 --> 00:00:29.267
+transacciones históricas y archivos
+adjuntos.
+
+9
+00:00:29.267 --> 00:00:33.842
+El archivo también debe conservar una
+copia de los registros
+
+10
+00:00:33.842 --> 00:00:37.009
+migrados tal como estaban en el cut-over.
+
+11
+00:00:37.009 --> 00:00:42.023
+De ese modo, el histórico y los datos
+actuales se pueden cruzar después, y
+
+12
+00:00:42.023 --> 00:00:43.519
+la ecuación E5 se cierra:
+
+13
+00:00:43.519 --> 00:00:47.214
+todo lo que estaba en el origen en el
+momento del bloqueo se archiva,
+
+14
+00:00:47.214 --> 00:00:49.501
+etiquetado con su categoría.
+
+15
+00:00:49.501 --> 00:00:52.194
+Existen cinco opciones de plataforma.
+
+16
+00:00:52.194 --> 00:00:55.408
+Databricks, con Delta Lake en
+almacenamiento cloud:
+
+17
+00:00:55.408 --> 00:00:59.926
+almacenamiento económico para cualquier
+volumen, con acceso SQL y Python,
+
+18
+00:00:59.926 --> 00:01:04.791
+but it needs views and access control for
+business users.
+
+19
+00:01:04.791 --> 00:01:07.136
+Microsoft Fabric o Azure Synapse,
+
+20
+00:01:07.136 --> 00:01:11.567
+bien integrados con Power BI y con
+capacidad de gobernanza.
+
+21
+00:01:11.567 --> 00:01:16.084
+Una base de datos Azure SQL o SQL SERVER
+de solo lectura: sencilla,
+
+22
+00:01:16.084 --> 00:01:18.430
+y los informes existentes se pueden
+reutilizar,
+
+23
+00:01:18.430 --> 00:01:21.123
+pero el coste aumenta con el tamaño.
+
+24
+00:01:21.123 --> 00:01:25.640
+Una copia completa de solo lectura de IBM
+Maximo 7.6: pantallas familiares,
+
+25
+00:01:25.640 --> 00:01:28.854
+pero la licencia y la infraestructura se
+mantienen,
+
+26
+00:01:28.854 --> 00:01:31.982
+por lo que es la opción más cara.
+
+27
+00:01:31.982 --> 00:01:34.762
+Y un producto comercial de retirada de
+aplicaciones,
+
+28
+00:01:34.762 --> 00:01:40.061
+con retención y bloqueo legal integrados,
+a cambio de un coste de licencia.
+
+29
+00:01:40.061 --> 00:01:43.380
+Construya el archivo en ocho pasos.
+
+30
+00:01:43.380 --> 00:01:48.544
+Bloquee IBM Maximo 7.6 como solo lectura
+tras el cut-over definitivo.
+
+31
+00:01:48.544 --> 00:01:51.494
+Exporte todas las tablas que deba
+conservar,
+
+32
+00:01:51.494 --> 00:01:53.892
+con metadatos y archivos adjuntos.
+
+33
+00:01:53.892 --> 00:01:56.381
+Vuelque las exportaciones sin modificar,
+
+34
+00:01:56.381 --> 00:01:59.240
+con sumas de comprobación y recuentos de
+filas.
+
+35
+00:01:59.240 --> 00:02:02.651
+Cree tablas conformadas basadas en las
+claves de Maximo,
+
+36
+00:02:02.651 --> 00:02:05.048
+añadiendo la categoría de cada registro.
+
+37
+00:02:05.048 --> 00:02:08.460
+Publique vistas de negocio: histórico de
+activos, ubicaciones, órdenes de trabajo,
+
+38
+00:02:08.460 --> 00:02:11.318
+órdenes de compra y facturas.
+
+39
+00:02:11.318 --> 00:02:14.730
+Redirija los informes que la gente todavía
+necesita, y
+
+40
+00:02:14.730 --> 00:02:18.049
+pruébelos frente al sistema antiguo.
+
+41
+00:02:18.049 --> 00:02:22.844
+Cierre la ecuación E5 por recuento, valor
+y muestra de hash, y
+
+42
+00:02:22.844 --> 00:02:24.319
+obtenga la aprobación.
+
+43
+00:02:24.319 --> 00:02:26.809
+A continuación, aplique retención, bloqueo
+legal,
+
+44
+00:02:26.809 --> 00:02:29.667
+roles de acceso y registro de auditoría.
+
+45
+00:02:29.667 --> 00:02:32.090
+Dado que cada registro migrado conserva su
+
+46
+00:02:32.090 --> 00:02:33.756
+código original de Maximo, el
+
+47
+00:02:33.756 --> 00:02:38.375
+archivo puede ser más útil de lo que jamás
+fue el sistema antiguo.
+
+48
+00:02:38.375 --> 00:02:41.555
+El historial completo de mantenimiento de
+un edificio procedente del archivo
+
+49
+00:02:41.555 --> 00:02:45.113
+puede coexistir con sus tareas actuales y
+el mantenimiento
+
+50
+00:02:45.113 --> 00:02:48.975
+planificado de MRI Evolution, en un único
+modelo de Power BI.
+
+51
+00:02:48.975 --> 00:02:50.830
+Para finalizar la licencia:
+
+52
+00:02:50.830 --> 00:02:54.791
+consiga que los propietarios de los datos
+y la gestión
+
+53
+00:02:54.791 --> 00:02:55.803
+de registros aprueben el archivo;
+
+54
+00:02:55.803 --> 00:02:59.765
+conserve una copia de seguridad cifrada
+final bajo la política de retención,
+
+55
+00:02:59.765 --> 00:03:03.305
+y pruebe la restauración una vez; retire
+integraciones, cuentas,
+
+56
+00:03:03.305 --> 00:03:05.160
+certificados y servidores, y
+
+57
+00:03:05.160 --> 00:03:09.122
+finalice los contratos de acuerdo con sus
+plazos de preaviso; y
+
+58
+00:03:09.122 --> 00:03:11.313
+presente un certificado de
+desmantelamiento.
+
+59
+00:03:11.313 --> 00:03:13.505
+Preste atención a cuatro errores comunes.
+
+60
+00:03:13.505 --> 00:03:15.781
+Exportar únicamente los registros
+excluidos,
+
+61
+00:03:15.781 --> 00:03:20.502
+y descubrir después que también necesita
+el histórico de los migrados.
+
+62
+00:03:20.502 --> 00:03:22.778
+Perder el significado de los estados,
+
+63
+00:03:22.778 --> 00:03:25.391
+así que exporte los dominios de sinónimos.
+
+64
+00:03:25.391 --> 00:03:26.824
+Olvidarse de los archivos adjuntos, o
+
+65
+00:03:26.824 --> 00:03:30.280
+de los enlaces que los vinculan a los
+registros.
+
+66
+00:03:30.280 --> 00:03:33.820
+Y alcanzar la fecha de fin de licencia
+antes de que el
+
+67
+00:03:33.820 --> 00:03:35.591
+archivo esté validado.
+
+68
+00:03:35.591 --> 00:03:39.890
+Construya el archivo en paralelo con la
+migración, no después.
+
+69
+00:03:39.890 --> 00:03:42.166
+Este vídeo ofrece información general,
+
+70
+00:03:42.166 --> 00:03:44.779
+no asesoramiento profesional ni legal.
+
+71
+00:03:44.779 --> 00:03:48.319
+Confirme siempre los detalles con la guía
+oficial y la
+
+72
+00:03:48.319 --> 00:03:49.668
+documentación del proveedor.
+
+73
+00:03:49.668 --> 00:03:54.274
+Lea el artículo completo en
+www.scaitechs.com, en Insights.
+
+74
+00:03:54.274 --> 00:03:58.479
+Con esto concluye la serie de la guía de
+migración
+
+75
+00:03:58.479 --> 00:04:01.083
+de IBM Maximo 7.6 a MRI Evolution.
+
+76
+00:04:01.083 --> 00:04:05.288
+Vea los demás episodios de la lista de
+reproducción y
+
+77
+00:04:05.288 --> 00:04:09.393
+consulte nuestras series relacionadas en
+el canal.
+
+78
+00:04:09.393 --> 00:04:12.497
+Suscríbase para seguir la serie.
+
+79
+00:04:12.497 --> 00:04:14.600
+Gracias por ver el vídeo.

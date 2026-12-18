@@ -1,0 +1,755 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.525
+Pasando a Maximo Application Suite 9.2,
+episodio diez:
+
+2
+00:00:05.525 --> 00:00:07.104
+Pre-Migration Discovery,
+
+3
+00:00:07.104 --> 00:00:11.314
+de Maximo 7.6 en ORACLE a
+
+4
+00:00:11.314 --> 00:00:16.050
+Maximo Application Suite 9.2 en DB2.
+
+5
+00:00:16.050 --> 00:00:19.756
+La mayoría de los entornos de Maximo 7.6
+en ORACLE se han
+
+6
+00:00:19.756 --> 00:00:23.020
+personalizado durante una década o más, y
+
+7
+00:00:23.020 --> 00:00:25.755
+la documentación rara vez se mantiene al
+día.
+
+8
+00:00:25.755 --> 00:00:28.579
+Los informes se ejecutan en BIRT y Cognos,
+
+9
+00:00:28.579 --> 00:00:32.284
+la lógica se oculta en paquetes y
+disparadores PL/SQL, y
+
+10
+00:00:32.284 --> 00:00:36.343
+nadie está muy seguro de qué campos son
+estándar.
+
+11
+00:00:36.343 --> 00:00:39.167
+Antes de que nadie diseñe el paso a
+
+12
+00:00:39.167 --> 00:00:43.666
+Maximo Application Suite 9.2 en DB2,
+necesita pruebas.
+
+13
+00:00:43.666 --> 00:00:47.372
+Este episodio muestra cómo recopilarlas,
+en modo de solo lectura,
+
+14
+00:00:47.372 --> 00:00:49.666
+en unas dos semanas.
+
+15
+00:00:49.666 --> 00:00:53.284
+Aquí es donde encaja este episodio.
+
+16
+00:00:53.284 --> 00:00:57.003
+A la izquierda está Maximo 7.6 local,
+
+17
+00:00:57.003 --> 00:01:01.626
+con su base de datos ORACLE, informes,
+scripts e integraciones.
+
+18
+00:01:01.626 --> 00:01:05.747
+En el medio está la ruta de migración.
+
+19
+00:01:05.747 --> 00:01:11.376
+A la derecha está Maximo Application Suite
+9.2 en DB2.
+
+20
+00:01:11.376 --> 00:01:15.095
+Este episodio funciona enteramente a la
+izquierda:
+
+21
+00:01:15.095 --> 00:01:20.723
+mide el origen antes de tomar cualquier
+decisión de diseño.
+
+22
+00:01:20.723 --> 00:01:24.662
+Tres cosas cambian a la vez: la base de
+datos, la
+
+23
+00:01:24.662 --> 00:01:28.038
+plataforma de aplicaciones y a menudo el
+alojamiento.
+
+24
+00:01:28.038 --> 00:01:32.446
+La guía de actualización de IBM es clara en cuanto a
+que la plataforma de bases de datos
+
+25
+00:01:32.446 --> 00:01:35.916
+no cambia dentro de la propia
+actualización,
+
+26
+00:01:35.916 --> 00:01:41.637
+por lo que el paso de ORACLE a DB2 es su
+propio paso.
+
+27
+00:01:41.637 --> 00:01:44.076
+Los riesgos son previsibles.
+
+28
+00:01:44.076 --> 00:01:47.452
+SQL exclusivo de ORACLE en relaciones e
+informes.
+
+29
+00:01:47.452 --> 00:01:53.173
+Cadenas vacías que ORACLE almacena como
+NULL y DB2 no.
+
+30
+00:01:53.173 --> 00:01:53.829
+Índices,
+
+31
+00:01:53.829 --> 00:01:57.768
+vistas y código creados directamente en
+ORACLE de los que
+
+32
+00:01:57.768 --> 00:02:00.207
+Maximo no sabe nada.
+
+33
+00:02:00.207 --> 00:02:04.521
+Y Java personalizado creado para un
+entorno de ejecución más antiguo.
+
+34
+00:02:04.521 --> 00:02:09.056
+La respuesta es un paquete de descubrimiento:
+diez scripts SQL de solo lectura,
+
+35
+00:02:09.056 --> 00:02:13.154
+ejecutados como el propietario del esquema
+de Maximo en una copia restaurada
+
+36
+00:02:13.154 --> 00:02:14.985
+de producción.
+
+37
+00:02:14.985 --> 00:02:18.561
+El script cero cero es la comprobación
+previa al vuelo.
+
+38
+00:02:18.561 --> 00:02:22.223
+Confirma la versión de ORACLE, el juego de
+caracteres,
+
+39
+00:02:22.223 --> 00:02:25.014
+cada producto y complemento instalado, y
+
+40
+00:02:25.014 --> 00:02:27.804
+que cada columna que el paquete necesita
+
+41
+00:02:27.804 --> 00:02:30.508
+existe en su paquete de correcciones.
+
+42
+00:02:30.508 --> 00:02:35.391
+A continuación, un script de ejecución general escribe
+un archivo de resultados por script.
+
+43
+00:02:35.391 --> 00:02:39.839
+Los scripts no se leen en voz alta en este
+video.
+
+44
+00:02:39.839 --> 00:02:42.629
+Los suscriptores pueden descargar el
+paquete completo,
+
+45
+00:02:42.629 --> 00:02:46.728
+con los diagramas y una muestra de cada
+resultado,
+
+46
+00:02:46.728 --> 00:02:48.123
+desde www.scaitechs.com.
+
+47
+00:02:48.123 --> 00:02:52.006
+El script cero uno inventaría cada informe
+BIRT: descripción,
+
+48
+00:02:52.006 --> 00:02:54.041
+aplicación, estándar o personalizado,
+
+49
+00:02:54.041 --> 00:02:58.386
+ejecuciones en los últimos doce meses,
+última ejecución, programaciones,
+
+50
+00:02:58.386 --> 00:03:02.640
+y los grupos de seguridad que pueden
+ejecutarlo.
+
+51
+00:03:02.640 --> 00:03:07.355
+También marca los informes cuyo SQL
+utiliza sintaxis exclusiva de ORACLE.
+
+52
+00:03:07.355 --> 00:03:10.776
+El resultado esperado es un registro de
+informes,
+
+53
+00:03:10.776 --> 00:03:12.811
+ya clasificado en candidatos para migrar,
+
+54
+00:03:12.811 --> 00:03:15.215
+revisar y retirar.
+
+55
+00:03:15.215 --> 00:03:19.468
+El script cero dos hace lo mismo para
+Cognos.
+
+56
+00:03:19.468 --> 00:03:21.964
+Las definiciones de Cognos viven fuera de
+Maximo,
+
+57
+00:03:21.964 --> 00:03:25.848
+en el almacén de contenido y la base de
+datos de auditoría,
+
+58
+00:03:25.848 --> 00:03:30.101
+así que solicite acceso a ambos el primer
+día.
+
+59
+00:03:30.101 --> 00:03:34.163
+El script cero tres toma una instantánea
+de todo el diccionario de datos y
+
+60
+00:03:34.163 --> 00:03:37.360
+clasifica cada objeto y atributo como
+estándar,
+
+61
+00:03:37.360 --> 00:03:39.175
+complemento o personalizado.
+
+62
+00:03:39.175 --> 00:03:41.940
+Utiliza las marcas definidas por el
+usuario, los
+
+63
+00:03:41.940 --> 00:03:45.570
+prefijos de soluciones de la industria y,
+lo mejor de todo, una
+
+64
+00:03:45.570 --> 00:03:50.409
+comparación con una instalación limpia del
+mismo paquete de correcciones.
+
+65
+00:03:50.409 --> 00:03:54.471
+El script cero cuatro enumera cada
+relación lógica y escanea
+
+66
+00:03:54.471 --> 00:03:57.236
+cada lugar donde Maximo almacena texto
+SQL,
+
+67
+00:03:57.236 --> 00:04:00.001
+marcando funciones exclusivas de ORACLE
+como NVL,
+
+68
+00:04:00.001 --> 00:04:01.816
+DECODE y ROWNUM.
+
+69
+00:04:01.816 --> 00:04:05.446
+El resultado es un diccionario de datos
+con un
+
+70
+00:04:05.446 --> 00:04:10.285
+origen para cada campo y una lista de
+reescritura para DB2.
+
+71
+00:04:10.285 --> 00:04:13.966
+El script cero cinco concilia lo que
+existe físicamente en
+
+72
+00:04:13.966 --> 00:04:17.121
+ORACLE con lo que Maximo conoce.
+
+73
+00:04:17.121 --> 00:04:18.611
+Cualquier índice, vista,
+
+74
+00:04:18.611 --> 00:04:22.730
+sinónimo o enlace de base de datos que
+Maximo no conozca
+
+75
+00:04:22.730 --> 00:04:25.972
+no se recreará en DB2, y
+
+76
+00:04:25.972 --> 00:04:30.003
+los índices basados en funciones o de
+ORACLE Text necesitan un rediseño.
+
+77
+00:04:30.003 --> 00:04:33.246
+El script cero seis inventaría paquetes
+PL/SQL, procedimientos,
+
+78
+00:04:33.246 --> 00:04:36.050
+disparadores, secuencias y trabajos
+programados, y
+
+79
+00:04:36.050 --> 00:04:39.205
+puntúa cada uno según su complejidad de
+conversión.
+
+80
+00:04:39.205 --> 00:04:44.639
+Si algún código ya ha sido convertido, a
+mano o con IA,
+
+81
+00:04:44.639 --> 00:04:48.320
+pasa a un rastreador con un revisor,
+
+82
+00:04:48.320 --> 00:04:52.351
+evidencia de prueba y una comparación de
+resultados frente a ORACLE.
+
+83
+00:04:52.351 --> 00:04:55.747
+El script cero siete mide volúmenes: las
+
+84
+00:04:55.747 --> 00:05:00.203
+tablas más grandes con sus índices y
+objetos grandes,
+
+85
+00:05:00.203 --> 00:05:03.068
+crecimiento por año, archivos adjuntos y
+
+86
+00:05:03.068 --> 00:05:07.949
+las tablas de auditoría y registro que
+vale la pena archivar primero.
+
+87
+00:05:07.949 --> 00:05:11.345
+El script cero ocho inventaría las
+personalizaciones
+
+88
+00:05:11.345 --> 00:05:15.271
+que deciden la compatibilidad: clases
+Java, scripts de automatización,
+
+89
+00:05:15.271 --> 00:05:18.136
+flujos de trabajo, escalados, tareas cron,
+integraciones,
+
+90
+00:05:18.136 --> 00:05:20.364
+propiedades y seguridad.
+
+91
+00:05:20.364 --> 00:05:24.290
+Termina con una hoja de puntuación de una
+página, y
+
+92
+00:05:24.290 --> 00:05:28.747
+cada elemento recibe una categoría de
+primera pasada: portátil, revisión,
+
+93
+00:05:28.747 --> 00:05:30.975
+refactorización o retirada.
+
+94
+00:05:30.975 --> 00:05:35.471
+Cada elemento pasa luego por el mismo
+árbol de decisiones.
+
+95
+00:05:35.471 --> 00:05:39.966
+¿Se ha utilizado en los últimos doce
+meses?
+
+96
+00:05:39.966 --> 00:05:44.021
+Si no es así, y ningún propietario se
+opone, retírelo.
+
+97
+00:05:44.021 --> 00:05:47.195
+¿Coincide con la línea base estándar?
+
+98
+00:05:47.195 --> 00:05:50.897
+Entonces se mueve con la plataforma y solo
+
+99
+00:05:50.897 --> 00:05:53.189
+necesita una prueba de regresión.
+
+100
+00:05:53.189 --> 00:05:57.332
+Si es personalizado, ¿contiene SQL
+exclusivo de ORACLE,
+
+101
+00:05:57.332 --> 00:06:00.506
+Java personalizado, PL/SQL, archivos o
+mensajería?
+
+102
+00:06:00.506 --> 00:06:03.239
+Si es así, es refactorización.
+
+103
+00:06:03.239 --> 00:06:05.971
+Si no, es revisión.
+
+104
+00:06:05.971 --> 00:06:10.467
+Retirar antes de migrar es el mayor ahorro
+disponible.
+
+105
+00:06:10.467 --> 00:06:14.736
+Mantenga una breve lista de seguimiento
+para el cambio de base de datos.
+
+106
+00:06:14.736 --> 00:06:18.634
+COALESCE en lugar de NVL, CASE en lugar de
+DECODE,
+
+107
+00:06:18.634 --> 00:06:21.604
+FETCH FIRST en lugar de ROWNUM, y
+
+108
+00:06:21.604 --> 00:06:26.337
+uniones ANSI en lugar del marcador de
+unión externa de ORACLE.
+
+109
+00:06:26.337 --> 00:06:29.215
+Las consultas recursivas reemplazan a
+CONNECT BY.
+
+110
+00:06:29.215 --> 00:06:33.020
+Las secuencias deben reiniciarse por
+encima de los valores migrados.
+
+111
+00:06:33.020 --> 00:06:37.382
+Y acuerde una regla de datos para las
+cadenas vacías pronto,
+
+112
+00:06:37.382 --> 00:06:41.651
+porque esas diferencias devuelven
+resultados sin ningún error.
+
+113
+00:06:41.651 --> 00:06:45.034
+Las fuentes públicas repiten las mismas
+lecciones.
+
+114
+00:06:45.034 --> 00:06:48.511
+Los informes de la comunidad describen una
+base de datos convertida que
+
+115
+00:06:48.511 --> 00:06:52.458
+se actualizó limpiamente pero luego falló
+en la configuración de cifrado,
+
+116
+00:06:52.458 --> 00:06:56.310
+así que pruebe el inicio de sesión y las
+propiedades cifradas pronto.
+
+117
+00:06:56.310 --> 00:06:59.318
+Los informes ejecutados a través de
+integraciones pueden no
+
+118
+00:06:59.318 --> 00:07:01.855
+aparecer en el registro de uso,
+
+119
+00:07:01.855 --> 00:07:05.708
+así que confirme con los propietarios
+antes de retirarlos.
+
+120
+00:07:05.708 --> 00:07:09.560
+Los índices de texto faltantes han
+detenido ejecuciones de actualización.
+
+121
+00:07:09.560 --> 00:07:11.628
+Y los estudios de casos publicados,
+
+122
+00:07:11.628 --> 00:07:14.165
+desde servicios públicos hasta patrimonios
+del sector público,
+
+123
+00:07:14.165 --> 00:07:18.112
+comenzaron con una evaluación que
+clasificó cada
+
+124
+00:07:18.112 --> 00:07:20.555
+personalización antes de la actualización.
+
+125
+00:07:20.555 --> 00:07:23.600
+La IA puede acortar este trabajo
+considerablemente.
+
+126
+00:07:23.600 --> 00:07:27.153
+Úsela para resumir cada paquete y script
+
+127
+00:07:27.153 --> 00:07:28.591
+para los talleres,
+
+128
+00:07:28.591 --> 00:07:32.566
+para producir una conversión de primera
+pasada de SQL de ORACLE, y
+
+129
+00:07:32.566 --> 00:07:34.766
+para encontrar informes duplicados.
+
+130
+00:07:34.766 --> 00:07:38.234
+Pero trate cada resultado como un
+borrador.
+
+131
+00:07:38.234 --> 00:07:42.209
+Mantenga los datos de producción y las credenciales
+fuera de las herramientas públicas,
+
+132
+00:07:42.209 --> 00:07:45.762
+revise cada conversión para ver el
+comportamiento de NULL y cadena vacía,
+
+133
+00:07:45.762 --> 00:07:50.922
+y pruébelo comparando los resultados en
+los mismos datos restaurados.
+
+134
+00:07:50.922 --> 00:07:54.201
+El plan se ejecuta en cinco fases.
+
+135
+00:07:54.201 --> 00:07:56.205
+Movilización en la semana uno,
+
+136
+00:07:56.205 --> 00:07:59.940
+con acceso de solo lectura y las bases de
+datos de Cognos.
+
+137
+00:07:59.940 --> 00:08:03.675
+Descubrimiento automatizado en las semanas
+uno y dos.
+
+138
+00:08:03.675 --> 00:08:07.865
+Análisis y clasificación en las semanas
+dos y tres.
+
+139
+00:08:07.865 --> 00:08:12.510
+Talleres de disposición con los
+propietarios en las semanas tres y cuatro.
+
+140
+00:08:12.510 --> 00:08:15.880
+Luego, el diseño de migración y la hoja de
+ruta en
+
+141
+00:08:15.880 --> 00:08:17.884
+las semanas cuatro y cinco,
+
+142
+00:08:17.884 --> 00:08:22.530
+con una estimación basada en evidencias en
+lugar de en recuerdos.
+
+143
+00:08:22.530 --> 00:08:25.712
+Aquí hay una breve lista de verificación.
+
+144
+00:08:25.712 --> 00:08:26.944
+Ejecución previa al vuelo,
+
+145
+00:08:26.944 --> 00:08:30.742
+sin columnas faltantes y sin
+
+146
+00:08:30.742 --> 00:08:32.384
+cambios de configuración pendientes.
+
+147
+00:08:32.384 --> 00:08:36.593
+Todos los scripts se ejecutan en una copia
+restaurada.
+
+148
+00:08:36.593 --> 00:08:40.801
+Almacén de contenido de Cognos y datos de
+auditoría recopilados.
+
+149
+00:08:40.801 --> 00:08:44.496
+Cada elemento clasificado frente a una
+línea base.
+
+150
+00:08:44.496 --> 00:08:49.218
+A cada elemento se le asigna una
+disposición y un propietario.
+
+151
+00:08:49.218 --> 00:08:52.913
+Código convertido registrado con evidencia
+de prueba.
+
+152
+00:08:52.913 --> 00:08:57.635
+Y el diseño aprobado antes de que comience
+la ejecución.
+
+153
+00:08:57.635 --> 00:09:02.357
+Este video es información general, no
+asesoramiento profesional.
+
+154
+00:09:02.357 --> 00:09:05.642
+Confirme siempre los detalles con la
+
+155
+00:09:05.642 --> 00:09:07.284
+documentación oficial del proveedor.
+
+156
+00:09:07.284 --> 00:09:12.655
+Lea la guía completa, con los diagramas y
+los resultados de muestra,
+
+157
+00:09:12.655 --> 00:09:15.340
+en www.scaitechs.com, en Guides.
+
+158
+00:09:15.340 --> 00:09:20.091
+Los suscriptores pueden descargar el
+paquete completo de descubrimiento allí.
+
+159
+00:09:20.091 --> 00:09:25.461
+Las guías relacionadas cubren el mismo
+recorrido desde SQL SERVER, y
+
+160
+00:09:25.461 --> 00:09:27.630
+permanecer en ORACLE.
+
+161
+00:09:27.630 --> 00:09:30.832
+Suscríbase para seguir la serie.
+
+162
+00:09:30.832 --> 00:09:33.001
+Gracias por ver.

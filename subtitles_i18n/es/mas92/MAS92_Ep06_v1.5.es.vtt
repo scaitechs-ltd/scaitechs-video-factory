@@ -1,0 +1,831 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.398
+Pasando a Maximo Application Suite 9.2,
+episodio seis:
+
+2
+00:00:05.398 --> 00:00:10.025
+Eligiendo la base de datos de Maximo en
+AWS.
+
+3
+00:00:10.025 --> 00:00:13.296
+En AWS, la cuestión de la base de datos
+parece sencilla.
+
+4
+00:00:13.296 --> 00:00:16.648
+Amazon RDS ejecuta ORACLE, SQL SERVER y
+DB2,
+
+5
+00:00:16.648 --> 00:00:20.717
+por lo que seguramente Maximo Manage puede
+usar cualquiera de ellos.
+
+6
+00:00:20.717 --> 00:00:23.988
+La verdad requiere más cautela que eso.
+
+7
+00:00:23.988 --> 00:00:28.537
+Un motor que IBM admite no es lo mismo que
+un
+
+8
+00:00:28.537 --> 00:00:31.010
+servicio gestionado que IBM admite.
+
+9
+00:00:31.010 --> 00:00:34.361
+Y uno de los servicios de AWS de los que
+más se habla
+
+10
+00:00:34.361 --> 00:00:37.234
+no es una base de datos en absoluto.
+
+11
+00:00:37.234 --> 00:00:42.101
+Este episodio aclara las opciones, las
+herramientas y las trampas.
+
+12
+00:00:42.101 --> 00:00:45.070
+Aquí es donde encaja este episodio.
+
+13
+00:00:45.070 --> 00:00:48.945
+A la izquierda está el Maximo 7.6 local,
+sobre ORACLE,
+
+14
+00:00:48.945 --> 00:00:51.089
+SQL SERVER o DB2.
+
+15
+00:00:51.089 --> 00:00:54.140
+En el medio está la ruta de migración,
+
+16
+00:00:54.140 --> 00:00:57.521
+donde se eligen la base de datos y el
+alojamiento.
+
+17
+00:00:57.521 --> 00:01:00.985
+A la derecha está Maximo Application Suite
+9.2,
+
+18
+00:01:00.985 --> 00:01:04.778
+aquí en Red Hat OpenShift Service on AWS.
+
+19
+00:01:04.778 --> 00:01:07.829
+Este episodio abarca la elección de la
+
+20
+00:01:07.829 --> 00:01:09.643
+base de datos de Manage en AWS,
+
+21
+00:01:09.643 --> 00:01:12.612
+con la generación de informes y la
+integración a su alrededor.
+
+22
+00:01:12.612 --> 00:01:15.355
+Comience con cuatro mensajes clave.
+
+23
+00:01:15.355 --> 00:01:18.630
+Maximo Manage admite tres familias de
+bases de datos: DB2,
+
+24
+00:01:18.630 --> 00:01:20.931
+ORACLE y SQL SERVER.
+
+25
+00:01:20.931 --> 00:01:24.647
+La actualización no puede cambiar la
+plataforma de base de datos, y
+
+26
+00:01:24.647 --> 00:01:28.718
+IBM pone ORACLE a DB2 como su ejemplo.
+
+27
+00:01:28.718 --> 00:01:33.320
+Si IBM admite cada servicio de Amazon RDS
+para Manage 9.2
+
+28
+00:01:33.320 --> 00:01:37.391
+no se indica claramente en el material
+público de IBM.
+
+29
+00:01:37.391 --> 00:01:42.346
+Así que obtenga la respuesta por escrito,
+por servicio y versión.
+
+30
+00:01:42.346 --> 00:01:47.302
+Y la ruta de menor riesgo suele ser el
+mismo motor, nuevo hogar.
+
+31
+00:01:47.302 --> 00:01:51.461
+Eso significa de ORACLE a Amazon RDS for
+ORACLE, o
+
+32
+00:01:51.461 --> 00:01:55.178
+SQL SERVER a Amazon RDS for SQL SERVER,
+
+33
+00:01:55.178 --> 00:01:57.479
+sujeto a la confirmación de IBM.
+
+34
+00:01:57.479 --> 00:02:01.638
+Un cambio a DB2 aporta beneficios de
+licencias y alineación,
+
+35
+00:02:01.638 --> 00:02:04.824
+pero añade un proyecto de conversión.
+
+36
+00:02:04.824 --> 00:02:07.719
+Ese famoso servicio es Amazon S3.
+
+37
+00:02:07.719 --> 00:02:11.096
+Es almacenamiento de objetos, sin motor
+SQL,
+
+38
+00:02:11.096 --> 00:02:13.991
+sin transacciones y sin integridad
+referencial.
+
+39
+00:02:13.991 --> 00:02:17.288
+Manage no puede ejecutar su esquema en él.
+
+40
+00:02:17.288 --> 00:02:20.585
+Pero S3 hace cuatro trabajos muy bien.
+
+41
+00:02:20.585 --> 00:02:21.952
+Almacena archivos adjuntos,
+
+42
+00:02:21.952 --> 00:02:25.330
+porque Manage se puede configurar para
+usar S3
+
+43
+00:02:25.330 --> 00:02:27.019
+cubos para documentos.
+
+44
+00:02:27.019 --> 00:02:29.592
+Almacena copias de seguridad, de Amazon
+RDS,
+
+45
+00:02:29.592 --> 00:02:34.095
+de DB2 en el clúster y del propio clúster.
+
+46
+00:02:34.095 --> 00:02:36.668
+Aloja el lago de datos de informes,
+
+47
+00:02:36.668 --> 00:02:40.046
+donde se consultan copias de las tablas de
+Maximo sin
+
+48
+00:02:40.046 --> 00:02:42.137
+tocar la base de datos activa.
+
+49
+00:02:42.137 --> 00:02:44.710
+Y puede preparar archivos de integración,
+
+50
+00:02:44.710 --> 00:02:46.479
+reemplazando un servidor SFTP,
+
+51
+00:02:46.479 --> 00:02:49.776
+con eventos que activan el siguiente paso.
+
+52
+00:02:49.776 --> 00:02:52.608
+Ahora las opciones de bases de datos
+operativas.
+
+53
+00:02:52.608 --> 00:02:56.903
+Amazon RDS for ORACLE y Amazon RDS for SQL
+
+54
+00:02:56.903 --> 00:03:01.197
+SERVER están gestionados, sin acceso al
+sistema operativo, y
+
+55
+00:03:01.197 --> 00:03:04.943
+son el mismo motor que muchas fuentes.
+
+56
+00:03:04.943 --> 00:03:08.323
+Amazon RDS for DB2 es DB2 gestionado,
+
+57
+00:03:08.323 --> 00:03:11.613
+con alta disponibilidad ejecutada por AWS.
+
+58
+00:03:11.613 --> 00:03:15.816
+Para los tres, confirme la compatibilidad
+de Manage con IBM.
+
+59
+00:03:15.816 --> 00:03:19.196
+DB2 dentro de OpenShift, a través del
+operador Db2u,
+
+60
+00:03:19.196 --> 00:03:21.663
+es la ruta que documenta IBM,
+
+61
+00:03:21.663 --> 00:03:24.952
+a menudo sin licencia de base de datos
+adicional.
+
+62
+00:03:24.952 --> 00:03:26.049
+DB2 autogestionado,
+
+63
+00:03:26.049 --> 00:03:30.800
+ORACLE o SQL SERVER en Amazon EC2 ofrece
+el máximo control,
+
+64
+00:03:30.800 --> 00:03:34.089
+con sus propias licencias y manuales de
+procedimientos.
+
+65
+00:03:34.089 --> 00:03:37.470
+Amazon RDS Custom añade acceso al sistema
+operativo
+
+66
+00:03:37.470 --> 00:03:42.129
+a un servicio gestionado, sujeto de nuevo
+a la confirmación de IBM.
+
+67
+00:03:42.129 --> 00:03:45.967
+Y Amazon Aurora POSTGRESQL, o cualquier
+otro motor,
+
+68
+00:03:45.967 --> 00:03:48.799
+no es compatible con Manage.
+
+69
+00:03:48.799 --> 00:03:51.443
+Trabaje a través de seis preguntas y
+
+70
+00:03:51.443 --> 00:03:56.438
+deténgase en la primera respuesta que
+determine la elección.
+
+71
+00:03:56.438 --> 00:04:02.411
+Uno: ¿se está mudando al software como
+servicio gestionado por IBM?
+
+72
+00:04:02.411 --> 00:04:05.545
+Entonces IBM ejecuta la base de datos y
+
+73
+00:04:05.545 --> 00:04:09.071
+las fuentes que no sean DB2 deben
+convertirse primero.
+
+74
+00:04:09.071 --> 00:04:09.756
+Dos:
+
+75
+00:04:09.756 --> 00:04:15.338
+existe una estrategia firme para salir de
+las licencias
+
+76
+00:04:15.338 --> 00:04:17.884
+de ORACLE o SQL SERVER en un plazo de tres
+años?
+
+77
+00:04:17.884 --> 00:04:19.941
+Entonces apunte a DB2.
+
+78
+00:04:19.941 --> 00:04:20.626
+Tres:
+
+79
+00:04:20.626 --> 00:04:26.111
+¿ha confirmado IBM por escrito el motor de
+Amazon RDS correspondiente?
+
+80
+00:04:26.111 --> 00:04:28.167
+Entonces úselo.
+
+81
+00:04:28.167 --> 00:04:33.162
+Cuatro: ¿el equipo de DBA necesita acceso
+al sistema operativo?
+
+82
+00:04:33.162 --> 00:04:38.156
+Entonces use EC2, o RDS Custom una vez que
+IBM lo confirme.
+
+83
+00:04:38.156 --> 00:04:41.682
+Cinco, para DB2: ¿quién lo ejecuta?
+
+84
+00:04:41.682 --> 00:04:44.815
+Db2u para un equipo pequeño y sensible a
+los costos,
+
+85
+00:04:44.815 --> 00:04:48.928
+RDS for DB2 para un servicio gestionado
+por AWS, o
+
+86
+00:04:48.928 --> 00:04:51.964
+EC2 para una estricta separación de
+niveles.
+
+87
+00:04:51.964 --> 00:04:56.469
+Seis: ¿afectarán los informes pesados a la
+base de datos operativa?
+
+88
+00:04:56.469 --> 00:04:59.505
+Entonces añada una copia para informes.
+
+89
+00:04:59.505 --> 00:05:03.743
+Para una mudanza con el mismo motor, las
+herramientas nativas funcionan bien.
+
+90
+00:05:03.743 --> 00:05:07.565
+Para una mudanza a DB2, hay trampas.
+
+91
+00:05:07.565 --> 00:05:10.640
+El servicio de migración de bases de datos
+de AWS no cubre
+
+92
+00:05:10.640 --> 00:05:13.631
+de ORACLE o SQL SERVER a DB2.
+
+93
+00:05:13.631 --> 00:05:17.038
+Su conversión de esquemas no incluye dicha
+ruta.
+
+94
+00:05:17.038 --> 00:05:21.775
+Por lo tanto, la ruta fiable es una
+recarga ETL en un esquema
+
+95
+00:05:21.775 --> 00:05:24.351
+vacío construido por el propio Maximo.
+
+96
+00:05:24.351 --> 00:05:27.425
+No confíe en el modo de compatibilidad con
+ORACLE de DB2
+
+97
+00:05:27.425 --> 00:05:29.586
+como atajo.
+
+98
+00:05:29.586 --> 00:05:32.660
+No cuenta con compatibilidad oficial para
+Maximo,
+
+99
+00:05:32.660 --> 00:05:36.483
+así que reescriba el código personalizado
+en SQL nativo de DB2.
+
+100
+00:05:36.483 --> 00:05:40.388
+El código de base de datos oculto es la siguiente
+trampa: desencadenadores, procedimientos,
+
+101
+00:05:40.388 --> 00:05:44.294
+trabajos y enlaces de bases de datos que
+no están en el
+
+102
+00:05:44.294 --> 00:05:46.039
+diccionario de datos de Maximo.
+
+103
+00:05:46.039 --> 00:05:49.529
+Haga un inventario de ellos con una
+consulta por motor y
+
+104
+00:05:49.529 --> 00:05:53.351
+compare el resultado con lo que Maximo
+conoce.
+
+105
+00:05:53.351 --> 00:05:57.007
+Los informes se pueden trasladar fuera de
+la base de datos operativa,
+
+106
+00:05:57.007 --> 00:06:01.058
+a un lago de datos de Maximo en S3.
+
+107
+00:06:01.058 --> 00:06:04.122
+El patrón tiene cinco etapas.
+
+108
+00:06:04.122 --> 00:06:07.284
+Captura: para Amazon RDS for ORACLE,
+
+109
+00:06:07.284 --> 00:06:09.952
+la integración de cero ETL a Amazon
+Redshift
+
+110
+00:06:09.952 --> 00:06:13.015
+no necesita ninguna canalización para
+ejecutarse.
+
+111
+00:06:13.015 --> 00:06:14.695
+Para SQL SERVER,
+
+112
+00:06:14.695 --> 00:06:19.734
+el servicio de migración de bases de datos
+de AWS puede transmitir cambios a S3.
+
+113
+00:06:19.734 --> 00:06:25.367
+Almacenamiento: coloque los datos como
+tablas Parquet o Iceberg, en zonas
+
+114
+00:06:25.367 --> 00:06:27.936
+en bruto, curadas y publicadas.
+
+115
+00:06:27.936 --> 00:06:31.592
+Catalogación: use el AWS Glue Data
+Catalog,
+
+116
+00:06:31.592 --> 00:06:35.742
+con Lake Formation para la seguridad de
+columnas y filas,
+
+117
+00:06:35.742 --> 00:06:39.299
+por ejemplo para ocultar datos personales.
+
+118
+00:06:39.299 --> 00:06:42.955
+Consulta: Amazon Athena para SQL ad hoc,
+
+119
+00:06:42.955 --> 00:06:47.007
+Amazon Redshift para paneles y uniones
+pesadas.
+
+120
+00:06:47.007 --> 00:06:49.576
+Visualización: paneles encima.
+
+121
+00:06:49.576 --> 00:06:52.639
+BIRT se mantiene para los documentos
+operativos.
+
+122
+00:06:52.639 --> 00:06:55.983
+La guía recomienda según el perfil.
+
+123
+00:06:55.983 --> 00:07:01.592
+Una gran empresa de ORACLE con licencias
+de pago y buenos DBA:
+
+124
+00:07:01.592 --> 00:07:04.504
+Amazon RDS for ORACLE, o
+
+125
+00:07:04.504 --> 00:07:08.927
+ORACLE en EC2 hasta que IBM confirme RDS.
+
+126
+00:07:08.927 --> 00:07:14.967
+Una gran empresa de SQL SERVER: Amazon RDS
+for SQL SERVER.
+
+127
+00:07:14.967 --> 00:07:20.037
+Una organización que sale de ORACLE con un
+equipo de DBA pequeño:
+
+128
+00:07:20.037 --> 00:07:22.842
+Amazon RDS for DB2.
+
+129
+00:07:22.842 --> 00:07:26.293
+Una organización sensible a los costos con
+un derecho
+
+130
+00:07:26.293 --> 00:07:30.716
+sobre DB2 en su contrato: Db2u en
+OpenShift.
+
+131
+00:07:30.716 --> 00:07:34.707
+Una organización regulada que necesita
+controles de sistema operativo:
+
+132
+00:07:34.707 --> 00:07:38.590
+autogestionado en EC2, o RDS Custom.
+
+133
+00:07:38.590 --> 00:07:42.581
+Y una organización que no quiere ninguna
+operación
+
+134
+00:07:42.581 --> 00:07:47.543
+de plataforma en absoluto: el servicio
+gestionado por IBM en AWS.
+
+135
+00:07:47.543 --> 00:07:51.057
+Los principales riesgos se hacen eco de
+los mensajes clave.
+
+136
+00:07:51.057 --> 00:07:54.229
+Suponer que IBM admite un servicio
+gestionado porque
+
+137
+00:07:54.229 --> 00:07:56.457
+admite el motor.
+
+138
+00:07:56.457 --> 00:08:00.400
+Combinar el cambio de plataforma con la
+actualización de la versión.
+
+139
+00:08:00.400 --> 00:08:05.200
+Depender de las herramientas de migración
+de AWS para una mudanza a DB2.
+
+140
+00:08:05.200 --> 00:08:08.371
+La latencia entre los pods de Manage y la
+base de datos,
+
+141
+00:08:08.371 --> 00:08:13.257
+así que mantenga la primaria en la misma
+región y zona, y
+
+142
+00:08:13.257 --> 00:08:14.200
+mídala.
+
+143
+00:08:14.200 --> 00:08:17.371
+Cambios de intercalación y sensibilidad a mayúsculas y
+minúsculas que alteran los resultados
+
+144
+00:08:17.371 --> 00:08:19.600
+de búsqueda y la coincidencia de
+integración.
+
+145
+00:08:19.600 --> 00:08:23.200
+Y una recuperación ante desastres que
+cubra únicamente la base de datos,
+
+146
+00:08:23.200 --> 00:08:25.514
+no el clúster, MongoDB, los secretos,
+
+147
+00:08:25.514 --> 00:08:27.314
+los certificados y los archivos adjuntos.
+
+148
+00:08:27.314 --> 00:08:28.960
+Unos cuantos consejos.
+
+149
+00:08:28.960 --> 00:08:33.037
+Genere el SPCR para la suite y para
+Manage, y
+
+150
+00:08:33.037 --> 00:08:36.252
+adjunte ambos al registro de decisiones de
+arquitectura.
+
+151
+00:08:36.252 --> 00:08:39.152
+Ejecute el Integrity Checker al principio,
+
+152
+00:08:39.152 --> 00:08:41.269
+a mitad de camino y antes del cutover, y
+
+153
+00:08:41.269 --> 00:08:44.875
+haga un seguimiento del recuento de
+errores como métrica del proyecto.
+
+154
+00:08:44.875 --> 00:08:48.952
+Use el nombre del punto de enlace de RDS
+en la cadena de conexión,
+
+155
+00:08:48.952 --> 00:08:50.991
+nunca una dirección IP.
+
+156
+00:08:50.991 --> 00:08:53.891
+Mantenga todos los parámetros de Manage en
+un grupo de parámetros
+
+157
+00:08:53.891 --> 00:08:55.538
+dedicado y controlado por versiones.
+
+158
+00:08:55.538 --> 00:08:57.655
+Dimensione el almacenamiento de RDS con
+margen,
+
+159
+00:08:57.655 --> 00:09:01.653
+porque la actualización puede aumentar los
+registros y el espacio temporal.
+
+160
+00:09:01.653 --> 00:09:04.946
+Y active el monitoreo de rendimiento desde
+el primer día,
+
+161
+00:09:04.946 --> 00:09:08.552
+para tener una línea base antes de que
+lleguen los usuarios.
+
+162
+00:09:08.552 --> 00:09:11.894
+Aquí tiene una breve lista de
+comprobación.
+
+163
+00:09:11.894 --> 00:09:15.343
+Confirmación por escrito de IBM para el
+servicio
+
+164
+00:09:15.343 --> 00:09:18.145
+y la versión de base de datos elegidos.
+
+165
+00:09:18.145 --> 00:09:21.487
+Posición de licencias en AWS confirmada.
+
+166
+00:09:21.487 --> 00:09:25.906
+Objetos de base de datos fuera del
+diccionario de datos inventariados.
+
+167
+00:09:25.906 --> 00:09:29.787
+SQL específico del proveedor en la
+configuración identificado.
+
+168
+00:09:29.787 --> 00:09:35.823
+Diseño de regiones y zonas fijado, con un
+plan de prueba de latencia.
+
+169
+00:09:35.823 --> 00:09:38.087
+Objetivos de recuperación acordados.
+
+170
+00:09:38.087 --> 00:09:42.506
+Secuencia elegida: convertir primero, o
+actualizar primero.
+
+171
+00:09:42.506 --> 00:09:46.926
+Y dos ensayos generales completos, con
+cronometrajes.
+
+172
+00:09:46.926 --> 00:09:51.884
+Este vídeo es información general, no
+asesoramiento profesional.
+
+173
+00:09:51.884 --> 00:09:55.333
+Confirme siempre los detalles con la
+
+174
+00:09:55.333 --> 00:09:57.058
+documentación oficial del proveedor.
+
+175
+00:09:57.058 --> 00:09:59.396
+Lea la guía completa,
+
+176
+00:09:59.396 --> 00:10:03.858
+con diez escenarios y los patrones de
+integración de AWS,
+
+177
+00:10:03.858 --> 00:10:06.621
+en www.scaitechs.com, en Guides.
+
+178
+00:10:06.621 --> 00:10:10.021
+Siguiente en la serie, episodio siete:
+
+179
+00:10:10.021 --> 00:10:12.889
+eligiendo la plataforma adecuada para
+
+180
+00:10:12.889 --> 00:10:15.652
+Maximo Application Suite 9.2.
+
+181
+00:10:15.652 --> 00:10:18.946
+Suscríbase para seguir la serie.
+
+182
+00:10:18.946 --> 00:10:21.177
+Gracias por ver el vídeo.

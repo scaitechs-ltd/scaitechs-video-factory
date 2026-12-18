@@ -1,0 +1,983 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.924
+Maximo Application Suite 9 Integration,
+episodio dos:
+
+2
+00:00:04.924 --> 00:00:09.050
+patrones de integración que perduran.
+
+3
+00:00:09.050 --> 00:00:12.507
+Dos interfaces en el mismo entorno de
+Maximo.
+
+4
+00:00:12.507 --> 00:00:15.543
+Una ha funcionado sin problemas durante
+años.
+
+5
+00:00:15.543 --> 00:00:19.000
+La otra genera un tique cada semana.
+
+6
+00:00:19.000 --> 00:00:22.035
+La diferencia rara vez es la tecnología.
+
+7
+00:00:22.035 --> 00:00:25.998
+Consiste en si el patrón se ajustaba a la
+necesidad y
+
+8
+00:00:25.998 --> 00:00:28.612
+si se diseñó teniendo en cuenta los
+fallos.
+
+9
+00:00:28.612 --> 00:00:32.179
+Antes de que nadie elija REST, una cola o
+un fichero,
+
+10
+00:00:32.179 --> 00:00:34.911
+haga cuatro preguntas para cada interfaz.
+
+11
+00:00:34.911 --> 00:00:38.099
+Quién inicia el intercambio: un socio,
+Manage o
+
+12
+00:00:38.099 --> 00:00:40.451
+una persona que ejecuta una carga?
+
+13
+00:00:40.451 --> 00:00:44.777
+Qué ocurre si el receptor está caído:
+puede el emisor reenviar
+
+14
+00:00:44.777 --> 00:00:47.889
+o debe el mensaje esperar en un lugar
+seguro?
+
+15
+00:00:47.889 --> 00:00:52.139
+Necesita el emisor una respuesta dentro de
+su propia transacción?
+
+16
+00:00:52.139 --> 00:00:53.809
+Y importa el orden,
+
+17
+00:00:53.809 --> 00:00:57.376
+por ejemplo, un cambio de estado que no
+debe llegar
+
+18
+00:00:57.376 --> 00:00:59.729
+antes del registro que modifica?
+
+19
+00:00:59.729 --> 00:01:03.220
+Las respuestas suelen señalar claramente
+un patrón.
+
+20
+00:01:03.220 --> 00:01:07.546
+Cuando no lo hacen, la interfaz a menudo
+realiza dos funciones,
+
+21
+00:01:07.546 --> 00:01:11.492
+como una actualización en tiempo real y
+una conciliación nocturna, y
+
+22
+00:01:11.492 --> 00:01:13.921
+es mejor dividirla en dos interfaces
+
+23
+00:01:13.921 --> 00:01:15.894
+con un patrón cada una.
+
+24
+00:01:15.894 --> 00:01:18.551
+De entrada, hay cuatro patrones.
+
+25
+00:01:18.551 --> 00:01:20.008
+REST síncrono: el
+
+26
+00:01:20.008 --> 00:01:23.607
+socio llama a la REST API y JSON y
+
+27
+00:01:23.607 --> 00:01:26.264
+obtiene el resultado de inmediato.
+
+28
+00:01:26.264 --> 00:01:29.863
+Es sencillo, rápido y fácil de probar,
+
+29
+00:01:29.863 --> 00:01:33.463
+pero el socio gestiona los reintentos y
+debe afrontar
+
+30
+00:01:33.463 --> 00:01:35.262
+las ventanas de mantenimiento de Manage.
+
+31
+00:01:35.262 --> 00:01:37.576
+El servicio empresarial en cola: el
+
+32
+00:01:37.576 --> 00:01:42.461
+socio publica un mensaje a través de HTTP,
+SOAP o una cola y
+
+33
+00:01:42.461 --> 00:01:45.975
+Manage lo procesa desde una cola de
+entrada.
+
+34
+00:01:45.975 --> 00:01:49.574
+La cola absorbe las interrupciones, las
+colas secuenciales preservan el orden y
+
+35
+00:01:49.574 --> 00:01:52.745
+la repetición de mensajes permite a los
+operadores corregir y
+
+36
+00:01:52.745 --> 00:01:54.545
+reenviar los registros fallidos.
+
+37
+00:01:54.545 --> 00:01:58.059
+Se adapta a los socios que envían y
+olvidan.
+
+38
+00:01:58.059 --> 00:01:58.658
+Basado en ficheros:
+
+39
+00:01:58.658 --> 00:02:03.543
+los ficheros CSV o XML llegan a una
+ubicación controlada y se
+
+40
+00:02:03.543 --> 00:02:07.571
+cargan mediante un servicio empresarial de
+ficheros o la
+
+41
+00:02:07.571 --> 00:02:09.371
+acción de importación de REST.
+
+42
+00:02:09.371 --> 00:02:12.113
+Sigue siendo común con socios antiguos,
+
+43
+00:02:12.113 --> 00:02:16.056
+siempre que añada transferencia segura y
+detección de duplicados.
+
+44
+00:02:16.056 --> 00:02:20.083
+Y cargas masivas: REST masivo, fichero de
+importación y MxLoader,
+
+45
+00:02:20.083 --> 00:02:23.683
+para cargas de cutover y migración única,
+donde la vista previa,
+
+46
+00:02:23.683 --> 00:02:26.854
+los ficheros de errores y las recargas
+importan más que
+
+47
+00:02:26.854 --> 00:02:28.225
+el comportamiento en tiempo real.
+
+48
+00:02:28.225 --> 00:02:30.638
+De salida también hay cuatro.
+
+49
+00:02:30.638 --> 00:02:32.740
+El canal de publicación orientado a
+eventos: un
+
+50
+00:02:32.740 --> 00:02:36.010
+cambio en el objeto principal del canal
+crea un
+
+51
+00:02:36.010 --> 00:02:37.723
+mensaje que se filtra,
+
+52
+00:02:37.723 --> 00:02:42.083
+se transforma y se entrega a través de una
+cola a un punto de extremo.
+
+53
+00:02:42.083 --> 00:02:45.742
+Esta es la forma estándar para que Manage
+informe
+
+54
+00:02:45.742 --> 00:02:47.766
+a otros sistemas sobre los cambios.
+
+55
+00:02:47.766 --> 00:02:49.089
+Extracción del socio: el
+
+56
+00:02:49.089 --> 00:02:52.359
+socio consulta la REST API según una
+programación
+
+57
+00:02:52.359 --> 00:02:54.773
+utilizando un filtro de fecha de cambio.
+
+58
+00:02:54.773 --> 00:02:59.210
+Fácil de empezar, pero genera carga de
+sondeo en Manage y
+
+59
+00:02:59.210 --> 00:03:02.402
+cada socio implementa su propia lógica
+delta.
+
+60
+00:03:02.402 --> 00:03:04.504
+El canal de invocación o script:
+
+61
+00:03:04.504 --> 00:03:07.385
+Manage llama a otro sistema durante una
+transacción,
+
+62
+00:03:07.385 --> 00:03:11.822
+por ejemplo para validar una dirección o
+recuperar un precio, y
+
+63
+00:03:11.822 --> 00:03:13.846
+espera la respuesta.
+
+64
+00:03:13.846 --> 00:03:15.948
+Mantenga estas llamadas rápidas y
+
+65
+00:03:15.948 --> 00:03:20.697
+diseñe lo que ve el usuario cuando el otro
+sistema está caído.
+
+66
+00:03:20.697 --> 00:03:24.357
+Y la copia de informes: para análisis y
+lecturas de alto volumen,
+
+67
+00:03:24.357 --> 00:03:28.016
+replique a un almacén de informes en lugar
+de paginar a través
+
+68
+00:03:28.016 --> 00:03:30.429
+de la API transaccional cada noche.
+
+69
+00:03:30.429 --> 00:03:33.721
+Los diseños síncronos son más fáciles de
+entender: el
+
+70
+00:03:33.721 --> 00:03:36.542
+llamante sabe inmediatamente si ha
+funcionado.
+
+71
+00:03:36.542 --> 00:03:38.580
+Su debilidad es el acoplamiento.
+
+72
+00:03:38.580 --> 00:03:41.480
+Si Manage es lento o no está disponible,
+el
+
+73
+00:03:41.480 --> 00:03:44.379
+llamante también es lento o falla, y
+
+74
+00:03:44.379 --> 00:03:48.063
+durante una actualización de Maximo
+Application Suite o un reinicio de
+
+75
+00:03:48.063 --> 00:03:52.530
+pod, eso puede significar una ráfaga de
+fallos en el
+
+76
+00:03:52.530 --> 00:03:53.392
+lado del socio.
+
+77
+00:03:53.392 --> 00:03:56.214
+Los diseños en cola desacoplan ambas
+partes.
+
+78
+00:03:56.214 --> 00:03:59.505
+Los mensajes esperan durante las
+interrupciones, se pueden limitar y
+
+79
+00:03:59.505 --> 00:04:02.327
+los fallos se ven en un solo lugar.
+
+80
+00:04:02.327 --> 00:04:04.051
+El coste es operativo:
+
+81
+00:04:04.051 --> 00:04:07.734
+alguien tiene que vigilar la profundidad
+de la cola y el recuento de errores,
+
+82
+00:04:07.734 --> 00:04:11.731
+decidir si un fallo bloquea la cola y
+volver a procesar.
+
+83
+00:04:11.731 --> 00:04:15.023
+Elija diseños en cola cuando el emisor no
+pueda reenviar,
+
+84
+00:04:15.023 --> 00:04:19.020
+cuando los volúmenes lleguen en ráfagas o
+cuando el orden importe.
+
+85
+00:04:19.020 --> 00:04:22.704
+Elija REST síncrono cuando el socio sea
+una aplicación
+
+86
+00:04:22.704 --> 00:04:25.525
+moderna que ya gestione bien los
+reintentos.
+
+87
+00:04:25.525 --> 00:04:27.325
+El modelo de salida en
+
+88
+00:04:27.325 --> 00:04:30.270
+Maximo Application Suite 9 no ha cambiado.
+
+89
+00:04:30.270 --> 00:04:34.524
+Un evento en el objeto principal de la estructura de
+objetos de un canal de publicación
+
+90
+00:04:34.524 --> 00:04:37.142
+crea un mensaje, el
+
+91
+00:04:37.142 --> 00:04:40.987
+sistema externo lo enruta a través de una
+cola de salida y
+
+92
+00:04:40.987 --> 00:04:43.932
+un controlador de puntos de extremo lo
+entrega.
+
+93
+00:04:43.932 --> 00:04:46.877
+Lo que cambia es la fontanería subyacente.
+
+94
+00:04:46.877 --> 00:04:50.231
+El bus de integración de servicios de
+WebSphere ha desaparecido.
+
+95
+00:04:50.231 --> 00:04:53.667
+Las colas provienen del proveedor JMS de
+Liberty integrado,
+
+96
+00:04:53.667 --> 00:04:56.285
+disponible desde Maximo Application Suite
+8.8,
+
+97
+00:04:56.285 --> 00:05:01.685
+de un proveedor JMS externo como IBM MQ o
+de Kafka.
+
+98
+00:05:01.685 --> 00:05:06.348
+Los controladores de puntos de extremo
+incluyen HTTP para JSON o XML, Kafka, JMS,
+
+99
+00:05:06.348 --> 00:05:08.557
+ficheros y servicios web, y
+
+100
+00:05:08.557 --> 00:05:11.502
+los scripts de automatización pueden
+actuar como controladores.
+
+101
+00:05:11.502 --> 00:05:14.529
+Las llamadas de salida ahora salen de pods
+de OpenShift,
+
+102
+00:05:14.529 --> 00:05:15.919
+por lo que las reglas de cortafuegos,
+
+103
+00:05:15.919 --> 00:05:18.537
+los proxys y las direcciones de origen que
+los socios
+
+104
+00:05:18.537 --> 00:05:20.664
+permiten deben revisarse.
+
+105
+00:05:20.664 --> 00:05:24.100
+Los certificados de socio para HTTPS
+saliente se importan en
+
+106
+00:05:24.100 --> 00:05:26.227
+la configuración del espacio de trabajo de
+Manage.
+
+107
+00:05:26.227 --> 00:05:28.763
+Y filtre los canales de publicación
+estrictamente.
+
+108
+00:05:28.763 --> 00:05:33.426
+Un canal que se activa en cada guardado de
+una orden de trabajo,
+
+109
+00:05:33.426 --> 00:05:37.599
+se haya modificado o no un campo asignado,
+multiplica el tráfico.
+
+110
+00:05:37.599 --> 00:05:41.853
+Las reglas de omisión o los scripts que
+comparan los campos modificados con
+
+111
+00:05:41.853 --> 00:05:45.207
+los asignados merecen la pena.
+
+112
+00:05:45.207 --> 00:05:48.587
+Kafka aparece en dos funciones muy
+diferentes y
+
+113
+00:05:48.587 --> 00:05:52.289
+mezclarlas causa confusión en las
+revisiones de diseño.
+
+114
+00:05:52.289 --> 00:05:55.187
+Primero, Kafka como proveedor de colas.
+
+115
+00:05:55.187 --> 00:05:58.969
+Manage puede usar temas de Kafka como
+colas de integración,
+
+116
+00:05:58.969 --> 00:06:02.269
+de entrada y de salida, en lugar de JMS.
+
+117
+00:06:02.269 --> 00:06:05.247
+Cada tema se comporta como una cola punto
+a punto,
+
+118
+00:06:05.247 --> 00:06:07.822
+las tareas cron consumen los mensajes y
+
+119
+00:06:07.822 --> 00:06:10.317
+los socios nunca ven estos temas.
+
+120
+00:06:10.317 --> 00:06:13.214
+Algunos comportamientos difieren de JMS.
+
+121
+00:06:13.214 --> 00:06:16.595
+Los mensajes no se eliminan después del
+procesamiento, sino que caducan
+
+122
+00:06:16.595 --> 00:06:19.089
+con el período de retención del tema.
+
+123
+00:06:19.089 --> 00:06:22.872
+El límite de tamaño de los mensajes en
+Manage debe coincidir con la
+
+124
+00:06:22.872 --> 00:06:24.160
+configuración del intermediario.
+
+125
+00:06:24.160 --> 00:06:28.264
+Y un mensaje fallido no se puede eliminar
+de Manage.
+
+126
+00:06:28.264 --> 00:06:28.828
+En su lugar,
+
+127
+00:06:28.828 --> 00:06:31.805
+un operador lo omite en la repetición de
+mensajes
+
+128
+00:06:31.805 --> 00:06:33.898
+para liberar la cola.
+
+129
+00:06:33.898 --> 00:06:37.198
+Segundo, Kafka como punto de extremo
+comercial.
+
+130
+00:06:37.198 --> 00:06:41.383
+Un canal de publicación cuyo punto de
+extremo utiliza el controlador de Kafka
+
+131
+00:06:41.383 --> 00:06:45.487
+publica en un tema al que se suscriben
+otros sistemas.
+
+132
+00:06:45.487 --> 00:06:48.465
+Esta es una interfaz de transmisión de
+eventos y
+
+133
+00:06:48.465 --> 00:06:52.248
+merece su propio contrato: nombre de tema,
+
+134
+00:06:52.248 --> 00:06:55.547
+clave de mensaje, esquema, retención y
+quién puede consumirlo.
+
+135
+00:06:55.547 --> 00:06:58.123
+Trate lo primero como configuración de
+plataforma,
+
+136
+00:06:58.123 --> 00:07:02.227
+propiedad del equipo que ejecuta Maximo
+Application Suite.
+
+137
+00:07:02.227 --> 00:07:04.803
+Trate lo segundo como una interfaz,
+
+138
+00:07:04.803 --> 00:07:07.700
+con una especificación como cualquier
+otra.
+
+139
+00:07:07.700 --> 00:07:10.150
+La gestión de errores es una decisión de
+diseño,
+
+140
+00:07:10.150 --> 00:07:13.671
+no algo que añadir después del primer
+incidente.
+
+141
+00:07:13.671 --> 00:07:17.652
+Para cada interfaz, registre cómo se
+maneja cada clase de error,
+
+142
+00:07:17.652 --> 00:07:20.790
+a quién se le notifica y quién puede
+volver a procesar.
+
+143
+00:07:20.790 --> 00:07:22.092
+Para el tráfico en cola,
+
+144
+00:07:22.092 --> 00:07:24.159
+la repetición de mensajes y el seguimiento
+de mensajes
+
+145
+00:07:24.159 --> 00:07:26.149
+siguen siendo las herramientas del
+operador.
+
+146
+00:07:26.149 --> 00:07:30.130
+Para el tráfico REST, el llamante necesita
+su propio almacén de errores,
+
+147
+00:07:30.130 --> 00:07:34.416
+que contenga la carga útil, el código
+BMXAA y un ID de correlación.
+
+148
+00:07:34.416 --> 00:07:36.790
+Dos opciones merecen un acuerdo explícito.
+
+149
+00:07:36.790 --> 00:07:40.387
+Primero, si un mensaje fallido debe
+bloquear la cola,
+
+150
+00:07:40.387 --> 00:07:42.072
+que es secuencial, o
+
+151
+00:07:42.072 --> 00:07:45.287
+se puede apartar mientras los mensajes
+posteriores continúan,
+
+152
+00:07:45.287 --> 00:07:46.894
+que es continuo.
+
+153
+00:07:46.894 --> 00:07:48.961
+Una cola bloqueada protege el orden,
+
+154
+00:07:48.961 --> 00:07:53.631
+pero puede retrasar a todo un socio por un
+registro incorrecto.
+
+155
+00:07:53.631 --> 00:07:57.152
+Segundo, quién puede editar una carga útil
+antes de volver a procesarla.
+
+156
+00:07:57.152 --> 00:07:59.602
+La edición es a veces la solución más
+rápida,
+
+157
+00:07:59.602 --> 00:08:03.506
+pero limítela a roles nombrados y
+regístrela.
+
+158
+00:08:03.506 --> 00:08:05.846
+Los mensajes ocasionalmente se entregarán
+dos veces,
+
+159
+00:08:05.846 --> 00:08:08.478
+después de un tiempo de espera o un
+reintento.
+
+160
+00:08:08.478 --> 00:08:12.573
+Diseñe los receptores para que un mensaje
+repetido no cause daños.
+
+161
+00:08:12.573 --> 00:08:14.547
+Utilice una clave comercial estable,
+
+162
+00:08:14.547 --> 00:08:17.618
+como el número de orden de trabajo y el
+sitio, y
+
+163
+00:08:17.618 --> 00:08:21.420
+aplique un cambio solo si su fecha de
+cambio es más reciente
+
+164
+00:08:21.420 --> 00:08:23.687
+que la que ya se tiene.
+
+165
+00:08:23.687 --> 00:08:24.930
+Para eventos salientes,
+
+166
+00:08:24.930 --> 00:08:28.000
+incluya suficiente parte del registro para
+que el receptor
+
+167
+00:08:28.000 --> 00:08:30.340
+pueda actuar sobre el estado más reciente,
+
+168
+00:08:30.340 --> 00:08:33.704
+en lugar de reproducir una secuencia de
+cambios parciales.
+
+169
+00:08:33.704 --> 00:08:36.775
+Eso es lo que significa idempotente en la
+práctica:
+
+170
+00:08:36.775 --> 00:08:40.138
+el mismo mensaje dos veces y el mismo
+resultado una vez.
+
+171
+00:08:40.138 --> 00:08:42.889
+Cinco patrones que evitamos.
+
+172
+00:08:42.889 --> 00:08:44.571
+Cadenas de llamadas síncronas,
+
+173
+00:08:44.571 --> 00:08:48.545
+en las que Manage llama a un servicio de
+middleware que llama a un tercer
+
+174
+00:08:48.545 --> 00:08:51.296
+sistema que vuelve a llamar a Manage.
+
+175
+00:08:51.296 --> 00:08:54.812
+Cada enlace añade latencia y un punto de
+fallo.
+
+176
+00:08:54.812 --> 00:08:58.786
+Rompa la cadena con una cola donde no se
+necesita
+
+177
+00:08:58.786 --> 00:09:00.773
+una respuesta de inmediato.
+
+178
+00:09:00.773 --> 00:09:03.142
+Herramientas de escritorio como interfaces
+de producción.
+
+179
+00:09:03.142 --> 00:09:06.735
+Una macro de hoja de cálculo ejecutada por
+una persona todos los lunes
+
+180
+00:09:06.735 --> 00:09:09.486
+funciona hasta que esa persona no está.
+
+181
+00:09:09.486 --> 00:09:13.460
+Si una carga es regular, asígnele un
+propietario, una
+
+182
+00:09:13.460 --> 00:09:15.141
+programación y monitorización, o
+
+183
+00:09:15.141 --> 00:09:17.893
+sustitúyala por una interfaz adecuada.
+
+184
+00:09:17.893 --> 00:09:19.116
+Sondeo agresivo.
+
+185
+00:09:19.116 --> 00:09:22.326
+Un socio que consulta cada minuto cambios
+que
+
+186
+00:09:22.326 --> 00:09:26.300
+ocurren unas pocas veces al día consume
+capacidad y oculta
+
+187
+00:09:26.300 --> 00:09:28.287
+fallos dentro del ruido normal.
+
+188
+00:09:28.287 --> 00:09:30.733
+Una estructura de objetos para cada socio,
+
+189
+00:09:30.733 --> 00:09:33.942
+por lo que cualquier cambio les afecta a
+todos y cada
+
+190
+00:09:33.942 --> 00:09:35.930
+socio ve todos los campos.
+
+191
+00:09:35.930 --> 00:09:38.681
+Dé a cada interfaz su propia estructura.
+
+192
+00:09:38.681 --> 00:09:41.127
+Y lógica de mapeo dispersa entre capas,
+
+193
+00:09:41.127 --> 00:09:44.260
+lo que convierte cada cambio en una
+investigación de tres equipos.
+
+194
+00:09:44.260 --> 00:09:47.470
+Decida dónde reside el mapeo para cada
+interfaz y
+
+195
+00:09:47.470 --> 00:09:49.075
+manténgalo allí.
+
+196
+00:09:49.075 --> 00:09:52.978
+Nuestro enfoque es un taller breve por
+grupo de interfaces.
+
+197
+00:09:52.978 --> 00:09:55.426
+Respondemos a las cuatro preguntas y
+
+198
+00:09:55.426 --> 00:09:59.023
+registramos el patrón elegido con su
+motivo en el
+
+199
+00:09:59.023 --> 00:10:00.247
+catálogo de interfaces.
+
+200
+00:10:00.247 --> 00:10:01.931
+Diseñamos clases de errores,
+
+201
+00:10:01.931 --> 00:10:05.451
+el comportamiento de las colas y los derechos de
+reprocesamiento antes de que comience la construcción.
+
+202
+00:10:05.451 --> 00:10:09.813
+Y probamos las rutas de fallo con tanta
+atención como la ruta óptima:
+
+203
+00:10:09.813 --> 00:10:13.716
+socio caído, datos erróneos, clave
+caducada y entrega duplicada.
+
+204
+00:10:13.716 --> 00:10:18.460
+El resultado es un patrón y un motivo para
+cada interfaz, un
+
+205
+00:10:18.460 --> 00:10:20.909
+diseño de cola y gestión de errores, y
+
+206
+00:10:20.909 --> 00:10:24.123
+un conjunto de pruebas de fallo que se
+ejecutan antes del
+
+207
+00:10:24.123 --> 00:10:26.495
+go-live y después de cada actualización.
+
+208
+00:10:26.495 --> 00:10:31.038
+El artículo completo, con las
+comparaciones de entrada y salida,
+
+209
+00:10:31.038 --> 00:10:34.034
+está en scaitechs.com, en Insights.
+
+210
+00:10:34.034 --> 00:10:37.127
+Lo siguiente en la serie, episodio tres:
+
+211
+00:10:37.127 --> 00:10:40.703
+intercambio seguro de datos para Maximo y
+
+212
+00:10:40.703 --> 00:10:42.249
+Maximo Application Suite.
+
+213
+00:10:42.249 --> 00:10:45.245
+Suscríbase para seguir la serie.
+
+214
+00:10:45.245 --> 00:10:47.275
+Gracias por ver el vídeo.
