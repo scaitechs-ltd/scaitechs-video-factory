@@ -1,0 +1,383 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.305
+Guida alla migrazione da IBM Maximo 7.6 a
+MRI Evolution,
+
+2
+00:00:05.305 --> 00:00:07.453
+episodio due: Scope,
+
+3
+00:00:07.453 --> 00:00:12.000
+Business Criteria e Exclusion Register.
+
+4
+00:00:12.000 --> 00:00:14.671
+Iniziate dai criteri di business.
+
+5
+00:00:14.671 --> 00:00:15.274
+Le ubicazioni,
+
+6
+00:00:15.274 --> 00:00:19.754
+gli edifici e gli asset di solito vengono
+trasferiti quando sono attivi o
+
+7
+00:00:19.754 --> 00:00:22.080
+operativi e rientrano nello scope;
+
+8
+00:00:22.080 --> 00:00:25.182
+quelli dismessi o eliminati rimangono
+indietro.
+
+9
+00:00:25.182 --> 00:00:29.231
+Gli ordini di lavoro vengono trasferiti
+quando sono ancora aperti: in attesa,
+
+10
+00:00:29.231 --> 00:00:32.333
+approvati, in corso o in sospeso.
+
+11
+00:00:32.333 --> 00:00:35.951
+I lavori completati, chiusi e cancellati
+rimangono indietro,
+
+12
+00:00:35.951 --> 00:00:39.053
+così come qualsiasi elemento
+contrassegnato come storico.
+
+13
+00:00:39.053 --> 00:00:42.154
+Le attività seguono l'ordine di lavoro
+principale.
+
+14
+00:00:42.154 --> 00:00:44.480
+Gli ordini d'acquisto vengono trasferiti
+se approvati,
+
+15
+00:00:44.480 --> 00:00:46.807
+in corso o parzialmente ricevuti,
+
+16
+00:00:46.807 --> 00:00:49.477
+utilizzando solo la revisione corrente.
+
+17
+00:00:49.477 --> 00:00:52.234
+Le fatture vengono trasferite se inserite,
+
+18
+00:00:52.234 --> 00:00:54.474
+approvate o in attesa di pagamento.
+
+19
+00:00:54.474 --> 00:00:57.662
+E i master data seguono i riferimenti, non
+lo stato:
+
+20
+00:00:57.662 --> 00:01:02.056
+qualsiasi elemento referenziato da un record migrato
+viene trasferito insieme ad esso.
+
+21
+00:01:02.056 --> 00:01:05.244
+Testate sempre gli stati tramite i loro
+valori interni,
+
+22
+00:01:05.244 --> 00:01:08.776
+mai i nomi configurati da un cliente.
+
+23
+00:01:08.776 --> 00:01:12.055
+Ogni regola viene inserita in un exclusion
+register.
+
+24
+00:01:12.055 --> 00:01:17.014
+Contiene una riga per regola: un
+identificatore con una versione,
+
+25
+00:01:17.014 --> 00:01:20.773
+una dichiarazione in linguaggio semplice
+approvata dal data owner,
+
+26
+00:01:20.773 --> 00:01:23.732
+l'esatta condizione SQL memorizzata come
+testo,
+
+27
+00:01:23.732 --> 00:01:26.291
+gli oggetti figli esclusi insieme ad essa
+e
+
+28
+00:01:26.291 --> 00:01:30.370
+dove finiscono i dati esclusi
+nell'archivio.
+
+29
+00:01:30.370 --> 00:01:32.929
+Ogni volta che le regole vengono eseguite,
+
+30
+00:01:32.929 --> 00:01:37.008
+il registro memorizza anche le chiavi di
+ogni record escluso.
+
+31
+00:01:37.008 --> 00:01:39.488
+Questa è la parte importante.
+
+32
+00:01:39.488 --> 00:01:42.767
+Senza le chiavi, l'esclusione è solo
+un'affermazione.
+
+33
+00:01:42.767 --> 00:01:45.246
+Con le chiavi, diventa un'evidenza.
+
+34
+00:01:45.246 --> 00:01:46.635
+Le regole interagiscono.
+
+35
+00:01:46.635 --> 00:01:50.717
+Un ordine di lavoro aperto su un asset
+inattivo o
+
+36
+00:01:50.717 --> 00:01:53.062
+un record di manutenzione preventiva
+programmata attivo
+
+37
+00:01:53.062 --> 00:01:55.407
+che punta a un'ubicazione eliminata,
+
+38
+00:01:55.407 --> 00:01:58.967
+viene intercettato da due regole in
+conflitto.
+
+39
+00:01:58.967 --> 00:02:03.049
+Quindi ogni dry run produce un report dei
+conflitti e
+
+40
+00:02:03.049 --> 00:02:06.696
+ciascuna classe di conflitto viene risolta
+con il
+
+41
+00:02:06.696 --> 00:02:09.388
+business prima della successiva
+esecuzione.
+
+42
+00:02:09.388 --> 00:02:11.646
+Tre criteri di semplificazione sono
+comuni.
+
+43
+00:02:11.646 --> 00:02:15.728
+Il lavoro aperto vince: anche l'asset e
+l'ubicazione vengono trasferiti,
+
+44
+00:02:15.728 --> 00:02:17.551
+contrassegnati per la revisione.
+
+45
+00:02:17.551 --> 00:02:21.112
+I master data seguono i riferimenti,
+indipendentemente dal loro stato.
+
+46
+00:02:21.112 --> 00:02:23.891
+E la completezza vince sulla pulizia: un
+
+47
+00:02:23.891 --> 00:02:26.670
+ordine d'acquisto parzialmente ricevuto
+viene trasferito con
+
+48
+00:02:26.670 --> 00:02:29.796
+le sue righe in sospeso, senza mai essere
+scartato silenziosamente.
+
+49
+00:02:29.796 --> 00:02:32.705
+Molti programmi di facilities management
+vengono migrati in fasi,
+
+50
+00:02:32.705 --> 00:02:37.107
+per contratto, cliente o area geografica,
+anziché tutti in una volta.
+
+51
+00:02:37.107 --> 00:02:40.409
+Quindi assegnate a ogni regola di
+selezione un parametro di scope,
+
+52
+00:02:40.409 --> 00:02:43.632
+come organizzazione, site, area geografica
+o contratto.
+
+53
+00:02:43.632 --> 00:02:47.720
+Una fase successiva potrà quindi essere
+estratta autonomamente,
+
+54
+00:02:47.720 --> 00:02:50.236
+senza rieseguire la migrazione principale
+e
+
+55
+00:02:50.236 --> 00:02:53.538
+ciascuna fase avrà il proprio registro che
+indica esattamente
+
+56
+00:02:53.538 --> 00:02:55.975
+quali criteri riflettono i suoi totali.
+
+57
+00:02:55.975 --> 00:03:00.041
+Prima di qualsiasi caricamento, eseguite i
+data quality gate.
+
+58
+00:03:00.041 --> 00:03:01.102
+Campi obbligatori:
+
+59
+00:03:01.102 --> 00:03:05.256
+un asset senza descrizione o tipo viene
+corretto,
+
+60
+00:03:05.256 --> 00:03:07.112
+valorizzato con un default o rifiutato.
+
+61
+00:03:07.112 --> 00:03:07.731
+Referenziali:
+
+62
+00:03:07.731 --> 00:03:12.327
+un asset in un'ubicazione fuori scope
+include l'ubicazione,
+
+63
+00:03:12.327 --> 00:03:14.183
+oppure viene rifiutato.
+
+64
+00:03:14.183 --> 00:03:15.244
+Formati: codici postali,
+
+65
+00:03:15.244 --> 00:03:18.868
+numeri di telefono e indirizzi email
+vengono ripuliti.
+
+66
+00:03:18.868 --> 00:03:20.370
+Mappatura dei domini: un
+
+67
+00:03:20.370 --> 00:03:24.083
+valore Maximo senza un valore MRI
+Evolution mappato
+
+68
+00:03:24.083 --> 00:03:27.707
+estende la tabella di mappatura o viene
+rifiutato.
+
+69
+00:03:27.707 --> 00:03:28.767
+Duplicati: lo
+
+70
+00:03:28.767 --> 00:03:33.275
+stesso edificio presente due volte viene
+unito prima del caricamento.
+
+71
+00:03:33.275 --> 00:03:38.755
+Ogni gate scrive in un error log con la
+regola, il record,
+
+72
+00:03:38.755 --> 00:03:41.584
+l'azione e chi l'ha approvata,
+
+73
+00:03:41.584 --> 00:03:46.180
+perché il numero di errori intercettati
+prima della migrazione è
+
+74
+00:03:46.180 --> 00:03:50.688
+una delle prime domande poste da ogni
+steering board.
+
+75
+00:03:50.688 --> 00:03:53.074
+Questo video fornisce informazioni
+generali,
+
+76
+00:03:53.074 --> 00:03:55.814
+non consulenza professionale o legale.
+
+77
+00:03:55.814 --> 00:03:59.527
+Confermate sempre i dettagli con la guida
+ufficiale e la
+
+78
+00:03:59.527 --> 00:04:00.941
+documentazione del vendor.
+
+79
+00:04:00.941 --> 00:04:06.151
+Leggete l'articolo completo su
+www.scaitechs.com, in Insights.
+
+80
+00:04:06.151 --> 00:04:09.775
+Prossimo della serie, episodio tre:
+
+81
+00:04:09.775 --> 00:04:13.286
+Object Mapping e Load Order.
+
+82
+00:04:13.286 --> 00:04:16.797
+Iscrivetevi per seguire la serie.
+
+83
+00:04:16.797 --> 00:04:19.175
+Grazie per la visione.

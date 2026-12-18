@@ -1,0 +1,870 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.498
+Passaggio a Maximo Application Suite 9.2,
+episodio uno:
+
+2
+00:00:05.498 --> 00:00:12.175
+Spostare Maximo 7.6 da ORACLE a DB2 su
+Azure.
+
+3
+00:00:12.175 --> 00:00:16.441
+Molti ambienti Maximo 7.6 funzionano
+ancora su ORACLE.
+
+4
+00:00:16.441 --> 00:00:20.336
+IBM ha interrotto correzioni e supporto
+per Maximo 7.6.0
+
+5
+00:00:20.336 --> 00:00:22.376
+il 30 settembre 2021,
+
+6
+00:00:22.376 --> 00:00:27.569
+quindi il passaggio a Maximo Application
+Suite è già in ritardo.
+
+7
+00:00:27.569 --> 00:00:29.610
+Allo stesso tempo,
+
+8
+00:00:29.610 --> 00:00:35.730
+molti team vogliono lasciare ORACLE e
+approdare su DB2 in Azure.
+
+9
+00:00:35.730 --> 00:00:39.161
+Questo episodio mostra come fare entrambe
+le cose,
+
+10
+00:00:39.161 --> 00:00:43.891
+senza trasformare un progetto complesso in
+due progetti falliti.
+
+11
+00:00:43.891 --> 00:00:47.307
+Ecco dove si colloca questo episodio.
+
+12
+00:00:47.307 --> 00:00:50.817
+A sinistra c'è Maximo 7.6 on-premises,
+
+13
+00:00:50.817 --> 00:00:53.853
+con i suoi server WebSphere, il suo
+database,
+
+14
+00:00:53.853 --> 00:00:56.320
+i suoi report e le sue integrazioni.
+
+15
+00:00:56.320 --> 00:01:00.210
+Al centro c'è il percorso di migrazione.
+
+16
+00:01:00.210 --> 00:01:04.195
+A destra c'è Maximo Application Suite 9.2
+
+17
+00:01:04.195 --> 00:01:08.559
+su Red Hat OpenShift, su Azure o AWS.
+
+18
+00:01:08.559 --> 00:01:11.121
+Questo episodio copre il database:
+
+19
+00:01:11.121 --> 00:01:15.106
+spostare i dati di Maximo da ORACLE a DB2,
+
+20
+00:01:15.106 --> 00:01:18.047
+avendo Azure come destinazione.
+
+21
+00:01:18.047 --> 00:01:21.239
+Innanzitutto, un fatto che sorprende le
+persone.
+
+22
+00:01:21.239 --> 00:01:23.988
+ORACLE non viene escluso con la forza.
+
+23
+00:01:23.988 --> 00:01:28.510
+Maximo Manage supporta ancora ORACLE, SQL
+SERVER e DB2.
+
+24
+00:01:28.510 --> 00:01:32.678
+Passare a DB2 è una scelta, guidata dai
+costi,
+
+25
+00:01:32.678 --> 00:01:36.313
+dal modello operativo e dall'allineamento
+con la suite.
+
+26
+00:01:36.313 --> 00:01:39.062
+I motivi principali sono chiari.
+
+27
+00:01:39.062 --> 00:01:42.698
+Rimuovete un ambiente ORACLE con licenza
+separata.
+
+28
+00:01:42.698 --> 00:01:46.865
+Vi allineate con il database che gli
+strumenti proprietari di IBM
+
+29
+00:01:46.865 --> 00:01:49.614
+distribuiscono e automatizzano per
+impostazione predefinita.
+
+30
+00:01:49.614 --> 00:01:53.250
+E semplificate la landing zone di Azure.
+
+31
+00:01:53.250 --> 00:01:56.885
+Fate attenzione al business case,
+tuttavia.
+
+32
+00:01:56.885 --> 00:02:01.940
+Spostare ORACLE su Azure non elimina il
+costo della licenza e
+
+33
+00:02:01.940 --> 00:02:05.664
+l'entitlement DB2 incluso nella suite
+dovrebbe essere
+
+34
+00:02:05.664 --> 00:02:08.413
+confermato da IBM per iscritto.
+
+35
+00:02:08.413 --> 00:02:11.605
+Rimanere su ORACLE è una scelta
+ragionevole.
+
+36
+00:02:11.605 --> 00:02:14.442
+Ciò vale in presenza di un contratto
+aziendale ORACLE
+
+37
+00:02:14.442 --> 00:02:19.408
+con capacità inutilizzata o di un solido
+team di DBA ORACLE.
+
+38
+00:02:19.408 --> 00:02:24.462
+Vale anche in presenza di un esteso parco
+PL/SQL che costerebbe
+
+39
+00:02:24.462 --> 00:02:28.098
+di più da convertire rispetto al risparmio
+sulle licenze.
+
+40
+00:02:28.098 --> 00:02:31.096
+Una regola IBM definisce ogni aspetto.
+
+41
+00:02:31.096 --> 00:02:34.675
+Non potete aggiornare un
+
+42
+00:02:34.675 --> 00:02:38.157
+Maximo Asset Management basato su ORACLE a
+un Maximo Manage basato su DB2.
+
+43
+00:02:38.157 --> 00:02:41.736
+Il cambio di piattaforma è una migrazione
+separata,
+
+44
+00:02:41.736 --> 00:02:47.636
+da eseguire prima dell'aggiornamento o
+dopo di esso, mai durante.
+
+45
+00:02:47.636 --> 00:02:52.182
+Inoltre, non esiste una procedura
+documentata da IBM per convertire
+
+46
+00:02:52.182 --> 00:02:55.664
+un database Maximo da ORACLE a DB2.
+
+47
+00:02:55.664 --> 00:02:57.309
+Esistono metodi della community,
+
+48
+00:02:57.309 --> 00:03:01.371
+ma dovete verificarli durante le vostre
+prove e
+
+49
+00:03:01.371 --> 00:03:04.369
+confermarli con il supporto IBM.
+
+50
+00:03:04.369 --> 00:03:07.368
+Ciò lascia tre opzioni di sequenziamento.
+
+51
+00:03:07.368 --> 00:03:12.301
+Opzione uno: aggiornare su ORACLE, quindi
+convertire in DB2.
+
+52
+00:03:12.301 --> 00:03:17.717
+Opzione due: convertire in DB2 su Maximo
+7.6, quindi aggiornare.
+
+53
+00:03:17.717 --> 00:03:20.812
+Opzione tre: un unico passaggio combinato,
+
+54
+00:03:20.812 --> 00:03:24.778
+che non costituisce un percorso di
+aggiornamento IBM.
+
+55
+00:03:24.778 --> 00:03:30.195
+Il nostro punto di vista è scegliere tra
+l'opzione uno e la due.
+
+56
+00:03:30.195 --> 00:03:33.773
+L'opzione uno è adatta ad ambienti la cui
+licenza ORACLE
+
+57
+00:03:33.773 --> 00:03:39.674
+può durare qualche mese in più, con un
+inventario PL/SQL pesante.
+
+58
+00:03:39.674 --> 00:03:45.090
+L'opzione due è adatta ad ambienti in cui
+ORACLE deve essere dismesso prima.
+
+59
+00:03:45.090 --> 00:03:48.669
+Conservate l'opzione tre per gli ambienti
+che
+
+60
+00:03:48.669 --> 00:03:50.700
+vengono comunque ridisegnati.
+
+61
+00:03:50.700 --> 00:03:51.824
+Su Azure,
+
+62
+00:03:51.824 --> 00:03:54.823
+le linee guida Microsoft preferiscono
+
+63
+00:03:54.823 --> 00:03:57.259
+Azure Red Hat OpenShift per la suite.
+
+64
+00:03:57.259 --> 00:04:02.038
+Per il database DB2 ci sono tre opzioni
+realistiche.
+
+65
+00:04:02.038 --> 00:04:05.974
+L'opzione A è DB2 all'interno del cluster
+OpenShift,
+
+66
+00:04:05.974 --> 00:04:08.878
+distribuito dal DB2 operator.
+
+67
+00:04:08.878 --> 00:04:13.283
+È automatizzato e allineato con la suite,
+e
+
+68
+00:04:13.283 --> 00:04:16.187
+si adatta alla maggior parte dei nuovi
+rilasci.
+
+69
+00:04:16.187 --> 00:04:20.498
+L'opzione B è DB2 su macchine virtuali
+Azure.
+
+70
+00:04:20.498 --> 00:04:23.028
+Offre il controllo completo del DBA,
+
+71
+00:04:23.028 --> 00:04:26.870
+con alta disponibilità tramite HADR e
+Pacemaker.
+
+72
+00:04:26.870 --> 00:04:32.211
+L'opzione C è DB2 Warehouse su Cloud Pak
+for Data, il
+
+73
+00:04:32.211 --> 00:04:34.741
+modello testato nella guida di Microsoft,
+
+74
+00:04:34.741 --> 00:04:38.582
+al costo di una piattaforma aggiuntiva.
+
+75
+00:04:38.582 --> 00:04:43.361
+Non abbiamo trovato alcun servizio DB2
+gestito nativamente su Azure.
+
+76
+00:04:43.361 --> 00:04:47.672
+Qualunque cosa scegliate, affrontate
+subito quattro aspetti.
+
+77
+00:04:47.672 --> 00:04:51.139
+La modalità in-cluster richiede classi di
+storage sia ReadWriteOnce che
+
+78
+00:04:51.139 --> 00:04:53.107
+ReadWriteMany.
+
+79
+00:04:53.107 --> 00:04:56.574
+Evitate lo storage Azure Blob tramite
+driver CSI,
+
+80
+00:04:56.574 --> 00:04:59.478
+perché non supporta gli hard link.
+
+81
+00:04:59.478 --> 00:05:02.945
+Passate il database DB2 dal logging
+circolare al logging
+
+82
+00:05:02.945 --> 00:05:04.913
+di archivio prima del go-live.
+
+83
+00:05:04.913 --> 00:05:08.755
+E distribuite i nodi worker tra le zone di
+disponibilità.
+
+84
+00:05:08.755 --> 00:05:13.149
+Poiché non esiste uno strumento di
+conversione IBM per questo caso, il
+
+85
+00:05:13.149 --> 00:05:16.515
+modello che consigliamo prevede sette
+passaggi.
+
+86
+00:05:16.515 --> 00:05:19.039
+Primo, bloccate la versione di origine:
+
+87
+00:05:19.039 --> 00:05:23.900
+origine e destinazione devono avere
+esattamente la stessa versione di Maximo,
+
+88
+00:05:23.900 --> 00:05:26.331
+fix pack e add-on.
+
+89
+00:05:26.331 --> 00:05:31.193
+Secondo, fate in modo che Maximo crei uno
+schema di destinazione pulito su DB2,
+
+90
+00:05:31.193 --> 00:05:34.091
+anziché tradurre il DDL di ORACLE.
+
+91
+00:05:34.091 --> 00:05:34.745
+Terzo,
+
+92
+00:05:34.745 --> 00:05:37.270
+distribuite gli oggetti personalizzati
+tramite
+
+93
+00:05:37.270 --> 00:05:41.570
+Database Configuration o pacchetti di
+migrazione, affinché sia Maximo a crearli.
+
+94
+00:05:41.570 --> 00:05:45.029
+Quarto, confrontate i metadati, come
+MAXOBJECT,
+
+95
+00:05:45.029 --> 00:05:48.862
+MAXATTRIBUTE e MAXSEQUENCE, prima di
+qualsiasi spostamento di dati.
+
+96
+00:05:48.862 --> 00:05:52.321
+Quinto, spostate i dati tabella per
+tabella,
+
+97
+00:05:52.321 --> 00:05:54.846
+mantenendo vincoli e trigger sospesi,
+
+98
+00:05:54.846 --> 00:06:00.081
+tramite uno strumento ETL o un'operazione
+di unload e load tramite script.
+
+99
+00:06:00.081 --> 00:06:04.382
+Sesto, reimpostate le sequenze oltre il
+valore più alto spostato.
+
+100
+00:06:04.382 --> 00:06:06.906
+Settimo, riattivate i vincoli, eseguite
+RUNSTATS,
+
+101
+00:06:06.906 --> 00:06:11.674
+eseguite l'Integrity Checker in modalità
+report e riconciliate.
+
+102
+00:06:11.674 --> 00:06:16.403
+I costi principali raramente riguardano le
+tabelle di Maximo.
+
+103
+00:06:16.403 --> 00:06:20.761
+Si trovano nel codice SQL personalizzato
+sparso nelle clausole where,
+
+104
+00:06:20.761 --> 00:06:23.635
+negli script di automazione, nei report e
+nelle integrazioni.
+
+105
+00:06:23.635 --> 00:06:24.748
+Soprattutto,
+
+106
+00:06:24.748 --> 00:06:30.033
+si trovano nel PL/SQL cresciuto attorno al
+database:
+
+107
+00:06:30.033 --> 00:06:33.371
+package, procedure, trigger e job
+pianificati.
+
+108
+00:06:33.371 --> 00:06:37.265
+Create un inventario dal dizionario dei
+dati e
+
+109
+00:06:37.265 --> 00:06:40.603
+registrate il chiamante di ogni oggetto.
+
+110
+00:06:40.603 --> 00:06:43.014
+Quindi decidete per ogni singolo oggetto.
+
+111
+00:06:43.014 --> 00:06:46.352
+Disведите tutto ciò che non ha chiamanti
+osservati.
+
+112
+00:06:46.352 --> 00:06:49.319
+Sostituite la logica dei trigger con
+script di automazione,
+
+113
+00:06:49.319 --> 00:06:51.730
+escalation o cron task.
+
+114
+00:06:51.730 --> 00:06:54.141
+Convertite solo ciò che rimane.
+
+115
+00:06:54.141 --> 00:06:58.035
+Non create il database Maximo con le
+impostazioni di
+
+116
+00:06:58.035 --> 00:06:59.611
+compatibilità ORACLE, e
+
+117
+00:06:59.611 --> 00:07:03.413
+mantenete il codice convertito in uno
+schema separato.
+
+118
+00:07:03.413 --> 00:07:07.215
+Le transazioni autonome e i database link
+richiedono un refactoring.
+
+119
+00:07:07.215 --> 00:07:11.109
+I job di ORACLE Scheduler devono essere
+mappati singolarmente, altrimenti
+
+120
+00:07:11.109 --> 00:07:13.983
+verranno ignorati silenziosamente.
+
+121
+00:07:13.983 --> 00:07:14.632
+Infine,
+
+122
+00:07:14.632 --> 00:07:18.527
+analizzate ogni colonna di testo che può
+contenere codice SQL
+
+123
+00:07:18.527 --> 00:07:21.958
+alla ricerca di funzioni ORACLE, come NVL,
+DECODE,
+
+124
+00:07:21.958 --> 00:07:27.150
+ROWNUM e SYSDATE, e riducete la lista a
+zero.
+
+125
+00:07:27.150 --> 00:07:29.576
+La convalida deve essere strutturata a
+livelli e
+
+126
+00:07:29.576 --> 00:07:33.349
+automatizzata in modo da essere eseguita
+nello stesso modo
+
+127
+00:07:33.349 --> 00:07:35.235
+in ogni prova.
+
+128
+00:07:35.235 --> 00:07:36.673
+Confrontate le strutture.
+
+129
+00:07:36.673 --> 00:07:41.254
+Confrontate il conteggio delle righe per
+ogni tabella, con tolleranza zero.
+
+130
+00:07:41.254 --> 00:07:43.680
+Confrontate i checksum per intervallo di
+chiavi,
+
+131
+00:07:43.680 --> 00:07:47.813
+in modo che una differenza punti alle
+righe esatte.
+
+132
+00:07:47.813 --> 00:07:49.340
+Riconciliate i totali di business,
+
+133
+00:07:49.340 --> 00:07:52.664
+come gli ordini di lavoro aperti per
+stato,
+
+134
+00:07:52.664 --> 00:07:55.898
+i valori dell'inventario e i totali degli
+ordini di acquisto.
+
+135
+00:07:55.898 --> 00:08:00.480
+Verificate che ogni sequenza sia superiore
+alla chiave più alta.
+
+136
+00:08:00.480 --> 00:08:03.804
+Eseguite l'Integrity Checker in modalità
+report,
+
+137
+00:08:03.804 --> 00:08:08.385
+mai in modalità di riparazione a meno che
+il supporto Maximo non lo indichi.
+
+138
+00:08:08.385 --> 00:08:11.170
+Quindi eseguite i smoke test funzionali.
+
+139
+00:08:11.170 --> 00:08:14.045
+Concordate i criteri di accettazione e i
+responsabili dell'approvazione
+
+140
+00:08:14.045 --> 00:08:16.381
+prima della prima prova.
+
+141
+00:08:16.381 --> 00:08:20.603
+Preventivate almeno tre prove complete e
+cronometrate, e
+
+142
+00:08:20.603 --> 00:08:23.029
+bloccate la configurazione tra l'ultima
+
+143
+00:08:23.029 --> 00:08:24.915
+prova e la produzione.
+
+144
+00:08:24.915 --> 00:08:27.790
+Mantenete ORACLE in sola lettura, senza
+spegnerlo,
+
+145
+00:08:27.790 --> 00:08:30.575
+finché il business non dà l'approvazione.
+
+146
+00:08:30.575 --> 00:08:34.968
+Sei rischi meritano un posto in ogni
+registro.
+
+147
+00:08:34.968 --> 00:08:39.456
+Sistemi esterni sconosciuti che leggono o
+scrivono direttamente su ORACLE
+
+148
+00:08:39.456 --> 00:08:41.939
+e si bloccano al momento del cutover.
+
+149
+00:08:41.939 --> 00:08:46.332
+Un ambiente PL/SQL più esteso del
+previsto.
+
+150
+00:08:46.332 --> 00:08:48.911
+Sequenze non riallineate,
+
+151
+00:08:48.911 --> 00:08:51.872
+che causano chiavi duplicate dopo il go-
+live.
+
+152
+00:08:51.872 --> 00:08:57.219
+Mappatura di data e ora che comporta la
+perdita di orari o lo spostamento di date.
+
+153
+00:08:57.219 --> 00:09:01.135
+Testo multibyte che supera la lunghezza in
+byte di DB2.
+
+154
+00:09:01.135 --> 00:09:04.191
+E un backup non pronto per la produzione,
+
+155
+00:09:04.191 --> 00:09:07.629
+poiché il logging circolare era rimasto
+attivo.
+
+156
+00:09:07.629 --> 00:09:10.876
+Alcuni suggerimenti dalla guida.
+
+157
+00:09:10.876 --> 00:09:15.566
+Non traducete mai il DDL di Maximo: lasciate che
+sia Maximo a creare lo schema e
+
+158
+00:09:15.566 --> 00:09:17.460
+spostate solo i dati.
+
+159
+00:09:17.460 --> 00:09:21.249
+Confrontate MAXATTRIBUTE su entrambi i
+lati prima di caricare qualsiasi dato,
+
+160
+00:09:21.249 --> 00:09:25.398
+perché la maggior parte dei fallimenti di
+caricamento è riconducibile ai metadati.
+
+161
+00:09:25.398 --> 00:09:29.637
+Generate il reset delle sequenze da
+MAXSEQUENCE tramite una query e
+
+162
+00:09:29.637 --> 00:09:32.433
+mantenetela sotto controllo di versione.
+
+163
+00:09:32.433 --> 00:09:35.319
+Eseguite RUNSTATS subito dopo il
+caricamento,
+
+164
+00:09:35.319 --> 00:09:38.567
+prima che il primo utente effettui
+l'accesso.
+
+165
+00:09:38.567 --> 00:09:43.618
+Impostate la configurazione del workload
+DB2 per Maximo fin dal primo giorno.
+
+166
+00:09:43.618 --> 00:09:47.857
+Eliminate le tabelle di audit e di log
+prima del trasferimento,
+
+167
+00:09:47.857 --> 00:09:51.104
+il modo più economico per abbreviare la
+finestra temporale.
+
+168
+00:09:51.104 --> 00:09:55.704
+E provate la decisione di rollback, non
+solo il cutover.
+
+169
+00:09:55.704 --> 00:09:59.221
+Ecco una breve checklist.
+
+170
+00:09:59.221 --> 00:10:05.006
+Posizione delle licenze per DB2 e ORACLE
+confermata per iscritto.
+
+171
+00:10:05.006 --> 00:10:09.204
+Versioni supportate verificate nel report
+
+172
+00:10:09.204 --> 00:10:13.855
+di compatibilità dei prodotti software
+IBM, noto come SPCR.
+
+173
+00:10:13.855 --> 00:10:17.372
+Opzione di sequenziamento scelta e
+motivata.
+
+174
+00:10:17.372 --> 00:10:22.590
+Inventario PL/SQL completato, con una
+decisione per ogni oggetto.
+
+175
+00:10:22.590 --> 00:10:26.674
+Logging di archivio, backup e procedure di
+ripristino testati.
+
+176
+00:10:26.674 --> 00:10:30.191
+Tre prove cronometrate con
+riconciliazione.
+
+177
+00:10:30.191 --> 00:10:34.275
+E criteri di rollback concordati prima del
+cutover.
+
+178
+00:10:34.275 --> 00:10:39.494
+Questo video fornisce informazioni generali, non
+una consulenza professionale.
+
+179
+00:10:39.494 --> 00:10:43.124
+Confermate sempre i dettagli con la
+
+180
+00:10:43.124 --> 00:10:44.939
+documentazione ufficiale del vendor.
+
+181
+00:10:44.939 --> 00:10:49.936
+Leggete la guida completa, comprensiva di
+modello di stima dell'impegno,
+
+182
+00:10:49.936 --> 00:10:53.338
+registro dei rischi ed esempio pratico,
+
+183
+00:10:53.338 --> 00:10:56.103
+su www.scaitechs.com, nella sezione Guide.
+
+184
+00:10:56.103 --> 00:10:59.505
+Prossimo della serie, episodio secondo:
+
+185
+00:10:59.505 --> 00:11:02.907
+migrazione dei report BIRT e Cognos verso
+
+186
+00:11:02.907 --> 00:11:05.671
+Maximo Application Suite 9.2.
+
+187
+00:11:05.671 --> 00:11:08.967
+Iscrivetevi per seguire la serie.
+
+188
+00:11:08.967 --> 00:11:11.200
+Grazie per la visione.
