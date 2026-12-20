@@ -37,7 +37,16 @@ def main(job_path):
     for it in job["items"]:
         name = it["name"]
         if name in state["uploaded"]:
-            yu.say(f"- {name}: already uploaded ({state['uploaded'][name]['url']}), skipped"); continue
+            rec = state["uploaded"][name]
+            yu.say(f"- {name}: already uploaded ({rec['url']}), not uploaded again")
+            if it.get("playlist") and not rec.get("playlist"):  # finish a playlist step that failed last time
+                try:
+                    yu.add_to_playlist(tok, yu.playlist_id(tok, it["playlist"], state, privacy), rec["video_id"])
+                    rec["playlist"] = it["playlist"]; yu.save(state)
+                    yu.say(f"  added to playlist '{it['playlist']}'")
+                except Exception as e:
+                    failed = True; yu.say(f"  playlist FAILED: {e}")
+            continue
         try:
             v = yu.upload_video(tok, os.path.join(ROOT, it["file"]), it["title"], it["description"], it.get("tags", []), privacy)
             vid = v["id"]
@@ -54,7 +63,12 @@ def main(job_path):
                     failed = True; yu.say(f"  captions {c['lang']} FAILED: {e}")
             if it.get("playlist"):
                 try:
-                    yu.add_to_playlist(tok, yu.playlist_id(tok, it["playlist"], state, privacy), vid); rec["playlist"] = it["playlist"]
+                    pid = yu.playlist_id(tok, it["playlist"], state, privacy)
+                    try:
+                        yu.add_to_playlist(tok, pid, vid)
+                    except Exception:
+                        __import__("time").sleep(20); yu.add_to_playlist(tok, pid, vid)
+                    rec["playlist"] = it["playlist"]
                     yu.say(f"  added to playlist '{it['playlist']}'")
                 except Exception as e:
                     failed = True; yu.say(f"  playlist FAILED: {e}")
