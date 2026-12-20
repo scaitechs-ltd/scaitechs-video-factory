@@ -1,0 +1,876 @@
+1
+00:00:00,000 --> 00:00:05,440
+Moving to Maximo Application Suite 9.2, episode nine:
+
+2
+00:00:05,440 --> 00:00:10,750
+Sizing Maximo Application Suite 9.2 on AWS.
+
+3
+00:00:10,750 --> 00:00:14,262
+Most sizing mistakes are made in the first fortnight.
+
+4
+00:00:14,262 --> 00:00:16,810
+Someone copies the number of named users
+
+5
+00:00:16,810 --> 00:00:21,079
+from a licence report, multiplies it by a rule of thumb, and
+
+6
+00:00:21,079 --> 00:00:24,660
+turns it into a node count before anyone has looked
+
+7
+00:00:24,660 --> 00:00:27,139
+at what the system actually does.
+
+8
+00:00:27,139 --> 00:00:30,032
+The result is either a cluster twice the
+
+9
+00:00:30,032 --> 00:00:32,235
+size it needs to be, or
+
+10
+00:00:32,235 --> 00:00:36,436
+a database that runs out of I/O on the first month-end.
+
+11
+00:00:36,436 --> 00:00:38,984
+Today we follow one synthetic estate from
+
+12
+00:00:38,984 --> 00:00:41,532
+measurement to nodes, database and storage, and
+
+13
+00:00:41,532 --> 00:00:44,011
+we show every multiplication on screen.
+
+14
+00:00:44,011 --> 00:00:45,870
+A question we often hear:
+
+15
+00:00:45,870 --> 00:00:49,726
+can't I just use IBM's sizing figures and be done?
+
+16
+00:00:49,726 --> 00:00:52,894
+Use them, but feed them the right input.
+
+17
+00:00:52,894 --> 00:00:56,130
+IBM's own figures are published for reference only, and
+
+18
+00:00:56,130 --> 00:00:59,367
+they only work if you start from peak concurrent
+
+19
+00:00:59,367 --> 00:01:01,846
+users measured on your own system.
+
+20
+00:01:01,846 --> 00:01:05,179
+A baseline is a set of measurements taken
+
+21
+00:01:05,179 --> 00:01:07,242
+over a defined window.
+
+22
+00:01:07,242 --> 00:01:09,702
+Three rules make it useful.
+
+23
+00:01:09,702 --> 00:01:13,432
+Capture a full business cycle, a month at least,
+
+24
+00:01:13,432 --> 00:01:14,701
+including month-end.
+
+25
+00:01:14,701 --> 00:01:17,637
+Capture at one to fifteen minute intervals,
+
+26
+00:01:17,637 --> 00:01:20,177
+because hourly averages hide the bursts
+
+27
+00:01:20,177 --> 00:01:21,843
+that cause time-outs.
+
+28
+00:01:21,843 --> 00:01:25,573
+And label every peak with its business cause, or
+
+29
+00:01:25,573 --> 00:01:28,429
+you will size the wrong tier.
+
+30
+00:01:28,429 --> 00:01:32,080
+Each measurement drives one part of the design.
+
+31
+00:01:32,080 --> 00:01:35,333
+Concurrent users drive the user interface pods.
+
+32
+00:01:35,333 --> 00:01:35,889
+Cron,
+
+33
+00:01:35,889 --> 00:01:39,539
+integration and report activity drive their own bundles.
+
+34
+00:01:39,539 --> 00:01:40,491
+Database CPU,
+
+35
+00:01:40,491 --> 00:01:44,538
+memory and I/O drive the instance class and storage.
+
+36
+00:01:44,538 --> 00:01:47,077
+Here is the estate we'll size:
+
+37
+00:01:47,077 --> 00:01:49,220
+six hundred peak concurrent users,
+
+38
+00:01:49,220 --> 00:01:52,950
+thirty per cent of them heavy users in work
+
+39
+00:01:52,950 --> 00:01:56,203
+orders and scheduling, on a DB2 database.
+
+40
+00:01:56,203 --> 00:02:00,250
+Every number on this card was measured, not assumed.
+
+41
+00:02:00,250 --> 00:02:04,463
+Maximo Manage lets you split the work into server bundles:
+
+42
+00:02:04,463 --> 00:02:06,246
+user interface, cron, integration,
+
+43
+00:02:06,246 --> 00:02:09,163
+reports and a stand-alone message server.
+
+44
+00:02:09,163 --> 00:02:12,161
+Size each one from its own measurement,
+
+45
+00:02:12,161 --> 00:02:14,673
+not from one blended number.
+
+46
+00:02:14,673 --> 00:02:17,671
+The all-in-one bundle is for development and
+
+47
+00:02:17,671 --> 00:02:19,372
+small test environments.
+
+48
+00:02:19,372 --> 00:02:21,155
+For the user interface,
+
+49
+00:02:21,155 --> 00:02:24,558
+IBM's performance team publishes reference ranges of fifty
+
+50
+00:02:24,558 --> 00:02:28,771
+to seventy-five users per pod for a standard workload, and
+
+51
+00:02:28,771 --> 00:02:33,309
+thirty to forty for heavy work order or scheduler use.
+
+52
+00:02:33,309 --> 00:02:37,036
+We plan with the mid-points: sixty and thirty-five.
+
+53
+00:02:37,036 --> 00:02:41,168
+Four hundred and twenty standard users need seven pods.
+
+54
+00:02:41,168 --> 00:02:45,706
+A hundred and eighty heavy users need just over five.
+
+55
+00:02:45,706 --> 00:02:49,514
+Twelve point one four rounds up to thirteen, and
+
+56
+00:02:49,514 --> 00:02:53,241
+ten per cent spare rounds up to two.
+
+57
+00:02:53,241 --> 00:02:55,348
+Fifteen user interface pods.
+
+58
+00:02:55,348 --> 00:02:57,535
+A question we often hear:
+
+59
+00:02:57,535 --> 00:03:00,452
+fifteen pods for six hundred users?
+
+60
+00:03:00,452 --> 00:03:02,964
+That sounds like a lot.
+
+61
+00:03:02,964 --> 00:03:05,476
+Heavy users are the reason.
+
+62
+00:03:05,476 --> 00:03:10,419
+Thirty per cent of the users take almost half the pods.
+
+63
+00:03:10,419 --> 00:03:12,201
+Measure that share honestly;
+
+64
+00:03:12,201 --> 00:03:16,333
+it moves the answer more than any other input.
+
+65
+00:03:16,333 --> 00:03:20,547
+Add the other bundles from their own baselines, two cron,
+
+66
+00:03:20,547 --> 00:03:24,355
+two integration, two report and one message server, and
+
+67
+00:03:24,355 --> 00:03:27,272
+the estate runs twenty-two Manage pods.
+
+68
+00:03:27,272 --> 00:03:31,272
+The pods run on Red Hat OpenShift Service on AWS,
+
+69
+00:03:31,272 --> 00:03:32,887
+ROSA for short.
+
+70
+00:03:32,887 --> 00:03:36,503
+Pods are placed on worker nodes by their requests,
+
+71
+00:03:36,503 --> 00:03:40,118
+so we plan each Manage pod at two virtual
+
+72
+00:03:40,118 --> 00:03:41,810
+CPUs and eight gigabytes,
+
+73
+00:03:41,810 --> 00:03:45,733
+close to what it really uses in steady state.
+
+74
+00:03:45,733 --> 00:03:49,349
+Twenty-two pods ask for forty-four virtual CPUs and a
+
+75
+00:03:49,349 --> 00:03:51,349
+hundred and seventy-six gigabytes.
+
+76
+00:03:51,349 --> 00:03:54,964
+Then add the foundation: the suite core, MongoDB, the
+
+77
+00:03:54,964 --> 00:03:56,272
+licensing service, and
+
+78
+00:03:56,272 --> 00:03:59,502
+the OpenShift platform components that run on workers
+
+79
+00:03:59,502 --> 00:04:02,272
+when the control plane is hosted.
+
+80
+00:04:02,272 --> 00:04:06,579
+That brings us to fifty-six and two hundred and twenty-four.
+
+81
+00:04:06,579 --> 00:04:11,349
+Only about ninety per cent of a node can be allocated, and
+
+82
+00:04:11,349 --> 00:04:15,349
+we plan to run at seventy per cent of that,
+
+83
+00:04:15,349 --> 00:04:18,887
+so we divide by nought point six three.
+
+84
+00:04:18,887 --> 00:04:20,195
+On m6i.4xlarge nodes,
+
+85
+00:04:20,195 --> 00:04:23,041
+sixteen virtual CPUs and sixty-four gigabytes each,
+
+86
+00:04:23,041 --> 00:04:27,810
+both CPU and memory give five point five six, so six nodes,
+
+87
+00:04:27,810 --> 00:04:29,425
+plus one spare.
+
+88
+00:04:29,425 --> 00:04:31,041
+Seven worker nodes.
+
+89
+00:04:31,041 --> 00:04:34,194
+Notice that CPU and memory agree exactly.
+
+90
+00:04:34,194 --> 00:04:38,194
+That's what happens when the pod ratio, one to four,
+
+91
+00:04:38,194 --> 00:04:40,579
+matches the node family ratio.
+
+92
+00:04:40,579 --> 00:04:44,887
+Mismatch them and you pay for capacity nobody can use.
+
+93
+00:04:44,887 --> 00:04:46,964
+A question we often hear:
+
+94
+00:04:46,964 --> 00:04:50,887
+can I let the autoscaler deal with peaks instead?
+
+95
+00:04:50,887 --> 00:04:53,271
+Not for user interface pods.
+
+96
+00:04:53,271 --> 00:04:55,348
+Manage sessions are stateful, and
+
+97
+00:04:55,348 --> 00:04:57,348
+scaling in disconnects users.
+
+98
+00:04:57,348 --> 00:05:00,194
+Treat replicas as a planned setting, and
+
+99
+00:05:00,194 --> 00:05:03,425
+use node autoscaling only to give room for
+
+100
+00:05:03,425 --> 00:05:05,425
+planned changes and failures.
+
+101
+00:05:05,425 --> 00:05:09,365
+One spare node protects you from losing one node.
+
+102
+00:05:09,365 --> 00:05:13,304
+It doesn't protect you from losing an Availability Zone.
+
+103
+00:05:13,304 --> 00:05:15,699
+That needs a second check.
+
+104
+00:05:15,699 --> 00:05:19,252
+Spread the seven nodes three, two and two.
+
+105
+00:05:19,252 --> 00:05:21,261
+Remove the biggest zone.
+
+106
+00:05:21,261 --> 00:05:22,574
+Four nodes remain:
+
+107
+00:05:22,574 --> 00:05:25,432
+sixty-four virtual CPUs and two hundred and
+
+108
+00:05:25,432 --> 00:05:26,668
+fifty-six gigabytes.
+
+109
+00:05:26,668 --> 00:05:31,071
+A zone failure is a short, accepted period of high load,
+
+110
+00:05:31,071 --> 00:05:35,088
+so we drop the seventy per cent target and only
+
+111
+00:05:35,088 --> 00:05:37,483
+divide by nought point nine.
+
+112
+00:05:37,483 --> 00:05:41,114
+We need sixty-two point two and two hundred and
+
+113
+00:05:41,114 --> 00:05:42,736
+forty-eight point nine.
+
+114
+00:05:42,736 --> 00:05:45,517
+It passes, by two virtual CPUs.
+
+115
+00:05:45,517 --> 00:05:47,602
+In one synthetic example, a
+
+116
+00:05:47,602 --> 00:05:50,461
+team ran exactly three nodes at ninety-two
+
+117
+00:05:50,461 --> 00:05:52,469
+per cent of requests.
+
+118
+00:05:52,469 --> 00:05:56,100
+During an OpenShift upgrade the first node drained, the
+
+119
+00:05:56,100 --> 00:06:00,503
+new node arrived in the wrong zone, pods stayed pending, and
+
+120
+00:06:00,503 --> 00:06:02,898
+the maintenance window ran out.
+
+121
+00:06:02,898 --> 00:06:07,996
+The fix was two nodes per zone, planned at seventy per cent.
+
+122
+00:06:07,996 --> 00:06:12,149
+The database method is the same for every engine.
+
+123
+00:06:12,149 --> 00:06:16,384
+Measured use, times a safety factor of one point two,
+
+124
+00:06:16,384 --> 00:06:17,687
+times growth.
+
+125
+00:06:17,687 --> 00:06:22,329
+We assume ten per cent growth a year for three years:
+
+126
+00:06:22,329 --> 00:06:24,854
+one point three three one.
+
+127
+00:06:24,854 --> 00:06:28,274
+Sixteen virtual CPUs at fifty-five per cent is
+
+128
+00:06:28,274 --> 00:06:30,392
+eight point eight busy.
+
+129
+00:06:30,392 --> 00:06:32,916
+With safety and growth, fourteen.
+
+130
+00:06:32,916 --> 00:06:37,151
+Memory in use of sixty-four gigabytes becomes a hundred and
+
+131
+00:06:37,151 --> 00:06:41,793
+nine point seven once we leave thirty per cent for the
+
+132
+00:06:41,793 --> 00:06:43,911
+operating system and agents.
+
+133
+00:06:43,911 --> 00:06:45,621
+r6i.4xlarge covers both.
+
+134
+00:06:45,621 --> 00:06:49,041
+Storage grows to fifteen hundred and fifty-eight gigabytes,
+
+135
+00:06:49,041 --> 00:06:53,602
+and peak I/O to about ten thousand four hundred IOPS.
+
+136
+00:06:53,602 --> 00:06:58,163
+A question we often hear: so that's the database done?
+
+137
+00:06:58,163 --> 00:06:59,466
+Not quite.
+
+138
+00:06:59,466 --> 00:07:02,479
+On Amazon RDS for DB2 Standard Edition,
+
+139
+00:07:02,479 --> 00:07:07,039
+r6i.4xlarge is the largest class on offer in that family.
+
+140
+00:07:07,039 --> 00:07:10,378
+This estate lands exactly on the ceiling.
+
+141
+00:07:10,378 --> 00:07:14,206
+Any further growth means a newer class or a
+
+142
+00:07:14,206 --> 00:07:17,545
+different edition, and that's a licence conversation.
+
+143
+00:07:17,545 --> 00:07:22,513
+Find it at sizing time, not at the first capacity alarm.
+
+144
+00:07:22,513 --> 00:07:27,562
+And note that IBM's support for Amazon RDS for DB2 as the
+
+145
+00:07:27,562 --> 00:07:30,983
+Manage database is still to be confirmed in
+
+146
+00:07:30,983 --> 00:07:33,100
+writing for your release.
+
+147
+00:07:33,100 --> 00:07:37,636
+Storage on AWS has thresholds, and they differ by engine.
+
+148
+00:07:37,636 --> 00:07:39,823
+On Amazon RDS for DB2,
+
+149
+00:07:39,823 --> 00:07:43,630
+gp3 gives three thousand IOPS below four hundred gigabytes,
+
+150
+00:07:43,630 --> 00:07:46,951
+and twelve thousand from four hundred upwards.
+
+151
+00:07:46,951 --> 00:07:49,138
+In a synthetic example, a
+
+152
+00:07:49,138 --> 00:07:51,730
+team allocated three hundred and fifty
+
+153
+00:07:51,730 --> 00:07:54,241
+gigabytes to keep a margin.
+
+154
+00:07:54,241 --> 00:07:56,023
+On the first month-end,
+
+155
+00:07:56,023 --> 00:07:59,020
+cron and close reports ran together and
+
+156
+00:07:59,020 --> 00:08:01,531
+screens took half a minute.
+
+157
+00:08:01,531 --> 00:08:05,257
+The volume sat flat at three thousand IOPS.
+
+158
+00:08:05,257 --> 00:08:08,983
+Moving to four hundred and fifty fixed it.
+
+159
+00:08:08,983 --> 00:08:11,979
+Size I/O to the peak window, and
+
+160
+00:08:11,979 --> 00:08:14,895
+know the threshold for your engine.
+
+161
+00:08:14,895 --> 00:08:18,216
+There's a second ceiling: the instance itself.
+
+162
+00:08:18,216 --> 00:08:22,023
+Every class has its own storage bandwidth limit, and
+
+163
+00:08:22,023 --> 00:08:26,154
+small classes only reach their maximum in short bursts.
+
+164
+00:08:26,154 --> 00:08:29,070
+Size month-end against the baseline figure.
+
+165
+00:08:29,070 --> 00:08:32,067
+Our estate needs about three hundred and
+
+166
+00:08:32,067 --> 00:08:33,849
+twelve megabytes a second,
+
+167
+00:08:33,849 --> 00:08:36,360
+comfortably inside the r6i.4xlarge baseline.
+
+168
+00:08:36,360 --> 00:08:37,332
+For attachments,
+
+169
+00:08:37,332 --> 00:08:40,734
+use Amazon EFS with elastic throughput and a
+
+170
+00:08:40,734 --> 00:08:42,435
+regional file system.
+
+171
+00:08:42,435 --> 00:08:47,376
+Bursting mode can run out of credits during a bulk load.
+
+172
+00:08:47,376 --> 00:08:50,697
+And never put database files on EFS.
+
+173
+00:08:50,697 --> 00:08:55,024
+Non-production is often a third to a half of the bill,
+
+174
+00:08:55,024 --> 00:08:57,757
+because it gets copied from production.
+
+175
+00:08:57,757 --> 00:09:00,869
+Size each environment for its purpose instead.
+
+176
+00:09:00,869 --> 00:09:01,401
+Development,
+
+177
+00:09:01,401 --> 00:09:04,969
+test and user acceptance together come to six nodes,
+
+178
+00:09:04,969 --> 00:09:06,942
+against seven in production.
+
+179
+00:09:06,942 --> 00:09:09,372
+Sharing one MongoDB and one licensing
+
+180
+00:09:09,372 --> 00:09:11,042
+service across the three,
+
+181
+00:09:11,042 --> 00:09:15,293
+if IBM's support statement allows it, brings that to five.
+
+182
+00:09:15,293 --> 00:09:18,861
+Scaling the pools down outside working hours cuts node
+
+183
+00:09:18,861 --> 00:09:21,594
+hours by about seventy per cent.
+
+184
+00:09:21,594 --> 00:09:22,808
+Now growth.
+
+185
+00:09:22,808 --> 00:09:25,997
+At eight per cent more users a year,
+
+186
+00:09:25,997 --> 00:09:28,426
+six hundred becomes seven hundred and
+
+187
+00:09:28,426 --> 00:09:30,400
+fifty-six in year three.
+
+188
+00:09:30,400 --> 00:09:35,030
+Rerun the same steps and the cluster needs an eighth node.
+
+189
+00:09:35,030 --> 00:09:37,080
+A question we often hear:
+
+190
+00:09:37,080 --> 00:09:41,331
+then why not build eight nodes now, to be safe?
+
+191
+00:09:41,331 --> 00:09:44,140
+Because adding a node takes minutes, and
+
+192
+00:09:44,140 --> 00:09:47,252
+changing a database class means a failover.
+
+193
+00:09:47,252 --> 00:09:52,262
+Grow what is hard to change; measure what is easy to change.
+
+194
+00:09:52,262 --> 00:09:54,692
+Size the database for three years,
+
+195
+00:09:54,692 --> 00:09:57,880
+size the cluster for today plus margin, and
+
+196
+00:09:57,880 --> 00:10:01,752
+write down the year each component reaches its limit.
+
+197
+00:10:01,752 --> 00:10:04,560
+Apply each headroom layer once: utilisation target,
+
+198
+00:10:04,560 --> 00:10:07,293
+spare node, safety factor and growth.
+
+199
+00:10:07,293 --> 00:10:10,861
+Stack them twice and the cluster ends up thirty
+
+200
+00:10:10,861 --> 00:10:13,594
+to fifty per cent too big.
+
+201
+00:10:13,594 --> 00:10:15,982
+Measure concurrency, not licences.
+
+202
+00:10:15,982 --> 00:10:21,124
+Do the arithmetic per bundle, per node and per zone.
+
+203
+00:10:21,124 --> 00:10:24,981
+And record every ceiling with the year you
+
+204
+00:10:24,981 --> 00:10:27,368
+expect to reach it.
+
+205
+00:10:27,368 --> 00:10:31,592
+This video is general information, not professional advice.
+
+206
+00:10:31,592 --> 00:10:34,531
+Always confirm details with the vendor's
+
+207
+00:10:34,531 --> 00:10:36,000
+official documentation.
+
+208
+00:10:36,000 --> 00:10:37,476
+The full guide,
+
+209
+00:10:37,476 --> 00:10:41,556
+with three estates sized end to end and the
+
+210
+00:10:41,556 --> 00:10:45,549
+arithmetic for each, is on the SCAITECHS website.
+
+211
+00:10:45,549 --> 00:10:48,327
+Subscribers can download the sizing workbook
+
+212
+00:10:48,327 --> 00:10:50,584
+from the members' area.
+
+213
+00:10:50,584 --> 00:10:53,362
+Next in the series: pre-migration discovery,
+
+214
+00:10:53,362 --> 00:10:57,355
+before you move to Maximo Application Suite 9.2.
+
+215
+00:10:57,355 --> 00:10:59,178
+Thanks for watching.
+
+216
+00:10:59,178 --> 00:11:02,737
+The voice in this video is AI-generated.
+
+217
+00:11:02,737 --> 00:11:05,081
+Examples and figures are synthetic;
+
+218
+00:11:05,081 --> 00:11:08,293
+always validate with the vendor's documentation and
+
+219
+00:11:08,293 --> 00:11:10,550
+your own load testing.
+
