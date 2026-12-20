@@ -52,6 +52,8 @@ jobs:
           sed -i 's/device="cuda"/device="cpu"/; s/).to("cuda")/).to("cpu")/' scripts/inference.py
           sed -i 's/device="cuda", mask_image=mask_image/device="cpu", mask_image=mask_image/' latentsync/pipelines/lipsync_pipeline.py
           sed -i 's/providers=\["CUDAExecutionProvider"\]/providers=["CPUExecutionProvider"]/; s/ctx_id=cuda_to_int(device)/ctx_id=-1/' latentsync/utils/face_detector.py
+          # half precision is not available on CPU for the face warp
+          sed -i 's/dtype=torch.float16):/dtype=torch.float32):/' latentsync/utils/affine_transform.py
           grep -n 'cpu\|ctx_id' scripts/inference.py latentsync/utils/face_detector.py | head
           # the CPU guard in ImageProcessor only exists because the detector was hard-wired to CUDA; it now runs on CPU
           python - <<'PY'
