@@ -11,13 +11,17 @@ job = json.load(open(os.path.join(yu.ROOT, sys.argv[1]), encoding="utf-8"))
 tok = yu.access_token(); bad = False
 for vid in job["videos"]:
     try:
+      for attempt in range(4):
         yu.check(requests.put(f"{yu.YT}/videos", params={"part": "status"}, timeout=60,
                               headers={"Authorization": f"Bearer {tok}"},
                               json={"id": vid, "status": {"privacyStatus": job["privacy"], "selfDeclaredMadeForKids": False}}),
                  "Set privacy")
+        __import__("time").sleep(15)
         r = requests.get(f"{yu.YT}/videos", params={"part": "status", "id": vid}, headers={"Authorization": f"Bearer {tok}"}, timeout=60).json()
         now = r["items"][0]["status"]["privacyStatus"] if r.get("items") else "?"
-        yu.say(f"- {vid}: now {now}"); bad |= now != job["privacy"]
+        yu.say(f"- {vid}: attempt {attempt + 1}, now {now}")
+        if now == job["privacy"]: break
+      bad |= now != job["privacy"]
     except Exception as e:
         bad = True; yu.say(f"- {vid}: FAILED {e}")
 if os.environ.get("GITHUB_STEP_SUMMARY"):
