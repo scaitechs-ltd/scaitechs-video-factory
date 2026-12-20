@@ -1,0 +1,860 @@
+1
+00:00:00,000 --> 00:00:06,663
+IBM Maximo 7.6.1.2 to MRI Evolution Migration Guide,
+
+2
+00:00:06,663 --> 00:00:12,375
+episode five: Reconciliation Framework and Checks.
+
+3
+00:00:12,375 --> 00:00:16,923
+Here's a number that means nothing: ten thousand rows out,
+
+4
+00:00:16,923 --> 00:00:19,196
+ten thousand rows in.
+
+5
+00:00:19,196 --> 00:00:21,470
+It looks like success.
+
+6
+00:00:21,470 --> 00:00:24,706
+It can hide two hundred wrong records,
+
+7
+00:00:24,706 --> 00:00:27,417
+balanced by two hundred duplicates.
+
+8
+00:00:27,417 --> 00:00:31,527
+A move from Maximo 7.6.1.2 to MRI Evolution is
+
+9
+00:00:31,527 --> 00:00:33,364
+almost always selective.
+
+10
+00:00:33,364 --> 00:00:35,288
+Years of closed work,
+
+11
+00:00:35,288 --> 00:00:38,873
+paid invoices and inactive assets stay behind.
+
+12
+00:00:38,873 --> 00:00:43,333
+So reconciliation has to prove three things at once.
+
+13
+00:00:43,333 --> 00:00:47,356
+Everything in scope arrived, with the right content.
+
+14
+00:00:47,356 --> 00:00:51,816
+Nothing out of scope arrived, and nothing arrived twice.
+
+15
+00:00:51,816 --> 00:00:56,277
+And everything left behind is accounted for, by rule.
+
+16
+00:00:56,277 --> 00:00:58,638
+A question we often hear:
+
+17
+00:00:58,638 --> 00:01:01,786
+isn't that just three different counts?
+
+18
+00:01:01,786 --> 00:01:03,273
+It's one ledger,
+
+19
+00:01:03,273 --> 00:01:06,858
+where every record has exactly one destination.
+
+20
+00:01:06,858 --> 00:01:10,094
+Then the totals close by construction, and
+
+21
+00:01:10,094 --> 00:01:14,117
+any difference has a name and an owner.
+
+22
+00:01:14,117 --> 00:01:18,012
+The ledger rests on five equations, checked per object,
+
+23
+00:01:18,012 --> 00:01:21,410
+per scope unit and per dry run.
+
+24
+00:01:21,410 --> 00:01:25,637
+Financial objects are checked by count and by value.
+
+25
+00:01:25,637 --> 00:01:26,631
+E1: the
+
+26
+00:01:26,631 --> 00:01:30,112
+source total equals what is in scope plus
+
+27
+00:01:30,112 --> 00:01:32,681
+what is excluded by rule.
+
+28
+00:01:32,681 --> 00:01:33,261
+E2:
+
+29
+00:01:33,261 --> 00:01:37,157
+what is in scope equals what was extracted plus
+
+30
+00:01:37,157 --> 00:01:39,726
+what a quality gate rejected.
+
+31
+00:01:39,726 --> 00:01:40,306
+E3:
+
+32
+00:01:40,306 --> 00:01:43,372
+what was extracted equals what was loaded
+
+33
+00:01:43,372 --> 00:01:45,527
+plus the load exceptions.
+
+34
+00:01:45,527 --> 00:01:46,107
+E4:
+
+35
+00:01:46,107 --> 00:01:50,417
+what was loaded equals what is verified in the target
+
+36
+00:01:50,417 --> 00:01:53,400
+plus the defects found after loading.
+
+37
+00:01:53,400 --> 00:01:54,395
+And E5:
+
+38
+00:01:54,395 --> 00:01:58,290
+everything in Maximo at the final freeze is archived,
+
+39
+00:01:58,290 --> 00:02:01,274
+each record tagged with its bucket.
+
+40
+00:02:01,274 --> 00:02:03,428
+Here's a synthetic example.
+
+41
+00:02:03,428 --> 00:02:06,080
+A university campus has about forty-eight
+
+42
+00:02:06,080 --> 00:02:07,821
+thousand work orders.
+
+43
+00:02:07,821 --> 00:02:10,390
+Most are history or closed.
+
+44
+00:02:10,390 --> 00:02:13,788
+Just over two thousand are in scope.
+
+45
+00:02:13,788 --> 00:02:18,098
+Fourteen fail a quality gate, nine fail the load, and
+
+46
+00:02:18,098 --> 00:02:21,081
+two load with the wrong status.
+
+47
+00:02:21,081 --> 00:02:25,805
+Every equation closes, so the dry run passes the ledger, and
+
+48
+00:02:25,805 --> 00:02:28,871
+the steering group can see exactly which
+
+49
+00:02:28,871 --> 00:02:32,684
+twenty-five records need action, and who owns them.
+
+50
+00:02:32,684 --> 00:02:37,408
+Keep the ledger in a small table in the staging area,
+
+51
+00:02:37,408 --> 00:02:39,148
+not in spreadsheets.
+
+52
+00:02:39,148 --> 00:02:42,629
+One column matters more than it looks: the
+
+53
+00:02:42,629 --> 00:02:43,955
+evidence reference.
+
+54
+00:02:43,955 --> 00:02:48,596
+It says which query or which export produced each number.
+
+55
+00:02:48,596 --> 00:02:52,408
+That's what turns a number into audit evidence.
+
+56
+00:02:52,408 --> 00:02:57,464
+A question we often hear: and if an equation doesn't close?
+
+57
+00:02:57,464 --> 00:02:59,204
+Variance is allowed.
+
+58
+00:02:59,204 --> 00:03:01,359
+Unexplained variance is not.
+
+59
+00:03:01,359 --> 00:03:06,000
+Every difference gets a reason, an owner and a date.
+
+60
+00:03:06,000 --> 00:03:08,315
+Reconcile in three directions.
+
+61
+00:03:08,315 --> 00:03:12,056
+Source to target: did every in-scope record arrive,
+
+62
+00:03:12,056 --> 00:03:14,371
+with the right content?
+
+63
+00:03:14,371 --> 00:03:18,557
+Target to source: did anything arrive that shouldn't, or
+
+64
+00:03:18,557 --> 00:03:19,981
+arrive twice?
+
+65
+00:03:19,981 --> 00:03:21,941
+And exclusion to archive:
+
+66
+00:03:21,941 --> 00:03:25,592
+is every excluded record in the archive?
+
+67
+00:03:25,592 --> 00:03:28,887
+All three directions depend on one decision:
+
+68
+00:03:28,887 --> 00:03:33,429
+keep the original Maximo code on every migrated record.
+
+69
+00:03:33,429 --> 00:03:38,059
+Agree which MRI Evolution field holds it for each object,
+
+70
+00:03:38,059 --> 00:03:41,800
+make it mandatory in the load templates, and
+
+71
+00:03:41,800 --> 00:03:45,451
+never let anyone edit it after go-live.
+
+72
+00:03:45,451 --> 00:03:50,082
+With that key, missing records, records without a code, and
+
+73
+00:03:50,082 --> 00:03:54,178
+codes loaded twice are each one short query.
+
+74
+00:03:54,178 --> 00:03:57,802
+The check catalogue turns the equations into twelve
+
+75
+00:03:57,802 --> 00:04:00,909
+tests a steering group can follow.
+
+76
+00:04:00,909 --> 00:04:04,015
+Counts per object and scope unit.
+
+77
+00:04:04,015 --> 00:04:06,258
+Status distributions, after mapping.
+
+78
+00:04:06,258 --> 00:04:11,091
+Open purchase order and invoice values, equal to the penny.
+
+79
+00:04:11,091 --> 00:04:14,197
+Field fingerprints on every mapped field.
+
+80
+00:04:14,197 --> 00:04:17,735
+Location counts per building and per level.
+
+81
+00:04:17,735 --> 00:04:20,841
+Every asset in its expected place.
+
+82
+00:04:20,841 --> 00:04:22,222
+Attribute coverage.
+
+83
+00:04:22,222 --> 00:04:23,689
+Planned maintenance schedules,
+
+84
+00:04:23,689 --> 00:04:28,521
+with no burst of overdue work in the first run.
+
+85
+00:04:28,521 --> 00:04:32,922
+No reference pointing to a dummy or missing record.
+
+86
+00:04:32,922 --> 00:04:35,597
+No Maximo code loaded twice.
+
+87
+00:04:35,597 --> 00:04:37,495
+Then the people tests:
+
+88
+00:04:37,495 --> 00:04:41,119
+engineers can see and action their work, and
+
+89
+00:04:41,119 --> 00:04:43,880
+the agreed management reports give the
+
+90
+00:04:43,880 --> 00:04:46,555
+same totals on both sides.
+
+91
+00:04:46,555 --> 00:04:51,388
+Automate the first ten from the very first dry run.
+
+92
+00:04:51,388 --> 00:04:56,220
+Add the user tests once the target configuration is stable.
+
+93
+00:04:56,220 --> 00:05:00,275
+And on the cutover weekend, run counts, financial values,
+
+94
+00:05:00,275 --> 00:05:02,519
+orphans and duplicates first.
+
+95
+00:05:02,519 --> 00:05:06,488
+They're fast, and they decide go or no-go.
+
+96
+00:05:06,488 --> 00:05:09,681
+A question we often hear: why fingerprints,
+
+97
+00:05:09,681 --> 00:05:12,356
+if the counts already match?
+
+98
+00:05:12,356 --> 00:05:15,894
+Because a count proves a record exists.
+
+99
+00:05:15,894 --> 00:05:19,000
+A fingerprint proves what's inside it.
+
+100
+00:05:19,000 --> 00:05:23,735
+On the Maximo side, three patterns do most of the work.
+
+101
+00:05:23,735 --> 00:05:28,160
+First, a view that puts every work order in a bucket:
+
+102
+00:05:28,160 --> 00:05:32,119
+excluded as history, excluded by status, or in scope.
+
+103
+00:05:32,119 --> 00:05:34,603
+Status synonyms can exist at global,
+
+104
+00:05:34,603 --> 00:05:36,310
+organisation and site level,
+
+105
+00:05:36,310 --> 00:05:39,959
+so the view always picks the most specific one
+
+106
+00:05:39,959 --> 00:05:42,365
+before testing the internal value.
+
+107
+00:05:42,365 --> 00:05:46,790
+Because the extract and the ledger both read this same view,
+
+108
+00:05:46,790 --> 00:05:48,808
+they can't drift apart.
+
+109
+00:05:48,808 --> 00:05:49,351
+Second,
+
+110
+00:05:49,351 --> 00:05:53,000
+an insert that writes the key of every excluded
+
+111
+00:05:53,000 --> 00:05:55,406
+record into the exclusion register.
+
+112
+00:05:55,406 --> 00:05:57,036
+Keys, not counts.
+
+113
+00:05:57,036 --> 00:06:00,684
+Keys let you prove the archive is complete, and
+
+114
+00:06:00,684 --> 00:06:05,419
+answer the first user who asks where their job has gone.
+
+115
+00:06:05,419 --> 00:06:08,680
+Third, the outstanding value of open purchase orders,
+
+116
+00:06:08,680 --> 00:06:10,698
+by site and currency.
+
+117
+00:06:10,698 --> 00:06:13,958
+Join lines to the current revision only, or
+
+118
+00:06:13,958 --> 00:06:15,976
+values are counted twice.
+
+119
+00:06:15,976 --> 00:06:20,711
+Filter on the internal status as well as the history flag.
+
+120
+00:06:20,711 --> 00:06:23,972
+And guard against lines received above their cost,
+
+121
+00:06:23,972 --> 00:06:26,378
+which would otherwise subtract value.
+
+122
+00:06:26,378 --> 00:06:28,474
+In one synthetic case, a
+
+123
+00:06:28,474 --> 00:06:30,958
+housing association found a difference of
+
+124
+00:06:30,958 --> 00:06:32,200
+thirty-seven pence.
+
+125
+00:06:32,200 --> 00:06:36,236
+The source held line costs to four decimal places, and
+
+126
+00:06:36,236 --> 00:06:39,419
+the target rounded each line before summing.
+
+127
+00:06:39,419 --> 00:06:44,154
+The fix was a written rule: round per line, then sum.
+
+128
+00:06:44,154 --> 00:06:45,086
+Agree rounding,
+
+129
+00:06:45,086 --> 00:06:48,734
+tax and currency rules before the first financial check,
+
+130
+00:06:48,734 --> 00:06:50,752
+not after it fails.
+
+131
+00:06:50,752 --> 00:06:52,848
+A question we often hear:
+
+132
+00:06:52,848 --> 00:06:56,807
+does this SQL work on DB2 and ORACLE too?
+
+133
+00:06:56,807 --> 00:06:59,989
+The patterns are written for SQL SERVER.
+
+134
+00:06:59,989 --> 00:07:04,336
+The article has a translation table for DB2 and ORACLE.
+
+135
+00:07:04,336 --> 00:07:08,761
+Watch the null trap: on ORACLE an empty string is null,
+
+136
+00:07:08,761 --> 00:07:13,108
+so wrap every field before you concatenate or hash it.
+
+137
+00:07:13,108 --> 00:07:16,193
+Now the side you often can't query.
+
+138
+00:07:16,193 --> 00:07:19,729
+MRI Evolution is commonly delivered as a hosted service,
+
+139
+00:07:19,729 --> 00:07:23,190
+so direct database access isn't something to assume.
+
+140
+00:07:23,190 --> 00:07:24,845
+Where read access exists,
+
+141
+00:07:24,845 --> 00:07:27,930
+run the same counts and totals directly.
+
+142
+00:07:27,930 --> 00:07:31,767
+Where it doesn't, reconcile from the target's own exports.
+
+143
+00:07:31,767 --> 00:07:36,056
+List views and reports can be exported as CSV or Excel,
+
+144
+00:07:36,056 --> 00:07:39,216
+then loaded into the staging area and checked
+
+145
+00:07:39,216 --> 00:07:41,172
+with the same queries.
+
+146
+00:07:41,172 --> 00:07:43,128
+The key is reproducibility.
+
+147
+00:07:43,128 --> 00:07:46,288
+For every export, record the screen or report,
+
+148
+00:07:46,288 --> 00:07:50,201
+its filters and columns, who ran it and when, the
+
+149
+00:07:50,201 --> 00:07:52,909
+row count and a file checksum.
+
+150
+00:07:52,909 --> 00:07:54,941
+Save the view definition itself,
+
+151
+00:07:54,941 --> 00:07:58,101
+so the same export can be produced again
+
+152
+00:07:58,101 --> 00:08:00,433
+in the next dry run.
+
+153
+00:08:00,433 --> 00:08:03,217
+In a synthetic ferry port example, the
+
+154
+00:08:03,217 --> 00:08:06,302
+team had no database access at all.
+
+155
+00:08:06,302 --> 00:08:09,462
+They built twelve saved views, one per check,
+
+156
+00:08:09,462 --> 00:08:13,675
+exported them after every dry run, and kept a manifest.
+
+157
+00:08:13,675 --> 00:08:15,330
+Internal audit accepted it,
+
+158
+00:08:15,330 --> 00:08:18,866
+because every number in the sign-off pack could be
+
+159
+00:08:18,866 --> 00:08:21,575
+regenerated from a named, stored export.
+
+160
+00:08:21,575 --> 00:08:25,850
+Every record that fails to load gets an entry in the
+
+161
+00:08:25,850 --> 00:08:27,425
+load exception register.
+
+162
+00:08:27,425 --> 00:08:29,751
+The run, wave and file.
+
+163
+00:08:29,751 --> 00:08:31,326
+The record key.
+
+164
+00:08:31,326 --> 00:08:35,226
+The error, the root cause, the severity, the resolution, the
+
+165
+00:08:35,226 --> 00:08:37,551
+outcome and a named owner.
+
+166
+00:08:37,551 --> 00:08:38,451
+For example,
+
+167
+00:08:38,451 --> 00:08:42,726
+an asset rejected because its type is missing turns out to
+
+168
+00:08:42,726 --> 00:08:45,802
+be a classification with no value mapping.
+
+169
+00:08:45,802 --> 00:08:49,327
+The mapping is added, the record is reloaded, and
+
+170
+00:08:49,327 --> 00:08:51,277
+the entry is closed.
+
+171
+00:08:51,277 --> 00:08:53,977
+One rule keeps the ledger honest.
+
+172
+00:08:53,977 --> 00:08:58,252
+If an exception is closed as "excluded by a new rule",
+
+173
+00:08:58,252 --> 00:09:03,278
+that rule gets a number and is applied in the next dry run,
+
+174
+00:09:03,278 --> 00:09:05,603
+so equation one still closes.
+
+175
+00:09:05,603 --> 00:09:08,003
+In a synthetic leisure trust example,
+
+176
+00:09:08,003 --> 00:09:09,578
+counts matched perfectly.
+
+177
+00:09:09,578 --> 00:09:10,778
+Fingerprints didn't.
+
+178
+00:09:10,778 --> 00:09:13,928
+A re-run batch had loaded a hundred and
+
+179
+00:09:13,928 --> 00:09:15,203
+fifty-five duplicates, and
+
+180
+00:09:15,203 --> 00:09:19,104
+the same number of records with line breaks had been
+
+181
+00:09:19,104 --> 00:09:21,804
+rejected into a log nobody read.
+
+182
+00:09:21,804 --> 00:09:24,129
+Two faults, one balanced count.
+
+183
+00:09:24,129 --> 00:09:26,448
+Let's bring it together.
+
+184
+00:09:26,448 --> 00:09:30,550
+Here's what we'd want signed before the cutover.
+
+185
+00:09:30,550 --> 00:09:33,315
+Scope rules numbered and approved.
+
+186
+00:09:33,315 --> 00:09:37,863
+Bucket views shared by the extract and the ledger.
+
+187
+00:09:37,863 --> 00:09:39,736
+Exclusion keys stored.
+
+188
+00:09:39,736 --> 00:09:43,838
+The Maximo code mandatory on every target object.
+
+189
+00:09:43,838 --> 00:09:47,048
+Status mappings keyed on internal values.
+
+190
+00:09:47,048 --> 00:09:50,259
+Rounding, tax and currency rules agreed.
+
+191
+00:09:50,259 --> 00:09:53,915
+An export manifest for every target export.
+
+192
+00:09:53,915 --> 00:09:57,126
+A load exception register with owners.
+
+193
+00:09:57,126 --> 00:10:00,782
+Checks automated from the first dry run.
+
+194
+00:10:00,782 --> 00:10:04,528
+And a sign-off model agreed with the steering
+
+195
+00:10:04,528 --> 00:10:07,292
+group before anyone needs it.
+
+196
+00:10:07,292 --> 00:10:13,178
+A question we often hear: if I could only keep one habit?
+
+197
+00:10:13,178 --> 00:10:15,051
+Keep the keys.
+
+198
+00:10:15,051 --> 00:10:18,796
+Every check in this episode depends on knowing
+
+199
+00:10:18,796 --> 00:10:21,561
+exactly which record went where.
+
+200
+00:10:21,561 --> 00:10:24,141
+One ledger, five equations.
+
+201
+00:10:24,141 --> 00:10:26,225
+Keys, not counts.
+
+202
+00:10:26,225 --> 00:10:29,301
+And evidence anyone can reproduce.
+
+203
+00:10:29,301 --> 00:10:33,468
+The voice in this video is synthetic, and
+
+204
+00:10:33,468 --> 00:10:36,048
+every example is invented.
+
+205
+00:10:36,048 --> 00:10:38,727
+This video is general information,
+
+206
+00:10:38,727 --> 00:10:41,803
+not professional or legal advice.
+
+207
+00:10:41,803 --> 00:10:45,970
+Always confirm details with official guidance and the
+
+208
+00:10:45,970 --> 00:10:47,558
+vendor's documentation.
+
+209
+00:10:47,558 --> 00:10:53,471
+Read the full article with every query from this video and
+
+210
+00:10:53,471 --> 00:10:57,310
+the DB2 and ORACLE translations at www.scaitechs.com,
+
+211
+00:10:57,310 --> 00:10:58,970
+in Insights.
+
+212
+00:10:58,970 --> 00:11:02,808
+Next in the series, episode six: Issues,
+
+213
+00:11:02,808 --> 00:11:05,505
+Pitfalls and Lessons Learned.
+
+214
+00:11:05,505 --> 00:11:08,721
+Subscribe to follow the series.
+
+215
+00:11:08,721 --> 00:11:10,900
+Thanks for watching.
+
