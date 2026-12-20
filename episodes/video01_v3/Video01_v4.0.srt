@@ -1,0 +1,868 @@
+1
+00:00:00,000 --> 00:00:04,000
+MIF, the REST API, or MxLoader,
+
+2
+00:00:04,000 --> 00:00:07,875
+in Maximo Application Suite 9.
+
+3
+00:00:07,875 --> 00:00:12,375
+Synchronous versus asynchronous: the full guide.
+
+4
+00:00:12,375 --> 00:00:13,746
+Monday morning.
+
+5
+00:00:13,746 --> 00:00:16,489
+A purchase order revision fails validation
+
+6
+00:00:16,489 --> 00:00:18,717
+on a sequential queue.
+
+7
+00:00:18,717 --> 00:00:21,889
+The queue stops, exactly as designed, and
+
+8
+00:00:21,889 --> 00:00:24,546
+every order behind it waits.
+
+9
+00:00:24,546 --> 00:00:26,346
+Nobody is alerted.
+
+10
+00:00:26,346 --> 00:00:27,374
+Elsewhere, a
+
+11
+00:00:27,374 --> 00:00:30,974
+portal times out after a REST call that
+
+12
+00:00:30,974 --> 00:00:32,345
+actually succeeded.
+
+13
+00:00:32,345 --> 00:00:33,802
+It retries, and
+
+14
+00:00:33,802 --> 00:00:37,316
+Maximo now holds two identical service requests.
+
+15
+00:00:37,316 --> 00:00:39,973
+Neither failure is a bug.
+
+16
+00:00:39,973 --> 00:00:45,202
+Each one is a design choice that nobody made on purpose.
+
+17
+00:00:45,202 --> 00:00:47,516
+A question we often hear:
+
+18
+00:00:47,516 --> 00:00:51,973
+so this is really a technology choice: MIF, REST, or
+
+19
+00:00:51,973 --> 00:00:53,344
+a spreadsheet?
+
+20
+00:00:53,344 --> 00:00:55,573
+It looks like one.
+
+21
+00:00:55,573 --> 00:00:57,887
+It's really a design choice:
+
+22
+00:00:57,887 --> 00:01:01,486
+does the caller wait for the answer, and
+
+23
+00:01:01,486 --> 00:01:03,715
+who fixes a failure?
+
+24
+00:01:03,715 --> 00:01:07,229
+Get that right, and the route follows.
+
+25
+00:01:07,229 --> 00:01:10,176
+None of these routes is new.
+
+26
+00:01:10,176 --> 00:01:13,941
+The Maximo Integration Framework arrived in Maximo 7.1.
+
+27
+00:01:13,941 --> 00:01:15,332
+The JSON API,
+
+28
+00:01:15,332 --> 00:01:19,589
+which is the REST API of Maximo Application Suite 9,
+
+29
+00:01:19,589 --> 00:01:21,717
+arrived in Maximo 7.6.0.2.
+
+30
+00:01:21,717 --> 00:01:23,108
+And MxLoader, the
+
+31
+00:01:23,108 --> 00:01:26,137
+free Excel tool created by Bruno Portaluri,
+
+32
+00:01:26,137 --> 00:01:30,311
+has been many teams' everyday loading tool for years.
+
+33
+00:01:30,311 --> 00:01:33,749
+What Maximo Application Suite 9 changes is the
+
+34
+00:01:33,749 --> 00:01:35,468
+platform around them.
+
+35
+00:01:35,468 --> 00:01:38,905
+The JMS provider now runs inside the cluster,
+
+36
+00:01:38,905 --> 00:01:42,671
+so partners can't write to its queues directly.
+
+37
+00:01:42,671 --> 00:01:45,290
+MAXAUTH headers and basic authentication are
+
+38
+00:01:45,290 --> 00:01:47,500
+blocked for API calls, and
+
+39
+00:01:47,500 --> 00:01:52,084
+API keys tied to a Manage user take their place.
+
+40
+00:01:52,084 --> 00:01:56,340
+The most useful idea to carry forward is that all
+
+41
+00:01:56,340 --> 00:02:00,924
+three routes end in the same place: the object structure.
+
+42
+00:02:00,924 --> 00:02:03,133
+Because they share it, the
+
+43
+00:02:03,133 --> 00:02:06,162
+same business rules and automation scripts run
+
+44
+00:02:06,162 --> 00:02:08,699
+whichever door the data uses.
+
+45
+00:02:08,699 --> 00:02:10,828
+Three design rules follow.
+
+46
+00:02:10,828 --> 00:02:13,447
+Build one object structure per interface,
+
+47
+00:02:13,447 --> 00:02:16,066
+copied from the shipped MXAPI structures,
+
+48
+00:02:16,066 --> 00:02:18,194
+never edited in place.
+
+49
+00:02:18,194 --> 00:02:22,450
+Give every partner its own integration user and API key,
+
+50
+00:02:22,450 --> 00:02:25,397
+so revoking one never breaks another.
+
+51
+00:02:25,397 --> 00:02:29,653
+And keep validation in the object structure or a script,
+
+52
+00:02:29,653 --> 00:02:32,600
+so changing route never changes behaviour.
+
+53
+00:02:32,600 --> 00:02:35,576
+Synchronous means the caller waits on one
+
+54
+00:02:35,576 --> 00:02:38,149
+connection until the work is done,
+
+55
+00:02:38,149 --> 00:02:41,447
+then receives the result or the error.
+
+56
+00:02:41,447 --> 00:02:44,020
+In Maximo, that's REST API calls,
+
+57
+00:02:44,020 --> 00:02:46,916
+object structure services and invocation channels.
+
+58
+00:02:46,916 --> 00:02:51,500
+Post an asset with an API key from a vault, and
+
+59
+00:02:51,500 --> 00:02:54,073
+Manage validates, saves and answers 201,
+
+60
+00:02:54,073 --> 00:02:56,567
+with the new record's location.
+
+61
+00:02:56,567 --> 00:03:01,070
+One connection, one answer, and the caller owns every retry.
+
+62
+00:03:01,070 --> 00:03:02,759
+Now the trap.
+
+63
+00:03:02,759 --> 00:03:06,861
+A bulk call sends many records in one request.
+
+64
+00:03:06,861 --> 00:03:09,032
+IBM's REST guide is explicit:
+
+65
+00:03:09,032 --> 00:03:12,008
+unless the JSON itself is malformed, a
+
+66
+00:03:12,008 --> 00:03:14,501
+bulk call returns two hundred.
+
+67
+00:03:14,501 --> 00:03:17,477
+Business failures are reported item by item
+
+68
+00:03:17,477 --> 00:03:19,166
+inside the response.
+
+69
+00:03:19,166 --> 00:03:23,348
+So a test that checks only the HTTP status will
+
+70
+00:03:23,348 --> 00:03:25,841
+pass while records are missing.
+
+71
+00:03:25,841 --> 00:03:27,530
+Read every item.
+
+72
+00:03:27,530 --> 00:03:29,219
+Two more habits.
+
+73
+00:03:29,219 --> 00:03:33,401
+A patch that includes a child array can remove the
+
+74
+00:03:33,401 --> 00:03:35,573
+children you didn't send; the
+
+75
+00:03:35,573 --> 00:03:38,870
+merge patch type adds and updates instead.
+
+76
+00:03:38,870 --> 00:03:42,248
+And ask only for what you need: lean,
+
+77
+00:03:42,248 --> 00:03:46,350
+an explicit select list, and paging, on every query.
+
+78
+00:03:46,350 --> 00:03:48,923
+A question we often hear: and
+
+79
+00:03:48,923 --> 00:03:52,221
+the duplicate service request from the opening?
+
+80
+00:03:52,221 --> 00:03:54,312
+Make the create idempotent.
+
+81
+00:03:54,312 --> 00:03:58,494
+The portal passes its own reference in a unique field,
+
+82
+00:03:58,494 --> 00:04:02,274
+so a retry after a time-out finds the record
+
+83
+00:04:02,274 --> 00:04:05,169
+instead of creating a second one.
+
+84
+00:04:05,169 --> 00:04:09,097
+Asynchronous means the message is accepted and stored first,
+
+85
+00:04:09,097 --> 00:04:10,853
+then processed later.
+
+86
+00:04:10,853 --> 00:04:13,527
+Enterprise services writing to inbound queues,
+
+87
+00:04:13,527 --> 00:04:15,784
+publish channels, Kafka topics, and
+
+88
+00:04:15,784 --> 00:04:19,629
+REST file imports sent with the async option.
+
+89
+00:04:19,629 --> 00:04:23,473
+The sender gets an acknowledgement, not a result.
+
+90
+00:04:23,473 --> 00:04:25,312
+Errors surface inside Maximo,
+
+91
+00:04:25,312 --> 00:04:28,822
+where an administrator fixes the data and reprocesses,
+
+92
+00:04:28,822 --> 00:04:30,996
+without the sender resending.
+
+93
+00:04:30,996 --> 00:04:33,587
+Then choose the queue type.
+
+94
+00:04:33,587 --> 00:04:38,267
+Sequential queues keep order and stop at the first error.
+
+95
+00:04:38,267 --> 00:04:40,942
+Continuous queues process in parallel and
+
+96
+00:04:40,942 --> 00:04:42,697
+move failures aside.
+
+97
+00:04:42,697 --> 00:04:45,371
+Continuous outbound queues have been officially
+
+98
+00:04:45,371 --> 00:04:47,545
+supported since Manage 8.7.
+
+99
+00:04:47,545 --> 00:04:51,055
+Kafka supports both, but processed messages aren't deleted;
+
+100
+00:04:51,055 --> 00:04:53,312
+they leave when retention expires,
+
+101
+00:04:53,312 --> 00:04:56,321
+so retention becomes a governance setting.
+
+102
+00:04:56,321 --> 00:05:00,165
+And the REST API has an asynchronous side.
+
+103
+00:05:00,165 --> 00:05:03,676
+A large file posted with async equals one
+
+104
+00:05:03,676 --> 00:05:05,932
+is accepted at once; the
+
+105
+00:05:05,932 --> 00:05:09,777
+API file import cron task processes it later.
+
+106
+00:05:09,777 --> 00:05:13,288
+You poll a status URL for totals, and
+
+107
+00:05:13,288 --> 00:05:17,550
+download an error file holding only the failed rows.
+
+108
+00:05:17,550 --> 00:05:21,813
+Fix them, and import again under a new name.
+
+109
+00:05:21,813 --> 00:05:25,741
+A question we often hear: so which is synchronous:
+
+110
+00:05:25,741 --> 00:05:27,496
+MIF or REST?
+
+111
+00:05:27,496 --> 00:05:29,669
+Both can be either.
+
+112
+00:05:29,669 --> 00:05:34,350
+What matters is the processing model, not the product name.
+
+113
+00:05:34,350 --> 00:05:36,025
+MxLoader, by Bruno Portaluri,
+
+114
+00:05:36,025 --> 00:05:39,985
+is an Excel workbook that reads and writes Maximo records
+
+115
+00:05:39,985 --> 00:05:44,630
+row by row and shows each row's result in the sheet.
+
+116
+00:05:44,630 --> 00:05:47,067
+It drives the same object structures,
+
+117
+00:05:47,067 --> 00:05:50,646
+so every row passes the same business rules as
+
+118
+00:05:50,646 --> 00:05:52,245
+an interface message.
+
+119
+00:05:52,245 --> 00:05:54,301
+In Maximo Application Suite 9,
+
+120
+00:05:54,301 --> 00:05:58,184
+you connect it over REST with an API key.
+
+121
+00:05:58,184 --> 00:06:01,002
+It's excellent for cutover and wave loads,
+
+122
+00:06:01,002 --> 00:06:03,819
+bulk corrections by administrators, test data, and
+
+123
+00:06:03,819 --> 00:06:05,038
+reconciliation extracts.
+
+124
+00:06:05,038 --> 00:06:07,855
+It's the wrong tool for anything unattended,
+
+125
+00:06:07,855 --> 00:06:10,216
+scheduled or under formal audit.
+
+126
+00:06:10,216 --> 00:06:14,175
+And watch for this: if a sheet runs every week,
+
+127
+00:06:14,175 --> 00:06:16,917
+it has quietly become an interface.
+
+128
+00:06:16,917 --> 00:06:20,800
+Give it a catalogue row and a proper design.
+
+129
+00:06:20,800 --> 00:06:24,760
+Keep sheets under version control, named by wave and date,
+
+130
+00:06:24,760 --> 00:06:29,405
+and run them as a dedicated user with its own key.
+
+131
+00:06:29,405 --> 00:06:32,708
+Every route fails in its own way.
+
+132
+00:06:32,708 --> 00:06:35,608
+REST fails loudly, at the caller.
+
+133
+00:06:35,608 --> 00:06:38,106
+MIF fails quietly, inside Maximo.
+
+134
+00:06:38,106 --> 00:06:41,490
+And MxLoader fails when a manual tool is
+
+135
+00:06:41,490 --> 00:06:43,584
+treated as an interface.
+
+136
+00:06:43,584 --> 00:06:46,485
+So every pitfall gets a test.
+
+137
+00:06:46,485 --> 00:06:50,593
+The same create sent twice must produce one record.
+
+138
+00:06:50,593 --> 00:06:53,494
+A merge must keep existing children.
+
+139
+00:06:53,494 --> 00:06:57,683
+A bulk of a hundred with three invalid must report
+
+140
+00:06:57,683 --> 00:06:59,778
+exactly three item errors.
+
+141
+00:06:59,778 --> 00:07:03,484
+A revoked key must be refused with 401.
+
+142
+00:07:03,484 --> 00:07:08,076
+A sequential queue must stop at a bad message, alert, and
+
+143
+00:07:08,076 --> 00:07:10,170
+resume after the fix.
+
+144
+00:07:10,170 --> 00:07:13,151
+A slow invocation channel must time out
+
+145
+00:07:13,151 --> 00:07:16,857
+with a clear message, never freeze the screen.
+
+146
+00:07:16,857 --> 00:07:21,369
+And Kafka lag must alert before retention becomes a risk.
+
+147
+00:07:21,369 --> 00:07:23,464
+Sixteen tests in all.
+
+148
+00:07:23,464 --> 00:07:26,042
+Keep them in a Postman collection,
+
+149
+00:07:26,042 --> 00:07:29,425
+run them with Newman after every update, and
+
+150
+00:07:29,425 --> 00:07:31,923
+keep the results as evidence.
+
+151
+00:07:31,923 --> 00:07:36,837
+If the suite doesn't run automatically, it won't run at all.
+
+152
+00:07:36,837 --> 00:07:39,012
+A question we often hear:
+
+153
+00:07:39,012 --> 00:07:43,121
+who owns all this once the project team leaves?
+
+154
+00:07:43,121 --> 00:07:47,713
+Name three owners on day one: who watches queues and errors,
+
+155
+00:07:47,713 --> 00:07:52,225
+who rotates API keys, and who runs the regression suite.
+
+156
+00:07:52,225 --> 00:07:54,831
+Four questions settle most interfaces.
+
+157
+00:07:54,831 --> 00:07:59,540
+One: is it a one-off, or run by an administrator?
+
+158
+00:07:59,540 --> 00:08:04,248
+Then MxLoader, or REST file import for very large files.
+
+159
+00:08:04,248 --> 00:08:08,200
+Two: does the caller need the result now, and
+
+160
+00:08:08,200 --> 00:08:11,227
+can it retry and handle errors?
+
+161
+00:08:11,227 --> 00:08:13,497
+Then the REST API, synchronously,
+
+162
+00:08:13,497 --> 00:08:16,945
+with bulk for batches and idempotent keys.
+
+163
+00:08:16,945 --> 00:08:21,653
+Three: must changes to the same record keep their order?
+
+164
+00:08:21,653 --> 00:08:25,521
+Then a sequential queue, ideally one per partner.
+
+165
+00:08:25,521 --> 00:08:28,127
+Four: high volume or bursts?
+
+166
+00:08:28,127 --> 00:08:30,818
+Then a continuous queue or Kafka,
+
+167
+00:08:30,818 --> 00:08:33,845
+with an error queue and reprocessing.
+
+168
+00:08:33,845 --> 00:08:37,797
+If none applies, prefer REST for new work, and
+
+169
+00:08:37,797 --> 00:08:40,403
+keep MIF that already works.
+
+170
+00:08:40,403 --> 00:08:43,514
+Then write the four answers into the
+
+171
+00:08:43,514 --> 00:08:44,523
+interface specification,
+
+172
+00:08:44,523 --> 00:08:48,475
+so the choice can be reviewed when volumes or
+
+173
+00:08:48,475 --> 00:08:49,820
+partners change.
+
+174
+00:08:49,820 --> 00:08:52,126
+Real landscapes mix all three.
+
+175
+00:08:52,126 --> 00:08:55,995
+The pattern that works is synchronous at the edge, and
+
+176
+00:08:55,995 --> 00:08:57,929
+asynchronous at the core.
+
+177
+00:08:57,929 --> 00:09:00,309
+Users and portals get immediate answers,
+
+178
+00:09:00,309 --> 00:09:03,434
+while heavy flows to finance and ERP run
+
+179
+00:09:03,434 --> 00:09:05,070
+through queues or Kafka,
+
+180
+00:09:05,070 --> 00:09:08,492
+where outages and replays never touch a user.
+
+181
+00:09:08,492 --> 00:09:10,055
+Three synthetic scenarios.
+
+182
+00:09:10,055 --> 00:09:13,551
+Work order costs must reach finance in approval order,
+
+183
+00:09:13,551 --> 00:09:17,420
+so they use a publish channel on a sequential queue,
+
+184
+00:09:17,420 --> 00:09:20,916
+with an alert when the oldest message is older
+
+185
+00:09:20,916 --> 00:09:22,478
+than fifteen minutes.
+
+186
+00:09:22,478 --> 00:09:25,231
+A building management system sends thousands of
+
+187
+00:09:25,231 --> 00:09:27,165
+meter readings an hour.
+
+188
+00:09:27,165 --> 00:09:30,289
+Those go to a continuous queue or Kafka,
+
+189
+00:09:30,289 --> 00:09:33,711
+so one bad reading never blocks the others.
+
+190
+00:09:33,711 --> 00:09:36,464
+And during a move from Maximo 7.6.1.2,
+
+191
+00:09:36,464 --> 00:09:38,845
+reference data loads in MxLoader waves,
+
+192
+00:09:38,845 --> 00:09:41,969
+while a very large asset file goes through
+
+193
+00:09:41,969 --> 00:09:43,531
+asynchronous file import.
+
+194
+00:09:43,531 --> 00:09:48,069
+Every wave ends with a signed-off sheet and an error file.
+
+195
+00:09:48,069 --> 00:09:50,078
+A question we often hear:
+
+196
+00:09:50,078 --> 00:09:53,946
+is there ever a good reason for the user to
+
+197
+00:09:53,946 --> 00:09:55,880
+wait on a partner?
+
+198
+00:09:55,880 --> 00:09:57,517
+Rarely, but yes: a
+
+199
+00:09:57,517 --> 00:10:00,195
+budget check before approving a requisition.
+
+200
+00:10:00,195 --> 00:10:02,948
+That's an invocation channel with a short
+
+201
+00:10:02,948 --> 00:10:04,956
+time-out and a clear message,
+
+202
+00:10:04,956 --> 00:10:08,453
+so a slow finance system can never freeze the
+
+203
+00:10:08,453 --> 00:10:09,643
+approval screen.
+
+204
+00:10:09,643 --> 00:10:13,781
+Decide the processing model first, then the route.
+
+205
+00:10:13,781 --> 00:10:17,020
+Never trust a bulk two hundred.
+
+206
+00:10:17,020 --> 00:10:20,258
+And name three owners before go-live.
+
+207
+00:10:20,258 --> 00:10:24,037
+The full guide, with every request example, the
+
+208
+00:10:24,037 --> 00:10:27,365
+sixteen tests and a free route estimator,
+
+209
+00:10:27,365 --> 00:10:30,154
+is at scaitechs.com, in Insights.
+
+210
+00:10:30,154 --> 00:10:32,133
+Next in the series:
+
+211
+00:10:32,133 --> 00:10:35,462
+integration design patterns that hold up in
+
+212
+00:10:35,462 --> 00:10:37,800
+Maximo Application Suite 9.
+
+213
+00:10:37,800 --> 00:10:39,690
+Thanks for watching.
+
+214
+00:10:39,690 --> 00:10:43,378
+The voice in this video is AI-generated.
+
+215
+00:10:43,378 --> 00:10:44,907
+Examples are synthetic;
+
+216
+00:10:44,907 --> 00:10:47,336
+always validate with the vendor's
+
+217
+00:10:47,336 --> 00:10:50,125
+documentation and your own testing.
+
