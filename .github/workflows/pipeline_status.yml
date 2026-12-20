@@ -3,7 +3,7 @@ name: Pipeline status
 # Last link of the chain. After every stage (narration, render, review, website storage, YouTube) and twice a day,
 # writes status/pipeline.json (read by the cloud watchdog) and the YouTube hand-off feed, and copies both to the
 # public blob container: videos/status/pipeline.json and videos/feeds/youtube.xml (keyless OIDC login, no stored key).
-# A Zapier Zap (RSS by Zapier -> YouTube Upload Video) reads the feed in the cloud. Nothing here needs the laptop.
+# YouTube uploads are done by youtube_upload.yml (shorts by their _Reel_ name), started by Flavio. Nothing here needs the laptop.
 # 15 Dec 2026: own timer removed; the Keeper starts this job (it ran twice before).
 on:
   workflow_run:
@@ -54,7 +54,7 @@ jobs:
             az storage blob upload $A --name feeds/youtube.xml --file status/feed_youtube.xml --content-type application/rss+xml --content-cache-control "no-cache" \
             && az storage blob upload $A --name status/pipeline.json --file status/pipeline.json --content-type application/json --content-cache-control "no-cache" \
             && break; sleep 20; done
-          # can anyone (Zapier, the website) read the container without a key?
+          # can anyone (e.g. the website) read the container without a key?
           CODE=$(curl -s -o /dev/null -w '%{http_code}' https://scaitechsvideos.blob.core.windows.net/videos/feeds/youtube.xml)
           echo "Anonymous read of the feed: HTTP $CODE"
           echo "public_read_http=$CODE" > status/public_read.txt

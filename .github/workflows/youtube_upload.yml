@@ -32,10 +32,10 @@ concurrency:
 
 jobs:
   upload:
-    # skips cleanly (notice only) while the YT_* secrets are not set; the Zapier feed route covers YouTube meanwhile
+    # skips cleanly (notice only) while the YT_* secrets are not set. This job does all YouTube uploads (shorts by their _Reel_ name); LinkedIn posts are done by linkedin.yml, both started by Flavio
     # 14 Dec 2026: automatic runs (schedule / after each website publish) are OFF unless the repository variable
     # YT_AUTO_UPLOAD is 'true'. A blank automatic run uploads every GREEN episode not in uploads/uploaded.json, which does
-    # not know about earlier Zapier uploads, so it duplicated public videos at 21:42. Manual dispatch is unchanged.
+    # not know about earlier uploads made outside this job, so it duplicated public videos at 21:42. Manual dispatch is unchanged.
     if: github.event_name == 'workflow_dispatch' || (vars.YT_AUTO_UPLOAD == 'true' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 180
