@@ -1,0 +1,804 @@
+1
+00:00:00,000 --> 00:00:02,563
+Contract mobilisation and data gathering.
+
+2
+00:00:02,563 --> 00:00:05,210
+Loading Maximo data with MxLoader, the
+
+3
+00:00:05,210 --> 00:00:08,600
+free community tool created by Bruno Portaluri.
+
+4
+00:00:08,600 --> 00:00:11,527
+Every Maximo project reaches the same moment:
+
+5
+00:00:11,527 --> 00:00:15,246
+someone hands you a spreadsheet with four thousand assets
+
+6
+00:00:15,246 --> 00:00:18,885
+and asks for them in Maximo by Friday.
+
+7
+00:00:18,885 --> 00:00:20,942
+You have four options.
+
+8
+00:00:20,942 --> 00:00:24,977
+Typing on screen applies every rule, but takes weeks.
+
+9
+00:00:24,977 --> 00:00:27,904
+A direct database insert is fast, and
+
+10
+00:00:27,904 --> 00:00:30,357
+skips every rule Maximo has.
+
+11
+00:00:30,357 --> 00:00:33,205
+MxLoader sits in the sweet spot.
+
+12
+00:00:33,205 --> 00:00:36,923
+It's an Excel workbook that reads and writes Maximo
+
+13
+00:00:36,923 --> 00:00:38,664
+through the integration framework,
+
+14
+00:00:38,664 --> 00:00:41,986
+so every record passes the same validation as
+
+15
+00:00:41,986 --> 00:00:44,043
+one typed on screen.
+
+16
+00:00:44,043 --> 00:00:48,474
+It was created, and is still maintained, by Bruno Portaluri.
+
+17
+00:00:48,474 --> 00:00:52,588
+It's free to use, it isn't an IBM product, and
+
+18
+00:00:52,588 --> 00:00:56,227
+support comes from the author and the community.
+
+19
+00:00:56,227 --> 00:00:58,363
+Credit where it's due: a
+
+20
+00:00:58,363 --> 00:01:02,794
+great deal of Maximo data has passed through his tool.
+
+21
+00:01:02,794 --> 00:01:07,303
+A question we often hear: if it isn't supported by IBM,
+
+22
+00:01:07,303 --> 00:01:10,547
+should we be using it at all?
+
+23
+00:01:10,547 --> 00:01:12,208
+Yes, with discipline.
+
+24
+00:01:12,208 --> 00:01:15,056
+It uses Maximo's own supported interfaces.
+
+25
+00:01:15,056 --> 00:01:18,300
+The discipline is yours: test, rehearse, reconcile.
+
+26
+00:01:18,300 --> 00:01:20,782
+Start with the config sheet.
+
+27
+00:01:20,782 --> 00:01:25,345
+Point it at the full Manage address, ending in slash maximo,
+
+28
+00:01:25,345 --> 00:01:28,627
+and press Test Connection before anything else.
+
+29
+00:01:28,627 --> 00:01:30,708
+Then pick the service.
+
+30
+00:01:30,708 --> 00:01:32,870
+With the object structure service,
+
+31
+00:01:32,870 --> 00:01:36,552
+one bad record rolls back its whole batch.
+
+32
+00:01:36,552 --> 00:01:38,313
+With the REST service,
+
+33
+00:01:38,313 --> 00:01:43,196
+valid records are saved and only the bad ones report errors.
+
+34
+00:01:43,196 --> 00:01:47,279
+For big loads, REST is usually the better choice.
+
+35
+00:01:47,279 --> 00:01:51,041
+On Maximo Application Suite 9.2, use an API key,
+
+36
+00:01:51,041 --> 00:01:53,923
+created in Manage's API Keys application.
+
+37
+00:01:53,923 --> 00:01:58,086
+With a key, the MXAPI object structures work by default,
+
+38
+00:01:58,086 --> 00:01:59,767
+subject to security.
+
+39
+00:01:59,767 --> 00:02:03,850
+And remember that a key acts as its user.
+
+40
+00:02:03,850 --> 00:02:07,612
+So create a dedicated integration user with only the
+
+41
+00:02:07,612 --> 00:02:09,694
+groups the load needs.
+
+42
+00:02:09,694 --> 00:02:12,255
+Never use your own administrator key,
+
+43
+00:02:12,255 --> 00:02:15,618
+never store keys in a shared workbook, and
+
+44
+00:02:15,618 --> 00:02:19,300
+revoke the key when the load is done.
+
+45
+00:02:19,300 --> 00:02:22,921
+Each sheet is one load or one query.
+
+46
+00:02:22,921 --> 00:02:27,329
+Row one names the object structure and its main object.
+
+47
+00:02:27,329 --> 00:02:30,163
+Cell C one holds the action.
+
+48
+00:02:30,163 --> 00:02:33,784
+D one holds a where clause, for queries.
+
+49
+00:02:33,784 --> 00:02:36,303
+Row two lists the attributes, and
+
+50
+00:02:36,303 --> 00:02:39,137
+the data starts on row three.
+
+51
+00:02:39,137 --> 00:02:42,050
+The actions are query, add, change, AddChange,
+
+52
+00:02:42,050 --> 00:02:43,703
+sync and delete.
+
+53
+00:02:43,703 --> 00:02:46,536
+Add fails if the record exists.
+
+54
+00:02:46,536 --> 00:02:48,977
+Change fails if it doesn't.
+
+55
+00:02:48,977 --> 00:02:50,630
+AddChange does either.
+
+56
+00:02:50,630 --> 00:02:52,755
+Sync is similar to AddChange,
+
+57
+00:02:52,755 --> 00:02:55,195
+but treats child records differently.
+
+58
+00:02:55,195 --> 00:02:58,502
+Read the user guide for your version, and
+
+59
+00:02:58,502 --> 00:03:01,808
+test both on a copy before you load
+
+60
+00:03:01,808 --> 00:03:03,461
+children in production.
+
+61
+00:03:03,461 --> 00:03:05,586
+Children use dotted column names,
+
+62
+00:03:05,586 --> 00:03:08,814
+like asset spec dot asset attribute ID.
+
+63
+00:03:08,814 --> 00:03:10,546
+One row per child,
+
+64
+00:03:10,546 --> 00:03:14,639
+with the parent's columns repeated exactly on each line, and
+
+65
+00:03:14,639 --> 00:03:17,866
+the sheet sorted by the parent key.
+
+66
+00:03:17,866 --> 00:03:21,172
+Add an error column to the header, and
+
+67
+00:03:21,172 --> 00:03:24,400
+every row tells you what went wrong.
+
+68
+00:03:24,400 --> 00:03:27,627
+That saved sheet becomes your audit trail.
+
+69
+00:03:27,627 --> 00:03:29,753
+A question we often hear:
+
+70
+00:03:29,753 --> 00:03:34,555
+what if a row fails halfway through a parent with children?
+
+71
+00:03:34,555 --> 00:03:37,861
+Then the whole parent fails, children included, and
+
+72
+00:03:37,861 --> 00:03:40,695
+the error column tells you why.
+
+73
+00:03:40,695 --> 00:03:44,394
+Fix the cause at source, regenerate the sheet, and
+
+74
+00:03:44,394 --> 00:03:46,835
+rerun only the failed parents.
+
+75
+00:03:46,835 --> 00:03:49,354
+Because the action is AddChange, the
+
+76
+00:03:49,354 --> 00:03:52,660
+rows that already loaded are simply updated again,
+
+77
+00:03:52,660 --> 00:03:55,100
+so a rerun is safe.
+
+78
+00:03:55,100 --> 00:03:57,939
+Most load failures are preparation failures.
+
+79
+00:03:57,939 --> 00:04:01,646
+Keep three files apart: the business's source file, a
+
+80
+00:04:01,646 --> 00:04:05,353
+mapping sheet with every rule, and the load sheet,
+
+81
+00:04:05,353 --> 00:04:07,403
+generated by a script.
+
+82
+00:04:07,403 --> 00:04:10,322
+Then every rehearsal produces the same output
+
+83
+00:04:10,322 --> 00:04:12,372
+from the same input.
+
+84
+00:04:12,372 --> 00:04:14,028
+And watch Excel.
+
+85
+00:04:14,028 --> 00:04:15,763
+It drops leading zeros,
+
+86
+00:04:15,763 --> 00:04:18,287
+turns part numbers into scientific notation,
+
+87
+00:04:18,287 --> 00:04:21,915
+reinterprets dates by locale, and hides trailing spaces.
+
+88
+00:04:21,915 --> 00:04:26,332
+Treat keys as text, use ISO dates, and trim everything.
+
+89
+00:04:26,332 --> 00:04:28,461
+A question we often hear:
+
+90
+00:04:28,461 --> 00:04:32,483
+can't we just let Maximo reject the bad rows?
+
+91
+00:04:32,483 --> 00:04:36,506
+You can, but forty cryptic integration errors help nobody.
+
+92
+00:04:36,506 --> 00:04:39,029
+Validate first: mandatory values, domains, parents,
+
+93
+00:04:39,029 --> 00:04:41,080
+duplicates, lengths and formats.
+
+94
+00:04:41,080 --> 00:04:44,392
+Then send the business one clear list of
+
+95
+00:04:44,392 --> 00:04:47,232
+exceptions before the load, not after.
+
+96
+00:04:47,232 --> 00:04:52,043
+A short list in business language gets fixed in a day.
+
+97
+00:04:52,043 --> 00:04:55,355
+Forty integration messages in a log file get
+
+98
+00:04:55,355 --> 00:04:57,800
+forwarded around for a week.
+
+99
+00:04:57,800 --> 00:05:01,023
+Maximo data has dependencies, so order matters.
+
+100
+00:05:01,023 --> 00:05:03,853
+Reference data first: domains and classifications.
+
+101
+00:05:03,853 --> 00:05:06,368
+Then people and labour, companies, items,
+
+102
+00:05:06,368 --> 00:05:08,019
+storerooms and stock.
+
+103
+00:05:08,019 --> 00:05:10,456
+Then locations, parents before children.
+
+104
+00:05:10,456 --> 00:05:13,757
+Then assets, meters, failure codes, job plans, and
+
+105
+00:05:13,757 --> 00:05:15,801
+only then preventive maintenance.
+
+106
+00:05:15,801 --> 00:05:16,744
+Organisations, sites,
+
+107
+00:05:16,744 --> 00:05:20,046
+currencies and calendars are usually set up on
+
+108
+00:05:20,046 --> 00:05:22,954
+screen by the technical team, not loaded,
+
+109
+00:05:22,954 --> 00:05:26,649
+because there are only a handful and each one
+
+110
+00:05:26,649 --> 00:05:28,299
+has wide consequences.
+
+111
+00:05:28,299 --> 00:05:30,343
+Two rules save hours.
+
+112
+00:05:30,343 --> 00:05:32,858
+Load preventive maintenance records inactive, and
+
+113
+00:05:32,858 --> 00:05:34,902
+activate them after review.
+
+114
+00:05:34,902 --> 00:05:37,811
+And change status in a second pass,
+
+115
+00:05:37,811 --> 00:05:41,898
+because many objects won't accept a status on insert, or
+
+116
+00:05:41,898 --> 00:05:44,728
+enforce the order of status changes.
+
+117
+00:05:44,728 --> 00:05:47,243
+A synthetic data centre operator learned
+
+118
+00:05:47,243 --> 00:05:49,680
+this on a test system.
+
+119
+00:05:49,680 --> 00:05:52,982
+Two thousand one hundred PMs loaded active, the
+
+120
+00:05:52,982 --> 00:05:54,711
+generation task ran, and
+
+121
+00:05:54,711 --> 00:05:57,619
+one thousand six hundred and forty work
+
+122
+00:05:57,619 --> 00:05:59,270
+orders appeared overnight.
+
+123
+00:05:59,270 --> 00:06:02,100
+On test, the lesson was free.
+
+124
+00:06:02,100 --> 00:06:04,637
+Let's load a synthetic distribution centre:
+
+125
+00:06:04,637 --> 00:06:08,283
+twelve hundred and forty locations, four levels deep.
+
+126
+00:06:08,283 --> 00:06:10,741
+Site, building, zone and bay.
+
+127
+00:06:10,741 --> 00:06:14,070
+The parent and hierarchy system travel as child
+
+128
+00:06:14,070 --> 00:06:16,528
+columns on the same row.
+
+129
+00:06:16,528 --> 00:06:20,967
+Sort by level, so every parent arrives before its children.
+
+130
+00:06:20,967 --> 00:06:25,485
+Run on test with a batch size of one and stop
+
+131
+00:06:25,485 --> 00:06:27,547
+on error switched off.
+
+132
+00:06:27,547 --> 00:06:29,211
+Read every error.
+
+133
+00:06:29,211 --> 00:06:32,541
+Fix it at source, not in the sheet,
+
+134
+00:06:32,541 --> 00:06:36,584
+because you'll load this again in the next rehearsal.
+
+135
+00:06:36,584 --> 00:06:39,041
+Rerun only the failed rows.
+
+136
+00:06:39,041 --> 00:06:41,499
+Then verify with read-only SQL.
+
+137
+00:06:41,499 --> 00:06:44,828
+Count locations by depth using the ancestor table,
+
+138
+00:06:44,828 --> 00:06:49,664
+so the same query runs on DB2, ORACLE or SQL SERVER.
+
+139
+00:06:49,664 --> 00:06:52,517
+Expect four levels and zero orphans.
+
+140
+00:06:52,517 --> 00:06:55,847
+In a synthetic regional airport load of four
+
+141
+00:06:55,847 --> 00:06:57,987
+thousand three hundred assets, the
+
+142
+00:06:57,987 --> 00:07:01,317
+first pass returned three hundred and twelve errors,
+
+143
+00:07:01,317 --> 00:07:05,360
+most for a classification attribute that didn't exist yet.
+
+144
+00:07:05,360 --> 00:07:10,195
+Two fixes at source, and the second pass came back clean.
+
+145
+00:07:10,195 --> 00:07:12,336
+A question we often hear:
+
+146
+00:07:12,336 --> 00:07:17,568
+why not set a big batch size and get it over with?
+
+147
+00:07:17,568 --> 00:07:22,007
+On dirty data, a big batch hides which row broke.
+
+148
+00:07:22,007 --> 00:07:25,257
+Batch size one finds the bad rows.
+
+149
+00:07:25,257 --> 00:07:29,300
+Once the data's clean, raise it and time it.
+
+150
+00:07:29,300 --> 00:07:31,744
+Here's the part people forget.
+
+151
+00:07:31,744 --> 00:07:34,660
+Loading through the integration framework means Maximo
+
+152
+00:07:34,660 --> 00:07:38,286
+reacts exactly as it would to a user.
+
+153
+00:07:38,286 --> 00:07:42,701
+Publish channels can send every new record to other systems.
+
+154
+00:07:42,701 --> 00:07:45,539
+Workflows can start on their own.
+
+155
+00:07:45,539 --> 00:07:47,982
+Escalations act on fresh records.
+
+156
+00:07:47,982 --> 00:07:52,081
+Agree with each owner what's paused for the load window,
+
+157
+00:07:52,081 --> 00:07:54,604
+write it in the runbook, and
+
+158
+00:07:54,604 --> 00:07:58,230
+name the person who switches it back on.
+
+159
+00:07:58,230 --> 00:07:59,885
+Then second passes.
+
+160
+00:07:59,885 --> 00:08:02,723
+Pass one loads preventive maintenance inactive.
+
+161
+00:08:02,723 --> 00:08:05,640
+Planners review the real records in Maximo,
+
+162
+00:08:05,640 --> 00:08:07,689
+with job plans attached.
+
+163
+00:08:07,689 --> 00:08:12,576
+Pass two changes only the key and the status, site by site,
+
+164
+00:08:12,576 --> 00:08:16,203
+so the first wave of work is manageable.
+
+165
+00:08:16,203 --> 00:08:21,011
+A question we often hear: when is MxLoader the wrong tool?
+
+166
+00:08:21,011 --> 00:08:23,139
+For millions of history records,
+
+167
+00:08:23,139 --> 00:08:25,662
+daily feeds from other systems, or
+
+168
+00:08:25,662 --> 00:08:28,578
+places where macro workbooks or spreadsheets of
+
+169
+00:08:28,578 --> 00:08:30,628
+personal data aren't allowed.
+
+170
+00:08:30,628 --> 00:08:33,545
+Use a proper integration or a controlled
+
+171
+00:08:33,545 --> 00:08:35,200
+server-side process instead.
+
+172
+00:08:35,200 --> 00:08:39,366
+A load is finished when the business agrees the numbers,
+
+173
+00:08:39,366 --> 00:08:42,651
+not when the sheet shows no errors.
+
+174
+00:08:42,651 --> 00:08:46,015
+Agree control totals in advance: assets by site,
+
+175
+00:08:46,015 --> 00:08:49,300
+specification rows, stock value to the penny.
+
+176
+00:08:49,300 --> 00:08:51,463
+In a synthetic brewery group,
+
+177
+00:08:51,463 --> 00:08:55,549
+opening stock was four thousand two hundred pounds short.
+
+178
+00:08:55,549 --> 00:08:59,715
+Forty-one average costs had a currency symbol in the source,
+
+179
+00:08:59,715 --> 00:09:01,798
+and loaded as zero.
+
+180
+00:09:01,798 --> 00:09:06,285
+The fix was in preparation, and the reload matched exactly.
+
+181
+00:09:06,285 --> 00:09:10,450
+Treat every load that matters as a small migration: a
+
+182
+00:09:10,450 --> 00:09:13,815
+runbook, three rehearsals, saved sheets as evidence, and
+
+183
+00:09:13,815 --> 00:09:17,100
+the API key revoked at the end.
+
+184
+00:09:17,100 --> 00:09:19,556
+Three ideas to take away.
+
+185
+00:09:19,556 --> 00:09:21,220
+Prepare by script.
+
+186
+00:09:21,220 --> 00:09:23,677
+Load in order, inactive first.
+
+187
+00:09:23,677 --> 00:09:25,340
+Reconcile before sign-off.
+
+188
+00:09:25,340 --> 00:09:29,461
+And thank you to Bruno Portaluri for a tool the
+
+189
+00:09:29,461 --> 00:09:31,521
+Maximo community relies on.
+
+190
+00:09:31,521 --> 00:09:34,849
+The voice in this video is synthetic, and
+
+191
+00:09:34,849 --> 00:09:36,909
+every example is invented.
+
+192
+00:09:36,909 --> 00:09:39,048
+This video is general information,
+
+193
+00:09:39,048 --> 00:09:41,504
+not professional or legal advice.
+
+194
+00:09:41,504 --> 00:09:44,832
+Always confirm details with official guidance and the
+
+195
+00:09:44,832 --> 00:09:46,100
+vendor's documentation.
+
+196
+00:09:46,100 --> 00:09:49,634
+Read the full article with load sheets and
+
+197
+00:09:49,634 --> 00:09:52,662
+reconciliation scripts at www.scaitechs.com, in Insights.
+
+198
+00:09:52,662 --> 00:09:56,617
+Next in this track: BIRT vs Cognos in Maximo:
+
+199
+00:09:56,617 --> 00:09:58,804
+Which Report Belongs Where.
+
+200
+00:09:58,804 --> 00:10:01,833
+Subscribe to follow the SCAITECHS Academy.
+
+201
+00:10:01,833 --> 00:10:03,600
+Thanks for watching.
+
