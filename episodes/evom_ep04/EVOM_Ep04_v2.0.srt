@@ -1,0 +1,836 @@
+1
+00:00:00,000 --> 00:00:06,181
+IBM Maximo 7.6.1.2 to MRI Evolution Migration Guide,
+
+2
+00:00:06,181 --> 00:00:12,950
+episode four: Architecture, ETL Options, Costs and Risks.
+
+3
+00:00:12,950 --> 00:00:16,573
+We've covered what moves and where it lands.
+
+4
+00:00:16,573 --> 00:00:18,226
+Today: the machinery.
+
+5
+00:00:18,226 --> 00:00:22,715
+What you build, which tools to use, what it costs, and
+
+6
+00:00:22,715 --> 00:00:25,550
+what's most likely to go wrong.
+
+7
+00:00:25,550 --> 00:00:27,598
+Here's the reference architecture.
+
+8
+00:00:27,598 --> 00:00:31,299
+Extract from a read-only copy of the Maximo database,
+
+9
+00:00:31,299 --> 00:00:32,953
+never from production.
+
+10
+00:00:32,953 --> 00:00:36,182
+Land the in-scope tables as a snapshot.
+
+11
+00:00:36,182 --> 00:00:38,308
+Apply the value maps, the
+
+12
+00:00:38,308 --> 00:00:42,719
+building rule and the selection rules in a staging area.
+
+13
+00:00:42,719 --> 00:00:45,239
+Generate load-ready files for each MRI
+
+14
+00:00:45,239 --> 00:00:46,577
+Evolution environment, and
+
+15
+00:00:46,577 --> 00:00:50,200
+load them through the vendor's documented import routes.
+
+16
+00:00:50,200 --> 00:00:54,689
+Then bring an export of the target back into staging, and
+
+17
+00:00:54,689 --> 00:00:55,555
+reconcile.
+
+18
+00:00:55,555 --> 00:00:59,178
+Excluded and historical data goes to the archive.
+
+19
+00:00:59,178 --> 00:01:03,667
+Refresh the read-only copy for every dry run, and label it,
+
+20
+00:01:03,667 --> 00:01:07,683
+so each run knows exactly which snapshot it used.
+
+21
+00:01:07,683 --> 00:01:10,597
+The staging and reconciliation area is the
+
+22
+00:01:10,597 --> 00:01:12,645
+heart of the design.
+
+23
+00:01:12,645 --> 00:01:17,055
+It sits between the two products and belongs to neither.
+
+24
+00:01:17,055 --> 00:01:19,575
+It makes every step repeatable, and
+
+25
+00:01:19,575 --> 00:01:24,379
+it keeps the evidence of every dry run in one place.
+
+26
+00:01:24,379 --> 00:01:26,505
+A question we often hear:
+
+27
+00:01:26,505 --> 00:01:30,207
+why not just extract straight from Maximo and load
+
+28
+00:01:30,207 --> 00:01:32,254
+straight into the target?
+
+29
+00:01:32,254 --> 00:01:35,089
+Because then the evidence lives nowhere.
+
+30
+00:01:35,089 --> 00:01:38,397
+When two teams disagree about a number, the
+
+31
+00:01:38,397 --> 00:01:40,838
+staging area is the referee.
+
+32
+00:01:40,838 --> 00:01:44,067
+Without it, it's one spreadsheet against another.
+
+33
+00:01:44,067 --> 00:01:48,563
+Give every run an identifier, and put it on every row,
+
+34
+00:01:48,563 --> 00:01:51,403
+every file and every log entry.
+
+35
+00:01:51,403 --> 00:01:55,505
+Then log each step: rows in, rows out, rows rejected,
+
+36
+00:01:55,505 --> 00:01:57,161
+start and finish.
+
+37
+00:01:57,161 --> 00:01:58,897
+Make every step idempotent:
+
+38
+00:01:58,897 --> 00:02:02,210
+running it twice must give the same result
+
+39
+00:02:02,210 --> 00:02:04,261
+as running it once.
+
+40
+00:02:04,261 --> 00:02:07,574
+In practice, delete and insert by run identifier,
+
+41
+00:02:07,574 --> 00:02:11,676
+use a cut-off parameter instead of the current date, and
+
+42
+00:02:11,676 --> 00:02:15,698
+name every load file with its run and environment.
+
+43
+00:02:15,698 --> 00:02:18,538
+And never hand-edit a load file.
+
+44
+00:02:18,538 --> 00:02:23,350
+If it needs fixing, fix the rule and generate it again.
+
+45
+00:02:23,350 --> 00:02:26,300
+There's no single right ETL tool.
+
+46
+00:02:26,300 --> 00:02:29,333
+Plain SQL scripts and views cost nothing
+
+47
+00:02:29,333 --> 00:02:31,136
+extra and are transparent,
+
+48
+00:02:31,136 --> 00:02:34,906
+but you build the orchestration and logging yourself.
+
+49
+00:02:34,906 --> 00:02:37,528
+SSIS is mature and well logged,
+
+50
+00:02:37,528 --> 00:02:40,479
+but ageing and tied to Windows.
+
+51
+00:02:40,479 --> 00:02:43,511
+Azure Data Factory and Microsoft Fabric pipelines
+
+52
+00:02:43,511 --> 00:02:46,871
+are managed and scalable, with consumption costs.
+
+53
+00:02:46,871 --> 00:02:50,723
+Databricks handles very large volumes and can share a
+
+54
+00:02:50,723 --> 00:02:55,313
+platform with the archive, but it's heavy for small loads.
+
+55
+00:02:55,313 --> 00:02:58,263
+Pentaho is open source and flexible.
+
+56
+00:02:58,263 --> 00:03:01,705
+And spreadsheet templates are familiar to CAFM teams,
+
+57
+00:03:01,705 --> 00:03:03,836
+but error-prone at volume.
+
+58
+00:03:03,836 --> 00:03:07,606
+Score the options against weighted criteria, not habit.
+
+59
+00:03:07,606 --> 00:03:09,409
+In this synthetic example,
+
+60
+00:03:09,409 --> 00:03:12,851
+with Azure staging and a strong SQL team,
+
+61
+00:03:12,851 --> 00:03:16,703
+plain SQL wins for extraction, rules and reconciliation, and
+
+62
+00:03:16,703 --> 00:03:20,063
+a pipeline tool comes second for orchestration.
+
+63
+00:03:20,063 --> 00:03:22,686
+In a synthetic botanic garden trust,
+
+64
+00:03:22,686 --> 00:03:25,636
+every object started on spreadsheet templates.
+
+65
+00:03:25,636 --> 00:03:27,849
+By the second dry run,
+
+66
+00:03:27,849 --> 00:03:31,619
+nobody could say which version had been loaded.
+
+67
+00:03:31,619 --> 00:03:35,880
+They moved to generated files from a small staging database,
+
+68
+00:03:35,880 --> 00:03:39,322
+and kept spreadsheets for what they're good at:
+
+69
+00:03:39,322 --> 00:03:41,863
+business review of value maps.
+
+70
+00:03:41,863 --> 00:03:44,895
+Most programmes end with a mixed approach:
+
+71
+00:03:44,895 --> 00:03:47,928
+SQL for extraction, rules and reconciliation; the
+
+72
+00:03:47,928 --> 00:03:51,370
+vendor's documented route for the import itself; and
+
+73
+00:03:51,370 --> 00:03:55,140
+a pipeline tool to orchestrate, schedule and alert.
+
+74
+00:03:55,140 --> 00:03:58,992
+Choose the tool after you've proved the load route,
+
+75
+00:03:58,992 --> 00:04:00,303
+not before.
+
+76
+00:04:00,303 --> 00:04:03,745
+How do you actually load MRI Evolution?
+
+77
+00:04:03,745 --> 00:04:08,110
+The public government listing states import as CSV and XML,
+
+78
+00:04:08,110 --> 00:04:12,391
+and web services with documentation, but no API sandbox.
+
+79
+00:04:12,391 --> 00:04:15,497
+Everything else, which entities each template covers,
+
+80
+00:04:15,497 --> 00:04:19,862
+how errors come back, how big a batch can be,
+
+81
+00:04:19,862 --> 00:04:24,563
+you confirm for your release with your vendor or provider.
+
+82
+00:04:24,563 --> 00:04:27,669
+And here's the question that decides whether
+
+83
+00:04:27,669 --> 00:04:29,516
+reconciliation works at all:
+
+84
+00:04:29,516 --> 00:04:32,958
+how will you read the target back?
+
+85
+00:04:32,958 --> 00:04:34,804
+In a hosted service,
+
+86
+00:04:34,804 --> 00:04:37,826
+direct database access is usually limited.
+
+87
+00:04:37,826 --> 00:04:40,932
+Agree scheduled exports, read-only views or reports,
+
+88
+00:04:40,932 --> 00:04:43,115
+before the build starts.
+
+89
+00:04:43,115 --> 00:04:45,801
+A question we often hear: and
+
+90
+00:04:45,801 --> 00:04:49,243
+if the contract's already signed without that?
+
+91
+00:04:49,243 --> 00:04:52,349
+Then negotiate it as a change, and
+
+92
+00:04:52,349 --> 00:04:55,791
+reconcile from grid exports in the meantime.
+
+93
+00:04:55,791 --> 00:04:58,393
+It's slower, but it's evidence.
+
+94
+00:04:58,393 --> 00:05:02,674
+Just don't plan around access you haven't been given.
+
+95
+00:05:02,674 --> 00:05:06,200
+A synthetic conference centre group signed its hosted
+
+96
+00:05:06,200 --> 00:05:08,382
+service without read-back exports.
+
+97
+00:05:08,382 --> 00:05:09,390
+For months,
+
+98
+00:05:09,390 --> 00:05:13,251
+reconciliation depended on people exporting grids by hand.
+
+99
+00:05:13,251 --> 00:05:14,258
+At renewal,
+
+100
+00:05:14,258 --> 00:05:16,945
+scheduled exports and the end-of-contract extraction
+
+101
+00:05:16,945 --> 00:05:19,547
+format went into the contract.
+
+102
+00:05:19,547 --> 00:05:23,492
+Settle both before you sign: your reconciliation now, and
+
+103
+00:05:23,492 --> 00:05:25,675
+your own exit later.
+
+104
+00:05:25,675 --> 00:05:27,032
+For staging, a
+
+105
+00:05:27,032 --> 00:05:31,183
+dedicated SQL SERVER or Azure SQL database is the default:
+
+106
+00:05:31,183 --> 00:05:34,456
+isolated, familiar, and cheap at migration scale.
+
+107
+00:05:34,456 --> 00:05:37,409
+A lakehouse unifies staging and the archive,
+
+108
+00:05:37,409 --> 00:05:39,485
+but adds moving parts.
+
+109
+00:05:39,485 --> 00:05:42,438
+And never stage inside the Maximo database
+
+110
+00:05:42,438 --> 00:05:44,913
+you're about to switch off.
+
+111
+00:05:44,913 --> 00:05:48,664
+A synthetic marina group chose a lakehouse because the
+
+112
+00:05:48,664 --> 00:05:50,341
+migration "might grow".
+
+113
+00:05:50,341 --> 00:05:53,214
+Set-up took longer than the build.
+
+114
+00:05:53,214 --> 00:05:56,567
+They moved staging to a plain database, and
+
+115
+00:05:56,567 --> 00:05:59,121
+kept the lakehouse for the archive,
+
+116
+00:05:59,121 --> 00:06:01,596
+where it really paid off.
+
+117
+00:06:01,596 --> 00:06:03,084
+No prices here:
+
+118
+00:06:03,084 --> 00:06:07,111
+they depend on contracts and change over time.
+
+119
+00:06:07,111 --> 00:06:09,825
+What matters is the drivers.
+
+120
+00:06:09,825 --> 00:06:12,627
+The Maximo licence during dual running:
+
+121
+00:06:12,627 --> 00:06:16,304
+regular support for Maximo 7.6.1 ended on the
+
+122
+00:06:16,304 --> 00:06:18,668
+thirtieth of September 2025, and
+
+123
+00:06:18,668 --> 00:06:22,257
+staying means sustained support or an extension.
+
+124
+00:06:22,257 --> 00:06:23,746
+The target subscription,
+
+125
+00:06:23,746 --> 00:06:28,648
+where the number of test environments limits your dry runs.
+
+126
+00:06:28,648 --> 00:06:30,487
+The migration team.
+
+127
+00:06:30,487 --> 00:06:33,201
+The staging and archive platform.
+
+128
+00:06:33,201 --> 00:06:36,440
+And the two lines most often missing:
+
+129
+00:06:36,440 --> 00:06:40,029
+data cleansing by the business, and decommissioning.
+
+130
+00:06:40,029 --> 00:06:43,619
+Estimate from drivers, not from database size.
+
+131
+00:06:43,619 --> 00:06:47,296
+Objects in scope, rules, value maps, dry runs,
+
+132
+00:06:47,296 --> 00:06:49,572
+cutover and the archive.
+
+133
+00:06:49,572 --> 00:06:52,724
+This synthetic table shows the method.
+
+134
+00:06:52,724 --> 00:06:56,751
+Your multipliers will differ, but the structure won't.
+
+135
+00:06:56,751 --> 00:07:00,340
+And watch the length of dual running.
+
+136
+00:07:00,340 --> 00:07:04,893
+Every month that both systems stay live adds licence cost,
+
+137
+00:07:04,893 --> 00:07:10,671
+support effort and a second set of data to keep in step.
+
+138
+00:07:10,671 --> 00:07:12,597
+A short, well-rehearsed cutover,
+
+139
+00:07:12,597 --> 00:07:17,500
+followed by a proven archive, is usually the cheapest route.
+
+140
+00:07:17,500 --> 00:07:19,863
+A question we often hear:
+
+141
+00:07:19,863 --> 00:07:23,453
+why does configuration get its own line?
+
+142
+00:07:23,453 --> 00:07:26,605
+Isn't it part of the migration?
+
+143
+00:07:26,605 --> 00:07:28,881
+It's design, not migration.
+
+144
+00:07:28,881 --> 00:07:29,494
+Workflows,
+
+145
+00:07:29,494 --> 00:07:34,396
+service levels and reports are rebuilt in the new product.
+
+146
+00:07:34,396 --> 00:07:36,760
+Count them as migration, and
+
+147
+00:07:36,760 --> 00:07:41,225
+the plan slips the moment anyone redesigns a workflow.
+
+148
+00:07:41,225 --> 00:07:45,921
+Most risks here are about people and access, not technology.
+
+149
+00:07:45,921 --> 00:07:49,862
+Different teams own the source and the target, and
+
+150
+00:07:49,862 --> 00:07:52,965
+hand-offs lose information: share one staging area,
+
+151
+00:07:52,965 --> 00:07:55,983
+one ledger and one defect log.
+
+152
+00:07:55,983 --> 00:07:57,828
+Target environments drift apart:
+
+153
+00:07:57,828 --> 00:08:00,847
+check reference parity before every load.
+
+154
+00:08:00,847 --> 00:08:05,207
+Access to the target is limited: contract for exports, and
+
+155
+00:08:05,207 --> 00:08:06,968
+reconcile from them.
+
+156
+00:08:06,968 --> 00:08:10,490
+Scope grows in later phases: parameterise the extraction,
+
+157
+00:08:10,490 --> 00:08:13,090
+with a ledger per phase.
+
+158
+00:08:13,090 --> 00:08:15,354
+And the business cleanses late:
+
+159
+00:08:15,354 --> 00:08:19,714
+run the quality gates from the very first dry run,
+
+160
+00:08:19,714 --> 00:08:22,314
+with a weekly error trend.
+
+161
+00:08:22,314 --> 00:08:25,333
+The parity check is one query.
+
+162
+00:08:25,333 --> 00:08:29,693
+Export the value lists from each environment, join them, and
+
+163
+00:08:29,693 --> 00:08:34,808
+list any code that exists in one but not the other.
+
+164
+00:08:34,808 --> 00:08:37,072
+In a synthetic cinema chain,
+
+165
+00:08:37,072 --> 00:08:41,768
+loads passed in test and failed in user acceptance testing.
+
+166
+00:08:41,768 --> 00:08:45,709
+Three priority values and an asset type had been
+
+167
+00:08:45,709 --> 00:08:47,889
+configured in test only.
+
+168
+00:08:47,889 --> 00:08:52,585
+The parity check became a mandatory step before every load.
+
+169
+00:08:52,585 --> 00:08:57,700
+A question we often hear: which risk would you watch first?
+
+170
+00:08:57,700 --> 00:08:59,461
+The cutover window.
+
+171
+00:08:59,461 --> 00:09:01,642
+Time every dry run.
+
+172
+00:09:01,642 --> 00:09:05,583
+If the third rehearsal doesn't fit the window, the
+
+173
+00:09:05,583 --> 00:09:07,763
+real one won't either.
+
+174
+00:09:07,763 --> 00:09:11,019
+Extracts contain personal data: names, contact details,
+
+175
+00:09:11,019 --> 00:09:12,427
+sometimes notes.
+
+176
+00:09:12,427 --> 00:09:16,035
+Extract only the fields the target needs.
+
+177
+00:09:16,035 --> 00:09:19,203
+Encrypt at rest and in transit.
+
+178
+00:09:19,203 --> 00:09:22,372
+Use named accounts, never shared logins.
+
+179
+00:09:22,372 --> 00:09:25,628
+Set a written retention period for extracts,
+
+180
+00:09:25,628 --> 00:09:27,916
+load files and evidence.
+
+181
+00:09:27,916 --> 00:09:31,172
+And use synthetic or masked data in
+
+182
+00:09:31,172 --> 00:09:33,460
+development wherever you can.
+
+183
+00:09:33,460 --> 00:09:35,836
+A question we often hear:
+
+184
+00:09:35,836 --> 00:09:39,444
+does the archive need the same controls?
+
+185
+00:09:39,444 --> 00:09:41,732
+Yes, and for longer.
+
+186
+00:09:41,732 --> 00:09:44,989
+The archive keeps personal data for years,
+
+187
+00:09:44,989 --> 00:09:49,565
+so agree its retention rules and access with your data
+
+188
+00:09:49,565 --> 00:09:54,053
+protection lead before the first record lands in it.
+
+189
+00:09:54,053 --> 00:09:56,279
+Let's bring it together.
+
+190
+00:09:56,279 --> 00:09:58,932
+Three ideas to take away.
+
+191
+00:09:58,932 --> 00:10:02,956
+Put a staging and reconciliation area at the heart,
+
+192
+00:10:02,956 --> 00:10:06,038
+with a run identifier on everything.
+
+193
+00:10:06,038 --> 00:10:09,633
+Agree how you'll load and read the target
+
+194
+00:10:09,633 --> 00:10:11,859
+back before you build.
+
+195
+00:10:11,859 --> 00:10:14,170
+And estimate costs by drivers,
+
+196
+00:10:14,170 --> 00:10:16,396
+including cleansing and decommissioning.
+
+197
+00:10:16,396 --> 00:10:20,847
+The voice in this video is synthetic, and every example,
+
+198
+00:10:20,847 --> 00:10:23,501
+score and estimate is invented.
+
+199
+00:10:23,501 --> 00:10:25,812
+This video is general information,
+
+200
+00:10:25,812 --> 00:10:28,466
+not professional or legal advice.
+
+201
+00:10:28,466 --> 00:10:32,061
+Always confirm details with official guidance and the
+
+202
+00:10:32,061 --> 00:10:33,431
+vendor's documentation.
+
+203
+00:10:33,431 --> 00:10:38,288
+Read the full article with the tool comparison, the
+
+204
+00:10:38,288 --> 00:10:42,629
+cost drivers and the risk register at www.scaitechs.com,
+
+205
+00:10:42,629 --> 00:10:44,282
+in Insights.
+
+206
+00:10:44,282 --> 00:10:47,589
+Next in the series, episode five:
+
+207
+00:10:47,589 --> 00:10:50,276
+Reconciliation Framework and Checks.
+
+208
+00:10:50,276 --> 00:10:53,480
+Subscribe to follow the series.
+
+209
+00:10:53,480 --> 00:10:55,650
+Thanks for watching.
+
