@@ -1,0 +1,892 @@
+1
+00:00:00,000 --> 00:00:04,150
+Moving to Maximo Application Suite 9.2, episode seven:
+
+2
+00:00:04,150 --> 00:00:06,819
+choosing the right platform, the
+
+3
+00:00:06,819 --> 00:00:09,487
+database and the hosting model,
+
+4
+00:00:09,487 --> 00:00:12,550
+with evidence instead of preference.
+
+5
+00:00:12,550 --> 00:00:16,518
+Most platform debates go wrong in the first five minutes,
+
+6
+00:00:16,518 --> 00:00:20,791
+because people argue about one decision when there are two.
+
+7
+00:00:20,791 --> 00:00:23,537
+Which database engine runs Maximo Manage.
+
+8
+00:00:23,537 --> 00:00:27,810
+And where Red Hat OpenShift runs, and who operates it.
+
+9
+00:00:27,810 --> 00:00:29,489
+The two choices interact,
+
+10
+00:00:29,489 --> 00:00:32,999
+but they carry different costs and different risks.
+
+11
+00:00:32,999 --> 00:00:35,822
+Score each one on its own first,
+
+12
+00:00:35,822 --> 00:00:38,187
+then score the short-listed combinations.
+
+13
+00:00:38,187 --> 00:00:41,392
+In this episode we'll build the option space,
+
+14
+00:00:41,392 --> 00:00:43,452
+draw the responsibility line, and
+
+15
+00:00:43,452 --> 00:00:46,275
+then run a weighted scoring method on
+
+16
+00:00:46,275 --> 00:00:49,785
+synthetic organisations, so you can see the arithmetic.
+
+17
+00:00:49,785 --> 00:00:51,845
+A question we often hear:
+
+18
+00:00:51,845 --> 00:00:54,973
+isn't this just a cloud strategy question?
+
+19
+00:00:54,973 --> 00:00:58,483
+We're Azure first, so surely that decides it.
+
+20
+00:00:58,483 --> 00:01:01,688
+A cloud strategy is a strong signal, and
+
+21
+00:01:01,688 --> 00:01:05,198
+it belongs in the integration and cost scores.
+
+22
+00:01:05,198 --> 00:01:08,326
+It isn't the answer on its own.
+
+23
+00:01:08,326 --> 00:01:11,531
+We'll see an organisation where cloud first points
+
+24
+00:01:11,531 --> 00:01:13,896
+to exactly the wrong option.
+
+25
+00:01:13,896 --> 00:01:17,033
+Maximo Manage supports three database families: DB2,
+
+26
+00:01:17,033 --> 00:01:19,237
+ORACLE and SQL SERVER.
+
+27
+00:01:19,237 --> 00:01:22,374
+DB2 can run inside the OpenShift cluster
+
+28
+00:01:22,374 --> 00:01:25,849
+through IBM's operator, or on virtual machines.
+
+29
+00:01:25,849 --> 00:01:28,986
+Microsoft's Azure guidance lists Azure SQL Managed
+
+30
+00:01:28,986 --> 00:01:32,547
+Instance as tested and supported with IBM, and
+
+31
+00:01:32,547 --> 00:01:36,023
+states that Azure SQL Database is not.
+
+32
+00:01:36,023 --> 00:01:40,007
+An IBM idea for Amazon RDS for ORACLE with
+
+33
+00:01:40,007 --> 00:01:42,211
+Manage is marked delivered.
+
+34
+00:01:42,211 --> 00:01:44,500
+For every managed service, the
+
+35
+00:01:44,500 --> 00:01:48,400
+exact versions still need written confirmation from IBM.
+
+36
+00:01:48,400 --> 00:01:52,385
+Put the two decisions together and you get a
+
+37
+00:01:52,385 --> 00:01:53,741
+combination matrix.
+
+38
+00:01:53,741 --> 00:01:56,454
+Green means a public IBM, Microsoft,
+
+39
+00:01:56,454 --> 00:02:00,354
+AWS or Red Hat source describes the combination.
+
+40
+00:02:00,354 --> 00:02:05,101
+It doesn't mean every version is supported at your scale.
+
+41
+00:02:05,101 --> 00:02:08,238
+Amber means ask IBM in writing, and
+
+42
+00:02:08,238 --> 00:02:11,290
+file the answer with the decision.
+
+43
+00:02:11,290 --> 00:02:13,070
+One more point.
+
+44
+00:02:13,070 --> 00:02:15,698
+Manage isn't the whole suite.
+
+45
+00:02:15,698 --> 00:02:18,835
+Maximo Monitor and IoT use DB2 Warehouse,
+
+46
+00:02:18,835 --> 00:02:21,972
+so an organisation that keeps Manage on
+
+47
+00:02:21,972 --> 00:02:25,532
+ORACLE or SQL SERVER, and plans those applications,
+
+48
+00:02:25,532 --> 00:02:28,160
+will run DB2 as well.
+
+49
+00:02:28,160 --> 00:02:31,297
+Check every application and add-on in scope
+
+50
+00:02:31,297 --> 00:02:33,925
+for the next three years.
+
+51
+00:02:33,925 --> 00:02:37,397
+Most steering groups short-list five hosting models.
+
+52
+00:02:37,397 --> 00:02:41,377
+H1: IBM runs the platform and the suite, and
+
+53
+00:02:41,377 --> 00:02:44,425
+you consume it as a service.
+
+54
+00:02:44,425 --> 00:02:46,712
+H2: Azure Red Hat OpenShift,
+
+55
+00:02:46,712 --> 00:02:50,692
+where Microsoft and Red Hat run the cluster and
+
+56
+00:02:50,692 --> 00:02:52,893
+you run the suite.
+
+57
+00:02:52,893 --> 00:02:58,482
+H3: Red Hat OpenShift Service on AWS, the same idea on AWS.
+
+58
+00:02:58,482 --> 00:03:01,615
+H4: OpenShift in your own data centres,
+
+59
+00:03:01,615 --> 00:03:03,817
+where you run everything.
+
+60
+00:03:03,817 --> 00:03:08,220
+And H5: a partner hosts and operates it for you,
+
+61
+00:03:08,220 --> 00:03:09,575
+under contract.
+
+62
+00:03:09,575 --> 00:03:13,471
+The differences that decide most cases are few.
+
+63
+00:03:13,471 --> 00:03:17,874
+Software as a service is user interface and API driven,
+
+64
+00:03:17,874 --> 00:03:20,584
+so custom Java and direct database
+
+65
+00:03:20,584 --> 00:03:22,785
+integrations don't carry over.
+
+66
+00:03:22,785 --> 00:03:25,918
+Only on premises gives you a fully
+
+67
+00:03:25,918 --> 00:03:27,273
+disconnected installation.
+
+68
+00:03:27,273 --> 00:03:31,253
+And in the partner model, your control is contractual,
+
+69
+00:03:31,253 --> 00:03:32,608
+not technical.
+
+70
+00:03:32,608 --> 00:03:36,927
+Every customer-managed model also puts you on a treadmill.
+
+71
+00:03:36,927 --> 00:03:40,907
+OpenShift minor releases arrive roughly three times a year,
+
+72
+00:03:40,907 --> 00:03:44,040
+each with its own end-of-life date, and
+
+73
+00:03:44,040 --> 00:03:46,242
+suite patches are frequent.
+
+74
+00:03:46,242 --> 00:03:49,798
+Plan for at least two OpenShift upgrades and
+
+75
+00:03:49,798 --> 00:03:54,540
+several suite patches a year, each with a regression test.
+
+76
+00:03:54,540 --> 00:03:57,250
+A question we often hear: and
+
+77
+00:03:57,250 --> 00:04:00,722
+if we fall behind on those upgrades?
+
+78
+00:04:00,722 --> 00:04:03,432
+On Azure Red Hat OpenShift, a
+
+79
+00:04:03,432 --> 00:04:06,565
+cluster outside support loses proactive monitoring and
+
+80
+00:04:06,565 --> 00:04:08,851
+the service level agreement, and
+
+81
+00:04:08,851 --> 00:04:12,323
+is patched only on a best-effort basis.
+
+82
+00:04:12,323 --> 00:04:15,795
+Plot both release calendars before you sign.
+
+83
+00:04:15,795 --> 00:04:19,517
+Here's the line that surprises steering groups most.
+
+84
+00:04:19,517 --> 00:04:22,914
+A managed OpenShift service is not a managed
+
+85
+00:04:22,914 --> 00:04:24,613
+Maximo Application Suite.
+
+86
+00:04:24,613 --> 00:04:28,011
+Both Microsoft and AWS publish responsibility matrices for
+
+87
+00:04:28,011 --> 00:04:30,115
+their managed OpenShift services.
+
+88
+00:04:30,115 --> 00:04:31,490
+Both leave applications,
+
+89
+00:04:31,490 --> 00:04:35,212
+third-party operators and customer data with the customer.
+
+90
+00:04:35,212 --> 00:04:39,014
+The suite and its DB2 operator sit on your
+
+91
+00:04:39,014 --> 00:04:41,117
+side of that line.
+
+92
+00:04:41,117 --> 00:04:46,133
+So do backups: you save, back up and restore your own data,
+
+93
+00:04:46,133 --> 00:04:48,641
+and you test the restore.
+
+94
+00:04:48,641 --> 00:04:50,745
+Upgrades are shared too.
+
+95
+00:04:50,745 --> 00:04:53,334
+On one service you initiate them,
+
+96
+00:04:53,334 --> 00:04:58,269
+on the other you schedule them, and on both you test.
+
+97
+00:04:58,269 --> 00:05:02,880
+And a UK region tells you where the primary data sits,
+
+98
+00:05:02,880 --> 00:05:04,660
+not where backups, logs,
+
+99
+00:05:04,660 --> 00:05:07,977
+disaster recovery copies and support access sit.
+
+100
+00:05:07,977 --> 00:05:10,890
+Ask for each location in writing.
+
+101
+00:05:10,890 --> 00:05:14,288
+Turn this table into your own RACI chart,
+
+102
+00:05:14,288 --> 00:05:17,200
+agreed with the provider, before scoring.
+
+103
+00:05:17,200 --> 00:05:20,280
+Some facts can't be weighted away.
+
+104
+00:05:20,280 --> 00:05:23,874
+IBM documents that the upgrade to Maximo Manage
+
+105
+00:05:23,874 --> 00:05:26,098
+keeps the database platform.
+
+106
+00:05:26,098 --> 00:05:29,264
+You can't upgrade an ORACLE deployment straight
+
+107
+00:05:29,264 --> 00:05:31,917
+into a DB2 Manage deployment.
+
+108
+00:05:31,917 --> 00:05:35,082
+An engine change is a separate project,
+
+109
+00:05:35,082 --> 00:05:39,874
+before or after the upgrade, with its own test cycle.
+
+110
+00:05:39,874 --> 00:05:43,810
+And DB2's ORACLE compatibility mode isn't a shortcut.
+
+111
+00:05:43,810 --> 00:05:48,601
+IBM has said it is not officially supported for Manage.
+
+112
+00:05:48,601 --> 00:05:53,478
+So every piece of PL/SQL around Maximo must be counted and
+
+113
+00:05:53,478 --> 00:05:56,131
+rewritten if you leave ORACLE.
+
+114
+00:05:56,131 --> 00:06:00,067
+Then apply the hard constraints, before anyone scores.
+
+115
+00:06:00,067 --> 00:06:04,430
+Not supported for your release with no written route.
+
+116
+00:06:04,430 --> 00:06:07,938
+Fails a mandatory security or residency control.
+
+117
+00:06:07,938 --> 00:06:10,591
+Can't meet a fixed date.
+
+118
+00:06:10,591 --> 00:06:14,099
+Breaches a licence term you can't renegotiate.
+
+119
+00:06:14,099 --> 00:06:15,896
+Remove those options.
+
+120
+00:06:15,896 --> 00:06:19,489
+Otherwise a high score somewhere else quietly compensates
+
+121
+00:06:19,489 --> 00:06:23,425
+for a failure that should have been final.
+
+122
+00:06:23,425 --> 00:06:25,987
+The method has six steps.
+
+123
+00:06:25,987 --> 00:06:27,723
+Agree the options.
+
+124
+00:06:27,723 --> 00:06:30,368
+Agree the weights before anyone scores,
+
+125
+00:06:30,368 --> 00:06:32,930
+adding up to a hundred.
+
+126
+00:06:32,930 --> 00:06:35,988
+Score each option from one to five,
+
+127
+00:06:35,988 --> 00:06:38,551
+with the evidence on screen.
+
+128
+00:06:38,551 --> 00:06:39,460
+Calculate.
+
+129
+00:06:39,460 --> 00:06:40,782
+Test sensitivity.
+
+130
+00:06:40,782 --> 00:06:44,171
+Record the decision with a review date.
+
+131
+00:06:44,171 --> 00:06:47,229
+Here are the seven hosting criteria with
+
+132
+00:06:47,229 --> 00:06:48,634
+their default weights,
+
+133
+00:06:48,634 --> 00:06:51,610
+scored for a generic mid-sized organisation.
+
+134
+00:06:51,610 --> 00:06:55,495
+Multiply each weight by its score, add them up,
+
+135
+00:06:55,495 --> 00:06:57,644
+divide by a hundred.
+
+136
+00:06:57,644 --> 00:07:01,115
+Azure Red Hat OpenShift: three hundred and sixty,
+
+137
+00:07:01,115 --> 00:07:03,264
+so three point six.
+
+138
+00:07:03,264 --> 00:07:07,480
+On premises edges ahead at three point six five.
+
+139
+00:07:07,480 --> 00:07:10,868
+The honest result is almost a tie.
+
+140
+00:07:10,868 --> 00:07:13,100
+A question we often hear:
+
+141
+00:07:13,100 --> 00:07:16,902
+so the method doesn't actually pick a winner?
+
+142
+00:07:16,902 --> 00:07:21,117
+Not for a generic organisation, and that's the point.
+
+143
+00:07:21,117 --> 00:07:24,176
+The weights and constraints that are specific
+
+144
+00:07:24,176 --> 00:07:26,738
+to you break the tie.
+
+145
+00:07:26,738 --> 00:07:30,209
+And the two hyperscaler services score identically here,
+
+146
+00:07:30,209 --> 00:07:33,185
+because at this level they're equivalent.
+
+147
+00:07:33,185 --> 00:07:36,656
+What separates them is your landing zone, identity,
+
+148
+00:07:36,656 --> 00:07:39,219
+analytics platform and commercial agreements.
+
+149
+00:07:39,219 --> 00:07:40,954
+Then test sensitivity.
+
+150
+00:07:40,954 --> 00:07:44,839
+Move each of the top three weights by five
+
+151
+00:07:44,839 --> 00:07:46,575
+points either way.
+
+152
+00:07:46,575 --> 00:07:50,873
+If the ranking changes, the decision depends on that weight,
+
+153
+00:07:50,873 --> 00:07:54,675
+and the steering group should discuss it explicitly.
+
+154
+00:07:54,675 --> 00:07:58,610
+Now the full ten criteria, on three synthetic organisations,
+
+155
+00:07:58,610 --> 00:08:00,787
+with five combined options.
+
+156
+00:08:00,787 --> 00:08:02,629
+Northbrook Water runs ORACLE,
+
+157
+00:08:02,629 --> 00:08:05,727
+with thousands of lines of PL/SQL feeding
+
+158
+00:08:05,727 --> 00:08:09,579
+regulatory returns, and nine months to go live.
+
+159
+00:08:09,579 --> 00:08:14,351
+Keeping ORACLE scores four point oh, well clear of the rest,
+
+160
+00:08:14,351 --> 00:08:18,622
+because it avoids a rewrite on the critical path.
+
+161
+00:08:18,622 --> 00:08:20,464
+Its open item: a
+
+162
+00:08:20,464 --> 00:08:24,315
+written IBM position for ORACLE hosting on Azure.
+
+163
+00:08:24,315 --> 00:08:27,832
+Kestrel Moor Networks is a regulated energy operator,
+
+164
+00:08:27,832 --> 00:08:29,255
+already on DB2,
+
+165
+00:08:29,255 --> 00:08:33,944
+whose data must stay in its own accredited data centres.
+
+166
+00:08:33,944 --> 00:08:35,702
+Security weighs twenty-five.
+
+167
+00:08:35,702 --> 00:08:39,973
+DB2 in its own cluster scores four point four.
+
+168
+00:08:39,973 --> 00:08:44,326
+Notice the tie at three point oh five lower down:
+
+169
+00:08:44,326 --> 00:08:47,759
+that's where sensitivity testing earns its keep.
+
+170
+00:08:47,759 --> 00:08:52,113
+And this is the organisation where a cloud first policy,
+
+171
+00:08:52,113 --> 00:08:55,965
+read without its exceptions, points the wrong way.
+
+172
+00:08:55,965 --> 00:08:59,900
+Calder Vale Facilities has two people in IT and
+
+173
+00:08:59,900 --> 00:09:01,658
+no database administrator.
+
+174
+00:09:01,658 --> 00:09:03,417
+Skills weigh twenty.
+
+175
+00:09:03,417 --> 00:09:07,352
+The IBM-managed service comes first at three point nine,
+
+176
+00:09:07,352 --> 00:09:10,031
+with SQL SERVER on a Microsoft-managed
+
+177
+00:09:10,031 --> 00:09:12,208
+database a credible fallback.
+
+178
+00:09:12,208 --> 00:09:15,725
+A question we often hear: three different winners,
+
+179
+00:09:15,725 --> 00:09:18,321
+so which one is right?
+
+180
+00:09:18,321 --> 00:09:21,335
+All three, for their own organisation.
+
+181
+00:09:21,335 --> 00:09:24,433
+The weights did most of the work,
+
+182
+00:09:24,433 --> 00:09:27,866
+which is why they're agreed before scoring.
+
+183
+00:09:27,866 --> 00:09:31,801
+And every first choice still carried an open item
+
+184
+00:09:31,801 --> 00:09:33,978
+that needed written confirmation.
+
+185
+00:09:33,978 --> 00:09:35,639
+Before anyone signs, the
+
+186
+00:09:35,639 --> 00:09:39,186
+steering group should be able to answer a short
+
+187
+00:09:39,186 --> 00:09:42,281
+set of questions with evidence, not opinion.
+
+188
+00:09:42,281 --> 00:09:45,452
+Where's the compatibility report for our exact versions,
+
+189
+00:09:45,452 --> 00:09:48,169
+saved on the day we decided?
+
+190
+00:09:48,169 --> 00:09:51,717
+Does the plan change the engine, and if so,
+
+191
+00:09:51,717 --> 00:09:54,057
+is that a separate project?
+
+192
+00:09:54,057 --> 00:09:56,472
+How many engine-specific objects and stored
+
+193
+00:09:56,472 --> 00:09:58,435
+queries have we counted?
+
+194
+00:09:58,435 --> 00:10:03,417
+Have we migrated a full-size copy, and how long did it take?
+
+195
+00:10:03,417 --> 00:10:07,267
+Have we proved recovery objectives in a timed test?
+
+196
+00:10:07,267 --> 00:10:10,739
+Where does every copy of our data sit?
+
+197
+00:10:10,739 --> 00:10:13,834
+And what would it take to leave?
+
+198
+00:10:13,834 --> 00:10:17,382
+If more than three questions have no evidence-based answer,
+
+199
+00:10:17,382 --> 00:10:19,344
+the decision isn't ready.
+
+200
+00:10:19,344 --> 00:10:22,514
+A question we often hear: we've already chosen,
+
+201
+00:10:22,514 --> 00:10:24,477
+is it too late?
+
+202
+00:10:24,477 --> 00:10:27,194
+It's never too late to check.
+
+203
+00:10:27,194 --> 00:10:28,100
+Applied honestly,
+
+204
+00:10:28,100 --> 00:10:31,648
+this method sometimes confirms the decision you made and
+
+205
+00:10:31,648 --> 00:10:33,233
+sometimes overturns it.
+
+206
+00:10:33,233 --> 00:10:37,158
+Either way, you'll be able to explain why, to auditors,
+
+207
+00:10:37,158 --> 00:10:39,121
+users and the board.
+
+208
+00:10:39,121 --> 00:10:41,968
+Two decisions, scored separately.
+
+209
+00:10:41,968 --> 00:10:44,268
+Constraints before scores.
+
+210
+00:10:44,268 --> 00:10:49,306
+Weights agreed first, and evidence for every number.
+
+211
+00:10:49,306 --> 00:10:54,344
+This video is general information, not professional advice.
+
+212
+00:10:54,344 --> 00:10:57,849
+Always confirm details with the vendor's
+
+213
+00:10:57,849 --> 00:10:59,601
+official documentation.
+
+214
+00:10:59,601 --> 00:11:03,688
+The full guide, with the combination matrix, the
+
+215
+00:11:03,688 --> 00:11:06,802
+responsibility table and every scoring example,
+
+216
+00:11:06,802 --> 00:11:09,818
+is at www.scaitechs.com, in Guides.
+
+217
+00:11:09,818 --> 00:11:12,932
+Subscribers can download the scoring workbook
+
+218
+00:11:12,932 --> 00:11:15,462
+from the members' area.
+
+219
+00:11:15,462 --> 00:11:18,576
+Next in the series, episode eight:
+
+220
+00:11:18,576 --> 00:11:22,566
+sizing Maximo Application Suite 9.2 on Azure.
+
+221
+00:11:22,566 --> 00:11:24,609
+Thanks for watching.
+
+222
+00:11:24,609 --> 00:11:28,696
+The voice in this video is AI-generated, and
+
+223
+00:11:28,696 --> 00:11:31,226
+the examples are synthetic.
+
