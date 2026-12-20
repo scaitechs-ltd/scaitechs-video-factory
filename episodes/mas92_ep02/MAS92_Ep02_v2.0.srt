@@ -167,730 +167,730 @@ then rewrite every data set in clean, portable SQL.
 Reports written that way survive the next upgrade too.
 
 43
-00:02:10,975 --> 00:02:15,421
+00:02:10,975 --> 00:02:15,420
 Here is the cookbook, three columns at a time.
 
 44
-00:02:15,421 --> 00:02:17,252
+00:02:15,420 --> 00:02:17,250
 Null replacement first.
 
 45
-00:02:17,252 --> 00:02:22,569
+00:02:17,250 --> 00:02:22,566
 NVL on ORACLE, ISNULL on SQL SERVER, and on DB2, COALESCE.
 
 46
-00:02:22,569 --> 00:02:24,051
+00:02:22,566 --> 00:02:24,048
 Watch the types:
 
 47
-00:02:24,051 --> 00:02:27,277
+00:02:24,048 --> 00:02:27,272
 DB2 wants compatible types across every argument,
 
 48
-00:02:27,277 --> 00:02:32,594
+00:02:27,272 --> 00:02:32,588
 so cast a number to text explicitly when you mix them.
 
 49
-00:02:32,594 --> 00:02:35,297
+00:02:32,588 --> 00:02:35,290
 DECODE becomes a CASE expression.
 
 50
-00:02:35,297 --> 00:02:39,307
+00:02:35,290 --> 00:02:39,299
 One trap: DECODE treats two NULLs as equal.
 
 51
-00:02:39,307 --> 00:02:43,404
+00:02:39,299 --> 00:02:43,395
 A simple CASE that says when NULL never matches,
 
 52
-00:02:43,404 --> 00:02:46,542
+00:02:43,395 --> 00:02:46,532
 because NULL equals NULL is unknown.
 
 53
-00:02:46,542 --> 00:02:50,988
+00:02:46,532 --> 00:02:50,977
 Always use the searched form, when status is NULL.
 
 54
-00:02:50,988 --> 00:02:51,947
+00:02:50,977 --> 00:02:51,936
 Concatenation.
 
 55
-00:02:51,947 --> 00:02:57,265
+00:02:51,936 --> 00:02:57,252
 SQL SERVER uses a plus sign; DB2 uses the double pipe.
 
 56
-00:02:57,265 --> 00:02:58,747
+00:02:57,252 --> 00:02:58,733
 And on ORACLE,
 
 57
-00:02:58,747 --> 00:03:03,193
+00:02:58,733 --> 00:03:03,178
 an empty string is NULL and is quietly ignored.
 
 58
-00:03:03,193 --> 00:03:07,203
+00:03:03,178 --> 00:03:07,187
 On DB2, anything joined to NULL becomes NULL.
 
 59
-00:03:07,203 --> 00:03:12,085
+00:03:07,187 --> 00:03:12,067
 Wrap every nullable column in COALESCE before you join it.
 
 60
-00:03:12,085 --> 00:03:15,746
+00:03:12,067 --> 00:03:15,728
 Finding text: LOCATE takes the search string first,
 
 61
-00:03:15,746 --> 00:03:19,756
+00:03:15,728 --> 00:03:19,736
 like CHARINDEX, but the reverse of ORACLE's INSTR.
 
 62
-00:03:19,756 --> 00:03:22,458
+00:03:19,736 --> 00:03:22,438
 An easy one to miss.
 
 63
-00:03:22,458 --> 00:03:25,248
+00:03:22,438 --> 00:03:25,227
 A question we often hear: and
 
 64
-00:03:25,248 --> 00:03:29,694
+00:03:25,227 --> 00:03:29,672
 a status filter that worked fine on SQL SERVER?
 
 65
-00:03:29,694 --> 00:03:32,484
+00:03:29,672 --> 00:03:32,460
 SQL SERVER databases are often case-insensitive,
 
 66
-00:03:32,484 --> 00:03:36,058
+00:03:32,460 --> 00:03:36,034
 so comp in lower case matched COMP.
 
 67
-00:03:36,058 --> 00:03:38,760
+00:03:36,034 --> 00:03:38,735
 DB2 is case-sensitive by default.
 
 68
-00:03:38,760 --> 00:03:42,857
+00:03:38,735 --> 00:03:42,831
 Normalise user text with UPPER on both sides, and
 
 69
-00:03:42,857 --> 00:03:46,519
+00:03:42,831 --> 00:03:46,492
 remember that wrapping an indexed column in UPPER
 
 70
-00:03:46,519 --> 00:03:49,657
+00:03:46,492 --> 00:03:49,629
 can stop the index being used.
 
 71
-00:03:49,657 --> 00:03:52,426
+00:03:49,629 --> 00:03:52,396
 Dates cause the most silent drift.
 
 72
-00:03:52,426 --> 00:03:55,195
+00:03:52,396 --> 00:03:55,163
 SYSDATE and GETDATE become current timestamp.
 
 73
-00:03:55,195 --> 00:03:58,810
+00:03:55,163 --> 00:03:58,776
 Adding days or hours uses labelled durations, written out:
 
 74
-00:03:58,810 --> 00:04:01,578
+00:03:58,776 --> 00:04:01,543
 plus thirty days, plus twelve hours.
 
 75
-00:04:01,578 --> 00:04:04,809
+00:04:01,543 --> 00:04:04,771
 ORACLE's fractional days, like plus nought point five,
 
 76
-00:04:04,809 --> 00:04:07,193
+00:04:04,771 --> 00:04:07,154
 must become plus twelve hours.
 
 77
-00:04:07,193 --> 00:04:09,654
+00:04:07,154 --> 00:04:09,613
 For whole days between two dates,
 
 78
-00:04:09,654 --> 00:04:13,577
+00:04:09,613 --> 00:04:13,533
 use DAYS of one minus DAYS of the other.
 
 79
-00:04:13,577 --> 00:04:17,191
+00:04:13,533 --> 00:04:17,146
 Subtracting dates directly on DB2 returns a packed duration,
 
 80
-00:04:17,191 --> 00:04:19,576
+00:04:17,146 --> 00:04:19,529
 not a count of days.
 
 81
-00:04:19,576 --> 00:04:24,267
+00:04:19,529 --> 00:04:24,217
 Keep that one in mind; it comes back in chapter eight.
 
 82
-00:04:24,267 --> 00:04:25,498
+00:04:24,217 --> 00:04:25,447
 Outer joins.
 
 83
-00:04:25,498 --> 00:04:29,497
+00:04:25,447 --> 00:04:29,444
 Rewrite ORACLE's plus sign as a standard left outer join,
 
 84
-00:04:29,497 --> 00:04:32,266
+00:04:29,444 --> 00:04:32,211
 and watch where the filter lands.
 
 85
-00:04:32,266 --> 00:04:36,958
+00:04:32,211 --> 00:04:36,900
 A filter on the optional table belongs in the on clause.
 
 86
-00:04:36,958 --> 00:04:40,957
+00:04:36,900 --> 00:04:40,897
 Put it in the where clause and your outer join
 
 87
-00:04:40,957 --> 00:04:43,341
+00:04:40,897 --> 00:04:43,279
 silently becomes an inner join.
 
 88
-00:04:43,341 --> 00:04:47,341
+00:04:43,279 --> 00:04:47,276
 Row limits move to fetch first, at the very end,
 
 89
-00:04:47,341 --> 00:04:49,341
+00:04:47,276 --> 00:04:49,275
 after the order by.
 
 90
-00:04:49,341 --> 00:04:52,186
+00:04:49,275 --> 00:04:52,119
 For the latest meter reading per asset,
 
 91
-00:04:52,186 --> 00:04:54,955
+00:04:52,119 --> 00:04:54,886
 use row number in a CTE.
 
 92
-00:04:54,955 --> 00:04:57,801
+00:04:54,886 --> 00:04:57,730
 Hierarchies written with CONNECT BY become a
 
 93
-00:04:57,801 --> 00:05:00,647
+00:04:57,730 --> 00:05:00,574
 recursive CTE with a depth guard, or
 
 94
-00:05:00,647 --> 00:05:03,800
+00:05:00,574 --> 00:05:03,725
 a simple join to the LOCANCESTOR table.
 
 95
-00:05:03,800 --> 00:05:06,667
+00:05:03,725 --> 00:05:06,592
 Now the part most cookbooks miss.
 
 96
-00:05:06,667 --> 00:05:09,215
+00:05:06,592 --> 00:05:09,141
 In a Maximo BIRT report, the
 
 97
-00:05:09,215 --> 00:05:13,276
+00:05:09,141 --> 00:05:13,203
 SQL usually isn't sitting in a plain data set.
 
 98
-00:05:13,276 --> 00:05:17,736
+00:05:13,203 --> 00:05:17,664
 It lives in a scripted data set, written as JavaScript.
 
 99
-00:05:17,736 --> 00:05:22,673
+00:05:17,664 --> 00:05:22,602
 The statement is built as a text string in the open method,
 
 100
-00:05:22,673 --> 00:05:24,823
+00:05:22,602 --> 00:05:24,752
 often from several pieces, and
 
 101
-00:05:24,823 --> 00:05:28,486
+00:05:24,752 --> 00:05:28,416
 read row by row in the fetch method.
 
 102
-00:05:28,486 --> 00:05:31,830
+00:05:28,416 --> 00:05:31,761
 So search the report design file for select,
 
 103
-00:05:31,830 --> 00:05:36,688
+00:05:31,761 --> 00:05:36,620
 then read the whole open method, not just the first line.
 
 104
-00:05:36,688 --> 00:05:39,555
+00:05:36,620 --> 00:05:39,487
 Here's a real-shaped example, fully synthetic.
 
 105
-00:05:39,555 --> 00:05:42,820
+00:05:39,487 --> 00:05:42,753
 A work order cost report on ORACLE.
 
 106
-00:05:42,820 --> 00:05:44,492
+00:05:42,753 --> 00:05:44,426
 NVL for costs.
 
 107
-00:05:44,492 --> 00:05:46,562
+00:05:44,426 --> 00:05:46,496
 DECODE for the status.
 
 108
-00:05:46,562 --> 00:05:49,827
+00:05:46,496 --> 00:05:49,762
 Truncated SYSDATE minus report date for age.
 
 109
-00:05:49,827 --> 00:05:51,898
+00:05:49,762 --> 00:05:51,833
 Plus-sign joins to locations.
 
 110
-00:05:51,898 --> 00:05:55,561
+00:05:51,833 --> 00:05:55,497
 And ROWNUM five hundred, before the order by.
 
 111
-00:05:55,561 --> 00:05:57,711
+00:05:55,497 --> 00:05:57,647
 After: COALESCE, a searched CASE,
 
 112
-00:05:57,711 --> 00:06:01,055
+00:05:57,647 --> 00:06:00,993
 DAYS minus DAYS for a true age, a
 
 113
-00:06:01,055 --> 00:06:05,993
+00:06:00,993 --> 00:06:05,931
 left outer join with the site match kept in the on clause,
 
 114
-00:06:05,993 --> 00:06:08,461
+00:06:05,931 --> 00:06:08,400
 and minus ninety days, labelled.
 
 115
-00:06:08,461 --> 00:06:11,408
+00:06:08,400 --> 00:06:11,347
 Every calculated column gets its own alias,
 
 116
-00:06:11,408 --> 00:06:15,867
+00:06:11,347 --> 00:06:15,807
 so the fetch bindings match what the DB2 driver returns.
 
 117
-00:06:15,867 --> 00:06:18,017
+00:06:15,807 --> 00:06:17,958
 A question we often hear:
 
 118
-00:06:18,017 --> 00:06:22,078
+00:06:17,958 --> 00:06:22,020
 why does the alias matter if the query runs?
 
 119
-00:06:22,078 --> 00:06:25,821
+00:06:22,020 --> 00:06:25,763
 Because the DB2 JDBC driver returns the base column
 
 120
-00:06:25,821 --> 00:06:28,290
+00:06:25,763 --> 00:06:28,232
 name and the alias separately.
 
 121
-00:06:28,290 --> 00:06:29,245
+00:06:28,232 --> 00:06:29,188
 Work order,
 
 122
-00:06:29,245 --> 00:06:32,908
+00:06:29,188 --> 00:06:32,852
 asset and location all have a description column.
 
 123
-00:06:32,908 --> 00:06:35,855
+00:06:32,852 --> 00:06:35,799
 Without unique aliases, the bindings collide, and
 
 124
-00:06:35,855 --> 00:06:39,518
+00:06:35,799 --> 00:06:39,463
 the report errors or shows the wrong field.
 
 125
-00:06:39,518 --> 00:06:43,579
+00:06:39,463 --> 00:06:43,525
 One more change worth telling the report owner about.
 
 126
-00:06:43,579 --> 00:06:48,038
+00:06:43,525 --> 00:06:47,985
 The old version cut five hundred rows, then sorted them.
 
 127
-00:06:48,038 --> 00:06:51,781
+00:06:47,985 --> 00:06:51,729
 The new one returns the five hundred most recent,
 
 128
-00:06:51,781 --> 00:06:54,250
+00:06:51,729 --> 00:06:54,198
 as the title always promised.
 
 129
-00:06:54,250 --> 00:06:57,514
+00:06:54,198 --> 00:06:57,464
 The output changes, and that's the fix.
 
 130
-00:06:57,514 --> 00:06:59,665
+00:06:57,464 --> 00:06:59,614
 Where a report hard-codes SYSDATE,
 
 131
-00:06:59,665 --> 00:07:02,611
+00:06:59,614 --> 00:07:02,561
 prefer the Maximo report library's platform-neutral helpers,
 
 132
-00:07:02,611 --> 00:07:06,274
+00:07:02,561 --> 00:07:06,225
 after checking the method names in your release.
 
 133
-00:07:06,274 --> 00:07:10,301
+00:07:06,225 --> 00:07:10,252
 If your Maximo data also feeds Cognos Analytics, the
 
 134
-00:07:10,301 --> 00:07:12,528
+00:07:10,252 --> 00:07:12,479
 move touches four layers.
 
 135
-00:07:12,528 --> 00:07:15,184
+00:07:12,479 --> 00:07:15,135
 First, the data source connection.
 
 136
-00:07:15,184 --> 00:07:19,639
+00:07:15,135 --> 00:07:19,590
 Create the DB2 connection with the same data source name,
 
 137
-00:07:19,639 --> 00:07:23,237
+00:07:19,590 --> 00:07:23,188
 so packages and reports keep finding it, and
 
 138
-00:07:23,237 --> 00:07:25,893
+00:07:23,188 --> 00:07:25,844
 test the sign-on and schema.
 
 139
-00:07:25,893 --> 00:07:28,121
+00:07:25,844 --> 00:07:28,071
 Second, the framework model.
 
 140
-00:07:28,121 --> 00:07:30,434
+00:07:28,071 --> 00:07:30,384
 Recheck the metadata against DB2,
 
 141
-00:07:30,434 --> 00:07:34,032
+00:07:30,384 --> 00:07:33,983
 confirm date versus timestamp and decimal precision, and
 
 142
-00:07:34,032 --> 00:07:36,260
+00:07:33,983 --> 00:07:36,210
 re-verify relationships and determinants.
 
 143
-00:07:36,260 --> 00:07:39,772
+00:07:36,210 --> 00:07:39,723
 Third, native SQL and pass-through query subjects.
 
 144
-00:07:39,772 --> 00:07:41,657
+00:07:39,723 --> 00:07:41,608
 These carry ORACLE dialect,
 
 145
-00:07:41,657 --> 00:07:44,741
+00:07:41,608 --> 00:07:44,692
 so rewrite them with the cookbook.
 
 146
-00:07:44,741 --> 00:07:47,911
+00:07:44,692 --> 00:07:47,862
 Better still, use model query subjects, and
 
 147
-00:07:47,911 --> 00:07:51,081
+00:07:47,862 --> 00:07:51,031
 let Cognos generate the right dialect for
 
 148
-00:07:51,081 --> 00:07:53,737
+00:07:51,031 --> 00:07:53,687
 whatever database it's connected to.
 
 149
-00:07:53,737 --> 00:07:55,622
+00:07:53,687 --> 00:07:55,572
 Fourth, republish the packages,
 
 150
-00:07:55,622 --> 00:08:00,505
+00:07:55,572 --> 00:08:00,455
 then run every report with the same prompt values on both
 
 151
-00:08:00,505 --> 00:08:03,161
+00:08:00,455 --> 00:08:03,111
 databases and compare the totals.
 
 152
-00:08:03,161 --> 00:08:05,903
+00:08:03,111 --> 00:08:05,853
 Data modules follow the same pattern:
 
 153
-00:08:05,903 --> 00:08:09,072
+00:08:05,853 --> 00:08:09,023
 repoint the connection, reload the metadata, and
 
 154
-00:08:09,072 --> 00:08:11,300
+00:08:09,023 --> 00:08:11,250
 retest the date calculations.
 
 155
-00:08:11,300 --> 00:08:13,867
+00:08:11,250 --> 00:08:13,817
 Converting one report is easy.
 
 156
-00:08:13,867 --> 00:08:18,090
+00:08:13,817 --> 00:08:18,040
 Converting four hundred on time needs a production line.
 
 157
-00:08:18,090 --> 00:08:21,154
+00:08:18,040 --> 00:08:21,104
 Inventory every report design and Cognos specification,
 
 158
-00:08:21,154 --> 00:08:24,549
+00:08:21,104 --> 00:08:24,499
 with owner, last run date and consumers.
 
 159
-00:08:24,549 --> 00:08:27,117
+00:08:24,499 --> 00:08:27,067
 Then retire before you convert.
 
 160
-00:08:27,117 --> 00:08:30,595
+00:08:27,067 --> 00:08:30,545
 Reports nobody has run in twelve months, and
 
 161
-00:08:30,595 --> 00:08:33,576
+00:08:30,545 --> 00:08:33,526
 nobody needs for audit, go first.
 
 162
-00:08:33,576 --> 00:08:39,041
+00:08:33,526 --> 00:08:38,991
 In most libraries that removes a third of the work or more.
 
 163
-00:08:39,041 --> 00:08:41,691
+00:08:38,991 --> 00:08:41,641
 Classify the rest: green is portable,
 
 164
-00:08:41,691 --> 00:08:45,997
+00:08:41,641 --> 00:08:45,947
 amber is a mechanical rewrite, red is a logic change,
 
 165
-00:08:45,997 --> 00:08:50,220
+00:08:45,947 --> 00:08:50,170
 like hierarchies, date maths, or ROWNUM before order by.
 
 166
-00:08:50,220 --> 00:08:52,870
+00:08:50,170 --> 00:08:52,820
 Convert in batches by application area,
 
 167
-00:08:52,870 --> 00:08:55,437
+00:08:52,820 --> 00:08:55,387
 with one reviewer per batch.
 
 168
-00:08:55,437 --> 00:08:58,501
+00:08:55,387 --> 00:08:58,451
 Then diff every converted report against the
 
 169
-00:08:58,501 --> 00:09:01,068
+00:08:58,451 --> 00:09:01,018
 original on a frozen snapshot.
 
 170
-00:09:01,068 --> 00:09:04,132
+00:09:01,018 --> 00:09:04,082
 Row counts, missing keys, column values, and
 
 171
-00:09:04,132 --> 00:09:06,285
+00:09:04,082 --> 00:09:06,235
 NULL against empty string.
 
 172
-00:09:06,285 --> 00:09:10,591
+00:09:06,235 --> 00:09:10,541
 Sign off with the owner on totals and a few
 
 173
-00:09:10,591 --> 00:09:11,916
+00:09:10,541 --> 00:09:11,866
 spot-checked records.
 
 174
-00:09:11,916 --> 00:09:14,152
+00:09:11,866 --> 00:09:14,102
 A question we often hear:
 
 175
-00:09:14,152 --> 00:09:18,790
+00:09:14,102 --> 00:09:18,740
 how do I know if the programme is on track?
 
 176
-00:09:18,790 --> 00:09:20,114
+00:09:18,740 --> 00:09:20,064
 Four measures.
 
 177
-00:09:20,114 --> 00:09:21,439
+00:09:20,064 --> 00:09:21,389
 Reports retired.
 
 178
-00:09:21,439 --> 00:09:23,592
+00:09:21,389 --> 00:09:23,542
 Reports converted per week.
 
 179
-00:09:23,592 --> 00:09:27,485
+00:09:23,542 --> 00:09:27,435
 The share with a zero diff at first attempt,
 
 180
-00:09:27,485 --> 00:09:31,708
+00:09:27,435 --> 00:09:31,658
 aiming for eighty per cent after the first batch.
 
 181
-00:09:31,708 --> 00:09:35,517
+00:09:31,658 --> 00:09:35,467
 And open diffs older than five working days.
 
 182
-00:09:35,517 --> 00:09:36,786
+00:09:35,467 --> 00:09:36,736
 Three stories.
 
 183
-00:09:36,786 --> 00:09:39,246
+00:09:36,736 --> 00:09:39,196
 All invented, all very familiar.
 
 184
-00:09:39,246 --> 00:09:42,102
+00:09:39,196 --> 00:09:42,052
 None of them produced an error.
 
 185
-00:09:42,102 --> 00:09:45,435
+00:09:42,052 --> 00:09:45,385
 A water utility's monthly cost report showed labour
 
 186
-00:09:45,435 --> 00:09:47,895
+00:09:45,385 --> 00:09:47,845
 costs down seven per cent.
 
 187
-00:09:47,895 --> 00:09:51,624
+00:09:47,845 --> 00:09:51,574
 The site filter had moved into the where clause,
 
 188
-00:09:51,624 --> 00:09:55,749
+00:09:51,574 --> 00:09:55,699
 turning the outer join into an inner join and dropping
 
 189
-00:09:55,749 --> 00:09:58,606
+00:09:55,699 --> 00:09:58,556
 every work order without a location.
 
 190
-00:09:58,606 --> 00:10:01,859
+00:09:58,556 --> 00:10:01,809
 The result-set diff caught it in minutes.
 
 191
-00:10:01,859 --> 00:10:04,795
+00:10:01,809 --> 00:10:04,745
 An estates team's ageing report got every
 
 192
-00:10:04,795 --> 00:10:06,857
+00:10:04,745 --> 00:10:06,807
 open job's age wrong.
 
 193
-00:10:06,857 --> 00:10:11,380
+00:10:06,807 --> 00:10:11,330
 Current date minus a date returns a packed duration on DB2,
 
 194
-00:10:11,380 --> 00:10:15,109
+00:10:11,330 --> 00:10:15,059
 so a job forty-five days old showed as one
 
 195
-00:10:15,109 --> 00:10:16,775
+00:10:15,059 --> 00:10:16,725
 hundred and fifteen.
 
 196
-00:10:16,775 --> 00:10:19,314
+00:10:16,725 --> 00:10:19,264
 DAYS minus DAYS fixed it, and
 
 197
-00:10:19,314 --> 00:10:22,171
+00:10:19,264 --> 00:10:22,121
 a library-wide search found eleven more.
 
 198
-00:10:22,171 --> 00:10:25,503
+00:10:22,121 --> 00:10:25,453
 A fleet operator's report ran perfectly from report
 
 199
-00:10:25,503 --> 00:10:29,153
+00:10:25,453 --> 00:10:29,103
 administration and failed from the work order list.
 
 200
-00:10:29,153 --> 00:10:32,009
+00:10:29,103 --> 00:10:31,959
 The report's own SQL was clean.
 
 201
-00:10:32,009 --> 00:10:34,945
+00:10:31,959 --> 00:10:34,895
 The where parameter carried a public saved
 
 202
-00:10:34,945 --> 00:10:37,405
+00:10:34,895 --> 00:10:37,355
 query that still used NVL.
 
 203
-00:10:37,405 --> 00:10:41,054
+00:10:37,355 --> 00:10:41,004
 Converting saved queries is now on their checklist.
 
 204
-00:10:41,054 --> 00:10:46,291
+00:10:41,004 --> 00:10:46,241
 A question we often hear: so what's the one habit to keep?
 
 205
-00:10:46,291 --> 00:10:49,147
+00:10:46,241 --> 00:10:49,097
 Never accept it ran as proof.
 
 206
-00:10:49,147 --> 00:10:52,004
+00:10:49,097 --> 00:10:51,954
 Every one of those reports ran.
 
 207
-00:10:52,004 --> 00:10:54,939
+00:10:51,954 --> 00:10:54,889
 Each defect was caught by comparing results,
 
 208
-00:10:54,939 --> 00:10:57,399
+00:10:54,889 --> 00:10:57,349
 not by reading error logs.
 
 209
-00:10:57,399 --> 00:11:00,319
+00:10:57,349 --> 00:11:00,269
 Portable SQL, not compatibility flags.
 
 210
-00:11:00,319 --> 00:11:05,122
+00:11:00,269 --> 00:11:05,072
 Fix the saved queries as well as the reports.
 
 211
-00:11:05,122 --> 00:11:09,077
+00:11:05,072 --> 00:11:09,027
 And diff every report on a frozen snapshot
 
 212
-00:11:09,077 --> 00:11:11,997
+00:11:09,027 --> 00:11:11,947
 before business users see it.
 
 213
-00:11:11,997 --> 00:11:13,598
+00:11:11,947 --> 00:11:13,548
 The full cookbook,
 
 214
-00:11:13,598 --> 00:11:17,082
+00:11:13,548 --> 00:11:17,033
 with all twenty-four constructs side by side,
 
 215
-00:11:17,082 --> 00:11:19,060
+00:11:17,033 --> 00:11:19,011
 is at www.scaitechs.com.
 
 216
-00:11:19,060 --> 00:11:21,603
+00:11:19,011 --> 00:11:21,553
 Subscribers can download the quick-reference
 
 217
-00:11:21,603 --> 00:11:24,522
+00:11:21,553 --> 00:11:24,473
 table from the members' area.
 
 218
-00:11:24,522 --> 00:11:28,854
+00:11:24,473 --> 00:11:28,805
 This video is general information, not professional advice.
 
 219
-00:11:28,854 --> 00:11:31,868
+00:11:28,805 --> 00:11:31,819
 Always confirm details with the vendor's
 
 220
-00:11:31,868 --> 00:11:33,375
+00:11:31,819 --> 00:11:33,326
 official documentation.
 
 221
-00:11:33,375 --> 00:11:35,350
+00:11:33,326 --> 00:11:35,301
 Thanks for watching.
 
 222
-00:11:35,350 --> 00:11:39,299
+00:11:35,301 --> 00:11:39,250
 The voice in this video is synthetic, and
 
 223
-00:11:39,299 --> 00:11:41,744
+00:11:39,250 --> 00:11:41,695
 every example is synthetic.
 
 224
-00:11:41,744 --> 00:11:45,600
+00:11:41,695 --> 00:11:45,551
 Validate every report with your own testing.
 
