@@ -1,0 +1,824 @@
+1
+00:00:00,000 --> 00:00:05,202
+Moving to Maximo Application Suite 9.2, episode six:
+
+2
+00:00:05,202 --> 00:00:09,661
+choosing the Maximo database on AWS.
+
+3
+00:00:09,661 --> 00:00:13,500
+DB2, ORACLE or SQL SERVER.
+
+4
+00:00:13,500 --> 00:00:14,428
+On AWS,
+
+5
+00:00:14,428 --> 00:00:18,374
+every Maximo database engine comes in a managed flavour.
+
+6
+00:00:18,374 --> 00:00:19,689
+That's attractive, and
+
+7
+00:00:19,689 --> 00:00:21,777
+it raises a question public
+
+8
+00:00:21,777 --> 00:00:23,093
+documentation doesn't answer:
+
+9
+00:00:23,093 --> 00:00:27,115
+does IBM support Maximo Manage on that managed service, or
+
+10
+00:00:27,115 --> 00:00:29,513
+only on the engine itself?
+
+11
+00:00:29,513 --> 00:00:33,536
+In this episode we list every hosting option for the
+
+12
+00:00:33,536 --> 00:00:35,238
+Manage database on AWS,
+
+13
+00:00:35,238 --> 00:00:37,714
+cut it to four realistic choices,
+
+14
+00:00:37,714 --> 00:00:40,576
+score them in a decision matrix, and
+
+15
+00:00:40,576 --> 00:00:43,438
+look at four synthetic failures that show
+
+16
+00:00:43,438 --> 00:00:45,450
+where each choice breaks.
+
+17
+00:00:45,450 --> 00:00:49,085
+A question we often hear: if IBM supports ORACLE,
+
+18
+00:00:49,085 --> 00:00:52,257
+surely Amazon RDS for ORACLE is fine?
+
+19
+00:00:52,257 --> 00:00:54,269
+It may well be.
+
+20
+00:00:54,269 --> 00:00:57,827
+But may well be isn't a design decision.
+
+21
+00:00:57,827 --> 00:01:02,546
+By the end, you'll know exactly what to ask, and whom.
+
+22
+00:01:02,546 --> 00:01:05,805
+Maximo Manage supports three database families: DB2,
+
+23
+00:01:05,805 --> 00:01:08,094
+ORACLE and SQL SERVER.
+
+24
+00:01:08,094 --> 00:01:10,912
+POSTGRESQL is not among them, and
+
+25
+00:01:10,912 --> 00:01:13,202
+that includes Amazon Aurora.
+
+26
+00:01:13,202 --> 00:01:17,341
+If you see AWS material recommending POSTGRESQL as an
+
+27
+00:01:17,341 --> 00:01:21,392
+ORACLE modernisation target, it isn't written for Maximo.
+
+28
+00:01:21,392 --> 00:01:26,324
+The governing rule is the same as on any cloud.
+
+29
+00:01:26,324 --> 00:01:29,935
+The upgrade can't change the database platform.
+
+30
+00:01:29,935 --> 00:01:33,634
+A move to DB2 is a separate project,
+
+31
+00:01:33,634 --> 00:01:38,213
+either before the upgrade, on Maximo 7.6.1, or after it,
+
+32
+00:01:38,213 --> 00:01:40,063
+on Manage 9.2.
+
+33
+00:01:40,063 --> 00:01:44,642
+And one point that comes up in almost every workshop:
+
+34
+00:01:44,642 --> 00:01:48,693
+Amazon S3 is object storage, not a database.
+
+35
+00:01:48,693 --> 00:01:52,745
+It has no SQL engine and no transactions.
+
+36
+00:01:52,745 --> 00:01:56,884
+What it does very well is hold Manage attachments,
+
+37
+00:01:56,884 --> 00:02:01,023
+database and cluster backups, the reporting data lake, and
+
+38
+00:02:01,023 --> 00:02:02,432
+integration files.
+
+39
+00:02:02,432 --> 00:02:04,785
+Here's the full list.
+
+40
+00:02:04,785 --> 00:02:09,854
+Amazon RDS for ORACLE, for SQL SERVER and for DB2.
+
+41
+00:02:09,854 --> 00:02:14,470
+DB2 inside the OpenShift cluster through the DB2U operator.
+
+42
+00:02:14,470 --> 00:02:19,086
+Any of the three engines self-managed on Amazon EC2.
+
+43
+00:02:19,086 --> 00:02:20,624
+And RDS Custom,
+
+44
+00:02:20,624 --> 00:02:24,426
+which gives you operating system access on a
+
+45
+00:02:24,426 --> 00:02:25,874
+managed service.
+
+46
+00:02:25,874 --> 00:02:28,680
+Look at the support column.
+
+47
+00:02:28,680 --> 00:02:32,390
+The DB2U operator is documented by IBM.
+
+48
+00:02:32,390 --> 00:02:37,006
+For every RDS service, IBM's public position isn't stated.
+
+49
+00:02:37,006 --> 00:02:40,355
+An IBM technote on cloud databases exists,
+
+50
+00:02:40,355 --> 00:02:44,066
+but only logged-in customers can read it.
+
+51
+00:02:44,066 --> 00:02:49,225
+So each managed service is to confirm for your release, and
+
+52
+00:02:49,225 --> 00:02:52,483
+the answer must be in writing.
+
+53
+00:02:52,483 --> 00:02:57,099
+In practice, design workshops end up comparing four options.
+
+54
+00:02:57,099 --> 00:03:00,358
+DB2 in the cluster on ROSA.
+
+55
+00:03:00,358 --> 00:03:04,611
+DB2 on EC2 with HADR, or its managed twin,
+
+56
+00:03:04,611 --> 00:03:06,965
+Amazon RDS for DB2.
+
+57
+00:03:06,965 --> 00:03:09,770
+ORACLE on RDS or EC2.
+
+58
+00:03:09,770 --> 00:03:13,119
+And SQL SERVER on RDS or EC2,
+
+59
+00:03:13,119 --> 00:03:15,925
+where the version is supported.
+
+60
+00:03:15,925 --> 00:03:20,504
+DB2U on ROSA is IBM's default, most automated path, and
+
+61
+00:03:20,504 --> 00:03:24,996
+it can use the DB2 entitlement in the suite.
+
+62
+00:03:24,996 --> 00:03:26,845
+Check your contract.
+
+63
+00:03:26,845 --> 00:03:30,984
+The storage split is well documented: EBS for data,
+
+64
+00:03:30,984 --> 00:03:35,475
+logs and temporary space, EFS for metadata and backups.
+
+65
+00:03:35,475 --> 00:03:38,646
+Never put DB2 data on EFS.
+
+66
+00:03:38,646 --> 00:03:40,495
+Now the trap.
+
+67
+00:03:40,495 --> 00:03:44,546
+An EBS volume lives in one Availability Zone.
+
+68
+00:03:44,546 --> 00:03:49,478
+If that zone goes, the DB2 pod can't restart elsewhere.
+
+69
+00:03:49,478 --> 00:03:50,887
+It waits.
+
+70
+00:03:50,887 --> 00:03:53,264
+In a synthetic example, a
+
+71
+00:03:53,264 --> 00:03:56,963
+transport operator assumed that a cluster across three
+
+72
+00:03:56,963 --> 00:04:00,574
+zones meant a database across three zones.
+
+73
+00:04:00,574 --> 00:04:05,946
+In a planned game day they stopped one zone's worker nodes.
+
+74
+00:04:05,946 --> 00:04:08,235
+The pod stayed pending.
+
+75
+00:04:08,235 --> 00:04:12,815
+Restoring from S3 backup took four hours and ten minutes,
+
+76
+00:04:12,815 --> 00:04:15,104
+against a one-hour objective.
+
+77
+00:04:15,104 --> 00:04:20,124
+They built DB2U HADR across two zones and asked IBM to
+
+78
+00:04:20,124 --> 00:04:23,735
+confirm the procedure for their operator version.
+
+79
+00:04:23,735 --> 00:04:26,113
+A question we often hear:
+
+80
+00:04:26,113 --> 00:04:30,604
+doesn't the installation tooling set up HADR for me?
+
+81
+00:04:30,604 --> 00:04:32,013
+Not yet.
+
+82
+00:04:32,013 --> 00:04:33,950
+The operator offers HADR,
+
+83
+00:04:33,950 --> 00:04:37,649
+but IBM's automation doesn't configure it today; the
+
+84
+00:04:37,649 --> 00:04:39,498
+improvement is planned.
+
+85
+00:04:39,498 --> 00:04:44,430
+Build it, test it, and confirm the procedure with IBM.
+
+86
+00:04:44,430 --> 00:04:49,147
+DB2 on EC2 takes the database out of the cluster.
+
+87
+00:04:49,147 --> 00:04:53,105
+A primary in one zone, a standby in another,
+
+88
+00:04:53,105 --> 00:04:55,379
+Pacemaker for automatic takeover, and
+
+89
+00:04:55,379 --> 00:04:58,832
+an auxiliary standby in a second region.
+
+90
+00:04:58,832 --> 00:05:01,949
+One AWS detail: subnets don't span zones,
+
+91
+00:05:01,949 --> 00:05:05,402
+so a classic floating address doesn't work.
+
+92
+00:05:05,402 --> 00:05:07,676
+IBM documents an overlay IP,
+
+93
+00:05:07,676 --> 00:05:11,129
+routed through the VPC route table, instead.
+
+94
+00:05:11,129 --> 00:05:15,004
+Amazon RDS for DB2 is the managed twin.
+
+95
+00:05:15,004 --> 00:05:18,036
+AWS runs patching, backups and Multi-AZ.
+
+96
+00:05:18,036 --> 00:05:20,731
+But there's no operating system access,
+
+97
+00:05:20,731 --> 00:05:24,690
+so the DB2 settings that IBM's automation applies from
+
+98
+00:05:24,690 --> 00:05:28,227
+inside the database server must be reproduced through
+
+99
+00:05:28,227 --> 00:05:30,838
+parameter groups and admin procedures.
+
+100
+00:05:30,838 --> 00:05:35,218
+And a major version upgrade is a backup and restore,
+
+101
+00:05:35,218 --> 00:05:37,408
+not an in-place step.
+
+102
+00:05:37,408 --> 00:05:39,682
+In a synthetic example, a
+
+103
+00:05:39,682 --> 00:05:43,640
+housing association planned RDS for DB2 and cited an
+
+104
+00:05:43,640 --> 00:05:46,672
+AWS blog as proof of support.
+
+105
+00:05:46,672 --> 00:05:50,547
+The design authority asked for IBM's written position.
+
+106
+00:05:50,547 --> 00:05:54,842
+The answer took six weeks and came with conditions.
+
+107
+00:05:54,842 --> 00:05:59,222
+The team kept the target, mapped every required setting, and
+
+108
+00:05:59,222 --> 00:06:02,675
+rehearsed the upgrade on RDS before committing.
+
+109
+00:06:02,675 --> 00:06:04,497
+For many estates, the
+
+110
+00:06:04,497 --> 00:06:08,805
+lowest-risk path is the same engine in a new home:
+
+111
+00:06:08,805 --> 00:06:11,456
+ORACLE to RDS for ORACLE, or
+
+112
+00:06:11,456 --> 00:06:14,852
+SQL SERVER to RDS for SQL SERVER.
+
+113
+00:06:14,852 --> 00:06:17,006
+Same SQL, same skills.
+
+114
+00:06:17,006 --> 00:06:21,314
+On RDS for ORACLE you gain managed patching and zero-ETL
+
+115
+00:06:21,314 --> 00:06:23,881
+into Amazon Redshift for reporting.
+
+116
+00:06:23,881 --> 00:06:26,118
+You lose operating system access,
+
+117
+00:06:26,118 --> 00:06:27,941
+so inventory scheduler jobs,
+
+118
+00:06:27,941 --> 00:06:30,923
+file utilities and database links first.
+
+119
+00:06:30,923 --> 00:06:32,662
+Two synthetic traps.
+
+120
+00:06:32,662 --> 00:06:37,384
+A port authority moved ORACLE to EC2 on fast io2 volumes,
+
+121
+00:06:37,384 --> 00:06:40,366
+and saves ran three times slower.
+
+122
+00:06:40,366 --> 00:06:43,431
+The instance had a lower storage bandwidth
+
+123
+00:06:43,431 --> 00:06:45,668
+limit than the volumes, and
+
+124
+00:06:45,668 --> 00:06:48,733
+the primary sat in a different zone
+
+125
+00:06:48,733 --> 00:06:50,887
+from most Manage pods.
+
+126
+00:06:50,887 --> 00:06:53,952
+The fix: a larger instance class, the
+
+127
+00:06:53,952 --> 00:06:56,602
+primary moved next to Manage, and
+
+128
+00:06:56,602 --> 00:06:59,585
+redo logs on their own volume.
+
+129
+00:06:59,585 --> 00:07:03,395
+The slower of volume and instance always wins.
+
+130
+00:07:03,395 --> 00:07:08,117
+And a water company created its SQL SERVER instance from a
+
+131
+00:07:08,117 --> 00:07:10,685
+template with the default collation.
+
+132
+00:07:10,685 --> 00:07:12,093
+Searches changed, and
+
+133
+00:07:12,093 --> 00:07:15,158
+an integration that matched supplier codes without
+
+134
+00:07:15,158 --> 00:07:18,140
+regard to case started creating duplicates.
+
+135
+00:07:18,140 --> 00:07:21,537
+On RDS, collation is fixed at creation.
+
+136
+00:07:21,537 --> 00:07:26,176
+They rebuilt the instance and wrote the collation into code.
+
+137
+00:07:26,176 --> 00:07:28,412
+A question we often hear:
+
+138
+00:07:28,412 --> 00:07:32,223
+should I take the newest engine RDS offers?
+
+139
+00:07:32,223 --> 00:07:34,376
+Not before you check.
+
+140
+00:07:34,376 --> 00:07:37,856
+RDS offers newer ORACLE and SQL SERVER releases
+
+141
+00:07:37,856 --> 00:07:40,424
+than many Maximo estates run.
+
+142
+00:07:40,424 --> 00:07:45,145
+Which ones IBM certifies for Manage 9.2 is in the SPCR,
+
+143
+00:07:45,145 --> 00:07:46,885
+not the console.
+
+144
+00:07:46,885 --> 00:07:49,882
+Agree the weights before anyone scores.
+
+145
+00:07:49,882 --> 00:07:53,378
+Then score each option from one to five,
+
+146
+00:07:53,378 --> 00:07:55,959
+with evidence for every number.
+
+147
+00:07:55,959 --> 00:07:58,623
+This example is a synthetic organisation
+
+148
+00:07:58,623 --> 00:08:00,455
+that runs ORACLE today,
+
+149
+00:08:00,455 --> 00:08:05,116
+has a small database team and a one-hour recovery objective.
+
+150
+00:08:05,116 --> 00:08:08,613
+Support certainty carries a quarter of the weight,
+
+151
+00:08:08,613 --> 00:08:10,777
+migration effort a fifth.
+
+152
+00:08:10,777 --> 00:08:14,274
+Then come high availability and disaster recovery fit,
+
+153
+00:08:14,274 --> 00:08:16,105
+operational effort, licence position,
+
+154
+00:08:16,105 --> 00:08:19,935
+alignment with IBM tooling, reporting options and skills.
+
+155
+00:08:19,935 --> 00:08:23,431
+ORACLE on RDS scores three point seven three,
+
+156
+00:08:23,431 --> 00:08:26,844
+ORACLE on EC2 three point six nine.
+
+157
+00:08:26,844 --> 00:08:30,257
+They lead because the source is ORACLE.
+
+158
+00:08:30,257 --> 00:08:33,671
+DB2U follows at three point four six.
+
+159
+00:08:33,671 --> 00:08:36,668
+The matrix also carries a gate.
+
+160
+00:08:36,668 --> 00:08:41,413
+Any option scoring one or two on support certainty isn't a
+
+161
+00:08:41,413 --> 00:08:44,410
+candidate until IBM answers in writing.
+
+162
+00:08:44,410 --> 00:08:49,904
+Keep it visible, to show what a yes from IBM would change.
+
+163
+00:08:49,904 --> 00:08:52,568
+A question we often hear: and
+
+164
+00:08:52,568 --> 00:08:55,981
+if our strategy is to leave ORACLE?
+
+165
+00:08:55,981 --> 00:08:59,894
+Then raise the weights for alignment and licence position,
+
+166
+00:08:59,894 --> 00:09:01,226
+and rescore.
+
+167
+00:09:01,226 --> 00:09:04,639
+DB2U or DB2 on EC2 come first.
+
+168
+00:09:04,639 --> 00:09:08,136
+Record the result in an architecture decision record,
+
+169
+00:09:08,136 --> 00:09:10,300
+with IBM's answers attached.
+
+170
+00:09:10,300 --> 00:09:15,060
+If you do head for DB2, know the tooling gap.
+
+171
+00:09:15,060 --> 00:09:20,245
+AWS DMS has no ORACLE or SQL SERVER to DB2 path.
+
+172
+00:09:20,245 --> 00:09:24,240
+The sound approach is an empty Maximo schema on
+
+173
+00:09:24,240 --> 00:09:27,810
+DB2 at the same version, your configuration applied,
+
+174
+00:09:27,810 --> 00:09:32,570
+then the data reloaded table by table, and sequences reset.
+
+175
+00:09:32,570 --> 00:09:36,565
+Don't use DB2's ORACLE compatibility mode as a shortcut:
+
+176
+00:09:36,565 --> 00:09:40,050
+IBM doesn't officially support it for Maximo.
+
+177
+00:09:40,050 --> 00:09:42,685
+One question settles everything early.
+
+178
+00:09:42,685 --> 00:09:47,445
+Are you heading for Maximo Application Suite as a Service?
+
+179
+00:09:47,445 --> 00:09:51,015
+AWS guidance says the database must then be
+
+180
+00:09:51,015 --> 00:09:53,225
+supplied in DB2 format.
+
+181
+00:09:53,225 --> 00:09:56,370
+Choosing ORACLE or SQL SERVER now only
+
+182
+00:09:56,370 --> 00:09:58,155
+postpones the conversion.
+
+183
+00:09:58,155 --> 00:10:00,365
+We don't quote prices.
+
+184
+00:10:00,365 --> 00:10:04,785
+Ask every vendor how standbys and test copies are counted,
+
+185
+00:10:04,785 --> 00:10:07,505
+check ORACLE's cloud licensing rules, and
+
+186
+00:10:07,505 --> 00:10:10,225
+confirm what the DB2 entitlement covers
+
+187
+00:10:10,225 --> 00:10:12,435
+before anything is sized.
+
+188
+00:10:12,435 --> 00:10:16,050
+A multi-zone cluster isn't a multi-zone database, and
+
+189
+00:10:16,050 --> 00:10:19,579
+a blog post isn't a support statement.
+
+190
+00:10:19,579 --> 00:10:23,624
+Same engine, new home is usually the lowest risk,
+
+191
+00:10:23,624 --> 00:10:25,862
+if IBM confirms it.
+
+192
+00:10:25,862 --> 00:10:30,682
+Test the loss of a zone, not just a pod.
+
+193
+00:10:30,682 --> 00:10:35,072
+And decide with IBM's written answers and real quotes.
+
+194
+00:10:35,072 --> 00:10:39,032
+This video is general information, not professional advice.
+
+195
+00:10:39,032 --> 00:10:41,786
+Always confirm details with the vendor's
+
+196
+00:10:41,786 --> 00:10:43,163
+official documentation.
+
+197
+00:10:43,163 --> 00:10:47,549
+The full guide, with the comparison table, decision tree,
+
+198
+00:10:47,549 --> 00:10:51,002
+matrix and selection checklist, is at www.scaitechs.com,
+
+199
+00:10:51,002 --> 00:10:52,495
+in Guides.
+
+200
+00:10:52,495 --> 00:10:58,187
+For the Azure view of the same decision, watch episode five.
+
+201
+00:10:58,187 --> 00:11:01,174
+Next in the series, episode seven:
+
+202
+00:11:01,174 --> 00:11:03,693
+choosing the right platform for
+
+203
+00:11:03,693 --> 00:11:06,120
+Maximo Application Suite 9.2.
+
+204
+00:11:06,120 --> 00:11:08,079
+Thanks for watching.
+
+205
+00:11:08,079 --> 00:11:11,999
+The voice in this video is AI-generated, and
+
+206
+00:11:11,999 --> 00:11:14,425
+the examples are synthetic.
+
