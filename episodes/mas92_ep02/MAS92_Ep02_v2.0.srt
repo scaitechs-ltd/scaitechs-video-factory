@@ -1,0 +1,896 @@
+1
+00:00:00,000 --> 00:00:03,987
+Moving to Maximo Application Suite 9.2.
+
+2
+00:00:03,987 --> 00:00:05,316
+Episode two:
+
+3
+00:00:05,316 --> 00:00:10,521
+moving your BIRT and Cognos reports from ORACLE and
+
+4
+00:00:10,521 --> 00:00:13,400
+SQL SERVER to DB2.
+
+5
+00:00:13,400 --> 00:00:16,580
+Reports rarely fail a database move because of
+
+6
+00:00:16,580 --> 00:00:18,928
+page margins or chart colours.
+
+7
+00:00:18,928 --> 00:00:21,275
+They fail inside the SQL.
+
+8
+00:00:21,275 --> 00:00:24,759
+And the worst ones don't fail at all.
+
+9
+00:00:24,759 --> 00:00:29,378
+They run, they look fine, and they return the wrong rows.
+
+10
+00:00:29,378 --> 00:00:32,180
+Picture a utility with four hundred custom
+
+11
+00:00:32,180 --> 00:00:35,663
+maintenance and inventory reports, written over a decade.
+
+12
+00:00:35,663 --> 00:00:39,222
+When it consolidates onto DB2 on the way to
+
+13
+00:00:39,222 --> 00:00:40,510
+Maximo Manage 9.2,
+
+14
+00:00:40,510 --> 00:00:43,690
+dozens of queries either refuse to compile, or
+
+15
+00:00:43,690 --> 00:00:46,871
+quietly drop work orders, miss a status, or
+
+16
+00:00:46,871 --> 00:00:49,975
+turn a label into nothing at all.
+
+17
+00:00:49,975 --> 00:00:52,020
+A question we often hear:
+
+18
+00:00:52,020 --> 00:00:55,882
+can't AI just translate the whole library for us?
+
+19
+00:00:55,882 --> 00:01:00,122
+It can draft the translations and save weeks of typing.
+
+20
+00:01:00,122 --> 00:01:04,060
+But keep client data and schemas out of public models,
+
+21
+00:01:04,060 --> 00:01:06,862
+have a person review every rewrite, and
+
+22
+00:01:06,862 --> 00:01:09,588
+prove each report against real results.
+
+23
+00:01:09,588 --> 00:01:11,557
+Let's build the cookbook.
+
+24
+00:01:11,557 --> 00:01:14,926
+The first question is always the same.
+
+25
+00:01:14,926 --> 00:01:18,296
+Can't DB2 just pretend to be ORACLE?
+
+26
+00:01:18,296 --> 00:01:20,926
+There is a compatibility setting, and
+
+27
+00:01:20,926 --> 00:01:24,788
+with the ORACLE profile it switches on ROWNUM, DUAL,
+
+28
+00:01:24,788 --> 00:01:28,569
+CONNECT BY, ORACLE data types and ORACLE-style dates.
+
+29
+00:01:28,569 --> 00:01:32,431
+But the most important parts only apply when the
+
+30
+00:01:32,431 --> 00:01:34,568
+database is first created.
+
+31
+00:01:34,568 --> 00:01:37,609
+You can't switch them on later, and
+
+32
+00:01:37,609 --> 00:01:40,978
+IBM advises against changing the setting afterwards.
+
+33
+00:01:40,978 --> 00:01:44,019
+Retrofitting a standard Maximo Manage database with
+
+34
+00:01:44,019 --> 00:01:47,060
+instance-wide ORACLE behaviour changes how every table
+
+35
+00:01:47,060 --> 00:01:49,608
+handles dates and empty strings.
+
+36
+00:01:49,608 --> 00:01:52,648
+And for SQL SERVER reports there's no
+
+37
+00:01:52,648 --> 00:01:54,785
+compatibility mode at all.
+
+38
+00:01:54,785 --> 00:01:55,771
+ISNULL, TOP,
+
+39
+00:01:55,771 --> 00:01:58,730
+GETDATE and plus-sign concatenation simply break.
+
+40
+00:01:58,730 --> 00:02:02,592
+So check the database settings once with your DBA,
+
+41
+00:02:02,592 --> 00:02:06,784
+then rewrite every data set in clean, portable SQL.
+
+42
+00:02:06,784 --> 00:02:10,975
+Reports written that way survive the next upgrade too.
+
+43
+00:02:10,975 --> 00:02:15,421
+Here is the cookbook, three columns at a time.
+
+44
+00:02:15,421 --> 00:02:17,252
+Null replacement first.
+
+45
+00:02:17,252 --> 00:02:22,569
+NVL on ORACLE, ISNULL on SQL SERVER, and on DB2, COALESCE.
+
+46
+00:02:22,569 --> 00:02:24,051
+Watch the types:
+
+47
+00:02:24,051 --> 00:02:27,277
+DB2 wants compatible types across every argument,
+
+48
+00:02:27,277 --> 00:02:32,594
+so cast a number to text explicitly when you mix them.
+
+49
+00:02:32,594 --> 00:02:35,297
+DECODE becomes a CASE expression.
+
+50
+00:02:35,297 --> 00:02:39,307
+One trap: DECODE treats two NULLs as equal.
+
+51
+00:02:39,307 --> 00:02:43,404
+A simple CASE that says when NULL never matches,
+
+52
+00:02:43,404 --> 00:02:46,542
+because NULL equals NULL is unknown.
+
+53
+00:02:46,542 --> 00:02:50,988
+Always use the searched form, when status is NULL.
+
+54
+00:02:50,988 --> 00:02:51,947
+Concatenation.
+
+55
+00:02:51,947 --> 00:02:57,265
+SQL SERVER uses a plus sign; DB2 uses the double pipe.
+
+56
+00:02:57,265 --> 00:02:58,747
+And on ORACLE,
+
+57
+00:02:58,747 --> 00:03:03,193
+an empty string is NULL and is quietly ignored.
+
+58
+00:03:03,193 --> 00:03:07,203
+On DB2, anything joined to NULL becomes NULL.
+
+59
+00:03:07,203 --> 00:03:12,085
+Wrap every nullable column in COALESCE before you join it.
+
+60
+00:03:12,085 --> 00:03:15,746
+Finding text: LOCATE takes the search string first,
+
+61
+00:03:15,746 --> 00:03:19,756
+like CHARINDEX, but the reverse of ORACLE's INSTR.
+
+62
+00:03:19,756 --> 00:03:22,458
+An easy one to miss.
+
+63
+00:03:22,458 --> 00:03:25,248
+A question we often hear: and
+
+64
+00:03:25,248 --> 00:03:29,694
+a status filter that worked fine on SQL SERVER?
+
+65
+00:03:29,694 --> 00:03:32,484
+SQL SERVER databases are often case-insensitive,
+
+66
+00:03:32,484 --> 00:03:36,058
+so comp in lower case matched COMP.
+
+67
+00:03:36,058 --> 00:03:38,760
+DB2 is case-sensitive by default.
+
+68
+00:03:38,760 --> 00:03:42,857
+Normalise user text with UPPER on both sides, and
+
+69
+00:03:42,857 --> 00:03:46,519
+remember that wrapping an indexed column in UPPER
+
+70
+00:03:46,519 --> 00:03:49,657
+can stop the index being used.
+
+71
+00:03:49,657 --> 00:03:52,426
+Dates cause the most silent drift.
+
+72
+00:03:52,426 --> 00:03:55,195
+SYSDATE and GETDATE become current timestamp.
+
+73
+00:03:55,195 --> 00:03:58,810
+Adding days or hours uses labelled durations, written out:
+
+74
+00:03:58,810 --> 00:04:01,578
+plus thirty days, plus twelve hours.
+
+75
+00:04:01,578 --> 00:04:04,809
+ORACLE's fractional days, like plus nought point five,
+
+76
+00:04:04,809 --> 00:04:07,193
+must become plus twelve hours.
+
+77
+00:04:07,193 --> 00:04:09,654
+For whole days between two dates,
+
+78
+00:04:09,654 --> 00:04:13,577
+use DAYS of one minus DAYS of the other.
+
+79
+00:04:13,577 --> 00:04:17,191
+Subtracting dates directly on DB2 returns a packed duration,
+
+80
+00:04:17,191 --> 00:04:19,576
+not a count of days.
+
+81
+00:04:19,576 --> 00:04:24,267
+Keep that one in mind; it comes back in chapter eight.
+
+82
+00:04:24,267 --> 00:04:25,498
+Outer joins.
+
+83
+00:04:25,498 --> 00:04:29,497
+Rewrite ORACLE's plus sign as a standard left outer join,
+
+84
+00:04:29,497 --> 00:04:32,266
+and watch where the filter lands.
+
+85
+00:04:32,266 --> 00:04:36,958
+A filter on the optional table belongs in the on clause.
+
+86
+00:04:36,958 --> 00:04:40,957
+Put it in the where clause and your outer join
+
+87
+00:04:40,957 --> 00:04:43,341
+silently becomes an inner join.
+
+88
+00:04:43,341 --> 00:04:47,341
+Row limits move to fetch first, at the very end,
+
+89
+00:04:47,341 --> 00:04:49,341
+after the order by.
+
+90
+00:04:49,341 --> 00:04:52,186
+For the latest meter reading per asset,
+
+91
+00:04:52,186 --> 00:04:54,955
+use row number in a CTE.
+
+92
+00:04:54,955 --> 00:04:57,801
+Hierarchies written with CONNECT BY become a
+
+93
+00:04:57,801 --> 00:05:00,647
+recursive CTE with a depth guard, or
+
+94
+00:05:00,647 --> 00:05:03,800
+a simple join to the LOCANCESTOR table.
+
+95
+00:05:03,800 --> 00:05:06,667
+Now the part most cookbooks miss.
+
+96
+00:05:06,667 --> 00:05:09,215
+In a Maximo BIRT report, the
+
+97
+00:05:09,215 --> 00:05:13,276
+SQL usually isn't sitting in a plain data set.
+
+98
+00:05:13,276 --> 00:05:17,736
+It lives in a scripted data set, written as JavaScript.
+
+99
+00:05:17,736 --> 00:05:22,673
+The statement is built as a text string in the open method,
+
+100
+00:05:22,673 --> 00:05:24,823
+often from several pieces, and
+
+101
+00:05:24,823 --> 00:05:28,486
+read row by row in the fetch method.
+
+102
+00:05:28,486 --> 00:05:31,830
+So search the report design file for select,
+
+103
+00:05:31,830 --> 00:05:36,688
+then read the whole open method, not just the first line.
+
+104
+00:05:36,688 --> 00:05:39,555
+Here's a real-shaped example, fully synthetic.
+
+105
+00:05:39,555 --> 00:05:42,820
+A work order cost report on ORACLE.
+
+106
+00:05:42,820 --> 00:05:44,492
+NVL for costs.
+
+107
+00:05:44,492 --> 00:05:46,562
+DECODE for the status.
+
+108
+00:05:46,562 --> 00:05:49,827
+Truncated SYSDATE minus report date for age.
+
+109
+00:05:49,827 --> 00:05:51,898
+Plus-sign joins to locations.
+
+110
+00:05:51,898 --> 00:05:55,561
+And ROWNUM five hundred, before the order by.
+
+111
+00:05:55,561 --> 00:05:57,711
+After: COALESCE, a searched CASE,
+
+112
+00:05:57,711 --> 00:06:01,055
+DAYS minus DAYS for a true age, a
+
+113
+00:06:01,055 --> 00:06:05,993
+left outer join with the site match kept in the on clause,
+
+114
+00:06:05,993 --> 00:06:08,461
+and minus ninety days, labelled.
+
+115
+00:06:08,461 --> 00:06:11,408
+Every calculated column gets its own alias,
+
+116
+00:06:11,408 --> 00:06:15,867
+so the fetch bindings match what the DB2 driver returns.
+
+117
+00:06:15,867 --> 00:06:18,017
+A question we often hear:
+
+118
+00:06:18,017 --> 00:06:22,078
+why does the alias matter if the query runs?
+
+119
+00:06:22,078 --> 00:06:25,821
+Because the DB2 JDBC driver returns the base column
+
+120
+00:06:25,821 --> 00:06:28,290
+name and the alias separately.
+
+121
+00:06:28,290 --> 00:06:29,245
+Work order,
+
+122
+00:06:29,245 --> 00:06:32,908
+asset and location all have a description column.
+
+123
+00:06:32,908 --> 00:06:35,855
+Without unique aliases, the bindings collide, and
+
+124
+00:06:35,855 --> 00:06:39,518
+the report errors or shows the wrong field.
+
+125
+00:06:39,518 --> 00:06:43,579
+One more change worth telling the report owner about.
+
+126
+00:06:43,579 --> 00:06:48,038
+The old version cut five hundred rows, then sorted them.
+
+127
+00:06:48,038 --> 00:06:51,781
+The new one returns the five hundred most recent,
+
+128
+00:06:51,781 --> 00:06:54,250
+as the title always promised.
+
+129
+00:06:54,250 --> 00:06:57,514
+The output changes, and that's the fix.
+
+130
+00:06:57,514 --> 00:06:59,665
+Where a report hard-codes SYSDATE,
+
+131
+00:06:59,665 --> 00:07:02,611
+prefer the Maximo report library's platform-neutral helpers,
+
+132
+00:07:02,611 --> 00:07:06,274
+after checking the method names in your release.
+
+133
+00:07:06,274 --> 00:07:10,301
+If your Maximo data also feeds Cognos Analytics, the
+
+134
+00:07:10,301 --> 00:07:12,528
+move touches four layers.
+
+135
+00:07:12,528 --> 00:07:15,184
+First, the data source connection.
+
+136
+00:07:15,184 --> 00:07:19,639
+Create the DB2 connection with the same data source name,
+
+137
+00:07:19,639 --> 00:07:23,237
+so packages and reports keep finding it, and
+
+138
+00:07:23,237 --> 00:07:25,893
+test the sign-on and schema.
+
+139
+00:07:25,893 --> 00:07:28,121
+Second, the framework model.
+
+140
+00:07:28,121 --> 00:07:30,434
+Recheck the metadata against DB2,
+
+141
+00:07:30,434 --> 00:07:34,032
+confirm date versus timestamp and decimal precision, and
+
+142
+00:07:34,032 --> 00:07:36,260
+re-verify relationships and determinants.
+
+143
+00:07:36,260 --> 00:07:39,772
+Third, native SQL and pass-through query subjects.
+
+144
+00:07:39,772 --> 00:07:41,657
+These carry ORACLE dialect,
+
+145
+00:07:41,657 --> 00:07:44,741
+so rewrite them with the cookbook.
+
+146
+00:07:44,741 --> 00:07:47,911
+Better still, use model query subjects, and
+
+147
+00:07:47,911 --> 00:07:51,081
+let Cognos generate the right dialect for
+
+148
+00:07:51,081 --> 00:07:53,737
+whatever database it's connected to.
+
+149
+00:07:53,737 --> 00:07:55,622
+Fourth, republish the packages,
+
+150
+00:07:55,622 --> 00:08:00,505
+then run every report with the same prompt values on both
+
+151
+00:08:00,505 --> 00:08:03,161
+databases and compare the totals.
+
+152
+00:08:03,161 --> 00:08:05,903
+Data modules follow the same pattern:
+
+153
+00:08:05,903 --> 00:08:09,072
+repoint the connection, reload the metadata, and
+
+154
+00:08:09,072 --> 00:08:11,300
+retest the date calculations.
+
+155
+00:08:11,300 --> 00:08:13,867
+Converting one report is easy.
+
+156
+00:08:13,867 --> 00:08:18,090
+Converting four hundred on time needs a production line.
+
+157
+00:08:18,090 --> 00:08:21,154
+Inventory every report design and Cognos specification,
+
+158
+00:08:21,154 --> 00:08:24,549
+with owner, last run date and consumers.
+
+159
+00:08:24,549 --> 00:08:27,117
+Then retire before you convert.
+
+160
+00:08:27,117 --> 00:08:30,595
+Reports nobody has run in twelve months, and
+
+161
+00:08:30,595 --> 00:08:33,576
+nobody needs for audit, go first.
+
+162
+00:08:33,576 --> 00:08:39,041
+In most libraries that removes a third of the work or more.
+
+163
+00:08:39,041 --> 00:08:41,691
+Classify the rest: green is portable,
+
+164
+00:08:41,691 --> 00:08:45,997
+amber is a mechanical rewrite, red is a logic change,
+
+165
+00:08:45,997 --> 00:08:50,220
+like hierarchies, date maths, or ROWNUM before order by.
+
+166
+00:08:50,220 --> 00:08:52,870
+Convert in batches by application area,
+
+167
+00:08:52,870 --> 00:08:55,437
+with one reviewer per batch.
+
+168
+00:08:55,437 --> 00:08:58,501
+Then diff every converted report against the
+
+169
+00:08:58,501 --> 00:09:01,068
+original on a frozen snapshot.
+
+170
+00:09:01,068 --> 00:09:04,132
+Row counts, missing keys, column values, and
+
+171
+00:09:04,132 --> 00:09:06,285
+NULL against empty string.
+
+172
+00:09:06,285 --> 00:09:10,591
+Sign off with the owner on totals and a few
+
+173
+00:09:10,591 --> 00:09:11,916
+spot-checked records.
+
+174
+00:09:11,916 --> 00:09:14,152
+A question we often hear:
+
+175
+00:09:14,152 --> 00:09:18,790
+how do I know if the programme is on track?
+
+176
+00:09:18,790 --> 00:09:20,114
+Four measures.
+
+177
+00:09:20,114 --> 00:09:21,439
+Reports retired.
+
+178
+00:09:21,439 --> 00:09:23,592
+Reports converted per week.
+
+179
+00:09:23,592 --> 00:09:27,485
+The share with a zero diff at first attempt,
+
+180
+00:09:27,485 --> 00:09:31,708
+aiming for eighty per cent after the first batch.
+
+181
+00:09:31,708 --> 00:09:35,517
+And open diffs older than five working days.
+
+182
+00:09:35,517 --> 00:09:36,786
+Three stories.
+
+183
+00:09:36,786 --> 00:09:39,246
+All invented, all very familiar.
+
+184
+00:09:39,246 --> 00:09:42,102
+None of them produced an error.
+
+185
+00:09:42,102 --> 00:09:45,435
+A water utility's monthly cost report showed labour
+
+186
+00:09:45,435 --> 00:09:47,895
+costs down seven per cent.
+
+187
+00:09:47,895 --> 00:09:51,624
+The site filter had moved into the where clause,
+
+188
+00:09:51,624 --> 00:09:55,749
+turning the outer join into an inner join and dropping
+
+189
+00:09:55,749 --> 00:09:58,606
+every work order without a location.
+
+190
+00:09:58,606 --> 00:10:01,859
+The result-set diff caught it in minutes.
+
+191
+00:10:01,859 --> 00:10:04,795
+An estates team's ageing report got every
+
+192
+00:10:04,795 --> 00:10:06,857
+open job's age wrong.
+
+193
+00:10:06,857 --> 00:10:11,380
+Current date minus a date returns a packed duration on DB2,
+
+194
+00:10:11,380 --> 00:10:15,109
+so a job forty-five days old showed as one
+
+195
+00:10:15,109 --> 00:10:16,775
+hundred and fifteen.
+
+196
+00:10:16,775 --> 00:10:19,314
+DAYS minus DAYS fixed it, and
+
+197
+00:10:19,314 --> 00:10:22,171
+a library-wide search found eleven more.
+
+198
+00:10:22,171 --> 00:10:25,503
+A fleet operator's report ran perfectly from report
+
+199
+00:10:25,503 --> 00:10:29,153
+administration and failed from the work order list.
+
+200
+00:10:29,153 --> 00:10:32,009
+The report's own SQL was clean.
+
+201
+00:10:32,009 --> 00:10:34,945
+The where parameter carried a public saved
+
+202
+00:10:34,945 --> 00:10:37,405
+query that still used NVL.
+
+203
+00:10:37,405 --> 00:10:41,054
+Converting saved queries is now on their checklist.
+
+204
+00:10:41,054 --> 00:10:46,291
+A question we often hear: so what's the one habit to keep?
+
+205
+00:10:46,291 --> 00:10:49,147
+Never accept it ran as proof.
+
+206
+00:10:49,147 --> 00:10:52,004
+Every one of those reports ran.
+
+207
+00:10:52,004 --> 00:10:54,939
+Each defect was caught by comparing results,
+
+208
+00:10:54,939 --> 00:10:57,399
+not by reading error logs.
+
+209
+00:10:57,399 --> 00:11:00,319
+Portable SQL, not compatibility flags.
+
+210
+00:11:00,319 --> 00:11:05,122
+Fix the saved queries as well as the reports.
+
+211
+00:11:05,122 --> 00:11:09,077
+And diff every report on a frozen snapshot
+
+212
+00:11:09,077 --> 00:11:11,997
+before business users see it.
+
+213
+00:11:11,997 --> 00:11:13,598
+The full cookbook,
+
+214
+00:11:13,598 --> 00:11:17,082
+with all twenty-four constructs side by side,
+
+215
+00:11:17,082 --> 00:11:19,060
+is at www.scaitechs.com.
+
+216
+00:11:19,060 --> 00:11:21,603
+Subscribers can download the quick-reference
+
+217
+00:11:21,603 --> 00:11:24,522
+table from the members' area.
+
+218
+00:11:24,522 --> 00:11:28,854
+This video is general information, not professional advice.
+
+219
+00:11:28,854 --> 00:11:31,868
+Always confirm details with the vendor's
+
+220
+00:11:31,868 --> 00:11:33,375
+official documentation.
+
+221
+00:11:33,375 --> 00:11:35,350
+Thanks for watching.
+
+222
+00:11:35,350 --> 00:11:39,299
+The voice in this video is synthetic, and
+
+223
+00:11:39,299 --> 00:11:41,744
+every example is synthetic.
+
+224
+00:11:41,744 --> 00:11:45,600
+Validate every report with your own testing.
+
