@@ -1,196 +1,251 @@
-# Episode 2 content: Migrating BIRT and Cognos Reports to Maximo Application Suite 9.2.
-# Source of truth: Guide02_BIRT_Maximo76_to_MAS92_v1.2 (scaitechs.com, Guides).
-# Narration = captions. Items the guide marks "to be verified" are left out or phrased as "confirm with IBM".
-from series_mas92_extra import add_disclaimer, ep_meta, title_sec, end_sec, fits_visual
+# Episode 2 content (remake v2.0): Moving BIRT and Cognos Reports to DB2: A SQL Dialect Cookbook for ORACLE and SQL SERVER.
+# Source: Article E02 v2.0 "A SQL Dialect Cookbook for BIRT Data Sets and Cognos Reports: ORACLE and SQL SERVER to DB2" (scaitechs.com).
+# Narration = captions. Presenter-free version: presenter lines are narration; viewer questions are spoken by the narrator and shown as cards.
+# Every scenario is synthetic.
+from series_mas92_extra import add_disclaimer, ep_meta, title_sec, end_sec
 
-EP = ep_meta(2, "Guide 02 'Migrating BIRT and Cognos Reports to Maximo Application Suite 9.2' v1.2 (scaitechs.com, Guides)", version="1.2", narration="1.1")
+TITLE = "Moving BIRT and Cognos Reports to DB2: A SQL Dialect Cookbook for ORACLE and SQL SERVER"
+EP = ep_meta(2, "Article E02 'A SQL Dialect Cookbook for BIRT Data Sets and Cognos Reports: ORACLE and SQL SERVER to DB2' v2.0 (scaitechs.com)",
+             version="2.0", narration="2.0")
+EP["title"] = TITLE
+EP["date"] = "20 December 2026"
+EP["series_line"] = "Moving to Maximo Application Suite 9.2, Episode 2."
+
+T = title_sec(2)
+T["narration"] = ("Moving to Maximo Application Suite 9.2. Episode two: moving your BIRT and Cognos reports "
+                  "from ORACLE and SQL SERVER to DB2.")
+T["visual"]["title"] = TITLE
+T["visual"]["kicker"] = "Moving to Maximo Application Suite 9.2 · Episode 2"
+
+E = end_sec("10", 2,
+  "Thanks for watching. The voice in this video is synthetic, and every example is synthetic. "
+  "Validate every report with your own testing.",
+  title=TITLE)
+E["visual"]["subtitle"] = "Read the full cookbook at www.scaitechs.com/guides"
+E["visual"]["next"] = "Next: Episode 3, Maximo Application Suite 9.2 on OpenShift with DB2 · Also: Episode 1, ORACLE to DB2 pitfalls"
+
+
+def row3(name, ora, sqls, db2, a_ora, a_sqls, a_db2, s_db2="green"):
+    """One cookbook construct as three cards: ORACLE | SQL SERVER | DB2."""
+    return [{"t": f"ORACLE · {name}", "b": ora, "s": "red", "at": a_ora},
+            {"t": f"SQL SERVER · {name}", "b": sqls, "at": a_sqls},
+            {"t": f"DB2 · {name}", "b": db2, "s": s_db2, "at": a_db2}]
+
+
 EP["sections"] = [
- title_sec(2),
+ T,
 
- {"id": "01", "chapter": "Hook", "narration":
-  "Most Maximo 7.6 estates carry hundreds of custom reports. Some run every day and drive statutory returns. Many have not been run for a year or more. "
-  "The move to Maximo Application Suite 9.2 changes the reporting engine, the Java version and the runtime, and sometimes the database as well. "
-  "Reporting is often treated as an afterthought. This episode shows how to treat it as a workstream of its own.",
-  "visual": {"kind": "cards", "heading": "A report estate is a migration of its own", "items": [
-     {"t": "Critical reports", "b": "Daily runs, statutory returns", "s": "navy", "at": "Some run every day"},
-     {"t": "Dormant reports", "b": "Not run for a year or more", "s": "amber", "at": "Many have not been run"},
-     {"t": "Everything around them changes", "b": "Engine, Java, runtime, perhaps the database", "s": "blue", "at": "changes the reporting engine"}]}},
-
- {"id": "02", "chapter": "Where This Episode Fits", "bar": "Where it fits", "narration":
-  "Here is where this episode fits. On the left is on-premises Maximo 7.6, with its BIRT and Cognos Analytics reports. "
-  "In the middle is the migration path, where reports are triaged, migrated and tested. On the right is Maximo Application Suite 9.2, where reports run in containers. "
-  "This episode covers the reports: what stays, what changes, and how to move them with evidence.",
-  "visual": fits_visual(1, "This episode: reports", "BIRT and Cognos Analytics · inventory · triage · remediation · output comparison · sign-off",
-                        "On the left is on-premises Maximo 7.6", "In the middle is the migration path", "On the right is Maximo Application Suite 9.2", "This episode covers the reports")},
-
- {"id": "03", "chapter": "What Stays and What Changes", "bar": "What stays, what changes", "narration":
-  "Good news first. BIRT is still the native reporting engine in Maximo Manage 9.2. "
-  "Reports are still registered in Report Administration and stored in the database, and libraries are still imported before the designs that use them. "
-  "Designs are still XML files, and well-built reports on SQL data sets usually survive unchanged. "
-  "Now the changes. Maximo 7.6 reports were built with the BIRT 4.3.1 designer, and IBM states that BIRT moves to version 4.21 with the Java 25 move in 9.2. "
-  "Reports run in containerised server bundles on Red Hat OpenShift, not on a server you can log into. "
-  "Pod file systems do not persist, so anything written to local disk is lost. "
-  "And Cognos Analytics 12 is integrated as a standalone installation, under your own licence.",
+ {"id": "01", "chapter": "Why Reports Break Quietly", "bar": "Why reports break", "narration":
+  "Reports rarely fail a database move because of page margins or chart colours. They fail inside the SQL. "
+  "And the worst ones don't fail at all. They run, they look fine, and they return the wrong rows. "
+  "Picture a utility with four hundred custom maintenance and inventory reports, written over a decade. "
+  "When it consolidates onto DB2 on the way to Maximo Manage 9.2, dozens of queries either refuse to compile, "
+  "or quietly drop work orders, miss a status, or turn a label into nothing at all. "
+  "A question we often hear: can't AI just translate the whole library for us? "
+  "It can draft the translations and save weeks of typing. But keep client data and schemas out of public models, "
+  "have a person review every rewrite, and prove each report against real results. Let's build the cookbook.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "What stays the same", "end": "Now the changes", "items": [
-       {"t": "BIRT is native", "b": "Still the reporting engine in Manage 9.2", "s": "green", "at": "BIRT is still the native"},
-       {"t": "Report Administration", "b": "Metadata in the database; libraries before designs", "s": "green", "at": "Reports are still registered"},
-       {"t": "XML designs", "b": "SQL data set reports usually survive", "s": "green", "at": "Designs are still XML files"}]},
-     {"kind": "cards", "heading": "What changes", "start": "Now the changes", "items": [
-       {"t": "BIRT 4.3.1 to 4.21", "b": "With the Java 25 move in 9.2, per IBM", "s": "amber", "at": "BIRT 4.3.1 designer"},
-       {"t": "Server bundles", "b": "Containers on Red Hat OpenShift", "s": "blue", "at": "Reports run in containerised"},
-       {"t": "No local disk", "b": "Pod file systems do not persist", "s": "red", "at": "Pod file systems do not persist"},
-       {"t": "Cognos Analytics 12", "b": "Stand-alone, under your own licence", "s": "amber", "at": "Cognos Analytics 12 is integrated"}]}]}},
+     {"kind": "cards", "heading": "Synthetic library: 400 custom reports, ten years old", "end": "A question we often hear", "items": [
+       {"t": "Won't compile", "b": "Dozens of queries refuse to run", "s": "red", "at": "refuse to compile"},
+       {"t": "Wrong rows", "b": "Work orders dropped, a status missed", "s": "red", "at": "quietly drop work orders"},
+       {"t": "Blank labels", "b": "A label turns into nothing at all", "s": "amber", "at": "turn a label into nothing"}]},
+     {"kind": "cards", "heading": "A question we often hear: can AI translate it all?", "start": "A question we often hear", "cols": 2, "items": [
+       {"t": "Yes, as a draft", "b": "Saves weeks of typing", "s": "green", "at": "It can draft the translations"},
+       {"t": "No client data in public models", "b": "Keep data and schemas out", "s": "red", "at": "keep client data and schemas out"},
+       {"t": "A person reviews every rewrite", "s": "navy", "at": "have a person review"},
+       {"t": "Prove every report", "b": "Against real results", "s": "amber", "at": "prove each report"}]}]}},
 
- {"id": "04", "chapter": "Inventory and Triage", "narration":
-  "Start with the inventory. On day one, export every report design, library and resource to source control, before anyone opens them in a newer designer. "
-  "Turn on report usage logging now, if it is off. Even three months of data improves the triage. "
-  "Then put every report in one of five buckets. "
-  "Retire: not run in twelve months, with no schedule and no owner who objects. "
-  "Replace with standard: a lightly changed copy of an IBM report. "
-  "Lift and shift: SQL data sets only, no scripts and no external resources. "
-  "Remediate: scripted data sets, Oracle-specific SQL on a database move, images by path, or embedded Java. "
-  "Rebuild or move: business-critical reports that are undocumented, or better served by another tool. "
-  "Agree the retirement rule with the business before you show them the list. Retiring unused reports is the biggest saving available.",
+ {"id": "02", "chapter": "Compatibility Mode Is Not the Answer", "bar": "Compatibility mode", "narration":
+  "The first question is always the same. Can't DB2 just pretend to be ORACLE? "
+  "There is a compatibility setting, and with the ORACLE profile it switches on ROWNUM, DUAL, CONNECT BY, ORACLE data types and ORACLE-style dates. "
+  "But the most important parts only apply when the database is first created. "
+  "You can't switch them on later, and IBM advises against changing the setting afterwards. "
+  "Retrofitting a standard Maximo Manage database with instance-wide ORACLE behaviour changes how every table handles dates and empty strings. "
+  "And for SQL SERVER reports there's no compatibility mode at all. ISNULL, TOP, GETDATE and plus-sign concatenation simply break. "
+  "So check the database settings once with your DBA, then rewrite every data set in clean, portable SQL. "
+  "Reports written that way survive the next upgrade too.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "Inventory first", "end": "Then put every report", "cols": 2, "items": [
-       {"t": "Export everything on day one", "b": "Designs, libraries, resources into source control", "s": "navy", "at": "export every report design"},
-       {"t": "Usage logging on", "b": "Even three months of data helps", "at": "Turn on report usage logging"}]},
-     {"kind": "cards", "heading": "Five triage buckets", "start": "Then put every report", "cols": 5, "items": [
-       {"t": "Retire", "b": "Not run in twelve months, no owner objects", "s": "green", "at": "Retire: not run"},
-       {"t": "Replace with standard", "b": "Use the current IBM report", "at": "Replace with standard"},
-       {"t": "Lift and shift", "b": "SQL data sets only", "at": "Lift and shift"},
-       {"t": "Remediate", "b": "Scripts, Oracle SQL, images by path, Java", "s": "amber", "at": "Remediate: scripted"},
-       {"t": "Rebuild or move", "b": "Undocumented or better elsewhere", "s": "red", "at": "Rebuild or move"}]}]}},
+     {"kind": "cards", "heading": "DB2_COMPATIBILITY_VECTOR=ORA", "end": "And for SQL SERVER reports", "cols": 2, "items": [
+       {"t": "What the ORACLE profile switches on", "b": "ROWNUM · DUAL · CONNECT BY · VARCHAR2 · NUMBER · ORACLE DATE", "s": "blue", "at": "There is a compatibility setting"},
+       {"t": "Set at database creation only", "b": "The key parts can't be switched on later", "s": "amber", "at": "only apply when the database is first created"},
+       {"t": "IBM advises against changing it", "b": "Not after creation", "s": "red", "at": "IBM advises against"},
+       {"t": "Instance-wide behaviour", "b": "Changes how every table handles dates and empty strings", "s": "red", "at": "instance-wide ORACLE behaviour"}]},
+     {"kind": "cards", "heading": "And for SQL SERVER?", "start": "And for SQL SERVER reports", "items": [
+       {"t": "No T-SQL compatibility mode", "b": "ISNULL · TOP · GETDATE() · a + b: all break", "s": "red", "at": "no compatibility mode at all"},
+       {"t": "Check once with your DBA", "b": "The database settings", "s": "navy", "at": "check the database settings once"},
+       {"t": "Portable SQL", "b": "Survives the next upgrade too", "s": "green", "at": "clean, portable SQL"}]}]}},
 
- {"id": "05", "chapter": "Rating Impact and Effort", "bar": "Impact and effort", "narration":
-  "To size the work, rate each report on three axes, each scored from one to three. "
-  "Complexity: from a single SQL data set to scripted data sets and Java calls. "
-  "Usage and criticality: from a few runs a year to statutory, customer-facing or scheduled. "
-  "Dependencies: from none to external files, custom Java or database-specific SQL. "
-  "Multiply the three. The product gives a T-shirt size. A score of one or two is extra small, about a quarter of a day. "
-  "A score of twenty-seven is extra large, five to ten days, and a candidate for a rebuild. "
-  "Treat these bands as a starting point, and recalibrate them after the first ten reports.",
+ {"id": "03", "chapter": "The Cookbook: Nulls, CASE and Strings", "bar": "Nulls, CASE and strings", "narration":
+  "Here is the cookbook, three columns at a time. Null replacement first. NVL on ORACLE, ISNULL on SQL SERVER, and on DB2, COALESCE. "
+  "Watch the types: DB2 wants compatible types across every argument, so cast a number to text explicitly when you mix them. "
+  "DECODE becomes a CASE expression. One trap: DECODE treats two NULLs as equal. "
+  "A simple CASE that says when NULL never matches, because NULL equals NULL is unknown. Always use the searched form, when status is NULL. "
+  "Concatenation. SQL SERVER uses a plus sign; DB2 uses the double pipe. And on ORACLE, an empty string is NULL and is quietly ignored. "
+  "On DB2, anything joined to NULL becomes NULL. Wrap every nullable column in COALESCE before you join it. "
+  "Finding text: LOCATE takes the search string first, like CHARINDEX, but the reverse of ORACLE's INSTR. An easy one to miss. "
+  "A question we often hear: and a status filter that worked fine on SQL SERVER? "
+  "SQL SERVER databases are often case-insensitive, so comp in lower case matched COMP. DB2 is case-sensitive by default. "
+  "Normalise user text with UPPER on both sides, and remember that wrapping an indexed column in UPPER can stop the index being used.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "flow", "heading": "Three axes, multiplied", "end": "Multiply the three", "nodes": [
-       {"t": "Complexity", "b": "1 to 3: single SQL data set ... scripts and Java", "at": "Complexity: from"},
-       {"t": "Usage and criticality", "b": "1 to 3: rare internal use ... statutory or scheduled", "at": "Usage and criticality"},
-       {"t": "Dependencies", "b": "1 to 3: none ... files, Java, database-specific SQL", "at": "Dependencies: from none"}]},
-     {"kind": "cards", "heading": "From score to T-shirt size", "start": "Multiply the three", "cols": 3, "items": [
-       {"t": "XS: score 1 to 2", "b": "About 0.25 day", "s": "green", "at": "A score of one or two"},
-       {"t": "XL: score 27", "b": "5 to 10 days; consider a rebuild", "s": "red", "at": "A score of twenty-seven"},
-       {"t": "Recalibrate", "b": "After the first ten reports", "s": "navy", "at": "recalibrate them"}]}]}},
+     {"kind": "cards", "heading": "Nulls and CASE", "end": "Concatenation.", "cols": 3, "items":
+       row3("null", "NVL(w.actlabcost, 0)", "ISNULL(w.actlabcost, 0)", "COALESCE(w.actlabcost, 0)\nCast when types mix",
+            "NVL on ORACLE", "ISNULL on SQL SERVER", "on DB2, COALESCE") +
+       row3("CASE", "DECODE(w.status, NULL, 'Missing', w.status)", "✗ CASE w.status WHEN NULL ... never matches",
+            "✓ CASE WHEN w.status IS NULL THEN 'Missing' ... END",
+            "DECODE becomes a CASE expression", "A simple CASE", "Always use the searched form")},
+     {"kind": "cards", "heading": "Strings", "start": "Concatenation.", "end": "A question we often hear", "cols": 3, "items":
+       row3("concat", "a.assetnum || ' - ' || a.description\n'' is NULL, ignored", "a.assetnum + ' - ' + a.description",
+            "COALESCE(a.assetnum,'') || ' - ' || COALESCE(a.description,'')",
+            "an empty string is NULL and is quietly ignored", "SQL SERVER uses a plus sign", "Wrap every nullable column") +
+       row3("find", "INSTR(s, 'x')", "CHARINDEX('x', s)", "LOCATE('x', s)\nSearch string first",
+            "reverse of ORACLE's INSTR", "like CHARINDEX", "LOCATE takes the search string first", "amber")},
+     {"kind": "cards", "heading": "A question we often hear: the status filter", "start": "A question we often hear", "items": [
+       {"t": "SQL SERVER", "b": "Often case-insensitive: 'comp' matched 'COMP'", "at": "often case-insensitive"},
+       {"t": "DB2", "b": "Case-sensitive by default", "s": "red", "at": "DB2 is case-sensitive by default"},
+       {"t": "UPPER on both sides", "b": "But UPPER on an indexed column can stop the index being used", "s": "amber", "at": "Normalise user text"}]}]}},
 
- {"id": "06", "chapter": "SQL Dialect: Oracle to DB2", "bar": "SQL dialect", "narration":
-  "If the database moves from Oracle to DB2, the SQL inside reports moves too. "
-  "The common rewrites are well known: COALESCE instead of NVL, CASE instead of DECODE, ANSI joins instead of the Oracle outer join marker, and FETCH FIRST instead of ROWNUM. "
-  "The dangerous differences are the silent ones. Empty strings, NULL handling in concatenation and outer joins can return different results without any error. "
-  "So prefer ANSI SQL everywhere: it runs on both databases and keeps options open. "
-  "Format dates and numbers in BIRT, not in SQL. "
-  "And on DB2, long analytical queries can hold locks that Oracle readers never take. "
-  "Use uncommitted read where dirty reads are acceptable for reporting, or a read-only reporting copy.",
+ {"id": "04", "chapter": "Dates, Joins and Row Limits", "bar": "Dates, joins, row limits", "narration":
+  "Dates cause the most silent drift. SYSDATE and GETDATE become current timestamp. "
+  "Adding days or hours uses labelled durations, written out: plus thirty days, plus twelve hours. "
+  "ORACLE's fractional days, like plus nought point five, must become plus twelve hours. "
+  "For whole days between two dates, use DAYS of one minus DAYS of the other. "
+  "Subtracting dates directly on DB2 returns a packed duration, not a count of days. Keep that one in mind; it comes back in chapter eight. "
+  "Outer joins. Rewrite ORACLE's plus sign as a standard left outer join, and watch where the filter lands. "
+  "A filter on the optional table belongs in the on clause. Put it in the where clause and your outer join silently becomes an inner join. "
+  "Row limits move to fetch first, at the very end, after the order by. "
+  "For the latest meter reading per asset, use row number in a CTE. "
+  "Hierarchies written with CONNECT BY become a recursive CTE with a depth guard, or a simple join to the LOCANCESTOR table.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "window", "title": "Synthetic report query: Oracle to DB2", "end": "So prefer ANSI SQL", "rows": [
-       {"t": "NVL  →  COALESCE", "b": "Portable null handling", "at": "COALESCE instead of NVL"},
-       {"t": "DECODE  →  CASE", "b": "Standard conditional logic", "at": "CASE instead of DECODE"},
-       {"t": "(+) outer join  →  ANSI LEFT JOIN", "b": "Explicit join syntax", "at": "ANSI joins instead"},
-       {"t": "ROWNUM  →  FETCH FIRST", "b": "Row limiting", "at": "FETCH FIRST instead of ROWNUM"}],
-      "side": [
-       {"t": "Silent differences", "b": "Empty strings, NULL concatenation, outer joins: no error, different results", "s": "red", "at": "The dangerous differences"}],
-      "note": "Mock-up, synthetic example"},
-     {"kind": "cards", "heading": "Habits that keep reports portable", "start": "So prefer ANSI SQL", "items": [
-       {"t": "ANSI SQL everywhere", "b": "Runs on both databases", "s": "green", "at": "So prefer ANSI SQL"},
-       {"t": "Format in BIRT", "b": "Not in SQL format masks", "at": "Format dates and numbers"},
-       {"t": "Mind DB2 locking", "b": "Uncommitted read, or a reporting copy", "s": "amber", "at": "long analytical queries"}]}]}},
+     {"kind": "cards", "heading": "Dates", "end": "Outer joins.", "cols": 3, "items":
+       row3("now / add", "SYSDATE\nd + 30   ·   d + 12/24", "GETDATE()\nDATEADD(day, 30, d)", "CURRENT TIMESTAMP\nd + 30 DAYS   ·   d + 12 HOURS",
+            "SYSDATE and GETDATE", "SYSDATE and GETDATE", "labelled durations") +
+       row3("days between", "TRUNC(d2) - TRUNC(d1)", "DATEDIFF(day, d1, d2)", "DAYS(d2) - DAYS(d1)\nNot d2 - d1: that is a duration",
+            "For whole days between two dates", "For whole days between two dates", "use DAYS of one minus DAYS", "amber")},
+     {"kind": "code2", "heading": "Outer joins: where the filter lands", "start": "Outer joins.", "end": "Row limits move to fetch first",
+      "left": {"title": "ORACLE", "rows": [
+        {"t": "w.location = l.location(+)\nAND l.siteid(+) = 'NORTH'", "s": "blue", "at": "Rewrite ORACLE's plus sign"}]},
+      "right": {"title": "DB2", "rows": [
+        {"t": "✗  LEFT OUTER JOIN locations l ON ...\n    WHERE l.siteid = 'NORTH'", "b": "Silently becomes an inner join", "s": "red", "at": "Put it in the where clause"},
+        {"t": "✓  LEFT OUTER JOIN locations l\n    ON l.location = w.location AND l.siteid = 'NORTH'", "b": "Filter on the optional table in the ON clause", "s": "green", "at": "belongs in the on clause"}]}},
+     {"kind": "code2", "heading": "Row limits and hierarchies", "start": "Row limits move to fetch first",
+      "left": {"title": "ORACLE / SQL SERVER", "rows": [
+        {"t": "WHERE ROWNUM <= 10   ·   SELECT TOP 10", "at": "Row limits move to fetch first"},
+        {"t": "Latest reading per asset", "at": "latest meter reading"},
+        {"t": "START WITH ... CONNECT BY PRIOR", "at": "Hierarchies written with CONNECT BY"}]},
+      "right": {"title": "DB2", "rows": [
+        {"t": "ORDER BY reportdate DESC\nFETCH FIRST 10 ROWS ONLY", "s": "green", "at": "after the order by"},
+        {"t": "ROW_NUMBER() OVER (PARTITION BY assetnum\nORDER BY readingdate DESC) in a CTE", "s": "green", "at": "use row number in a CTE"},
+        {"t": "Recursive CTE with a depth guard, or JOIN LOCANCESTOR", "s": "green", "at": "a recursive CTE with a depth guard"}]}}]}},
 
- {"id": "06b", "chapter": "Tooling That Saves Weeks", "bar": "Tooling", "narration":
-  "Tooling saves weeks on a large estate. Because report designs are XML, a short script can scan every file. "
-  "It lists each data set, extracts its SQL, detects scripts and flags Oracle-specific patterns and absolute file paths. "
-  "Load the result straight into the triage sheet, and sort it by Oracle patterns and script usage. That sorted list is your effort map. "
-  "Open-source SQL converters can handle many Oracle constructs automatically, but use them for a first pass only. "
-  "The empty-string, NULL and outer join behaviour still needs a human review, and every converted query must be proved by output comparison.",
-  "visual": {"kind": "flow", "heading": "Scan, sort, convert, prove", "nodes": [
-     {"t": "Scan the XML", "b": "Data sets, SQL, scripts, Oracle patterns, file paths", "at": "a short script can scan every file"},
-     {"t": "Effort map", "b": "Triage sheet sorted by patterns and scripts", "s": "blue", "at": "That sorted list is your effort map"},
-     {"t": "First-pass conversion", "b": "Open-source SQL converters", "at": "Open-source SQL converters"},
-     {"t": "Human review and proof", "b": "Empty strings, NULLs, outer joins; output comparison", "s": "amber", "at": "still needs a human review"}]}},
+ {"id": "05", "chapter": "Inside a Maximo BIRT Report", "bar": "Inside a BIRT report", "narration":
+  "Now the part most cookbooks miss. In a Maximo BIRT report, the SQL usually isn't sitting in a plain data set. "
+  "It lives in a scripted data set, written as JavaScript. "
+  "The statement is built as a text string in the open method, often from several pieces, and read row by row in the fetch method. "
+  "So search the report design file for select, then read the whole open method, not just the first line. "
+  "Here's a real-shaped example, fully synthetic. A work order cost report on ORACLE. NVL for costs. DECODE for the status. "
+  "Truncated SYSDATE minus report date for age. Plus-sign joins to locations. And ROWNUM five hundred, before the order by. "
+  "After: COALESCE, a searched CASE, DAYS minus DAYS for a true age, a left outer join with the site match kept in the on clause, "
+  "and minus ninety days, labelled. Every calculated column gets its own alias, so the fetch bindings match what the DB2 driver returns. "
+  "A question we often hear: why does the alias matter if the query runs? "
+  "Because the DB2 JDBC driver returns the base column name and the alias separately. "
+  "Work order, asset and location all have a description column. Without unique aliases, the bindings collide, and the report errors or shows the wrong field. "
+  "One more change worth telling the report owner about. The old version cut five hundred rows, then sorted them. "
+  "The new one returns the five hundred most recent, as the title always promised. The output changes, and that's the fix. "
+  "Where a report hard-codes SYSDATE, prefer the Maximo report library's platform-neutral helpers, after checking the method names in your release.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "flow", "heading": "Anatomy of a Maximo BIRT report design", "end": "Here's a real-shaped example", "nodes": [
+       {"t": "Scripted data set", "b": "Written as JavaScript", "at": "It lives in a scripted data set"},
+       {"t": "open method", "b": "Builds sqlText, often from several pieces; adds the where parameter", "s": "amber", "at": "in the open method"},
+       {"t": "fetch method", "b": "Reads row by row, binds output columns", "at": "read row by row in the fetch method"},
+       {"t": "Search the design file", "b": "Find select, then read the whole open method", "s": "green", "at": "search the report design file"}]},
+     {"kind": "code2", "heading": "Synthetic work order cost report", "start": "Here's a real-shaped example", "end": "A question we often hear",
+      "left": {"title": "BEFORE: ORACLE", "rows": [
+        {"t": "nvl(w.actlabcost, 0)", "s": "red", "at": "NVL for costs"},
+        {"t": "decode(w.status, ...)", "s": "red", "at": "DECODE for the status"},
+        {"t": "trunc(sysdate) - trunc(w.reportdate)", "s": "red", "at": "Truncated SYSDATE"},
+        {"t": "w.location = l.location(+)", "s": "red", "at": "Plus-sign joins"},
+        {"t": "rownum <= 500 ... order by", "s": "red", "at": "ROWNUM five hundred"}]},
+      "right": {"title": "AFTER: DB2", "rows": [
+        {"t": "coalesce(w.actlabcost, 0) as labcost", "s": "green", "at": "After: COALESCE"},
+        {"t": "case when ... end as statusdesc", "s": "green", "at": "a searched CASE"},
+        {"t": "days(current timestamp) - days(w.reportdate) as agedays", "s": "green", "at": "DAYS minus DAYS for a true age"},
+        {"t": "left outer join locations l on ... and l.siteid = w.siteid", "s": "green", "at": "site match kept in the on clause"},
+        {"t": "order by w.reportdate desc fetch first 500 rows only", "s": "green", "at": "minus ninety days, labelled"}]},
+      "note": "Every calculated column gets its own alias"},
+     {"kind": "cards", "heading": "A question we often hear: why the alias?", "start": "A question we often hear", "cols": 2, "items": [
+       {"t": "DB2 JDBC driver", "b": "Returns the base column name and the alias separately", "s": "navy", "at": "returns the base column name"},
+       {"t": "Colliding descriptions", "b": "Work order, asset and location: errors or the wrong field", "s": "red", "at": "the bindings collide"},
+       {"t": "Old: 500 arbitrary rows. New: the 500 most recent", "b": "The output changes, and that's the fix", "s": "amber", "at": "The old version cut five hundred rows"},
+       {"t": "Platform-neutral helpers", "b": "From the report library; check method names for your release", "s": "green", "at": "platform-neutral helpers"}]}]}},
 
- {"id": "07", "chapter": "The New Runtime", "narration":
-  "The runtime brings its own changes. Use a dedicated report server bundle, so long-running reports do not slow interactive users. "
-  "Check the Red Hat OpenShift route timeout for that bundle. A router timeout shorter than the Maximo report timeout ends long reports early. "
-  "Replace logos and images referenced by file path with embedded images. "
-  "Recompile any custom Java that reports call, because Java versions have moved on. "
-  "And inventory every scheduled and emailed report. These are the reports most likely to stop without anyone noticing, so monitor the queue and email delivery during hypercare.",
-  "visual": {"kind": "cards", "heading": "The new runtime", "cols": 3, "items": [
-     {"t": "Dedicated report bundle", "b": "Long reports do not slow users", "s": "blue", "at": "dedicated report server bundle"},
-     {"t": "Route timeout", "b": "Must exceed the report timeout", "s": "amber", "at": "route timeout"},
-     {"t": "Images by path", "b": "Embed them instead", "at": "Replace logos and images"},
-     {"t": "Custom Java", "b": "Recompile for the new Java", "s": "amber", "at": "Recompile any custom Java"},
-     {"t": "Scheduled and emailed", "b": "Most likely to stop silently: monitor", "s": "red", "at": "inventory every scheduled"}]}},
+ {"id": "06", "chapter": "Cognos: Four Layers to Move", "bar": "Cognos", "narration":
+  "If your Maximo data also feeds Cognos Analytics, the move touches four layers. First, the data source connection. "
+  "Create the DB2 connection with the same data source name, so packages and reports keep finding it, and test the sign-on and schema. "
+  "Second, the framework model. Recheck the metadata against DB2, confirm date versus timestamp and decimal precision, and re-verify relationships and determinants. "
+  "Third, native SQL and pass-through query subjects. These carry ORACLE dialect, so rewrite them with the cookbook. "
+  "Better still, use model query subjects, and let Cognos generate the right dialect for whatever database it's connected to. "
+  "Fourth, republish the packages, then run every report with the same prompt values on both databases and compare the totals. "
+  "Data modules follow the same pattern: repoint the connection, reload the metadata, and retest the date calculations.",
+  "visual": {"kind": "check", "heading": "Cognos Analytics: four layers to move", "items": [
+     {"t": "1. Data source connection: same name, test sign-on and schema", "at": "First, the data source connection"},
+     {"t": "2. Framework model: dates, decimals, relationships, determinants", "at": "Second, the framework model"},
+     {"t": "3. Native SQL query subjects: rewrite, or use model query subjects", "s": "amber", "at": "Third, native SQL"},
+     {"t": "4. Republish packages, compare totals with the same prompts", "at": "Fourth, republish the packages"},
+     {"t": "Data modules: repoint, reload, retest dates", "s": "blue", "at": "Data modules follow the same pattern"}]}},
 
- {"id": "08", "chapter": "Cognos Analytics", "narration":
-  "Cognos Analytics is a separate decision. From Maximo Manage 9.0 you can integrate an existing standalone Cognos Analytics 12 installation, under your own licence. "
-  "Confirm the entitlement and the deployment option before design. "
-  "If the database also moves to DB2, every Cognos data source, package and native SQL query has to be re-pointed and retested. "
-  "Suite identity brings a namespace change, and content can lose its ownership and permissions. "
-  "Reassign schedules to service accounts before importing archives into the new environment. "
-  "Group deployment archives by business area, so each can be migrated, tested and signed off on its own. "
-  "And where a BIRT report and a Cognos report duplicate each other, keep one.",
-  "visual": {"kind": "cards", "heading": "Cognos Analytics alongside the move", "cols": 3, "items": [
-     {"t": "Stand-alone Cognos Analytics 12", "b": "From Manage 9.0, under your own licence", "s": "blue", "at": "From Maximo Manage 9.0"},
-     {"t": "Entitlement first", "b": "Confirm before design", "s": "amber", "at": "Confirm the entitlement"},
-     {"t": "Re-point to DB2", "b": "Data sources, packages, native SQL", "s": "amber", "at": "every Cognos data source"},
-     {"t": "Namespace change", "b": "Ownership and permissions at risk", "s": "red", "at": "namespace change"},
-     {"t": "Service accounts", "b": "Own schedules before import", "at": "Reassign schedules"},
-     {"t": "Archives by business area", "b": "Migrate and sign off one at a time", "s": "green", "at": "Group deployment archives"}]}},
+ {"id": "07", "chapter": "The Library Workflow", "bar": "Library workflow", "narration":
+  "Converting one report is easy. Converting four hundred on time needs a production line. "
+  "Inventory every report design and Cognos specification, with owner, last run date and consumers. "
+  "Then retire before you convert. Reports nobody has run in twelve months, and nobody needs for audit, go first. "
+  "In most libraries that removes a third of the work or more. "
+  "Classify the rest: green is portable, amber is a mechanical rewrite, red is a logic change, like hierarchies, date maths, or ROWNUM before order by. "
+  "Convert in batches by application area, with one reviewer per batch. "
+  "Then diff every converted report against the original on a frozen snapshot. Row counts, missing keys, column values, and NULL against empty string. "
+  "Sign off with the owner on totals and a few spot-checked records. "
+  "A question we often hear: how do I know if the programme is on track? Four measures. Reports retired. Reports converted per week. "
+  "The share with a zero diff at first attempt, aiming for eighty per cent after the first batch. And open diffs older than five working days.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "flow", "heading": "A production line for the report library", "end": "A question we often hear", "w": 300, "nodes": [
+       {"t": "Inventory", "b": "Owner, last run, consumers", "at": "Inventory every report design"},
+       {"t": "Retire", "b": "Not run in 12 months, not needed for audit", "s": "green", "at": "retire before you convert"},
+       {"t": "Classify", "b": "Green portable · amber mechanical · red logic", "s": "amber", "at": "Classify the rest"},
+       {"t": "Convert", "b": "Batches by area, one reviewer each", "at": "Convert in batches"},
+       {"t": "Diff", "b": "Rows, keys, values, NULL against empty string", "s": "blue", "at": "diff every converted report"},
+       {"t": "Sign off", "b": "Totals and spot checks with the owner", "s": "green", "at": "Sign off with the owner"}]},
+     {"kind": "cards", "heading": "A question we often hear: are we on track?", "start": "A question we often hear", "cols": 2, "items": [
+       {"t": "Reports retired", "at": "Reports retired"},
+       {"t": "Converted per week", "at": "Reports converted per week"},
+       {"t": "Zero diff at first attempt", "b": "Target 80% or more after the first batch", "s": "green", "at": "zero diff at first attempt"},
+       {"t": "Open diffs older than 5 days", "s": "amber", "at": "open diffs older than five"}]}]}},
 
- {"id": "09", "chapter": "Testing and Sign-Off", "bar": "Testing", "narration":
-  "Testing is where reporting projects are won or lost. Build an output comparison harness before remediation starts. "
-  "Run each report on the old and new systems, and compare the outputs automatically. "
-  "Always compare restored copies from the same point in time. Comparing live systems wastes days on false differences. "
-  "Treat time zones as a test case, and run date-parameter reports around midnight UTC. "
-  "Record sign-off per report, with evidence, in the same sheet as the triage. "
-  "The harness then becomes the regression pack for every future Manage update.",
-  "visual": {"kind": "flow", "heading": "Output comparison, then sign-off", "nodes": [
-     {"t": "Harness first", "b": "Before remediation starts", "at": "Build an output comparison harness"},
-     {"t": "Old versus new", "b": "Same report, outputs compared", "at": "Run each report on the old"},
-     {"t": "Same point in time", "b": "Restored copies, not live systems", "s": "amber", "at": "Always compare restored copies"},
-     {"t": "Sign-off with evidence", "b": "Per report, in the triage sheet", "s": "green", "at": "Record sign-off per report"},
-     {"t": "Regression pack", "b": "For every future Manage update", "s": "navy", "at": "becomes the regression pack"}]}},
+ {"id": "08", "chapter": "Three Synthetic Scenarios", "bar": "Three scenarios", "narration":
+  "Three stories. All invented, all very familiar. None of them produced an error. "
+  "A water utility's monthly cost report showed labour costs down seven per cent. "
+  "The site filter had moved into the where clause, turning the outer join into an inner join and dropping every work order without a location. "
+  "The result-set diff caught it in minutes. "
+  "An estates team's ageing report got every open job's age wrong. Current date minus a date returns a packed duration on DB2, "
+  "so a job forty-five days old showed as one hundred and fifteen. DAYS minus DAYS fixed it, and a library-wide search found eleven more. "
+  "A fleet operator's report ran perfectly from report administration and failed from the work order list. "
+  "The report's own SQL was clean. The where parameter carried a public saved query that still used NVL. "
+  "Converting saved queries is now on their checklist. "
+  "A question we often hear: so what's the one habit to keep? Never accept it ran as proof. Every one of those reports ran. "
+  "Each defect was caught by comparing results, not by reading error logs.",
+  "visual": {"kind": "cards", "heading": "Three synthetic scenarios, no errors", "cols": 2, "items": [
+     {"t": "Water utility: labour costs down 7%", "b": "Site filter in WHERE turned the outer join inner", "s": "red", "at": "A water utility"},
+     {"t": "Estates team: every job's age wrong", "b": "45 days showed as 115; DAYS minus DAYS fixed it", "s": "red", "at": "An estates team"},
+     {"t": "Fleet operator: fails from the list", "b": "The where parameter carried a saved query with NVL", "s": "red", "at": "A fleet operator"},
+     {"t": "The habit: never accept \"it ran\"", "b": "Compare results, not error logs", "s": "green", "at": "Never accept it ran as proof"}]}},
 
- {"id": "10", "chapter": "Top Risks", "narration":
-  "The top risks follow from all this. Silent data differences after the move to DB2. Scripted data sets or custom Java that fail on the new Java and BIRT versions. "
-  "Scheduled reports that stop unnoticed. Security grants lost after the identity change. "
-  "Cognos content that loses ownership. And scope creep from reports that nobody uses.",
-  "visual": {"kind": "cards", "heading": "Top risks", "cols": 3, "items": [
-     {"t": "Silent data differences", "b": "Compare every in-scope output", "s": "red", "at": "Silent data differences"},
-     {"t": "Scripts and Java fail", "b": "Scan early; convert to SQL data sets", "s": "red", "at": "Scripted data sets or custom Java"},
-     {"t": "Schedules stop", "b": "Monitor during hypercare", "s": "red", "at": "Scheduled reports that stop"},
-     {"t": "Grants lost", "b": "Compare report grants before and after", "s": "amber", "at": "Security grants lost"},
-     {"t": "Cognos ownership", "b": "Namespace mapping plan", "s": "amber", "at": "Cognos content that loses"},
-     {"t": "Scope creep", "b": "Usage-based retirement", "s": "amber", "at": "scope creep"}]}},
+ {"id": "09", "chapter": "Close", "narration":
+  "Portable SQL, not compatibility flags. Fix the saved queries as well as the reports. "
+  "And diff every report on a frozen snapshot before business users see it. "
+  "The full cookbook, with all twenty-four constructs side by side, is at www.scaitechs.com. "
+  "Subscribers can download the quick-reference table from the members' area.",
+  "visual": {"kind": "cards", "heading": "Three takeaways", "items": [
+     {"t": "Portable SQL", "b": "Not compatibility flags", "s": "blue", "at": "Portable SQL"},
+     {"t": "Fix the saved queries too", "s": "amber", "at": "Fix the saved queries"},
+     {"t": "Diff every report", "b": "On a frozen snapshot", "s": "green", "at": "diff every report on a frozen snapshot"}]}},
 
- {"id": "11", "chapter": "Checklist", "narration":
-  "Here is a short checklist. All report designs exported to source control. Usage data available, and the retirement list agreed. "
-  "Every report rated, sized and placed in a bucket. Oracle-specific SQL converted, and custom Java recompiled or removed. "
-  "Cognos data sources re-pointed, and namespace ownership reassigned. Output comparison run for every in-scope report. "
-  "And sign-off recorded per report, with evidence.",
-  "visual": {"kind": "check", "heading": "Checklist", "items": [
-     {"t": "Designs exported to source control", "at": "All report designs exported"},
-     {"t": "Usage data; retirement list agreed", "at": "Usage data available"},
-     {"t": "Every report rated, sized and bucketed", "at": "Every report rated"},
-     {"t": "Oracle SQL converted; Java recompiled", "at": "Oracle-specific SQL converted"},
-     {"t": "Cognos re-pointed; ownership reassigned", "at": "Cognos data sources re-pointed"},
-     {"t": "Output comparison for every report", "at": "Output comparison run"},
-     {"t": "Sign-off per report, with evidence", "at": "sign-off recorded per report"}]}},
-
- end_sec("12", 2,
-  "Read the full guide, with sample inventory SQL, the impact model and a worked example, at www.scaitechs.com, in Guides. "
-  "Next in the series, episode three: Maximo Application Suite 9.2 on OpenShift with DB2. Subscribe to follow the series. Thanks for watching.",
-  title="Migrating BIRT and Cognos Reports"),
+ E,
 ]
-
-# sequential section ids
-for _k, _s in enumerate(EP["sections"]):
-    _s["id"] = f"{_k:02d}"
 add_disclaimer(EP)

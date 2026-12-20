@@ -92,16 +92,54 @@ PRE = [
     (r"\bXL\b", '<sub alias="extra large">XL</sub>'),
     (r"\.rptdesign\b", '<sub alias="R P T design">.rptdesign</sub>'),
 ]
+# v2 remake additions (20 Dec 2026): capitalised house-style spellings and Maximo object names; existing rules unchanged.
+PRE_V2 = [
+    (r"\bDB2U\b", '<sub alias="D B 2 U">DB2U</sub>'),
+    (r"\bORACLE Database@Azure\b", '<sub alias="Oracle Database at Azure">ORACLE Database@Azure</sub>'),
+    (r"\bPostgreSQL\b", '<sub alias="post gress Q L">PostgreSQL</sub>'),
+    (r"\bio2\b", '<sub alias="I O 2">io2</sub>'),
+    (r"\bSystemOut\b", '<sub alias="system out">SystemOut</sub>'),
+    (r"\bH([1-5])\b", r'<sub alias="H \1">H\1</sub>'),
+    (r"\bAzure SQL\b", '<sub alias="Azure sequel">Azure SQL</sub>'),
+    (r"\bSQL database\b", '<sub alias="sequel database">SQL database</sub>'),
+    (r"\bSQL SERVER\b", '<sub alias="sequel server">SQL SERVER</sub>'),
+    (r"\bORACLE\b", '<sub alias="Oracle">ORACLE</sub>'),
+    (r"\bDB2\b", '<sub alias="D B 2">DB2</sub>'),
+    (r"\b[Gg]o-Live\b", r'<phoneme alphabet="ipa" ph="ˌɡəʊ ˈlaɪv">\g<0></phoneme>'),
+    (r"\bKPIMAIN\b", '<sub alias="K P I main">KPIMAIN</sub>'),
+    (r"\bMAXRELATIONSHIP\b", '<sub alias="max relationship">MAXRELATIONSHIP</sub>'),
+    (r"\bMAXPROPVALUE\b", '<sub alias="max prop value">MAXPROPVALUE</sub>'),
+    (r"\bLOCANCESTOR\b", '<sub alias="loc ancestor">LOCANCESTOR</sub>'),
+    (r"\bASSETANCESTOR\b", '<sub alias="asset ancestor">ASSETANCESTOR</sub>'),
+    (r"\bLOCKTIMEOUT\b", '<sub alias="lock timeout">LOCKTIMEOUT</sub>'),
+    (r"\bAUTOSCRIPT\b", '<sub alias="auto script">AUTOSCRIPT</sub>'),
+    (r"\bREPORTDESIGN\b", '<sub alias="report design">REPORTDESIGN</sub>'),
+    (r"\bCONNECT BY\b", '<sub alias="connect by">CONNECT BY</sub>'),
+    (r"\bVARCHAR_FORMAT\b", '<sub alias="varchar format">VARCHAR_FORMAT</sub>'),
+    (r"\bTO_CHAR\b", '<sub alias="to char">TO_CHAR</sub>'),
+    (r"\bmxe\.db\b", '<sub alias="M X E dot D B">mxe.db</sub>'),
+    (r"\bISNULL\b", '<sub alias="is null">ISNULL</sub>'),
+    (r"\bGETDATE\b", '<sub alias="get date">GETDATE</sub>'),
+    (r"\bINSTR\b", '<sub alias="in string">INSTR</sub>'),
+    (r"\bCHARINDEX\b", '<sub alias="char index">CHARINDEX</sub>'),
+    (r"\bLOCATE\b", '<sub alias="locate">LOCATE</sub>'),
+    (r"\bUPPER\b", '<sub alias="upper">UPPER</sub>'),
+    (r"\bVARCHAR2\b", '<sub alias="varchar two">VARCHAR2</sub>'),
+    (r"\bT-SQL\b", '<sub alias="T sequel">T-SQL</sub>'),
+    (r"\bCTEs?\b", r'<say-as interpret-as="characters">\g<0></say-as>'),
+    (r"\bDAYS\b", '<sub alias="days">DAYS</sub>'),
+    (r"\bTOP\b", '<sub alias="top">TOP</sub>'),
+]
 POST = [  # generic version numbers last, after every specific rule
     (r"\b(\d+)\.(\d+)\b", r'<sub alias="\1 point \2">\1.\2</sub>'),
 ]
-EXTRA_LETTERS = ["AWS", "RDS", "ARO", "SPCR", "HADR", "RWO", "RWX", "CPU", "TCO", "DBA", "VM", "RPO", "RTO", "DR", "HA",
+EXTRA_LETTERS = ["EBS", "EFS", "VPC", "IoT", "AWS", "RDS", "ARO", "SPCR", "HADR", "RWO", "RWX", "CPU", "TCO", "DBA", "VM", "RPO", "RTO", "DR", "HA",
                  "NFS", "CSI", "DMS", "ETL", "SLS", "EUS", "SQL", "UTC", "NVL", "JVM", "EAR", "SSD", "LDAP", "VMM", "SIB",
                  "OOTB", "DDL", "SMB", "JDBC", "BI", "DB", "SLOs", "SLO", "HCP", "AZ", "LUW", "ODF", "GB", "SaaS"]
 
 _done = getattr(series, "_mas92_extended", False)
 if not _done:
-    series.SUBS[:0] = [p for p in PRE if p is not None]
+    series.SUBS[:0] = [p for p in PRE_V2 + PRE if p is not None]
     series.SUBS.extend(POST)
     for w in EXTRA_LETTERS:
         if w not in series.LETTERS:
@@ -113,7 +151,7 @@ if not _done:
 def ep_meta(n, source, version="1.1", narration=None):
     return {"name": f"MAS92_Ep{n:02d}_v{version}", "narration": f"MAS92_Ep{n:02d}_Narration_v{narration or version}", "version": version,
             "date": "11 December 2026", "title": TITLES[n],
-            "series_line": f"{SERIES_LABEL}, Episode {n} of 9.", "source": source, "hold": 20.0}
+            "series_line": f"{SERIES_LABEL}, Episode {n}.", "source": source, "hold": 20.0}
 
 
 def title_sec(n):
@@ -122,7 +160,7 @@ def title_sec(n):
         kick = f"{SERIES_LABEL} · Episode 0: Series Introduction"
     else:
         nar = f"Moving to Maximo Application Suite 9.2, episode {WORDS[n]}: {TITLES[n]}."
-        kick = f"{SERIES_LABEL} · Episode {n} of 9"
+        kick = f"{SERIES_LABEL} · Episode {n}"
     return {"id": "00", "chapter": "Title", "narration": nar,
             "visual": {"kind": "title", "kicker": kick, "title": TITLES[n], "subtitle": SUBTITLE},
             "notes": "Title card (house style): series and episode number, title, company. Narrator reads SCAITECHS, then the title."}

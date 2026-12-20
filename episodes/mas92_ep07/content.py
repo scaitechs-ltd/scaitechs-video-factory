@@ -1,189 +1,236 @@
 # Episode 7 content: Choosing the Right Platform for Maximo Application Suite 9.2.
-# Source of truth: Guide07_Neutral_Platform_Choice_MAS92 v1.1 (scaitechs.com, Guides).
-# Narration = captions. Items the guide marks "to be confirmed" are left out or phrased as "confirm with IBM".
-from series_mas92_extra import add_disclaimer, ep_meta, title_sec, end_sec, fits_visual
+# Source of truth: Guide 07 "Choosing the Right Platform for Maximo Application Suite 9.2" v2.1 (scaitechs.com, Guides); long-video script v2.0.
+# Narration = captions. Presenter-free version: presenter lines are narration, challenger questions are spoken by the narrator and shown as a card.
+# All organisations, scores and weights are synthetic. No prices. Items the guide marks "to confirm" stay "confirm in writing".
+from series_mas92_extra import add_disclaimer, ep_meta, title_sec, end_sec
 
-EP = ep_meta(7, "Guide 07 'Choosing the Right Platform for Maximo Application Suite 9.2' v1.1 (scaitechs.com, Guides)", version="1.2", narration="1.1")
+EP = ep_meta(7, "Guide 07 'Choosing the Right Platform for Maximo Application Suite 9.2' v2.1 (scaitechs.com, Guides)", version="2.0", narration="2.0")
+EP["date"] = "20 December 2026"
+
+_t = title_sec(7)
+_t["narration"] = ("Moving to Maximo Application Suite 9.2, episode seven: choosing the right platform, "
+                   "the database and the hosting model, with evidence instead of preference.")
+
+
+def q(text, at, sub=None, start="A question we often hear"):
+    """Challenger question card: the narrator asks it, the screen shows it."""
+    return {"kind": "cards", "heading": "A question we often hear", "start": start, "items": [
+        {"t": text, "b": sub or "", "s": "amber", "at": at}]}
+
+
 EP["sections"] = [
- title_sec(7),
+ _t,
 
- {"id": "01", "chapter": "Hook", "narration":
-  "Platform decisions for Maximo are often made for the wrong reasons. We have always used it. It comes free with the suite. The vendor said so. "
-  "Each of those may contain a truth, but none is enough on its own. "
-  "This episode is vendor-neutral. It gives you a method to choose the database and the hosting for Maximo Application Suite 9.2, and to defend that choice.",
-  "visual": {"kind": "cards", "heading": "Decisions made for the wrong reasons", "items": [
-     {"t": "“We have always used it”", "b": "Familiarity is real, but not enough", "s": "amber", "at": "We have always used it"},
-     {"t": "“It comes free”", "b": "An entitlement is not zero cost", "s": "amber", "at": "It comes free with the suite"},
-     {"t": "A method you can defend", "b": "Vendor-neutral, with evidence", "s": "navy", "at": "This episode is vendor-neutral"}]}},
-
- {"id": "02", "chapter": "Where This Episode Fits", "bar": "Where it fits", "narration":
-  "Here is where this episode fits. On the left is on-premises Maximo 7.6. In the middle is the migration path, which starts with assessing and choosing the database and hosting. "
-  "On the right is Maximo Application Suite 9.2 on Red Hat OpenShift. "
-  "This episode covers that first choice, which shapes everything after it.",
-  "visual": fits_visual(1, "This episode: choosing database and hosting", "Option space · constraints · ten criteria · weighted scoring · steering group questions",
-                        "On the left is on-premises Maximo 7.6", "In the middle is the migration path", "On the right is Maximo Application Suite 9.2", "This episode covers that first choice")},
-
- {"id": "03", "chapter": "Two Decisions, Not One", "bar": "Two decisions", "narration":
-  "The first key message: there are two decisions, not one. The database engine for Maximo Manage, and the place where Red Hat OpenShift runs. "
-  "They interact, but score them separately before you combine them. "
-  "For the database, Manage supports three families: DB2, Oracle and SQL Server. "
-  "For hosting, the options are on-premises OpenShift, Azure Red Hat OpenShift, Red Hat OpenShift Service on AWS, and OpenShift on IBM Cloud. "
-  "Add self-managed OpenShift on a public cloud, or the IBM-run software as a service. "
-  "Remember too that the rest of the suite has its own needs. Maximo Monitor, for example, uses DB2 Warehouse.",
+ {"id": "01", "chapter": "Two Decisions, Not One", "bar": "Two decisions", "narration":
+  "Most platform debates go wrong in the first five minutes, because people argue about one decision when there are two. "
+  "Which database engine runs Maximo Manage. And where Red Hat OpenShift runs, and who operates it. "
+  "The two choices interact, but they carry different costs and different risks. "
+  "Score each one on its own first, then score the short-listed combinations. "
+  "In this episode we'll build the option space, draw the responsibility line, and then run a weighted scoring method on synthetic organisations, so you can see the arithmetic. "
+  "A question we often hear: isn't this just a cloud strategy question? We're Azure first, so surely that decides it. "
+  "A cloud strategy is a strong signal, and it belongs in the integration and cost scores. It isn't the answer on its own. "
+  "We'll see an organisation where cloud first points to exactly the wrong option.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "Two decisions, not one", "end": "For hosting, the options are", "items": [
-       {"t": "Database engine", "b": "DB2 · Oracle · SQL Server", "s": "blue", "at": "The database engine for Maximo Manage"},
-       {"t": "Hosting", "b": "Where Red Hat OpenShift runs", "s": "blue", "at": "the place where Red Hat OpenShift runs"},
-       {"t": "Score separately", "b": "Then combine the short list", "s": "navy", "at": "score them separately"}]},
-     {"kind": "cards", "heading": "Hosting options", "start": "For hosting, the options are", "cols": 3, "items": [
-       {"t": "On-premises OpenShift", "b": "You run it", "at": "on-premises OpenShift"},
-       {"t": "Azure Red Hat OpenShift", "b": "Microsoft and Red Hat", "at": "Azure Red Hat OpenShift"},
-       {"t": "ROSA", "b": "AWS and Red Hat", "at": "Red Hat OpenShift Service on AWS"},
-       {"t": "OpenShift on IBM Cloud", "b": "Managed by IBM Cloud", "at": "OpenShift on IBM Cloud"},
-       {"t": "Self-managed on a cloud", "b": "You run it", "at": "Add self-managed OpenShift"},
-       {"t": "IBM-run SaaS", "b": "IBM runs everything", "s": "navy", "at": "the IBM-run software as a service"}]}]}},
+     {"kind": "code2", "heading": "Two decisions: interact, but score separately", "end": "A question we often hear",
+      "left": {"title": "Database engine", "rows": [
+        {"t": "DB2", "at": "Which database engine runs Maximo Manage"},
+        {"t": "ORACLE"},
+        {"t": "SQL SERVER"},
+        {"t": "Score on its own first", "s": "green", "at": "Score each one on its own first"}]},
+      "right": {"title": "Hosting model", "rows": [
+        {"t": "H1 to H5", "b": "Where Red Hat OpenShift runs", "at": "where Red Hat OpenShift runs"},
+        {"t": "Who operates it", "at": "who operates it"},
+        {"t": "Different costs and risks", "s": "amber", "at": "different costs and different risks"},
+        {"t": "Then score the combinations", "s": "green", "at": "then score the short-listed combinations"}]}},
+     q("Isn't this just a cloud strategy question? We're Azure first.", "isn't this just a cloud strategy question",
+       "A strong signal for integration and cost scores, not the answer on its own")]}},
 
- {"id": "04", "chapter": "Constraints Before Scoring", "bar": "Constraints", "narration":
-  "Before scoring, understand four constraints. The upgrade keeps the database platform, so any engine change is a separate project. "
-  "DB2's Oracle compatibility mode does not remove the rewrite. IBM has stated it is not officially supported for Manage. "
-  "Every piece of Oracle-specific code around Maximo must therefore be inventoried and rewritten, including SQL inside Maximo itself. The same applies to SQL Server code when moving away from SQL Server. "
-  "Support windows set the clock: an out-of-support source shortens every timeline. "
-  "And entitlements are contract-specific. DB2 and OpenShift entitlements depend on your own contract, so have the licence team check it.",
-  "visual": {"kind": "cards", "heading": "Four constraints to understand first", "cols": 2, "items": [
-     {"t": "The upgrade keeps the platform", "b": "An engine change is a separate project", "s": "red", "at": "The upgrade keeps the database platform"},
-     {"t": "Compatibility mode is no shortcut", "b": "Not officially supported for Manage: rewrite", "s": "red", "at": "Oracle compatibility mode does not remove"},
-     {"t": "Support windows set the clock", "b": "Out-of-support sources shorten timelines", "s": "amber", "at": "Support windows set the clock"},
-     {"t": "Entitlements are contract-specific", "b": "Check DB2 and OpenShift terms", "s": "amber", "at": "entitlements are contract-specific"}]}},
+ {"id": "02", "chapter": "The Database Options", "bar": "Database options", "narration":
+  "Maximo Manage supports three database families: DB2, ORACLE and SQL SERVER. "
+  "DB2 can run inside the OpenShift cluster through IBM's operator, or on virtual machines. "
+  "Microsoft's Azure guidance lists Azure SQL Managed Instance as tested and supported with IBM, and states that Azure SQL Database is not. "
+  "An IBM idea for Amazon RDS for ORACLE with Manage is marked delivered. "
+  "For every managed service, the exact versions still need written confirmation from IBM. "
+  "Put the two decisions together and you get a combination matrix. "
+  "Green means a public IBM, Microsoft, AWS or Red Hat source describes the combination. It doesn't mean every version is supported at your scale. "
+  "Amber means ask IBM in writing, and file the answer with the decision. "
+  "One more point. Manage isn't the whole suite. Maximo Monitor and IoT use DB2 Warehouse, "
+  "so an organisation that keeps Manage on ORACLE or SQL SERVER, and plans those applications, will run DB2 as well. "
+  "Check every application and add-on in scope for the next three years.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "cards", "heading": "Three engines and their variants", "end": "Put the two decisions together", "cols": 2, "items": [
+        {"t": "DB2", "b": "In the cluster (DB2U operator) · on virtual machines", "s": "blue", "at": "DB2 can run inside the OpenShift cluster"},
+        {"t": "SQL SERVER", "b": "On virtual machines · Azure SQL Managed Instance", "s": "blue", "at": "Azure SQL Managed Instance as tested and supported"},
+        {"t": "Azure SQL Database", "b": "Not supported (Microsoft)", "s": "red", "at": "Azure SQL Database is not"},
+        {"t": "ORACLE", "b": "On virtual machines · Amazon RDS for ORACLE", "s": "blue", "at": "Amazon RDS for ORACLE with Manage is marked delivered"}]},
+     {"kind": "cards", "heading": "The combination matrix", "start": "Put the two decisions together", "cols": 2, "items": [
+        {"t": "Green: documented", "b": "A public IBM, Microsoft, AWS or Red Hat source describes it", "s": "green", "at": "Green means a public IBM"},
+        {"t": "Not every version", "b": "Not proof of support at your scale", "s": "amber", "at": "It doesn't mean every version"},
+        {"t": "Amber: confirm in writing", "b": "File IBM's answer with the decision", "s": "amber", "at": "Amber means ask IBM in writing"},
+        {"t": "The rest of the suite", "b": "Maximo Monitor and IoT use DB2 Warehouse", "s": "red", "at": "Maximo Monitor and IoT use DB2 Warehouse"}]}]}},
 
- {"id": "05", "chapter": "Ten Criteria and Their Weights", "bar": "Ten criteria", "narration":
-  "The method uses ten criteria, with default weights that add up to one hundred. "
-  "IBM support and roadmap alignment, fifteen. Licensing and five-year total cost, fifteen. Migration effort and risk, fifteen. "
-  "Skills and operating model, ten. High availability, disaster recovery and recovery objectives, ten. "
-  "Performance and latency, five. Security, compliance and data residency, ten. "
-  "Reporting and analytics, five. Exit and lock-in, five. And timeline, ten. "
-  "Raise a weight when it matters more to you. For example, raise security for public sector work, or timeline when a support end date is close. Whatever weights you choose, agree them before anyone scores.",
-  "visual": {"kind": "cards", "heading": "Ten criteria, default weights (total 100)", "cols": 5, "items": [
-     {"t": "IBM support · 15", "b": "Roadmap alignment", "s": "blue", "at": "IBM support and roadmap alignment"},
-     {"t": "Five-year cost · 15", "b": "Licensing and TCO", "s": "blue", "at": "Licensing and five-year total cost"},
-     {"t": "Migration · 15", "b": "Effort and risk", "s": "blue", "at": "Migration effort and risk"},
-     {"t": "Skills · 10", "b": "Operating model", "at": "Skills and operating model"},
-     {"t": "Resilience · 10", "b": "HA, DR, RPO and RTO", "at": "High availability, disaster recovery"},
-     {"t": "Performance · 5", "b": "Latency", "at": "Performance and latency"},
-     {"t": "Security · 10", "b": "Compliance, residency", "at": "Security, compliance and data residency"},
-     {"t": "Reporting · 5", "b": "Analytics ecosystem", "at": "Reporting and analytics"},
-     {"t": "Exit · 5", "b": "Lock-in", "at": "Exit and lock-in"},
-     {"t": "Timeline · 10", "b": "Deadlines", "at": "And timeline"}]}},
+ {"id": "03", "chapter": "Five Hosting Models", "bar": "Hosting models", "narration":
+  "Most steering groups short-list five hosting models. H1: IBM runs the platform and the suite, and you consume it as a service. "
+  "H2: Azure Red Hat OpenShift, where Microsoft and Red Hat run the cluster and you run the suite. "
+  "H3: Red Hat OpenShift Service on AWS, the same idea on AWS. "
+  "H4: OpenShift in your own data centres, where you run everything. "
+  "And H5: a partner hosts and operates it for you, under contract. "
+  "The differences that decide most cases are few. Software as a service is user interface and API driven, so custom Java and direct database integrations don't carry over. "
+  "Only on premises gives you a fully disconnected installation. And in the partner model, your control is contractual, not technical. "
+  "Every customer-managed model also puts you on a treadmill. OpenShift minor releases arrive roughly three times a year, each with its own end-of-life date, and suite patches are frequent. "
+  "Plan for at least two OpenShift upgrades and several suite patches a year, each with a regression test. "
+  "A question we often hear: and if we fall behind on those upgrades? "
+  "On Azure Red Hat OpenShift, a cluster outside support loses proactive monitoring and the service level agreement, and is patched only on a best-effort basis. "
+  "Plot both release calendars before you sign.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "flow", "heading": "Five hosting models", "end": "The differences that decide most cases", "nodes": [
+        {"t": "H1 IBM-managed", "b": "SaaS or Dedicated", "s": "navy", "at": "H1: IBM runs the platform"},
+        {"t": "H2 ARO", "b": "Customer-managed suite", "s": "blue", "at": "H2: Azure Red Hat OpenShift"},
+        {"t": "H3 ROSA", "b": "Customer-managed suite", "s": "blue", "at": "H3: Red Hat OpenShift Service on AWS"},
+        {"t": "H4 On premises", "b": "You run everything", "s": "blue", "at": "H4: OpenShift in your own data centres"},
+        {"t": "H5 Partner-hosted", "b": "Under contract", "s": "blue", "at": "H5: a partner hosts"}]},
+     {"kind": "cards", "heading": "What decides most cases", "start": "The differences that decide most cases", "end": "A question we often hear", "cols": 2, "items": [
+        {"t": "SaaS", "b": "UI and API driven: no custom Java, no direct database integrations", "s": "amber", "at": "custom Java and direct database integrations"},
+        {"t": "Disconnected (air-gapped)", "b": "Only on premises", "s": "blue", "at": "fully disconnected installation"},
+        {"t": "Partner model", "b": "Control is contractual, not technical", "s": "amber", "at": "your control is contractual"},
+        {"t": "The upgrade treadmill", "b": "~3 OpenShift minor releases a year · frequent suite patches · regression test each", "s": "red", "at": "puts you on a treadmill"}]},
+     q("And if we fall behind on those upgrades?", "if we fall behind on those upgrades",
+       "On ARO: no proactive monitoring, no SLA, best-effort patching")]}},
+
+ {"id": "04", "chapter": "Who Owns What", "bar": "Who owns what", "narration":
+  "Here's the line that surprises steering groups most. A managed OpenShift service is not a managed Maximo Application Suite. "
+  "Both Microsoft and AWS publish responsibility matrices for their managed OpenShift services. "
+  "Both leave applications, third-party operators and customer data with the customer. "
+  "The suite and its DB2 operator sit on your side of that line. "
+  "So do backups: you save, back up and restore your own data, and you test the restore. "
+  "Upgrades are shared too. On one service you initiate them, on the other you schedule them, and on both you test. "
+  "And a UK region tells you where the primary data sits, not where backups, logs, disaster recovery copies and support access sit. "
+  "Ask for each location in writing. Turn this table into your own RACI chart, agreed with the provider, before scoring.",
+  "visual": {"kind": "code2", "heading": "A managed OpenShift service is not a managed suite",
+     "left": {"title": "Provider (ARO, ROSA)", "rows": [
+        {"t": "OpenShift control plane", "b": "Responsibility matrices published by Microsoft and AWS", "s": "green", "at": "publish responsibility matrices"},
+        {"t": "Upgrades: shared", "b": "Initiate on one, schedule on the other", "s": "amber", "at": "Upgrades are shared too"},
+        {"t": "UK region", "b": "Primary data only, not every copy", "s": "amber", "at": "a UK region tells you where the primary data sits"}]},
+     "right": {"title": "You (H2 and H3)", "rows": [
+        {"t": "Applications, operators, data", "b": "The suite and its DB2 operator", "s": "navy", "at": "The suite and its DB2 operator"},
+        {"t": "Backups and restore tests", "b": "Save, back up, restore, test", "s": "red", "at": "you test the restore"},
+        {"t": "Regression testing", "b": "On every upgrade", "at": "on both you test"},
+        {"t": "Your own RACI chart", "b": "Agreed with the provider before scoring", "s": "green", "at": "your own RACI chart"}]},
+     "note": "Ask for each location in writing: data, backups, logs, disaster recovery copies, support access"}},
+
+ {"id": "05", "chapter": "Constraints Before Scores", "bar": "Constraints first", "narration":
+  "Some facts can't be weighted away. IBM documents that the upgrade to Maximo Manage keeps the database platform. "
+  "You can't upgrade an ORACLE deployment straight into a DB2 Manage deployment. "
+  "An engine change is a separate project, before or after the upgrade, with its own test cycle. "
+  "And DB2's ORACLE compatibility mode isn't a shortcut. IBM has said it is not officially supported for Manage. "
+  "So every piece of PL/SQL around Maximo must be counted and rewritten if you leave ORACLE. "
+  "Then apply the hard constraints, before anyone scores. Not supported for your release with no written route. "
+  "Fails a mandatory security or residency control. Can't meet a fixed date. Breaches a licence term you can't renegotiate. "
+  "Remove those options. Otherwise a high score somewhere else quietly compensates for a failure that should have been final.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "flow", "heading": "The database platform stays in the upgrade", "end": "Then apply the hard constraints", "nodes": [
+        {"t": "Maximo 7.6.1.2 on ORACLE", "b": "Straight to Manage 9.2 on DB2: not possible", "s": "red", "at": "You can't upgrade an ORACLE deployment"},
+        {"t": "Route 1", "b": "Change engine first, then upgrade", "s": "green", "at": "An engine change is a separate project"},
+        {"t": "Route 2", "b": "Upgrade on ORACLE, then change engine", "s": "green", "at": "before or after the upgrade"},
+        {"t": "No compatibility shortcut", "b": "Count and rewrite every piece of PL/SQL", "s": "amber", "at": "every piece of PL/SQL around Maximo"}]},
+     {"kind": "check", "heading": "Hard constraints: remove before scoring", "start": "Then apply the hard constraints", "items": [
+        {"t": "Not supported for your release, no written route", "s": "red", "at": "Not supported for your release"},
+        {"t": "Fails a mandatory security or residency control", "s": "red", "at": "Fails a mandatory security"},
+        {"t": "Can't meet a fixed date", "s": "red", "at": "Can't meet a fixed date"},
+        {"t": "Breaches a licence term you can't renegotiate", "s": "red", "at": "Breaches a licence term"}]}]}},
 
  {"id": "06", "chapter": "The Weighted Scoring Method", "bar": "Weighted scoring", "narration":
-  "The scoring method has six steps. Agree the options, typically three to six combinations of database and hosting. "
-  "Agree the weights before anyone scores. Score each option from one to five on each criterion, with the evidence recorded next to the score. "
-  "Calculate the weighted score, which gives a number between one and five. "
-  "Test sensitivity: move each of the top three weights by five points, and see whether the ranking changes. "
-  "Then record the decision, with a review date. "
-  "One rule comes first. Some conditions should remove an option, not lower its score. "
-  "No support route from IBM, a failed security control, a missed legal date, or a licence term you cannot change. Apply these hard constraints before scoring.",
+  "The method has six steps. Agree the options. Agree the weights before anyone scores, adding up to a hundred. "
+  "Score each option from one to five, with the evidence on screen. Calculate. Test sensitivity. Record the decision with a review date. "
+  "Here are the seven hosting criteria with their default weights, scored for a generic mid-sized organisation. "
+  "Multiply each weight by its score, add them up, divide by a hundred. "
+  "Azure Red Hat OpenShift: three hundred and sixty, so three point six. On premises edges ahead at three point six five. "
+  "The honest result is almost a tie. "
+  "A question we often hear: so the method doesn't actually pick a winner? "
+  "Not for a generic organisation, and that's the point. The weights and constraints that are specific to you break the tie. "
+  "And the two hyperscaler services score identically here, because at this level they're equivalent. "
+  "What separates them is your landing zone, identity, analytics platform and commercial agreements. "
+  "Then test sensitivity. Move each of the top three weights by five points either way. "
+  "If the ranking changes, the decision depends on that weight, and the steering group should discuss it explicitly.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "flow", "heading": "The weighted scoring method", "end": "One rule comes first", "w": 320, "nodes": [
-       {"t": "1. Options", "b": "Three to six combinations", "at": "Agree the options"},
-       {"t": "2. Weights", "b": "Agreed before scoring", "s": "amber", "at": "Agree the weights before"},
-       {"t": "3. Score 1 to 5", "b": "Evidence beside each score", "at": "Score each option"},
-       {"t": "4. Weighted score", "b": "Between 1 and 5", "at": "Calculate the weighted score"},
-       {"t": "5. Sensitivity", "b": "Top three weights ± 5 points", "at": "Test sensitivity"},
-       {"t": "6. Record", "b": "With a review date", "s": "green", "at": "record the decision"}]},
-     {"kind": "cards", "heading": "Hard constraints: pass or fail first", "start": "One rule comes first", "cols": 2, "items": [
-       {"t": "No IBM support route", "b": "Remove the option", "s": "red", "at": "No support route from IBM"},
-       {"t": "Failed security control", "b": "Remove the option", "s": "red", "at": "a failed security control"},
-       {"t": "Missed legal date", "b": "Remove the option", "s": "red", "at": "a missed legal date"},
-       {"t": "Fixed licence term", "b": "Remove the option", "s": "red", "at": "a licence term you cannot change"}]}]}},
+     {"kind": "flow", "heading": "Six steps", "w": 300, "end": "Here are the seven hosting criteria", "nodes": [
+        {"t": "1. Agree options", "at": "Agree the options"},
+        {"t": "2. Weights first", "b": "Adding up to 100", "s": "navy", "at": "Agree the weights before anyone scores"},
+        {"t": "3. Score 1 to 5", "b": "With evidence", "at": "Score each option from one to five"},
+        {"t": "4. Calculate", "at": "Calculate"},
+        {"t": "5. Sensitivity", "at": "Test sensitivity"},
+        {"t": "6. Record and review", "s": "green", "at": "Record the decision with a review date"}]},
+     {"kind": "window", "title": "Hosting matrix: generic mid-sized organisation (illustrative)", "w": 1000, "start": "Here are the seven hosting criteria", "end": "A question we often hear", "rows": [
+        {"t": "Control 15 · Cost 15 · Skills 15 · Compliance 15 · Upgrade cadence 10 · Integration 15 · Residency 15", "at": "seven hosting criteria with their default weights"},
+        {"t": "H2: 15×4 + 15×3 + 15×3 + 15×4 + 10×3 + 15×4 + 15×4 = 360", "b": "360 ÷ 100 = 3.60", "s": "blue", "at": "three hundred and sixty"},
+        {"t": "H1 3.10 · H2 3.60 · H3 3.60 · H4 3.65 · H5 3.15", "b": "On premises edges ahead", "s": "green", "at": "On premises edges ahead"},
+        {"t": "Almost a tie", "s": "amber", "at": "almost a tie"}],
+      "side": [
+        {"t": "Weight × score", "b": "Add up, divide by 100", "at": "Multiply each weight by its score"}]},
+     {"kind": "cards", "heading": "A question we often hear", "start": "A question we often hear", "cols": 2, "items": [
+        {"t": "So the method doesn't pick a winner?", "b": "Not for a generic organisation, and that's the point", "s": "amber", "at": "the method doesn't actually pick a winner"},
+        {"t": "Your weights break the tie", "b": "And your constraints", "s": "navy", "at": "break the tie"},
+        {"t": "ARO = ROSA here", "b": "Landing zone · identity · analytics · commercial agreements", "s": "blue", "at": "score identically here"},
+        {"t": "Sensitivity: ±5 on the top three weights", "b": "Ranking changed? Discuss that weight", "s": "red", "at": "Move each of the top three weights"}]}]}},
 
- {"id": "07", "chapter": "What the Worked Example Shows", "bar": "Worked example", "narration":
-  "The guide's worked example scores three synthetic organisations: a water utility, a defence logistics operator and a facilities services company. "
-  "From the same ten criteria, they reach three different first choices. "
-  "The weights did most of the work, which is why weights must reflect each organisation's real priorities. "
-  "In one profile, two options tied near the top. A tie like that needs discussion, not a coin toss. "
-  "And every first choice still carried an open item to confirm with IBM. The method does not remove that need. It shows exactly where it is.",
-  "visual": {"kind": "cards", "heading": "Three synthetic organisations, three answers", "cols": 3, "items": [
-     {"t": "Three different first choices", "b": "Same ten criteria", "s": "blue", "at": "they reach three different first choices"},
-     {"t": "Weights did the work", "b": "Real priorities, agreed first", "s": "navy", "at": "The weights did most of the work"},
-     {"t": "Ties need discussion", "b": "Not a coin toss", "s": "amber", "at": "A tie like that"},
-     {"t": "IBM items remain", "b": "The method shows where", "s": "amber", "at": "every first choice still carried"}],
-     "note": "Synthetic profiles only"}},
-
- {"id": "08", "chapter": "Questions for the Steering Group", "bar": "Steering group", "narration":
-  "The guide lists twenty questions for a steering group. Here are six. "
-  "Which exact versions and hosting service have we chosen, and where is the compatibility report extract that shows support? "
-  "Does the plan change the database engine, and if so, is that a separate project with its own budget? "
-  "How many database objects and engine-specific queries have we counted, and who will rewrite them? "
-  "Has a full-size copy of production been migrated in a trial, and how long did it take? "
-  "What recovery objectives has the business agreed, and have we demonstrated them? "
-  "And if we needed to leave this platform in five years, what would it take? "
-  "If more than three questions have no evidence-based answer, the decision is not ready for sign-off.",
-  "visual": {"kind": "check", "heading": "Six of the twenty questions", "items": [
-     {"t": "Exact versions, hosting and SPCR evidence?", "at": "Which exact versions"},
-     {"t": "Engine change as a separate, funded project?", "at": "Does the plan change the database engine"},
-     {"t": "Objects and queries counted; who rewrites?", "at": "How many database objects"},
-     {"t": "Full-size trial migration, timed?", "at": "Has a full-size copy"},
-     {"t": "Recovery objectives demonstrated?", "at": "What recovery objectives"},
-     {"t": "Exit in five years: what would it take?", "at": "leave this platform in five years"},
-     {"t": "More than three unanswered: not ready", "s": "red", "at": "If more than three questions"}]}},
-
- {"id": "09b", "chapter": "Bad Reasons to Avoid", "bar": "Bad reasons", "narration":
-  "The guide also lists common bad reasons for choosing a platform. Our cloud strategy says so: strategies usually have exception processes, so use the strategy as a weight, not as the answer. "
-  "The vendor said it is the best fit: every vendor has a commercial interest, so ask for evidence and references. "
-  "We will sort out the database after go-live: valid only if that later migration is planned and funded from the start. "
-  "Compatibility mode will handle the PL/SQL: for Manage on DB2, Oracle compatibility mode is not officially supported. "
-  "It worked for another organisation: their weights, skills and constraints are not yours. "
-  "And it is the cheapest in year one, which leads straight to our next point.",
-  "visual": {"kind": "cards", "heading": "Bad reasons to avoid", "cols": 3, "items": [
-     {"t": "\u201cOur cloud strategy says so\u201d", "b": "A weight, not the answer", "s": "amber", "at": "Our cloud strategy says so"},
-     {"t": "\u201cThe vendor said so\u201d", "b": "Ask for evidence and references", "s": "amber", "at": "The vendor said it is the best fit"},
-     {"t": "\u201cDatabase after go-live\u201d", "b": "Only if planned and funded", "s": "amber", "at": "We will sort out the database"},
-     {"t": "\u201cCompatibility mode will cope\u201d", "b": "Not officially supported", "s": "red", "at": "Compatibility mode will handle"},
-     {"t": "\u201cIt worked elsewhere\u201d", "b": "Their weights are not yours", "s": "amber", "at": "It worked for another organisation"},
-     {"t": "\u201cCheapest in year one\u201d", "b": "Model five years", "s": "red", "at": "cheapest in year one"}]}},
-
- {"id": "09", "chapter": "Five-Year Cost", "narration":
-  "Year one hides migration, exit and growth costs, so model five years. "
-  "Count only future costs. Licences you already bought are sunk, unless they can be repurposed. "
-  "Check whether any entitlement is being paid for twice, for example OpenShift or database fees on top of suite entitlements. "
-  "And remember that managed services remove infrastructure tasks, not database ownership. Query tuning, indexes, data quality, security and restore testing remain yours.",
-  "visual": {"kind": "cards", "heading": "Five-year cost, honestly", "cols": 2, "items": [
-     {"t": "Five years, not one", "b": "Migration, exit and growth included", "s": "navy", "at": "so model five years"},
-     {"t": "Future costs only", "b": "Sunk licences do not decide", "at": "Count only future costs"},
-     {"t": "Paid twice?", "b": "Managed fees on top of entitlements", "s": "amber", "at": "paid for twice"},
-     {"t": "Managed is not DBA-free", "b": "Tuning, indexes, quality, security, restores", "s": "amber", "at": "managed services remove infrastructure tasks"}]}},
-
- {"id": "10", "chapter": "Top Risks and Tips", "bar": "Risks and tips", "narration":
-  "The top risks are a combination that IBM does not support, hidden engine-specific code, and two migrations squeezed into one window. "
-  "Latency between OpenShift and the database, untested disaster recovery, and a skills gap follow close behind. "
-  "Some practical tips help. Run the scoring workshop with someone independent of the vendors, and record who scored what. "
-  "Generate the compatibility report on the day you decide, and file it with the decision. "
-  "Ask IBM three written questions for each short-listed combination. Is it supported for our exact versions? How are support cases handled on this hosting? What database does the IBM-managed offering use? "
-  "Do a full-size trial migration of the leading option before final sign-off. "
-  "And keep the workbook alive: re-score at each major release and contract renewal. "
-  "Applied honestly, this method will sometimes confirm the decision you already made, and sometimes overturn it. Either way, you will know why.",
+ {"id": "07", "chapter": "Three Organisations, Three Answers", "bar": "Three organisations", "narration":
+  "Now the full ten criteria, on three synthetic organisations, with five combined options. "
+  "Northbrook Water runs ORACLE, with thousands of lines of PL/SQL feeding regulatory returns, and nine months to go live. "
+  "Keeping ORACLE scores four point oh, well clear of the rest, because it avoids a rewrite on the critical path. "
+  "Its open item: a written IBM position for ORACLE hosting on Azure. "
+  "Kestrel Moor Networks is a regulated energy operator, already on DB2, whose data must stay in its own accredited data centres. "
+  "Security weighs twenty-five. DB2 in its own cluster scores four point four. "
+  "Notice the tie at three point oh five lower down: that's where sensitivity testing earns its keep. "
+  "And this is the organisation where a cloud first policy, read without its exceptions, points the wrong way. "
+  "Calder Vale Facilities has two people in IT and no database administrator. Skills weigh twenty. "
+  "The IBM-managed service comes first at three point nine, with SQL SERVER on a Microsoft-managed database a credible fallback. "
+  "A question we often hear: three different winners, so which one is right? "
+  "All three, for their own organisation. The weights did most of the work, which is why they're agreed before scoring. "
+  "And every first choice still carried an open item that needed written confirmation.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "Top risks", "end": "Some practical tips help", "cols": 3, "items": [
-       {"t": "Unsupported combination", "b": "Written IBM confirmation first", "s": "red", "at": "a combination that IBM does not support"},
-       {"t": "Hidden engine code", "b": "Automated inventory early", "s": "red", "at": "hidden engine-specific code"},
-       {"t": "Two migrations, one window", "b": "Separate them", "s": "red", "at": "two migrations squeezed"},
-       {"t": "Latency", "b": "Co-locate and measure", "s": "amber", "at": "Latency between OpenShift"},
-       {"t": "Untested DR", "b": "Timed failover test", "s": "amber", "at": "untested disaster recovery"},
-       {"t": "Skills gap", "b": "Skills plan and cover", "s": "amber", "at": "a skills gap"}]},
-     {"kind": "cards", "heading": "Practical tips", "start": "Some practical tips help", "cols": 3, "items": [
-       {"t": "Independent facilitator", "b": "Record who scored what", "at": "someone independent of the vendors"},
-       {"t": "SPCR on decision day", "b": "Filed with the decision", "at": "Generate the compatibility report"},
-       {"t": "Three written questions", "b": "Versions · support cases · managed database", "s": "navy", "at": "Ask IBM three written questions"},
-       {"t": "Full-size trial", "b": "Before final sign-off", "s": "green", "at": "full-size trial migration"},
-       {"t": "Keep it alive", "b": "Re-score at releases and renewals", "at": "keep the workbook alive"}]}]}},
+     {"kind": "cards", "heading": "Three synthetic organisations, five combined options", "end": "A question we often hear", "cols": 3, "items": [
+        {"t": "Northbrook Water", "b": "ORACLE · PL/SQL · nine months · O3 ORACLE in public cloud 4.00 · others 2.75 to 3.25", "s": "blue", "at": "Northbrook Water runs ORACLE"},
+        {"t": "Kestrel Moor Networks", "b": "Regulated energy operator · DB2 · own data centres · security 25 · O1 DB2 on premises 4.40 · O2 = O3 3.05", "s": "navy", "at": "Kestrel Moor Networks is a regulated energy operator"},
+        {"t": "Calder Vale Facilities", "b": "SQL SERVER · two in IT, no DBA · skills 20 · O5 IBM-managed 3.90 · O4 3.50", "s": "green", "at": "Calder Vale Facilities has two people"}],
+      "note": "All organisations and scores are synthetic"},
+     q("Three different winners. So which one is right?", "which one is right",
+       "All three, for their own organisation: the weights did most of the work")]}},
 
- end_sec("11", 7,
-  "Read the full guide, with the scoring scales and the total cost model, at www.scaitechs.com, in Guides. "
-  "Next in the series, episode eight: sizing Maximo Application Suite 9.2 on Azure. Subscribe to follow the series. Thanks for watching.",
-  title="Choosing the Right Platform"),
+ {"id": "08", "chapter": "Steering Group Questions and Checklist", "bar": "Steering group", "narration":
+  "Before anyone signs, the steering group should be able to answer a short set of questions with evidence, not opinion. "
+  "Where's the compatibility report for our exact versions, saved on the day we decided? "
+  "Does the plan change the engine, and if so, is that a separate project? "
+  "How many engine-specific objects and stored queries have we counted? "
+  "Have we migrated a full-size copy, and how long did it take? Have we proved recovery objectives in a timed test? "
+  "Where does every copy of our data sit? And what would it take to leave? "
+  "If more than three questions have no evidence-based answer, the decision isn't ready. "
+  "A question we often hear: we've already chosen, is it too late? "
+  "It's never too late to check. Applied honestly, this method sometimes confirms the decision you made and sometimes overturns it. "
+  "Either way, you'll be able to explain why, to auditors, users and the board.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "check", "heading": "Questions for the steering group", "end": "A question we often hear", "items": [
+        {"t": "SPCR extract for our exact combination", "at": "Where's the compatibility report"},
+        {"t": "Does the plan change the database engine?", "at": "Does the plan change the engine"},
+        {"t": "Engine-specific objects and queries counted", "at": "How many engine-specific objects"},
+        {"t": "Full-size copy migrated in a trial", "at": "Have we migrated a full-size copy"},
+        {"t": "RPO and RTO proved in a timed test", "at": "Have we proved recovery objectives"},
+        {"t": "Where data, backups, logs and support access sit", "at": "Where does every copy of our data sit"},
+        {"t": "What it would take to leave", "at": "what would it take to leave"},
+        {"t": "More than 3 unanswered = not ready", "s": "red", "at": "the decision isn't ready"}]},
+     q("We've already chosen. Is it too late?", "is it too late",
+       "Never too late to check: confirm or overturn, and be able to explain why")]}},
+
+ {"id": "09", "chapter": "Takeaways", "narration":
+  "Two decisions, scored separately. Constraints before scores. Weights agreed first, and evidence for every number.",
+  "visual": {"kind": "cards", "heading": "Three takeaways", "items": [
+     {"t": "Two decisions", "b": "Scored separately", "s": "blue", "at": "Two decisions, scored separately"},
+     {"t": "Constraints before scores", "s": "red", "at": "Constraints before scores"},
+     {"t": "Weights first", "b": "Evidence for every number", "s": "green", "at": "Weights agreed first"}]}},
+
+ end_sec("10", 7,
+  "The full guide, with the combination matrix, the responsibility table and every scoring example, is at www.scaitechs.com, in Guides. "
+  "Subscribers can download the scoring workbook from the members' area. "
+  "Next in the series, episode eight: sizing Maximo Application Suite 9.2 on Azure. "
+  "Thanks for watching. The voice in this video is AI-generated, and the examples are synthetic."),
 ]
-
-# sequential section ids
-for _k, _s in enumerate(EP["sections"]):
-    _s["id"] = f"{_k:02d}"
 add_disclaimer(EP)

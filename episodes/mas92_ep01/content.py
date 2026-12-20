@@ -1,197 +1,290 @@
-# Episode 1 content: Moving Maximo 7.6 from Oracle to DB2 on Azure.
-# Source of truth: Guide01_Oracle_to_Db2_Azure_MAS92_v1.2 (scaitechs.com, Guides).
-# Narration = captions. Items the guide marks "to be confirmed" are left out or phrased as "confirm with IBM".
-from series_mas92_extra import add_disclaimer, ep_meta, title_sec, end_sec, fits_visual
+# Episode 1 content (remake v2.2): Moving Maximo 7.6.1.2 from ORACLE to DB2: The Pitfalls That Break Go-Live.
+# Source: Guide 01 v2.2 "Moving Maximo 7.6.1.2 from ORACLE to DB2 on Azure" (scaitechs.com, Guides), sections 5.5, 7A, 7B and 12A.
+# Narration = captions. Presenter-free version: presenter lines are narration; viewer questions are spoken by the narrator and shown as cards.
+# Every scenario is synthetic.
+from series_mas92_extra import add_disclaimer, ep_meta, title_sec, end_sec
 
-EP = ep_meta(1, "Guide 01 'Moving Maximo 7.6 from Oracle to DB2 on Azure' v1.2 (scaitechs.com, Guides)", version="1.2", narration="1.1")
+TITLE = "Moving Maximo 7.6.1.2 from ORACLE to DB2: The Pitfalls That Break Go-Live"
+EP = ep_meta(1, "Guide 01 'Moving Maximo 7.6.1.2 from ORACLE to DB2 on Azure' v2.2 (scaitechs.com, Guides)", version="2.2", narration="2.2")
+EP["title"] = TITLE
+EP["date"] = "20 December 2026"
+EP["series_line"] = "Moving to Maximo Application Suite 9.2, Episode 1."
+
+T = title_sec(1)
+T["narration"] = ("Moving to Maximo Application Suite 9.2. Episode one: moving Maximo 7.6.1.2 from ORACLE to DB2, "
+                  "and the pitfalls that break Go-Live.")
+T["visual"]["title"] = TITLE
+T["visual"]["kicker"] = "Moving to Maximo Application Suite 9.2 · Episode 1"
+
+E = end_sec("10", 1,
+  "Thanks for watching. The voice in this video is synthetic, and every example is synthetic. "
+  "Validate every change with your own testing.",
+  title=TITLE)
+E["visual"]["next"] = "Next: Episode 10, Pre-Migration Discovery · Also on the channel: Episode 2, BIRT and Cognos reports"
+
 EP["sections"] = [
- title_sec(1),
+ T,
 
- {"id": "01", "chapter": "Hook", "narration":
-  "Many Maximo 7.6 estates still run on Oracle. IBM stopped fixes and support for Maximo 7.6.0 on 30 September 2021, so the move to Maximo Application Suite is already overdue. "
-  "At the same time, many teams want to leave Oracle and land on DB2 in Azure. "
-  "This episode shows how to do both, without turning one hard project into two failed ones.",
-  "visual": {"kind": "cards", "heading": "Two changes, one programme", "items": [
-     {"t": "Out of support", "b": "Maximo 7.6.0: no IBM fixes since 30 September 2021", "s": "red", "at": "IBM stopped fixes"},
-     {"t": "Leave Oracle", "b": "Land on DB2 in Azure", "s": "blue", "at": "many teams want to leave Oracle"},
-     {"t": "Keep them apart", "b": "Two controlled steps, not one risky leap", "s": "navy", "at": "without turning one hard project"}]}},
-
- {"id": "02", "chapter": "Where This Episode Fits", "bar": "Where it fits", "narration":
-  "Here is where this episode fits. On the left is on-premises Maximo 7.6, with its WebSphere servers, its database, its reports and integrations. "
-  "In the middle is the migration path. On the right is Maximo Application Suite 9.2 on Red Hat OpenShift, on Azure or AWS. "
-  "This episode covers the database: moving the Maximo data from Oracle to DB2, with Azure as the target.",
-  "visual": fits_visual(1, "This episode: the database move", "Oracle to DB2 · target on Azure · before or after the upgrade, never inside it",
-                        "On the left is on-premises Maximo 7.6", "In the middle is the migration path", "On the right is Maximo Application Suite 9.2", "This episode covers the database")},
-
- {"id": "03", "chapter": "Why Move Off Oracle", "narration":
-  "First, a fact that surprises people. Oracle is not forced out. Maximo Manage still supports Oracle, SQL Server and DB2. "
-  "Moving to DB2 is a choice, driven by cost, operating model and alignment with the suite. "
-  "The main reasons are clear. You remove a separately licensed Oracle estate. You align with the database that IBM's own tooling deploys and automates by default. "
-  "And you simplify the Azure landing zone. "
-  "Be careful with the business case, though. Moving Oracle to Azure does not remove its licence cost, and the DB2 entitlement under the suite should be confirmed with IBM in writing. "
-  "Staying on Oracle is reasonable too. That applies with an enterprise Oracle agreement with spare capacity, or a strong Oracle DBA team. "
-  "It also applies with a heavy PL/SQL estate that would cost more to convert than the licence saving.",
+ {"id": "01", "chapter": "Why This Move Goes Wrong", "bar": "Why it goes wrong", "narration":
+  "Here's the uncomfortable truth about database moves. The data copy almost never fails. "
+  "What fails is everything around it: a report that quietly drops a hundred people, an escalation that stops escalating, a search box that errors on the first morning. "
+  "Maximo itself is written to run on both ORACLE and DB2. The trouble sits in the SQL people wrote by hand over the years and stored as data: "
+  "saved queries, conditions, relationships, scripts and reports. Today we'll find it, before it finds you. "
+  "A question we often hear: if Maximo supports both, why not just copy the tables across and switch the connection? "
+  "Because the copy succeeds, and the problems arrive weeks later, one ticket at a time. Let's see why.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "Why move to DB2", "end": "Be careful with the business case", "items": [
-       {"t": "Oracle is not forced out", "b": "Manage supports Oracle, SQL Server and DB2", "s": "amber", "at": "Oracle is not forced out"},
-       {"t": "Licence", "b": "Remove a separately licensed Oracle estate", "s": "green", "at": "You remove a separately licensed"},
-       {"t": "Alignment", "b": "The database IBM's tooling deploys and automates", "s": "green", "at": "You align with the database"},
-       {"t": "Landing zone", "b": "A simpler Azure design", "s": "green", "at": "simplify the Azure landing zone"}]},
-     {"kind": "cards", "heading": "Check the case, and know when to stay", "start": "Be careful with the business case", "cols": 2, "items": [
-       {"t": "Oracle on Azure still costs", "b": "Licensing follows Oracle's own cloud policy", "s": "amber", "at": "Moving Oracle to Azure does not remove"},
-       {"t": "DB2 entitlement", "b": "Confirm with IBM in writing", "s": "amber", "at": "the DB2 entitlement under the suite"},
-       {"t": "Stay: agreement and skills", "b": "Spare Oracle capacity, a strong DBA team", "s": "navy", "at": "Staying on Oracle is reasonable"},
-       {"t": "Stay: heavy PL/SQL", "b": "Conversion costs more than the saving", "s": "navy", "at": "heavy PL/SQL estate"}]}]}},
+     {"kind": "cards", "heading": "The copy works. Everything around it fails.", "end": "Maximo itself is written", "items": [
+       {"t": "Missing rows", "b": "A report quietly drops a hundred people", "s": "red", "at": "a report that quietly drops"},
+       {"t": "Silent escalation", "b": "It simply stops escalating", "s": "amber", "at": "an escalation that stops"},
+       {"t": "Search errors", "b": "On the first morning", "s": "red", "at": "a search box that errors"}]},
+     {"kind": "cards", "heading": "Where the trouble sits", "start": "Maximo itself is written", "cols": 2, "items": [
+       {"t": "Maximo runs on both", "b": "ORACLE and DB2", "s": "green", "at": "Maximo itself is written"},
+       {"t": "SQL stored as data", "b": "Saved queries, conditions, relationships, scripts, reports", "s": "amber", "at": "The trouble sits in the SQL"},
+       {"t": "A question we often hear", "b": "Why not just copy the tables and switch the connection?", "s": "navy", "at": "A question we often hear"},
+       {"t": "The answer", "b": "The copy succeeds; problems arrive weeks later, one ticket at a time", "s": "red", "at": "Because the copy succeeds"}]}]}},
 
- {"id": "04", "chapter": "The Rule That Shapes the Plan", "bar": "The sequencing rule", "narration":
-  "One IBM rule shapes everything. You cannot upgrade an Oracle-based Maximo Asset Management into a DB2-based Maximo Manage. "
-  "The platform change is a separate migration, done either before the upgrade or after it, never inside it. "
-  "There is also no IBM-documented procedure for converting a Maximo database from Oracle to DB2. "
-  "Community methods exist, but prove them in your own rehearsals and confirm them with IBM Support. "
-  "That leaves three sequencing options. Option one: upgrade on Oracle, then convert to DB2. "
-  "Option two: convert to DB2 on Maximo 7.6, then upgrade. "
-  "Option three: a single combined move, which is not an IBM upgrade path. "
-  "Our view is to choose between options one and two. Option one suits estates whose Oracle licence can run a few more months, with a heavy PL/SQL inventory. "
-  "Option two suits estates where Oracle must be retired early. Keep option three for estates that are being redesigned anyway.",
+ {"id": "02", "chapter": "Step One: Same Version, New Database", "bar": "Same version first", "narration":
+  "IBM is clear on one point. You can't upgrade an ORACLE-based Maximo into a DB2-based Maximo Manage in the same step. "
+  "The platform change is a separate move. Most teams we see choose to do it first, on the same release, and upgrade afterwards. "
+  "One change at a time keeps every defect easy to explain. "
+  "The precondition everyone underestimates is identical software on both sides. Same release, same fix pack, same interim fixes, same add-ons. "
+  "A target built from a slightly newer fix can carry a different attribute definition, and the move then fails on a column nobody touched. "
+  "The runbook has twelve steps. Freeze configuration. Build the DB2 database to IBM's guidance. "
+  "Let Maximo create the empty schema itself; never translate ORACLE table definitions by hand. "
+  "Apply the same customisations, compare the metadata, move the data, reset the sequences, restore the database-specific system properties, "
+  "fix the stored SQL, refresh statistics, run the Integrity Checker, reconcile with the business, and rehearse the whole thing at least three times. "
+  "A question we often hear: three full rehearsals, isn't that overkill? "
+  "The first rehearsal finds the problems. The second proves the fixes. The third proves the timing. "
+  "Skip one and you discover the timing on the cutover weekend.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "The rule that shapes the plan", "end": "That leaves three sequencing options", "cols": 3, "items": [
-       {"t": "No platform change in the upgrade", "b": "Oracle-based 7.6 cannot become DB2-based Manage in one step", "s": "red", "at": "You cannot upgrade an Oracle-based"},
-       {"t": "A separate migration", "b": "Before or after the upgrade, never inside it", "s": "navy", "at": "The platform change is a separate migration"},
-       {"t": "No IBM conversion procedure", "b": "Prove community methods in rehearsal; confirm with IBM Support", "s": "amber", "at": "no IBM-documented procedure"}]},
-     {"kind": "cards", "heading": "Three sequencing options", "start": "That leaves three sequencing options", "cols": 3, "items": [
-       {"t": "1. Upgrade, then convert", "b": "Oracle licence can run on; heavy PL/SQL", "s": "green", "at": "Option one: upgrade on Oracle"},
-       {"t": "2. Convert, then upgrade", "b": "Oracle must be retired early", "s": "green", "at": "Option two: convert to DB2"},
-       {"t": "3. Single combined move", "b": "Not an IBM upgrade path: redesigns only", "s": "red", "at": "Option three: a single combined move"}]}]}},
+     {"kind": "flow", "heading": "Two steps, one change at a time", "end": "The precondition everyone underestimates", "nodes": [
+       {"t": "Maximo 7.6.1.2 on ORACLE", "b": "Where you are today", "at": "You can't upgrade an ORACLE-based Maximo"},
+       {"t": "Step 1: Maximo 7.6.1.2 on DB2", "b": "Same release, new database", "s": "blue", "at": "The platform change is a separate move"},
+       {"t": "Step 2: Maximo Application Suite 9.2 on DB2", "b": "Upgrade afterwards", "at": "upgrade afterwards"}]},
+     {"kind": "check", "heading": "Identical software on both sides", "start": "The precondition everyone underestimates", "end": "The runbook has twelve steps", "items": [
+       {"t": "Same base release", "at": "Same release"},
+       {"t": "Same fix pack", "at": "same fix pack"},
+       {"t": "Same interim fixes", "at": "same interim fixes"},
+       {"t": "Same add-ons", "at": "same add-ons"},
+       {"t": "Same customisation archive", "s": "amber", "at": "a slightly newer fix"}]},
+     {"kind": "flow", "heading": "The twelve-step runbook", "start": "The runbook has twelve steps", "end": "A question we often hear", "w": 300, "nodes": [
+       {"t": "1. Freeze configuration", "at": "Freeze configuration"},
+       {"t": "2. Build DB2", "b": "To IBM's guidance", "at": "Build the DB2 database"},
+       {"t": "3. Empty schema", "b": "Created by Maximo, never translated", "at": "Let Maximo create the empty schema"},
+       {"t": "4. Same customisations", "at": "Apply the same customisations"},
+       {"t": "5. Compare metadata", "at": "compare the metadata"},
+       {"t": "6. Move the data", "at": "move the data"},
+       {"t": "7. Reset sequences", "s": "amber", "at": "reset the sequences"},
+       {"t": "8. Restore DB properties", "s": "amber", "at": "restore the database-specific"},
+       {"t": "9. Fix stored SQL", "at": "fix the stored SQL"},
+       {"t": "10. Refresh statistics", "at": "refresh statistics"},
+       {"t": "11. Integrity Checker", "at": "run the Integrity Checker"},
+       {"t": "12. Reconcile and rehearse", "s": "green", "at": "reconcile with the business"}]},
+     {"kind": "cards", "heading": "Three full rehearsals?", "start": "A question we often hear", "items": [
+       {"t": "Rehearsal 1", "b": "Finds the problems", "s": "amber", "at": "The first rehearsal finds"},
+       {"t": "Rehearsal 2", "b": "Proves the fixes", "s": "blue", "at": "The second proves"},
+       {"t": "Rehearsal 3", "b": "Proves the timing", "s": "green", "at": "The third proves"}]}]}},
 
- {"id": "05", "chapter": "Target Architectures on Azure", "bar": "Azure targets", "narration":
-  "On Azure, Microsoft's guidance prefers Azure Red Hat OpenShift for the suite. For the DB2 database there are three realistic options. "
-  "Option A is DB2 inside the OpenShift cluster, deployed by the DB2 operator. It is automated and aligned with the suite, and it suits most new landings. "
-  "Option B is DB2 on Azure virtual machines. It gives full DBA control, with high availability through HADR and Pacemaker. "
-  "Option C is DB2 Warehouse on Cloud Pak for Data, the tested pattern in Microsoft's guide, at the cost of an extra platform. "
-  "We found no first-party managed DB2 service on Azure. "
-  "Whichever you choose, get four things right early. The in-cluster route needs both ReadWriteOnce and ReadWriteMany storage classes. "
-  "Avoid Azure Blob storage through CSI drivers, because it lacks hard-link support. "
-  "Switch DB2 from circular logging to archive logging before go-live. And spread worker nodes across availability zones.",
+ {"id": "03", "chapter": "NULL, Empty Strings and Missing Engineers", "bar": "NULL and empty strings", "narration":
+  "First trap. On ORACLE, an empty string is NULL. On DB2, an empty string is a real value, and NULL behaves differently in concatenation. "
+  "On ORACLE, joining a first name to a missing last name still gives you the first name. "
+  "On DB2, the whole result becomes NULL, and the person disappears from the label. "
+  "In one synthetic example, a workload report lost a hundred and forty of nine hundred technicians after the first rehearsal. Nothing errored. "
+  "The fix was simple: wrap each part in COALESCE. Finding it was the hard part, "
+  "and it was found only because the team compared report totals between the old and new systems. "
+  "A question we often hear: how do I find every place that does this? "
+  "Search every stored SQL fragment and every report for the double pipe, and for comparisons with an empty string. "
+  "We'll list where those fragments live in chapter seven.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "DB2 options on Azure", "end": "Whichever you choose", "items": [
-       {"t": "A. DB2 in the cluster", "b": "DB2 operator · automated · most new landings", "s": "blue", "at": "Option A is DB2 inside"},
-       {"t": "B. DB2 on Azure VMs", "b": "Full DBA control · HADR with Pacemaker", "at": "Option B is DB2 on Azure virtual machines"},
-       {"t": "C. DB2 Warehouse on Cloud Pak for Data", "b": "Tested in Microsoft's guide · extra platform", "at": "Option C is DB2 Warehouse"}],
-      "note": "No first-party managed DB2 service on Azure found in public sources"},
-     {"kind": "cards", "heading": "Get these right early", "start": "Whichever you choose", "items": [
-       {"t": "Storage classes", "b": "ReadWriteOnce and ReadWriteMany", "at": "needs both ReadWriteOnce"},
-       {"t": "Avoid Blob CSI", "b": "No hard-link support", "s": "red", "at": "Avoid Azure Blob storage"},
-       {"t": "Archive logging", "b": "Not circular logging, before go-live", "s": "amber", "at": "Switch DB2 from circular logging"},
-       {"t": "Availability zones", "b": "Spread the worker nodes", "at": "spread worker nodes"}]}]}},
+     {"kind": "code2", "heading": "Same expression, different answer", "end": "In one synthetic example",
+      "left": {"title": "ORACLE", "rows": [
+        {"t": "'' IS NULL", "b": "An empty string is NULL", "at": "On ORACLE, an empty string is NULL"},
+        {"t": "firstname || ' ' || lastname", "b": "lastname is NULL  →  'Sam '", "s": "green", "at": "still gives you the first name"}]},
+      "right": {"title": "DB2", "rows": [
+        {"t": "'' IS NOT NULL", "b": "An empty string is a real value", "at": "On DB2, an empty string is a real value"},
+        {"t": "firstname || ' ' || lastname", "b": "lastname is NULL  →  NULL: the person disappears", "s": "red", "at": "the whole result becomes NULL"}]}},
+     {"kind": "cards", "heading": "Synthetic example: the missing technicians", "start": "In one synthetic example", "end": "A question we often hear", "items": [
+       {"t": "140 of 900 missing", "b": "Workload report, first rehearsal. No error.", "s": "red", "at": "lost a hundred and forty"},
+       {"t": "The fix", "b": "TRIM(COALESCE(firstname,'') || ' ' || COALESCE(lastname,''))", "s": "green", "at": "wrap each part in COALESCE"},
+       {"t": "How it was found", "b": "Report totals compared, old against new", "s": "navy", "at": "compared report totals"}]},
+     {"kind": "cards", "heading": "A question we often hear", "start": "A question we often hear", "cols": 2, "items": [
+       {"t": "How do I find every place?", "b": "Every stored SQL fragment, every report", "s": "navy", "at": "how do I find every place"},
+       {"t": "Search for", "b": "The double pipe  ||  and comparisons with ''", "s": "amber", "at": "for the double pipe"}]}]}},
 
- {"id": "06", "chapter": "The Data Move Pattern", "bar": "Data move pattern", "narration":
-  "With no IBM conversion tool for this case, the pattern we recommend has seven steps. "
-  "First, freeze the source release: source and target must be at the identical Maximo release, fix pack and add-ons. "
-  "Second, let Maximo create a clean target schema on DB2, rather than translating Oracle DDL. "
-  "Third, deploy custom objects through Database Configuration or migration packages, so Maximo creates them. "
-  "Fourth, compare the metadata, such as MAXOBJECT, MAXATTRIBUTE and MAXSEQUENCE, before any data moves. "
-  "Fifth, move the data table by table, with constraints and triggers held, using an ETL tool or a scripted unload and load. "
-  "Sixth, reset sequences above the highest value moved. "
-  "Seventh, re-enable constraints, run RUNSTATS, run the Integrity Checker in report mode, and reconcile.",
-  "visual": {"kind": "flow", "heading": "The data move pattern", "w": 330, "nodes": [
-     {"t": "1. Freeze the release", "b": "Identical release, fix pack, add-ons", "at": "First, freeze the source release"},
-     {"t": "2. Clean DB2 schema", "b": "Created by Maximo, not translated", "at": "Second, let Maximo create"},
-     {"t": "3. Custom objects", "b": "Database Configuration or migration packages", "at": "Third, deploy custom objects"},
-     {"t": "4. Compare metadata", "b": "MAXOBJECT · MAXATTRIBUTE · MAXSEQUENCE", "at": "Fourth, compare the metadata"},
-     {"t": "5. Move the data", "b": "Table by table, constraints held", "at": "Fifth, move the data"},
-     {"t": "6. Reset sequences", "b": "Above the highest value moved", "s": "amber", "at": "Sixth, reset sequences"},
-     {"t": "7. Enable and check", "b": "RUNSTATS · Integrity Checker · reconcile", "s": "green", "at": "Seventh, re-enable constraints"}]}},
-
- {"id": "07", "chapter": "The PL/SQL Estate", "narration":
-  "The main costs are rarely in the Maximo tables. They sit in custom SQL scattered across where clauses, automation scripts, reports and integrations. "
-  "Above all, they sit in the PL/SQL that has grown around the database: packages, procedures, triggers and scheduled jobs. "
-  "Build an inventory from the data dictionary, and record the caller of every object. "
-  "Then decide per object. Retire anything with no observed callers. Replace trigger logic with automation scripts, escalations or cron tasks. "
-  "Convert only what remains. "
-  "Do not create the Maximo database with Oracle compatibility settings, and keep converted code in a separate schema. "
-  "Autonomous transactions and database links need refactoring. Oracle Scheduler jobs must each be mapped, or they will be silently dropped. "
-  "Finally, scan every text column that can hold SQL for Oracle functions, such as NVL, DECODE, ROWNUM and SYSDATE, and track the hit list to zero.",
+ {"id": "04", "chapter": "Dates: The Silent Killer", "bar": "Dates", "narration":
+  "Dates cause more silent errors than anything else, because wrong date logic usually returns rows. Just the wrong ones. "
+  "Most translations are straightforward. Sysdate becomes current timestamp. Adding a day becomes plus one day, written out. "
+  "One isn't straightforward at all. On ORACLE, subtracting two dates gives you a number of days. "
+  "On DB2, it gives you a timestamp duration: a packed number of years, months, days, hours, minutes and seconds. One day comes back as one hundred, not one. "
+  "So an escalation that flags work orders open for more than thirty days, translated word for word, compares thirty with a number like one hundred, "
+  "or one thousand two hundred, and flags almost nothing. No error, no warning. "
+  "The safe form moves the arithmetic to the other side: report date earlier than now minus thirty days. "
+  "It's correct, and it's faster, because the database can use the index on the date column. "
+  "A question we often hear: what about time zones? Agree them before the first rehearsal. "
+  "If the old server ran on UK time and the new database runs on UTC, every record created after Go-Live is an hour apart in summer. "
+  "Test a record created at half past midnight on the night the clocks change.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "flow", "heading": "Inventory, decide, then convert", "end": "Do not create the Maximo database", "nodes": [
-       {"t": "Inventory", "b": "Data dictionary · caller for every object", "at": "Build an inventory"},
-       {"t": "Retire", "b": "No observed callers", "s": "green", "at": "Retire anything"},
-       {"t": "Replace", "b": "Automation scripts, escalations, cron tasks", "s": "green", "at": "Replace trigger logic"},
-       {"t": "Convert", "b": "Only what remains", "s": "amber", "at": "Convert only what remains"}]},
-     {"kind": "cards", "heading": "Watch for", "start": "Do not create the Maximo database", "items": [
-       {"t": "Compatibility settings", "b": "Not on the Maximo database; isolate converted code", "s": "red", "at": "Do not create the Maximo database"},
-       {"t": "Autonomous transactions, database links", "b": "Refactor them", "s": "amber", "at": "Autonomous transactions"},
-       {"t": "Oracle Scheduler jobs", "b": "Map each one, or lose it silently", "s": "amber", "at": "Oracle Scheduler jobs"},
-       {"t": "Oracle SQL in metadata", "b": "NVL, DECODE, ROWNUM, SYSDATE: hit list to zero", "at": "scan every text column"}]}]}},
+     {"kind": "code2", "heading": "Date translations", "end": "One isn't straightforward",
+      "left": {"title": "ORACLE", "rows": [
+        {"t": "SYSDATE", "at": "Sysdate becomes current timestamp"},
+        {"t": "SYSDATE + 1", "at": "Adding a day"},
+        {"t": "TRUNC(SYSDATE)", "at": "written out"},
+        {"t": "TO_CHAR(...)", "at": "written out"}]},
+      "right": {"title": "DB2", "rows": [
+        {"t": "CURRENT TIMESTAMP", "s": "green", "at": "Sysdate becomes current timestamp"},
+        {"t": "CURRENT TIMESTAMP + 1 DAY", "s": "green", "at": "Adding a day"},
+        {"t": "CURRENT DATE", "s": "green", "at": "written out"},
+        {"t": "VARCHAR_FORMAT(...)", "s": "green", "at": "written out"}]},
+      "note": "Wrong date logic still returns rows. Just the wrong ones."},
+     {"kind": "code2", "heading": "On DB2, timestamp minus timestamp is NOT a number of days", "start": "One isn't straightforward", "end": "A question we often hear",
+      "left": {"title": "ORACLE", "rows": [
+        {"t": "SYSDATE - reportdate > 30", "b": "Date minus date = days", "s": "blue", "at": "On ORACLE, subtracting two dates"}]},
+      "right": {"title": "DB2", "rows": [
+        {"t": "CURRENT TIMESTAMP - reportdate", "b": "A packed duration: one day comes back as 100", "s": "amber", "at": "a timestamp duration"},
+        {"t": "✗  CURRENT TIMESTAMP - reportdate > 30", "b": "Word for word: flags almost nothing, no error", "s": "red", "at": "translated word for word"},
+        {"t": "✓  reportdate < CURRENT TIMESTAMP - 30 DAYS", "b": "Correct, and uses the index on the date", "s": "green", "at": "The safe form moves the arithmetic"}]}},
+     {"kind": "cards", "heading": "A question we often hear: time zones", "start": "A question we often hear", "items": [
+       {"t": "Agree them first", "b": "Before the first rehearsal", "s": "navy", "at": "Agree them before"},
+       {"t": "UK time against UTC", "b": "An hour apart in summer after Go-Live", "s": "amber", "at": "If the old server ran on UK time"},
+       {"t": "Test the clock change", "b": "A record created at 00:30 on that night", "s": "green", "at": "half past midnight"}]}]}},
 
- {"id": "08", "chapter": "Validation and Rehearsals", "bar": "Validation", "narration":
-  "Validation should be layered, and automated so that it runs the same way in every rehearsal. "
-  "Compare structures. Compare row counts for every table, with zero tolerance. Compare checksums by key range, so a difference points to the exact rows. "
-  "Reconcile business totals, such as open work orders by status, inventory values and purchase order totals. "
-  "Check that every sequence is above the highest key. "
-  "Run the Integrity Checker in report mode, never in repair mode unless Maximo support directs it. "
-  "Then run functional smoke tests. "
-  "Agree acceptance criteria and sign-off owners before the first rehearsal. "
-  "Budget for at least three full, timed rehearsals, and freeze configuration between the last rehearsal and production. "
-  "Keep Oracle read-only, not shut down, until the business signs off.",
+ {"id": "05", "chapter": "Joins, Hierarchies and Row Limits", "bar": "Joins and hierarchies", "narration":
+  "Older where clauses still use ORACLE's plus sign for outer joins. DB2 accepts it today, with restrictions. "
+  "Rewrite to the standard left outer join whenever you touch the statement. It reads better and removes a dependency for good. "
+  "Hierarchies are next. ORACLE's connect by walks parents and children. "
+  "On DB2 you'd need a compatibility setting we don't recommend for the Maximo database, or a recursive query. "
+  "But for locations and assets, there's a better answer already inside Maximo: the ancestor tables. "
+  "LOCANCESTOR and ASSETANCESTOR hold every parent of every record, so everything under building B one becomes a simple join, on any database. "
+  "Row limits change too. Rownum becomes fetch first ten rows only. "
+  "And watch this: an old ORACLE query that picks ten rows and then sorts them can legitimately return different rows after conversion. "
+  "When a user says the list changed, check this before raising a defect. "
+  "A question we often hear: and DECODE, NVL, DUAL? Replace them with portable forms: "
+  "COALESCE for NVL, CASE for DECODE, and VALUES instead of selecting from dual. "
+  "One subtle point: DECODE treats two NULLs as equal, and CASE doesn't. Test the NULL inputs.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "check", "heading": "Layered validation, every rehearsal", "end": "Agree acceptance criteria", "items": [
-       {"t": "Structures: tables, columns, indexes, sequences", "at": "Compare structures"},
-       {"t": "Row counts for every table, zero tolerance", "at": "Compare row counts"},
-       {"t": "Checksums by key range", "at": "Compare checksums"},
-       {"t": "Business totals: work orders, inventory, purchasing", "at": "Reconcile business totals"},
-       {"t": "Sequences above the highest key", "at": "Check that every sequence"},
-       {"t": "Integrity Checker in report mode", "at": "Run the Integrity Checker"},
-       {"t": "Functional smoke tests", "at": "functional smoke tests"}]},
-     {"kind": "cards", "heading": "Rehearse until it is boring", "start": "Agree acceptance criteria", "items": [
-       {"t": "Criteria first", "b": "Acceptance and sign-off owners before rehearsal one", "at": "Agree acceptance criteria"},
-       {"t": "Three timed rehearsals", "b": "Then a configuration freeze", "s": "navy", "at": "at least three full, timed rehearsals"},
-       {"t": "Oracle read-only", "b": "Not shut down, until sign-off", "s": "green", "at": "Keep Oracle read-only"}]}]}},
+     {"kind": "code2", "heading": "Outer joins and hierarchies", "end": "Row limits change too",
+      "left": {"title": "ORACLE", "rows": [
+        {"t": "WHERE a.id = b.id(+)", "b": "Accepted by DB2 today, with restrictions", "s": "amber", "at": "plus sign for outer joins"},
+        {"t": "START WITH ... CONNECT BY PRIOR ...", "b": "Compatibility setting (not recommended) or a recursive query", "s": "red", "at": "connect by walks parents"}]},
+      "right": {"title": "DB2 (and any database)", "rows": [
+        {"t": "a LEFT OUTER JOIN b ON a.id = b.id", "b": "Rewrite whenever you touch the statement", "s": "green", "at": "Rewrite to the standard left outer join"},
+        {"t": "JOIN LOCANCESTOR / ASSETANCESTOR", "b": "Every parent of every record: a simple join", "s": "green", "at": "the ancestor tables"}]}},
+     {"kind": "code2", "heading": "Row limits and ORACLE functions", "start": "Row limits change too",
+      "left": {"title": "ORACLE", "rows": [
+        {"t": "WHERE ROWNUM <= 10", "b": "Pick then sort: the list can change", "s": "amber", "at": "Rownum becomes fetch first"},
+        {"t": "NVL(a, b)", "at": "COALESCE for NVL"},
+        {"t": "DECODE(x, ...)", "b": "Two NULLs treated as equal", "s": "red", "at": "DECODE treats two NULLs"},
+        {"t": "SELECT ... FROM DUAL", "at": "instead of selecting from dual"}]},
+      "right": {"title": "DB2", "rows": [
+        {"t": "FETCH FIRST 10 ROWS ONLY", "s": "green", "at": "Rownum becomes fetch first"},
+        {"t": "COALESCE(a, b)", "s": "green", "at": "COALESCE for NVL"},
+        {"t": "CASE WHEN ... END", "b": "Test the NULL inputs", "s": "green", "at": "Test the NULL inputs"},
+        {"t": "VALUES ...", "s": "green", "at": "instead of selecting from dual"}]}}]}},
 
- {"id": "09", "chapter": "Top Risks", "narration":
-  "Six risks deserve a place on every register. Unknown external systems that read or write Oracle directly, and break at cutover. "
-  "A PL/SQL estate that is larger than estimated. Sequences that are not realigned, causing duplicate keys after go-live. "
-  "Date and time mapping that loses time or shifts dates. Multi-byte text that exceeds DB2 byte lengths. "
-  "And backup that is not production-ready, because circular logging was left on.",
-  "visual": {"kind": "cards", "heading": "Top risks", "cols": 3, "items": [
-     {"t": "Hidden direct callers", "b": "Find them by sampling sessions over weeks", "s": "red", "at": "Unknown external systems"},
-     {"t": "PL/SQL bigger than estimated", "b": "Inventory in the first two weeks", "s": "red", "at": "A PL/SQL estate that is larger"},
-     {"t": "Sequences not realigned", "b": "Scripted reset, verified each rehearsal", "s": "red", "at": "Sequences that are not realigned"},
-     {"t": "Dates shifted", "b": "Map from Maximo attribute types", "s": "amber", "at": "Date and time mapping"},
-     {"t": "Multi-byte text", "b": "Measure byte lengths early", "s": "amber", "at": "Multi-byte text"},
-     {"t": "Circular logging left on", "b": "Archive logging, restore test, failover test", "s": "amber", "at": "circular logging was left on"}]}},
+ {"id": "06", "chapter": "Locks, Statistics and Page Sizes", "bar": "Locks and statistics", "narration":
+  "Now the difference your users will feel first. On ORACLE, readers never block writers. "
+  "On DB2, locks are real, they live in memory, and when the lock list fills, row locks can escalate to a whole table. "
+  "In a synthetic hospital example, a large month-end report ran at nine on the first morning. Twenty minutes later, screens froze across three sites. "
+  "The report held locks, they escalated, and the lock timeout was still minus one, which on DB2 means wait forever. "
+  "Users didn't get an error. They just waited. "
+  "Set a finite lock timeout, monitor escalations from day one, and move heavy reports to a read-only standby. "
+  "IBM's performance guidance also discusses registry settings that reduce lock contention. Test them against your own workload; don't copy them blindly. "
+  "Second: statistics. A freshly loaded DB2 database has none, and the optimiser guesses. The migration looks slow, and people blame the platform. "
+  "Run stats on every table and index, rebind the packages, and only then start performance testing. "
+  "Third: page sizes. DB2 stores a row inside one page. Wide, heavily customised tables need large pages, "
+  "and adding attributes later can fail if a table already sits near the limit. Check row widths before the move, and leave headroom.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "cards", "heading": "Synthetic example: frozen screens on the first morning", "end": "Set a finite lock timeout", "cols": 2, "items": [
+       {"t": "ORACLE", "b": "Readers never block writers", "s": "blue", "at": "readers never block writers"},
+       {"t": "DB2", "b": "Locks live in memory and can escalate to a whole table", "s": "amber", "at": "locks are real"},
+       {"t": "09:00 month-end report", "b": "09:20 screens froze across three sites", "s": "red", "at": "Twenty minutes later"},
+       {"t": "Lock timeout of minus one", "b": "On DB2: wait forever. No error.", "s": "red", "at": "the lock timeout was still minus one"}]},
+     {"kind": "cards", "heading": "Three fixes", "start": "Set a finite lock timeout", "end": "Second: statistics", "items": [
+       {"t": "Finite LOCKTIMEOUT", "s": "green", "at": "Set a finite lock timeout"},
+       {"t": "Monitor lock escalations", "b": "From day one", "s": "green", "at": "monitor escalations"},
+       {"t": "Reports on the HADR standby", "b": "Read-only", "s": "green", "at": "move heavy reports"}],
+      "note": "Registry settings from IBM's performance guidance: test against your own workload"},
+     {"kind": "cards", "heading": "Statistics and page sizes", "start": "Second: statistics", "cols": 2, "items": [
+       {"t": "No statistics after the load", "b": "The optimiser guesses; the platform gets the blame", "s": "amber", "at": "A freshly loaded DB2 database has none"},
+       {"t": "RUNSTATS, then rebind", "b": "RUNSTATS ON TABLE maximo.workorder WITH DISTRIBUTION AND DETAILED INDEXES ALL", "s": "green", "at": "Run stats on every table"},
+       {"t": "One row, one page", "b": "4K · 8K · 16K · 32K pages", "s": "amber", "at": "DB2 stores a row inside one page"},
+       {"t": "Check row widths", "b": "Before the move, and leave headroom", "s": "green", "at": "Check row widths"}]}]}},
 
- {"id": "10", "chapter": "Tips", "narration":
-  "A few tips from the guide. Never translate Maximo DDL: let Maximo build the schema, and move only data. "
-  "Compare MAXATTRIBUTE on both sides before loading anything, because most load failures trace back to metadata. "
-  "Generate sequence resets from MAXSEQUENCE with a query, and keep it in version control. "
-  "Run RUNSTATS straight after the load, before the first user logs in. "
-  "Set the DB2 workload setting for Maximo on day one. "
-  "Purge audit and logging tables before the move, the cheapest way to shorten the window. "
-  "And rehearse the rollback decision, not just the cutover.",
-  "visual": {"kind": "cards", "heading": "Tips", "cols": 3, "items": [
-     {"t": "Never translate DDL", "b": "Maximo builds the schema", "at": "Never translate Maximo DDL"},
-     {"t": "Compare MAXATTRIBUTE", "b": "Before loading anything", "at": "Compare MAXATTRIBUTE"},
-     {"t": "Scripted sequence resets", "b": "In version control", "at": "Generate sequence resets"},
-     {"t": "RUNSTATS after the load", "b": "Before the first user", "at": "Run RUNSTATS straight after"},
-     {"t": "Purge first", "b": "Audit and logging tables", "s": "green", "at": "Purge audit and logging"},
-     {"t": "Rehearse rollback", "b": "The decision, not just the cutover", "s": "navy", "at": "rehearse the rollback decision"}]}},
+ {"id": "07", "chapter": "Inside Maximo: Where ORACLE SQL Hides", "bar": "Where ORACLE SQL hides", "narration":
+  "Here's where ORACLE SQL hides inside Maximo. Relationship where clauses. Conditional expressions. Saved queries and start centre KPIs. "
+  "Escalation conditions, table domains, security restrictions, cron task parameters, automation scripts, and BIRT report data sets. "
+  "All of it moves as data, so the move succeeds, and the problem waits until someone uses it. "
+  "One search on the ORACLE source finds most of it. Classify every hit: works unchanged, rewrite, or retire. "
+  "Do the rewrites on ORACLE, before the move, and test them there. That takes the work off the cutover critical path. "
+  "A question we often hear: what about the sequences? "
+  "MAXSEQUENCE lists every sequence and the table it feeds. After the load, every sequence must restart above the highest value already used. "
+  "In one synthetic example, the reset ran before the final delta load. The first service request on Go-Live morning failed with a duplicate key. "
+  "The rule: reset sequences as the very last data step, add a safety margin, and keep the evidence. "
+  "One more that catches experienced teams. Maximo keeps database-specific system properties, the mxe.db family, in its own tables. "
+  "Copy them from ORACLE and DB2 receives ORACLE settings. Export them from a clean DB2 install before the load, and restore them after. "
+  "And check every attribute with search type text. On ORACLE it used ORACLE Text. "
+  "On DB2 it needs text search set up, or a switch to wildcard search. Otherwise the description search fails on the first morning.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "cards", "heading": "Where ORACLE SQL hides inside Maximo", "end": "One search on the ORACLE source", "cols": 3, "items": [
+       {"t": "MAXRELATIONSHIP", "b": "Relationship where clauses", "at": "Relationship where clauses"},
+       {"t": "CONDITION", "b": "Conditional expressions", "at": "Conditional expressions"},
+       {"t": "QUERY · KPIMAIN", "b": "Saved queries, start centre KPIs", "at": "Saved queries and start centre KPIs"},
+       {"t": "ESCALATION", "b": "Escalation conditions", "at": "Escalation conditions"},
+       {"t": "Domains, security, cron tasks", "b": "Table domains, restrictions, parameters", "at": "table domains"},
+       {"t": "AUTOSCRIPT · REPORTDESIGN", "b": "Automation scripts, BIRT data sets", "at": "automation scripts, and BIRT"}]},
+     {"kind": "window", "title": "One search on the ORACLE source", "start": "One search on the ORACLE source", "end": "A question we often hear", "rows": [
+       {"t": "NVL\\(  |  DECODE\\(  |  SYSDATE  |  ROWNUM  |  \\(\\+\\)  |  CONNECT BY", "s": "blue", "at": "One search on the ORACLE source"},
+       {"t": "Works unchanged", "s": "green", "at": "works unchanged"},
+       {"t": "Rewrite: on ORACLE, before the move", "s": "amber", "at": "Do the rewrites on ORACLE"},
+       {"t": "Retire", "at": "or retire"}],
+      "side": [{"t": "Off the critical path", "b": "Tested before cutover", "s": "green", "at": "cutover critical path"}]},
+     {"kind": "cards", "heading": "Sequences, properties and text search", "start": "A question we often hear", "cols": 3, "items": [
+       {"t": "Synthetic: duplicate key at 06:02", "b": "Sequence reset ran before the final delta", "s": "red", "at": "the reset ran before the final delta"},
+       {"t": "Reset sequences last", "b": "Above the highest value, with a margin, with evidence", "s": "green", "at": "reset sequences as the very last data step"},
+       {"t": "mxe.db properties", "b": "Copied from ORACLE: wrong settings", "s": "red", "at": "Copy them from ORACLE"},
+       {"t": "Clean DB2 properties", "b": "Export from a clean install, restore after the load", "s": "green", "at": "Export them from a clean DB2 install"},
+       {"t": "Search type text", "b": "ORACLE Text on the old side", "s": "amber", "at": "search type text"},
+       {"t": "Text search or wildcard", "b": "Or the description search fails on day one", "s": "green", "at": "needs text search set up"}]}]}},
 
- {"id": "11", "chapter": "Checklist", "narration":
-  "Here is a short checklist. Licence position for DB2 and Oracle confirmed in writing. Supported versions checked in the IBM software product compatibility report, known as the SPCR. "
-  "Sequencing option chosen and justified. PL/SQL inventory complete, with a decision per object. "
-  "Archive logging, backups and restores tested. Three timed rehearsals with reconciliation. "
-  "And rollback criteria agreed before cutover.",
-  "visual": {"kind": "check", "heading": "Checklist", "items": [
-     {"t": "Licence position confirmed in writing", "at": "Licence position for DB2"},
-     {"t": "Versions checked in the SPCR", "at": "Supported versions checked"},
-     {"t": "Sequencing option chosen and justified", "at": "Sequencing option chosen"},
-     {"t": "PL/SQL inventory, decision per object", "at": "PL/SQL inventory complete"},
-     {"t": "Archive logging, backups and restores tested", "at": "Archive logging, backups"},
-     {"t": "Three timed rehearsals with reconciliation", "at": "Three timed rehearsals"},
-     {"t": "Rollback criteria agreed", "at": "rollback criteria agreed"}]}},
+ {"id": "08", "chapter": "The Go-Live Morning Checklist", "bar": "Checklist", "narration":
+  "Let's bring it together. Here's the checklist we'd want signed before anyone switches the connection. "
+  "Identical software on both sides. Every stored SQL fragment searched and classified. Concatenations checked for NULL. "
+  "Date arithmetic rewritten with labelled durations. Hierarchies moved to ancestor tables. Search type text handled. "
+  "Lock timeout and escalation monitoring agreed. Row widths checked. Statistics refreshed and packages rebound. "
+  "Sequences reset after the final delta. Database properties restored from a clean install. Integrity Checker clean. "
+  "And every custom report compared on totals, not just opened. "
+  "A question we often hear: if I had to pick one habit? Compare business answers, not row counts. "
+  "None of the failures we looked at today produced an error during the move. "
+  "Every one was caught by asking the old and new systems the same business question.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "check", "heading": "Signed before anyone switches the connection", "end": "A question we often hear", "items": [
+       {"t": "Identical software on both sides", "at": "Identical software"},
+       {"t": "Stored SQL searched and classified", "at": "Every stored SQL fragment searched"},
+       {"t": "Concatenations checked for NULL", "at": "Concatenations checked"},
+       {"t": "Date arithmetic with labelled durations", "at": "Date arithmetic rewritten"},
+       {"t": "Hierarchies on ancestor tables", "at": "Hierarchies moved"},
+       {"t": "Search type text handled", "at": "Search type text handled"},
+       {"t": "Lock timeout and escalation monitoring", "at": "Lock timeout and escalation"},
+       {"t": "Row widths checked", "at": "Row widths checked"},
+       {"t": "Statistics refreshed, packages rebound", "at": "Statistics refreshed"},
+       {"t": "Sequences reset after the final delta", "at": "Sequences reset after"},
+       {"t": "Properties from a clean install", "at": "Database properties restored"},
+       {"t": "Integrity Checker clean", "at": "Integrity Checker clean"},
+       {"t": "Custom reports compared on totals", "at": "every custom report compared"}]},
+     {"kind": "cards", "heading": "If you pick one habit", "start": "A question we often hear", "cols": 2, "items": [
+       {"t": "Compare business answers", "b": "Not row counts", "s": "green", "at": "Compare business answers"},
+       {"t": "No errors during the move", "b": "Every failure caught by asking the same business question", "s": "navy", "at": "None of the failures"}]}]}},
 
- end_sec("12", 1,
-  "Read the full guide, with the effort template, the risk register and a worked example, at www.scaitechs.com, in Guides. "
-  "Next in the series, episode two: migrating BIRT and Cognos reports to Maximo Application Suite 9.2. Subscribe to follow the series. Thanks for watching."),
+ {"id": "09", "chapter": "Close", "narration":
+  "Same version first. Find the SQL stored as data. Reconcile business answers, not just rows. "
+  "The full guide, with every side-by-side example from this video, is at www.scaitechs.com, in Guides. "
+  "Subscribers can download the search scripts and the sequence reset procedure from the members' area. "
+  "Next in the series: discovery, before you move to Maximo Application Suite 9.2.",
+  "visual": {"kind": "cards", "heading": "Three takeaways", "items": [
+     {"t": "Same version first", "s": "blue", "at": "Same version first"},
+     {"t": "Find the SQL stored as data", "s": "amber", "at": "Find the SQL stored as data"},
+     {"t": "Reconcile business answers", "b": "Not just rows", "s": "green", "at": "Reconcile business answers"}]}},
+
+ E,
 ]
 add_disclaimer(EP)
