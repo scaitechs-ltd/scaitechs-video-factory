@@ -1,0 +1,880 @@
+1
+00:00:00,000 --> 00:00:04,755
+Moving to Maximo Application Suite 9.2.
+
+2
+00:00:04,755 --> 00:00:10,831
+Episode five: choosing the Maximo database on Azure.
+
+3
+00:00:10,831 --> 00:00:14,925
+DB2, ORACLE or SQL SERVER.
+
+4
+00:00:14,925 --> 00:00:18,121
+Most cloud designs start with the cluster and
+
+5
+00:00:18,121 --> 00:00:20,860
+treat the database as a detail.
+
+6
+00:00:20,860 --> 00:00:23,980
+For Maximo Manage, that order is backwards.
+
+7
+00:00:23,980 --> 00:00:27,557
+The database decides your recovery time, your licence bill,
+
+8
+00:00:27,557 --> 00:00:31,818
+your reporting options and how hard the migration will be.
+
+9
+00:00:31,818 --> 00:00:35,775
+In this episode we compare every way to host the
+
+10
+00:00:35,775 --> 00:00:37,829
+Maximo Manage database on Azure,
+
+11
+00:00:37,829 --> 00:00:40,264
+narrow them to four realistic options,
+
+12
+00:00:40,264 --> 00:00:43,080
+score them in a decision matrix, and
+
+13
+00:00:43,080 --> 00:00:46,656
+walk through five synthetic failures that show what goes
+
+14
+00:00:46,656 --> 00:00:50,156
+wrong when the choice is made by default.
+
+15
+00:00:50,156 --> 00:00:54,037
+A question we often hear: we're a Microsoft shop.
+
+16
+00:00:54,037 --> 00:00:56,776
+Isn't the answer obviously Azure SQL?
+
+17
+00:00:56,776 --> 00:00:59,896
+It depends which Azure SQL you mean.
+
+18
+00:00:59,896 --> 00:01:03,016
+One of them isn't supported at all.
+
+19
+00:01:03,016 --> 00:01:05,375
+Let's start with the rules.
+
+20
+00:01:05,375 --> 00:01:06,817
+Rule one.
+
+21
+00:01:06,817 --> 00:01:10,152
+IBM does not support changing the database
+
+22
+00:01:10,152 --> 00:01:12,495
+platform during the upgrade.
+
+23
+00:01:12,495 --> 00:01:16,190
+Its own example is ORACLE to DB2.
+
+24
+00:01:16,190 --> 00:01:19,074
+If you want a different database,
+
+25
+00:01:19,074 --> 00:01:23,311
+that's a separate migration, done either before the upgrade,
+
+26
+00:01:23,311 --> 00:01:27,907
+on Maximo 7.6.1, or after it, on Manage 9.2.
+
+27
+00:01:27,907 --> 00:01:29,349
+Rule two.
+
+28
+00:01:29,349 --> 00:01:32,233
+Maximo Manage supports the same three
+
+29
+00:01:32,233 --> 00:01:36,830
+database families as before: DB2, ORACLE and SQL SERVER.
+
+30
+00:01:36,830 --> 00:01:41,426
+So on Azure, the real question isn't which engine.
+
+31
+00:01:41,426 --> 00:01:46,023
+It's which hosting model of each engine is supported.
+
+32
+00:01:46,023 --> 00:01:48,817
+We use four labels throughout.
+
+33
+00:01:48,817 --> 00:01:52,512
+Supported, where an IBM document says so.
+
+34
+00:01:52,512 --> 00:01:54,044
+Tested and supported,
+
+35
+00:01:54,044 --> 00:01:58,641
+where Microsoft states that it and IBM tested it.
+
+36
+00:01:58,641 --> 00:02:03,237
+To confirm with IBM, where no public statement exists.
+
+37
+00:02:03,237 --> 00:02:05,130
+And not supported.
+
+38
+00:02:05,130 --> 00:02:08,465
+The Software Product Compatibility Report, the SPCR,
+
+39
+00:02:08,465 --> 00:02:11,709
+has the final word on versions.
+
+40
+00:02:11,709 --> 00:02:14,954
+Generate it for your exact release.
+
+41
+00:02:14,954 --> 00:02:17,345
+Here's the full list.
+
+42
+00:02:17,345 --> 00:02:21,575
+Azure SQL Database, single or elastic pool: excluded.
+
+43
+00:02:21,575 --> 00:02:24,977
+Microsoft's own architecture page says it isn't
+
+44
+00:02:24,977 --> 00:02:27,368
+supported for the suite.
+
+45
+00:02:27,368 --> 00:02:32,149
+It's the most tempting option for a Microsoft shop, and
+
+46
+00:02:32,149 --> 00:02:35,000
+the one to drop first.
+
+47
+00:02:35,000 --> 00:02:39,230
+Keep it for reporting marts, not for Manage.
+
+48
+00:02:39,230 --> 00:02:43,460
+SQL database in Microsoft Fabric is out too.
+
+49
+00:02:43,460 --> 00:02:47,782
+It shares the engine family Microsoft lists as unsupported,
+
+50
+00:02:47,782 --> 00:02:51,552
+and it's built for small software-as-a-service apps.
+
+51
+00:02:51,552 --> 00:02:54,494
+On ORACLE Database@Azure, avoid Autonomous Database,
+
+52
+00:02:54,494 --> 00:02:59,184
+which the community reports as not supported for Manage.
+
+53
+00:02:59,184 --> 00:03:02,034
+That leaves four realistic options.
+
+54
+00:03:02,034 --> 00:03:06,724
+DB2 inside the OpenShift cluster through the DB2U operator.
+
+55
+00:03:06,724 --> 00:03:09,575
+DB2 on Azure virtual machines.
+
+56
+00:03:09,575 --> 00:03:13,345
+ORACLE, on virtual machines or ORACLE Database@Azure.
+
+57
+00:03:13,345 --> 00:03:14,908
+And SQL SERVER,
+
+58
+00:03:14,908 --> 00:03:19,598
+as Azure SQL Managed Instance or on virtual machines.
+
+59
+00:03:19,598 --> 00:03:22,080
+A question we often hear:
+
+60
+00:03:22,080 --> 00:03:26,310
+which of those has the strongest support statement?
+
+61
+00:03:26,310 --> 00:03:27,322
+Two.
+
+62
+00:03:27,322 --> 00:03:31,092
+IBM documents the DB2U operator for Manage.
+
+63
+00:03:31,092 --> 00:03:34,954
+Microsoft states that it and IBM tested and
+
+64
+00:03:34,954 --> 00:03:36,885
+support Managed Instance.
+
+65
+00:03:36,885 --> 00:03:40,747
+Every virtual machine option runs a supported engine,
+
+66
+00:03:40,747 --> 00:03:44,609
+but the hosting model itself is still one
+
+67
+00:03:44,609 --> 00:03:47,000
+to confirm with IBM.
+
+68
+00:03:47,000 --> 00:03:51,035
+DB2U is IBM's default path and the most automated.
+
+69
+00:03:51,035 --> 00:03:54,754
+It also uses the DB2 entitlement in the suite,
+
+70
+00:03:54,754 --> 00:03:56,811
+so check your contract.
+
+71
+00:03:56,811 --> 00:04:00,846
+But it has one weakness that most designs miss.
+
+72
+00:04:00,846 --> 00:04:05,751
+When a node fails, the DB2 pod doesn't move to another node,
+
+73
+00:04:05,751 --> 00:04:08,679
+because of how stateful workloads and disk
+
+74
+00:04:08,679 --> 00:04:09,945
+attachments behave.
+
+75
+00:04:09,945 --> 00:04:14,454
+And a premium disk on a zonal machine can't follow the
+
+76
+00:04:14,454 --> 00:04:16,511
+pod into another zone.
+
+77
+00:04:16,511 --> 00:04:18,648
+In one synthetic example, a
+
+78
+00:04:18,648 --> 00:04:21,575
+database worker node failed at ten past
+
+79
+00:04:21,575 --> 00:04:23,632
+two in the morning.
+
+80
+00:04:23,632 --> 00:04:26,876
+Manage stayed down until twenty to six.
+
+81
+00:04:26,876 --> 00:04:30,515
+The night shift couldn't close safety-critical work orders.
+
+82
+00:04:30,515 --> 00:04:34,630
+The resilience test before go-live had only deleted the pod,
+
+83
+00:04:34,630 --> 00:04:37,557
+which restarted on the same healthy node,
+
+84
+00:04:37,557 --> 00:04:39,614
+so it proved nothing.
+
+85
+00:04:39,614 --> 00:04:44,124
+The fix was an HADR standby in a second zone, a
+
+86
+00:04:44,124 --> 00:04:45,865
+tested takeover runbook, and
+
+87
+00:04:45,865 --> 00:04:49,504
+a new test that powers off the node.
+
+88
+00:04:49,504 --> 00:04:52,431
+DB2 on virtual machines takes the database
+
+89
+00:04:52,431 --> 00:04:54,489
+out of the cluster.
+
+90
+00:04:54,489 --> 00:04:58,207
+A primary in one zone, a standby in another,
+
+91
+00:04:58,207 --> 00:05:00,343
+Pacemaker for automatic takeover, a
+
+92
+00:05:00,343 --> 00:05:03,271
+load balancer holding the virtual address, and
+
+93
+00:05:03,271 --> 00:05:06,198
+an auxiliary standby in a second region
+
+94
+00:05:06,198 --> 00:05:07,860
+for disaster recovery.
+
+95
+00:05:07,860 --> 00:05:09,205
+It's proven, and
+
+96
+00:05:09,205 --> 00:05:12,449
+its lifecycle is independent of OpenShift upgrades.
+
+97
+00:05:12,449 --> 00:05:15,772
+The price is skills: someone must own Pacemaker,
+
+98
+00:05:15,772 --> 00:05:17,433
+HADR and patching.
+
+99
+00:05:17,433 --> 00:05:19,965
+A question we often hear: and
+
+100
+00:05:19,965 --> 00:05:22,813
+the entitlement covers those virtual machines?
+
+101
+00:05:22,813 --> 00:05:25,266
+That's a question for IBM.
+
+102
+00:05:25,266 --> 00:05:28,589
+The licensing document for the previous release caps
+
+103
+00:05:28,589 --> 00:05:31,121
+DB2 Standard Edition per server, and
+
+104
+00:05:31,121 --> 00:05:33,969
+how standbys are counted isn't stated.
+
+105
+00:05:33,969 --> 00:05:36,026
+Get it in writing.
+
+106
+00:05:36,026 --> 00:05:37,742
+For an ORACLE estate,
+
+107
+00:05:37,742 --> 00:05:42,111
+ORACLE on Azure is the closest thing to a lift.
+
+108
+00:05:42,111 --> 00:05:44,607
+No conversion, the same skills, and
+
+109
+00:05:44,607 --> 00:05:47,805
+the upgrade stays the only big change.
+
+110
+00:05:47,805 --> 00:05:50,692
+Use virtual machines with Data Guard, or
+
+111
+00:05:50,692 --> 00:05:53,188
+ORACLE Database@Azure with the Exadata or
+
+112
+00:05:53,188 --> 00:05:54,514
+Base Database services,
+
+113
+00:05:54,514 --> 00:05:57,322
+after you have IBM's written position.
+
+114
+00:05:57,322 --> 00:05:58,960
+Two synthetic traps.
+
+115
+00:05:58,960 --> 00:06:02,627
+A port operator bought fast disks with generous performance,
+
+116
+00:06:02,627 --> 00:06:06,995
+and still waited four seconds to save a work order.
+
+117
+00:06:06,995 --> 00:06:10,272
+The virtual machine size had a lower disk
+
+118
+00:06:10,272 --> 00:06:15,420
+cap than the disks, and redo logs shared a volume with data.
+
+119
+00:06:15,420 --> 00:06:19,087
+The fix: a size with a higher cap, a
+
+120
+00:06:19,087 --> 00:06:22,363
+constrained vCPU variant to avoid extra licences, and
+
+121
+00:06:22,363 --> 00:06:24,391
+a dedicated redo volume.
+
+122
+00:06:24,391 --> 00:06:27,277
+And a food manufacturer passed technical review
+
+123
+00:06:27,277 --> 00:06:28,994
+with two ORACLE standbys,
+
+124
+00:06:28,994 --> 00:06:32,582
+while the licence model counted only the primary.
+
+125
+00:06:32,582 --> 00:06:36,560
+The licence review caught it three months before go-live.
+
+126
+00:06:36,560 --> 00:06:39,447
+Count every standby and every non-production copy
+
+127
+00:06:39,447 --> 00:06:41,475
+before you size anything.
+
+128
+00:06:41,475 --> 00:06:43,809
+For a SQL SERVER estate,
+
+129
+00:06:43,809 --> 00:06:47,441
+Managed Instance is the natural target: managed patching,
+
+130
+00:06:47,441 --> 00:06:48,046
+backups,
+
+131
+00:06:48,046 --> 00:06:52,023
+zone redundancy and native mirroring into Microsoft Fabric.
+
+132
+00:06:52,023 --> 00:06:56,519
+But one setting now matters more than any other: the
+
+133
+00:06:56,519 --> 00:06:57,902
+update policy.
+
+134
+00:06:57,902 --> 00:07:01,447
+Moving to a newer policy is one-way.
+
+135
+00:07:01,447 --> 00:07:04,646
+And the Always-up-to-date policy restores only to
+
+136
+00:07:04,646 --> 00:07:06,116
+another Always-up-to-date instance,
+
+137
+00:07:06,116 --> 00:07:09,228
+never to a boxed SQL SERVER.
+
+138
+00:07:09,228 --> 00:07:13,292
+The Azure portal now creates new instances with the
+
+139
+00:07:13,292 --> 00:07:15,194
+2025 policy by default,
+
+140
+00:07:15,194 --> 00:07:18,306
+while other tools default to 2022.
+
+141
+00:07:18,306 --> 00:07:21,851
+Set it explicitly in your infrastructure code.
+
+142
+00:07:21,851 --> 00:07:24,186
+In a synthetic example, a
+
+143
+00:07:24,186 --> 00:07:26,520
+university team chose Always-up-to-date to
+
+144
+00:07:26,520 --> 00:07:28,336
+get Fabric mirroring.
+
+145
+00:07:28,336 --> 00:07:29,373
+During acceptance,
+
+146
+00:07:29,373 --> 00:07:33,437
+IBM Support asked for a defect to be reproduced
+
+147
+00:07:33,437 --> 00:07:35,685
+on a certified version.
+
+148
+00:07:35,685 --> 00:07:38,365
+There was no way back.
+
+149
+00:07:38,365 --> 00:07:41,996
+They rebuilt the instance, reran the upgrade, and
+
+150
+00:07:41,996 --> 00:07:45,541
+fed reporting through pipelines instead of mirroring.
+
+151
+00:07:45,541 --> 00:07:49,950
+A question we often hear: so mirroring is risky?
+
+152
+00:07:49,950 --> 00:07:54,360
+Mirroring is useful, but test it with your data.
+
+153
+00:07:54,360 --> 00:07:56,262
+In another synthetic case,
+
+154
+00:07:56,262 --> 00:07:59,461
+mirroring skipped row-version columns and truncated long
+
+155
+00:07:59,461 --> 00:08:01,709
+descriptions over one megabyte.
+
+156
+00:08:01,709 --> 00:08:05,340
+A row-by-row comparison of fifty key tables caught
+
+157
+00:08:05,340 --> 00:08:08,020
+it during the reporting pilot.
+
+158
+00:08:08,020 --> 00:08:11,907
+The decision tree removes options that can't work.
+
+159
+00:08:11,907 --> 00:08:14,526
+The matrix ranks what's left.
+
+160
+00:08:14,526 --> 00:08:18,836
+Nine criteria, six options, scores from one to five.
+
+161
+00:08:18,836 --> 00:08:21,962
+The criteria are support certainty, operations effort,
+
+162
+00:08:21,962 --> 00:08:23,821
+resilience, licence exposure, reporting,
+
+163
+00:08:23,821 --> 00:08:26,525
+independence from OpenShift, exit flexibility, and
+
+164
+00:08:26,525 --> 00:08:29,144
+migration effort from your source.
+
+165
+00:08:29,144 --> 00:08:33,876
+Profile A: a Microsoft shop with a SQL SERVER source.
+
+166
+00:08:33,876 --> 00:08:37,003
+Managed Instance scores four point three five,
+
+167
+00:08:37,003 --> 00:08:39,622
+well ahead of the rest.
+
+168
+00:08:39,622 --> 00:08:40,974
+Clear answer.
+
+169
+00:08:40,974 --> 00:08:44,861
+Profile B: an ORACLE source, driven by cost.
+
+170
+00:08:44,861 --> 00:08:48,832
+Now the top four options sit within half a
+
+171
+00:08:48,832 --> 00:08:51,029
+point of each other.
+
+172
+00:08:51,029 --> 00:08:54,156
+That's normal for an ORACLE estate, and
+
+173
+00:08:54,156 --> 00:08:58,043
+it means the matrix has done its job.
+
+174
+00:08:58,043 --> 00:09:02,437
+The decision now rests on two facts you can obtain:
+
+175
+00:09:02,437 --> 00:09:06,408
+IBM's written support statement for each hosting model, and
+
+176
+00:09:06,408 --> 00:09:08,182
+real licence quotes.
+
+177
+00:09:08,182 --> 00:09:10,802
+Three rules keep it honest.
+
+178
+00:09:10,802 --> 00:09:15,534
+An option IBM won't confirm in writing leaves the matrix.
+
+179
+00:09:15,534 --> 00:09:18,660
+An option without tested automatic failover scores
+
+180
+00:09:18,660 --> 00:09:21,280
+two at most on resilience.
+
+181
+00:09:21,280 --> 00:09:23,984
+And licence scores come from quotes,
+
+182
+00:09:23,984 --> 00:09:26,603
+never from prices found online.
+
+183
+00:09:26,603 --> 00:09:32,602
+A question we often hear: can I use your scores as they are?
+
+184
+00:09:32,602 --> 00:09:36,067
+Use them as a starting point only.
+
+185
+00:09:36,067 --> 00:09:40,038
+Rescore with your own evidence, and record the weights,
+
+186
+00:09:40,038 --> 00:09:43,925
+scores and IBM answers in your design log.
+
+187
+00:09:43,925 --> 00:09:46,175
+We don't quote prices.
+
+188
+00:09:46,175 --> 00:09:49,724
+They change with region, agreement and negotiation.
+
+189
+00:09:49,724 --> 00:09:53,359
+What doesn't change is what drives the bill:
+
+190
+00:09:53,359 --> 00:09:56,128
+compute sized for peaks, standby copies,
+
+191
+00:09:56,128 --> 00:09:59,331
+licences counted under each vendor's cloud rules,
+
+192
+00:09:59,331 --> 00:10:01,235
+storage performance, backup retention,
+
+193
+00:10:01,235 --> 00:10:03,139
+rehearsal environments, people, and
+
+194
+00:10:03,139 --> 00:10:06,687
+extended support while the decision drags on.
+
+195
+00:10:06,687 --> 00:10:08,591
+Model three states: rehearsal,
+
+196
+00:10:08,591 --> 00:10:12,140
+steady state and a disaster recovery test.
+
+197
+00:10:12,140 --> 00:10:15,256
+Separate one-off costs from recurring ones.
+
+198
+00:10:15,256 --> 00:10:17,160
+And price the exit,
+
+199
+00:10:17,160 --> 00:10:19,929
+because an instance you can't restore
+
+200
+00:10:19,929 --> 00:10:22,612
+elsewhere has a cost too.
+
+201
+00:10:22,612 --> 00:10:25,382
+Then send IBM the written questions:
+
+202
+00:10:25,382 --> 00:10:27,719
+what the DB2 entitlement covers,
+
+203
+00:10:27,719 --> 00:10:30,921
+how standbys and test copies are counted,
+
+204
+00:10:30,921 --> 00:10:33,691
+which update policies are certified, and
+
+205
+00:10:33,691 --> 00:10:37,239
+whether your exact hosting model is supported.
+
+206
+00:10:37,239 --> 00:10:40,783
+Choose the database before the cluster, and
+
+207
+00:10:40,783 --> 00:10:44,231
+choose it with evidence, not defaults.
+
+208
+00:10:44,231 --> 00:10:46,722
+Drop what isn't supported.
+
+209
+00:10:46,722 --> 00:10:51,224
+Test real failures: power off nodes and fail zones,
+
+210
+00:10:51,224 --> 00:10:53,714
+don't just delete pods.
+
+211
+00:10:53,714 --> 00:10:58,599
+And decide with IBM's written answers and real quotes.
+
+212
+00:10:58,599 --> 00:11:03,101
+The full guide, with the comparison table, decision tree,
+
+213
+00:11:03,101 --> 00:11:06,645
+matrix and selection checklist, is at www.scaitechs.com,
+
+214
+00:11:06,645 --> 00:11:08,178
+in Guides.
+
+215
+00:11:08,178 --> 00:11:12,584
+This video is general information, not professional advice.
+
+216
+00:11:12,584 --> 00:11:15,649
+Always confirm details with the vendor's
+
+217
+00:11:15,649 --> 00:11:17,182
+official documentation.
+
+218
+00:11:17,182 --> 00:11:23,173
+Next in the series: choosing the Maximo database on AWS.
+
+219
+00:11:23,173 --> 00:11:28,628
+The voice is AI-generated and the examples are synthetic.
+
+220
+00:11:28,628 --> 00:11:30,875
+Thanks for watching.
+
