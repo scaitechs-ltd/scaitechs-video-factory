@@ -257,7 +257,7 @@ def synth_kokoro(ssml_path, mp3_path, voice, speed=None):
     import numpy as np, soundfile as sf
     if _PIPE is None:
         from kokoro import KPipeline
-        _PIPE = KPipeline(lang_code="b", repo_id="hexgrad/Kokoro-82M")  # 'b' = British English
+        _PIPE = KPipeline(lang_code={"it": "i"}.get(os.environ.get("TTS_LANG", "en"), "b"), repo_id="hexgrad/Kokoro-82M")  # 'b' = British English; TTS_LANG=it -> Italian (samples branch)
     blend, vspeed, _ = resolve_voice(voice)
     speed = speed or vspeed
     if len(blend) == 1 and abs(list(blend.values())[0] - 1.0) < 1e-9:
@@ -314,6 +314,15 @@ GEMINI_STYLE = (
     "'D B 2' is 'dee bee two'; 'JSON' is 'JAY-son'; 'SaaS' is 'sass'; 'Sky Tecks' is two words, 'sky' and 'tecks'; "
     "'Maximo' is 'MAX-ih-moh'; 'CAFM' is 'CAFF-em'; 'Azure' is 'AZH-er'; other acronyms such as API, REST, SQL, ETL "
     "and SLA are spelled letter by letter.\n\nTRANSCRIPT:\n")
+if os.environ.get("TTS_LANG") == "it":  # samples branch only: Italian narration (Academy Italia)
+    GEMINI_STYLE = (
+        "Narrate the transcript below for a professional technology explainer video. Read ONLY the transcript, never these notes.\n"
+        "Language and accent: native Italian, neutral standard Italian accent (no regional accent), as a calm, confident, warm "
+        "senior IT consultant speaking to Italian IT professionals. Natural, unhurried pace, clear articulation, a short pause at "
+        "each paragraph break.\nIT terms and product names stay in English and are pronounced the English way: go-live, cutover, "
+        "cloud, workflow, Maximo Application Suite, MRI Evolution, Power BI, IBM, DB2, ORACLE, SQL SERVER; 'Sky Tecks' is two "
+        "English words, 'sky' and 'tecks'.\n\nTRANSCRIPT:\n")
+
 
 
 def gemini_text(path):

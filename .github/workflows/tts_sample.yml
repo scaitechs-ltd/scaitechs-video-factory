@@ -40,7 +40,8 @@ jobs:
               out = f"samples/voices/{v.replace(':', '-').replace('+', '_')}"
               eng = "gemini" if v.startswith("gemini:") else "kokoro"
               rc = subprocess.run(["python3", "tools/tts.py", r["episode"], "--engine", eng, "--voice", v,
-                                   "--out-dir", out, "--all" if r.get("all") else "--force"]).returncode
+                                   "--out-dir", out, "--all" if r.get("all") else "--force"],
+                                  env=dict(os.environ, TTS_LANG=r.get("lang", "en"))).returncode
               print(f"{v}: exit {rc}", flush=True)
           PY
           ls -R samples/voices
