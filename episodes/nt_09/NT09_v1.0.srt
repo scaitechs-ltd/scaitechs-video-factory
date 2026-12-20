@@ -1,0 +1,908 @@
+1
+00:00:00,000 --> 00:00:02,285
+Workflows and Automation, episode three:
+
+2
+00:00:02,285 --> 00:00:06,600
+Migrating Workflows From IBM Maximo 7 to MRI Evolution.
+
+3
+00:00:06,600 --> 00:00:09,912
+In most migration plans, workflows get one line:
+
+4
+00:00:09,912 --> 00:00:11,568
+reconfigure in target.
+
+5
+00:00:11,568 --> 00:00:16,379
+That line hides some of the hardest work in the programme.
+
+6
+00:00:16,379 --> 00:00:18,430
+Here's the uncomfortable truth.
+
+7
+00:00:18,430 --> 00:00:20,086
+Workflows don't migrate.
+
+8
+00:00:20,086 --> 00:00:24,187
+No tool reads a Maximo process and writes an MRI
+
+9
+00:00:24,187 --> 00:00:27,105
+Evolution configuration, and there shouldn't be one,
+
+10
+00:00:27,105 --> 00:00:31,521
+because the two products model a process in different ways.
+
+11
+00:00:31,521 --> 00:00:34,754
+What you migrate is the business intent.
+
+12
+00:00:34,754 --> 00:00:38,461
+Who decides, on what evidence, within what time, and
+
+13
+00:00:38,461 --> 00:00:40,117
+what happens next.
+
+14
+00:00:40,117 --> 00:00:42,246
+A question we often hear:
+
+15
+00:00:42,246 --> 00:00:45,480
+so we just rebuild everything from scratch?
+
+16
+00:00:45,480 --> 00:00:48,398
+You rebuild what the business still needs,
+
+17
+00:00:48,398 --> 00:00:52,420
+in the way the target is designed to work.
+
+18
+00:00:52,420 --> 00:00:56,836
+Usually that's a lot less than what you have today.
+
+19
+00:00:56,836 --> 00:00:58,177
+In this episode,
+
+20
+00:00:58,177 --> 00:01:02,278
+we'll find every rule hidden in a Maximo 7 system,
+
+21
+00:01:02,278 --> 00:01:06,379
+decide which ones still matter, map them to the target,
+
+22
+00:01:06,379 --> 00:01:09,297
+handle the records caught halfway through a
+
+23
+00:01:09,297 --> 00:01:11,032
+process at cutover, and
+
+24
+00:01:11,032 --> 00:01:13,950
+prove after go-live that the new system
+
+25
+00:01:13,950 --> 00:01:16,000
+makes the same decisions.
+
+26
+00:01:16,000 --> 00:01:20,006
+In Maximo 7, a workflow is an explicit graph.
+
+27
+00:01:20,006 --> 00:01:22,912
+Start, task, condition, wait and stop nodes,
+
+28
+00:01:22,912 --> 00:01:25,739
+joined by lines that carry actions.
+
+29
+00:01:25,739 --> 00:01:27,467
+Around it sit escalations,
+
+30
+00:01:27,467 --> 00:01:29,902
+automation scripts and status rules.
+
+31
+00:01:29,902 --> 00:01:33,123
+MRI Evolution comes from a different family.
+
+32
+00:01:33,123 --> 00:01:36,029
+It was previously Concept Evolution, from FSI,
+
+33
+00:01:36,029 --> 00:01:39,249
+which MRI Software acquired in twenty twenty-one.
+
+34
+00:01:39,249 --> 00:01:41,370
+MRI's public material describes helpdesk,
+
+35
+00:01:41,370 --> 00:01:43,883
+planned maintenance, SLA monitoring, automated escalation,
+
+36
+00:01:43,883 --> 00:01:46,318
+mobile apps and open APIs.
+
+37
+00:01:46,318 --> 00:01:49,617
+Its public procurement listing says administrators add and
+
+38
+00:01:49,617 --> 00:01:52,444
+edit workflows through configuration, without programming.
+
+39
+00:01:52,444 --> 00:01:56,136
+So much of what Maximo expresses as nodes, the
+
+40
+00:01:56,136 --> 00:01:58,649
+target expresses as configuration of approvals,
+
+41
+00:01:58,649 --> 00:02:00,692
+statuses, SLAs and notifications.
+
+42
+00:02:00,692 --> 00:02:04,697
+The exact options depend on your release and modules.
+
+43
+00:02:04,697 --> 00:02:07,211
+Confirm them with your configurator before
+
+44
+00:02:07,211 --> 00:02:08,860
+you design anything.
+
+45
+00:02:08,860 --> 00:02:10,981
+A question we often hear:
+
+46
+00:02:10,981 --> 00:02:13,494
+isn't configuration without code more limited
+
+47
+00:02:13,494 --> 00:02:15,929
+than a full workflow engine?
+
+48
+00:02:15,929 --> 00:02:19,149
+In some places, yes, and that's healthy.
+
+49
+00:02:19,149 --> 00:02:22,841
+A configurable approval with a threshold and a time
+
+50
+00:02:22,841 --> 00:02:24,962
+limit is easier to change,
+
+51
+00:02:24,962 --> 00:02:29,046
+easier to test and easier to hand over than a
+
+52
+00:02:29,046 --> 00:02:30,303
+seventeen-node graph.
+
+53
+00:02:30,303 --> 00:02:33,602
+Where the target really can't express a rule,
+
+54
+00:02:33,602 --> 00:02:38,000
+agree the alternative early, not in the last test cycle.
+
+55
+00:02:38,000 --> 00:02:42,019
+The first mistake is to count only workflow processes.
+
+56
+00:02:42,019 --> 00:02:47,298
+A user who says it goes to the area manager when the quote
+
+57
+00:02:47,298 --> 00:02:51,790
+is over the limit doesn't care whether that's a task node,
+
+58
+00:02:51,790 --> 00:02:54,232
+an escalation or a script.
+
+59
+00:02:54,232 --> 00:02:56,281
+Inventory all of them.
+
+60
+00:02:56,281 --> 00:02:57,621
+In our experience,
+
+61
+00:02:57,621 --> 00:03:02,033
+escalations and scripts carry about half of the real rules.
+
+62
+00:03:02,033 --> 00:03:03,294
+Then measure.
+
+63
+00:03:03,294 --> 00:03:06,998
+The most valuable query in the whole discovery reads
+
+64
+00:03:06,998 --> 00:03:09,913
+WFTRANSACTION and counts routing events per node
+
+65
+00:03:09,913 --> 00:03:11,962
+over the last year.
+
+66
+00:03:11,962 --> 00:03:15,665
+It shows which branches the business really uses, and
+
+67
+00:03:15,665 --> 00:03:18,502
+which exist only on the diagram.
+
+68
+00:03:18,502 --> 00:03:20,945
+Do the same for statuses.
+
+69
+00:03:20,945 --> 00:03:24,648
+Read the status history in WOSTATUS and build the
+
+70
+00:03:24,648 --> 00:03:26,303
+real transition matrix.
+
+71
+00:03:26,303 --> 00:03:30,007
+It's almost always simpler than the documented one, and
+
+72
+00:03:30,007 --> 00:03:32,134
+it's the matrix you'll map,
+
+73
+00:03:32,134 --> 00:03:35,759
+not the one in the old design document.
+
+74
+00:03:35,759 --> 00:03:37,886
+A question we often hear:
+
+75
+00:03:37,886 --> 00:03:41,905
+why not just ask the users what they do?
+
+76
+00:03:41,905 --> 00:03:43,560
+Ask them too.
+
+77
+00:03:43,560 --> 00:03:46,869
+But the database never forgets a branch, and
+
+78
+00:03:46,869 --> 00:03:50,100
+it never remembers one that didn't happen.
+
+79
+00:03:50,100 --> 00:03:54,523
+Every item in the inventory gets one of four decisions.
+
+80
+00:03:54,523 --> 00:03:58,155
+Keep: the rule must exist in the target.
+
+81
+00:03:58,155 --> 00:04:02,183
+Simplify: keep the intent, drop the branches nobody uses.
+
+82
+00:04:02,183 --> 00:04:04,710
+Replace: the target does it natively,
+
+83
+00:04:04,710 --> 00:04:08,343
+often with an SLA or an approval setting.
+
+84
+00:04:08,343 --> 00:04:11,186
+Retire: it isn't needed any more.
+
+85
+00:04:11,186 --> 00:04:13,318
+In a synthetic university example,
+
+86
+00:04:13,318 --> 00:04:16,635
+nine of twenty-six processes hadn't started a single
+
+87
+00:04:16,635 --> 00:04:19,478
+instance in more than a year.
+
+88
+00:04:19,478 --> 00:04:23,506
+Three belonged to a building programme that had finished.
+
+89
+00:04:23,506 --> 00:04:24,454
+Retiring them,
+
+90
+00:04:24,454 --> 00:04:27,376
+merging similar approvals and replacing reminders with
+
+91
+00:04:27,376 --> 00:04:30,693
+SLA thresholds cut the workflow configuration effort by
+
+92
+00:04:30,693 --> 00:04:32,746
+about forty per cent.
+
+93
+00:04:32,746 --> 00:04:34,484
+For everything you keep,
+
+94
+00:04:34,484 --> 00:04:37,327
+write a one-page business intent card.
+
+95
+00:04:37,327 --> 00:04:40,249
+Trigger, decision, decision maker, evidence, time limit,
+
+96
+00:04:40,249 --> 00:04:43,566
+what happens on approval and on rejection, the
+
+97
+00:04:43,566 --> 00:04:45,619
+exceptions and the volume.
+
+98
+00:04:45,619 --> 00:04:48,462
+No node names, no table names.
+
+99
+00:04:48,462 --> 00:04:52,885
+It becomes the specification and the source of your tests.
+
+100
+00:04:52,885 --> 00:04:57,307
+A question we often hear: who should sign the card?
+
+101
+00:04:57,307 --> 00:05:00,150
+The process owner, not the project.
+
+102
+00:05:00,150 --> 00:05:02,677
+If nobody will sign a card,
+
+103
+00:05:02,677 --> 00:05:07,100
+that's usually the clearest sign the process can be retired.
+
+104
+00:05:07,100 --> 00:05:10,322
+Here's a synthetic reactive job quote approval.
+
+105
+00:05:10,322 --> 00:05:14,723
+In Maximo 7: seventeen nodes, two escalations and a script.
+
+106
+00:05:14,723 --> 00:05:18,339
+Emergencies are approved at once and reviewed later.
+
+107
+00:05:18,339 --> 00:05:22,740
+A wait node holds the job until a quote arrives.
+
+108
+00:05:22,740 --> 00:05:25,569
+Above ten thousand, a second approver.
+
+109
+00:05:25,569 --> 00:05:28,399
+Rejections go back to the supplier.
+
+110
+00:05:28,399 --> 00:05:32,485
+In the target design, the wait node becomes a status:
+
+111
+00:05:32,485 --> 00:05:33,429
+awaiting quote,
+
+112
+00:05:33,429 --> 00:05:36,336
+changed when the supplier submits through the
+
+113
+00:05:36,336 --> 00:05:38,773
+portal or a mobile app.
+
+114
+00:05:38,773 --> 00:05:41,681
+The two task nodes become approval steps
+
+115
+00:05:41,681 --> 00:05:43,724
+with a value threshold.
+
+116
+00:05:43,724 --> 00:05:47,732
+The escalations become time limits on the approval step.
+
+117
+00:05:47,732 --> 00:05:50,247
+And the script that blocked completion
+
+118
+00:05:50,247 --> 00:05:52,291
+becomes a status rule.
+
+119
+00:05:52,291 --> 00:05:57,085
+A question we often hear: that's not a copy at all.
+
+120
+00:05:57,085 --> 00:05:59,521
+It isn't meant to be.
+
+121
+00:05:59,521 --> 00:06:01,250
+It's the same intent,
+
+122
+00:06:01,250 --> 00:06:05,259
+expressed with the tools the target is built around.
+
+123
+00:06:05,259 --> 00:06:09,660
+Nine paths through a graph become six business test cases.
+
+124
+00:06:09,660 --> 00:06:11,703
+And test the edges.
+
+125
+00:06:11,703 --> 00:06:14,533
+What happens at exactly ten thousand?
+
+126
+00:06:14,533 --> 00:06:18,148
+Is the rule above, or at or above?
+
+127
+00:06:18,148 --> 00:06:21,449
+Run the same cases on Maximo during discovery,
+
+128
+00:06:21,449 --> 00:06:23,964
+write down what really happens, and
+
+129
+00:06:23,964 --> 00:06:26,400
+let the process owner choose.
+
+130
+00:06:26,400 --> 00:06:30,391
+Now the part that goes wrong on cutover weekend.
+
+131
+00:06:30,391 --> 00:06:34,383
+Some records will be halfway through a Maximo workflow.
+
+132
+00:06:34,383 --> 00:06:36,417
+Those instances can't move.
+
+133
+00:06:36,417 --> 00:06:40,409
+You need a rule for every one of them.
+
+134
+00:06:40,409 --> 00:06:41,661
+First, statuses.
+
+135
+00:06:41,661 --> 00:06:44,478
+Map from the real transition matrix.
+
+136
+00:06:44,478 --> 00:06:46,122
+Many-to-one is fine.
+
+137
+00:06:46,122 --> 00:06:49,722
+One-to-many needs a written rule on other fields.
+
+138
+00:06:49,722 --> 00:06:53,400
+And replace a crowd of waiting statuses with one
+
+139
+00:06:53,400 --> 00:06:56,217
+hold status and a reason code.
+
+140
+00:06:56,217 --> 00:06:59,817
+For records in flight, there are four options.
+
+141
+00:06:59,817 --> 00:07:00,365
+Drain:
+
+142
+00:07:00,365 --> 00:07:03,261
+stop new starts before cutover and push
+
+143
+00:07:03,261 --> 00:07:04,904
+approvals to completion.
+
+144
+00:07:04,904 --> 00:07:08,974
+Map to status: migrate the record at the equivalent step,
+
+145
+00:07:08,974 --> 00:07:11,400
+assigned to the right approver.
+
+146
+00:07:11,400 --> 00:07:14,217
+Re-create: start the target process again.
+
+147
+00:07:14,217 --> 00:07:17,817
+Or a manual list, for very low volumes.
+
+148
+00:07:17,817 --> 00:07:19,148
+Whatever you choose,
+
+149
+00:07:19,148 --> 00:07:21,261
+extract the active assignments from
+
+150
+00:07:21,261 --> 00:07:23,374
+WFASSIGNMENT at the freeze point,
+
+151
+00:07:23,374 --> 00:07:25,878
+keep the extract as evidence, and
+
+152
+00:07:25,878 --> 00:07:29,165
+run it again after the final delta to
+
+153
+00:07:29,165 --> 00:07:30,809
+prove nothing moved.
+
+154
+00:07:30,809 --> 00:07:33,313
+In a synthetic retail chain, a
+
+155
+00:07:33,313 --> 00:07:37,304
+hundred and forty store repair approvals were in flight.
+
+156
+00:07:37,304 --> 00:07:39,809
+Each was migrated as awaiting approval,
+
+157
+00:07:39,809 --> 00:07:42,313
+assigned to the regional approver, and
+
+158
+00:07:42,313 --> 00:07:44,426
+kept its original request date,
+
+159
+00:07:44,426 --> 00:07:47,243
+so that SLA reporting stayed honest.
+
+160
+00:07:47,243 --> 00:07:48,965
+On Monday morning, the
+
+161
+00:07:48,965 --> 00:07:51,783
+target queue matched the extract exactly.
+
+162
+00:07:51,783 --> 00:07:55,774
+A question we often hear: and the workflow history?
+
+163
+00:07:55,774 --> 00:07:57,417
+Millions of rows.
+
+164
+00:07:57,417 --> 00:08:00,626
+It's rarely worth loading as structured history.
+
+165
+00:08:00,626 --> 00:08:03,130
+Summarise approvals into job notes where
+
+166
+00:08:03,130 --> 00:08:04,852
+users need the context,
+
+167
+00:08:04,852 --> 00:08:08,139
+archive the rest in a read-only store, and
+
+168
+00:08:08,139 --> 00:08:10,565
+agree retention with audit first.
+
+169
+00:08:10,565 --> 00:08:12,287
+Approvals for regulated work,
+
+170
+00:08:12,287 --> 00:08:14,791
+such as statutory inspections or permits,
+
+171
+00:08:14,791 --> 00:08:18,000
+may need to stay retrievable for years.
+
+172
+00:08:18,000 --> 00:08:21,197
+Counting migrated rows proves the data arrived.
+
+173
+00:08:21,197 --> 00:08:25,564
+It doesn't prove the new system makes the same decisions.
+
+174
+00:08:25,564 --> 00:08:27,279
+For each intent card,
+
+175
+00:08:27,279 --> 00:08:30,476
+ask both systems the same business questions.
+
+176
+00:08:30,476 --> 00:08:33,673
+How many jobs await approval, by site?
+
+177
+00:08:33,673 --> 00:08:37,260
+How many approvals breached two days last month?
+
+178
+00:08:37,260 --> 00:08:40,067
+Which approvers hold the most items?
+
+179
+00:08:40,067 --> 00:08:42,562
+In a synthetic airport example, a
+
+180
+00:08:42,562 --> 00:08:45,837
+wait node held airside works until a permit
+
+181
+00:08:45,837 --> 00:08:47,864
+arrived from another system.
+
+182
+00:08:47,864 --> 00:08:51,529
+The target design used an awaiting permit status, a
+
+183
+00:08:51,529 --> 00:08:54,804
+rule that blocks progress without a permit reference
+
+184
+00:08:54,804 --> 00:08:56,909
+received through web services, and
+
+185
+00:08:56,909 --> 00:09:00,496
+an SLA alert if the permit is late.
+
+186
+00:09:00,496 --> 00:09:03,381
+They tested the offline case too: a
+
+187
+00:09:03,381 --> 00:09:07,436
+technician on the apron can't start the job until the
+
+188
+00:09:07,436 --> 00:09:09,074
+permit has synchronised.
+
+189
+00:09:09,074 --> 00:09:12,660
+Then watch the first weeks on real volumes.
+
+190
+00:09:12,660 --> 00:09:14,376
+Check that SLA breaches,
+
+191
+00:09:14,376 --> 00:09:17,261
+reminders and notifications fire as designed, and
+
+192
+00:09:17,261 --> 00:09:21,238
+take the chance to remove the emails nobody reads.
+
+193
+00:09:21,238 --> 00:09:23,733
+Differences between the two answers aren't
+
+194
+00:09:23,733 --> 00:09:25,370
+failures by themselves.
+
+195
+00:09:25,370 --> 00:09:27,398
+Some are deliberate simplifications.
+
+196
+00:09:27,398 --> 00:09:31,063
+But every difference must be explained and signed off,
+
+197
+00:09:31,063 --> 00:09:32,700
+not just noted.
+
+198
+00:09:32,700 --> 00:09:34,768
+Let's bring it together.
+
+199
+00:09:34,768 --> 00:09:38,110
+Here's the checklist we'd want signed before the
+
+200
+00:09:38,110 --> 00:09:39,383
+cutover weekend.
+
+201
+00:09:39,383 --> 00:09:42,247
+Every mechanism inventoried, not just processes.
+
+202
+00:09:42,247 --> 00:09:44,713
+Usage and branch traffic measured.
+
+203
+00:09:44,713 --> 00:09:47,179
+A real status transition matrix.
+
+204
+00:09:47,179 --> 00:09:48,850
+Every item classified.
+
+205
+00:09:48,850 --> 00:09:53,305
+One intent card per kept process, signed by its owner.
+
+206
+00:09:53,305 --> 00:09:57,362
+Status mapping shared early with the data migration team.
+
+207
+00:09:57,362 --> 00:10:00,226
+Roles mapped to positions, not people.
+
+208
+00:10:00,226 --> 00:10:04,284
+A rule for every record in flight, rehearsed twice.
+
+209
+00:10:04,284 --> 00:10:06,829
+And business questions answered by both
+
+210
+00:10:06,829 --> 00:10:08,500
+systems after go-live.
+
+211
+00:10:08,500 --> 00:10:10,966
+Three ideas to take away.
+
+212
+00:10:10,966 --> 00:10:13,035
+Migrate intent, not diagrams.
+
+213
+00:10:13,035 --> 00:10:15,103
+Measure before you map.
+
+214
+00:10:15,103 --> 00:10:18,762
+Decide the fate of every record in flight.
+
+215
+00:10:18,762 --> 00:10:22,104
+The voice in this video is synthetic, and
+
+216
+00:10:22,104 --> 00:10:24,172
+every example is invented.
+
+217
+00:10:24,172 --> 00:10:26,320
+This video is general information,
+
+218
+00:10:26,320 --> 00:10:28,786
+not professional or legal advice.
+
+219
+00:10:28,786 --> 00:10:32,127
+Always confirm details with official guidance and the
+
+220
+00:10:32,127 --> 00:10:33,400
+vendor's documentation.
+
+221
+00:10:33,400 --> 00:10:37,730
+Read the full article with the discovery queries and the
+
+222
+00:10:37,730 --> 00:10:41,144
+intent card template at www.scaitechs.com, in Insights.
+
+223
+00:10:41,144 --> 00:10:44,558
+That completes the Workflows and Automation series.
+
+224
+00:10:44,558 --> 00:10:48,056
+Watch the other episodes in the playlist, and
+
+225
+00:10:48,056 --> 00:10:51,470
+see our related series on the channel.
+
+226
+00:10:51,470 --> 00:10:54,051
+Subscribe to follow the series.
+
+227
+00:10:54,051 --> 00:10:55,800
+Thanks for watching.
+
