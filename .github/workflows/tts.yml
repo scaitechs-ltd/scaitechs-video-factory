@@ -96,7 +96,15 @@ jobs:
           git add -A episodes status/tts_usage.json tools/voices.json
           if git diff --cached --quiet; then echo "No audio changes"; exit 0; fi
           git commit -m "Narration recorded for: ${{ steps.eps.outputs.list }} [tts]"
-          for i in 1 2 3 4 5 6 7 8 9 10; do git pull --rebase && git push && break; sleep $((i*6)); done
+          # 20 Dec 2026: many runs push at once and all touch status/tts_usage.json; replay our commit with our side winning
+          # on conflicts, retry with jitter, and FAIL loudly if the audio never reaches the branch (no silent loss)
+          ok=0
+          for i in $(seq 1 25); do
+            git rebase --abort 2>/dev/null || true
+            git pull -q --rebase -X theirs origin ${{ github.ref_name }} && git push -q origin HEAD:${{ github.ref_name }} && { ok=1; break; }
+            sleep $(( (RANDOM % 15) + i*4 ))
+          done
+          if [ "$ok" != "1" ]; then echo "::error::narration recorded but could not be pushed after 25 tries"; exit 1; fi
 
       - name: Pronunciation gate (phonemes + listening check)
         if: steps.eps.outputs.list != ''
