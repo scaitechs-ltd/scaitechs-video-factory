@@ -34,7 +34,7 @@ Review the attached video (a reduced review copy: 960x540, 2 frames per second, 
 8. Product names never abbreviated on screen or in captions (for example "Maximo Application Suite", not "MAS").
 
 Known false flags (do NOT report these):
-- House rule (12 Dec 2026): the narration does NOT open with the company name (the title slide shows it); wherever the company name is spoken it is pronounced "Sky Teck" (web address "Sky Teck dot com"). Flag it if the narration opens with the company name or spells it out letter by letter; do not flag the "Sky Teck" pronunciation itself.
+- House rule (12 Dec 2026): the narration does NOT open with the company name (the title slide shows it); wherever the company name is spoken it is pronounced "Sky Tecks" (web address "Sky Tecks dot com"). Flag it if the narration opens with the company name or spells it out letter by letter; do not flag the "Sky Tecks" pronunciation itself.
 - MAS92_Ep09: on the Checklist slide item 1 lights at 08:21.0, exactly at its audio onset (measured on the full-quality file); it is in sync.
 - Maximo uses database sequences (MAXSEQUENCE), not DB2 identity columns; statements about resetting sequences are correct.
 - Deliberate pauses between sections are fine.

@@ -41,10 +41,10 @@ AZURE_VOICE = "en-GB-RyanNeural"
 # ---------------------------------------------------------------- helpers
 # ---------------------------------------------------------------- house pronunciation lexicon (12 Dec 2026, Flavio)
 # One rule for every video, applied to the SSML just before synthesis (and in the change hash):
-#  - the company name is always said "Sky Teck", never spelled out: <sub alias="Sky Teck">SCAITECHS</sub>;
-#    web addresses say "Sky Teck dot com"; Kokoro receives the alias text.
+#  - the company name is always said "Sky Tecks", never spelled out: <sub alias="Sky Tecks">SCAITECHS</sub>;
+#    web addresses say "Sky Tecks dot com"; Kokoro receives the alias text.
 #  - a narration never opens with the company name: a leading spoken "SCAITECHS." is removed (the title slide shows it).
-BRAND = "Sky Teck"
+BRAND = "Sky Tecks"  # 20 Dec 2026 (Flavio): final S always pronounced
 
 
 # IT pronunciation dictionary (13 Dec 2026, Flavio: "Go Leave", "Db2" and "Agile" were read wrongly; narration
@@ -174,7 +174,7 @@ def synth_azure(ssml_path, mp3_path, key, region, voice=None):
 # ---------------------------------------------------------------- Kokoro
 _PIPE = None
 # Azure-style aliases that read badly through Kokoro's phonemiser.
-KOKORO_FIX = {"SKY-techs": "Sky Teck", "Sky techs": "Sky Teck"}
+KOKORO_FIX = {"SKY-techs": "Sky Tecks", "Sky techs": "Sky Tecks", "Sky Tecks": "Sky Tecks"}
 
 # Kokoro-only readings, applied to the final spoken text so words inside <sub alias> are covered too (13 Dec 2026:
 # Maximo was read "mak-SIM-oh"). (regex, British misaki phonemes)
@@ -311,7 +311,7 @@ GEMINI_STYLE = (
     "senior IT consultant and solution architect explaining to other IT professionals. Natural, unhurried pace, clear "
     "articulation, warm but authoritative, no exaggerated emotion; a short natural pause at each paragraph break.\n"
     "Pronunciation: 'go-live' is said 'go LYVE' (rhymes with 'drive', never 'go leave'); 'Agile' is 'AJ-ile'; "
-    "'D B 2' is 'dee bee two'; 'JSON' is 'JAY-son'; 'SaaS' is 'sass'; 'Sky Teck' is two words, 'sky' and 'tech'; "
+    "'D B 2' is 'dee bee two'; 'JSON' is 'JAY-son'; 'SaaS' is 'sass'; 'Sky Tecks' is two words, 'sky' and 'tecks'; "
     "'Maximo' is 'MAX-ih-moh'; 'CAFM' is 'CAFF-em'; 'Azure' is 'AZH-er'; other acronyms such as API, REST, SQL, ETL "
     "and SLA are spelled letter by letter.\n\nTRANSCRIPT:\n")
 
