@@ -1,0 +1,864 @@
+1
+00:00:00,000 --> 00:00:06,249
+Building Safety and Asset Data, episode six: Worked Example:
+
+2
+00:00:06,249 --> 00:00:11,700
+Golden Thread Data for Twelve High-Rise Blocks.
+
+3
+00:00:11,700 --> 00:00:15,494
+Today's example is synthetic, built for teaching.
+
+4
+00:00:15,494 --> 00:00:18,455
+It doesn't describe any real organisation,
+
+5
+00:00:18,455 --> 00:00:20,399
+building or person.
+
+6
+00:00:20,399 --> 00:00:23,730
+But the problem will feel familiar.
+
+7
+00:00:23,730 --> 00:00:27,617
+A housing association manages around nine thousand homes,
+
+8
+00:00:27,617 --> 00:00:31,873
+including twelve blocks of eight to sixteen storeys.
+
+9
+00:00:31,873 --> 00:00:35,297
+Maintenance runs in Maximo 7.6.1.2 on ORACLE,
+
+10
+00:00:35,297 --> 00:00:39,184
+with an upgrade to Maximo Application Suite 9.2
+
+11
+00:00:39,184 --> 00:00:42,052
+on DB2 planned next year.
+
+12
+00:00:42,052 --> 00:00:45,014
+Certificates sit in a separate library,
+
+13
+00:00:45,014 --> 00:00:47,882
+filed by contractor and date.
+
+14
+00:00:47,882 --> 00:00:52,694
+A trial request asked for the full maintenance history of
+
+15
+00:00:52,694 --> 00:00:57,414
+the fire doors on floor nine of block four.
+
+16
+00:00:57,414 --> 00:01:03,059
+It took three people four days, and there were still gaps.
+
+17
+00:01:03,059 --> 00:01:05,557
+A question we often hear:
+
+18
+00:01:05,557 --> 00:01:09,351
+so they bought a golden thread platform?
+
+19
+00:01:09,351 --> 00:01:11,757
+No budget this year.
+
+20
+00:01:11,757 --> 00:01:13,793
+Standard product features only,
+
+21
+00:01:13,793 --> 00:01:17,217
+changes that must survive the upgrade, and
+
+22
+00:01:17,217 --> 00:01:21,474
+no major process change for the contractor mid-contract.
+
+23
+00:01:21,474 --> 00:01:24,805
+Those constraints shape everything that follows.
+
+24
+00:01:24,805 --> 00:01:27,784
+Briefly, the legal backdrop in England.
+
+25
+00:01:27,784 --> 00:01:29,191
+In occupation, a
+
+26
+00:01:29,191 --> 00:01:33,080
+building with at least two residential units is a
+
+27
+00:01:33,080 --> 00:01:36,969
+higher-risk building if it's at least eighteen metres tall
+
+28
+00:01:36,969 --> 00:01:39,948
+or has at least seven storeys.
+
+29
+00:01:39,948 --> 00:01:42,182
+Government guidance says golden thread
+
+30
+00:01:42,182 --> 00:01:45,658
+information must be digital, secure, available when needed,
+
+31
+00:01:45,658 --> 00:01:50,292
+usable, and a single source of truth, with version control.
+
+32
+00:01:50,292 --> 00:01:50,871
+Separately,
+
+33
+00:01:50,871 --> 00:01:54,346
+in residential buildings with storeys over eleven metres,
+
+34
+00:01:54,346 --> 00:01:57,822
+the fire safety regulations require quarterly checks of
+
+35
+00:01:57,822 --> 00:02:00,883
+fire doors in the common parts, and
+
+36
+00:02:00,883 --> 00:02:04,359
+annual checks of flat entrance doors on a
+
+37
+00:02:04,359 --> 00:02:05,352
+best-endeavour basis,
+
+38
+00:02:05,352 --> 00:02:09,158
+with evidence of attempts when there's no access.
+
+39
+00:02:09,158 --> 00:02:13,047
+The Building Safety Regulator has been a standalone body
+
+40
+00:02:13,047 --> 00:02:15,199
+since January twenty twenty-six.
+
+41
+00:02:15,199 --> 00:02:19,419
+Check current guidance when you plan your own work.
+
+42
+00:02:19,419 --> 00:02:20,826
+And remember, the
+
+43
+00:02:20,826 --> 00:02:24,219
+maintenance system isn't the whole golden thread.
+
+44
+00:02:24,219 --> 00:02:28,025
+It's where most of the maintenance evidence lives.
+
+45
+00:02:28,025 --> 00:02:31,347
+Step one is governance, not data.
+
+46
+00:02:31,347 --> 00:02:35,222
+The compliance lead confirms the twelve blocks, the
+
+47
+00:02:35,222 --> 00:02:38,175
+accountable persons, and nine safety-critical classes,
+
+48
+00:02:38,175 --> 00:02:41,035
+each with its mandatory fields.
+
+49
+00:02:41,035 --> 00:02:43,896
+Safety-critical is a governance decision.
+
+50
+00:02:43,896 --> 00:02:46,295
+Get it signed early.
+
+51
+00:02:46,295 --> 00:02:47,863
+Without that list,
+
+52
+00:02:47,863 --> 00:02:50,816
+every later conversation about completeness turns
+
+53
+00:02:50,816 --> 00:02:53,677
+into an argument about scope.
+
+54
+00:02:53,677 --> 00:02:59,305
+Then the team works out how many fire doors should exist.
+
+55
+00:02:59,305 --> 00:03:04,103
+For block four: a hundred and twelve flat entrance doors,
+
+56
+00:03:04,103 --> 00:03:08,440
+six communal doors on each of fourteen floors, and
+
+57
+00:03:08,440 --> 00:03:11,762
+nine at ground and roof level.
+
+58
+00:03:11,762 --> 00:03:14,622
+Two hundred and five expected.
+
+59
+00:03:14,622 --> 00:03:17,944
+Maximo held a hundred and thirty-one.
+
+60
+00:03:17,944 --> 00:03:21,727
+Read-only queries then profile the standard objects.
+
+61
+00:03:21,727 --> 00:03:25,603
+Only nine of twelve blocks have a complete
+
+62
+00:03:25,603 --> 00:03:27,079
+floor-level hierarchy.
+
+63
+00:03:27,079 --> 00:03:30,493
+One thousand and sixty-four fire doors against
+
+64
+00:03:30,493 --> 00:03:32,984
+sixteen hundred and ten expected,
+
+65
+00:03:32,984 --> 00:03:37,690
+with seventy-one records standing for whole sets of doors.
+
+66
+00:03:37,690 --> 00:03:41,012
+Thirty-eight safety-critical assets with no location.
+
+67
+00:03:41,012 --> 00:03:43,503
+Twenty-three per cent of inspections
+
+68
+00:03:43,503 --> 00:03:45,903
+closed without a result.
+
+69
+00:03:45,903 --> 00:03:49,317
+A hundred and forty-six failures with no
+
+70
+00:03:49,317 --> 00:03:51,254
+linked remedial job.
+
+71
+00:03:51,254 --> 00:03:55,037
+And no audit on the completion fields.
+
+72
+00:03:55,037 --> 00:03:57,529
+A question we often hear:
+
+73
+00:03:57,529 --> 00:04:02,696
+where do you even start with a list like that?
+
+74
+00:04:02,696 --> 00:04:04,634
+With the hierarchy.
+
+75
+00:04:04,634 --> 00:04:07,125
+Everything else hangs off locations,
+
+76
+00:04:07,125 --> 00:04:11,831
+so fixing anything else first means doing it twice.
+
+77
+00:04:11,831 --> 00:04:16,023
+Missing floors are added to the three incomplete blocks,
+
+78
+00:04:16,023 --> 00:04:20,215
+using one naming rule everywhere: block four, level nine,
+
+79
+00:04:20,215 --> 00:04:21,642
+flat nine-oh-three.
+
+80
+00:04:21,642 --> 00:04:24,496
+Duplicate locations are retired, not deleted,
+
+81
+00:04:24,496 --> 00:04:27,707
+with a cross-reference to the survivor.
+
+82
+00:04:27,707 --> 00:04:30,561
+Maximo's ancestor tables, LOCANCESTOR and ASSETANCESTOR,
+
+83
+00:04:30,561 --> 00:04:34,664
+make everything under this block a simple join.
+
+84
+00:04:34,664 --> 00:04:36,181
+That matters here,
+
+85
+00:04:36,181 --> 00:04:39,481
+because the upgrade will change the database
+
+86
+00:04:39,481 --> 00:04:44,921
+from ORACLE to DB2, and the reports need to keep working.
+
+87
+00:04:44,921 --> 00:04:47,330
+A question we often hear:
+
+88
+00:04:47,330 --> 00:04:50,184
+doesn't restructuring locations break the history
+
+89
+00:04:50,184 --> 00:04:52,503
+already recorded against them?
+
+90
+00:04:52,503 --> 00:04:57,944
+Not if you add and retire rather than rename and delete.
+
+91
+00:04:57,944 --> 00:05:01,690
+Old work orders keep pointing at the location
+
+92
+00:05:01,690 --> 00:05:04,098
+they were raised against, and
+
+93
+00:05:04,098 --> 00:05:06,952
+the cross-reference tells you where that
+
+94
+00:05:06,952 --> 00:05:08,825
+location lives now.
+
+95
+00:05:08,825 --> 00:05:11,046
+Grouped assets hide evidence.
+
+96
+00:05:11,046 --> 00:05:13,780
+If one record covers sixteen doors,
+
+97
+00:05:13,780 --> 00:05:16,856
+you can't say which door failed.
+
+98
+00:05:16,856 --> 00:05:20,444
+So each grouped record is split into one
+
+99
+00:05:20,444 --> 00:05:23,947
+asset per physical door, tagged on site.
+
+100
+00:05:23,947 --> 00:05:27,962
+But the old work orders stay where they are,
+
+101
+00:05:27,962 --> 00:05:30,610
+on the retired group record.
+
+102
+00:05:30,610 --> 00:05:34,967
+Each new door carries a reference back to it.
+
+103
+00:05:34,967 --> 00:05:38,043
+The history report then shows both.
+
+104
+00:05:38,043 --> 00:05:40,777
+For the door on floor nine:
+
+105
+00:05:40,777 --> 00:05:43,938
+three work orders on the new asset,
+
+106
+00:05:43,938 --> 00:05:47,868
+plus forty-eight recorded at group level, clearly labelled.
+
+107
+00:05:47,868 --> 00:05:49,747
+Nothing is lost, and
+
+108
+00:05:49,747 --> 00:05:52,908
+the limitation of the old evidence is
+
+109
+00:05:52,908 --> 00:05:55,129
+visible rather than hidden.
+
+110
+00:05:55,129 --> 00:05:57,436
+A question we often hear:
+
+111
+00:05:57,436 --> 00:06:01,878
+why not just move the old work orders onto the
+
+112
+00:06:01,878 --> 00:06:03,673
+new door records?
+
+113
+00:06:03,673 --> 00:06:06,321
+Because that rewrites the past.
+
+114
+00:06:06,321 --> 00:06:09,824
+Those inspections were recorded against a group.
+
+115
+00:06:09,824 --> 00:06:14,608
+Moving them would claim a precision the evidence never had.
+
+116
+00:06:14,608 --> 00:06:16,915
+Duplicates follow a survivor rule:
+
+117
+00:06:16,915 --> 00:06:20,844
+keep the record with the most work history.
+
+118
+00:06:20,844 --> 00:06:24,860
+Orphans are located from fire risk assessments and drawings,
+
+119
+00:06:24,860 --> 00:06:27,081
+or flagged for verification.
+
+120
+00:06:27,081 --> 00:06:28,448
+Never deleted.
+
+121
+00:06:28,448 --> 00:06:32,463
+A record that says not found is evidence too:
+
+122
+00:06:32,463 --> 00:06:35,966
+it tells you where to look next.
+
+123
+00:06:35,966 --> 00:06:39,200
+Next, evidence capture, with standard configuration.
+
+124
+00:06:39,200 --> 00:06:42,076
+On statutory inspection work orders, a
+
+125
+00:06:42,076 --> 00:06:44,501
+result is required on completion,
+
+126
+00:06:44,501 --> 00:06:49,533
+chosen from a short list: pass, fail, or no access.
+
+127
+00:06:49,533 --> 00:06:52,857
+A failure raises a follow-up work order,
+
+128
+00:06:52,857 --> 00:06:56,990
+so the fix is linked to the finding.
+
+129
+00:06:56,990 --> 00:07:00,764
+For flat entrance doors, access attempts are recorded,
+
+130
+00:07:00,764 --> 00:07:03,549
+giving evidence of best-endeavour steps.
+
+131
+00:07:03,549 --> 00:07:06,873
+Certificates are tagged with the asset or
+
+132
+00:07:06,873 --> 00:07:11,456
+location reference, and attached where people look for them.
+
+133
+00:07:11,456 --> 00:07:15,589
+Confirm the exact configuration options for your release.
+
+134
+00:07:15,589 --> 00:07:17,026
+Then eAudit.
+
+135
+00:07:17,026 --> 00:07:21,249
+IBM's own example enables audit on an object in
+
+136
+00:07:21,249 --> 00:07:24,573
+Database Configuration, then on chosen attributes, and
+
+137
+00:07:24,573 --> 00:07:29,155
+an audit record is written when a user saves.
+
+138
+00:07:29,155 --> 00:07:33,378
+The team audits only the fields that matter: status,
+
+139
+00:07:33,378 --> 00:07:36,164
+location, completion date and result.
+
+140
+00:07:36,164 --> 00:07:40,386
+A question we often hear: why not audit everything,
+
+141
+00:07:40,386 --> 00:07:42,273
+to be safe?
+
+142
+00:07:42,273 --> 00:07:46,406
+Audit tables grow fast and saves slow down.
+
+143
+00:07:46,406 --> 00:07:49,641
+Audit what someone will ask about.
+
+144
+00:07:49,641 --> 00:07:52,066
+And switch it on now,
+
+145
+00:07:52,066 --> 00:07:56,649
+because audit history can't be created after the event.
+
+146
+00:07:56,649 --> 00:08:00,782
+Mandatory fields work only when operatives understand why.
+
+147
+00:08:00,782 --> 00:08:06,801
+A pilot on one block found a missing list value and a badly
+
+148
+00:08:06,801 --> 00:08:10,036
+placed field on the mobile screen.
+
+149
+00:08:10,036 --> 00:08:12,821
+Both were fixed before roll-out.
+
+150
+00:08:12,821 --> 00:08:15,247
+The contractor's existing performance measures
+
+151
+00:08:15,247 --> 00:08:17,134
+stayed unchanged mid-contract.
+
+152
+00:08:17,134 --> 00:08:20,907
+The new measures were reported alongside, for information,
+
+153
+00:08:20,907 --> 00:08:24,232
+and the contractor received the same block
+
+154
+00:08:24,232 --> 00:08:26,568
+report as the landlord.
+
+155
+00:08:26,568 --> 00:08:28,994
+Disputes about missing inspections dropped,
+
+156
+00:08:28,994 --> 00:08:34,025
+because both sides were finally looking at the same data.
+
+157
+00:08:34,025 --> 00:08:38,326
+A Microsoft Power BI report shows each block's completeness,
+
+158
+00:08:38,326 --> 00:08:40,797
+statutory tasks due versus done,
+
+159
+00:08:40,797 --> 00:08:43,633
+unlinked failures and overdue remedials.
+
+160
+00:08:43,633 --> 00:08:47,385
+Show two completeness figures: recorded and verified.
+
+161
+00:08:47,385 --> 00:08:50,771
+In this example, ninety-eight per cent recorded,
+
+162
+00:08:50,771 --> 00:08:53,150
+ninety-six point one verified.
+
+163
+00:08:53,150 --> 00:08:55,987
+One figure alone overstates progress.
+
+164
+00:08:55,987 --> 00:08:59,830
+The four-day request becomes a standard output: the
+
+165
+00:08:59,830 --> 00:09:01,295
+one-floor pack.
+
+166
+00:09:01,295 --> 00:09:05,596
+A cover sheet with the data quality measures, the
+
+167
+00:09:05,596 --> 00:09:06,694
+asset list,
+
+168
+00:09:06,694 --> 00:09:09,622
+inspection history including group-level records, the
+
+169
+00:09:09,622 --> 00:09:12,093
+remedial trail for every failure,
+
+170
+00:09:12,093 --> 00:09:15,479
+flat entrance door checks and access attempts,
+
+171
+00:09:15,479 --> 00:09:18,773
+linked certificates, and an audit extract.
+
+172
+00:09:18,773 --> 00:09:23,531
+Each part is a filtered report on the same data,
+
+173
+00:09:23,531 --> 00:09:28,656
+so most of the hour goes on reviewing, not searching.
+
+174
+00:09:28,656 --> 00:09:32,499
+If a section comes back empty or surprising,
+
+175
+00:09:32,499 --> 00:09:37,166
+you've found a data problem before anyone outside asks.
+
+176
+00:09:37,166 --> 00:09:37,807
+Finally,
+
+177
+00:09:37,807 --> 00:09:41,193
+everything is written into the upgrade requirements
+
+178
+00:09:41,193 --> 00:09:45,493
+for Maximo Application Suite 9.2: the naming rule, the
+
+179
+00:09:45,493 --> 00:09:48,879
+classes, the lists, the follow-up rule, the
+
+180
+00:09:48,879 --> 00:09:51,716
+audit settings and the reports.
+
+181
+00:09:51,716 --> 00:09:56,017
+And because the database changes from ORACLE to DB2,
+
+182
+00:09:56,017 --> 00:09:59,860
+any stored SQL behind these measures is reviewed
+
+183
+00:09:59,860 --> 00:10:01,782
+for ORACLE-only syntax.
+
+184
+00:10:01,782 --> 00:10:05,273
+After sixteen weeks, in this synthetic example,
+
+185
+00:10:05,273 --> 00:10:09,142
+all twelve blocks have a complete hierarchy.
+
+186
+00:10:09,142 --> 00:10:12,634
+Ninety-eight per cent of expected fire doors
+
+187
+00:10:12,634 --> 00:10:14,615
+are recorded individually.
+
+188
+00:10:14,615 --> 00:10:18,012
+No safety-critical asset lacks a location.
+
+189
+00:10:18,012 --> 00:10:22,447
+And one floor's fire door history takes under an
+
+190
+00:10:22,447 --> 00:10:25,372
+hour instead of four days.
+
+191
+00:10:25,372 --> 00:10:27,354
+It wasn't free.
+
+192
+00:10:27,354 --> 00:10:30,845
+About a hundred and sixty person-days, and
+
+193
+00:10:30,845 --> 00:10:35,658
+more than a third of that was physical surveys.
+
+194
+00:10:35,658 --> 00:10:37,168
+That's typical.
+
+195
+00:10:37,168 --> 00:10:41,603
+The expensive part of accurate asset data is verification,
+
+196
+00:10:41,603 --> 00:10:43,112
+not software.
+
+197
+00:10:43,112 --> 00:10:44,622
+Five lessons.
+
+198
+00:10:44,622 --> 00:10:47,076
+Start with the hierarchy.
+
+199
+00:10:47,076 --> 00:10:50,945
+Split grouped assets, but keep history linked.
+
+200
+00:10:50,945 --> 00:10:53,398
+Explain every mandatory field.
+
+201
+00:10:53,398 --> 00:10:57,267
+Turn audit on before you need it.
+
+202
+00:10:57,267 --> 00:11:01,607
+And write today's fixes into the next upgrade.
+
+203
+00:11:01,607 --> 00:11:05,571
+The voice in this video is synthetic, and
+
+204
+00:11:05,571 --> 00:11:08,024
+the scenario is invented.
+
+205
+00:11:08,024 --> 00:11:10,572
+This video is general information,
+
+206
+00:11:10,572 --> 00:11:13,497
+not professional or legal advice.
+
+207
+00:11:13,497 --> 00:11:17,460
+Always confirm details with official guidance and the
+
+208
+00:11:17,460 --> 00:11:18,970
+vendor's documentation.
+
+209
+00:11:18,970 --> 00:11:24,375
+Read the full article with the profile queries, the
+
+210
+00:11:24,375 --> 00:11:25,755
+sixteen-week plan,
+
+211
+00:11:25,755 --> 00:11:30,585
+three more scenarios and a checklist at www.scaitechs.com,
+
+212
+00:11:30,585 --> 00:11:32,425
+in Insights.
+
+213
+00:11:32,425 --> 00:11:37,256
+Next in the series, episode seven: Worked Example:
+
+214
+00:11:37,256 --> 00:11:41,971
+Asset Register Verification During an FM Mobilisation.
+
+215
+00:11:41,971 --> 00:11:45,536
+Subscribe to follow the series.
+
+216
+00:11:45,536 --> 00:11:47,951
+Thanks for watching.
+
