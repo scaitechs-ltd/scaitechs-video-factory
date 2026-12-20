@@ -1,0 +1,896 @@
+1
+00:00:00,000 --> 00:00:05,334
+Building Safety and Asset Data, episode seven:
+
+2
+00:00:05,334 --> 00:00:07,064
+Worked Example:
+
+3
+00:00:07,064 --> 00:00:12,975
+Asset Register Verification During an FM Mobilisation.
+
+4
+00:00:12,975 --> 00:00:16,573
+A mobilisation is a migration under pressure.
+
+5
+00:00:16,573 --> 00:00:20,259
+Twelve weeks, a register you didn't build, and
+
+6
+00:00:20,259 --> 00:00:23,419
+planned maintenance due on day one.
+
+7
+00:00:23,419 --> 00:00:27,017
+Today's example is synthetic, built for teaching.
+
+8
+00:00:27,017 --> 00:00:31,581
+An FM provider has won a five-year hard FM contract
+
+9
+00:00:31,581 --> 00:00:33,424
+covering eighty-five buildings.
+
+10
+00:00:33,424 --> 00:00:37,549
+Two of them are mixed-use towers over eighteen metres,
+
+11
+00:00:37,549 --> 00:00:39,919
+with flats above commercial floors,
+
+12
+00:00:39,919 --> 00:00:41,849
+treated as higher-risk buildings,
+
+13
+00:00:41,849 --> 00:00:45,886
+with the property owner as principal accountable person.
+
+14
+00:00:45,886 --> 00:00:48,607
+The provider runs MRI Evolution.
+
+15
+00:00:48,607 --> 00:00:51,854
+The outgoing provider hands over the register
+
+16
+00:00:51,854 --> 00:00:56,418
+as a set of spreadsheets: inconsistent, partly out of date,
+
+17
+00:00:56,418 --> 00:00:59,578
+and with a different classification scheme.
+
+18
+00:00:59,578 --> 00:01:03,703
+Surveys can cover every safety-critical asset in the towers,
+
+19
+00:01:03,703 --> 00:01:06,423
+but only a sample elsewhere.
+
+20
+00:01:06,423 --> 00:01:10,987
+And the owner expects the records to support its golden
+
+21
+00:01:10,987 --> 00:01:13,708
+thread information for the towers.
+
+22
+00:01:13,708 --> 00:01:16,077
+A question we often hear:
+
+23
+00:01:16,077 --> 00:01:19,763
+why not just import the spreadsheets and fix
+
+24
+00:01:19,763 --> 00:01:22,484
+things as they come up?
+
+25
+00:01:22,484 --> 00:01:26,609
+Because then you load the errors at speed, and
+
+26
+00:01:26,609 --> 00:01:30,646
+generate day-one jobs for assets that don't exist.
+
+27
+00:01:30,646 --> 00:01:32,928
+Look first, then load.
+
+28
+00:01:32,928 --> 00:01:34,011
+Step one:
+
+29
+00:01:34,011 --> 00:01:37,803
+combine every spreadsheet into a single staging set,
+
+30
+00:01:37,803 --> 00:01:42,858
+recording which file, sheet and row each line came from.
+
+31
+00:01:42,858 --> 00:01:46,198
+Keep the raw values and the standardised
+
+32
+00:01:46,198 --> 00:01:48,184
+values side by side,
+
+33
+00:01:48,184 --> 00:01:51,886
+so every transformation can be explained later.
+
+34
+00:01:51,886 --> 00:01:53,781
+Then profile it.
+
+35
+00:01:53,781 --> 00:01:57,483
+Twenty-four thousand eight hundred and seventy rows.
+
+36
+00:01:57,483 --> 00:02:01,184
+Eleven hundred and twenty with no building.
+
+37
+00:02:01,184 --> 00:02:04,524
+One thousand nine hundred and forty different
+
+38
+00:02:04,524 --> 00:02:06,420
+free-text asset types.
+
+39
+00:02:06,420 --> 00:02:10,211
+Three thousand four hundred rows with identical description,
+
+40
+00:02:10,211 --> 00:02:12,107
+building and floor.
+
+41
+00:02:12,107 --> 00:02:15,899
+And six thousand two hundred, about a quarter,
+
+42
+00:02:15,899 --> 00:02:20,503
+whose last service is more than two years old.
+
+43
+00:02:20,503 --> 00:02:24,204
+Each of those numbers means something different.
+
+44
+00:02:24,204 --> 00:02:26,642
+Identical rows aren't always duplicates:
+
+45
+00:02:26,642 --> 00:02:31,697
+ten identical light fittings on one floor are ten assets.
+
+46
+00:02:31,697 --> 00:02:36,391
+Old service dates could mean assets that no longer exist,
+
+47
+00:02:36,391 --> 00:02:39,280
+assets that have been neglected, or
+
+48
+00:02:39,280 --> 00:02:41,627
+work done without records.
+
+49
+00:02:41,627 --> 00:02:45,328
+Only a survey can tell them apart.
+
+50
+00:02:45,328 --> 00:02:48,217
+A question we often hear: and
+
+51
+00:02:48,217 --> 00:02:53,273
+you show those numbers to the client in week one?
+
+52
+00:02:53,273 --> 00:02:54,717
+Yes, formally.
+
+53
+00:02:54,717 --> 00:02:59,772
+Raising handover data issues in week one is a conversation.
+
+54
+00:02:59,772 --> 00:03:03,925
+Raising them in week eleven is a dispute.
+
+55
+00:03:03,925 --> 00:03:05,012
+Step two:
+
+56
+00:03:05,012 --> 00:03:08,818
+map the free-text types to the provider's standard
+
+57
+00:03:08,818 --> 00:03:10,812
+classes in MRI Evolution,
+
+58
+00:03:10,812 --> 00:03:15,887
+each with a task standard reference and a criticality code.
+
+59
+00:03:15,887 --> 00:03:19,240
+Many UK providers align these with SFG20,
+
+60
+00:03:19,240 --> 00:03:20,780
+which colour-codes tasks:
+
+61
+00:03:20,780 --> 00:03:25,039
+red for tasks that may help achieve legal compliance,
+
+62
+00:03:25,039 --> 00:03:27,486
+pink for business-critical or contractual,
+
+63
+00:03:27,486 --> 00:03:31,202
+amber for best practice, green for discretionary.
+
+64
+00:03:31,202 --> 00:03:34,464
+Synonym tables handle most of it.
+
+65
+00:03:34,464 --> 00:03:37,364
+Engineers confirm the fuzzy matches and
+
+66
+00:03:37,364 --> 00:03:41,532
+map the rest by hand, biggest groups first.
+
+67
+00:03:41,532 --> 00:03:45,248
+Every mapping goes into a rule register.
+
+68
+00:03:45,248 --> 00:03:48,601
+Nineteen hundred and forty types become two
+
+69
+00:03:48,601 --> 00:03:50,957
+hundred and ten classes.
+
+70
+00:03:50,957 --> 00:03:54,219
+Step three: build locations before assets.
+
+71
+00:03:54,219 --> 00:03:57,934
+Building codes match the owner's property references.
+
+72
+00:03:57,934 --> 00:04:01,287
+Floor codes follow one pattern across all
+
+73
+00:04:01,287 --> 00:04:02,737
+eighty-five buildings.
+
+74
+00:04:02,737 --> 00:04:06,996
+In the towers, the structure goes down to spaces,
+
+75
+00:04:06,996 --> 00:04:11,165
+so every fire door can be placed exactly.
+
+76
+00:04:11,165 --> 00:04:15,877
+The eleven hundred and twenty rows with no building are
+
+77
+00:04:15,877 --> 00:04:19,230
+resolved by matching serial numbers and descriptions
+
+78
+00:04:19,230 --> 00:04:22,946
+against other files, then by site visits.
+
+79
+00:04:22,946 --> 00:04:27,205
+In this example, a thousand and four were placed,
+
+80
+00:04:27,205 --> 00:04:30,558
+seventy-nine turned out to be duplicates, and
+
+81
+00:04:30,558 --> 00:04:33,820
+thirty-seven went to the survey queue.
+
+82
+00:04:33,820 --> 00:04:36,590
+Survey effort should follow risk.
+
+83
+00:04:36,590 --> 00:04:39,895
+Every safety-critical asset in the towers, and
+
+84
+00:04:39,895 --> 00:04:43,558
+a ten per cent sample everywhere else.
+
+85
+00:04:43,558 --> 00:04:47,310
+First, agree what verified means: existence, exact location,
+
+86
+00:04:47,310 --> 00:04:50,169
+identity from the rating plate, and
+
+87
+00:04:50,169 --> 00:04:53,385
+a condition grade from a list.
+
+88
+00:04:53,385 --> 00:04:57,942
+Saw some fire doors on floor nine isn't verification.
+
+89
+00:04:57,942 --> 00:05:00,354
+In the synthetic tower survey,
+
+90
+00:05:00,354 --> 00:05:04,106
+of twelve hundred and sixty assets dealt with,
+
+91
+00:05:04,106 --> 00:05:07,858
+one thousand and thirty-one were found as recorded,
+
+92
+00:05:07,858 --> 00:05:10,181
+about eighty-two per cent.
+
+93
+00:05:10,181 --> 00:05:13,397
+Ninety-six were in the wrong location.
+
+94
+00:05:13,397 --> 00:05:15,273
+Fifty-eight weren't found.
+
+95
+00:05:15,273 --> 00:05:19,026
+And seventy-five were found but missing from the
+
+96
+00:05:19,026 --> 00:05:20,455
+register altogether.
+
+97
+00:05:20,455 --> 00:05:22,331
+Notice the denominator.
+
+98
+00:05:22,331 --> 00:05:26,441
+Against everything dealt with, it's eighty-two per cent.
+
+99
+00:05:26,441 --> 00:05:29,657
+Against recorded assets only, it's eighty-seven.
+
+100
+00:05:29,657 --> 00:05:31,533
+Both are fair.
+
+101
+00:05:31,533 --> 00:05:34,839
+Mixing them in different reports causes arguments,
+
+102
+00:05:34,839 --> 00:05:38,948
+so state which one you use, every time.
+
+103
+00:05:38,948 --> 00:05:41,360
+A question we often hear:
+
+104
+00:05:41,360 --> 00:05:45,470
+what happens to the fifty-eight that weren't found?
+
+105
+00:05:45,470 --> 00:05:46,899
+Delete them?
+
+106
+00:05:46,899 --> 00:05:48,776
+Never straight away.
+
+107
+00:05:48,776 --> 00:05:52,081
+A second visit with access equipment found
+
+108
+00:05:52,081 --> 00:05:53,957
+twenty-one concealed assets.
+
+109
+00:05:53,957 --> 00:05:57,263
+Thirty were removed in an old refurbishment,
+
+110
+00:05:57,263 --> 00:05:59,675
+confirmed from project records, and
+
+111
+00:05:59,675 --> 00:06:01,998
+decommissioned with that evidence.
+
+112
+00:06:01,998 --> 00:06:03,963
+Seven stayed unexplained, and
+
+113
+00:06:03,963 --> 00:06:08,520
+went to the owner as information gaps, in writing.
+
+114
+00:06:08,520 --> 00:06:11,825
+The seventy-five newly found assets were tagged,
+
+115
+00:06:11,825 --> 00:06:14,237
+photographed and classified on site,
+
+116
+00:06:14,237 --> 00:06:17,453
+then loaded with a found-at-mobilisation flag.
+
+117
+00:06:17,453 --> 00:06:21,652
+Any safety-critical one with no inspection history got a
+
+118
+00:06:21,652 --> 00:06:24,869
+first inspection in the first month.
+
+119
+00:06:24,869 --> 00:06:29,961
+And the ninety-six in the wrong place were moved only after
+
+120
+00:06:29,961 --> 00:06:34,607
+the fire safety lead checked whether a door recorded on
+
+121
+00:06:34,607 --> 00:06:40,146
+floor eight but found on floor nine meant floor eight had a
+
+122
+00:06:40,146 --> 00:06:41,575
+door missing.
+
+123
+00:06:41,575 --> 00:06:44,950
+Step five: load in waves, towers first,
+
+124
+00:06:44,950 --> 00:06:48,689
+with a three-layer reconciliation after every wave.
+
+125
+00:06:48,689 --> 00:06:51,972
+Counts by building, class and status.
+
+126
+00:06:51,972 --> 00:06:55,712
+A staging key on every loaded record.
+
+127
+00:06:55,712 --> 00:06:57,262
+And business checks:
+
+128
+00:06:57,262 --> 00:06:59,725
+every tower safety-critical asset verified,
+
+129
+00:06:59,725 --> 00:07:02,643
+every asset with a valid location,
+
+130
+00:07:02,643 --> 00:07:06,383
+every statutory class with a task standard.
+
+131
+00:07:06,383 --> 00:07:10,669
+For the first wave: three thousand and four loaded,
+
+132
+00:07:10,669 --> 00:07:11,764
+seventy-nine merged,
+
+133
+00:07:11,764 --> 00:07:15,047
+none rejected and thirty-seven pending survey.
+
+134
+00:07:15,047 --> 00:07:19,243
+Three thousand one hundred and twenty in total.
+
+135
+00:07:19,243 --> 00:07:21,614
+The categories add up.
+
+136
+00:07:21,614 --> 00:07:24,898
+If they don't, there's a defect.
+
+137
+00:07:24,898 --> 00:07:27,360
+A question we often hear:
+
+138
+00:07:27,360 --> 00:07:32,103
+is a ten per cent sample really enough for the
+
+139
+00:07:32,103 --> 00:07:34,018
+other eighty-three buildings?
+
+140
+00:07:34,018 --> 00:07:38,213
+It's a common starting point for lower-risk assets.
+
+141
+00:07:38,213 --> 00:07:39,764
+In this example,
+
+142
+00:07:39,764 --> 00:07:44,871
+eighty-seven per cent of the sample was found as recorded.
+
+143
+00:07:44,871 --> 00:07:47,790
+That suggests around three thousand records
+
+144
+00:07:47,790 --> 00:07:48,884
+needing correction,
+
+145
+00:07:48,884 --> 00:07:53,080
+found through planned visits in the first year.
+
+146
+00:07:53,080 --> 00:07:58,735
+If the first sample had shown a much higher error rate, the
+
+147
+00:07:58,735 --> 00:08:01,106
+sample would have grown.
+
+148
+00:08:01,106 --> 00:08:02,209
+Step six:
+
+149
+00:08:02,209 --> 00:08:05,610
+generate planned maintenance from the task standard,
+
+150
+00:08:05,610 --> 00:08:09,379
+rather than copying the outgoing provider's schedules.
+
+151
+00:08:09,379 --> 00:08:10,849
+Then compare.
+
+152
+00:08:10,849 --> 00:08:12,412
+In this example,
+
+153
+00:08:12,412 --> 00:08:16,732
+communal fire doors in the towers were on a
+
+154
+00:08:16,732 --> 00:08:18,203
+six-monthly schedule.
+
+155
+00:08:18,203 --> 00:08:19,306
+In England,
+
+156
+00:08:19,306 --> 00:08:23,167
+residential buildings with storeys over eleven metres need
+
+157
+00:08:23,167 --> 00:08:27,947
+quarterly checks of fire doors in the common parts, and
+
+158
+00:08:27,947 --> 00:08:31,807
+annual checks of flat entrance doors on a
+
+159
+00:08:31,807 --> 00:08:33,278
+best-endeavour basis.
+
+160
+00:08:33,278 --> 00:08:38,425
+The copied schedule would have been wrong from day one.
+
+161
+00:08:38,425 --> 00:08:41,275
+Step seven: set day-one rules.
+
+162
+00:08:41,275 --> 00:08:44,124
+Mandatory results on statutory jobs.
+
+163
+00:08:44,124 --> 00:08:48,353
+A linked follow-on job for every failed inspection.
+
+164
+00:08:48,353 --> 00:08:49,823
+Certificates attached.
+
+165
+00:08:49,823 --> 00:08:53,592
+Access attempts recorded for flat entrance doors.
+
+166
+00:08:53,592 --> 00:08:57,912
+And outcomes on the mobile job for new assets
+
+167
+00:08:57,912 --> 00:09:03,060
+found and assets not found, routed to a data administrator.
+
+168
+00:09:03,060 --> 00:09:07,840
+MRI Evolution and MRI Evolution Go can support this with
+
+169
+00:09:07,840 --> 00:09:10,322
+mandatory fields and controlled lists;
+
+170
+00:09:10,322 --> 00:09:13,631
+confirm the options for your release.
+
+171
+00:09:13,631 --> 00:09:16,112
+A question we often hear:
+
+172
+00:09:16,112 --> 00:09:19,514
+isn't generating every schedule from scratch a
+
+173
+00:09:19,514 --> 00:09:21,903
+lot of extra work?
+
+174
+00:09:21,903 --> 00:09:25,213
+Less than inheriting someone else's mistakes.
+
+175
+00:09:25,213 --> 00:09:28,522
+Generate, then investigate the big differences.
+
+176
+00:09:28,522 --> 00:09:33,301
+Sometimes the old schedule was right for a reason, and
+
+177
+00:09:33,301 --> 00:09:36,151
+you'll want to know it.
+
+178
+00:09:36,151 --> 00:09:38,820
+Step eight: agree information sharing.
+
+179
+00:09:38,820 --> 00:09:41,145
+The owner, not the provider,
+
+180
+00:09:41,145 --> 00:09:45,106
+holds the golden thread duties for the towers.
+
+181
+00:09:45,106 --> 00:09:49,584
+So the provider agrees, in writing, a monthly extract, a
+
+182
+00:09:49,584 --> 00:09:51,478
+Microsoft Power BI summary,
+
+183
+00:09:51,478 --> 00:09:54,664
+notification when a safety-critical asset is added,
+
+184
+00:09:54,664 --> 00:09:56,559
+moved or removed, and
+
+185
+00:09:56,559 --> 00:10:01,037
+the format of the register it'll hand back at the
+
+186
+00:10:01,037 --> 00:10:03,275
+end of the contract.
+
+187
+00:10:03,275 --> 00:10:07,667
+That last point is the one most often forgotten.
+
+188
+00:10:07,667 --> 00:10:11,197
+Today's incoming provider is tomorrow's outgoing one.
+
+189
+00:10:11,197 --> 00:10:15,245
+And the acceptance criteria were agreed in week two,
+
+190
+00:10:15,245 --> 00:10:19,292
+before any load, so day-one readiness was a measurement,
+
+191
+00:10:19,292 --> 00:10:21,100
+not a negotiation.
+
+192
+00:10:21,100 --> 00:10:24,503
+On day one, in this synthetic example,
+
+193
+00:10:24,503 --> 00:10:27,446
+every asset has a valid location,
+
+194
+00:10:27,446 --> 00:10:31,677
+with thirty-seven held in a named verification queue.
+
+195
+00:10:31,677 --> 00:10:34,988
+Every tower safety-critical asset is verified.
+
+196
+00:10:34,988 --> 00:10:38,851
+Nineteen hundred and forty types are now two
+
+197
+00:10:38,851 --> 00:10:41,242
+hundred and ten classes.
+
+198
+00:10:41,242 --> 00:10:45,565
+And the tower data quality score has risen from
+
+199
+00:10:45,565 --> 00:10:47,497
+sixty-one to ninety-six.
+
+200
+00:10:47,497 --> 00:10:49,060
+The weakest component,
+
+201
+00:10:49,060 --> 00:10:52,003
+certificate linking at seventy-three per cent,
+
+202
+00:10:52,003 --> 00:10:56,694
+becomes the first priority for the next ninety days.
+
+203
+00:10:56,694 --> 00:10:58,165
+Five lessons.
+
+204
+00:10:58,165 --> 00:11:02,396
+Never take a handover register at face value.
+
+205
+00:11:02,396 --> 00:11:04,788
+Build locations before assets.
+
+206
+00:11:04,788 --> 00:11:07,639
+Let survey effort follow risk.
+
+207
+00:11:07,639 --> 00:11:10,490
+Generate maintenance from a standard.
+
+208
+00:11:10,490 --> 00:11:14,353
+And agree early what the owner needs, and
+
+209
+00:11:14,353 --> 00:11:18,124
+what you'll hand back when you leave.
+
+210
+00:11:18,124 --> 00:11:21,987
+The voice in this video is synthetic, and
+
+211
+00:11:21,987 --> 00:11:24,378
+the scenario is invented.
+
+212
+00:11:24,378 --> 00:11:26,861
+This video is general information,
+
+213
+00:11:26,861 --> 00:11:29,713
+not professional or legal advice.
+
+214
+00:11:29,713 --> 00:11:33,575
+Always confirm details with official guidance and the
+
+215
+00:11:33,575 --> 00:11:35,047
+vendor's documentation.
+
+216
+00:11:35,047 --> 00:11:40,176
+Read the full article with the exception handling, the
+
+217
+00:11:40,176 --> 00:11:41,486
+twelve-week plan,
+
+218
+00:11:41,486 --> 00:11:46,070
+three more scenarios and a checklist at www.scaitechs.com,
+
+219
+00:11:46,070 --> 00:11:47,816
+in Insights.
+
+220
+00:11:47,816 --> 00:11:52,399
+Next in the series, episode eight: Worked Example:
+
+221
+00:11:52,399 --> 00:11:56,437
+Handing Over a New Hospital Block into
+
+222
+00:11:56,437 --> 00:11:59,275
+Maximo Application Suite 9.2.
+
+223
+00:11:59,275 --> 00:12:02,658
+Subscribe to follow the series.
+
+224
+00:12:02,658 --> 00:12:04,950
+Thanks for watching.
+
