@@ -63,13 +63,18 @@ jobs:
         run: |
           cd /tmp/ls
           N=${{ steps.w.outputs.name }}; D=$GITHUB_WORKSPACE/lipsync/$N
+          ORIG="$(ls $D/*_original.mp4)"; VOICE="$(ls $D/*_voice.wav)"
+          # crop.txt = W H X Y SCALE: LatentSync works on an enlarged crop around the face (a small face in a wide
+          # shot is not detected); the repaired crop is pasted back at exactly the same place, everything else untouched
+          read W H X Y S < $D/crop.txt
+          ffmpeg -v error -y -i "$ORIG" -an -vf "crop=$W:$H:$X:$Y,scale=$((W*S)):$((H*S)):flags=lanczos" -r 25 -c:v libx264 -crf 12 -preset medium /tmp/in.mp4
           time python -m scripts.inference --unet_config_path configs/unet/stage2_512.yaml \
             --inference_ckpt_path checkpoints/latentsync_unet.pt --inference_steps 20 --guidance_scale 1.5 \
-            --enable_deepcache --video_path "$(ls $D/*_original.mp4)" --audio_path "$(ls $D/*_voice.wav)" \
-            --video_out_path /tmp/out.mp4
+            --enable_deepcache --video_path /tmp/in.mp4 --audio_path "$VOICE" --video_out_path /tmp/out.mp4
           mkdir -p $D/out
-          # final file: repaired picture + the ORIGINAL HeyGen voice track copied untouched
-          ffmpeg -v error -y -i /tmp/out.mp4 -i "$(ls $D/*_original.mp4)" -map 0:v -map 1:a -c:v libx264 -crf 16 -preset medium -c:a copy -shortest $D/out/${N}_lipsync_latentsync_v1.mp4
+          # paste back + the ORIGINAL HeyGen voice track copied untouched
+          ffmpeg -v error -y -i "$ORIG" -i /tmp/out.mp4 -filter_complex "[1:v]scale=$W:$H:flags=lanczos,setsar=1[f];[0:v][f]overlay=$X:$Y:eof_action=pass,format=yuv420p[v]" \
+            -map "[v]" -map 0:a -c:v libx264 -crf 16 -preset medium -c:a copy $D/out/${N}_lipsync_latentsync_v1.mp4
           ffprobe -v error -show_entries stream=codec_type,duration -of compact $D/out/${N}_lipsync_latentsync_v1.mp4
       - name: Save result
         if: always()
