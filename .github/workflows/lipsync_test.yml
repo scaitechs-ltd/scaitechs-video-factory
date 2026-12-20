@@ -53,6 +53,12 @@ jobs:
           sed -i 's/device="cuda", mask_image=mask_image/device="cpu", mask_image=mask_image/' latentsync/pipelines/lipsync_pipeline.py
           sed -i 's/providers=\["CUDAExecutionProvider"\]/providers=["CPUExecutionProvider"]/; s/ctx_id=cuda_to_int(device)/ctx_id=-1/' latentsync/utils/face_detector.py
           grep -n 'cpu\|ctx_id' scripts/inference.py latentsync/utils/face_detector.py | head
+          # the CPU guard in ImageProcessor only exists because the detector was hard-wired to CUDA; it now runs on CPU
+          python - <<'PY'
+          p='latentsync/utils/image_processor.py'; s=open(p).read()
+          s=s.replace('        if device == "cpu":\n            self.face_detector = None\n        else:\n            self.face_detector = FaceDetector(device=device)','        self.face_detector = FaceDetector(device=device)')
+          open(p,'w').write(s); print('patched' if 'self.face_detector = None' not in s else 'NOT PATCHED')
+          PY
       - name: Lip-sync (slow on CPU)
         run: |
           cd /tmp/ls
