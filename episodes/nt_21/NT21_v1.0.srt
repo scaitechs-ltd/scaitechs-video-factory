@@ -1,864 +1,864 @@
 1
-00:00:00,000 --> 00:00:02,572
+00:00:00,000 --> 00:00:03,570
 Reporting and Analytics, topic twenty-one.
 
 2
-00:00:02,572 --> 00:00:06,057
+00:00:03,570 --> 00:00:08,407
 Migrating BIRT reports to Power BI and SQL
 
 3
-00:00:06,057 --> 00:00:07,800
+00:00:08,407 --> 00:00:10,825
 SERVER Reporting Services.
 
 4
-00:00:07,800 --> 00:00:10,225
+00:00:10,825 --> 00:00:13,353
 BIRT reports inside Maximo work.
 
 5
-00:00:10,225 --> 00:00:12,258
+00:00:13,353 --> 00:00:15,473
 So why move them?
 
 6
-00:00:12,258 --> 00:00:15,544
+00:00:15,473 --> 00:00:18,898
 Usually for five reasons: a Microsoft corporate standard,
 
 7
-00:00:15,544 --> 00:00:18,829
+00:00:18,898 --> 00:00:22,323
 new or changing source systems, scarce BIRT skills,
 
 8
-00:00:18,829 --> 00:00:21,332
+00:00:22,323 --> 00:00:24,932
 load on the live database, and
 
 9
-00:00:21,332 --> 00:00:24,930
+00:00:24,932 --> 00:00:28,683
 the cost of retesting everything at every upgrade.
 
 10
-00:00:24,930 --> 00:00:29,310
+00:00:28,683 --> 00:00:33,250
 But there are good reasons not to move some reports.
 
 11
-00:00:29,310 --> 00:00:32,987
+00:00:33,250 --> 00:00:37,083
 A work pack printed from the user's current list,
 
 12
-00:00:32,987 --> 00:00:37,758
+00:00:37,083 --> 00:00:42,057
 with barcodes and signatures, is very hard to beat in BIRT.
 
 13
-00:00:37,758 --> 00:00:40,652
+00:00:42,057 --> 00:00:45,074
 A good migration moves what benefits, and
 
 14
-00:00:40,652 --> 00:00:42,686
+00:00:45,074 --> 00:00:47,194
 leaves the rest alone.
 
 15
-00:00:42,686 --> 00:00:46,675
+00:00:47,194 --> 00:00:51,353
 A question we often hear: isn't there a converter?
 
 16
-00:00:46,675 --> 00:00:50,273
+00:00:51,353 --> 00:00:55,104
 A BIRT file in, a Microsoft report out?
 
 17
-00:00:50,273 --> 00:00:53,558
+00:00:55,104 --> 00:00:58,529
 Not one that converts Maximo report designs faithfully,
 
 18
-00:00:53,558 --> 00:00:55,983
+00:00:58,529 --> 00:01:01,057
 as far as we know.
 
 19
-00:00:55,983 --> 00:00:59,190
+00:01:01,057 --> 00:01:04,400
 Plan a rebuild guided by the original.
 
 20
-00:00:59,190 --> 00:01:00,911
+00:01:04,400 --> 00:01:06,194
 And that's good news,
 
 21
-00:01:00,911 --> 00:01:04,900
+00:01:06,194 --> 00:01:10,353
 because a straight conversion would keep every old problem.
 
 22
-00:01:04,900 --> 00:01:06,942
+00:01:10,353 --> 00:01:12,553
 There are four destinations.
 
 23
-00:01:06,942 --> 00:01:10,554
+00:01:12,553 --> 00:01:16,446
 Power BI interactive reports, for dashboards and trends.
 
 24
-00:01:10,554 --> 00:01:13,459
+00:01:16,446 --> 00:01:19,577
 Paginated reports in the Power BI service,
 
 25
-00:01:13,459 --> 00:01:15,108
+00:01:19,577 --> 00:01:21,354
 for pixel-precise documents.
 
 26
-00:01:15,108 --> 00:01:17,935
+00:01:21,354 --> 00:01:24,400
 SQL SERVER Reporting Services on premises.
 
 27
-00:01:17,935 --> 00:01:20,055
+00:01:24,400 --> 00:01:26,685
 And Power BI Report Server,
 
 28
-00:01:20,055 --> 00:01:22,882
+00:01:26,685 --> 00:01:29,731
 which hosts both kinds on premises.
 
 29
-00:01:22,882 --> 00:01:26,101
+00:01:29,731 --> 00:01:33,201
 Now the part you must plan around.
 
 30
-00:01:26,101 --> 00:01:29,399
+00:01:33,201 --> 00:01:36,755
 Microsoft says SSRS 2022 is the last version,
 
 31
-00:01:29,399 --> 00:01:32,618
+00:01:36,755 --> 00:01:40,224
 supported until the eleventh of January 2033.
 
 32
-00:01:32,618 --> 00:01:34,346
+00:01:40,224 --> 00:01:42,086
 From SQL SERVER 2025,
 
 33
-00:01:34,346 --> 00:01:37,251
+00:01:42,086 --> 00:01:45,217
 Power BI Report Server becomes the default
 
 34
-00:01:37,251 --> 00:01:38,979
+00:01:45,217 --> 00:01:47,078
 on-premises reporting product, and
 
 35
-00:01:38,979 --> 00:01:42,983
+00:01:47,078 --> 00:01:51,394
 existing RDL reports are stated to be fully compatible.
 
 36
-00:01:42,983 --> 00:01:45,810
+00:01:51,394 --> 00:01:54,440
 So the practical rule is simple.
 
 37
-00:01:45,810 --> 00:01:50,286
+00:01:54,440 --> 00:01:59,264
 Write your reports as RDL, which runs on both servers and,
 
 38
-00:01:50,286 --> 00:01:53,898
+00:01:59,264 --> 00:02:03,156
 with some limits, in the Power BI service.
 
 39
-00:01:53,898 --> 00:01:57,196
+00:02:03,156 --> 00:02:06,710
 And if you need a new on-premises server,
 
 40
-00:01:57,196 --> 00:02:00,886
+00:02:06,710 --> 00:02:10,687
 plan for Power BI Report Server rather than a
 
 41
-00:02:00,886 --> 00:02:02,535
+00:02:10,687 --> 00:02:12,464
 new SSRS estate.
 
 42
-00:02:02,535 --> 00:02:04,655
+00:02:12,464 --> 00:02:14,749
 A question we often hear:
 
 43
-00:02:04,655 --> 00:02:07,875
+00:02:14,749 --> 00:02:18,219
 what limits in the Power BI service?
 
 44
-00:02:07,875 --> 00:02:10,780
+00:02:18,219 --> 00:02:21,350
 Microsoft lists shared data sources, shared datasets,
 
 45
-00:02:10,780 --> 00:02:11,722
+00:02:21,350 --> 00:02:22,365
 linked reports,
 
 46
-00:02:11,722 --> 00:02:15,727
+00:02:22,365 --> 00:02:26,681
 custom fonts and custom assemblies as not yet supported.
 
 47
-00:02:15,727 --> 00:02:18,632
+00:02:26,681 --> 00:02:29,812
 Custom fonts matter more than you'd think,
 
 48
-00:02:18,632 --> 00:02:22,637
+00:02:29,812 --> 00:02:34,127
 because many BIRT reports print barcodes with a font.
 
 49
-00:02:22,637 --> 00:02:25,856
+00:02:34,127 --> 00:02:37,597
 Check the current list when you plan.
 
 50
-00:02:25,856 --> 00:02:27,505
+00:02:37,597 --> 00:02:39,374
 Licensing matters too.
 
 51
-00:02:27,505 --> 00:02:30,410
+00:02:39,374 --> 00:02:42,505
 Microsoft's guidance says you can create paginated
 
 52
-00:02:30,410 --> 00:02:32,530
+00:02:42,505 --> 00:02:44,789
 reports without a paid licence,
 
 53
-00:02:32,530 --> 00:02:35,828
+00:02:44,789 --> 00:02:48,344
 but publishing to shared workspaces needs Pro or
 
 54
-00:02:35,828 --> 00:02:37,556
+00:02:48,344 --> 00:02:50,205
 Premium Per User, and
 
 55
-00:02:37,556 --> 00:02:41,561
+00:02:50,205 --> 00:02:54,521
 free viewers need F64 or P1 capacity and above.
 
 56
-00:02:41,561 --> 00:02:44,858
+00:02:54,521 --> 00:02:58,075
 Confirm it for your own agreement before you
 
 57
-00:02:44,858 --> 00:02:46,900
+00:02:58,075 --> 00:03:00,275
 promise anyone a date.
 
 58
-00:02:46,900 --> 00:02:50,543
+00:03:00,275 --> 00:03:04,094
 The biggest functional loss is the where parameter.
 
 59
-00:02:50,543 --> 00:02:51,889
+00:03:04,094 --> 00:03:05,505
 In Maximo, a
 
 60
-00:02:51,889 --> 00:02:55,531
+00:03:05,505 --> 00:03:09,325
 BIRT list report inherits the user's current query.
 
 61
-00:02:55,531 --> 00:02:59,174
+00:03:09,325 --> 00:03:13,144
 A Microsoft report knows nothing about that list.
 
 62
-00:02:59,174 --> 00:03:03,212
+00:03:13,144 --> 00:03:17,378
 So for each report, decide how the selection arrives.
 
 63
-00:03:03,212 --> 00:03:06,538
+00:03:17,378 --> 00:03:20,865
 Parameters for the common filters: site, status, dates,
 
 64
-00:03:06,538 --> 00:03:07,409
+00:03:20,865 --> 00:03:21,778
 crew.
 
 65
-00:03:07,409 --> 00:03:11,131
+00:03:21,778 --> 00:03:25,680
 A list of identifiers passed in a web address,
 
 66
-00:03:11,131 --> 00:03:13,982
+00:03:25,680 --> 00:03:28,669
 for print what I'm looking at.
 
 67
-00:03:13,982 --> 00:03:16,833
+00:03:28,669 --> 00:03:31,658
 Or keep the report in BIRT.
 
 68
-00:03:16,833 --> 00:03:20,475
+00:03:31,658 --> 00:03:35,477
 The second loss is quieter, and more dangerous.
 
 69
-00:03:20,475 --> 00:03:23,801
+00:03:35,477 --> 00:03:38,964
 BIRT data sets in standard patterns inherit site
 
 70
-00:03:23,801 --> 00:03:26,256
+00:03:38,964 --> 00:03:41,538
 restrictions from the Maximo session.
 
 71
-00:03:26,256 --> 00:03:30,294
+00:03:41,538 --> 00:03:45,772
 An RDL report usually connects with a service account.
 
 72
-00:03:30,294 --> 00:03:34,333
+00:03:45,772 --> 00:03:50,006
 Unless you design otherwise, every user sees every site.
 
 73
-00:03:34,333 --> 00:03:38,847
+00:03:50,006 --> 00:03:54,738
 Fix it with row-level security in a Power BI semantic model,
 
 74
-00:03:38,847 --> 00:03:41,381
+00:03:54,738 --> 00:03:57,395
 or with a user-to-site mapping table
 
 75
-00:03:41,381 --> 00:03:44,706
+00:03:57,395 --> 00:04:00,882
 joined in every dataset, or, at the simplest,
 
 76
-00:03:44,706 --> 00:03:47,161
+00:04:00,882 --> 00:04:03,456
 with separate folders per audience.
 
 77
-00:03:47,161 --> 00:03:51,596
+00:04:03,456 --> 00:04:08,105
 Then test it as each role, not as an administrator.
 
 78
-00:03:51,596 --> 00:03:55,238
+00:04:08,105 --> 00:04:11,924
 A question we often hear: and personal data?
 
 79
-00:03:55,238 --> 00:03:59,277
+00:04:11,924 --> 00:04:16,158
 Work orders are full of names and phone numbers.
 
 80
-00:03:59,277 --> 00:04:02,919
+00:04:16,158 --> 00:04:19,977
 Then every subscription is a data distribution decision.
 
 81
-00:04:02,919 --> 00:04:06,245
+00:04:19,977 --> 00:04:23,464
 Decide which columns a report really needs, and
 
 82
-00:04:06,245 --> 00:04:08,700
+00:04:23,464 --> 00:04:26,038
 leave the rest in Maximo.
 
 83
-00:04:08,700 --> 00:04:11,540
+00:04:26,038 --> 00:04:28,867
 Never migrate a report nobody runs.
 
 84
-00:04:11,540 --> 00:04:16,037
+00:04:28,867 --> 00:04:33,346
 Maximo keeps a register of reports and, where logging is on,
 
 85
-00:04:16,037 --> 00:04:18,088
+00:04:33,346 --> 00:04:35,389
 a report usage log.
 
 86
-00:04:18,088 --> 00:04:19,035
+00:04:35,389 --> 00:04:36,332
 Count runs,
 
 87
-00:04:19,035 --> 00:04:23,531
+00:04:36,332 --> 00:04:40,810
 distinct users and the last run date over twelve months, and
 
 88
-00:04:23,531 --> 00:04:26,450
+00:04:40,810 --> 00:04:43,718
 join to the register to find reports
 
 89
-00:04:26,450 --> 00:04:28,896
+00:04:43,718 --> 00:04:46,154
 with no runs at all.
 
 90
-00:04:28,896 --> 00:04:32,919
+00:04:46,154 --> 00:04:50,161
 Column names vary by release, so check them first.
 
 91
-00:04:32,919 --> 00:04:34,655
+00:04:50,161 --> 00:04:51,890
 In most estates, a
 
 92
-00:04:34,655 --> 00:04:39,073
+00:04:51,890 --> 00:04:56,290
 small fraction of reports accounts for most of the runs.
 
 93
-00:04:39,073 --> 00:04:44,674
+00:04:56,290 --> 00:05:01,869
 Add an owner, a purpose and an audience to each one by hand.
 
 94
-00:04:44,674 --> 00:04:45,936
+00:05:01,869 --> 00:05:03,126
 Then classify.
 
 95
-00:04:45,936 --> 00:04:48,461
+00:05:03,126 --> 00:05:05,641
 Operational documents stay in BIRT, or
 
 96
-00:04:48,461 --> 00:04:51,301
+00:05:05,641 --> 00:05:08,469
 become paginated reports with web-address parameters.
 
 97
-00:04:51,301 --> 00:04:53,431
+00:05:08,469 --> 00:05:10,591
 Formatted lists and distribution packs
 
 98
-00:04:53,431 --> 00:04:55,087
+00:05:10,591 --> 00:05:12,241
 become paginated reports.
 
 99
-00:04:55,087 --> 00:04:57,612
+00:05:12,241 --> 00:05:14,756
 Analytical reports become Power BI interactive
 
 100
-00:04:57,612 --> 00:05:00,057
+00:05:14,756 --> 00:05:17,191
 reports on a semantic model.
 
 101
-00:05:00,057 --> 00:05:05,343
+00:05:17,191 --> 00:05:22,456
 Extracts often turn out to be I just export it to Excel, and
 
 102
-00:05:05,343 --> 00:05:07,789
+00:05:22,456 --> 00:05:24,892
 many of those can retire.
 
 103
-00:05:07,789 --> 00:05:11,812
+00:05:24,892 --> 00:05:28,899
 A question we often hear: who decides the classification?
 
 104
-00:05:11,812 --> 00:05:14,258
+00:05:28,899 --> 00:05:31,335
 The report owner, with you.
 
 105
-00:05:14,258 --> 00:05:17,966
+00:05:31,335 --> 00:05:35,028
 Agree it before you write a single query, and
 
 106
-00:05:17,966 --> 00:05:21,200
+00:05:35,028 --> 00:05:38,250
 the whole plan stops being an argument.
 
 107
-00:05:21,200 --> 00:05:25,688
+00:05:38,250 --> 00:05:43,035
 A BIRT data set usually builds SQL as a string and
 
 108
-00:05:25,688 --> 00:05:28,130
+00:05:43,035 --> 00:05:45,637
 glues on the where clause.
 
 109
-00:05:28,130 --> 00:05:31,752
+00:05:45,637 --> 00:05:49,498
 In RDL, replace the string with declared parameters.
 
 110
-00:05:31,752 --> 00:05:34,665
+00:05:49,498 --> 00:05:52,604
 They protect against injection and let the
 
 111
-00:05:34,665 --> 00:05:36,319
+00:05:52,604 --> 00:05:54,366
 database reuse plans.
 
 112
-00:05:36,319 --> 00:05:39,233
+00:05:54,366 --> 00:05:57,472
 For DB2 or ORACLE through some providers,
 
 113
-00:05:39,233 --> 00:05:42,855
+00:05:57,472 --> 00:06:01,333
 parameters are positional question marks, mapped in order.
 
 114
-00:05:42,855 --> 00:05:44,509
+00:06:01,333 --> 00:06:03,096
 Test that early.
 
 115
-00:05:44,509 --> 00:05:47,816
+00:06:03,096 --> 00:06:06,621
 Collapse per-row child queries into one joined dataset,
 
 116
-00:05:47,816 --> 00:05:50,257
+00:06:06,621 --> 00:06:09,223
 then group in the table.
 
 117
-00:05:50,257 --> 00:05:52,383
+00:06:09,223 --> 00:06:11,490
 In a synthetic asset register,
 
 118
-00:05:52,383 --> 00:05:55,297
+00:06:11,490 --> 00:06:14,595
 two hundred small queries became one, and
 
 119
-00:05:55,297 --> 00:05:57,423
+00:06:14,595 --> 00:06:16,862
 fourteen minutes became under one,
 
 120
-00:05:57,423 --> 00:06:00,651
+00:06:16,862 --> 00:06:20,303
 on a reporting replica instead of production.
 
 121
-00:06:00,651 --> 00:06:03,565
+00:06:20,303 --> 00:06:23,409
 Computed columns translate to RDL expressions, or
 
 122
-00:06:03,565 --> 00:06:06,794
+00:06:23,409 --> 00:06:26,851
 to DAX if the report becomes interactive.
 
 123
-00:06:06,794 --> 00:06:08,054
+00:06:26,851 --> 00:06:28,194
 Two traps.
 
 124
-00:06:08,054 --> 00:06:10,967
+00:06:28,194 --> 00:06:31,299
 Date difference in RDL counts boundaries crossed,
 
 125
-00:06:10,967 --> 00:06:14,196
+00:06:31,299 --> 00:06:34,741
 which may not match the old function.
 
 126
-00:06:14,196 --> 00:06:17,030
+00:06:34,741 --> 00:06:37,763
 Test across midnight and month ends.
 
 127
-00:06:17,030 --> 00:06:19,472
+00:06:37,763 --> 00:06:40,365
 And IIF evaluates both branches.
 
 128
-00:06:19,472 --> 00:06:23,881
+00:06:40,365 --> 00:06:45,065
 A percentage guarded by IIF can still divide by zero.
 
 129
-00:06:23,881 --> 00:06:28,291
+00:06:45,065 --> 00:06:49,766
 Guard the denominator too, or calculate the ratio in SQL.
 
 130
-00:06:28,291 --> 00:06:29,945
+00:06:49,766 --> 00:06:51,529
 Then the layout.
 
 131
-00:06:29,945 --> 00:06:32,858
+00:06:51,529 --> 00:06:54,634
 Set page size and margins first, or
 
 132
-00:06:32,858 --> 00:06:35,693
+00:06:54,634 --> 00:06:57,656
 blank pages appear in every PDF.
 
 133
-00:06:35,693 --> 00:06:40,497
+00:06:57,656 --> 00:07:02,776
 Put the parameters used and the as-of time in the header.
 
 134
-00:06:40,497 --> 00:06:43,331
+00:07:02,776 --> 00:07:05,798
 Repeat column headers on every page.
 
 135
-00:06:43,331 --> 00:06:45,851
+00:07:05,798 --> 00:07:08,484
 And test the Excel export separately,
 
 136
-00:06:45,851 --> 00:06:49,867
+00:07:08,484 --> 00:07:12,765
 because it often needs different grouping to be usable.
 
 137
-00:06:49,867 --> 00:06:51,993
+00:07:12,765 --> 00:07:15,031
 A question we often hear:
 
 138
-00:06:51,993 --> 00:06:55,222
+00:07:15,031 --> 00:07:18,473
 where should the business logic live, then?
 
 139
-00:06:55,222 --> 00:06:58,844
+00:07:18,473 --> 00:07:22,334
 In the data layer, not in report expressions.
 
 140
-00:06:58,844 --> 00:07:00,577
+00:07:22,334 --> 00:07:24,181
 Status synonyms, null handling,
 
 141
-00:07:00,577 --> 00:07:04,671
+00:07:24,181 --> 00:07:28,546
 time zones and task filters belong in a reporting view,
 
 142
-00:07:04,671 --> 00:07:07,900
+00:07:28,546 --> 00:07:31,987
 tested once and reused by every report.
 
 143
-00:07:07,900 --> 00:07:11,952
+00:07:31,987 --> 00:07:36,077
 A report that opens isn't a report that's right.
 
 144
-00:07:11,952 --> 00:07:16,481
+00:07:36,077 --> 00:07:40,649
 Run old and new against the same frozen data, export both,
 
 145
-00:07:16,481 --> 00:07:21,328
+00:07:40,649 --> 00:07:45,542
 and compare keys: work order by work order, not just totals.
 
 146
-00:07:21,328 --> 00:07:24,585
+00:07:45,542 --> 00:07:48,830
 Nearly every difference comes from five causes.
 
 147
-00:07:24,585 --> 00:07:26,651
+00:07:48,830 --> 00:07:50,915
 A status synonym missed.
 
 148
-00:07:26,651 --> 00:07:29,511
+00:07:50,915 --> 00:07:53,803
 A time zone or date boundary.
 
 149
-00:07:29,511 --> 00:07:31,657
+00:07:53,803 --> 00:07:55,968
 Names lost to null concatenation,
 
 150
-00:07:31,657 --> 00:07:35,311
+00:07:55,968 --> 00:07:59,658
 which on DB2 turns the whole name null.
 
 151
-00:07:35,311 --> 00:07:37,377
+00:07:59,658 --> 00:08:01,743
 Child tasks counted twice.
 
 152
-00:07:37,377 --> 00:07:39,443
+00:08:01,743 --> 00:08:03,829
 Or averages of averages.
 
 153
-00:07:39,443 --> 00:07:43,098
+00:08:03,829 --> 00:08:07,518
 Explain each one, and get the owner's sign-off.
 
 154
-00:07:43,098 --> 00:07:45,958
+00:08:07,518 --> 00:08:10,405
 And here's the step teams skip.
 
 155
-00:07:45,958 --> 00:07:49,295
+00:08:10,405 --> 00:08:13,774
 A migrated report is finished only when the
 
 156
-00:07:49,295 --> 00:07:51,758
+00:08:13,774 --> 00:08:16,260
 old one is switched off.
 
 157
-00:07:51,758 --> 00:07:55,413
+00:08:16,260 --> 00:08:19,950
 Agree a parallel window, one or two cycles.
 
 158
-00:07:55,413 --> 00:07:57,082
+00:08:19,950 --> 00:08:21,634
 Label both versions.
 
 159
-00:07:57,082 --> 00:07:59,624
+00:08:21,634 --> 00:08:24,201
 Watch usage of the old one;
 
 160
-00:07:59,624 --> 00:08:04,074
+00:08:24,201 --> 00:08:28,692
 if people still run it in week three, something's missing.
 
 161
-00:08:04,074 --> 00:08:06,219
+00:08:28,692 --> 00:08:30,858
 Then deregister the BIRT report,
 
 162
-00:08:06,219 --> 00:08:09,159
+00:08:30,858 --> 00:08:33,825
 archive the design with sample outputs, and
 
 163
-00:08:09,159 --> 00:08:12,416
+00:08:33,825 --> 00:08:37,114
 keep a register of what replaced what.
 
 164
-00:08:12,416 --> 00:08:16,945
+00:08:37,114 --> 00:08:41,686
 When someone asks for the old report six months later, the
 
 165
-00:08:16,945 --> 00:08:20,600
+00:08:41,686 --> 00:08:45,375
 answer takes ten seconds instead of a meeting.
 
 166
-00:08:20,600 --> 00:08:22,271
+00:08:45,375 --> 00:08:47,209
 Three scenarios now.
 
 167
-00:08:22,271 --> 00:08:25,135
+00:08:47,209 --> 00:08:50,353
 They are synthetic, built for teaching.
 
 168
-00:08:25,135 --> 00:08:28,079
+00:08:50,353 --> 00:08:53,584
 A rail depot finds twenty-two of seventy-five
 
 169
-00:08:28,079 --> 00:08:30,545
+00:08:53,584 --> 00:08:56,291
 custom reports in regular use.
 
 170
-00:08:30,545 --> 00:08:33,012
+00:08:56,291 --> 00:08:58,998
 Work packs stay in BIRT.
 
 171
-00:08:33,012 --> 00:08:36,672
+00:08:58,998 --> 00:09:03,015
 Eight trend reports become one Power BI report.
 
 172
-00:08:36,672 --> 00:08:39,138
+00:09:03,015 --> 00:09:05,722
 Nine lists become paginated reports.
 
 173
-00:08:39,138 --> 00:08:40,411
+00:09:05,722 --> 00:09:07,119
 Three retire.
 
 174
-00:08:40,411 --> 00:08:44,071
+00:09:07,119 --> 00:09:11,136
 A hospital estates team must stay on premises.
 
 175
-00:08:44,071 --> 00:08:46,617
+00:09:11,136 --> 00:09:13,931
 It rebuilds thirty reports as RDL,
 
 176
-00:08:46,617 --> 00:08:50,357
+00:09:13,931 --> 00:09:18,035
 but hosts them on Power BI Report Server instead
 
 177
-00:08:50,357 --> 00:08:53,221
+00:09:18,035 --> 00:09:21,179
 of adding to its old server.
 
 178
-00:08:53,221 --> 00:08:56,881
+00:09:21,179 --> 00:09:25,196
 The consolidation changed the server, not the format.
 
 179
-00:08:56,881 --> 00:09:00,939
+00:09:25,196 --> 00:09:29,649
 A logistics group is leaving Maximo over eighteen months.
 
 180
-00:09:00,939 --> 00:09:04,280
+00:09:29,649 --> 00:09:33,317
 It builds a warehouse with common dimensions and
 
 181
-00:09:04,280 --> 00:09:06,747
+00:09:33,317 --> 00:09:36,024
 rebuilds fifteen reports on it.
 
 182
-00:09:06,747 --> 00:09:11,600
+00:09:36,024 --> 00:09:41,351
 Point new reports at the old schema, and you migrate twice.
 
 183
-00:09:11,600 --> 00:09:14,447
+00:09:41,351 --> 00:09:44,997
 Here's the checklist for every wave.
 
 184
-00:09:14,447 --> 00:09:16,898
+00:09:44,997 --> 00:09:48,137
 Usage extracted and owners named.
 
 185
-00:09:16,898 --> 00:09:18,558
+00:09:48,137 --> 00:09:50,264
 Every report classified.
 
 186
-00:09:18,558 --> 00:09:21,009
+00:09:50,264 --> 00:09:53,403
 Target server and licences confirmed.
 
 187
-00:09:21,009 --> 00:09:23,856
+00:09:53,403 --> 00:09:57,049
 A replica or warehouse in place.
 
 188
-00:09:23,856 --> 00:09:25,516
+00:09:57,049 --> 00:09:59,176
 Selection method decided.
 
 189
-00:09:25,516 --> 00:09:27,572
+00:09:59,176 --> 00:10:01,809
 Security tested per role.
 
 190
-00:09:27,572 --> 00:09:28,521
+00:10:01,809 --> 00:10:03,025
 Synonyms, nulls,
 
 191
-00:09:28,521 --> 00:09:32,553
+00:10:03,025 --> 00:10:08,190
 dates and time zones handled in the data layer.
 
 192
-00:09:32,553 --> 00:09:34,214
+00:10:08,190 --> 00:10:10,317
 Child queries collapsed.
 
 193
-00:09:34,214 --> 00:09:37,851
+00:10:10,317 --> 00:10:14,976
 Layout checked for page size, fonts and exports.
 
 194
-00:09:37,851 --> 00:09:40,302
+00:10:14,976 --> 00:10:18,115
 Reconciled at the lowest grain.
 
 195
-00:09:40,302 --> 00:09:42,753
+00:10:18,115 --> 00:10:21,255
 Source control for every report.
 
 196
-00:09:42,753 --> 00:09:45,600
+00:10:21,255 --> 00:10:24,901
 And the old one switched off.
 
 197
-00:09:45,600 --> 00:09:46,862
+00:10:24,901 --> 00:10:26,417
 Three takeaways.
 
 198
-00:09:46,862 --> 00:09:48,518
+00:10:26,417 --> 00:10:28,408
 Rebuild, don't convert.
 
 199
-00:09:48,518 --> 00:09:51,042
+00:10:28,408 --> 00:10:31,440
 Design the selection and the security,
 
 200
-00:09:51,042 --> 00:09:54,275
+00:10:31,440 --> 00:10:35,326
 because Microsoft won't inherit them from Maximo.
 
 201
-00:09:54,275 --> 00:09:57,114
+00:10:35,326 --> 00:10:38,738
 And switch the old report off.
 
 202
-00:09:57,114 --> 00:10:00,427
+00:10:38,738 --> 00:10:42,718
 The voice in this video is AI-generated, and
 
 203
-00:10:00,427 --> 00:10:02,477
+00:10:42,718 --> 00:10:45,182
 every example is synthetic.
 
 204
-00:10:02,477 --> 00:10:04,607
+00:10:45,182 --> 00:10:47,741
 Product dates and limits change,
 
 205
-00:10:04,607 --> 00:10:07,052
+00:10:47,741 --> 00:10:50,679
 so confirm them with Microsoft.
 
 206
-00:10:07,052 --> 00:10:09,181
+00:10:50,679 --> 00:10:53,237
 This video is general information,
 
 207
-00:10:09,181 --> 00:10:11,626
+00:10:53,237 --> 00:10:56,175
 not professional or legal advice.
 
 208
-00:10:11,626 --> 00:10:14,938
+00:10:56,175 --> 00:11:00,156
 Always confirm details with official guidance and the
 
 209
-00:10:14,938 --> 00:10:16,200
+00:11:00,156 --> 00:11:01,672
 vendor's documentation.
 
 210
-00:10:16,200 --> 00:10:20,110
+00:11:01,672 --> 00:11:06,848
 Read the full article, with every query and expression,
 
 211
-00:10:20,110 --> 00:10:22,272
+00:11:06,848 --> 00:11:09,711
 at www.scaitechs.com, in Insights.
 
 212
-00:10:22,272 --> 00:10:25,766
+00:11:09,711 --> 00:11:14,336
 Next in the Academy, topic twenty-two: SFG20, the
 
 213
-00:10:25,766 --> 00:10:27,596
+00:11:14,336 --> 00:11:16,759
 UK planned maintenance standard,
 
 214
-00:10:27,596 --> 00:10:30,175
+00:11:16,759 --> 00:11:20,173
 in CAFM and EAM systems.
 
 215
-00:10:30,175 --> 00:10:32,753
+00:11:20,173 --> 00:11:23,586
 Subscribe to follow the Academy.
 
 216
-00:10:32,753 --> 00:10:34,500
+00:11:23,586 --> 00:11:25,899
 Thanks for watching.
 
