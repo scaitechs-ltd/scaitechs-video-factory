@@ -63,12 +63,26 @@ jobs:
           path: ~/.cache/huggingface
           key: kokoro-82m-v1
 
+      - name: Cache the locked Python packages
+        if: steps.eps.outputs.list != ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: tts-pip-${{ hashFiles('constraints/tts-lock.txt') }}
+
       - name: Install Kokoro (open-weight, Apache 2.0)
         if: steps.eps.outputs.list != ''
         run: |
-          { sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq || echo "::warning::apt-get update had errors (third-party repo); continuing"; } && sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y -qq espeak-ng ffmpeg
-          pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q "kokoro==0.9.4" "transformers==4.49.0" soundfile numpy
+          # 20 Dec 2026: retry the system packages (a transient mirror error stopped 5 runs), then install the
+          # EXACT locked Python set (constraints/tts-lock.txt, made by tts_lock.yml) so an upstream release can never break narration
+          for i in 1 2 3; do { sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq || true; } && sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y -qq espeak-ng ffmpeg && break; echo "::warning::apt attempt $i failed, retrying"; sleep $((i*15)); done
+          if [ -f constraints/tts-lock.txt ]; then
+            pip install -q -r constraints/tts-lock.txt --extra-index-url https://download.pytorch.org/whl/cpu
+          else
+            pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+            pip install -q "kokoro==0.9.4" "transformers==4.49.0" soundfile numpy
+          fi
+          python -c "import torch, kokoro; assert hasattr(torch.jit, 'script'), 'torch.jit.script missing'; print('voice stack OK: torch', torch.__version__)"
 
       - name: Record narration
         if: steps.eps.outputs.list != ''
