@@ -1,0 +1,904 @@
+1
+00:00:00,000 --> 00:00:06,169
+IBM Maximo 7.6.1.2 to MRI Evolution Migration Guide,
+
+2
+00:00:06,169 --> 00:00:07,931
+episode seven:
+
+3
+00:00:07,931 --> 00:00:13,366
+Archiving the Data Left Behind and Retiring
+
+4
+00:00:13,366 --> 00:00:16,450
+IBM Maximo 7.6.1.2.
+
+5
+00:00:16,450 --> 00:00:18,348
+After a selective migration,
+
+6
+00:00:18,348 --> 00:00:21,885
+most of your Maximo data doesn't move.
+
+7
+00:00:21,885 --> 00:00:23,696
+It stays behind.
+
+8
+00:00:23,696 --> 00:00:25,939
+And it still matters.
+
+9
+00:00:25,939 --> 00:00:28,613
+Closed and cancelled work orders.
+
+10
+00:00:28,613 --> 00:00:31,719
+Completed purchase orders and paid invoices.
+
+11
+00:00:31,719 --> 00:00:33,961
+Inactive assets and locations.
+
+12
+00:00:33,961 --> 00:00:37,930
+Labour and material transactions, and years of attachments.
+
+13
+00:00:37,930 --> 00:00:41,121
+That data is evidence for warranty claims,
+
+14
+00:00:41,121 --> 00:00:44,227
+statutory compliance, insurance, audits and disputes.
+
+15
+00:00:44,227 --> 00:00:45,607
+Timing matters.
+
+16
+00:00:45,607 --> 00:00:49,661
+IBM lists base support for the 7.6.1 release as
+
+17
+00:00:49,661 --> 00:00:51,559
+ending in September 2025,
+
+18
+00:00:51,559 --> 00:00:54,320
+with extended or sustained support running
+
+19
+00:00:54,320 --> 00:00:56,131
+to September 2030.
+
+20
+00:00:56,131 --> 00:01:00,530
+What that means for you depends on your contract.
+
+21
+00:01:00,530 --> 00:01:01,997
+In practice, the
+
+22
+00:01:01,997 --> 00:01:05,620
+cost of running the old platform is what
+
+23
+00:01:05,620 --> 00:01:07,518
+sets the retirement date,
+
+24
+00:01:07,518 --> 00:01:12,003
+so the archive has to be ready before that date,
+
+25
+00:01:12,003 --> 00:01:14,246
+not started after it.
+
+26
+00:01:14,246 --> 00:01:16,575
+A question we often hear:
+
+27
+00:01:16,575 --> 00:01:20,975
+can't we just keep the old system running, read-only?
+
+28
+00:01:20,975 --> 00:01:24,512
+For a few months, as a bridge.
+
+29
+00:01:24,512 --> 00:01:26,323
+Not for years.
+
+30
+00:01:26,323 --> 00:01:29,084
+You'd keep paying the licence, the
+
+31
+00:01:29,084 --> 00:01:33,483
+servers and the security patching you're trying to end.
+
+32
+00:01:33,483 --> 00:01:38,281
+The archive holds everything in Maximo at the final freeze.
+
+33
+00:01:38,281 --> 00:01:41,023
+Not just what you left behind,
+
+34
+00:01:41,023 --> 00:01:44,621
+but a copy of the migrated records too,
+
+35
+00:01:44,621 --> 00:01:47,277
+as they were at cut-over.
+
+36
+00:01:47,277 --> 00:01:51,219
+That's how equation E5 from episode five closes.
+
+37
+00:01:51,219 --> 00:01:54,389
+Every record at freeze is archived, and
+
+38
+00:01:54,389 --> 00:01:57,987
+tagged with its bucket: migrated, excluded, rejected, or
+
+39
+00:01:57,987 --> 00:01:59,358
+load exception.
+
+40
+00:01:59,358 --> 00:02:02,100
+In a synthetic museum group example,
+
+41
+00:02:02,100 --> 00:02:05,184
+only the excluded records were archived.
+
+42
+00:02:05,184 --> 00:02:09,640
+Two years later an insurer asked for the full maintenance
+
+43
+00:02:09,640 --> 00:02:12,724
+history of a fire suppression system.
+
+44
+00:02:12,724 --> 00:02:15,038
+Half was in the archive,
+
+45
+00:02:15,038 --> 00:02:20,350
+half had moved to the new platform with a new reference, and
+
+46
+00:02:20,350 --> 00:02:23,006
+nobody could join them reliably.
+
+47
+00:02:23,006 --> 00:02:25,662
+So plan by object family.
+
+48
+00:02:25,662 --> 00:02:27,033
+Work history.
+
+49
+00:02:27,033 --> 00:02:28,832
+Assets and locations.
+
+50
+00:02:28,832 --> 00:02:30,203
+Planned maintenance.
+
+51
+00:02:30,203 --> 00:02:32,002
+Purchasing and finance.
+
+52
+00:02:32,002 --> 00:02:33,801
+Inventory and contracts.
+
+53
+00:02:33,801 --> 00:02:34,744
+Attachments.
+
+54
+00:02:34,744 --> 00:02:37,486
+And two families people forget: the
+
+55
+00:02:37,486 --> 00:02:40,227
+metadata that explains the codes, and
+
+56
+00:02:40,227 --> 00:02:42,969
+the status and audit history that
+
+57
+00:02:42,969 --> 00:02:45,197
+shows who changed what.
+
+58
+00:02:45,197 --> 00:02:46,996
+Then personal data.
+
+59
+00:02:46,996 --> 00:02:51,366
+Labour records, user accounts and free text contain it.
+
+60
+00:02:51,366 --> 00:02:56,592
+Under UK GDPR, keep it no longer than you need it.
+
+61
+00:02:56,592 --> 00:03:01,047
+Decide table by table whether the archive needs it, and
+
+62
+00:03:01,047 --> 00:03:03,275
+whether to minimise it.
+
+63
+00:03:03,275 --> 00:03:06,333
+There are five common platform options.
+
+64
+00:03:06,333 --> 00:03:08,627
+A lakehouse such as Databricks,
+
+65
+00:03:08,627 --> 00:03:13,044
+with Delta Lake on cloud storage: cheap at any volume,
+
+66
+00:03:13,044 --> 00:03:17,376
+open formats, and easy to join with other data.
+
+67
+00:03:17,376 --> 00:03:21,369
+Microsoft Fabric or Azure Synapse: close to Power BI,
+
+68
+00:03:21,369 --> 00:03:23,578
+with capacity to govern.
+
+69
+00:03:23,578 --> 00:03:27,995
+A read-only Azure SQL or SQL SERVER database: simple, and
+
+70
+00:03:27,995 --> 00:03:31,053
+your existing reports can be reused.
+
+71
+00:03:31,053 --> 00:03:34,621
+A full read-only copy of Maximo: familiar screens,
+
+72
+00:03:34,621 --> 00:03:38,528
+but the highest running cost and patching burden.
+
+73
+00:03:38,528 --> 00:03:40,822
+And a commercial application-retirement product,
+
+74
+00:03:40,822 --> 00:03:46,004
+with retention and legal hold built in, at a licence cost.
+
+75
+00:03:46,004 --> 00:03:49,996
+If you already run a lakehouse or Fabric capacity,
+
+76
+00:03:49,996 --> 00:03:53,479
+archive there: the extra cost is low.
+
+77
+00:03:53,479 --> 00:03:58,321
+If volumes are moderate and the team thinks in SQL, a
+
+78
+00:03:58,321 --> 00:04:00,530
+read-only database is simplest.
+
+79
+00:04:00,530 --> 00:04:04,522
+Use a retirement product when several legacy systems must
+
+80
+00:04:04,522 --> 00:04:07,156
+go under strict retention rules.
+
+81
+00:04:07,156 --> 00:04:12,338
+And keep a read-only Maximo only as a short, dated bridge.
+
+82
+00:04:12,338 --> 00:04:17,095
+A question we often hear: which one would you choose?
+
+83
+00:04:17,095 --> 00:04:21,512
+The one your organisation can still run in ten years,
+
+84
+00:04:21,512 --> 00:04:24,570
+with open formats you can leave.
+
+85
+00:04:24,570 --> 00:04:27,369
+The build has eight steps.
+
+86
+00:04:27,369 --> 00:04:29,264
+Step one: freeze.
+
+87
+00:04:29,264 --> 00:04:32,966
+After the final cut-over, make Maximo read-only.
+
+88
+00:04:32,966 --> 00:04:37,208
+Remove update rights except for a small break-glass group,
+
+89
+00:04:37,208 --> 00:04:41,000
+switch off escalations, cron tasks and integrations, and
+
+90
+00:04:41,000 --> 00:04:43,347
+record the freeze time.
+
+91
+00:04:43,347 --> 00:04:48,854
+That time is the "as at" time of the whole archive.
+
+92
+00:04:48,854 --> 00:04:51,652
+Step two: inventory and export.
+
+93
+00:04:51,652 --> 00:04:54,090
+Start from the database catalogue,
+
+94
+00:04:54,090 --> 00:04:57,881
+not from a list in someone's head, and
+
+95
+00:04:57,881 --> 00:05:00,770
+cross-check against Maximo's own object metadata,
+
+96
+00:05:00,770 --> 00:05:03,569
+so custom tables aren't missed.
+
+97
+00:05:03,569 --> 00:05:07,270
+One warning: catalogue row counts are estimates.
+
+98
+00:05:07,270 --> 00:05:09,617
+For evidence, always count.
+
+99
+00:05:09,617 --> 00:05:13,860
+Step three: land the raw exports exactly as delivered,
+
+100
+00:05:13,860 --> 00:05:14,943
+never edited,
+
+101
+00:05:14,943 --> 00:05:20,450
+with a manifest of row counts and checksums for every file.
+
+102
+00:05:20,450 --> 00:05:23,700
+That raw zone is your original.
+
+103
+00:05:23,700 --> 00:05:26,950
+Everything else is derived from it.
+
+104
+00:05:26,950 --> 00:05:31,280
+Step four: build conformed tables keyed on Maximo keys, and
+
+105
+00:05:31,280 --> 00:05:34,694
+add the bucket from the reconciliation ledger.
+
+106
+00:05:34,694 --> 00:05:38,191
+The bucket tells any future reader whether this
+
+107
+00:05:38,191 --> 00:05:41,189
+record also lives in MRI Evolution.
+
+108
+00:05:41,189 --> 00:05:44,687
+If any record comes out not classified, the
+
+109
+00:05:44,687 --> 00:05:47,268
+ledger and the archive disagree.
+
+110
+00:05:47,268 --> 00:05:49,433
+Fix that before sign-off.
+
+111
+00:05:49,433 --> 00:05:52,014
+Step five: publish business views.
+
+112
+00:05:52,014 --> 00:05:55,428
+Raw Maximo tables are hard to read.
+
+113
+00:05:55,428 --> 00:06:00,591
+A work history view that shows the status code next to its
+
+114
+00:06:00,591 --> 00:06:04,005
+meaning stays readable after Maximo is gone.
+
+115
+00:06:04,005 --> 00:06:07,086
+In a synthetic logistics park example, the
+
+116
+00:06:07,086 --> 00:06:10,917
+tables were exported, but not the synonym domains.
+
+117
+00:06:10,917 --> 00:06:14,747
+Auditors couldn't tell completed work from cancelled work.
+
+118
+00:06:14,747 --> 00:06:17,328
+Export the metadata, every time.
+
+119
+00:06:17,328 --> 00:06:19,910
+Step six: attachments and reports.
+
+120
+00:06:19,910 --> 00:06:23,407
+Attachment links live in the doc links table,
+
+121
+00:06:23,407 --> 00:06:26,904
+with the owner table and the internal ID
+
+122
+00:06:26,904 --> 00:06:29,069
+of the owner record.
+
+123
+00:06:29,069 --> 00:06:33,316
+The document details live in the doc info table.
+
+124
+00:06:33,316 --> 00:06:35,981
+Export the files and the links,
+
+125
+00:06:35,981 --> 00:06:41,560
+check every link has a file and every file has a link, and
+
+126
+00:06:41,560 --> 00:06:46,223
+keep the internal IDs as well as the business keys.
+
+127
+00:06:46,223 --> 00:06:49,720
+Then re-point the reports people still need, and
+
+128
+00:06:49,720 --> 00:06:53,551
+test each one against Maximo before Maximo goes.
+
+129
+00:06:53,551 --> 00:06:55,799
+A question we often hear:
+
+130
+00:06:55,799 --> 00:06:58,797
+do we really need every attachment?
+
+131
+00:06:58,797 --> 00:07:01,378
+Some are just old photos.
+
+132
+00:07:01,378 --> 00:07:05,209
+Decide by document type, not file by file.
+
+133
+00:07:05,209 --> 00:07:08,290
+Certificates and inspection reports stay for as
+
+134
+00:07:08,290 --> 00:07:10,455
+long as their records.
+
+135
+00:07:10,455 --> 00:07:14,285
+Duplicates and drafts can follow your records policy.
+
+136
+00:07:14,285 --> 00:07:16,971
+Step seven is the proof.
+
+137
+00:07:16,971 --> 00:07:20,524
+Nobody switches anything off until E5 closes.
+
+138
+00:07:20,524 --> 00:07:22,777
+Close it three ways.
+
+139
+00:07:22,777 --> 00:07:25,117
+By count, table by table,
+
+140
+00:07:25,117 --> 00:07:28,237
+Maximo at freeze against the archive.
+
+141
+00:07:28,237 --> 00:07:32,310
+By value, for financial objects, by currency and year,
+
+142
+00:07:32,310 --> 00:07:34,129
+to the penny.
+
+143
+00:07:34,129 --> 00:07:39,935
+And by a hash sample: take a random one per cent of records,
+
+144
+00:07:39,935 --> 00:07:43,488
+fingerprint them on both sides, and compare.
+
+145
+00:07:43,488 --> 00:07:47,995
+Then the data owners and records management sign it off,
+
+146
+00:07:47,995 --> 00:07:50,248
+with the evidence attached.
+
+147
+00:07:50,248 --> 00:07:52,067
+Step eight: governance.
+
+148
+00:07:52,067 --> 00:07:55,187
+A retention schedule per object family.
+
+149
+00:07:55,187 --> 00:07:58,307
+Legal hold for records under dispute.
+
+150
+00:07:58,307 --> 00:08:01,426
+Read-only roles, with personal data restricted.
+
+151
+00:08:01,426 --> 00:08:04,546
+Audit logging of who queried what.
+
+152
+00:08:04,546 --> 00:08:07,666
+Immutable storage for the raw zone.
+
+153
+00:08:07,666 --> 00:08:11,219
+And the documentation that explains it all.
+
+154
+00:08:11,219 --> 00:08:16,505
+A question we often hear: how long do we keep it?
+
+155
+00:08:16,505 --> 00:08:21,357
+That's a records and legal decision, not a technical one.
+
+156
+00:08:21,357 --> 00:08:25,864
+Agree it per object family with your records manager, and
+
+157
+00:08:25,864 --> 00:08:28,550
+let the platform enforce it.
+
+158
+00:08:28,550 --> 00:08:30,193
+Now the licence.
+
+159
+00:08:30,193 --> 00:08:34,573
+The archive is signed off, and the reports are accepted.
+
+160
+00:08:34,573 --> 00:08:37,468
+Take a final full backup, encrypted, and
+
+161
+00:08:37,468 --> 00:08:40,284
+keep it under the retention policy.
+
+162
+00:08:40,284 --> 00:08:43,882
+Test the restore once, in an isolated environment.
+
+163
+00:08:43,882 --> 00:08:46,776
+Keep the encryption keys and the restore
+
+164
+00:08:46,776 --> 00:08:50,062
+instructions for as long as the backup: a
+
+165
+00:08:50,062 --> 00:08:53,269
+backup nobody can decrypt isn't a backup.
+
+166
+00:08:53,269 --> 00:08:55,381
+Disable and remove integrations, and
+
+167
+00:08:55,381 --> 00:08:57,806
+confirm with every partner system.
+
+168
+00:08:57,806 --> 00:08:59,136
+Disable user accounts,
+
+169
+00:08:59,136 --> 00:09:01,561
+revoke service accounts and certificates.
+
+170
+00:09:01,561 --> 00:09:03,673
+Shut the servers down, and
+
+171
+00:09:03,673 --> 00:09:06,880
+remove them after an agreed quiet period.
+
+172
+00:09:06,880 --> 00:09:10,165
+End the licence and support contracts in line
+
+173
+00:09:10,165 --> 00:09:12,199
+with their notice periods.
+
+174
+00:09:12,199 --> 00:09:15,094
+And file a decommissioning certificate with the
+
+175
+00:09:15,094 --> 00:09:16,736
+programme closure report.
+
+176
+00:09:16,736 --> 00:09:19,631
+In a synthetic hospital charity example, the
+
+177
+00:09:19,631 --> 00:09:22,525
+old application was switched off in spring,
+
+178
+00:09:22,525 --> 00:09:26,906
+but the notice window for the support renewal was missed.
+
+179
+00:09:26,906 --> 00:09:30,191
+They paid for another year of a platform
+
+180
+00:09:30,191 --> 00:09:32,225
+that was already off.
+
+181
+00:09:32,225 --> 00:09:35,901
+Start the retirement plan from the contract dates, and
+
+182
+00:09:35,901 --> 00:09:37,153
+work backwards.
+
+183
+00:09:37,153 --> 00:09:39,265
+A question we often hear:
+
+184
+00:09:39,265 --> 00:09:43,254
+what if someone needs Maximo back after it's gone?
+
+185
+00:09:43,254 --> 00:09:46,462
+That's what the tested restore is for.
+
+186
+00:09:46,462 --> 00:09:50,138
+You rebuild from the backup in an isolated environment,
+
+187
+00:09:50,138 --> 00:09:53,737
+answer the question, and switch it off again.
+
+188
+00:09:53,737 --> 00:09:55,770
+And here's the reward.
+
+189
+00:09:55,770 --> 00:09:59,447
+Because every migrated record kept its Maximo code, a
+
+190
+00:09:59,447 --> 00:10:03,515
+building's full history from the archive can sit next to
+
+191
+00:10:03,515 --> 00:10:08,286
+its current tasks in MRI Evolution, in one Power BI model.
+
+192
+00:10:08,286 --> 00:10:11,181
+Show the cut-over date on every chart,
+
+193
+00:10:11,181 --> 00:10:14,779
+so users see where the two sources meet.
+
+194
+00:10:14,779 --> 00:10:17,307
+Let's bring it together.
+
+195
+00:10:17,307 --> 00:10:22,751
+Here's what we'd want signed before the servers go dark.
+
+196
+00:10:22,751 --> 00:10:26,251
+Freeze time recorded, and Maximo read-only.
+
+197
+00:10:26,251 --> 00:10:30,237
+Inventory from the catalogue and the metadata.
+
+198
+00:10:30,237 --> 00:10:33,251
+Raw exports landed with checksums.
+
+199
+00:10:33,251 --> 00:10:36,751
+Every record tagged with its bucket.
+
+200
+00:10:36,751 --> 00:10:39,279
+Business views with meanings.
+
+201
+00:10:39,279 --> 00:10:41,807
+Attachments and links complete.
+
+202
+00:10:41,807 --> 00:10:44,334
+Reports re-pointed and accepted.
+
+203
+00:10:44,334 --> 00:10:49,779
+E5 closed by count, value and hash sample, and signed.
+
+204
+00:10:49,779 --> 00:10:54,251
+Retention, legal hold and access controls in place.
+
+205
+00:10:54,251 --> 00:10:56,390
+A final encrypted backup,
+
+206
+00:10:56,390 --> 00:11:00,376
+with a tested restore and safe keys.
+
+207
+00:11:00,376 --> 00:11:03,390
+Accounts, integrations and servers retired.
+
+208
+00:11:03,390 --> 00:11:06,890
+And contract notices sent in time.
+
+209
+00:11:06,890 --> 00:11:09,190
+Archive everything at freeze.
+
+210
+00:11:09,190 --> 00:11:12,816
+Keep the meaning, not just the data.
+
+211
+00:11:12,816 --> 00:11:17,328
+And plan the retirement from the contract dates backwards.
+
+212
+00:11:17,328 --> 00:11:20,600
+The voice in this video is synthetic,
+
+213
+00:11:20,600 --> 00:11:22,989
+every example is invented, and
+
+214
+00:11:22,989 --> 00:11:26,615
+retention periods here are not legal advice.
+
+215
+00:11:26,615 --> 00:11:29,004
+This video is general information,
+
+216
+00:11:29,004 --> 00:11:31,746
+not professional or legal advice.
+
+217
+00:11:31,746 --> 00:11:35,461
+Always confirm details with official guidance and the
+
+218
+00:11:35,461 --> 00:11:36,876
+vendor's documentation.
+
+219
+00:11:36,876 --> 00:11:41,678
+Read the full article with every query at www.scaitechs.com,
+
+220
+00:11:41,678 --> 00:11:43,312
+in Insights.
+
+221
+00:11:43,312 --> 00:11:47,603
+That completes the IBM Maximo 7.6.1.2 to MRI
+
+222
+00:11:47,603 --> 00:11:50,259
+Evolution Migration Guide series.
+
+223
+00:11:50,259 --> 00:11:54,550
+Watch the other episodes in the playlist, and
+
+224
+00:11:54,550 --> 00:11:58,739
+see our related series on the channel.
+
+225
+00:11:58,739 --> 00:12:01,906
+Subscribe to follow the series.
+
+226
+00:12:01,906 --> 00:12:04,051
+Thanks for watching.
+
