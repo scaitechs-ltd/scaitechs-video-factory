@@ -1,0 +1,836 @@
+1
+00:00:00,000 --> 00:00:02,528
+Contract Mobilisation and Data Gathering.
+
+2
+00:00:02,528 --> 00:00:06,770
+How to read a Maximo system through its own metadata:
+
+3
+00:00:06,770 --> 00:00:08,564
+MAXOBJECT, MAXATTRIBUTE, MAXRELATIONSHIP, the
+
+4
+00:00:08,564 --> 00:00:11,500
+QUERY table and the ACTION table.
+
+5
+00:00:11,500 --> 00:00:14,417
+When you inherit a Maximo system, the
+
+6
+00:00:14,417 --> 00:00:18,437
+urge is to start fixing things on day one.
+
+7
+00:00:18,437 --> 00:00:19,304
+Don't.
+
+8
+00:00:19,304 --> 00:00:22,536
+First, find out what you've actually inherited.
+
+9
+00:00:22,536 --> 00:00:25,373
+A Maximo database holds two things.
+
+10
+00:00:25,373 --> 00:00:28,290
+The business data everyone talks about, and
+
+11
+00:00:28,290 --> 00:00:31,600
+a large layer of metadata that describes how
+
+12
+00:00:31,600 --> 00:00:35,226
+that data is structured, connected, searched and changed.
+
+13
+00:00:35,226 --> 00:00:37,749
+Until you understand the second layer,
+
+14
+00:00:37,749 --> 00:00:40,192
+you can't judge the first.
+
+15
+00:00:40,192 --> 00:00:43,030
+The good news: Maximo describes itself.
+
+16
+00:00:43,030 --> 00:00:47,129
+Five tables tell you most of what you need, and
+
+17
+00:00:47,129 --> 00:00:50,045
+you can read them with plain SQL,
+
+18
+00:00:50,045 --> 00:00:54,460
+whether the system runs on DB2, ORACLE or SQL SERVER.
+
+19
+00:00:54,460 --> 00:00:57,692
+A question we often hear: five tables?
+
+20
+00:00:57,692 --> 00:00:59,741
+That sounds too easy.
+
+21
+00:00:59,741 --> 00:01:01,790
+Five tables to start.
+
+22
+00:01:01,790 --> 00:01:03,919
+Around them sit domains, sequences,
+
+23
+00:01:03,919 --> 00:01:05,968
+escalations and object structures.
+
+24
+00:01:05,968 --> 00:01:09,200
+But these five give you the map.
+
+25
+00:01:09,200 --> 00:01:10,864
+Five ground rules.
+
+26
+00:01:10,864 --> 00:01:14,590
+Ask for a read-only account, or a reporting copy;
+
+27
+00:01:14,590 --> 00:01:17,443
+never gather with the schema owner.
+
+28
+00:01:17,443 --> 00:01:20,692
+If you see something broken, record it.
+
+29
+00:01:20,692 --> 00:01:23,546
+Fixing comes later, under change control.
+
+30
+00:01:23,546 --> 00:01:25,210
+Minimise personal data.
+
+31
+00:01:25,210 --> 00:01:25,765
+Person,
+
+32
+00:01:25,765 --> 00:01:29,807
+labour and user tables hold names and contact details.
+
+33
+00:01:29,807 --> 00:01:33,849
+For mobilisation you need counts and structure, not people.
+
+34
+00:01:33,849 --> 00:01:36,782
+Stamp every extract with the environment, the
+
+35
+00:01:36,782 --> 00:01:39,239
+date and the Maximo version.
+
+36
+00:01:39,239 --> 00:01:40,983
+And version the workbook,
+
+37
+00:01:40,983 --> 00:01:44,311
+because the first run is your baseline, and
+
+38
+00:01:44,311 --> 00:01:46,768
+later runs show what changed.
+
+39
+00:01:46,768 --> 00:01:49,622
+One more habit pays off later.
+
+40
+00:01:49,622 --> 00:01:52,554
+Agree with the system owner, in writing,
+
+41
+00:01:52,554 --> 00:01:57,389
+what you're allowed to extract and where it will be stored.
+
+42
+00:01:57,389 --> 00:02:00,718
+It takes ten minutes on day one, and
+
+43
+00:02:00,718 --> 00:02:04,047
+it protects both sides if anyone later asks
+
+44
+00:02:04,047 --> 00:02:06,900
+how the data left the system.
+
+45
+00:02:06,900 --> 00:02:09,433
+MAXOBJECT lists every business object: tables,
+
+46
+00:02:09,433 --> 00:02:13,073
+views and non-persistent objects used only on screens.
+
+47
+00:02:13,073 --> 00:02:16,318
+The column to watch is user defined.
+
+48
+00:02:16,318 --> 00:02:19,247
+It tells you what the customer created,
+
+49
+00:02:19,247 --> 00:02:22,096
+as opposed to what IBM shipped.
+
+50
+00:02:22,096 --> 00:02:24,233
+In a synthetic food manufacturer,
+
+51
+00:02:24,233 --> 00:02:27,161
+one summary query showed thirty-eight user-defined objects,
+
+52
+00:02:27,161 --> 00:02:30,406
+and twenty-one of them were real tables.
+
+53
+00:02:30,406 --> 00:02:33,335
+That single number shaped the migration estimate,
+
+54
+00:02:33,335 --> 00:02:36,659
+because each custom table needs its own mapping,
+
+55
+00:02:36,659 --> 00:02:38,321
+load and reconciliation.
+
+56
+00:02:38,321 --> 00:02:40,774
+Then check the config twin.
+
+57
+00:02:40,774 --> 00:02:43,307
+MAXOBJECTCFG holds definitions as edited in
+
+58
+00:02:43,307 --> 00:02:44,573
+Database Configuration.
+
+59
+00:02:44,573 --> 00:02:47,106
+If its changed flag isn't N,
+
+60
+00:02:47,106 --> 00:02:50,747
+someone started a change and never applied it.
+
+61
+00:02:50,747 --> 00:02:54,783
+Find out who, and decide before any upgrade rehearsal.
+
+62
+00:02:54,783 --> 00:02:58,819
+For row counts, don't count every table by hand.
+
+63
+00:02:58,819 --> 00:03:02,144
+Each database's catalogue gives you a fast estimate,
+
+64
+00:03:02,144 --> 00:03:05,389
+as fresh as the last statistics run.
+
+65
+00:03:05,389 --> 00:03:08,633
+On DB2, minus one means never analysed.
+
+66
+00:03:08,633 --> 00:03:13,145
+Join those counts back to MAXOBJECT on the entity name, and
+
+67
+00:03:13,145 --> 00:03:17,260
+every table gets two labels: how big it is, and
+
+68
+00:03:17,260 --> 00:03:19,714
+whether it's standard or custom.
+
+69
+00:03:19,714 --> 00:03:23,038
+Big and custom is where your migration and
+
+70
+00:03:23,038 --> 00:03:24,700
+reporting risk sits.
+
+71
+00:03:24,700 --> 00:03:27,917
+MAXATTRIBUTE is where the business story lives.
+
+72
+00:03:27,917 --> 00:03:31,135
+Filter for user-defined attributes on standard objects.
+
+73
+00:03:31,135 --> 00:03:35,215
+That one list shows what the organisation added to Maximo,
+
+74
+00:03:35,215 --> 00:03:36,942
+and therefore what reports,
+
+75
+00:03:36,942 --> 00:03:39,374
+integrations and migrations depend on.
+
+76
+00:03:39,374 --> 00:03:42,199
+Read each row as a sentence.
+
+77
+00:03:42,199 --> 00:03:43,141
+A required,
+
+78
+00:03:43,141 --> 00:03:46,045
+two-character criticality with a domain means every
+
+79
+00:03:46,045 --> 00:03:49,262
+asset must map to a valid value.
+
+80
+00:03:49,262 --> 00:03:51,773
+A free-text contract reference means expect
+
+81
+00:03:51,773 --> 00:03:53,029
+inconsistent values.
+
+82
+00:03:53,029 --> 00:03:57,502
+A floor area on locations means ask which system is the
+
+83
+00:03:57,502 --> 00:03:59,934
+real master for space data.
+
+84
+00:03:59,934 --> 00:04:02,367
+Metadata also predicts data problems.
+
+85
+00:04:02,367 --> 00:04:05,271
+A required field added years after go-live
+
+86
+00:04:05,271 --> 00:04:08,096
+probably has gaps in old rows.
+
+87
+00:04:08,096 --> 00:04:11,784
+A text field with "date" in its name holds
+
+88
+00:04:11,784 --> 00:04:13,824
+dates in mixed formats.
+
+89
+00:04:13,824 --> 00:04:18,689
+And an attribute that's shorter than the one it claims to be
+
+90
+00:04:18,689 --> 00:04:23,084
+the same as will truncate values in copies and interfaces.
+
+91
+00:04:23,084 --> 00:04:25,203
+A question we often hear:
+
+92
+00:04:25,203 --> 00:04:28,499
+does required in the metadata mean the data
+
+93
+00:04:28,499 --> 00:04:30,146
+is actually populated?
+
+94
+00:04:30,146 --> 00:04:31,010
+No.
+
+95
+00:04:31,010 --> 00:04:33,050
+Required stops new gaps.
+
+96
+00:04:33,050 --> 00:04:35,483
+It doesn't fix old ones.
+
+97
+00:04:35,483 --> 00:04:38,700
+Always profile the data behind the flag.
+
+98
+00:04:38,700 --> 00:04:41,616
+MAXRELATIONSHIP holds every named link between objects,
+
+99
+00:04:41,616 --> 00:04:44,059
+with an SQL where clause.
+
+100
+00:04:44,059 --> 00:04:46,187
+Relationships drive screens, conditions, escalations,
+
+101
+00:04:46,187 --> 00:04:50,206
+reports, and the dot notation in scripts and integrations.
+
+102
+00:04:50,206 --> 00:04:54,304
+Each where clause is written in the dialect of the
+
+103
+00:04:54,304 --> 00:04:56,432
+database it was created on,
+
+104
+00:04:56,432 --> 00:04:59,269
+so flag that dialect during gathering.
+
+105
+00:04:59,269 --> 00:05:01,003
+Here's the same rule,
+
+106
+00:05:01,003 --> 00:05:05,101
+open corrective work in the last ninety days, three ways:
+
+107
+00:05:05,101 --> 00:05:09,199
+SYSDATE minus ninety on ORACLE, DATEADD on SQL SERVER, and
+
+108
+00:05:09,199 --> 00:05:12,430
+current timestamp minus ninety days on DB2.
+
+109
+00:05:12,430 --> 00:05:14,952
+In a synthetic university estates team,
+
+110
+00:05:14,952 --> 00:05:17,080
+nineteen of forty-seven custom relationships
+
+111
+00:05:17,080 --> 00:05:19,129
+used SQL SERVER syntax.
+
+112
+00:05:19,129 --> 00:05:22,439
+They were planning a move to DB2, and
+
+113
+00:05:22,439 --> 00:05:24,961
+gathering sized the conversion before the
+
+114
+00:05:24,961 --> 00:05:27,010
+business case was signed.
+
+115
+00:05:27,010 --> 00:05:29,138
+A question we often hear:
+
+116
+00:05:29,138 --> 00:05:33,157
+how do I tell custom relationships from standard ones?
+
+117
+00:05:33,157 --> 00:05:36,783
+Most releases have no user-defined flag on relationships.
+
+118
+00:05:36,783 --> 00:05:40,881
+Compare with a clean reference database at the same version,
+
+119
+00:05:40,881 --> 00:05:44,900
+and use naming conventions where the team kept them.
+
+120
+00:05:44,900 --> 00:05:48,931
+Saved queries are the most underrated source in Maximo.
+
+121
+00:05:48,931 --> 00:05:52,647
+They show what people really search for every day,
+
+122
+00:05:52,647 --> 00:05:56,678
+which is often what the official reports don't answer.
+
+123
+00:05:56,678 --> 00:06:00,393
+Join the QUERY table to MAXUSER to see whether
+
+124
+00:06:00,393 --> 00:06:02,844
+each owner is still active.
+
+125
+00:06:02,844 --> 00:06:06,954
+Then look for public queries owned by people who left,
+
+126
+00:06:06,954 --> 00:06:10,274
+near-duplicates that point to a missing standard report,
+
+127
+00:06:10,274 --> 00:06:13,515
+hard-coded sites or dates, and platform-specific SQL.
+
+128
+00:06:13,515 --> 00:06:17,626
+A synthetic wind farm operator had six hundred and forty
+
+129
+00:06:17,626 --> 00:06:20,471
+saved queries in work order tracking.
+
+130
+00:06:20,471 --> 00:06:23,396
+Fifty-four public ones still pointed at two
+
+131
+00:06:23,396 --> 00:06:25,847
+sites that had been merged.
+
+132
+00:06:25,847 --> 00:06:29,562
+Replacing them with eight standard queries cut calls about
+
+133
+00:06:29,562 --> 00:06:32,803
+"missing work orders" in the first month.
+
+134
+00:06:32,803 --> 00:06:34,937
+A question we often hear:
+
+135
+00:06:34,937 --> 00:06:38,257
+should we just delete the private queries of
+
+136
+00:06:38,257 --> 00:06:39,917
+people who've left?
+
+137
+00:06:39,917 --> 00:06:41,577
+Not straight away.
+
+138
+00:06:41,577 --> 00:06:45,688
+Start centres and KPIs often call saved queries by name,
+
+139
+00:06:45,688 --> 00:06:49,324
+so a tidy-up can break someone's home screen.
+
+140
+00:06:49,324 --> 00:06:53,434
+A private query that ten leavers each wrote in slightly
+
+141
+00:06:53,434 --> 00:06:56,359
+different ways is telling you something: a
+
+142
+00:06:56,359 --> 00:06:58,889
+standard query or report the business
+
+143
+00:06:58,889 --> 00:07:00,944
+needed and never got.
+
+144
+00:07:00,944 --> 00:07:05,054
+Record the pattern as a finding, agree an owner, and
+
+145
+00:07:05,054 --> 00:07:07,900
+retire the rest under change control.
+
+146
+00:07:07,900 --> 00:07:13,117
+The ACTION table tells you what the system does on its own.
+
+147
+00:07:13,117 --> 00:07:16,437
+Escalations and workflows run actions: change a status,
+
+148
+00:07:16,437 --> 00:07:19,756
+set a value, call a custom class, or
+
+149
+00:07:19,756 --> 00:07:22,997
+run a group of actions in sequence.
+
+150
+00:07:22,997 --> 00:07:25,843
+Map each escalation to its actions.
+
+151
+00:07:25,843 --> 00:07:27,977
+In a synthetic example, a
+
+152
+00:07:27,977 --> 00:07:31,297
+wind farm escalation quietly closed preventive work left
+
+153
+00:07:31,297 --> 00:07:34,142
+waiting for material for sixty days.
+
+154
+00:07:34,142 --> 00:07:37,067
+The backlog figure in board reports was
+
+155
+00:07:37,067 --> 00:07:38,727
+understated for years.
+
+156
+00:07:38,727 --> 00:07:42,047
+Mobilisation flagged it, the figure was restated, and
+
+157
+00:07:42,047 --> 00:07:44,892
+the escalation now notifies planners instead.
+
+158
+00:07:44,892 --> 00:07:47,343
+Watch set value actions too.
+
+159
+00:07:47,343 --> 00:07:51,848
+A set value that resets priority every night will undo any
+
+160
+00:07:51,848 --> 00:07:55,563
+manual correction your planners make during the day, and
+
+161
+00:07:55,563 --> 00:07:58,804
+nobody on the floor will know why.
+
+162
+00:07:58,804 --> 00:08:00,938
+A question we often hear:
+
+163
+00:08:00,938 --> 00:08:04,574
+why does a contract team care about that?
+
+164
+00:08:04,574 --> 00:08:08,605
+Because your service levels are measured on those numbers.
+
+165
+00:08:08,605 --> 00:08:11,135
+If an action changes them overnight,
+
+166
+00:08:11,135 --> 00:08:14,850
+you need to know before you sign the baseline,
+
+167
+00:08:14,850 --> 00:08:17,300
+not after the first penalty.
+
+168
+00:08:17,300 --> 00:08:20,933
+With the metadata mapped, profile the master data.
+
+169
+00:08:20,933 --> 00:08:25,436
+Keep it to counts and gaps: assets by site and status,
+
+170
+00:08:25,436 --> 00:08:27,174
+assets with no location,
+
+171
+00:08:27,174 --> 00:08:29,306
+active preventive maintenance on assets
+
+172
+00:08:29,306 --> 00:08:32,940
+that aren't operating, and items without stock records.
+
+173
+00:08:32,940 --> 00:08:35,862
+Use the ancestor tables, such as LOCANCESTOR,
+
+174
+00:08:35,862 --> 00:08:40,681
+for hierarchy depth, so the same SQL runs on every database.
+
+175
+00:08:40,681 --> 00:08:44,393
+And map statuses through the synonym domain first, or
+
+176
+00:08:44,393 --> 00:08:47,237
+one internal status splits into many.
+
+177
+00:08:47,237 --> 00:08:50,554
+Write each finding in business language first; the
+
+178
+00:08:50,554 --> 00:08:53,082
+table and column names go underneath,
+
+179
+00:08:53,082 --> 00:08:55,136
+for the technical team.
+
+180
+00:08:55,136 --> 00:08:59,243
+Put it all in one data gathering workbook, ten tabs,
+
+181
+00:08:59,243 --> 00:09:02,087
+from the cover to the findings.
+
+182
+00:09:02,087 --> 00:09:06,589
+Script every extract so you can run it again at the
+
+183
+00:09:06,589 --> 00:09:08,248
+end of mobilisation.
+
+184
+00:09:08,248 --> 00:09:12,355
+The difference between two runs is a finding in itself:
+
+185
+00:09:12,355 --> 00:09:15,989
+it shows who's changing configuration, and how fast.
+
+186
+00:09:15,989 --> 00:09:19,701
+A sensible plan takes ten working days per environment,
+
+187
+00:09:19,701 --> 00:09:24,204
+with a walkthrough with the system owner on day eight and
+
+188
+00:09:24,204 --> 00:09:26,652
+baseline sign-off on day ten.
+
+189
+00:09:26,652 --> 00:09:28,311
+No database access?
+
+190
+00:09:28,311 --> 00:09:31,629
+Use Database Configuration, the REST interface, or MxLoader,
+
+191
+00:09:31,629 --> 00:09:34,551
+the free Excel tool by Bruno Portaluri,
+
+192
+00:09:34,551 --> 00:09:37,000
+to query the same information.
+
+193
+00:09:37,000 --> 00:09:39,466
+Three ideas to take away.
+
+194
+00:09:39,466 --> 00:09:41,534
+Read the metadata first.
+
+195
+00:09:41,534 --> 00:09:44,398
+Profile the data behind every flag.
+
+196
+00:09:44,398 --> 00:09:46,864
+And baseline before you sign.
+
+197
+00:09:46,864 --> 00:09:50,205
+The voice in this video is synthetic, and
+
+198
+00:09:50,205 --> 00:09:52,273
+every example is invented.
+
+199
+00:09:52,273 --> 00:09:54,420
+This video is general information,
+
+200
+00:09:54,420 --> 00:09:56,886
+not professional or legal advice.
+
+201
+00:09:56,886 --> 00:10:00,227
+Always confirm details with official guidance and the
+
+202
+00:10:00,227 --> 00:10:01,500
+vendor's documentation.
+
+203
+00:10:01,500 --> 00:10:05,406
+Read the full article, with every script in DB2,
+
+204
+00:10:05,406 --> 00:10:08,481
+ORACLE and SQL SERVER forms, at www.scaitechs.com,
+
+205
+00:10:08,481 --> 00:10:10,642
+in the SCAITECHS Academy.
+
+206
+00:10:10,642 --> 00:10:13,717
+Next: loading Maximo data with MxLoader, and
+
+207
+00:10:13,717 --> 00:10:15,878
+the two-step migration topics.
+
+208
+00:10:15,878 --> 00:10:18,455
+Subscribe to follow the Academy.
+
+209
+00:10:18,455 --> 00:10:20,200
+Thanks for watching.
+
