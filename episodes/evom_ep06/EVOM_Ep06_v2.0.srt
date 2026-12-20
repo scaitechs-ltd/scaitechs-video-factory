@@ -1,0 +1,880 @@
+1
+00:00:00,000 --> 00:00:06,300
+IBM Maximo 7.6.1.2 to MRI Evolution Migration Guide,
+
+2
+00:00:06,300 --> 00:00:12,450
+episode six: Issues, Pitfalls and Lessons Learned.
+
+3
+00:00:12,450 --> 00:00:15,143
+Most migration problems aren't new.
+
+4
+00:00:15,143 --> 00:00:17,488
+They're the same dozen issues,
+
+5
+00:00:17,488 --> 00:00:20,181
+arriving in a different order.
+
+6
+00:00:20,181 --> 00:00:22,526
+Today we'll name them, and
+
+7
+00:00:22,526 --> 00:00:27,825
+show how to spot each one before it reaches your users.
+
+8
+00:00:27,825 --> 00:00:31,473
+Maximo is a general enterprise asset management platform,
+
+9
+00:00:31,473 --> 00:00:34,600
+with deep purchasing, inventory and classification.
+
+10
+00:00:34,600 --> 00:00:38,683
+MRI Evolution is a CAFM platform, centred on buildings,
+
+11
+00:00:38,683 --> 00:00:42,244
+help desk, planned maintenance and service delivery.
+
+12
+00:00:42,244 --> 00:00:45,893
+So moving between them is a remodelling exercise
+
+13
+00:00:45,893 --> 00:00:49,020
+as well as a data move.
+
+14
+00:00:49,020 --> 00:00:52,234
+Structures that are natural in one are
+
+15
+00:00:52,234 --> 00:00:54,492
+approximations in the other.
+
+16
+00:00:54,492 --> 00:00:57,272
+Almost every recurring issue falls into
+
+17
+00:00:57,272 --> 00:00:59,530
+one of four families.
+
+18
+00:00:59,530 --> 00:01:00,920
+Model mismatch.
+
+19
+00:01:00,920 --> 00:01:02,310
+Data quality.
+
+20
+00:01:02,310 --> 00:01:03,700
+Load mechanics.
+
+21
+00:01:03,700 --> 00:01:05,958
+And people and process.
+
+22
+00:01:05,958 --> 00:01:10,475
+Every issue in this episode is a generic industry pattern,
+
+23
+00:01:10,475 --> 00:01:13,168
+and every example is synthetic.
+
+24
+00:01:13,168 --> 00:01:16,829
+Start with the failures you see during loads.
+
+25
+00:01:16,829 --> 00:01:20,092
+The loader rejects records for unknown references.
+
+26
+00:01:20,092 --> 00:01:24,231
+Usually, reference data was loaded in the wrong order, or
+
+27
+00:01:24,231 --> 00:01:26,698
+is missing in one environment.
+
+28
+00:01:26,698 --> 00:01:28,449
+Load in waves, and
+
+29
+00:01:28,449 --> 00:01:31,394
+make a reference parity check an entry
+
+30
+00:01:31,394 --> 00:01:33,464
+criterion for every wave.
+
+31
+00:01:33,464 --> 00:01:35,215
+Asset attributes go missing,
+
+32
+00:01:35,215 --> 00:01:38,876
+because some classification attributes have no target field.
+
+33
+00:01:38,876 --> 00:01:43,015
+Check attribute coverage, and agree for each one: map it,
+
+34
+00:01:43,015 --> 00:01:47,870
+move it to a notes field by rule, or archive it.
+
+35
+00:01:47,870 --> 00:01:49,223
+Buildings appear twice,
+
+36
+00:01:49,223 --> 00:01:52,168
+because the same building was held under
+
+37
+00:01:52,168 --> 00:01:54,237
+different codes or sites.
+
+38
+00:01:54,237 --> 00:01:57,182
+Find candidates with a simple query on
+
+39
+00:01:57,182 --> 00:01:58,535
+normalised descriptions, and
+
+40
+00:01:58,535 --> 00:02:02,196
+merge them in the source before the load.
+
+41
+00:02:02,196 --> 00:02:04,345
+One detail catches people out:
+
+42
+00:02:04,345 --> 00:02:07,210
+Maximo has no built-in building type.
+
+43
+00:02:07,210 --> 00:02:09,359
+Buildings are usually operating locations,
+
+44
+00:02:09,359 --> 00:02:11,906
+identified by classification or by their
+
+45
+00:02:11,906 --> 00:02:13,976
+place in the hierarchy.
+
+46
+00:02:13,976 --> 00:02:16,045
+Agree that rule first.
+
+47
+00:02:16,045 --> 00:02:18,512
+And financial totals don't match.
+
+48
+00:02:18,512 --> 00:02:21,457
+The usual suspects are purchase order revisions,
+
+49
+00:02:21,457 --> 00:02:24,322
+partial receipts, tax, currency and rounding.
+
+50
+00:02:24,322 --> 00:02:27,984
+Agree those rules before the first financial check.
+
+51
+00:02:27,984 --> 00:02:30,849
+Two more belong in this family.
+
+52
+00:02:30,849 --> 00:02:32,998
+Attachments arrive without their links,
+
+53
+00:02:32,998 --> 00:02:35,943
+because documents were copied but the records
+
+54
+00:02:35,943 --> 00:02:38,410
+they belong to were not.
+
+55
+00:02:38,410 --> 00:02:41,355
+Build a manifest of every link, and
+
+56
+00:02:41,355 --> 00:02:44,698
+decide per document type whether it migrates or
+
+57
+00:02:44,698 --> 00:02:46,767
+goes to the archive.
+
+58
+00:02:46,767 --> 00:02:50,508
+And jobs arrive with the wrong supplier or trade,
+
+59
+00:02:50,508 --> 00:02:54,169
+because a many-to-one mapping had no default rule.
+
+60
+00:02:54,169 --> 00:02:57,432
+Review every mapping with its data owner.
+
+61
+00:02:57,432 --> 00:02:59,581
+A question we often hear:
+
+62
+00:02:59,581 --> 00:03:02,844
+which of these hurts most after go-live?
+
+63
+00:03:02,844 --> 00:03:04,516
+None of them.
+
+64
+00:03:04,516 --> 00:03:08,575
+The one that hurts most is the next one.
+
+65
+00:03:08,575 --> 00:03:11,364
+Planned maintenance generates a flood of overdue
+
+66
+00:03:11,364 --> 00:03:13,700
+tasks on the first morning.
+
+67
+00:03:13,700 --> 00:03:17,242
+It happens when last-done and next-due dates aren't carried,
+
+68
+00:03:17,242 --> 00:03:21,463
+or when schedules were already overdue in the old system.
+
+69
+00:03:21,463 --> 00:03:23,875
+In a synthetic retail chain example,
+
+70
+00:03:23,875 --> 00:03:26,287
+schedules moved with their frequencies and
+
+71
+00:03:26,287 --> 00:03:30,130
+last completion dates, but not their next due dates.
+
+72
+00:03:30,130 --> 00:03:33,597
+The target calculated them from the last completion.
+
+73
+00:03:33,597 --> 00:03:36,386
+Many schedules hadn't been completed for months
+
+74
+00:03:36,386 --> 00:03:38,722
+because of an old backlog.
+
+75
+00:03:38,722 --> 00:03:41,134
+The first generation run created several
+
+76
+00:03:41,134 --> 00:03:42,792
+thousand overdue tasks, and
+
+77
+00:03:42,792 --> 00:03:46,259
+the help desk spent a week closing them.
+
+78
+00:03:46,259 --> 00:03:49,349
+One query on the source predicts it.
+
+79
+00:03:49,349 --> 00:03:52,138
+Count active schedules with no next date,
+
+80
+00:03:52,138 --> 00:03:55,303
+schedules overdue by more than thirty days, and
+
+81
+00:03:55,303 --> 00:03:57,640
+schedules that have never run.
+
+82
+00:03:57,640 --> 00:04:01,182
+Then decide, with the planning lead, schedule by schedule:
+
+83
+00:04:01,182 --> 00:04:04,724
+reset the due date, create one catch-up task, or
+
+84
+00:04:04,724 --> 00:04:05,930
+deactivate it.
+
+85
+00:04:05,930 --> 00:04:07,965
+A question we often hear:
+
+86
+00:04:07,965 --> 00:04:10,377
+couldn't we just switch planned maintenance
+
+87
+00:04:10,377 --> 00:04:12,714
+off for the first week?
+
+88
+00:04:12,714 --> 00:04:13,618
+You could,
+
+89
+00:04:13,618 --> 00:04:17,085
+but statutory inspections don't pause for a migration.
+
+90
+00:04:17,085 --> 00:04:20,250
+Pilot the generation two weeks early instead, and
+
+91
+00:04:20,250 --> 00:04:24,471
+look at what it produces for the first four weeks.
+
+92
+00:04:24,471 --> 00:04:27,759
+Spreadsheets are the quietest source of damage.
+
+93
+00:04:27,759 --> 00:04:32,250
+Open a load file, save it, and leading zeros disappear.
+
+94
+00:04:32,250 --> 00:04:35,538
+Long numeric codes turn into scientific notation.
+
+95
+00:04:35,538 --> 00:04:38,827
+Codes that look like dates become dates.
+
+96
+00:04:38,827 --> 00:04:40,992
+In a synthetic example, a
+
+97
+00:04:40,992 --> 00:04:45,082
+planner added asset types by hand in a spreadsheet.
+
+98
+00:04:45,082 --> 00:04:49,172
+Saving it changed about one asset code in eight.
+
+99
+00:04:49,172 --> 00:04:50,856
+The load succeeded.
+
+100
+00:04:50,856 --> 00:04:53,423
+Reconciliation found hundreds of assets that
+
+101
+00:04:53,423 --> 00:04:55,909
+matched nothing in the source.
+
+102
+00:04:55,909 --> 00:04:58,475
+The fix was simple and permanent:
+
+103
+00:04:58,475 --> 00:05:01,443
+mapping tables live in the staging database,
+
+104
+00:05:01,443 --> 00:05:04,811
+files are generated and validated by script, and
+
+105
+00:05:04,811 --> 00:05:08,099
+nobody edits a load file by hand.
+
+106
+00:05:08,099 --> 00:05:09,783
+Characters are next.
+
+107
+00:05:09,783 --> 00:05:11,548
+Accented names, currency symbols,
+
+108
+00:05:11,548 --> 00:05:14,114
+curly quotes pasted from email, and
+
+109
+00:05:14,114 --> 00:05:16,199
+line breaks inside descriptions.
+
+110
+00:05:16,199 --> 00:05:19,086
+They're not wrong in the source.
+
+111
+00:05:19,086 --> 00:05:24,059
+They break when a file is saved in the wrong encoding, or
+
+112
+00:05:24,059 --> 00:05:26,545
+split on the wrong delimiter.
+
+113
+00:05:26,545 --> 00:05:31,838
+Use UTF-8 end to end, and test the risky records on purpose.
+
+114
+00:05:31,838 --> 00:05:33,923
+And check text length.
+
+115
+00:05:33,923 --> 00:05:37,292
+If a target field is shorter than the
+
+116
+00:05:37,292 --> 00:05:40,259
+Maximo long description, agree a truncation rule,
+
+117
+00:05:40,259 --> 00:05:44,750
+with a pointer to the full text in the archive.
+
+118
+00:05:44,750 --> 00:05:47,888
+Model mismatch shows up most in hierarchies.
+
+119
+00:05:47,888 --> 00:05:50,720
+Maximo location systems can be deeper or
+
+120
+00:05:50,720 --> 00:05:54,241
+shallower than a building, floor and room model.
+
+121
+00:05:54,241 --> 00:05:57,839
+Agree the level mapping before anyone builds a template,
+
+122
+00:05:57,839 --> 00:06:00,212
+then reconcile per target level.
+
+123
+00:06:00,212 --> 00:06:03,044
+Frequencies need an explicit unit mapping, and
+
+124
+00:06:03,044 --> 00:06:05,800
+meter-based schedules need their own treatment.
+
+125
+00:06:05,800 --> 00:06:09,780
+A schedule driven by running hours isn't a monthly schedule,
+
+126
+00:06:09,780 --> 00:06:11,770
+whatever the spreadsheet says.
+
+127
+00:06:11,770 --> 00:06:12,995
+Then time.
+
+128
+00:06:12,995 --> 00:06:16,975
+If the source and target store different time zones, or
+
+129
+00:06:16,975 --> 00:06:19,042
+summer time is applied twice,
+
+130
+00:06:19,042 --> 00:06:23,328
+every date moves by an hour for half the year.
+
+131
+00:06:23,328 --> 00:06:26,926
+Test a record created just after midnight on the
+
+132
+00:06:26,926 --> 00:06:28,916
+night the clocks change.
+
+133
+00:06:28,916 --> 00:06:30,982
+A question we often hear:
+
+134
+00:06:30,982 --> 00:06:33,815
+how do we catch wrong value mappings,
+
+135
+00:06:33,815 --> 00:06:36,953
+like the wrong trade on a job?
+
+136
+00:06:36,953 --> 00:06:40,550
+Look at the distribution of every mapped value, and
+
+137
+00:06:40,550 --> 00:06:42,923
+especially at the catch-all values.
+
+138
+00:06:42,923 --> 00:06:46,827
+A large "other" bucket is a mapping nobody finished.
+
+139
+00:06:46,827 --> 00:06:50,981
+Some of the hardest issues aren't technical at all.
+
+140
+00:06:50,981 --> 00:06:54,402
+They're about who decided, who owns it, and
+
+141
+00:06:54,402 --> 00:06:56,927
+whether anyone told the users.
+
+142
+00:06:56,927 --> 00:06:59,940
+Source and target teams disagree on totals,
+
+143
+00:06:59,940 --> 00:07:02,547
+because they keep separate spreadsheets with
+
+144
+00:07:02,547 --> 00:07:04,257
+different cut-off times.
+
+145
+00:07:04,257 --> 00:07:08,411
+Use one reconciliation area, with snapshots at agreed times.
+
+146
+00:07:08,411 --> 00:07:11,751
+Access to the hosted target is limited.
+
+147
+00:07:11,751 --> 00:07:14,357
+Agree exports in the contract, and
+
+148
+00:07:14,357 --> 00:07:16,067
+pre-approve read-only queries.
+
+149
+00:07:16,067 --> 00:07:18,267
+Data changes during the freeze,
+
+150
+00:07:18,267 --> 00:07:22,828
+because someone works in the old system just this once.
+
+151
+00:07:22,828 --> 00:07:26,982
+Combine a technical freeze with a business freeze calendar.
+
+152
+00:07:26,982 --> 00:07:28,774
+And the cutover overruns,
+
+153
+00:07:28,774 --> 00:07:32,113
+because nobody timed it end to end.
+
+154
+00:07:32,113 --> 00:07:36,348
+In a synthetic college estate example, the asset owner, the
+
+155
+00:07:36,348 --> 00:07:39,769
+outsourced CAFM provider and the migration partner each
+
+156
+00:07:39,769 --> 00:07:43,109
+assumed someone else was cleansing supplier records.
+
+157
+00:07:43,109 --> 00:07:46,855
+The first dry run loaded duplicates nobody approved.
+
+158
+00:07:46,855 --> 00:07:49,869
+A RACI per object and per step,
+
+159
+00:07:49,869 --> 00:07:53,616
+signed before mapping starts, would have prevented it.
+
+160
+00:07:53,616 --> 00:07:56,222
+Users report missing records after go-live,
+
+161
+00:07:56,222 --> 00:07:59,561
+when the records were excluded on purpose.
+
+162
+00:07:59,561 --> 00:08:02,575
+Publish the scope rules before go-live, and
+
+163
+00:08:02,575 --> 00:08:05,100
+keep the exclusion register searchable.
+
+164
+00:08:05,100 --> 00:08:06,996
+Twelve lessons recur.
+
+165
+00:08:06,996 --> 00:08:11,690
+Get the target data dictionary and loader templates for your
+
+166
+00:08:11,690 --> 00:08:14,489
+exact version before mapping starts.
+
+167
+00:08:14,489 --> 00:08:18,191
+Build the staging and reconciliation area first.
+
+168
+00:08:18,191 --> 00:08:21,441
+Keep exclusion keys, not just counts.
+
+169
+00:08:21,441 --> 00:08:25,594
+Preserve the Maximo code on every migrated record.
+
+170
+00:08:25,594 --> 00:08:28,844
+Pilot planned maintenance generation before go-live.
+
+171
+00:08:28,844 --> 00:08:32,094
+Tell users about the scope rules.
+
+172
+00:08:32,094 --> 00:08:36,698
+Archive and validate history before the old licence ends.
+
+173
+00:08:36,698 --> 00:08:40,851
+Agree financial rules before the first financial check.
+
+174
+00:08:40,851 --> 00:08:45,004
+Never let a spreadsheet touch a load file.
+
+175
+00:08:45,004 --> 00:08:48,344
+Rehearse the cutover with a stopwatch: the
+
+176
+00:08:48,344 --> 00:08:50,782
+first rehearsal finds problems, the
+
+177
+00:08:50,782 --> 00:08:55,386
+second proves the fixes, the third proves the timing.
+
+178
+00:08:55,386 --> 00:08:59,990
+Treat every mapping as a decision with an owner.
+
+179
+00:08:59,990 --> 00:09:03,782
+And plan hypercare as part of the migration,
+
+180
+00:09:03,782 --> 00:09:07,483
+with daily triage for the first month.
+
+181
+00:09:07,483 --> 00:09:09,921
+A question we often hear:
+
+182
+00:09:09,921 --> 00:09:13,623
+how do we decide what blocks go-live?
+
+183
+00:09:13,623 --> 00:09:15,067
+Three questions.
+
+184
+00:09:15,067 --> 00:09:18,768
+Does it stop statutory or safety-critical work?
+
+185
+00:09:18,768 --> 00:09:20,664
+Then it blocks.
+
+186
+00:09:20,664 --> 00:09:23,914
+Does it change a financial total?
+
+187
+00:09:23,914 --> 00:09:25,810
+Then it's major.
+
+188
+00:09:25,810 --> 00:09:28,609
+Otherwise, fix it in hypercare.
+
+189
+00:09:28,609 --> 00:09:33,477
+Here's the short list we'd want ticked before cutover.
+
+190
+00:09:33,477 --> 00:09:36,436
+Reference parity in every environment.
+
+191
+00:09:36,436 --> 00:09:39,872
+Overdue schedules decided one by one.
+
+192
+00:09:39,872 --> 00:09:41,877
+Duplicate buildings merged.
+
+193
+00:09:41,877 --> 00:09:43,881
+Financial rules agreed.
+
+194
+00:09:43,881 --> 00:09:45,886
+Scope rules published.
+
+195
+00:09:45,886 --> 00:09:50,754
+UTF-8 end to end, and no hand-edited load files.
+
+196
+00:09:50,754 --> 00:09:55,144
+Hierarchy levels, frequency units and time zones agreed.
+
+197
+00:09:55,144 --> 00:10:00,490
+A signed RACI, a decision log and a freeze calendar.
+
+198
+00:10:00,490 --> 00:10:02,494
+A timed rehearsal.
+
+199
+00:10:02,494 --> 00:10:06,885
+And a hypercare team ready on day one.
+
+200
+00:10:06,885 --> 00:10:12,230
+A question we often hear: and if we're already late?
+
+201
+00:10:12,230 --> 00:10:15,189
+Then cut scope, not checks.
+
+202
+00:10:15,189 --> 00:10:16,335
+A smaller,
+
+203
+00:10:16,335 --> 00:10:21,680
+reconciled go-live beats a bigger one that nobody can prove.
+
+204
+00:10:21,680 --> 00:10:23,606
+Remodel, don't copy.
+
+205
+00:10:23,606 --> 00:10:27,367
+Predict day one from the source data.
+
+206
+00:10:27,367 --> 00:10:30,669
+And give every decision an owner.
+
+207
+00:10:30,669 --> 00:10:34,062
+The voice in this video is synthetic,
+
+208
+00:10:34,062 --> 00:10:36,539
+every example is invented, and
+
+209
+00:10:36,539 --> 00:10:39,841
+the lessons are generic industry patterns.
+
+210
+00:10:39,841 --> 00:10:42,317
+This video is general information,
+
+211
+00:10:42,317 --> 00:10:45,160
+not professional or legal advice.
+
+212
+00:10:45,160 --> 00:10:49,012
+Always confirm details with official guidance and the
+
+213
+00:10:49,012 --> 00:10:50,480
+vendor's documentation.
+
+214
+00:10:50,480 --> 00:10:54,783
+Read the full article with the early-warning
+
+215
+00:10:54,783 --> 00:10:58,388
+queries at www.scaitechs.com, in Insights.
+
+216
+00:10:58,388 --> 00:11:02,109
+Next in the series, episode seven:
+
+217
+00:11:02,109 --> 00:11:06,412
+Archiving the Data Left Behind and Retiring
+
+218
+00:11:06,412 --> 00:11:08,854
+IBM Maximo 7.6.1.2.
+
+219
+00:11:08,854 --> 00:11:12,459
+Subscribe to follow the series.
+
+220
+00:11:12,459 --> 00:11:14,901
+Thanks for watching.
+
