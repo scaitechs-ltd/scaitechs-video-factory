@@ -1,0 +1,908 @@
+1
+00:00:00,000 --> 00:00:02,250
+Workflows and Automation, episode one:
+
+2
+00:00:02,250 --> 00:00:05,333
+Workflow Design and Optimisation in Maximo and
+
+3
+00:00:05,333 --> 00:00:07,500
+Maximo Application Suite 9.
+
+4
+00:00:07,500 --> 00:00:10,728
+Most Maximo workflows start small and sensible.
+
+5
+00:00:10,728 --> 00:00:13,641
+Five years later, they have thirty nodes,
+
+6
+00:00:13,641 --> 00:00:16,554
+approvals assigned to people who left, and
+
+7
+00:00:16,554 --> 00:00:18,601
+an inbox nobody trusts.
+
+8
+00:00:18,601 --> 00:00:21,041
+Nobody dares to touch them.
+
+9
+00:00:21,041 --> 00:00:25,450
+Workflow is one of the most powerful features in Maximo.
+
+10
+00:00:25,450 --> 00:00:26,395
+Used well,
+
+11
+00:00:26,395 --> 00:00:30,095
+it turns a status model into a controlled process
+
+12
+00:00:30,095 --> 00:00:32,536
+with a clean audit trail.
+
+13
+00:00:32,536 --> 00:00:37,417
+Used badly, it hides records where no one can see them, and
+
+14
+00:00:37,417 --> 00:00:39,936
+slows the database every time someone
+
+15
+00:00:39,936 --> 00:00:41,983
+saves a work order.
+
+16
+00:00:41,983 --> 00:00:45,684
+Today we'll design one properly, measure it in production,
+
+17
+00:00:45,684 --> 00:00:48,990
+and see what changes when you move to
+
+18
+00:00:48,990 --> 00:00:51,037
+Maximo Application Suite 9.
+
+19
+00:00:51,037 --> 00:00:53,163
+A question we often hear:
+
+20
+00:00:53,163 --> 00:00:57,965
+isn't a big workflow just a sign of a complex business?
+
+21
+00:00:57,965 --> 00:00:58,831
+Sometimes.
+
+22
+00:00:58,831 --> 00:01:03,712
+More often, it's a sign that rules ended up in nodes, and
+
+23
+00:01:03,712 --> 00:01:06,153
+people ended up in roles.
+
+24
+00:01:06,153 --> 00:01:08,200
+Both can be fixed.
+
+25
+00:01:08,200 --> 00:01:12,197
+Before you draw a single node, ask one question.
+
+26
+00:01:12,197 --> 00:01:15,801
+Does a person have to make a decision?
+
+27
+00:01:15,801 --> 00:01:19,798
+If not, you probably don't need workflow at all.
+
+28
+00:01:19,798 --> 00:01:23,795
+Closing old work orders every night is an escalation.
+
+29
+00:01:23,795 --> 00:01:27,791
+Setting one field from another is an automation script.
+
+30
+00:01:27,791 --> 00:01:30,691
+Sending an approved purchase order to finance
+
+31
+00:01:30,691 --> 00:01:32,023
+belongs to integration,
+
+32
+00:01:32,023 --> 00:01:35,236
+with its own retries and error queues.
+
+33
+00:01:35,236 --> 00:01:38,528
+Workflow earns its place when someone must approve,
+
+34
+00:01:38,528 --> 00:01:40,643
+reject or sign off, and
+
+35
+00:01:40,643 --> 00:01:45,032
+the order of those steps must be enforced and recorded.
+
+36
+00:01:45,032 --> 00:01:47,540
+Keep it for those jobs, and
+
+37
+00:01:47,540 --> 00:01:50,753
+the processes you build will stay small.
+
+38
+00:01:50,753 --> 00:01:52,869
+A question we often hear:
+
+39
+00:01:52,869 --> 00:01:56,552
+but one workflow for everything is easier to support,
+
+40
+00:01:56,552 --> 00:01:57,806
+isn't it?
+
+41
+00:01:57,806 --> 00:02:00,235
+It looks easier on paper.
+
+42
+00:02:00,235 --> 00:02:01,175
+In practice,
+
+43
+00:02:01,175 --> 00:02:04,467
+every record that starts a process writes history,
+
+44
+00:02:04,467 --> 00:02:07,366
+takes a slot in the engine, and
+
+45
+00:02:07,366 --> 00:02:10,579
+has to be tested on every change.
+
+46
+00:02:10,579 --> 00:02:14,654
+A process that only exists to send an email is
+
+47
+00:02:14,654 --> 00:02:16,300
+cost without control.
+
+48
+00:02:16,300 --> 00:02:19,948
+The Workflow Designer gives you eight node types.
+
+49
+00:02:19,948 --> 00:02:21,613
+Start and stop.
+
+50
+00:02:21,613 --> 00:02:25,658
+Task nodes, which create an assignment for a role.
+
+51
+00:02:25,658 --> 00:02:28,513
+Condition nodes, which test the record.
+
+52
+00:02:28,513 --> 00:02:32,557
+Interaction nodes, which open a dialog for the user.
+
+53
+00:02:32,557 --> 00:02:35,412
+Manual input, which offers a choice.
+
+54
+00:02:35,412 --> 00:02:37,474
+Subprocesses, for reusable blocks.
+
+55
+00:02:37,474 --> 00:02:41,122
+And wait nodes, which pause until something happens.
+
+56
+00:02:41,122 --> 00:02:43,184
+Lines carry the outcome.
+
+57
+00:02:43,184 --> 00:02:46,832
+Solid black is positive, dashed red is negative.
+
+58
+00:02:46,832 --> 00:02:49,369
+Each line can carry an action,
+
+59
+00:02:49,369 --> 00:02:53,493
+so the status changes exactly when the route is taken,
+
+60
+00:02:53,493 --> 00:02:55,555
+never by hand afterwards.
+
+61
+00:02:55,555 --> 00:02:57,617
+Underneath, everything is data.
+
+62
+00:02:57,617 --> 00:03:01,265
+Processes, nodes and lines in their own tables.
+
+63
+00:03:01,265 --> 00:03:03,327
+Every assignment in WFASSIGNMENT.
+
+64
+00:03:03,327 --> 00:03:05,785
+Every running process in WFINSTANCE.
+
+65
+00:03:05,785 --> 00:03:09,037
+And every routing event, forever, in WFTRANSACTION.
+
+66
+00:03:09,037 --> 00:03:13,081
+Keep those names in mind; we'll query them later.
+
+67
+00:03:13,081 --> 00:03:15,540
+One choice confuses many teams.
+
+68
+00:03:15,540 --> 00:03:19,267
+Use an interaction node when the user must complete
+
+69
+00:03:19,267 --> 00:03:22,122
+something before the record moves on.
+
+70
+00:03:22,122 --> 00:03:25,452
+Use manual input when the user simply chooses
+
+71
+00:03:25,452 --> 00:03:27,514
+between a few routes.
+
+72
+00:03:27,514 --> 00:03:30,449
+And after every upgrade, retest interaction nodes,
+
+73
+00:03:30,449 --> 00:03:33,700
+because the dialogs they open can change.
+
+74
+00:03:33,700 --> 00:03:35,747
+Here's a synthetic requirement.
+
+75
+00:03:35,747 --> 00:03:39,370
+Work orders above five thousand need the supervisor.
+
+76
+00:03:39,370 --> 00:03:41,102
+Above twenty five thousand,
+
+77
+00:03:41,102 --> 00:03:43,937
+they also need the cost-centre manager.
+
+78
+00:03:43,937 --> 00:03:46,063
+Emergencies are released immediately and
+
+79
+00:03:46,063 --> 00:03:47,323
+reviewed afterwards.
+
+80
+00:03:47,323 --> 00:03:50,945
+Rejections go back to planning, with a reason.
+
+81
+00:03:50,945 --> 00:03:54,961
+Start with the status model, not the org chart.
+
+82
+00:03:54,961 --> 00:03:59,371
+Which statuses, and who may move the record between them.
+
+83
+00:03:59,371 --> 00:04:02,599
+The workflow then simply enforces that model.
+
+84
+00:04:02,599 --> 00:04:05,040
+The result is eleven nodes.
+
+85
+00:04:05,040 --> 00:04:07,481
+Two conditions decide the route.
+
+86
+00:04:07,481 --> 00:04:11,104
+Two task nodes ask exactly one question each.
+
+87
+00:04:11,104 --> 00:04:14,017
+Every negative line carries an action group:
+
+88
+00:04:14,017 --> 00:04:16,931
+status back to planning, a memo, and
+
+89
+00:04:16,931 --> 00:04:19,372
+a message to the planner.
+
+90
+00:04:19,372 --> 00:04:22,207
+Every path ends in a stop.
+
+91
+00:04:22,207 --> 00:04:24,333
+A question we often hear:
+
+92
+00:04:24,333 --> 00:04:27,955
+our first draft of this had twenty-two nodes.
+
+93
+00:04:27,955 --> 00:04:30,790
+Where did the other eleven go?
+
+94
+00:04:30,790 --> 00:04:32,443
+Mostly into data.
+
+95
+00:04:32,443 --> 00:04:36,932
+The first draft usually has a node for every manager level,
+
+96
+00:04:36,932 --> 00:04:40,160
+each with its own threshold typed in.
+
+97
+00:04:40,160 --> 00:04:43,074
+Move the limits into a small table,
+
+98
+00:04:43,074 --> 00:04:45,594
+read them from one condition, and
+
+99
+00:04:45,594 --> 00:04:48,507
+finance can change a limit without a
+
+100
+00:04:48,507 --> 00:04:50,161
+new process revision.
+
+101
+00:04:50,161 --> 00:04:54,570
+A custom condition script does that in about ten lines.
+
+102
+00:04:54,570 --> 00:04:58,271
+And because it's a script, not a Java class,
+
+103
+00:04:58,271 --> 00:05:01,500
+it moves between environments without a build.
+
+104
+00:05:01,500 --> 00:05:04,730
+Assign to roles, never to named people.
+
+105
+00:05:04,730 --> 00:05:08,826
+Resolve the role from the record, from a group, or
+
+106
+00:05:08,826 --> 00:05:10,480
+from a script.
+
+107
+00:05:10,480 --> 00:05:12,922
+And always design the fallback.
+
+108
+00:05:12,922 --> 00:05:17,019
+A role that resolves to nobody is the most common
+
+109
+00:05:17,019 --> 00:05:19,461
+reason a record goes missing.
+
+110
+00:05:19,461 --> 00:05:21,588
+It isn't in anyone's inbox,
+
+111
+00:05:21,588 --> 00:05:24,424
+so nobody ever complains about it.
+
+112
+00:05:24,424 --> 00:05:25,684
+Next, time.
+
+113
+00:05:25,684 --> 00:05:29,702
+Every assignment gets a time limit and an escalation.
+
+114
+00:05:29,702 --> 00:05:32,222
+A reminder before the deadline, a
+
+115
+00:05:32,222 --> 00:05:34,743
+wider message at the deadline, and
+
+116
+00:05:34,743 --> 00:05:36,398
+reassignment after that.
+
+117
+00:05:36,398 --> 00:05:39,627
+The exact mechanics vary slightly by release.
+
+118
+00:05:39,627 --> 00:05:40,967
+The rule doesn't:
+
+119
+00:05:40,967 --> 00:05:44,196
+nothing waits forever without someone being told.
+
+120
+00:05:44,196 --> 00:05:47,820
+A question we often hear: and wait nodes?
+
+121
+00:05:47,820 --> 00:05:50,262
+We use them for permits.
+
+122
+00:05:50,262 --> 00:05:53,492
+Wait nodes are fine, with one condition.
+
+123
+00:05:53,492 --> 00:05:55,934
+Give them a timeout path.
+
+124
+00:05:55,934 --> 00:06:00,739
+A wait node with no exit collects records quietly for years.
+
+125
+00:06:00,739 --> 00:06:02,866
+And on a busy object,
+
+126
+00:06:02,866 --> 00:06:06,175
+every save is checked against the wait condition,
+
+127
+00:06:06,175 --> 00:06:08,617
+so keep that condition light.
+
+128
+00:06:08,617 --> 00:06:11,059
+A quick rule for conditions.
+
+129
+00:06:11,059 --> 00:06:15,155
+If it fits on one line and uses only fields
+
+130
+00:06:15,155 --> 00:06:19,251
+of the main object, keep the expression in the node,
+
+131
+00:06:19,251 --> 00:06:21,693
+where analysts can read it.
+
+132
+00:06:21,693 --> 00:06:25,790
+Anything heavier belongs in a named script with a comment
+
+133
+00:06:25,790 --> 00:06:28,232
+that explains the business rule.
+
+134
+00:06:28,232 --> 00:06:31,462
+And avoid database-specific functions in stored expressions.
+
+135
+00:06:31,462 --> 00:06:34,376
+They break the day the database changes,
+
+136
+00:06:34,376 --> 00:06:38,000
+say from ORACLE or SQL SERVER to DB2.
+
+137
+00:06:38,000 --> 00:06:40,843
+Optimisation starts with numbers, not opinions.
+
+138
+00:06:40,843 --> 00:06:45,264
+Four read-only queries tell you most of what you need.
+
+139
+00:06:45,264 --> 00:06:48,502
+First, active assignments by age, per node.
+
+140
+00:06:48,502 --> 00:06:52,213
+One node usually holds most of the backlog, and
+
+141
+00:06:52,213 --> 00:06:54,661
+that's where to look first.
+
+142
+00:06:54,661 --> 00:06:58,688
+Second, instances that are active but have no assignment.
+
+143
+00:06:58,688 --> 00:07:01,610
+They're usually sitting in wait nodes, or
+
+144
+00:07:01,610 --> 00:07:04,057
+orphaned after a failed action.
+
+145
+00:07:04,057 --> 00:07:08,479
+Third, assignments held by people who are no longer active.
+
+146
+00:07:08,479 --> 00:07:12,506
+Every row is a record nobody will ever approve.
+
+147
+00:07:12,506 --> 00:07:14,638
+In one synthetic example, a
+
+148
+00:07:14,638 --> 00:07:17,560
+pharmaceutical manufacturer found a hundred and twenty
+
+149
+00:07:17,560 --> 00:07:21,587
+work orders a month sitting with former quality reviewers.
+
+150
+00:07:21,587 --> 00:07:23,640
+One query, five minutes.
+
+151
+00:07:23,640 --> 00:07:27,746
+The redesign used one group role and a subprocess, and
+
+152
+00:07:27,746 --> 00:07:31,062
+approval time fell from six and a half
+
+153
+00:07:31,062 --> 00:07:33,115
+days to under two.
+
+154
+00:07:33,115 --> 00:07:34,773
+Fourth, history growth.
+
+155
+00:07:34,773 --> 00:07:38,090
+If WFTRANSACTION climbs every year and nobody has
+
+156
+00:07:38,090 --> 00:07:42,117
+agreed a retention period, the inbox will slow down.
+
+157
+00:07:42,117 --> 00:07:44,960
+Agree retention with audit, and archive.
+
+158
+00:07:44,960 --> 00:07:47,092
+A question we often hear:
+
+159
+00:07:47,092 --> 00:07:50,329
+what if most instances end straight away?
+
+160
+00:07:50,329 --> 00:07:52,382
+Then don't start them.
+
+161
+00:07:52,382 --> 00:07:54,514
+In a synthetic hotel group,
+
+162
+00:07:54,514 --> 00:07:58,146
+most guest requests ended at the first condition.
+
+163
+00:07:58,146 --> 00:08:01,463
+Starting the process only for qualifying requests cut
+
+164
+00:08:01,463 --> 00:08:04,700
+instances by more than eighty per cent.
+
+165
+00:08:04,700 --> 00:08:08,408
+Moving to Maximo Application Suite 9 doesn't change the
+
+166
+00:08:08,408 --> 00:08:10,065
+workflow engine conceptually.
+
+167
+00:08:10,065 --> 00:08:11,800
+The Workflow Designer, roles,
+
+168
+00:08:11,800 --> 00:08:15,113
+actions and escalations are all still there, and
+
+169
+00:08:15,113 --> 00:08:17,953
+your processes upgrade with the database.
+
+170
+00:08:17,953 --> 00:08:21,188
+What changes is the platform around them.
+
+171
+00:08:21,188 --> 00:08:23,318
+Custom Java classes in roles,
+
+172
+00:08:23,318 --> 00:08:26,631
+actions or conditions must be packaged into the
+
+173
+00:08:26,631 --> 00:08:29,866
+customisation archive and built into the image.
+
+174
+00:08:29,866 --> 00:08:33,889
+That's the most frequent workflow blocker in an upgrade.
+
+175
+00:08:33,889 --> 00:08:38,307
+Most of those classes are a dozen lines of logic.
+
+176
+00:08:38,307 --> 00:08:40,832
+Rewrite them as automation scripts, and
+
+177
+00:08:40,832 --> 00:08:43,277
+the dependency disappears for good.
+
+178
+00:08:43,277 --> 00:08:45,802
+In a synthetic data-centre example, a
+
+179
+00:08:45,802 --> 00:08:49,509
+custom role class that found the shift lead was
+
+180
+00:08:49,509 --> 00:08:51,561
+missed in the inventory.
+
+181
+00:08:51,561 --> 00:08:54,006
+Every permit routed to nobody.
+
+182
+00:08:54,006 --> 00:08:57,714
+The fix was a script, a fallback group, and
+
+183
+00:08:57,714 --> 00:09:01,422
+a condition that stops the process with a clear
+
+184
+00:09:01,422 --> 00:09:04,262
+message if no shift lead exists.
+
+185
+00:09:04,262 --> 00:09:08,285
+A question we often hear: anything new worth using?
+
+186
+00:09:08,285 --> 00:09:11,599
+The JSON API can start and route workflow,
+
+187
+00:09:11,599 --> 00:09:16,016
+so a portal can raise approvals without copying the rules.
+
+188
+00:09:16,016 --> 00:09:19,724
+Check what your release supports in Maximo Mobile and
+
+189
+00:09:19,724 --> 00:09:21,775
+the newer role-based apps.
+
+190
+00:09:21,775 --> 00:09:26,193
+And watch cron timing and time zones after the move.
+
+191
+00:09:26,193 --> 00:09:28,639
+One more point for cutover.
+
+192
+00:09:28,639 --> 00:09:31,558
+Instances already running carry on with the
+
+193
+00:09:31,558 --> 00:09:33,293
+revision they started on,
+
+194
+00:09:33,293 --> 00:09:37,711
+so a fixed path doesn't fix records already inside it.
+
+195
+00:09:37,711 --> 00:09:40,630
+Count active instances and assignments per process
+
+196
+00:09:40,630 --> 00:09:43,154
+before and after the upgrade, and
+
+197
+00:09:43,154 --> 00:09:45,600
+make sure the numbers match.
+
+198
+00:09:45,600 --> 00:09:47,671
+Let's bring it together.
+
+199
+00:09:47,671 --> 00:09:51,016
+Here's the checklist we'd want signed off before
+
+200
+00:09:51,016 --> 00:09:53,485
+any new process goes live.
+
+201
+00:09:53,485 --> 00:09:56,352
+A person really makes a decision.
+
+202
+00:09:56,352 --> 00:09:59,617
+The workflow enforces a documented status model.
+
+203
+00:09:59,617 --> 00:10:01,290
+Every path ends.
+
+204
+00:10:01,290 --> 00:10:03,759
+Every task asks one question.
+
+205
+00:10:03,759 --> 00:10:05,830
+Thresholds live in data.
+
+206
+00:10:05,830 --> 00:10:11,086
+No role is a named person, and every role has a fallback.
+
+207
+00:10:11,086 --> 00:10:15,546
+Every assignment and every wait node has a time limit.
+
+208
+00:10:15,546 --> 00:10:19,210
+Changes go into new revisions, tested before activation.
+
+209
+00:10:19,210 --> 00:10:21,281
+Custom Java is inventoried.
+
+210
+00:10:21,281 --> 00:10:24,227
+And active instances are reconciled before and
+
+211
+00:10:24,227 --> 00:10:25,900
+after every upgrade.
+
+212
+00:10:25,900 --> 00:10:28,355
+Three ideas to take away.
+
+213
+00:10:28,355 --> 00:10:30,414
+Workflow only for decisions.
+
+214
+00:10:30,414 --> 00:10:33,265
+Rules in data, roles not people.
+
+215
+00:10:33,265 --> 00:10:34,928
+Measure, then optimise.
+
+216
+00:10:34,928 --> 00:10:38,254
+The voice in this video is synthetic, and
+
+217
+00:10:38,254 --> 00:10:40,313
+every example is invented.
+
+218
+00:10:40,313 --> 00:10:42,452
+This video is general information,
+
+219
+00:10:42,452 --> 00:10:44,907
+not professional or legal advice.
+
+220
+00:10:44,907 --> 00:10:48,233
+Always confirm details with official guidance and the
+
+221
+00:10:48,233 --> 00:10:49,500
+vendor's documentation.
+
+222
+00:10:49,500 --> 00:10:53,870
+Read the full article with the monitoring queries and the
+
+223
+00:10:53,870 --> 00:10:56,895
+worked example at www.scaitechs.com, in Insights.
+
+224
+00:10:56,895 --> 00:10:59,585
+Next in the series, episode two:
+
+225
+00:10:59,585 --> 00:11:03,030
+Workflow Design and Optimisation in MRI Concept.
+
+226
+00:11:03,030 --> 00:11:05,635
+Subscribe to follow the series.
+
+227
+00:11:05,635 --> 00:11:07,400
+Thanks for watching.
+
