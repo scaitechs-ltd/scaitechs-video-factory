@@ -1,0 +1,856 @@
+1
+00:00:00,000 --> 00:00:04,447
+MRI Evolution Deep Dives, episode seven:
+
+2
+00:00:04,447 --> 00:00:09,450
+Mobile Working With MRI Evolution Go.
+
+3
+00:00:09,450 --> 00:00:12,899
+Every SLA figure and every compliance figure in this
+
+4
+00:00:12,899 --> 00:00:16,715
+series starts the same way: a tap on a phone,
+
+5
+00:00:16,715 --> 00:00:20,825
+in a plant room, a corridor or a car park.
+
+6
+00:00:20,825 --> 00:00:25,375
+If that tap happens at the wrong time, or not at all,
+
+7
+00:00:25,375 --> 00:00:27,650
+no report can fix it.
+
+8
+00:00:27,650 --> 00:00:31,099
+So mobile working is a data design problem as
+
+9
+00:00:31,099 --> 00:00:33,374
+much as a technology one.
+
+10
+00:00:33,374 --> 00:00:33,888
+Today:
+
+11
+00:00:33,888 --> 00:00:36,970
+what's published about mobile working with MRI Evolution,
+
+12
+00:00:36,970 --> 00:00:40,419
+how to test it, how to measure it, and
+
+13
+00:00:40,419 --> 00:00:43,795
+the basics that matter more than any dashboard.
+
+14
+00:00:43,795 --> 00:00:45,777
+A question we often hear:
+
+15
+00:00:45,777 --> 00:00:49,520
+isn't mobile just the desktop on a smaller screen?
+
+16
+00:00:49,520 --> 00:00:51,061
+It shouldn't be.
+
+17
+00:00:51,061 --> 00:00:53,776
+And according to MRI's own public listing,
+
+18
+00:00:53,776 --> 00:00:56,051
+it isn't meant to be.
+
+19
+00:00:56,051 --> 00:00:59,021
+MRI Software's product page describes a configurable
+
+20
+00:00:59,021 --> 00:01:03,515
+hub for the mobile workforce, with access even when offline.
+
+21
+00:01:03,515 --> 00:01:07,689
+The app store listing describes MRI Evolution Go as a
+
+22
+00:01:07,689 --> 00:01:10,257
+cloud-based platform for delivering enterprise mobile
+
+23
+00:01:10,257 --> 00:01:11,140
+processes.
+
+24
+00:01:11,140 --> 00:01:14,912
+And the UK G-Cloud listing lists native apps for
+
+25
+00:01:14,912 --> 00:01:17,481
+tasks like call logging, room booking,
+
+26
+00:01:17,481 --> 00:01:20,049
+task management and asset verification, and
+
+27
+00:01:20,049 --> 00:01:23,019
+says plainly that they're not designed to
+
+28
+00:01:23,019 --> 00:01:25,106
+replicate the desktop service.
+
+29
+00:01:25,106 --> 00:01:27,594
+That's a useful design principle.
+
+30
+00:01:27,594 --> 00:01:30,965
+Decide which tasks belong on a phone, and
+
+31
+00:01:30,965 --> 00:01:33,132
+design them for a phone,
+
+32
+00:01:33,132 --> 00:01:37,225
+starting from what the engineer must record on site.
+
+33
+00:01:37,225 --> 00:01:41,720
+Don't try to carry every desktop field into the field.
+
+34
+00:01:41,720 --> 00:01:45,091
+Device support and offline behaviour vary by release,
+
+35
+00:01:45,091 --> 00:01:47,579
+so confirm them for yours.
+
+36
+00:01:47,579 --> 00:01:50,049
+Public reviews are few and self-selected,
+
+37
+00:01:50,049 --> 00:01:53,987
+so treat them as a signal, not a verdict.
+
+38
+00:01:53,987 --> 00:01:57,538
+When we checked, reviewers praised flexibility and support.
+
+39
+00:01:57,538 --> 00:02:00,780
+Several comments this year mentioned the mobile app
+
+40
+00:02:00,780 --> 00:02:03,250
+integrating less smoothly than the desktop,
+
+41
+00:02:03,250 --> 00:02:05,721
+sync between portal and devices, and
+
+42
+00:02:05,721 --> 00:02:07,728
+jobs reaching devices late.
+
+43
+00:02:07,728 --> 00:02:12,128
+On the app store, the rating had recently been reset, and
+
+44
+00:02:12,128 --> 00:02:15,757
+the few visible reviews were mostly about speed and
+
+45
+00:02:15,757 --> 00:02:17,764
+new jobs not appearing.
+
+46
+00:02:17,764 --> 00:02:18,690
+Our reading:
+
+47
+00:02:18,690 --> 00:02:21,933
+some users want faster sync and a simpler
+
+48
+00:02:21,933 --> 00:02:24,326
+view of their own work.
+
+49
+00:02:24,326 --> 00:02:26,024
+On any platform, configuration,
+
+50
+00:02:26,024 --> 00:02:28,881
+connectivity and device management explain a large
+
+51
+00:02:28,881 --> 00:02:30,888
+share of those complaints.
+
+52
+00:02:30,888 --> 00:02:34,902
+So let's look at what you control: the devices, the
+
+53
+00:02:34,902 --> 00:02:37,759
+network where your engineers actually stand, the
+
+54
+00:02:37,759 --> 00:02:41,310
+screens you configure, and the habits you measure.
+
+55
+00:02:41,310 --> 00:02:44,475
+None of those needs a new release.
+
+56
+00:02:44,475 --> 00:02:46,593
+Test in basements, on roofs,
+
+57
+00:02:46,593 --> 00:02:50,203
+in lift motor rooms and at remote sites.
+
+58
+00:02:50,203 --> 00:02:52,243
+Not in the office.
+
+59
+00:02:52,243 --> 00:02:55,538
+Complete a PPM with six readings and two
+
+60
+00:02:55,538 --> 00:02:58,363
+photographs offline, then walk to signal.
+
+61
+00:02:58,363 --> 00:03:00,010
+Does everything sync?
+
+62
+00:03:00,010 --> 00:03:01,658
+Is anything duplicated?
+
+63
+00:03:01,658 --> 00:03:04,169
+Then try a shared night-shift tablet,
+
+64
+00:03:04,169 --> 00:03:08,249
+with two engineers signing in and out in turn, and
+
+65
+00:03:08,249 --> 00:03:11,152
+check that no job or photograph lands
+
+66
+00:03:11,152 --> 00:03:13,192
+against the wrong name.
+
+67
+00:03:13,192 --> 00:03:16,016
+Here's the trap most teams miss.
+
+68
+00:03:16,016 --> 00:03:17,742
+In a synthetic hospital,
+
+69
+00:03:17,742 --> 00:03:20,646
+response compliance in one building fell from
+
+70
+00:03:20,646 --> 00:03:22,764
+ninety-six to seventy-one per cent,
+
+71
+00:03:22,764 --> 00:03:25,589
+with no complaints from the wards.
+
+72
+00:03:25,589 --> 00:03:29,982
+The plant rooms were in a basement with no signal.
+
+73
+00:03:29,982 --> 00:03:32,101
+Engineers tapped "arrived" offline, and
+
+74
+00:03:32,101 --> 00:03:35,396
+the configuration stored the time the record synced,
+
+75
+00:03:35,396 --> 00:03:39,398
+half an hour later, back on the ground floor.
+
+76
+00:03:39,398 --> 00:03:44,262
+A question we often hear: so the engineers were on time, and
+
+77
+00:03:44,262 --> 00:03:46,695
+the report said they weren't?
+
+78
+00:03:46,695 --> 00:03:47,558
+Exactly.
+
+79
+00:03:47,558 --> 00:03:51,638
+Always check which timestamp is stored for an offline tap:
+
+80
+00:03:51,638 --> 00:03:54,070
+the tap, or the sync.
+
+81
+00:03:54,070 --> 00:03:57,758
+That one setting can move an SLA figure by
+
+82
+00:03:57,758 --> 00:03:59,013
+twenty-five points.
+
+83
+00:03:59,013 --> 00:04:01,899
+"Jobs arrive late" is an anecdote.
+
+84
+00:04:01,899 --> 00:04:03,182
+Measure it.
+
+85
+00:04:03,182 --> 00:04:07,351
+Take twenty urgent jobs: the time each was assigned, and
+
+86
+00:04:07,351 --> 00:04:10,237
+the time the device received it.
+
+87
+00:04:10,237 --> 00:04:13,926
+The median is thirty-six and a half seconds.
+
+88
+00:04:13,926 --> 00:04:14,807
+Healthy.
+
+89
+00:04:14,807 --> 00:04:18,896
+The ninetieth percentile is a hundred and forty seconds.
+
+90
+00:04:18,896 --> 00:04:21,783
+And the slowest took fifteen minutes.
+
+91
+00:04:21,783 --> 00:04:24,749
+The average, a hundred and five seconds,
+
+92
+00:04:24,749 --> 00:04:26,433
+describes nobody's experience.
+
+93
+00:04:26,433 --> 00:04:29,800
+Report the median and the ninetieth percentile, and
+
+94
+00:04:29,800 --> 00:04:31,484
+investigate the tail.
+
+95
+00:04:31,484 --> 00:04:32,847
+In this sample,
+
+96
+00:04:32,847 --> 00:04:36,615
+both slow jobs went to engineers working in the
+
+97
+00:04:36,615 --> 00:04:37,898
+same basement.
+
+98
+00:04:37,898 --> 00:04:41,265
+For an emergency with a two-hour response target,
+
+99
+00:04:41,265 --> 00:04:45,354
+fifteen minutes is a real share of the budget.
+
+100
+00:04:45,354 --> 00:04:49,122
+Repeat the measurement every month, and after every release,
+
+101
+00:04:49,122 --> 00:04:52,891
+so you can show whether things are getting better
+
+102
+00:04:52,891 --> 00:04:55,376
+rather than argue about it.
+
+103
+00:04:55,376 --> 00:04:58,960
+Every field on a phone screen costs attention.
+
+104
+00:04:58,960 --> 00:05:01,453
+We use a field budget: the
+
+105
+00:05:01,453 --> 00:05:03,946
+number of inputs an engineer must
+
+106
+00:05:03,946 --> 00:05:06,361
+touch on a routine job.
+
+107
+00:05:06,361 --> 00:05:10,023
+Show the priority, the location, access and safety notes,
+
+108
+00:05:10,023 --> 00:05:12,828
+and the asset's last three jobs.
+
+109
+00:05:12,828 --> 00:05:16,100
+Ask for six things: arrival, asset confirmed, cause,
+
+110
+00:05:16,100 --> 00:05:18,593
+completion code, a short note, and
+
+111
+00:05:18,593 --> 00:05:21,008
+whether a follow-on is needed.
+
+112
+00:05:21,008 --> 00:05:24,592
+Hide cost centres and anything only finance uses.
+
+113
+00:05:24,592 --> 00:05:25,527
+Our test:
+
+114
+00:05:25,527 --> 00:05:29,578
+can an engineer complete a routine job with one hand,
+
+115
+00:05:29,578 --> 00:05:33,552
+wearing gloves, in under two minutes of screen time?
+
+116
+00:05:33,552 --> 00:05:36,434
+If your configuration asks for fifteen inputs,
+
+117
+00:05:36,434 --> 00:05:40,408
+expect nine of them to be filled with defaults.
+
+118
+00:05:40,408 --> 00:05:43,680
+Anything the helpdesk or the system already knows,
+
+119
+00:05:43,680 --> 00:05:46,563
+such as cost codes or contract references,
+
+120
+00:05:46,563 --> 00:05:47,887
+should be derived,
+
+121
+00:05:47,887 --> 00:05:52,250
+not asked for again on a roof in the rain.
+
+122
+00:05:52,250 --> 00:05:55,218
+SLA reports assume arrival and completion are
+
+123
+00:05:55,218 --> 00:05:57,303
+recorded when they happen.
+
+124
+00:05:57,303 --> 00:05:58,988
+You can check.
+
+125
+00:05:58,988 --> 00:06:00,351
+Look for batches:
+
+126
+00:06:00,351 --> 00:06:04,522
+three or more arrival or completion events by the same
+
+127
+00:06:04,522 --> 00:06:06,607
+engineer within five minutes.
+
+128
+00:06:06,607 --> 00:06:11,099
+Here, six events in four minutes, just before five o'clock.
+
+129
+00:06:11,099 --> 00:06:13,586
+Those response times are unknowable.
+
+130
+00:06:13,586 --> 00:06:15,350
+For a team, the
+
+131
+00:06:15,350 --> 00:06:18,719
+real-time status rate is the share of events
+
+132
+00:06:18,719 --> 00:06:21,607
+that aren't part of a batch.
+
+133
+00:06:21,607 --> 00:06:24,975
+Sixteen hundred and forty out of two thousand:
+
+134
+00:06:24,975 --> 00:06:26,660
+eighty-two per cent.
+
+135
+00:06:26,660 --> 00:06:30,029
+It's a better early warning for reporting quality
+
+136
+00:06:30,029 --> 00:06:32,114
+than SLA compliance itself.
+
+137
+00:06:32,114 --> 00:06:34,681
+And when the rate is low,
+
+138
+00:06:34,681 --> 00:06:37,568
+ask why before you mandate anything.
+
+139
+00:06:37,568 --> 00:06:42,060
+In one fictional team the rate was fifty-four per cent.
+
+140
+00:06:42,060 --> 00:06:44,145
+The cause wasn't attitude.
+
+141
+00:06:44,145 --> 00:06:47,113
+The job screen asked for seventeen inputs,
+
+142
+00:06:47,113 --> 00:06:51,204
+including three cost codes nobody in the field knew.
+
+143
+00:06:51,204 --> 00:06:55,375
+Cutting the screen to six inputs took the rate to
+
+144
+00:06:55,375 --> 00:06:58,262
+eighty-five per cent in two months.
+
+145
+00:06:58,262 --> 00:07:02,754
+Batching is a design signal, not only a discipline problem.
+
+146
+00:07:02,754 --> 00:07:04,966
+Capture readings as numbers, and
+
+147
+00:07:04,966 --> 00:07:07,506
+check them as they're entered.
+
+148
+00:07:07,506 --> 00:07:10,128
+A valid range catches typing errors:
+
+149
+00:07:10,128 --> 00:07:13,077
+five point two instead of fifty-two.
+
+150
+00:07:13,077 --> 00:07:16,026
+An action threshold catches real problems.
+
+151
+00:07:16,026 --> 00:07:20,287
+HSE guidance on hot and cold water systems describes hot
+
+152
+00:07:20,287 --> 00:07:24,547
+water reaching at least fifty degrees within a minute, and
+
+153
+00:07:24,547 --> 00:07:27,087
+cold below twenty within two.
+
+154
+00:07:27,087 --> 00:07:30,938
+Below the threshold, the form prompts for a remedial,
+
+155
+00:07:30,938 --> 00:07:33,068
+linked to the reading.
+
+156
+00:07:33,068 --> 00:07:35,689
+Photographs belong inside the job record,
+
+157
+00:07:35,689 --> 00:07:38,639
+never in a personal camera roll.
+
+158
+00:07:38,639 --> 00:07:40,851
+In one fictional residential team,
+
+159
+00:07:40,851 --> 00:07:43,882
+defect photos from student rooms ended up
+
+160
+00:07:43,882 --> 00:07:46,012
+in a messaging group.
+
+161
+00:07:46,012 --> 00:07:49,372
+Evidence capture is also personal data handling.
+
+162
+00:07:49,372 --> 00:07:53,140
+A question we often hear: and asset verification?
+
+163
+00:07:53,140 --> 00:07:56,090
+Is it worth the engineer's time?
+
+164
+00:07:56,090 --> 00:07:59,449
+Ten to twenty seconds per PPM visit.
+
+165
+00:07:59,449 --> 00:08:02,890
+In a synthetic estate of four thousand nine
+
+166
+00:08:02,890 --> 00:08:04,692
+hundred and fifty assets,
+
+167
+00:08:04,692 --> 00:08:07,724
+visits cover almost three quarters of the
+
+168
+00:08:07,724 --> 00:08:09,444
+register every year.
+
+169
+00:08:09,444 --> 00:08:13,622
+That keeps the clean-up from episode five from decaying.
+
+170
+00:08:13,622 --> 00:08:17,063
+Just make "not found" an acceptable answer, and
+
+171
+00:08:17,063 --> 00:08:19,685
+send discrepancies to the register owner,
+
+172
+00:08:19,685 --> 00:08:22,225
+not back to the engineer.
+
+173
+00:08:22,225 --> 00:08:26,248
+Engineers and supervisors ask questions across many jobs.
+
+174
+00:08:26,248 --> 00:08:32,108
+An app built for doing one job at a time isn't always the
+
+175
+00:08:32,108 --> 00:08:34,819
+best place to answer them.
+
+176
+00:08:34,819 --> 00:08:38,405
+Evaluate MRI's own dashboards and assistant first.
+
+177
+00:08:38,405 --> 00:08:40,766
+Where they don't fit, a
+
+178
+00:08:40,766 --> 00:08:44,002
+read-only Microsoft Power BI view can help,
+
+179
+00:08:44,002 --> 00:08:47,588
+alongside the app, never instead of it.
+
+180
+00:08:47,588 --> 00:08:49,425
+That's episode eight.
+
+181
+00:08:49,425 --> 00:08:51,699
+Let's bring it together.
+
+182
+00:08:51,699 --> 00:08:55,372
+Here's what we'd want in place before anyone
+
+183
+00:08:55,372 --> 00:08:58,083
+asks for a new dashboard.
+
+184
+00:08:58,083 --> 00:08:59,482
+Devices managed.
+
+185
+00:08:59,482 --> 00:09:02,631
+Connectivity tested where the work is.
+
+186
+00:09:02,631 --> 00:09:05,779
+Offline arrival stores the tap time.
+
+187
+00:09:05,779 --> 00:09:09,365
+Sync measured as median and ninetieth percentile.
+
+188
+00:09:09,365 --> 00:09:12,514
+Field budget of about six inputs.
+
+189
+00:09:12,514 --> 00:09:16,100
+Readings as data, with ranges and thresholds.
+
+190
+00:09:16,100 --> 00:09:18,811
+Real-time status rate reported monthly.
+
+191
+00:09:18,811 --> 00:09:21,085
+Photographs in the job.
+
+192
+00:09:21,085 --> 00:09:23,883
+A champion in every team, and
+
+193
+00:09:23,883 --> 00:09:27,469
+a monthly note of what was fixed.
+
+194
+00:09:27,469 --> 00:09:33,242
+A question we often hear: if I could only measure one thing?
+
+195
+00:09:33,242 --> 00:09:35,515
+The real-time status rate.
+
+196
+00:09:35,515 --> 00:09:38,664
+Every other number depends on it.
+
+197
+00:09:38,664 --> 00:09:41,571
+Test where the work is.
+
+198
+00:09:41,571 --> 00:09:43,541
+Budget every field.
+
+199
+00:09:43,541 --> 00:09:46,917
+Measure real time, not just compliance.
+
+200
+00:09:46,917 --> 00:09:50,856
+The voice in this video is synthetic, and
+
+201
+00:09:50,856 --> 00:09:54,232
+every organisation and figure is invented.
+
+202
+00:09:54,232 --> 00:09:56,764
+This video is general information,
+
+203
+00:09:56,764 --> 00:09:59,672
+not professional or legal advice.
+
+204
+00:09:59,672 --> 00:10:03,610
+Always confirm details with official guidance and the
+
+205
+00:10:03,610 --> 00:10:05,111
+vendor's documentation.
+
+206
+00:10:05,111 --> 00:10:09,665
+Read the full article with the test plan, the
+
+207
+00:10:09,665 --> 00:10:11,312
+sync calculation, the
+
+208
+00:10:11,312 --> 00:10:14,412
+validation rules and a monthly mobile
+
+209
+00:10:14,412 --> 00:10:17,416
+scorecard at www.scaitechs.com, in Insights.
+
+210
+00:10:17,416 --> 00:10:20,516
+Next in the series, episode eight:
+
+211
+00:10:20,516 --> 00:10:24,101
+A Microsoft Power BI Technician Dashboard for
+
+212
+00:10:24,101 --> 00:10:26,136
+MRI Evolution Users.
+
+213
+00:10:26,136 --> 00:10:29,139
+Subscribe to follow the series.
+
+214
+00:10:29,139 --> 00:10:31,174
+Thanks for watching.
+
