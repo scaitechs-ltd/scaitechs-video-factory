@@ -1,0 +1,856 @@
+1
+00:00:00,000 --> 00:00:05,758
+IBM Maximo 7.6.1.2 to MRI Evolution Migration Guide,
+
+2
+00:00:05,758 --> 00:00:08,089
+episode two: Scope,
+
+3
+00:00:08,089 --> 00:00:13,025
+Business Criteria and the Exclusion Register.
+
+4
+00:00:13,025 --> 00:00:17,549
+In the last episode we saw that most Maximo data stays
+
+5
+00:00:17,549 --> 00:00:20,803
+behind when you move to MRI Evolution.
+
+6
+00:00:20,803 --> 00:00:24,930
+Today's question is simple to ask and hard to answer:
+
+7
+00:00:24,930 --> 00:00:29,375
+who decides what moves, and how do you prove it?
+
+8
+00:00:29,375 --> 00:00:32,232
+Every selection rule has three faces.
+
+9
+00:00:32,232 --> 00:00:34,771
+A business statement, in plain English,
+
+10
+00:00:34,771 --> 00:00:37,232
+that a data owner signs.
+
+11
+00:00:37,232 --> 00:00:38,978
+A technical predicate, the
+
+12
+00:00:38,978 --> 00:00:42,232
+exact SQL condition that the database runs.
+
+13
+00:00:42,232 --> 00:00:46,676
+And evidence, that an auditor can check after the event.
+
+14
+00:00:46,676 --> 00:00:49,534
+Always write them in that order.
+
+15
+00:00:49,534 --> 00:00:52,867
+The business decides; the migration team translates; the
+
+16
+00:00:52,867 --> 00:00:56,915
+register keeps both, plus the evidence of every run.
+
+17
+00:00:56,915 --> 00:00:59,058
+A question we often hear:
+
+18
+00:00:59,058 --> 00:01:02,708
+why not let the developers write the rules?
+
+19
+00:01:02,708 --> 00:01:05,169
+They know the data best.
+
+20
+00:01:05,169 --> 00:01:07,232
+They know the data.
+
+21
+00:01:07,232 --> 00:01:09,693
+They don't own the decision.
+
+22
+00:01:09,693 --> 00:01:13,423
+When an auditor asks why a record is missing,
+
+23
+00:01:13,423 --> 00:01:16,677
+"the script did it" isn't an answer.
+
+24
+00:01:16,677 --> 00:01:20,552
+First rule of rule writing: select on internal values,
+
+25
+00:01:20,552 --> 00:01:22,284
+never on names.
+
+26
+00:01:22,284 --> 00:01:25,664
+Over the years, organisations rename Maximo statuses.
+
+27
+00:01:25,664 --> 00:01:29,870
+A status shown as "done" might be complete inside.
+
+28
+00:01:29,870 --> 00:01:34,487
+One shown as "closed pending" might still be in progress.
+
+29
+00:01:34,487 --> 00:01:37,950
+Maximo keeps the fixed internal value in the
+
+30
+00:01:37,950 --> 00:01:41,743
+synonym domain table, in the max value column.
+
+31
+00:01:41,743 --> 00:01:45,536
+So build a status map you can trust.
+
+32
+00:01:45,536 --> 00:01:48,587
+One row per domain and value, and
+
+33
+00:01:48,587 --> 00:01:52,050
+a companion check that lists any value carrying
+
+34
+00:01:52,050 --> 00:01:54,194
+two different internal meanings.
+
+35
+00:01:54,194 --> 00:01:56,750
+That list should be empty.
+
+36
+00:01:56,750 --> 00:02:02,192
+If it isn't, it's a data quality finding in its own right.
+
+37
+00:02:02,192 --> 00:02:04,335
+Here's a synthetic example.
+
+38
+00:02:04,335 --> 00:02:07,798
+A retail chain had renamed its "waiting for
+
+39
+00:02:07,798 --> 00:02:09,942
+parts" status several times.
+
+40
+00:02:09,942 --> 00:02:13,818
+One of those synonyms had been created by mistake
+
+41
+00:02:13,818 --> 00:02:16,374
+with the internal value complete.
+
+42
+00:02:16,374 --> 00:02:20,249
+Profiling displayed and internal status side by side showed
+
+43
+00:02:20,249 --> 00:02:24,866
+nine hundred live work orders about to be left behind.
+
+44
+00:02:24,866 --> 00:02:27,917
+The synonym was corrected in Maximo, and
+
+45
+00:02:27,917 --> 00:02:30,556
+the decision recorded as a rule,
+
+46
+00:02:30,556 --> 00:02:33,112
+before the next dry run.
+
+47
+00:02:33,112 --> 00:02:35,256
+Two more anchors matter.
+
+48
+00:02:35,256 --> 00:02:39,131
+The history flag: anything flagged as history is excluded,
+
+49
+00:02:39,131 --> 00:02:41,275
+whatever its status says.
+
+50
+00:02:41,275 --> 00:02:43,089
+And the task flag:
+
+51
+00:02:43,089 --> 00:02:46,882
+child tasks are never judged on their own.
+
+52
+00:02:46,882 --> 00:02:49,850
+They follow their parent work order.
+
+53
+00:02:49,850 --> 00:02:53,715
+Here are the criteria most programmes start from.
+
+54
+00:02:53,715 --> 00:02:57,244
+Work orders move while they're open: waiting approval,
+
+55
+00:02:57,244 --> 00:03:01,109
+approved, scheduled, waiting for material, or in progress.
+
+56
+00:03:01,109 --> 00:03:04,554
+Complete, closed and cancelled work stays behind.
+
+57
+00:03:04,554 --> 00:03:07,243
+Locations and assets move when they're
+
+58
+00:03:07,243 --> 00:03:11,108
+operating and inside the scope; decommissioned ones stay.
+
+59
+00:03:11,108 --> 00:03:13,376
+Active preventive maintenance records move
+
+60
+00:03:13,376 --> 00:03:18,081
+with their job plans, if their asset or location moves.
+
+61
+00:03:18,081 --> 00:03:22,030
+Purchase orders move when they're approved or in progress,
+
+62
+00:03:22,030 --> 00:03:24,635
+and only the current revision.
+
+63
+00:03:24,635 --> 00:03:27,660
+Superseded revisions go to the archive.
+
+64
+00:03:27,660 --> 00:03:31,189
+Invoices move while they're entered or awaiting approval;
+
+65
+00:03:31,189 --> 00:03:34,214
+paid and cancelled ones stay behind.
+
+66
+00:03:34,214 --> 00:03:37,323
+Orders on hold are a business decision:
+
+67
+00:03:37,323 --> 00:03:41,188
+some programmes move them, others close them first.
+
+68
+00:03:41,188 --> 00:03:44,212
+Write the decision down either way.
+
+69
+00:03:44,212 --> 00:03:47,741
+And check one more detail on purchase orders:
+
+70
+00:03:47,741 --> 00:03:49,590
+Maximo keeps every revision,
+
+71
+00:03:49,590 --> 00:03:53,539
+so a query that ignores the revision number can
+
+72
+00:03:53,539 --> 00:03:56,143
+load the same order twice.
+
+73
+00:03:56,143 --> 00:03:58,748
+And master data is different.
+
+74
+00:03:58,748 --> 00:04:01,353
+It follows references, not status.
+
+75
+00:04:01,353 --> 00:04:05,302
+If a migrated work order points to a craft,
+
+76
+00:04:05,302 --> 00:04:09,251
+an item or a supplier, that record comes too,
+
+77
+00:04:09,251 --> 00:04:11,856
+even if it's marked inactive.
+
+78
+00:04:11,856 --> 00:04:14,964
+Otherwise the load fails, or worse, the
+
+79
+00:04:14,964 --> 00:04:17,149
+reference is silently dropped.
+
+80
+00:04:17,149 --> 00:04:20,293
+Every rule lives in the exclusion register.
+
+81
+00:04:20,293 --> 00:04:24,281
+One row per rule version: an identifier, the object, the
+
+82
+00:04:24,281 --> 00:04:27,885
+business statement, the exact predicate stored as text, a
+
+83
+00:04:27,885 --> 00:04:32,256
+hash of that text, the child objects excluded with it, the
+
+84
+00:04:32,256 --> 00:04:33,943
+owner and approval, and
+
+85
+00:04:33,943 --> 00:04:37,854
+where the excluded data ends up in the archive.
+
+86
+00:04:37,854 --> 00:04:41,842
+The hash proves that the condition that ran is the
+
+87
+00:04:41,842 --> 00:04:43,836
+condition that was approved.
+
+88
+00:04:43,836 --> 00:04:46,980
+Change one character, and the hash changes.
+
+89
+00:04:46,980 --> 00:04:50,508
+That's why rules are never edited in place.
+
+90
+00:04:50,508 --> 00:04:55,186
+Every change is a new version, and the old one stays.
+
+91
+00:04:55,186 --> 00:04:58,330
+And here's the part most programmes skip.
+
+92
+00:04:58,330 --> 00:05:00,784
+Each time the rules run, the
+
+93
+00:05:00,784 --> 00:05:04,004
+register stores the key of every excluded record,
+
+94
+00:05:04,004 --> 00:05:06,382
+per rule and per run.
+
+95
+00:05:06,382 --> 00:05:07,302
+Without keys,
+
+96
+00:05:07,302 --> 00:05:11,596
+"excluded" is just a number someone typed into a report.
+
+97
+00:05:11,596 --> 00:05:13,590
+With keys, it's evidence.
+
+98
+00:05:13,590 --> 00:05:15,661
+A question we often hear:
+
+99
+00:05:15,661 --> 00:05:19,188
+storing a million keys per run sounds heavy.
+
+100
+00:05:19,188 --> 00:05:21,566
+Is it really worth it?
+
+101
+00:05:21,566 --> 00:05:25,860
+A million narrow rows is nothing for a staging database.
+
+102
+00:05:25,860 --> 00:05:27,547
+In one synthetic example,
+
+103
+00:05:27,547 --> 00:05:30,768
+an auditor asked why a high-value asset was
+
+104
+00:05:30,768 --> 00:05:32,378
+missing after go-live.
+
+105
+00:05:32,378 --> 00:05:35,599
+The team answered in minutes: excluded as decommissioned,
+
+106
+00:05:35,599 --> 00:05:39,587
+by a named rule, approved by the data owner, and
+
+107
+00:05:39,587 --> 00:05:41,581
+sitting in the archive.
+
+108
+00:05:41,581 --> 00:05:44,725
+Keys turn a debate into a lookup.
+
+109
+00:05:44,725 --> 00:05:46,012
+Rules interact.
+
+110
+00:05:46,012 --> 00:05:49,792
+An open work order on a decommissioned asset is
+
+111
+00:05:49,792 --> 00:05:52,687
+caught by two rules that disagree.
+
+112
+00:05:52,687 --> 00:05:55,984
+The work order rule says move it.
+
+113
+00:05:55,984 --> 00:05:59,684
+The asset rule says leave the asset behind.
+
+114
+00:05:59,684 --> 00:06:01,856
+If the code decides silently,
+
+115
+00:06:01,856 --> 00:06:04,751
+nobody can explain the result later.
+
+116
+00:06:04,751 --> 00:06:08,129
+So every dry run produces a conflict report,
+
+117
+00:06:08,129 --> 00:06:09,898
+grouped into classes, and
+
+118
+00:06:09,898 --> 00:06:12,874
+each class is settled with the business
+
+119
+00:06:12,874 --> 00:06:14,965
+before the next run.
+
+120
+00:06:14,965 --> 00:06:17,056
+Three tie-breaks are common.
+
+121
+00:06:17,056 --> 00:06:20,836
+Open work wins: the asset and location come too,
+
+122
+00:06:20,836 --> 00:06:23,731
+flagged for review in the target.
+
+123
+00:06:23,731 --> 00:06:25,822
+Master data follows references.
+
+124
+00:06:25,822 --> 00:06:28,315
+And completeness wins over tidiness.
+
+125
+00:06:28,315 --> 00:06:30,487
+In a synthetic example, a
+
+126
+00:06:30,487 --> 00:06:32,658
+leisure operator excluded every purchase
+
+127
+00:06:32,658 --> 00:06:36,358
+order with any receipt, assuming that meant finished.
+
+128
+00:06:36,358 --> 00:06:39,334
+Suppliers then invoiced against orders that no
+
+129
+00:06:39,334 --> 00:06:42,229
+longer existed in the new system.
+
+130
+00:06:42,229 --> 00:06:43,194
+The fix:
+
+131
+00:06:43,194 --> 00:06:46,572
+partly received orders move with their outstanding lines,
+
+132
+00:06:46,572 --> 00:06:50,271
+and the received history goes to the archive.
+
+133
+00:06:50,271 --> 00:06:54,453
+A question we often hear: where do the tie-breaks live,
+
+134
+00:06:54,453 --> 00:06:57,349
+in the code, or somewhere else?
+
+135
+00:06:57,349 --> 00:07:01,933
+In the register, as rules of their own, with an owner,
+
+136
+00:07:01,933 --> 00:07:04,024
+like any other rule.
+
+137
+00:07:04,024 --> 00:07:09,332
+Then they show up in the ledger and in the evidence pack.
+
+138
+00:07:09,332 --> 00:07:12,287
+Many facilities management programmes move in phases:
+
+139
+00:07:12,287 --> 00:07:15,561
+by region, contract, customer or site group.
+
+140
+00:07:15,561 --> 00:07:20,113
+So give every rule a scope parameter from the start, and
+
+141
+00:07:20,113 --> 00:07:23,068
+make the cut-off timestamp a parameter too,
+
+142
+00:07:23,068 --> 00:07:26,342
+never the current date inside a rule.
+
+143
+00:07:26,342 --> 00:07:30,415
+Then two runs on the same snapshot always agree.
+
+144
+00:07:30,415 --> 00:07:32,571
+In a synthetic science park,
+
+145
+00:07:32,571 --> 00:07:36,644
+phase one hard-coded its site list in eleven scripts.
+
+146
+00:07:36,644 --> 00:07:39,918
+Phase two took three weeks to re-parameterise.
+
+147
+00:07:39,918 --> 00:07:42,873
+Phase three, built on the parameter table,
+
+148
+00:07:42,873 --> 00:07:46,546
+ran its first dry run in two days.
+
+149
+00:07:46,546 --> 00:07:49,501
+Each phase also gets its own ledger,
+
+150
+00:07:49,501 --> 00:07:52,775
+stating exactly which criteria its totals reflect.
+
+151
+00:07:52,775 --> 00:07:56,493
+Before any load, run the data quality gates.
+
+152
+00:07:56,493 --> 00:07:59,887
+Mandatory fields: an asset with no description, or
+
+153
+00:07:59,887 --> 00:08:03,685
+with no mapped asset type, is fixed, defaulted, or
+
+154
+00:08:03,685 --> 00:08:04,574
+rejected.
+
+155
+00:08:04,574 --> 00:08:05,140
+Referential:
+
+156
+00:08:05,140 --> 00:08:08,130
+an asset in an out-of-scope location either
+
+157
+00:08:08,130 --> 00:08:11,443
+brings the location in, or is rejected.
+
+158
+00:08:11,443 --> 00:08:12,413
+Formats: postcodes,
+
+159
+00:08:12,413 --> 00:08:15,727
+phone numbers and email addresses are cleansed.
+
+160
+00:08:15,727 --> 00:08:17,100
+Domain mapping: a
+
+161
+00:08:17,100 --> 00:08:20,091
+Maximo value with no mapped target value
+
+162
+00:08:20,091 --> 00:08:23,404
+extends the value map, or is rejected.
+
+163
+00:08:23,404 --> 00:08:26,313
+Duplicates are merged before the load.
+
+164
+00:08:26,313 --> 00:08:30,516
+And text longer than the target field is caught here,
+
+165
+00:08:30,516 --> 00:08:32,617
+not by the loader.
+
+166
+00:08:32,617 --> 00:08:37,628
+Every gate writes to an error log: the gate, the record key,
+
+167
+00:08:37,628 --> 00:08:40,941
+the action taken, and who approved it.
+
+168
+00:08:40,941 --> 00:08:45,952
+The number of errors caught before the load is one of the
+
+169
+00:08:45,952 --> 00:08:48,861
+first questions every steering board asks.
+
+170
+00:08:48,861 --> 00:08:53,063
+A question we often hear: who fixes the errors, the
+
+171
+00:08:53,063 --> 00:08:55,569
+migration team or the business?
+
+172
+00:08:55,569 --> 00:08:59,690
+The business owns the data, so the business decides.
+
+173
+00:08:59,690 --> 00:09:02,680
+The migration team makes the errors visible,
+
+174
+00:09:02,680 --> 00:09:04,458
+early and every week,
+
+175
+00:09:04,458 --> 00:09:07,852
+so that cleansing doesn't land in the last
+
+176
+00:09:07,852 --> 00:09:09,550
+fortnight before go-live.
+
+177
+00:09:09,550 --> 00:09:12,136
+Fix in Maximo where you can;
+
+178
+00:09:12,136 --> 00:09:15,126
+default in the transformation only where the
+
+179
+00:09:15,126 --> 00:09:16,823
+data owner agrees.
+
+180
+00:09:16,823 --> 00:09:20,940
+After every dry run, produce the same evidence pack.
+
+181
+00:09:20,940 --> 00:09:24,653
+A snapshot of the register with every hash.
+
+182
+00:09:24,653 --> 00:09:27,963
+The records and value excluded per rule.
+
+183
+00:09:27,963 --> 00:09:29,658
+The conflict report.
+
+184
+00:09:29,658 --> 00:09:31,757
+The data quality log.
+
+185
+00:09:31,757 --> 00:09:34,743
+The scope ledger, where migrated, plus excluded,
+
+186
+00:09:34,743 --> 00:09:38,053
+plus rejected, equals what was in scope.
+
+187
+00:09:38,053 --> 00:09:41,443
+And a change log of every rule added,
+
+188
+00:09:41,443 --> 00:09:45,964
+changed or retired since the last run, with the reason.
+
+189
+00:09:45,964 --> 00:09:48,143
+A question we often hear:
+
+190
+00:09:48,143 --> 00:09:52,664
+if I could do only one thing from this episode?
+
+191
+00:09:52,664 --> 00:09:54,359
+Store the keys.
+
+192
+00:09:54,359 --> 00:09:57,749
+Everything else in the evidence pack can be
+
+193
+00:09:57,749 --> 00:09:59,444
+rebuilt from them.
+
+194
+00:09:59,444 --> 00:10:02,754
+A number can't be rebuilt from anything.
+
+195
+00:10:02,754 --> 00:10:04,997
+Let's bring it together.
+
+196
+00:10:04,997 --> 00:10:07,672
+Three ideas to take away.
+
+197
+00:10:07,672 --> 00:10:10,434
+Write the business statement first, and
+
+198
+00:10:10,434 --> 00:10:13,108
+translate it into a rule.
+
+199
+00:10:13,108 --> 00:10:15,438
+Select on internal values, the
+
+200
+00:10:15,438 --> 00:10:19,839
+history flag and the task flag, never on names.
+
+201
+00:10:19,839 --> 00:10:22,514
+And keep keys, not counts.
+
+202
+00:10:22,514 --> 00:10:27,001
+The voice in this video is synthetic, and every rule,
+
+203
+00:10:27,001 --> 00:10:29,676
+count and example is invented.
+
+204
+00:10:29,676 --> 00:10:32,005
+This video is general information,
+
+205
+00:10:32,005 --> 00:10:34,680
+not professional or legal advice.
+
+206
+00:10:34,680 --> 00:10:38,304
+Always confirm details with official guidance and the
+
+207
+00:10:38,304 --> 00:10:39,685
+vendor's documentation.
+
+208
+00:10:39,685 --> 00:10:44,340
+Read the full article with the register tables, the
+
+209
+00:10:44,340 --> 00:10:48,005
+conflict query and the quality gates at
+
+210
+00:10:48,005 --> 00:10:50,085
+www.scaitechs.com, in Insights.
+
+211
+00:10:50,085 --> 00:10:53,255
+Next in the series, episode three:
+
+212
+00:10:53,255 --> 00:10:56,325
+Object Mapping and Load Order.
+
+213
+00:10:56,325 --> 00:10:59,396
+Subscribe to follow the series.
+
+214
+00:10:59,396 --> 00:11:01,476
+Thanks for watching.
+
