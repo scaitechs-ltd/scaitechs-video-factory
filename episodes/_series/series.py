@@ -179,7 +179,22 @@ def v_window(sid, v):
     if v.get("note"): els.append(text("note", 50, PH - 32, v["note"], 20, "Regular", "#7A879F"))
     return els, steps, None
 
-LAYOUTS = {"cards": v_cards, "flow": v_flow, "check": v_check, "window": v_window}
+def v_code2(sid, v):
+    """Two side-by-side mock-up windows (e.g. ORACLE left, DB2 right) with rows of code or text, each row lit at its anchor.
+    v = {"kind": "code2", "heading": ..., "left": {"title": ..., "rows": [{"t", "b", "s", "at"}]}, "right": {...}, "note": ...}"""
+    els, steps = [], []; w = (PW - 120) / 2
+    for side, x in (("left", 40), ("right", 80 + w)):
+        p = v[side]; els.append({"id": f"w{side}", "type": "window", "x": round(x), "y": 30, "w": round(w), "h": 630, "title": p["title"]})
+        rows = p["rows"]; rh = min(110, (520 - 12 * (len(rows) - 1)) / max(1, len(rows))); y = 110
+        for k, r in enumerate(rows):
+            els.append(box(f"{side[0]}{k}", round(x) + 30, round(y), round(w) - 60, round(rh), r["t"], r.get("b", ""), r.get("s"),
+                           op=DIM if r.get("at") else 1, ts=24, bs=19, align="left", pad=20))
+            if r.get("at"): steps.append(fade(r["at"], [f"{side[0]}{k}"]))
+            y += rh + 12
+    if v.get("note"): els.append(text("note", 50, PH - 32, v["note"], 20, "Regular", "#7A879F"))
+    return els, steps, None
+
+LAYOUTS = {"cards": v_cards, "flow": v_flow, "check": v_check, "window": v_window, "code2": v_code2}
 
 def scene_for(sid, chapter, v, narration):
     kind = v["kind"]
