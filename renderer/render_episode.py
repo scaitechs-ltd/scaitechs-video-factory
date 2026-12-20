@@ -42,8 +42,14 @@ def main():
         timings = os.path.join(ep, "timings_measured.json"); narration = os.path.join(work, "narration.wav")
         run([sys.executable, os.path.join(HERE, "retime.py"), "--script", script, "--parts", parts_pat,
              "--base", os.path.join(ep, cfg["timings"]), "--out", timings, "--audio-out", narration])
+    elif a.silent:
+        print("Silent draft requested: rendering with estimated timings.", flush=True)
     else:
-        print("No complete narration found: rendering a silent draft with estimated timings.", flush=True)
+        # 20 Dec 2026: never produce a silent video by accident (narration lost or not recorded yet)
+        missing = [os.path.basename(p) for p in have if not os.path.exists(p)] or ["(no narration parts listed)"]
+        print(f"::error::No complete narration for {cfg['name']}: missing {', '.join(missing)}. "
+              "Not rendering a silent video. Record the narration first, or dispatch with silent=true for a draft.", flush=True)
+        raise SystemExit(2)
 
     total = float(subprocess.check_output([sys.executable, os.path.join(HERE, "render.py"), "--spec", spec, "--script", script,
                                            "--timings", timings, "--out", "-", "--total",
