@@ -1,0 +1,820 @@
+1
+00:00:00,000 --> 00:00:04,266
+Maximo Application Suite 9 Integration.
+
+2
+00:00:04,266 --> 00:00:08,670
+Episode five: what breaks in integrations,
+
+3
+00:00:08,670 --> 00:00:15,000
+from Maximo 7.6.1.2 to Maximo Application Suite 9.
+
+4
+00:00:15,000 --> 00:00:19,143
+When teams plan the move to Maximo Application Suite 9,
+
+5
+00:00:19,143 --> 00:00:22,410
+integrations are rarely first on the list.
+
+6
+00:00:22,410 --> 00:00:27,271
+They often turn out to be the longest piece of work.
+
+7
+00:00:27,271 --> 00:00:29,741
+And the reason surprises people.
+
+8
+00:00:29,741 --> 00:00:33,008
+The integration framework itself carries across well.
+
+9
+00:00:33,008 --> 00:00:34,363
+Object structures, channels,
+
+10
+00:00:34,363 --> 00:00:37,630
+enterprise services and processing logic all move.
+
+11
+00:00:37,630 --> 00:00:42,092
+Almost every change happens at the edge of an interface.
+
+12
+00:00:42,092 --> 00:00:44,642
+And every edge has a partner,
+
+13
+00:00:44,642 --> 00:00:48,705
+with its own priorities and its own release calendar.
+
+14
+00:00:48,705 --> 00:00:52,450
+A question we often hear: if Manage barely changes,
+
+15
+00:00:52,450 --> 00:00:56,912
+why can't we just test it the week before go-live?
+
+16
+00:00:56,912 --> 00:00:59,861
+Because the rework sits with partners, and
+
+17
+00:00:59,861 --> 00:01:03,924
+a partner's firewall change alone can take six weeks.
+
+18
+00:01:03,924 --> 00:01:06,793
+Let's walk through what actually breaks.
+
+19
+00:01:06,793 --> 00:01:10,620
+The front door changes for almost every partner.
+
+20
+00:01:10,620 --> 00:01:12,035
+In Maximo 7.6.1.2,
+
+21
+00:01:12,035 --> 00:01:15,113
+headless clients often sent a MAXAUTH header,
+
+22
+00:01:15,113 --> 00:01:18,525
+used basic authentication, or held a session.
+
+23
+00:01:18,525 --> 00:01:20,771
+In Maximo Application Suite 9,
+
+24
+00:01:20,771 --> 00:01:24,598
+those options are not available for API calls.
+
+25
+00:01:24,598 --> 00:01:29,341
+Integration calls use a Manage API key in a request header,
+
+26
+00:01:29,341 --> 00:01:32,752
+and for REST, OIDC is also documented.
+
+27
+00:01:32,752 --> 00:01:35,748
+And here's the line people miss.
+
+28
+00:01:35,748 --> 00:01:39,658
+IBM's Manage FAQ states that inbound HTTP and SOAP
+
+29
+00:01:39,658 --> 00:01:42,653
+integration needs an API key too.
+
+30
+00:01:42,653 --> 00:01:44,900
+So "we only use SOAP,
+
+31
+00:01:44,900 --> 00:01:48,394
+so we're not affected" is exactly the assumption
+
+32
+00:01:48,394 --> 00:01:50,974
+that breaks on day one.
+
+33
+00:01:50,974 --> 00:01:54,385
+The message body usually stays the same.
+
+34
+00:01:54,385 --> 00:01:58,212
+The authentication, the host and the path change.
+
+35
+00:01:58,212 --> 00:02:00,792
+The URLs change as well.
+
+36
+00:02:00,792 --> 00:02:04,702
+Manage is reached through a route built from the
+
+37
+00:02:04,702 --> 00:02:06,949
+workspace and the suite domain,
+
+38
+00:02:06,949 --> 00:02:09,528
+not a fixed application server.
+
+39
+00:02:09,528 --> 00:02:11,358
+Partner configurations, DNS entries,
+
+40
+00:02:11,358 --> 00:02:14,770
+firewall rules and documentation all need updating.
+
+41
+00:02:14,770 --> 00:02:19,013
+Three client types need a rewrite, not a setting.
+
+42
+00:02:19,013 --> 00:02:22,508
+Legacy REST clients under /maxrest move to the
+
+43
+00:02:22,508 --> 00:02:24,671
+JSON API under /maximo/api.
+
+44
+00:02:24,671 --> 00:02:27,333
+RMI clients are not supported, and
+
+45
+00:02:27,333 --> 00:02:30,329
+IBM recommends the REST API instead.
+
+46
+00:02:30,329 --> 00:02:33,407
+And partners that wrote straight into JMS
+
+47
+00:02:33,407 --> 00:02:35,654
+queues need a new route,
+
+48
+00:02:35,654 --> 00:02:39,897
+because the JMS provider now runs inside the cluster.
+
+49
+00:02:39,897 --> 00:02:42,143
+A question we often hear:
+
+50
+00:02:42,143 --> 00:02:47,219
+how do I find the old callers if nobody documented them?
+
+51
+00:02:47,219 --> 00:02:51,545
+Search your web server logs for /maxrest, for MAXAUTH, and
+
+52
+00:02:51,545 --> 00:02:54,541
+for login parameters in the URL.
+
+53
+00:02:54,541 --> 00:02:59,200
+It's often the most valuable hour of the whole assessment.
+
+54
+00:02:59,200 --> 00:03:02,193
+Inside Manage, custom Java used by integrations,
+
+55
+00:03:02,193 --> 00:03:05,590
+such as user exits, processing classes and handlers,
+
+56
+00:03:05,590 --> 00:03:10,120
+no longer goes into an EAR on an application server.
+
+57
+00:03:10,120 --> 00:03:13,113
+It's packaged in a customisation archive, a
+
+58
+00:03:13,113 --> 00:03:15,701
+zip that mirrors the SMP folder,
+
+59
+00:03:15,701 --> 00:03:18,209
+referenced in the Manage configuration.
+
+60
+00:03:18,209 --> 00:03:20,716
+Every change means a rebuild.
+
+61
+00:03:20,716 --> 00:03:22,900
+So review each class, and
+
+62
+00:03:22,900 --> 00:03:25,893
+move simple mapping logic into automation scripts,
+
+63
+00:03:25,893 --> 00:03:28,482
+which travel in Migration Manager packages
+
+64
+00:03:28,482 --> 00:03:30,180
+without a rebuild.
+
+65
+00:03:30,180 --> 00:03:33,497
+The WebSphere service integration bus is gone.
+
+66
+00:03:33,497 --> 00:03:37,299
+Queues now come from the built-in Liberty JMS provider,
+
+67
+00:03:37,299 --> 00:03:41,424
+an external provider such as IBM MQ, or Kafka.
+
+68
+00:03:41,424 --> 00:03:43,608
+Recreate the queue configuration, and
+
+69
+00:03:43,608 --> 00:03:46,601
+review how sequential and continuous queues behave,
+
+70
+00:03:46,601 --> 00:03:51,131
+because a sequential queue still stops at the first error.
+
+71
+00:03:51,131 --> 00:03:53,315
+If you choose Kafka, the
+
+72
+00:03:53,315 --> 00:03:56,631
+operations team needs to learn its differences.
+
+73
+00:03:56,631 --> 00:03:58,411
+Processed messages aren't deleted;
+
+74
+00:03:58,411 --> 00:04:02,941
+they leave the topic when the retention time is exceeded.
+
+75
+00:04:02,941 --> 00:04:06,661
+A failed message is skipped through Message Reprocessing.
+
+76
+00:04:06,661 --> 00:04:09,654
+So set retention against your service levels,
+
+77
+00:04:09,654 --> 00:04:11,353
+not the default.
+
+78
+00:04:11,353 --> 00:04:13,421
+Then the platform edges.
+
+79
+00:04:13,421 --> 00:04:14,694
+Certificates first.
+
+80
+00:04:14,694 --> 00:04:17,637
+Partner chains move from the WebSphere trust
+
+81
+00:04:17,637 --> 00:04:19,387
+store to PEM certificates,
+
+82
+00:04:19,387 --> 00:04:21,932
+imported in the Manage workspace configuration,
+
+83
+00:04:21,932 --> 00:04:25,989
+each with a unique alias, followed by apply changes.
+
+84
+00:04:25,989 --> 00:04:28,534
+Collect every chain, import it, and
+
+85
+00:04:28,534 --> 00:04:32,591
+test every outbound end point with a real call.
+
+86
+00:04:32,591 --> 00:04:33,466
+Files.
+
+87
+00:04:33,466 --> 00:04:37,602
+File end points and the global directory move from a
+
+88
+00:04:37,602 --> 00:04:40,466
+server disk to a persistent volume.
+
+89
+00:04:40,466 --> 00:04:45,715
+A partner can no longer drop a file on a shared drive.
+
+90
+00:04:45,715 --> 00:04:48,659
+Most file interfaces need a new design:
+
+91
+00:04:48,659 --> 00:04:51,602
+an integration layer or managed file transfer,
+
+92
+00:04:51,602 --> 00:04:54,465
+reading from SFTP and calling Manage.
+
+93
+00:04:54,465 --> 00:04:55,738
+Outbound network.
+
+94
+00:04:55,738 --> 00:04:59,079
+Calls now leave from OpenShift worker nodes or
+
+95
+00:04:59,079 --> 00:05:00,749
+an egress address.
+
+96
+00:05:00,749 --> 00:05:03,294
+Partners must update their allow-lists, and
+
+97
+00:05:03,294 --> 00:05:05,840
+in many organisations that's a formal
+
+98
+00:05:05,840 --> 00:05:08,703
+change with a long lead time.
+
+99
+00:05:08,703 --> 00:05:10,374
+Raise it first.
+
+100
+00:05:10,374 --> 00:05:12,919
+Integration users are administered through the
+
+101
+00:05:12,919 --> 00:05:14,669
+suite and Manage, and
+
+102
+00:05:14,669 --> 00:05:17,214
+the model has changed between releases,
+
+103
+00:05:17,214 --> 00:05:20,873
+so confirm it for your exact fix pack.
+
+104
+00:05:20,873 --> 00:05:25,010
+It's also the moment to replace shared or powerful accounts
+
+105
+00:05:25,010 --> 00:05:27,873
+with one least-privilege user per partner.
+
+106
+00:05:27,873 --> 00:05:31,612
+Finally, cron tasks run in a cron bundle, and
+
+107
+00:05:31,612 --> 00:05:35,271
+monitoring moves to OpenShift and forwarded pod logs.
+
+108
+00:05:35,271 --> 00:05:39,009
+The habit of someone watching a console has no
+
+109
+00:05:39,009 --> 00:05:41,475
+equivalent until alerts are rebuilt.
+
+110
+00:05:41,475 --> 00:05:43,235
+Now the assessment.
+
+111
+00:05:43,235 --> 00:05:44,660
+Five steps, and
+
+112
+00:05:44,660 --> 00:05:47,341
+the first two decide whether your
+
+113
+00:05:47,341 --> 00:05:49,520
+cutover date is realistic.
+
+114
+00:05:49,520 --> 00:05:50,526
+Step one:
+
+115
+00:05:50,526 --> 00:05:53,208
+build the inventory from the configuration
+
+116
+00:05:53,208 --> 00:05:56,225
+in each environment, not from documentation.
+
+117
+00:05:56,225 --> 00:05:59,745
+Every client, channel, service, end point, queue, script,
+
+118
+00:05:59,745 --> 00:06:02,343
+cron task and integration user.
+
+119
+00:06:02,343 --> 00:06:07,036
+The catalogue from episode four gives it a ready structure.
+
+120
+00:06:07,036 --> 00:06:09,634
+Step two: rate the impact.
+
+121
+00:06:09,634 --> 00:06:13,573
+Score nine areas from nought to three: authentication, URL,
+
+122
+00:06:13,573 --> 00:06:17,093
+legacy REST or RMI, custom Java, queues, certificates,
+
+123
+00:06:17,093 --> 00:06:19,691
+files, network path, and user.
+
+124
+00:06:19,691 --> 00:06:25,222
+An interface that only needs a new key and URL scores low.
+
+125
+00:06:25,222 --> 00:06:27,904
+One with a legacy client, a
+
+126
+00:06:27,904 --> 00:06:32,681
+file drop and a partner on old firmware scores high, and
+
+127
+00:06:32,681 --> 00:06:35,698
+becomes a project of its own.
+
+128
+00:06:35,698 --> 00:06:39,553
+The high scores usually set your critical path.
+
+129
+00:06:39,553 --> 00:06:41,816
+A question we often hear:
+
+130
+00:06:41,816 --> 00:06:45,671
+what's the most common surprise at this stage?
+
+131
+00:06:45,671 --> 00:06:47,515
+An interface nobody listed,
+
+132
+00:06:47,515 --> 00:06:52,208
+found in the gateway logs during the first test cycle.
+
+133
+00:06:52,208 --> 00:06:55,644
+Better found now than on cutover weekend.
+
+134
+00:06:55,644 --> 00:06:59,618
+Step three: agree a rework plan with each partner.
+
+135
+00:06:59,618 --> 00:07:02,502
+Most of the work sits outside Manage,
+
+136
+00:07:02,502 --> 00:07:06,554
+so each partner gets one page: the new URLs, the
+
+137
+00:07:06,554 --> 00:07:09,048
+new authentication with the key handed
+
+138
+00:07:09,048 --> 00:07:12,321
+over through a vault, never by email, the
+
+139
+00:07:12,321 --> 00:07:14,814
+source addresses to allow, certificate changes,
+
+140
+00:07:14,814 --> 00:07:17,620
+test dates and a rollback point.
+
+141
+00:07:17,620 --> 00:07:20,815
+Partners with long release cycles go first.
+
+142
+00:07:20,815 --> 00:07:23,620
+Step four: prove it in test.
+
+143
+00:07:23,620 --> 00:07:26,893
+A regression suite of REST calls and MIF
+
+144
+00:07:26,893 --> 00:07:30,166
+messages for every interface, including the negative cases:
+
+145
+00:07:30,166 --> 00:07:34,608
+an old MAXAUTH call that must be refused, a revoked key,
+
+146
+00:07:34,608 --> 00:07:37,414
+bad data, a partner that's down.
+
+147
+00:07:37,414 --> 00:07:40,297
+Run it again at peak volume, and
+
+148
+00:07:40,297 --> 00:07:44,271
+keep it as the smoke test after every update.
+
+149
+00:07:44,271 --> 00:07:46,687
+Step five: rehearse the cutover.
+
+150
+00:07:46,687 --> 00:07:50,350
+Hold inbound messages, drain the outbound queues to zero,
+
+151
+00:07:50,350 --> 00:07:51,674
+confirm they're empty,
+
+152
+00:07:51,674 --> 00:07:56,038
+then enable the new channels and release what was held.
+
+153
+00:07:56,038 --> 00:07:58,143
+Smoke test within thirty minutes,
+
+154
+00:07:58,143 --> 00:08:01,416
+reconcile tier one interfaces within two hours, and
+
+155
+00:08:01,416 --> 00:08:02,740
+time every rehearsal,
+
+156
+00:08:02,740 --> 00:08:06,325
+so the real window is based on evidence.
+
+157
+00:08:06,325 --> 00:08:07,979
+Three synthetic scenarios.
+
+158
+00:08:07,979 --> 00:08:10,816
+A bus operator listed eleven interfaces.
+
+159
+00:08:10,816 --> 00:08:14,519
+A log search for /maxrest found a twelfth: a
+
+160
+00:08:14,519 --> 00:08:17,434
+telematics box posting odometer readings every night,
+
+161
+00:08:17,434 --> 00:08:21,452
+with basic authentication and firmware updated twice a year.
+
+162
+00:08:21,452 --> 00:08:23,185
+Found in week one,
+
+163
+00:08:23,185 --> 00:08:26,888
+it got a small integration layer in front of
+
+164
+00:08:26,888 --> 00:08:28,936
+Manage to buy time.
+
+165
+00:08:28,936 --> 00:08:31,851
+A housing provider's purchase order queue ran
+
+166
+00:08:31,851 --> 00:08:34,293
+six years without an error.
+
+167
+00:08:34,293 --> 00:08:36,421
+In the first test cycle,
+
+168
+00:08:36,421 --> 00:08:39,336
+one unknown supplier code stopped it, and
+
+169
+00:08:39,336 --> 00:08:41,384
+forty-one orders waited overnight.
+
+170
+00:08:41,384 --> 00:08:44,299
+That test became a permanent regression case,
+
+171
+00:08:44,299 --> 00:08:48,711
+with an alert on the age of the oldest message.
+
+172
+00:08:48,711 --> 00:08:52,414
+And a logistics company's finance partner needed six weeks
+
+173
+00:08:52,414 --> 00:08:55,250
+to allow the new egress addresses.
+
+174
+00:08:55,250 --> 00:08:59,347
+Because the rework pack went out on day one, the
+
+175
+00:08:59,347 --> 00:09:02,183
+change landed two weeks before cutover.
+
+176
+00:09:02,183 --> 00:09:05,340
+The checklist for the plan.
+
+177
+00:09:05,340 --> 00:09:09,516
+Inventory from configuration and logs, with owners.
+
+178
+00:09:09,516 --> 00:09:13,692
+MAXAUTH, basic and legacy REST clients flagged.
+
+179
+00:09:13,692 --> 00:09:17,358
+Keys per partner and per environment.
+
+180
+00:09:17,358 --> 00:09:21,534
+New URLs, DNS and firewall changes raised.
+
+181
+00:09:21,534 --> 00:09:24,691
+Custom Java scripted or packaged.
+
+182
+00:09:24,691 --> 00:09:28,867
+Queues configured, and a drain plan rehearsed.
+
+183
+00:09:28,867 --> 00:09:31,515
+Certificates imported and tested.
+
+184
+00:09:31,515 --> 00:09:33,654
+File interfaces redesigned.
+
+185
+00:09:33,654 --> 00:09:35,283
+Allow-lists updated.
+
+186
+00:09:35,283 --> 00:09:37,422
+Kafka retention set.
+
+187
+00:09:37,422 --> 00:09:40,579
+Regression suite passed at peak.
+
+188
+00:09:40,579 --> 00:09:42,209
+Monitoring rebuilt.
+
+189
+00:09:42,209 --> 00:09:47,912
+And the release notes read for your exact fix pack.
+
+190
+00:09:47,912 --> 00:09:50,662
+A question we often hear:
+
+191
+00:09:50,662 --> 00:09:56,366
+if I only had time for one thing this month?
+
+192
+00:09:56,366 --> 00:10:00,032
+Send every partner its rework pack.
+
+193
+00:10:00,032 --> 00:10:04,208
+Their calendar, not yours, sets the date.
+
+194
+00:10:04,208 --> 00:10:07,349
+Manage barely changes; the edges do.
+
+195
+00:10:07,349 --> 00:10:11,362
+API keys for REST, HTTP and SOAP alike.
+
+196
+00:10:11,362 --> 00:10:15,376
+And partners first, then tests, then the date.
+
+197
+00:10:15,376 --> 00:10:19,040
+The full article, with the impact matrix, the
+
+198
+00:10:19,040 --> 00:10:23,140
+rework pack and the drain plan, is at scaitechs.com,
+
+199
+00:10:23,140 --> 00:10:24,536
+in Insights.
+
+200
+00:10:24,536 --> 00:10:29,422
+That completes the series; every episode is in the playlist.
+
+201
+00:10:29,422 --> 00:10:31,254
+Thanks for watching.
+
+202
+00:10:31,254 --> 00:10:34,832
+The voice in this video is AI-generated.
+
+203
+00:10:34,832 --> 00:10:36,315
+Examples are synthetic;
+
+204
+00:10:36,315 --> 00:10:38,670
+always validate with the vendor's
+
+205
+00:10:38,670 --> 00:10:41,375
+documentation and your own testing.
+
