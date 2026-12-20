@@ -54,7 +54,9 @@ jobs:
         run: |
           { sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq || echo "::warning::apt-get update had errors (third-party repo); continuing"; }
           sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y -qq ffmpeg fonts-inter espeak-ng libcairo2
-          pip install -q -r requirements.txt cairocffi requests soundfile numpy "kokoro>=0.9.4"
+          pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt cairocffi requests soundfile numpy "kokoro==0.9.4" "transformers==4.49.0"
+          python -c "import torch, kokoro; assert hasattr(torch.jit, 'script'); print('voice stack OK', torch.__version__)"
       - name: Reel copy and narration script
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
