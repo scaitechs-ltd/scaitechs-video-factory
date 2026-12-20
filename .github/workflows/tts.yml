@@ -81,6 +81,7 @@ jobs:
           else
             pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
             pip install -q "kokoro==0.9.4" "transformers==4.49.0" soundfile numpy
+            mkdir -p constraints; { echo "# Locked $(date -u +%F) by tts.yml from a working install - known-good narration stack. Do not edit by hand."; pip freeze | grep -v '^-e '; } > constraints/tts-lock.txt
           fi
           python -c "import torch, kokoro; assert hasattr(torch.jit, 'script'), 'torch.jit.script missing'; print('voice stack OK: torch', torch.__version__)"
 
@@ -108,6 +109,7 @@ jobs:
           git config user.name "scaitechs-video-factory[bot]"
           git config user.email "video-factory@users.noreply.github.com"
           git add -A episodes status/tts_usage.json tools/voices.json
+          [ -f constraints/tts-lock.txt ] && git add constraints/tts-lock.txt || true
           if git diff --cached --quiet; then echo "No audio changes"; exit 0; fi
           git commit -m "Narration recorded for: ${{ steps.eps.outputs.list }} [tts]"
           # 20 Dec 2026: many runs push at once and all touch status/tts_usage.json; replay our commit with our side winning
