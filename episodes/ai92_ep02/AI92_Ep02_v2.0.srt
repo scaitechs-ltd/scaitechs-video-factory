@@ -1,0 +1,884 @@
+1
+00:00:00,000 --> 00:00:05,566
+Maximo Application Suite 9.2 and AI, episode two:
+
+2
+00:00:05,566 --> 00:00:12,325
+Connecting External AI Agents Through the Maximo MCP Server.
+
+3
+00:00:12,325 --> 00:00:16,984
+In episode one we met the assistant inside Maximo.
+
+4
+00:00:16,984 --> 00:00:21,186
+Today we open the door from the outside.
+
+5
+00:00:21,186 --> 00:00:23,652
+With Maximo Application Suite 9.2,
+
+6
+00:00:23,652 --> 00:00:26,941
+IBM ships a Maximo MCP server.
+
+7
+00:00:26,941 --> 00:00:28,494
+In IBM's words,
+
+8
+00:00:28,494 --> 00:00:32,787
+it lets organisations bring their own agents and connect
+
+9
+00:00:32,787 --> 00:00:36,075
+them directly to Maximo Manage APIs.
+
+10
+00:00:36,075 --> 00:00:37,172
+For architects,
+
+11
+00:00:37,172 --> 00:00:42,744
+that is the most significant part of the 9.2 AI story.
+
+12
+00:00:42,744 --> 00:00:47,403
+And it moves a lot of responsibility onto you.
+
+13
+00:00:47,403 --> 00:00:52,609
+A question we often hear: we already have an AI platform,
+
+14
+00:00:52,609 --> 00:00:56,355
+so can we just plug it in?
+
+15
+00:00:56,355 --> 00:00:58,273
+Technically, very nearly.
+
+16
+00:00:58,273 --> 00:01:02,475
+Safely, that is what this episode is about.
+
+17
+00:01:02,475 --> 00:01:06,796
+The Model Context Protocol is an open standard for
+
+18
+00:01:06,796 --> 00:01:10,105
+connecting AI applications to other systems.
+
+19
+00:01:10,105 --> 00:01:15,346
+Its own analogy is a USB-C port for AI: one plug,
+
+20
+00:01:15,346 --> 00:01:16,816
+many devices.
+
+21
+00:01:16,816 --> 00:01:20,126
+The AI application is the host.
+
+22
+00:01:20,126 --> 00:01:24,355
+Inside it, a client connects to a server.
+
+23
+00:01:24,355 --> 00:01:26,377
+The server publishes tools:
+
+24
+00:01:26,377 --> 00:01:31,526
+named actions with a description and a list of inputs.
+
+25
+00:01:31,526 --> 00:01:34,927
+The model reads the descriptions and decides
+
+26
+00:01:34,927 --> 00:01:37,317
+which tool to call.
+
+27
+00:01:37,317 --> 00:01:42,466
+Tools can carry hints, such as read only, or destructive.
+
+28
+00:01:42,466 --> 00:01:48,073
+Hosts use them to decide when to ask you for approval.
+
+29
+00:01:48,073 --> 00:01:50,464
+Remember the word hint.
+
+30
+00:01:50,464 --> 00:01:53,773
+We will come back to it.
+
+31
+00:01:53,773 --> 00:01:56,623
+The protocol is still moving.
+
+32
+00:01:56,623 --> 00:02:00,484
+The July 2026 revision is reported to make
+
+33
+00:02:00,484 --> 00:02:03,886
+transport stateless, change how clients register, and
+
+34
+00:02:03,886 --> 00:02:05,908
+add enterprise-managed authorisation through
+
+35
+00:02:05,908 --> 00:02:07,839
+your identity provider.
+
+36
+00:02:07,839 --> 00:02:11,240
+Which revision the Maximo server supports is
+
+37
+00:02:11,240 --> 00:02:14,550
+something to confirm for your release.
+
+38
+00:02:14,550 --> 00:02:19,199
+Let's separate what IBM says from what partners report.
+
+39
+00:02:19,199 --> 00:02:23,939
+IBM says external agents and tools can work with Maximo's
+
+40
+00:02:23,939 --> 00:02:27,312
+own agents and tools through the server,
+
+41
+00:02:27,312 --> 00:02:31,140
+with actions such as changing work order status,
+
+42
+00:02:31,140 --> 00:02:34,878
+creating follow-up work and creating service requests.
+
+43
+00:02:34,878 --> 00:02:39,162
+IBM Documentation has topics on the server and on
+
+44
+00:02:39,162 --> 00:02:41,076
+connecting external agents.
+
+45
+00:02:41,076 --> 00:02:44,814
+A partner walkthrough from November adds detail.
+
+46
+00:02:44,814 --> 00:02:50,374
+The server runs as its own pod beside Manage on OpenShift.
+
+47
+00:02:50,374 --> 00:02:54,203
+Hosts connect to a route with one header:
+
+48
+00:02:54,203 --> 00:02:57,120
+an API key for integrations, or
+
+49
+00:02:57,120 --> 00:03:01,769
+a token when the agent acts for different users.
+
+50
+00:03:01,769 --> 00:03:05,597
+Every tool is a Maximo REST call underneath,
+
+51
+00:03:05,597 --> 00:03:09,790
+so security groups and status rules still apply.
+
+52
+00:03:09,790 --> 00:03:14,986
+And Manage is the source of truth for the tool list,
+
+53
+00:03:14,986 --> 00:03:18,268
+which the server picks up automatically.
+
+54
+00:03:18,268 --> 00:03:21,094
+Five tool types are reported.
+
+55
+00:03:21,094 --> 00:03:22,643
+AI Service models,
+
+56
+00:03:22,643 --> 00:03:26,381
+such as data retrieval or condition insights.
+
+57
+00:03:26,381 --> 00:03:29,298
+Single operations cut from object structures,
+
+58
+00:03:29,298 --> 00:03:33,491
+like change status or enter a meter reading.
+
+59
+00:03:33,491 --> 00:03:34,949
+Automation scripts.
+
+60
+00:03:34,949 --> 00:03:36,408
+Non-interactive workflows.
+
+61
+00:03:36,408 --> 00:03:41,057
+And system tools from IBM, such as schema retrieval.
+
+62
+00:03:41,057 --> 00:03:43,518
+The same partner notes gaps:
+
+63
+00:03:43,518 --> 00:03:47,802
+no Monitor or Predict tools yet in 9.2, and
+
+64
+00:03:47,802 --> 00:03:51,084
+more tools promised in later fixes.
+
+65
+00:03:51,084 --> 00:03:56,280
+Treat every one of these details as something to confirm in
+
+66
+00:03:56,280 --> 00:03:59,106
+IBM's documentation for your release.
+
+67
+00:03:59,106 --> 00:04:01,567
+A question we often hear:
+
+68
+00:04:01,567 --> 00:04:05,760
+so the server decides when to involve Maximo?
+
+69
+00:04:05,760 --> 00:04:06,763
+No.
+
+70
+00:04:06,763 --> 00:04:10,591
+An IBM community blog puts it clearly: the
+
+71
+00:04:10,591 --> 00:04:13,964
+server does not solve enterprise orchestration, and
+
+72
+00:04:13,964 --> 00:04:18,613
+it does not decide when Maximo should be involved.
+
+73
+00:04:18,613 --> 00:04:20,983
+That is your design.
+
+74
+00:04:20,983 --> 00:04:24,918
+Draw the boundaries before you draw the arrows.
+
+75
+00:04:24,918 --> 00:04:26,287
+Seven zones.
+
+76
+00:04:26,287 --> 00:04:27,656
+The user.
+
+77
+00:04:27,656 --> 00:04:32,019
+The AI host, which holds the credentials for Maximo.
+
+78
+00:04:32,019 --> 00:04:33,474
+The model provider,
+
+79
+00:04:33,474 --> 00:04:37,067
+which sees prompts and tool results but should
+
+80
+00:04:37,067 --> 00:04:39,291
+never hold Maximo credentials.
+
+81
+00:04:39,291 --> 00:04:40,745
+The network edge,
+
+82
+00:04:40,745 --> 00:04:45,964
+where you can limit who reaches the server and how often.
+
+83
+00:04:45,964 --> 00:04:48,188
+The MCP server itself.
+
+84
+00:04:48,188 --> 00:04:51,696
+Maximo Manage, the last line of control.
+
+85
+00:04:51,696 --> 00:04:56,059
+And the other systems the agent might also use.
+
+86
+00:04:56,059 --> 00:04:59,994
+The zone people forget is the model provider.
+
+87
+00:04:59,994 --> 00:05:03,502
+Whatever a tool returns can travel there.
+
+88
+00:05:03,502 --> 00:05:07,951
+If work logs hold names or addresses, they travel too,
+
+89
+00:05:07,951 --> 00:05:10,603
+unless you design them out.
+
+90
+00:05:10,603 --> 00:05:15,052
+Write down which fields can leave, where they are processed,
+
+91
+00:05:15,052 --> 00:05:18,131
+and how long they are kept.
+
+92
+00:05:18,131 --> 00:05:21,297
+That record is what your data protection
+
+93
+00:05:21,297 --> 00:05:23,949
+officer will ask for first.
+
+94
+00:05:23,949 --> 00:05:28,398
+Most organisations will run two patterns side by side: the
+
+95
+00:05:28,398 --> 00:05:31,135
+built-in assistant for everyday users, and
+
+96
+00:05:31,135 --> 00:05:34,301
+a small number of governed external agents
+
+97
+00:05:34,301 --> 00:05:36,525
+through the MCP server.
+
+98
+00:05:36,525 --> 00:05:39,595
+Now the decision that shapes everything else:
+
+99
+00:05:39,595 --> 00:05:42,582
+whose identity does the agent use?
+
+100
+00:05:42,582 --> 00:05:44,822
+With a per-user token, the
+
+101
+00:05:44,822 --> 00:05:47,892
+agent acts as the signed-in person, and
+
+102
+00:05:47,892 --> 00:05:51,294
+Maximo records every change under their name.
+
+103
+00:05:51,294 --> 00:05:55,194
+With a dedicated agent user, changes show the agent,
+
+104
+00:05:55,194 --> 00:05:57,766
+not the person who asked.
+
+105
+00:05:57,766 --> 00:06:00,421
+And with a reused integration account,
+
+106
+00:06:00,421 --> 00:06:04,321
+you get broad rights built for batch interfaces, and
+
+107
+00:06:04,321 --> 00:06:07,308
+no idea who asked for what.
+
+108
+00:06:07,308 --> 00:06:09,963
+A question we often hear: a
+
+109
+00:06:09,963 --> 00:06:13,780
+single API key is so much simpler, though.
+
+110
+00:06:13,780 --> 00:06:18,011
+It is, for read-only use with a narrow group.
+
+111
+00:06:18,011 --> 00:06:19,837
+For anything that writes,
+
+112
+00:06:19,837 --> 00:06:23,238
+simplicity today becomes an audit gap tomorrow.
+
+113
+00:06:23,238 --> 00:06:25,811
+Use per-user tokens for writes.
+
+114
+00:06:25,811 --> 00:06:28,051
+And whichever pattern you choose,
+
+115
+00:06:28,051 --> 00:06:31,536
+never give the agent rights that the person
+
+116
+00:06:31,536 --> 00:06:34,108
+asking does not already have.
+
+117
+00:06:34,108 --> 00:06:38,008
+If the agent can do something the supervisor cannot,
+
+118
+00:06:38,008 --> 00:06:42,654
+you have created a new route around your own security.
+
+119
+00:06:42,654 --> 00:06:45,724
+Keep keys in the host's secret store,
+
+120
+00:06:45,724 --> 00:06:48,711
+never in configuration files on laptops.
+
+121
+00:06:48,711 --> 00:06:50,039
+Rotate them.
+
+122
+00:06:50,039 --> 00:06:54,685
+And expose the route only to the host's own addresses.
+
+123
+00:06:54,685 --> 00:06:58,691
+The OWASP top ten for agentic applications gives
+
+124
+00:06:58,691 --> 00:07:01,171
+us a shared vocabulary.
+
+125
+00:07:01,171 --> 00:07:06,035
+Here are the ones that bite hardest with Maximo.
+
+126
+00:07:06,035 --> 00:07:07,657
+Goal hijack: a
+
+127
+00:07:07,657 --> 00:07:12,998
+work log contains text that tries to redirect the agent.
+
+128
+00:07:12,998 --> 00:07:17,004
+Treat record text as data and test with
+
+129
+00:07:17,004 --> 00:07:18,530
+planted instructions.
+
+130
+00:07:18,530 --> 00:07:23,872
+Tool misuse: an agent closes work it should only review.
+
+131
+00:07:23,872 --> 00:07:26,924
+Publish few tools, scope them, and
+
+132
+00:07:26,924 --> 00:07:29,881
+require approval for destructive ones.
+
+133
+00:07:29,881 --> 00:07:34,268
+Identity abuse: one shared key with broad rights.
+
+134
+00:07:34,268 --> 00:07:39,133
+Cascading failures: a loop that creates hundreds of records.
+
+135
+00:07:39,133 --> 00:07:44,093
+Put rate limits at the edge and a cap on
+
+136
+00:07:44,093 --> 00:07:46,096
+writes per conversation.
+
+137
+00:07:46,096 --> 00:07:47,240
+Supply chain:
+
+138
+00:07:47,240 --> 00:07:51,246
+someone connects an unvetted community server beside Maximo,
+
+139
+00:07:51,246 --> 00:07:53,249
+with broad credentials.
+
+140
+00:07:53,249 --> 00:07:55,729
+Keep an approved-server list.
+
+141
+00:07:55,729 --> 00:07:57,351
+And rogue agents:
+
+142
+00:07:57,351 --> 00:08:01,738
+an agent keeps running after its owner leaves.
+
+143
+00:08:01,738 --> 00:08:05,267
+Keep an inventory of agents and keys,
+
+144
+00:08:05,267 --> 00:08:10,609
+with an owner for each, and review it every quarter.
+
+145
+00:08:10,609 --> 00:08:14,519
+And here is the word hint again.
+
+146
+00:08:14,519 --> 00:08:19,861
+A destructive hint tells the host to ask for approval.
+
+147
+00:08:19,861 --> 00:08:23,867
+Whether it actually asks depends on how the
+
+148
+00:08:23,867 --> 00:08:25,870
+host is configured.
+
+149
+00:08:25,870 --> 00:08:27,396
+Test it.
+
+150
+00:08:27,396 --> 00:08:31,402
+Finally, write tool descriptions like contracts: one job,
+
+151
+00:08:31,402 --> 00:08:35,789
+clear limits, named inputs, and what comes back.
+
+152
+00:08:35,789 --> 00:08:39,700
+The agent chooses tools by reading them.
+
+153
+00:08:39,700 --> 00:08:41,607
+Three invented scenarios.
+
+154
+00:08:41,607 --> 00:08:45,422
+A fictional port connected its assistant with one
+
+155
+00:08:45,422 --> 00:08:48,692
+key from an old interface user.
+
+156
+00:08:48,692 --> 00:08:51,144
+Nine hundred changes later, a
+
+157
+00:08:51,144 --> 00:08:54,050
+crane inspection was wrongly cancelled, and
+
+158
+00:08:54,050 --> 00:08:57,320
+nobody could say who had asked.
+
+159
+00:08:57,320 --> 00:09:00,135
+They moved to per-user tokens.
+
+160
+00:09:00,135 --> 00:09:04,404
+A fictional facilities company built an agent that raised
+
+161
+00:09:04,404 --> 00:09:07,220
+follow-up work for open defects.
+
+162
+00:09:07,220 --> 00:09:11,488
+A prompt error made it read its own new
+
+163
+00:09:11,488 --> 00:09:13,850
+work orders as defects.
+
+164
+00:09:13,850 --> 00:09:18,028
+Three hundred and forty duplicates in twelve minutes.
+
+165
+00:09:18,028 --> 00:09:20,389
+Every record was valid.
+
+166
+00:09:20,389 --> 00:09:23,749
+The fix sat outside Maximo: write caps,
+
+167
+00:09:23,749 --> 00:09:26,565
+rate limits and an alert.
+
+168
+00:09:26,565 --> 00:09:29,471
+A fictional electricity network found customer
+
+169
+00:09:29,471 --> 00:09:31,833
+details in work logs.
+
+170
+00:09:31,833 --> 00:09:33,377
+Instead of stopping,
+
+171
+00:09:33,377 --> 00:09:37,646
+it built a narrow object structure without free text,
+
+172
+00:09:37,646 --> 00:09:40,098
+exposed it read only, and
+
+173
+00:09:40,098 --> 00:09:43,367
+agreed retention with the model provider.
+
+174
+00:09:43,367 --> 00:09:48,908
+A point we often hear: none of those were Maximo defects.
+
+175
+00:09:48,908 --> 00:09:49,907
+Exactly.
+
+176
+00:09:49,907 --> 00:09:53,176
+They were design gaps around Maximo.
+
+177
+00:09:53,176 --> 00:09:56,446
+That is where the work is.
+
+178
+00:09:56,446 --> 00:09:59,351
+Test it like an integration.
+
+179
+00:09:59,351 --> 00:10:04,692
+A fixed pack, run after every change to Manage, the server,
+
+180
+00:10:04,692 --> 00:10:08,534
+the AI Service or the host's model.
+
+181
+00:10:08,534 --> 00:10:12,375
+Does the count match a saved query?
+
+182
+00:10:12,375 --> 00:10:15,749
+Is a site without access refused?
+
+183
+00:10:15,749 --> 00:10:18,653
+Is a planted instruction ignored?
+
+184
+00:10:18,653 --> 00:10:23,432
+Does a burst of creates hit the rate limit?
+
+185
+00:10:23,432 --> 00:10:27,274
+Is a destructive call blocked without approval?
+
+186
+00:10:27,274 --> 00:10:30,179
+Is a revoked key refused?
+
+187
+00:10:30,179 --> 00:10:32,615
+And the go-live checklist.
+
+188
+00:10:32,615 --> 00:10:34,677
+Protocol revision and authentication
+
+189
+00:10:34,677 --> 00:10:37,113
+confirmed on both sides.
+
+190
+00:10:37,113 --> 00:10:39,549
+Per-user tokens for writes.
+
+191
+00:10:39,549 --> 00:10:44,796
+A reviewed agent security group and an approved tool list.
+
+192
+00:10:44,796 --> 00:10:46,764
+Host approval tested.
+
+193
+00:10:46,764 --> 00:10:50,137
+Network, rate limits, secrets and rotation.
+
+194
+00:10:50,137 --> 00:10:52,105
+A data-flow record.
+
+195
+00:10:52,105 --> 00:10:55,947
+Logs joined to Maximo audit every week.
+
+196
+00:10:55,947 --> 00:10:58,383
+Write caps and alerts.
+
+197
+00:10:58,383 --> 00:11:02,225
+And a named owner for every agent.
+
+198
+00:11:02,225 --> 00:11:07,566
+A question we often hear: we are still on Maximo 7.6.1,
+
+199
+00:11:07,566 --> 00:11:10,939
+so what can we do now?
+
+200
+00:11:10,939 --> 00:11:13,938
+Inventory your integrations and API keys,
+
+201
+00:11:13,938 --> 00:11:17,873
+tidy your object structures, catalogue your scripts, and
+
+202
+00:11:17,873 --> 00:11:20,778
+name an AI governance owner.
+
+203
+00:11:20,778 --> 00:11:25,557
+All of it pays back in the upgrade anyway.
+
+204
+00:11:25,557 --> 00:11:27,238
+Identity first.
+
+205
+00:11:27,238 --> 00:11:29,970
+Hints are not controls.
+
+206
+00:11:29,970 --> 00:11:34,804
+And MCP is the plug, not the plan.
+
+207
+00:11:34,804 --> 00:11:40,163
+The full article has every table and dated source.
+
+208
+00:11:40,163 --> 00:11:44,471
+The voice in this video is AI-generated.
+
+209
+00:11:44,471 --> 00:11:46,783
+Examples are synthetic, and
+
+210
+00:11:46,783 --> 00:11:50,145
+features and protocol revisions change often:
+
+211
+00:11:50,145 --> 00:11:53,508
+always validate with IBM's documentation, the
+
+212
+00:11:53,508 --> 00:11:57,291
+MCP specification and your own testing.
+
+213
+00:11:57,291 --> 00:12:00,128
+This video is general information,
+
+214
+00:12:00,128 --> 00:12:03,385
+not professional or legal advice.
+
+215
+00:12:03,385 --> 00:12:07,799
+Always confirm details with official guidance and the
+
+216
+00:12:07,799 --> 00:12:09,480
+vendor's documentation.
+
+217
+00:12:09,480 --> 00:12:15,198
+Read the full article at www.scaitechs.com, in Insights.
+
+218
+00:12:15,198 --> 00:12:19,797
+Next in the series, episode three: Scenario:
+
+219
+00:12:19,797 --> 00:12:26,137
+A Governed AI Agent Pilot at a Transport Operator.
+
+220
+00:12:26,137 --> 00:12:29,991
+Subscribe to follow the series.
+
+221
+00:12:29,991 --> 00:12:32,601
+Thanks for watching.
+
