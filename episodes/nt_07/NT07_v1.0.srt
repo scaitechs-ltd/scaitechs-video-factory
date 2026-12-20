@@ -1,908 +1,908 @@
 1
-00:00:00,000 --> 00:00:02,250
+00:00:00,000 --> 00:00:03,262
 Workflows and Automation, episode one:
 
 2
-00:00:02,250 --> 00:00:05,333
+00:00:03,262 --> 00:00:07,733
 Workflow Design and Optimisation in Maximo and
 
 3
-00:00:05,333 --> 00:00:07,500
+00:00:07,733 --> 00:00:10,875
 Maximo Application Suite 9.
 
 4
-00:00:07,500 --> 00:00:10,728
+00:00:10,875 --> 00:00:13,990
 Most Maximo workflows start small and sensible.
 
 5
-00:00:10,728 --> 00:00:13,641
+00:00:13,990 --> 00:00:16,801
 Five years later, they have thirty nodes,
 
 6
-00:00:13,641 --> 00:00:16,554
+00:00:16,801 --> 00:00:19,613
 approvals assigned to people who left, and
 
 7
-00:00:16,554 --> 00:00:18,601
+00:00:19,613 --> 00:00:21,588
 an inbox nobody trusts.
 
 8
-00:00:18,601 --> 00:00:21,041
+00:00:21,588 --> 00:00:23,944
 Nobody dares to touch them.
 
 9
-00:00:21,041 --> 00:00:25,450
+00:00:23,944 --> 00:00:28,199
 Workflow is one of the most powerful features in Maximo.
 
 10
-00:00:25,450 --> 00:00:26,395
+00:00:28,199 --> 00:00:29,110
 Used well,
 
 11
-00:00:26,395 --> 00:00:30,095
+00:00:29,110 --> 00:00:32,681
 it turns a status model into a controlled process
 
 12
-00:00:30,095 --> 00:00:32,536
+00:00:32,681 --> 00:00:35,037
 with a clean audit trail.
 
 13
-00:00:32,536 --> 00:00:37,417
+00:00:35,037 --> 00:00:39,748
 Used badly, it hides records where no one can see them, and
 
 14
-00:00:37,417 --> 00:00:39,936
+00:00:39,748 --> 00:00:42,179
 slows the database every time someone
 
 15
-00:00:39,936 --> 00:00:41,983
+00:00:42,179 --> 00:00:44,154
 saves a work order.
 
 16
-00:00:41,983 --> 00:00:45,684
+00:00:44,154 --> 00:00:47,726
 Today we'll design one properly, measure it in production,
 
 17
-00:00:45,684 --> 00:00:48,990
+00:00:47,726 --> 00:00:50,917
 and see what changes when you move to
 
 18
-00:00:48,990 --> 00:00:51,037
+00:00:50,917 --> 00:00:52,892
 Maximo Application Suite 9.
 
 19
-00:00:51,037 --> 00:00:53,163
+00:00:52,892 --> 00:00:54,944
 A question we often hear:
 
 20
-00:00:53,163 --> 00:00:57,965
+00:00:54,944 --> 00:00:59,579
 isn't a big workflow just a sign of a complex business?
 
 21
-00:00:57,965 --> 00:00:58,831
+00:00:59,579 --> 00:01:00,414
 Sometimes.
 
 22
-00:00:58,831 --> 00:01:03,712
+00:01:00,414 --> 00:01:05,125
 More often, it's a sign that rules ended up in nodes, and
 
 23
-00:01:03,712 --> 00:01:06,153
+00:01:05,125 --> 00:01:07,481
 people ended up in roles.
 
 24
-00:01:06,153 --> 00:01:08,200
+00:01:07,481 --> 00:01:09,456
 Both can be fixed.
 
 25
-00:01:08,200 --> 00:01:12,197
+00:01:09,456 --> 00:01:13,215
 Before you draw a single node, ask one question.
 
 26
-00:01:12,197 --> 00:01:15,801
+00:01:13,215 --> 00:01:16,605
 Does a person have to make a decision?
 
 27
-00:01:15,801 --> 00:01:19,798
+00:01:16,605 --> 00:01:20,363
 If not, you probably don't need workflow at all.
 
 28
-00:01:19,798 --> 00:01:23,795
+00:01:20,363 --> 00:01:24,122
 Closing old work orders every night is an escalation.
 
 29
-00:01:23,795 --> 00:01:27,791
+00:01:24,122 --> 00:01:27,881
 Setting one field from another is an automation script.
 
 30
-00:01:27,791 --> 00:01:30,691
+00:01:27,881 --> 00:01:30,607
 Sending an approved purchase order to finance
 
 31
-00:01:30,691 --> 00:01:32,023
+00:01:30,607 --> 00:01:31,860
 belongs to integration,
 
 32
-00:01:32,023 --> 00:01:35,236
+00:01:31,860 --> 00:01:34,882
 with its own retries and error queues.
 
 33
-00:01:35,236 --> 00:01:38,528
+00:01:34,882 --> 00:01:37,977
 Workflow earns its place when someone must approve,
 
 34
-00:01:38,528 --> 00:01:40,643
+00:01:37,977 --> 00:01:39,967
 reject or sign off, and
 
 35
-00:01:40,643 --> 00:01:45,032
+00:01:39,967 --> 00:01:44,094
 the order of those steps must be enforced and recorded.
 
 36
-00:01:45,032 --> 00:01:47,540
+00:01:44,094 --> 00:01:46,453
 Keep it for those jobs, and
 
 37
-00:01:47,540 --> 00:01:50,753
+00:01:46,453 --> 00:01:49,474
 the processes you build will stay small.
 
 38
-00:01:50,753 --> 00:01:52,869
+00:01:49,474 --> 00:01:51,464
 A question we often hear:
 
 39
-00:01:52,869 --> 00:01:56,552
+00:01:51,464 --> 00:01:54,928
 but one workflow for everything is easier to support,
 
 40
-00:01:56,552 --> 00:01:57,806
+00:01:54,928 --> 00:01:56,107
 isn't it?
 
 41
-00:01:57,806 --> 00:02:00,235
+00:01:56,107 --> 00:01:58,392
 It looks easier on paper.
 
 42
-00:02:00,235 --> 00:02:01,175
+00:01:58,392 --> 00:01:59,276
 In practice,
 
 43
-00:02:01,175 --> 00:02:04,467
+00:01:59,276 --> 00:02:02,372
 every record that starts a process writes history,
 
 44
-00:02:04,467 --> 00:02:07,366
+00:02:02,372 --> 00:02:05,098
 takes a slot in the engine, and
 
 45
-00:02:07,366 --> 00:02:10,579
+00:02:05,098 --> 00:02:08,120
 has to be tested on every change.
 
 46
-00:02:10,579 --> 00:02:14,654
+00:02:08,120 --> 00:02:11,952
 A process that only exists to send an email is
 
 47
-00:02:14,654 --> 00:02:16,300
+00:02:11,952 --> 00:02:13,500
 cost without control.
 
 48
-00:02:16,300 --> 00:02:19,948
+00:02:13,500 --> 00:02:17,636
 The Workflow Designer gives you eight node types.
 
 49
-00:02:19,948 --> 00:02:21,613
+00:02:17,636 --> 00:02:19,524
 Start and stop.
 
 50
-00:02:21,613 --> 00:02:25,658
+00:02:19,524 --> 00:02:24,109
 Task nodes, which create an assignment for a role.
 
 51
-00:02:25,658 --> 00:02:28,513
+00:02:24,109 --> 00:02:27,346
 Condition nodes, which test the record.
 
 52
-00:02:28,513 --> 00:02:32,557
+00:02:27,346 --> 00:02:31,931
 Interaction nodes, which open a dialog for the user.
 
 53
-00:02:32,557 --> 00:02:35,412
+00:02:31,931 --> 00:02:35,168
 Manual input, which offers a choice.
 
 54
-00:02:35,412 --> 00:02:37,474
+00:02:35,168 --> 00:02:37,506
 Subprocesses, for reusable blocks.
 
 55
-00:02:37,474 --> 00:02:41,122
+00:02:37,506 --> 00:02:41,641
 And wait nodes, which pause until something happens.
 
 56
-00:02:41,122 --> 00:02:43,184
+00:02:41,641 --> 00:02:43,979
 Lines carry the outcome.
 
 57
-00:02:43,184 --> 00:02:46,832
+00:02:43,979 --> 00:02:48,115
 Solid black is positive, dashed red is negative.
 
 58
-00:02:46,832 --> 00:02:49,369
+00:02:48,115 --> 00:02:50,992
 Each line can carry an action,
 
 59
-00:02:49,369 --> 00:02:53,493
+00:02:50,992 --> 00:02:55,667
 so the status changes exactly when the route is taken,
 
 60
-00:02:53,493 --> 00:02:55,555
+00:02:55,667 --> 00:02:58,005
 never by hand afterwards.
 
 61
-00:02:55,555 --> 00:02:57,617
+00:02:58,005 --> 00:03:00,342
 Underneath, everything is data.
 
 62
-00:02:57,617 --> 00:03:01,265
+00:03:00,342 --> 00:03:04,478
 Processes, nodes and lines in their own tables.
 
 63
-00:03:01,265 --> 00:03:03,327
+00:03:04,478 --> 00:03:06,816
 Every assignment in WFASSIGNMENT.
 
 64
-00:03:03,327 --> 00:03:05,785
+00:03:06,816 --> 00:03:09,603
 Every running process in WFINSTANCE.
 
 65
-00:03:05,785 --> 00:03:09,037
+00:03:09,603 --> 00:03:13,289
 And every routing event, forever, in WFTRANSACTION.
 
 66
-00:03:09,037 --> 00:03:13,081
+00:03:13,289 --> 00:03:17,875
 Keep those names in mind; we'll query them later.
 
 67
-00:03:13,081 --> 00:03:15,540
+00:03:17,875 --> 00:03:20,662
 One choice confuses many teams.
 
 68
-00:03:15,540 --> 00:03:19,267
+00:03:20,662 --> 00:03:24,888
 Use an interaction node when the user must complete
 
 69
-00:03:19,267 --> 00:03:22,122
+00:03:24,888 --> 00:03:28,124
 something before the record moves on.
 
 70
-00:03:22,122 --> 00:03:25,452
+00:03:28,124 --> 00:03:31,900
 Use manual input when the user simply chooses
 
 71
-00:03:25,452 --> 00:03:27,514
+00:03:31,900 --> 00:03:34,238
 between a few routes.
 
 72
-00:03:27,514 --> 00:03:30,449
+00:03:34,238 --> 00:03:37,565
 And after every upgrade, retest interaction nodes,
 
 73
-00:03:30,449 --> 00:03:33,700
+00:03:37,565 --> 00:03:41,251
 because the dialogs they open can change.
 
 74
-00:03:33,700 --> 00:03:35,747
+00:03:41,251 --> 00:03:43,369
 Here's a synthetic requirement.
 
 75
-00:03:35,747 --> 00:03:39,370
+00:03:43,369 --> 00:03:47,117
 Work orders above five thousand need the supervisor.
 
 76
-00:03:39,370 --> 00:03:41,102
+00:03:47,117 --> 00:03:48,910
 Above twenty five thousand,
 
 77
-00:03:41,102 --> 00:03:43,937
+00:03:48,910 --> 00:03:51,843
 they also need the cost-centre manager.
 
 78
-00:03:43,937 --> 00:03:46,063
+00:03:51,843 --> 00:03:54,043
 Emergencies are released immediately and
 
 79
-00:03:46,063 --> 00:03:47,323
+00:03:54,043 --> 00:03:55,347
 reviewed afterwards.
 
 80
-00:03:47,323 --> 00:03:50,945
+00:03:55,347 --> 00:03:59,095
 Rejections go back to planning, with a reason.
 
 81
-00:03:50,945 --> 00:03:54,961
+00:03:59,095 --> 00:04:03,250
 Start with the status model, not the org chart.
 
 82
-00:03:54,961 --> 00:03:59,371
+00:04:03,250 --> 00:04:07,813
 Which statuses, and who may move the record between them.
 
 83
-00:03:59,371 --> 00:04:02,599
+00:04:07,813 --> 00:04:11,154
 The workflow then simply enforces that model.
 
 84
-00:04:02,599 --> 00:04:05,040
+00:04:11,154 --> 00:04:13,680
 The result is eleven nodes.
 
 85
-00:04:05,040 --> 00:04:07,481
+00:04:13,680 --> 00:04:16,205
 Two conditions decide the route.
 
 86
-00:04:07,481 --> 00:04:11,104
+00:04:16,205 --> 00:04:19,953
 Two task nodes ask exactly one question each.
 
 87
-00:04:11,104 --> 00:04:14,017
+00:04:19,953 --> 00:04:22,968
 Every negative line carries an action group:
 
 88
-00:04:14,017 --> 00:04:16,931
+00:04:22,968 --> 00:04:25,983
 status back to planning, a memo, and
 
 89
-00:04:16,931 --> 00:04:19,372
+00:04:25,983 --> 00:04:28,509
 a message to the planner.
 
 90
-00:04:19,372 --> 00:04:22,207
+00:04:28,509 --> 00:04:31,442
 Every path ends in a stop.
 
 91
-00:04:22,207 --> 00:04:24,333
+00:04:31,442 --> 00:04:33,642
 A question we often hear:
 
 92
-00:04:24,333 --> 00:04:27,955
+00:04:33,642 --> 00:04:37,390
 our first draft of this had twenty-two nodes.
 
 93
-00:04:27,955 --> 00:04:30,790
+00:04:37,390 --> 00:04:40,323
 Where did the other eleven go?
 
 94
-00:04:30,790 --> 00:04:32,443
+00:04:40,323 --> 00:04:42,034
 Mostly into data.
 
 95
-00:04:32,443 --> 00:04:36,932
+00:04:42,034 --> 00:04:46,679
 The first draft usually has a node for every manager level,
 
 96
-00:04:36,932 --> 00:04:40,160
+00:04:46,679 --> 00:04:50,019
 each with its own threshold typed in.
 
 97
-00:04:40,160 --> 00:04:43,074
+00:04:50,019 --> 00:04:53,034
 Move the limits into a small table,
 
 98
-00:04:43,074 --> 00:04:45,594
+00:04:53,034 --> 00:04:55,641
 read them from one condition, and
 
 99
-00:04:45,594 --> 00:04:48,507
+00:04:55,641 --> 00:04:58,656
 finance can change a limit without a
 
 100
-00:04:48,507 --> 00:04:50,161
+00:04:58,656 --> 00:05:00,367
 new process revision.
 
 101
-00:04:50,161 --> 00:04:54,570
+00:05:00,367 --> 00:05:04,930
 A custom condition script does that in about ten lines.
 
 102
-00:04:54,570 --> 00:04:58,271
+00:05:04,930 --> 00:05:08,759
 And because it's a script, not a Java class,
 
 103
-00:04:58,271 --> 00:05:01,500
+00:05:08,759 --> 00:05:12,100
 it moves between environments without a build.
 
 104
-00:05:01,500 --> 00:05:04,730
+00:05:12,100 --> 00:05:15,373
 Assign to roles, never to named people.
 
 105
-00:05:04,730 --> 00:05:08,826
+00:05:15,373 --> 00:05:19,525
 Resolve the role from the record, from a group, or
 
 106
-00:05:08,826 --> 00:05:10,480
+00:05:19,525 --> 00:05:21,201
 from a script.
 
 107
-00:05:10,480 --> 00:05:12,922
+00:05:21,201 --> 00:05:23,676
 And always design the fallback.
 
 108
-00:05:12,922 --> 00:05:17,019
+00:05:23,676 --> 00:05:27,827
 A role that resolves to nobody is the most common
 
 109
-00:05:17,019 --> 00:05:19,461
+00:05:27,827 --> 00:05:30,302
 reason a record goes missing.
 
 110
-00:05:19,461 --> 00:05:21,588
+00:05:30,302 --> 00:05:32,458
 It isn't in anyone's inbox,
 
 111
-00:05:21,588 --> 00:05:24,424
+00:05:32,458 --> 00:05:35,332
 so nobody ever complains about it.
 
 112
-00:05:24,424 --> 00:05:25,684
+00:05:35,332 --> 00:05:36,609
 Next, time.
 
 113
-00:05:25,684 --> 00:05:29,702
+00:05:36,609 --> 00:05:40,680
 Every assignment gets a time limit and an escalation.
 
 114
-00:05:29,702 --> 00:05:32,222
+00:05:40,680 --> 00:05:43,235
 A reminder before the deadline, a
 
 115
-00:05:32,222 --> 00:05:34,743
+00:05:43,235 --> 00:05:45,790
 wider message at the deadline, and
 
 116
-00:05:34,743 --> 00:05:36,398
+00:05:45,790 --> 00:05:47,466
 reassignment after that.
 
 117
-00:05:36,398 --> 00:05:39,627
+00:05:47,466 --> 00:05:50,739
 The exact mechanics vary slightly by release.
 
 118
-00:05:39,627 --> 00:05:40,967
+00:05:50,739 --> 00:05:52,097
 The rule doesn't:
 
 119
-00:05:40,967 --> 00:05:44,196
+00:05:52,097 --> 00:05:55,370
 nothing waits forever without someone being told.
 
 120
-00:05:44,196 --> 00:05:47,820
+00:05:55,370 --> 00:05:59,042
 A question we often hear: and wait nodes?
 
 121
-00:05:47,820 --> 00:05:50,262
+00:05:59,042 --> 00:06:01,517
 We use them for permits.
 
 122
-00:05:50,262 --> 00:05:53,492
+00:06:01,517 --> 00:06:04,790
 Wait nodes are fine, with one condition.
 
 123
-00:05:53,492 --> 00:05:55,934
+00:06:04,790 --> 00:06:07,265
 Give them a timeout path.
 
 124
-00:05:55,934 --> 00:06:00,739
+00:06:07,265 --> 00:06:12,135
 A wait node with no exit collects records quietly for years.
 
 125
-00:06:00,739 --> 00:06:02,866
+00:06:12,135 --> 00:06:14,290
 And on a busy object,
 
 126
-00:06:02,866 --> 00:06:06,175
+00:06:14,290 --> 00:06:17,643
 every save is checked against the wait condition,
 
 127
-00:06:06,175 --> 00:06:08,617
+00:06:17,643 --> 00:06:20,118
 so keep that condition light.
 
 128
-00:06:08,617 --> 00:06:11,059
+00:06:20,118 --> 00:06:22,593
 A quick rule for conditions.
 
 129
-00:06:11,059 --> 00:06:15,155
+00:06:22,593 --> 00:06:26,744
 If it fits on one line and uses only fields
 
 130
-00:06:15,155 --> 00:06:19,251
+00:06:26,744 --> 00:06:30,896
 of the main object, keep the expression in the node,
 
 131
-00:06:19,251 --> 00:06:21,693
+00:06:30,896 --> 00:06:33,370
 where analysts can read it.
 
 132
-00:06:21,693 --> 00:06:25,790
+00:06:33,370 --> 00:06:37,522
 Anything heavier belongs in a named script with a comment
 
 133
-00:06:25,790 --> 00:06:28,232
+00:06:37,522 --> 00:06:39,997
 that explains the business rule.
 
 134
-00:06:28,232 --> 00:06:31,462
+00:06:39,997 --> 00:06:43,270
 And avoid database-specific functions in stored expressions.
 
 135
-00:06:31,462 --> 00:06:34,376
+00:06:43,270 --> 00:06:46,224
 They break the day the database changes,
 
 136
-00:06:34,376 --> 00:06:38,000
+00:06:46,224 --> 00:06:49,896
 say from ORACLE or SQL SERVER to DB2.
 
 137
-00:06:38,000 --> 00:06:40,843
+00:06:49,896 --> 00:06:52,839
 Optimisation starts with numbers, not opinions.
 
 138
-00:06:40,843 --> 00:06:45,264
+00:06:52,839 --> 00:06:57,416
 Four read-only queries tell you most of what you need.
 
 139
-00:06:45,264 --> 00:06:48,502
+00:06:57,416 --> 00:07:00,768
 First, active assignments by age, per node.
 
 140
-00:06:48,502 --> 00:06:52,213
+00:07:00,768 --> 00:07:04,610
 One node usually holds most of the backlog, and
 
 141
-00:06:52,213 --> 00:06:54,661
+00:07:04,610 --> 00:07:07,144
 that's where to look first.
 
 142
-00:06:54,661 --> 00:06:58,688
+00:07:07,144 --> 00:07:11,313
 Second, instances that are active but have no assignment.
 
 143
-00:06:58,688 --> 00:07:01,610
+00:07:11,313 --> 00:07:14,337
 They're usually sitting in wait nodes, or
 
 144
-00:07:01,610 --> 00:07:04,057
+00:07:14,337 --> 00:07:16,871
 orphaned after a failed action.
 
 145
-00:07:04,057 --> 00:07:08,479
+00:07:16,871 --> 00:07:21,449
 Third, assignments held by people who are no longer active.
 
 146
-00:07:08,479 --> 00:07:12,506
+00:07:21,449 --> 00:07:25,618
 Every row is a record nobody will ever approve.
 
 147
-00:07:12,506 --> 00:07:14,638
+00:07:25,618 --> 00:07:27,825
 In one synthetic example, a
 
 148
-00:07:14,638 --> 00:07:17,560
+00:07:27,825 --> 00:07:30,849
 pharmaceutical manufacturer found a hundred and twenty
 
 149
-00:07:17,560 --> 00:07:21,587
+00:07:30,849 --> 00:07:35,018
 work orders a month sitting with former quality reviewers.
 
 150
-00:07:21,587 --> 00:07:23,640
+00:07:35,018 --> 00:07:37,144
 One query, five minutes.
 
 151
-00:07:23,640 --> 00:07:27,746
+00:07:37,144 --> 00:07:41,394
 The redesign used one group role and a subprocess, and
 
 152
-00:07:27,746 --> 00:07:31,062
+00:07:41,394 --> 00:07:44,827
 approval time fell from six and a half
 
 153
-00:07:31,062 --> 00:07:33,115
+00:07:44,827 --> 00:07:46,953
 days to under two.
 
 154
-00:07:33,115 --> 00:07:34,773
+00:07:46,953 --> 00:07:48,669
 Fourth, history growth.
 
 155
-00:07:34,773 --> 00:07:38,090
+00:07:48,669 --> 00:07:52,103
 If WFTRANSACTION climbs every year and nobody has
 
 156
-00:07:38,090 --> 00:07:42,117
+00:07:52,103 --> 00:07:56,271
 agreed a retention period, the inbox will slow down.
 
 157
-00:07:42,117 --> 00:07:44,960
+00:07:56,271 --> 00:07:59,214
 Agree retention with audit, and archive.
 
 158
-00:07:44,960 --> 00:07:47,092
+00:07:59,214 --> 00:08:01,421
 A question we often hear:
 
 159
-00:07:47,092 --> 00:07:50,329
+00:08:01,421 --> 00:08:04,773
 what if most instances end straight away?
 
 160
-00:07:50,329 --> 00:07:52,382
+00:08:04,773 --> 00:08:06,898
 Then don't start them.
 
 161
-00:07:52,382 --> 00:07:54,514
+00:08:06,898 --> 00:08:09,105
 In a synthetic hotel group,
 
 162
-00:07:54,514 --> 00:07:58,146
+00:08:09,105 --> 00:08:12,865
 most guest requests ended at the first condition.
 
 163
-00:07:58,146 --> 00:08:01,463
+00:08:12,865 --> 00:08:16,299
 Starting the process only for qualifying requests cut
 
 164
-00:08:01,463 --> 00:08:04,700
+00:08:16,299 --> 00:08:19,650
 instances by more than eighty per cent.
 
 165
-00:08:04,700 --> 00:08:08,408
+00:08:19,650 --> 00:08:23,333
 Moving to Maximo Application Suite 9 doesn't change the
 
 166
-00:08:08,408 --> 00:08:10,065
+00:08:23,333 --> 00:08:24,979
 workflow engine conceptually.
 
 167
-00:08:10,065 --> 00:08:11,800
+00:08:24,979 --> 00:08:26,703
 The Workflow Designer, roles,
 
 168
-00:08:11,800 --> 00:08:15,113
+00:08:26,703 --> 00:08:29,994
 actions and escalations are all still there, and
 
 169
-00:08:15,113 --> 00:08:17,953
+00:08:29,994 --> 00:08:32,815
 your processes upgrade with the database.
 
 170
-00:08:17,953 --> 00:08:21,188
+00:08:32,815 --> 00:08:36,028
 What changes is the platform around them.
 
 171
-00:08:21,188 --> 00:08:23,318
+00:08:36,028 --> 00:08:38,144
 Custom Java classes in roles,
 
 172
-00:08:23,318 --> 00:08:26,631
+00:08:38,144 --> 00:08:41,435
 actions or conditions must be packaged into the
 
 173
-00:08:26,631 --> 00:08:29,866
+00:08:41,435 --> 00:08:44,648
 customisation archive and built into the image.
 
 174
-00:08:29,866 --> 00:08:33,889
+00:08:44,648 --> 00:08:48,645
 That's the most frequent workflow blocker in an upgrade.
 
 175
-00:08:33,889 --> 00:08:38,307
+00:08:48,645 --> 00:08:53,033
 Most of those classes are a dozen lines of logic.
 
 176
-00:08:38,307 --> 00:08:40,832
+00:08:53,033 --> 00:08:55,541
 Rewrite them as automation scripts, and
 
 177
-00:08:40,832 --> 00:08:43,277
+00:08:55,541 --> 00:08:57,970
 the dependency disappears for good.
 
 178
-00:08:43,277 --> 00:08:45,802
+00:08:57,970 --> 00:09:00,478
 In a synthetic data-centre example, a
 
 179
-00:08:45,802 --> 00:08:49,509
+00:09:00,478 --> 00:09:04,161
 custom role class that found the shift lead was
 
 180
-00:08:49,509 --> 00:08:51,561
+00:09:04,161 --> 00:09:06,198
 missed in the inventory.
 
 181
-00:08:51,561 --> 00:08:54,006
+00:09:06,198 --> 00:09:08,628
 Every permit routed to nobody.
 
 182
-00:08:54,006 --> 00:08:57,714
+00:09:08,628 --> 00:09:12,311
 The fix was a script, a fallback group, and
 
 183
-00:08:57,714 --> 00:09:01,422
+00:09:12,311 --> 00:09:15,994
 a condition that stops the process with a clear
 
 184
-00:09:01,422 --> 00:09:04,262
+00:09:15,994 --> 00:09:18,815
 message if no shift lead exists.
 
 185
-00:09:04,262 --> 00:09:08,285
+00:09:18,815 --> 00:09:22,812
 A question we often hear: anything new worth using?
 
 186
-00:09:08,285 --> 00:09:11,599
+00:09:22,812 --> 00:09:26,103
 The JSON API can start and route workflow,
 
 187
-00:09:11,599 --> 00:09:16,016
+00:09:26,103 --> 00:09:30,491
 so a portal can raise approvals without copying the rules.
 
 188
-00:09:16,016 --> 00:09:19,724
+00:09:30,491 --> 00:09:34,174
 Check what your release supports in Maximo Mobile and
 
 189
-00:09:19,724 --> 00:09:21,775
+00:09:34,174 --> 00:09:36,212
 the newer role-based apps.
 
 190
-00:09:21,775 --> 00:09:26,193
+00:09:36,212 --> 00:09:40,600
 And watch cron timing and time zones after the move.
 
 191
-00:09:26,193 --> 00:09:28,639
+00:09:40,600 --> 00:09:43,030
 One more point for cutover.
 
 192
-00:09:28,639 --> 00:09:31,558
+00:09:43,030 --> 00:09:45,929
 Instances already running carry on with the
 
 193
-00:09:31,558 --> 00:09:33,293
+00:09:45,929 --> 00:09:47,653
 revision they started on,
 
 194
-00:09:33,293 --> 00:09:37,711
+00:09:47,653 --> 00:09:52,042
 so a fixed path doesn't fix records already inside it.
 
 195
-00:09:37,711 --> 00:09:40,630
+00:09:52,042 --> 00:09:54,941
 Count active instances and assignments per process
 
 196
-00:09:40,630 --> 00:09:43,154
+00:09:54,941 --> 00:09:57,449
 before and after the upgrade, and
 
 197
-00:09:43,154 --> 00:09:45,600
+00:09:57,449 --> 00:09:59,878
 make sure the numbers match.
 
 198
-00:09:45,600 --> 00:09:47,671
+00:09:59,878 --> 00:10:02,230
 Let's bring it together.
 
 199
-00:09:47,671 --> 00:09:51,016
+00:10:02,230 --> 00:10:06,029
 Here's the checklist we'd want signed off before
 
 200
-00:09:51,016 --> 00:09:53,485
+00:10:06,029 --> 00:10:08,834
 any new process goes live.
 
 201
-00:09:53,485 --> 00:09:56,352
+00:10:08,834 --> 00:10:12,090
 A person really makes a decision.
 
 202
-00:09:56,352 --> 00:09:59,617
+00:10:12,090 --> 00:10:15,799
 The workflow enforces a documented status model.
 
 203
-00:09:59,617 --> 00:10:01,290
+00:10:15,799 --> 00:10:17,699
 Every path ends.
 
 204
-00:10:01,290 --> 00:10:03,759
+00:10:17,699 --> 00:10:20,503
 Every task asks one question.
 
 205
-00:10:03,759 --> 00:10:05,830
+00:10:20,503 --> 00:10:22,855
 Thresholds live in data.
 
 206
-00:10:05,830 --> 00:10:11,086
+00:10:22,855 --> 00:10:28,826
 No role is a named person, and every role has a fallback.
 
 207
-00:10:11,086 --> 00:10:15,546
+00:10:28,826 --> 00:10:33,892
 Every assignment and every wait node has a time limit.
 
 208
-00:10:15,546 --> 00:10:19,210
+00:10:33,892 --> 00:10:38,053
 Changes go into new revisions, tested before activation.
 
 209
-00:10:19,210 --> 00:10:21,281
+00:10:38,053 --> 00:10:40,405
 Custom Java is inventoried.
 
 210
-00:10:21,281 --> 00:10:24,227
+00:10:40,405 --> 00:10:43,752
 And active instances are reconciled before and
 
 211
-00:10:24,227 --> 00:10:25,900
+00:10:43,752 --> 00:10:45,652
 after every upgrade.
 
 212
-00:10:25,900 --> 00:10:28,355
+00:10:45,652 --> 00:10:48,693
 Three ideas to take away.
 
 213
-00:10:28,355 --> 00:10:30,414
+00:10:48,693 --> 00:10:51,243
 Workflow only for decisions.
 
 214
-00:10:30,414 --> 00:10:33,265
+00:10:51,243 --> 00:10:54,774
 Rules in data, roles not people.
 
 215
-00:10:33,265 --> 00:10:34,928
+00:10:54,774 --> 00:10:56,834
 Measure, then optimise.
 
 216
-00:10:34,928 --> 00:10:38,254
+00:10:56,834 --> 00:11:00,953
 The voice in this video is synthetic, and
 
 217
-00:10:38,254 --> 00:10:40,313
+00:11:00,953 --> 00:11:03,503
 every example is invented.
 
 218
-00:10:40,313 --> 00:10:42,452
+00:11:03,503 --> 00:11:06,152
 This video is general information,
 
 219
-00:10:42,452 --> 00:10:44,907
+00:11:06,152 --> 00:11:09,192
 not professional or legal advice.
 
 220
-00:10:44,907 --> 00:10:48,233
+00:11:09,192 --> 00:11:13,312
 Always confirm details with official guidance and the
 
 221
-00:10:48,233 --> 00:10:49,500
+00:11:13,312 --> 00:11:14,881
 vendor's documentation.
 
 222
-00:10:49,500 --> 00:10:53,870
+00:11:14,881 --> 00:11:20,397
 Read the full article with the monitoring queries and the
 
 223
-00:10:53,870 --> 00:10:56,895
+00:11:20,397 --> 00:11:24,216
 worked example at www.scaitechs.com, in Insights.
 
 224
-00:10:56,895 --> 00:10:59,585
+00:11:24,216 --> 00:11:27,610
 Next in the series, episode two:
 
 225
-00:10:59,585 --> 00:11:03,030
+00:11:27,610 --> 00:11:31,959
 Workflow Design and Optimisation in MRI Concept.
 
 226
-00:11:03,030 --> 00:11:05,635
+00:11:31,959 --> 00:11:35,247
 Subscribe to follow the series.
 
 227
-00:11:05,635 --> 00:11:07,400
+00:11:35,247 --> 00:11:37,475
 Thanks for watching.
 
