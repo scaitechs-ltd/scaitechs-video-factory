@@ -15,842 +15,842 @@ nodes and database disks,
 with every step of the arithmetic shown.
 
 5
-00:00:13,875 --> 00:00:18,755
+00:00:13,875 --> 00:00:18,744
 The most common sizing mistake is to copy the old servers.
 
 6
-00:00:18,755 --> 00:00:21,715
+00:00:18,744 --> 00:00:21,698
 Six application servers on four eight-core machines
 
 7
-00:00:21,715 --> 00:00:24,196
+00:00:21,698 --> 00:00:24,173
 tells you what was bought.
 
 8
-00:00:24,196 --> 00:00:27,076
+00:00:24,173 --> 00:00:27,047
 It doesn't tell you what's needed.
 
 9
-00:00:27,076 --> 00:00:30,036
+00:00:27,047 --> 00:00:30,000
 Size from the workload instead: concurrent users,
 
 10
-00:00:30,036 --> 00:00:30,996
+00:00:30,000 --> 00:00:30,958
 transactions, messages,
 
 11
-00:00:30,996 --> 00:00:33,556
+00:00:30,958 --> 00:00:33,513
 reports and database input and output,
 
 12
-00:00:33,556 --> 00:00:36,116
+00:00:33,513 --> 00:00:36,067
 measured for at least four weeks,
 
 13
-00:00:36,116 --> 00:00:39,396
+00:00:36,067 --> 00:00:39,340
 including month end and your known peaks.
 
 14
-00:00:39,396 --> 00:00:42,677
+00:00:39,340 --> 00:00:42,613
 And remember the engine is already decided.
 
 15
-00:00:42,677 --> 00:00:45,237
+00:00:42,613 --> 00:00:45,167
 The upgrade keeps the database platform,
 
 16
-00:00:45,237 --> 00:00:49,397
+00:00:45,167 --> 00:00:49,318
 so an ORACLE estate goes to ORACLE on Azure, a
 
 17
-00:00:49,397 --> 00:00:54,677
+00:00:49,318 --> 00:00:54,587
 DB2 estate to DB2, and a SQL SERVER estate to SQL SERVER.
 
 18
-00:00:54,677 --> 00:00:56,837
+00:00:54,587 --> 00:00:56,742
 A question we often hear:
 
 19
-00:00:56,837 --> 00:01:01,318
+00:00:56,742 --> 00:01:01,213
 can't we just run IBM's sizing calculator and be done?
 
 20
-00:01:01,318 --> 00:01:03,798
+00:01:01,213 --> 00:01:03,687
 Use it, and cross-check it.
 
 21
-00:01:03,798 --> 00:01:06,358
+00:01:03,687 --> 00:01:06,242
 A calculator needs good inputs, and
 
 22
-00:01:06,358 --> 00:01:10,438
+00:01:06,242 --> 00:01:10,313
 the inputs are exactly what this episode is about.
 
 23
-00:01:10,438 --> 00:01:14,544
+00:01:10,313 --> 00:01:14,419
 Every number in the design should trace back to one
 
 24
-00:01:14,544 --> 00:01:17,386
+00:01:14,419 --> 00:01:17,261
 row of a single inputs table.
 
 25
-00:01:17,386 --> 00:01:21,886
+00:01:17,261 --> 00:01:21,761
 Users by type, how many are logged in at the peak,
 
 26
-00:01:21,886 --> 00:01:24,807
+00:01:21,761 --> 00:01:24,682
 mobile devices, cron task minutes, integration messages,
 
 27
-00:01:24,807 --> 00:01:27,650
+00:01:24,682 --> 00:01:27,525
 report runs, and the database figures.
 
 28
-00:01:27,650 --> 00:01:31,360
+00:01:27,525 --> 00:01:31,235
 Most of it already sits in Maximo: login tracking,
 
 29
-00:01:31,360 --> 00:01:32,703
+00:01:31,235 --> 00:01:32,578
 cron task history,
 
 30
-00:01:32,703 --> 00:01:35,940
+00:01:32,578 --> 00:01:35,815
 message tracking and the report usage log.
 
 31
-00:01:35,940 --> 00:01:38,387
+00:01:35,815 --> 00:01:38,262
 Here's a synthetic medium estate.
 
 32
-00:01:38,387 --> 00:01:40,914
+00:01:38,262 --> 00:01:40,789
 Forty premium users, nine hundred base,
 
 33
-00:01:40,914 --> 00:01:43,361
+00:01:40,789 --> 00:01:43,236
 just over a thousand limited.
 
 34
-00:01:43,361 --> 00:01:47,861
+00:01:43,236 --> 00:01:47,736
 Multiply each by its measured peak share and add them up:
 
 35
-00:01:47,861 --> 00:01:49,914
+00:01:47,736 --> 00:01:49,789
 five hundred concurrent users.
 
 36
-00:01:49,914 --> 00:01:54,336
+00:01:49,789 --> 00:01:54,211
 Concurrency is the most sensitive input, so derive it twice.
 
 37
-00:01:54,336 --> 00:01:57,652
+00:01:54,211 --> 00:01:57,527
 Little's law says concurrent sessions equal logins per
 
 38
-00:01:57,652 --> 00:02:00,099
+00:01:57,527 --> 00:01:59,974
 hour times average session length.
 
 39
-00:02:00,099 --> 00:02:04,915
+00:01:59,974 --> 00:02:04,790
 A thousand logins at half an hour each gives five hundred.
 
 40
-00:02:04,915 --> 00:02:07,047
+00:02:04,790 --> 00:02:06,922
 If the session sampler disagrees,
 
 41
-00:02:07,047 --> 00:02:09,968
+00:02:06,922 --> 00:02:09,843
 look for sessions ending by timeout, or
 
 42
-00:02:09,968 --> 00:02:13,600
+00:02:09,843 --> 00:02:13,475
 a peak hour that isn't the real peak.
 
 43
-00:02:13,600 --> 00:02:16,723
+00:02:13,475 --> 00:02:16,598
 Maximo Manage runs in server bundles, and
 
 44
-00:02:16,723 --> 00:02:19,761
+00:02:16,598 --> 00:02:19,636
 each bundle scales on its own.
 
 45
-00:02:19,761 --> 00:02:22,884
+00:02:19,636 --> 00:02:22,759
 That's the most useful property for sizing:
 
 46
-00:02:22,884 --> 00:02:26,766
+00:02:22,759 --> 00:02:26,641
 every workload you measured maps to one bundle.
 
 47
-00:02:26,766 --> 00:02:28,116
+00:02:26,641 --> 00:02:27,991
 First, mobile.
 
 48
-00:02:28,116 --> 00:02:29,551
+00:02:27,991 --> 00:02:29,426
 Three hundred devices,
 
 49
-00:02:29,551 --> 00:02:32,673
+00:02:29,426 --> 00:02:32,548
 eighty per cent syncing at shift start,
 
 50
-00:02:32,673 --> 00:02:36,218
+00:02:32,548 --> 00:02:36,093
 at a quarter of a browser user's load:
 
 51
-00:02:36,218 --> 00:02:37,990
+00:02:36,093 --> 00:02:37,865
 sixty equivalent users.
 
 52
-00:02:37,990 --> 00:02:39,425
+00:02:37,865 --> 00:02:39,300
 The UI bundle:
 
 53
-00:02:39,425 --> 00:02:43,392
+00:02:39,300 --> 00:02:43,267
 five hundred and sixty users at fifty per pod
 
 54
-00:02:43,392 --> 00:02:48,202
+00:02:43,267 --> 00:02:48,077
 is eleven point two, so twelve, plus one spare for restarts:
 
 55
-00:02:48,202 --> 00:02:49,130
+00:02:48,077 --> 00:02:49,005
 thirteen.
 
 56
-00:02:49,130 --> 00:02:53,941
+00:02:49,005 --> 00:02:53,816
 Cron: a hundred and ten busy minutes in the peak hour,
 
 57
-00:02:53,941 --> 00:02:55,713
+00:02:53,816 --> 00:02:55,588
 so two pods.
 
 58
-00:02:55,713 --> 00:02:58,414
+00:02:55,588 --> 00:02:58,289
 Integration: one pod for the messages,
 
 59
-00:02:58,414 --> 00:03:00,608
+00:02:58,289 --> 00:03:00,483
 one more for resilience.
 
 60
-00:03:00,608 --> 00:03:02,465
+00:03:00,483 --> 00:03:02,340
 Reports: Little's law again,
 
 61
-00:03:02,465 --> 00:03:06,769
+00:03:02,340 --> 00:03:06,644
 seven and a half concurrent runs, so two pods.
 
 62
-00:03:06,769 --> 00:03:09,470
+00:03:06,644 --> 00:03:09,345
 Add one stand-alone JMS server, and
 
 63
-00:03:09,470 --> 00:03:12,086
+00:03:09,345 --> 00:03:11,961
 the total is twenty pods.
 
 64
-00:03:12,086 --> 00:03:14,365
+00:03:11,961 --> 00:03:14,240
 A question we often hear:
 
 65
-00:03:14,365 --> 00:03:19,091
+00:03:14,240 --> 00:03:18,966
 why not just add pods when an interface gets slow?
 
 66
-00:03:19,091 --> 00:03:22,214
+00:03:18,966 --> 00:03:22,089
 Because a sequential inbound queue processes one
 
 67
-00:03:22,214 --> 00:03:26,096
+00:03:22,089 --> 00:03:25,971
 message at a time to keep the order.
 
 68
-00:03:26,096 --> 00:03:28,796
+00:03:25,971 --> 00:03:28,671
 More integration pods speed up continuous
 
 69
-00:03:28,796 --> 00:03:30,991
+00:03:28,671 --> 00:03:30,866
 queues and REST traffic.
 
 70
-00:03:30,991 --> 00:03:34,451
+00:03:30,866 --> 00:03:34,326
 They don't speed up a sequential queue.
 
 71
-00:03:34,451 --> 00:03:39,599
+00:03:34,326 --> 00:03:39,474
 That fix is in the interface design, not the pod count.
 
 72
-00:03:39,599 --> 00:03:44,304
+00:03:39,474 --> 00:03:44,179
 Each bundle pod requests two virtual cores and eight gig.
 
 73
-00:03:44,304 --> 00:03:49,009
+00:03:44,179 --> 00:03:48,884
 Twenty pods: forty cores and a hundred and sixty gig.
 
 74
-00:03:49,009 --> 00:03:53,377
+00:03:48,884 --> 00:03:53,252
 Then add what Maximo 7.6.1.2 never had: the suite core,
 
 75
-00:03:53,377 --> 00:03:55,982
+00:03:53,252 --> 00:03:55,857
 licensing service, operators and MongoDB.
 
 76
-00:03:55,982 --> 00:03:59,847
+00:03:55,857 --> 00:03:59,722
 That's fixed overhead, even for a small estate.
 
 77
-00:03:59,847 --> 00:04:02,115
+00:03:59,722 --> 00:04:01,990
 Add thirty per cent headroom:
 
 78
-00:04:02,115 --> 00:04:06,820
+00:04:01,990 --> 00:04:06,695
 just over seventy cores and two hundred and eighty gig.
 
 79
-00:04:06,820 --> 00:04:08,248
+00:04:06,695 --> 00:04:08,123
 A D sixteen,
 
 80
-00:04:08,248 --> 00:04:12,617
+00:04:08,123 --> 00:04:12,492
 version five worker gives about thirteen point six cores and
 
 81
-00:04:12,617 --> 00:04:15,641
+00:04:12,492 --> 00:04:15,516
 fifty-one gig you can actually allocate.
 
 82
-00:04:15,641 --> 00:04:19,086
+00:04:15,516 --> 00:04:18,961
 Six nodes by CPU, six by memory.
 
 83
-00:04:19,086 --> 00:04:20,514
+00:04:18,961 --> 00:04:20,389
 Add one spare,
 
 84
-00:04:20,514 --> 00:04:24,883
+00:04:20,389 --> 00:04:24,758
 round up to a multiple of three availability zones, and
 
 85
-00:04:24,883 --> 00:04:28,327
+00:04:24,758 --> 00:04:28,202
 the medium estate lands on nine workers.
 
 86
-00:04:28,327 --> 00:04:32,612
+00:04:28,202 --> 00:04:32,487
 Before you settle on the size, check three things.
 
 87
-00:04:32,612 --> 00:04:36,897
+00:04:32,487 --> 00:04:36,772
 The largest pod must fit with room to spare.
 
 88
-00:04:36,897 --> 00:04:39,921
+00:04:36,772 --> 00:04:39,796
 Losing one node must be survivable.
 
 89
-00:04:39,921 --> 00:04:44,710
+00:04:39,796 --> 00:04:44,585
 And the size must be supported by Azure Red Hat OpenShift,
 
 90
-00:04:44,710 --> 00:04:48,575
+00:04:44,585 --> 00:04:48,450
 at install time or as a later change.
 
 91
-00:04:48,575 --> 00:04:52,868
+00:04:48,450 --> 00:04:52,743
 Surviving the loss of one node and surviving the loss of a
 
 92
-00:04:52,868 --> 00:04:55,014
+00:04:52,743 --> 00:04:54,889
 whole zone are different promises.
 
 93
-00:04:55,014 --> 00:04:58,545
+00:04:54,889 --> 00:04:58,420
 Decide which one you're making, and write it down.
 
 94
-00:04:58,545 --> 00:05:00,414
+00:04:58,420 --> 00:05:00,289
 If a zone fails, the
 
 95
-00:05:00,414 --> 00:05:03,599
+00:05:00,289 --> 00:05:03,474
 other two zones must carry the full load.
 
 96
-00:05:03,599 --> 00:05:06,437
+00:05:03,474 --> 00:05:06,312
 For the medium estate, nine nodes pass.
 
 97
-00:05:06,437 --> 00:05:08,307
+00:05:06,312 --> 00:05:08,182
 For a synthetic large estate,
 
 98
-00:05:08,307 --> 00:05:10,522
+00:05:08,182 --> 00:05:10,397
 nine bigger nodes survive one node,
 
 99
-00:05:10,522 --> 00:05:14,122
+00:05:10,397 --> 00:05:13,997
 but after losing a zone they can schedule every pod,
 
 100
-00:05:14,122 --> 00:05:16,615
+00:05:13,997 --> 00:05:16,490
 with none of the headroom left.
 
 101
-00:05:16,615 --> 00:05:18,484
+00:05:16,490 --> 00:05:18,359
 In one synthetic example, a
 
 102
-00:05:18,484 --> 00:05:21,323
+00:05:18,359 --> 00:05:21,198
 water company declared nine nodes highly available.
 
 103
-00:05:21,323 --> 00:05:25,269
+00:05:21,198 --> 00:05:25,144
 In a planned failure test they stopped a whole zone, and
 
 104
-00:05:25,269 --> 00:05:28,108
+00:05:25,144 --> 00:05:27,983
 at the simulated peak, response times doubled.
 
 105
-00:05:28,108 --> 00:05:30,670
+00:05:27,983 --> 00:05:30,545
 The business chose to accept degraded service,
 
 106
-00:05:30,670 --> 00:05:33,924
+00:05:30,545 --> 00:05:33,799
 wrote a runbook to scale down report and cron
 
 107
-00:05:33,924 --> 00:05:36,485
+00:05:33,799 --> 00:05:36,360
 pods when a zone is lost, and
 
 108
-00:05:36,485 --> 00:05:39,670
+00:05:36,360 --> 00:05:39,545
 planned the twelve-node option for the next budget.
 
 109
-00:05:39,670 --> 00:05:43,503
+00:05:39,545 --> 00:05:43,378
 On the database side, the engine follows the source.
 
 110
-00:05:43,503 --> 00:05:47,035
+00:05:43,378 --> 00:05:46,910
 Microsoft states that Azure SQL Managed Instance and DB2
 
 111
-00:05:47,035 --> 00:05:49,815
+00:05:46,910 --> 00:05:49,690
 are tested and supported with IBM, and
 
 112
-00:05:49,815 --> 00:05:52,145
+00:05:49,690 --> 00:05:52,020
 that Azure SQL Database isn't.
 
 113
-00:05:52,145 --> 00:05:55,301
+00:05:52,020 --> 00:05:55,176
 Let's size DB2 on an Azure virtual machine
 
 114
-00:05:55,301 --> 00:05:57,255
+00:05:55,176 --> 00:05:57,130
 for the medium estate.
 
 115
-00:05:57,255 --> 00:06:00,412
+00:05:57,130 --> 00:06:00,287
 Start from cores actually used at the peak,
 
 116
-00:06:00,412 --> 00:06:03,493
+00:06:00,287 --> 00:06:03,368
 not the size of the old server.
 
 117
-00:06:03,493 --> 00:06:07,025
+00:06:03,368 --> 00:06:06,900
 Ten cores, at a target of sixty per cent,
 
 118
-00:06:07,025 --> 00:06:10,106
+00:06:06,900 --> 00:06:09,981
 with ten per cent growth, gives nineteen.
 
 119
-00:06:10,106 --> 00:06:14,390
+00:06:09,981 --> 00:06:14,265
 Memory is the larger of today's memory plus twenty per cent,
 
 120
-00:06:14,390 --> 00:06:18,222
+00:06:14,265 --> 00:06:18,097
 or eight gig per core: a hundred and fifty-two.
 
 121
-00:06:18,222 --> 00:06:21,754
+00:06:18,097 --> 00:06:21,629
 Keep fifteen per cent for the operating system, and
 
 122
-00:06:21,754 --> 00:06:24,159
+00:06:21,629 --> 00:06:24,034
 the virtual machine needs almost a
 
 123
-00:06:24,159 --> 00:06:26,113
+00:06:24,034 --> 00:06:25,988
 hundred and eighty gig.
 
 124
-00:06:26,113 --> 00:06:30,397
+00:06:25,988 --> 00:06:30,272
 That rules out the E twenty and picks the E thirty-two,
 
 125
-00:06:30,397 --> 00:06:31,599
+00:06:30,272 --> 00:06:31,474
 version five.
 
 126
-00:06:31,599 --> 00:06:34,380
+00:06:31,474 --> 00:06:34,255
 Data capacity covers three years of growth
 
 127
-00:06:34,380 --> 00:06:36,033
+00:06:34,255 --> 00:06:35,908
 plus thirty per cent;
 
 128
-00:06:36,033 --> 00:06:38,438
+00:06:35,908 --> 00:06:38,313
 input and output take the ninety-fifth
 
 129
-00:06:38,438 --> 00:06:40,767
+00:06:38,313 --> 00:06:40,642
 percentile plus thirty per cent.
 
 130
-00:06:40,767 --> 00:06:42,797
+00:06:40,642 --> 00:06:42,672
 A question we often hear:
 
 131
-00:06:42,797 --> 00:06:47,756
+00:06:42,672 --> 00:06:47,631
 we'll put more disks on it if we need more IOPS, right?
 
 132
-00:06:47,756 --> 00:06:50,086
+00:06:47,631 --> 00:06:49,961
 Only up to a point.
 
 133
-00:06:50,086 --> 00:06:52,867
+00:06:49,961 --> 00:06:52,742
 Every Azure virtual machine size caps total
 
 134
-00:06:52,867 --> 00:06:54,896
+00:06:52,742 --> 00:06:54,771
 uncached disk input and output,
 
 135
-00:06:54,896 --> 00:06:57,225
+00:06:54,771 --> 00:06:57,100
 however many disks you attach.
 
 136
-00:06:57,225 --> 00:07:00,758
+00:06:57,100 --> 00:07:00,633
 So add data, log and temporary IOPS together, and
 
 137
-00:07:00,758 --> 00:07:04,214
+00:07:00,633 --> 00:07:04,089
 check them against the cap for that size.
 
 138
-00:07:04,214 --> 00:07:04,741
+00:07:04,089 --> 00:07:04,616
 Here,
 
 139
-00:07:04,741 --> 00:07:08,273
+00:07:04,616 --> 00:07:08,148
 fifteen thousand against a cap of about fifty-one thousand:
 
 140
-00:07:08,273 --> 00:07:09,475
+00:07:08,148 --> 00:07:09,350
 it passes.
 
 141
-00:07:09,475 --> 00:07:12,391
+00:07:09,350 --> 00:07:12,266
 The transaction log decides commit time, and
 
 142
-00:07:12,391 --> 00:07:15,701
+00:07:12,266 --> 00:07:15,576
 commit time is what a planner feels when
 
 143
-00:07:15,701 --> 00:07:17,750
+00:07:15,576 --> 00:07:17,625
 saving a work order.
 
 144
-00:07:17,750 --> 00:07:20,272
+00:07:17,625 --> 00:07:20,147
 Give active logs their own disk,
 
 145
-00:07:20,272 --> 00:07:23,503
+00:07:20,147 --> 00:07:23,378
 at about twice the active log space.
 
 146
-00:07:23,503 --> 00:07:27,522
+00:07:23,378 --> 00:07:27,397
 Send archive logs somewhere else, sized for three days.
 
 147
-00:07:27,522 --> 00:07:29,255
+00:07:27,397 --> 00:07:29,130
 In a synthetic example,
 
 148
-00:07:29,255 --> 00:07:32,487
+00:07:29,130 --> 00:07:32,362
 active and archive logs shared one disk.
 
 149
-00:07:32,487 --> 00:07:35,008
+00:07:32,362 --> 00:07:34,883
 A quarterly preventive maintenance run produced
 
 150
-00:07:35,008 --> 00:07:39,106
+00:07:34,883 --> 00:07:38,981
 three times the usual log volume, archiving fell behind, and
 
 151
-00:07:39,106 --> 00:07:41,628
+00:07:38,981 --> 00:07:41,503
 Manage stopped accepting saves at ten
 
 152
-00:07:41,628 --> 00:07:44,071
+00:07:41,503 --> 00:07:43,946
 past two in the morning.
 
 153
-00:07:44,071 --> 00:07:46,987
+00:07:43,946 --> 00:07:46,862
 Size the archive from the busiest batch,
 
 154
-00:07:46,987 --> 00:07:51,400
+00:07:46,862 --> 00:07:51,275
 not the average day, and alert at seventy per cent.
 
 155
-00:07:51,400 --> 00:07:54,710
+00:07:51,275 --> 00:07:54,585
 A question we often hear: and the attachments,
 
 156
-00:07:54,710 --> 00:07:56,759
+00:07:54,585 --> 00:07:56,634
 where do they live?
 
 157
-00:07:56,759 --> 00:08:01,960
+00:07:56,634 --> 00:08:01,835
 On a shared file service that every pod can read and write.
 
 158
-00:08:01,960 --> 00:08:03,694
+00:08:01,835 --> 00:08:03,569
 On Azure Files premium,
 
 159
-00:08:03,694 --> 00:08:05,822
+00:08:03,569 --> 00:08:05,697
 performance follows the provisioned size:
 
 160
-00:08:05,822 --> 00:08:09,132
+00:08:05,697 --> 00:08:09,007
 about fourteen hundred gig gives a recommended four
 
 161
-00:08:09,132 --> 00:08:11,969
+00:08:09,007 --> 00:08:11,844
 thousand three hundred and ninety IOPS.
 
 162
-00:08:11,969 --> 00:08:15,279
+00:08:11,844 --> 00:08:15,154
 If mobile downloads at shift start need more,
 
 163
-00:08:15,279 --> 00:08:18,116
+00:08:15,154 --> 00:08:17,991
 provision the performance, not extra capacity.
 
 164
-00:08:18,116 --> 00:08:21,347
+00:08:17,991 --> 00:08:21,222
 Non-production often costs as much as production.
 
 165
-00:08:21,347 --> 00:08:24,184
+00:08:21,222 --> 00:08:24,059
 Size each environment for its purpose.
 
 166
-00:08:24,184 --> 00:08:26,311
+00:08:24,059 --> 00:08:26,186
 For the medium estate, development,
 
 167
-00:08:26,311 --> 00:08:30,409
+00:08:26,186 --> 00:08:30,284
 test and acceptance share one cluster of six workers, and
 
 168
-00:08:30,409 --> 00:08:32,537
+00:08:30,284 --> 00:08:32,412
 the performance environment exists only
 
 169
-00:08:32,537 --> 00:08:34,192
+00:08:32,412 --> 00:08:34,067
 during test windows.
 
 170
-00:08:34,192 --> 00:08:37,108
+00:08:34,067 --> 00:08:36,983
 One synthetic operator gave forty training users
 
 171
-00:08:37,108 --> 00:08:39,157
+00:08:36,983 --> 00:08:39,032
 their own six-node cluster.
 
 172
-00:08:39,157 --> 00:08:41,994
+00:08:39,032 --> 00:08:41,869
 The first cost review found it.
 
 173
-00:08:41,994 --> 00:08:45,159
+00:08:41,869 --> 00:08:45,034
 Every number so far is a plan.
 
 174
-00:08:45,159 --> 00:08:48,323
+00:08:45,034 --> 00:08:48,198
 The load test turns it into evidence.
 
 175
-00:08:48,323 --> 00:08:51,951
+00:08:48,198 --> 00:08:51,826
 Script the top business transactions, model the peak hour,
 
 176
-00:08:51,951 --> 00:08:56,736
+00:08:51,826 --> 00:08:56,611
 and step the load from a quarter of the peak to a
 
 177
-00:08:56,736 --> 00:08:59,129
+00:08:56,611 --> 00:08:59,004
 hundred and twenty-five per cent.
 
 178
-00:08:59,129 --> 00:09:01,213
+00:08:59,004 --> 00:09:01,088
 Run an eight-hour soak test,
 
 179
-00:09:01,213 --> 00:09:05,149
+00:09:01,088 --> 00:09:05,024
 then drain a node and fail over the database.
 
 180
-00:09:05,149 --> 00:09:07,233
+00:09:05,024 --> 00:09:07,108
 In one synthetic utility, the
 
 181
-00:09:07,233 --> 00:09:10,089
+00:09:07,108 --> 00:09:09,964
 load test at half past seven showed
 
 182
-00:09:10,089 --> 00:09:11,015
+00:09:09,964 --> 00:09:10,890
 nine-second responses:
 
 183
-00:09:11,015 --> 00:09:14,566
+00:09:10,890 --> 00:09:14,441
 mobile load had never been turned into pods.
 
 184
-00:09:14,566 --> 00:09:18,194
+00:09:14,441 --> 00:09:18,068
 Two more UI pods and a smaller first download
 
 185
-00:09:18,194 --> 00:09:20,200
+00:09:18,068 --> 00:09:20,075
 fixed it before go-live.
 
 186
-00:09:20,200 --> 00:09:23,365
+00:09:20,075 --> 00:09:23,239
 A question we often hear: and licensing?
 
 187
-00:09:23,365 --> 00:09:28,073
+00:09:23,239 --> 00:09:27,948
 Does this sizing tell us how many app points we need?
 
 188
-00:09:28,073 --> 00:09:28,922
+00:09:27,948 --> 00:09:28,797
 No.
 
 189
-00:09:28,922 --> 00:09:31,392
+00:09:28,797 --> 00:09:31,267
 Sizing produces the facts IBM needs;
 
 190
-00:09:31,392 --> 00:09:35,329
+00:09:31,267 --> 00:09:35,203
 app points are set by IBM and your agreement.
 
 191
-00:09:35,329 --> 00:09:38,570
+00:09:35,203 --> 00:09:38,445
 Bring the inputs table and ask in writing:
 
 192
-00:09:38,570 --> 00:09:40,654
+00:09:38,445 --> 00:09:40,529
 how each user type counts,
 
 193
-00:09:40,654 --> 00:09:43,510
+00:09:40,529 --> 00:09:43,384
 how integration accounts and mobile devices count,
 
 194
-00:09:43,510 --> 00:09:47,524
+00:09:43,384 --> 00:09:47,398
 when a concurrent point is returned after a timeout, and
 
 195
-00:09:47,524 --> 00:09:49,531
+00:09:47,398 --> 00:09:49,405
 whether non-production consumes any.
 
 196
-00:09:49,531 --> 00:09:52,386
+00:09:49,405 --> 00:09:52,261
 One synthetic company ran out of concurrent
 
 197
-00:09:52,386 --> 00:09:54,470
+00:09:52,261 --> 00:09:54,344
 points at quarter past nine,
 
 198
-00:09:54,470 --> 00:09:57,635
+00:09:54,344 --> 00:09:57,509
 because abandoned sessions held them until timeout.
 
 199
-00:09:57,635 --> 00:10:00,880
+00:09:57,509 --> 00:10:00,754
 Size the workload, not the hardware.
 
 200
-00:10:00,880 --> 00:10:06,379
+00:10:00,754 --> 00:10:06,253
 Show every step of the arithmetic, so anyone can check it.
 
 201
-00:10:06,379 --> 00:10:10,977
+00:10:06,253 --> 00:10:10,851
 And prove it with a load test before go-live.
 
 202
-00:10:10,977 --> 00:10:15,124
+00:10:10,851 --> 00:10:14,998
 This video is general information, not professional advice.
 
 203
-00:10:15,124 --> 00:10:18,009
+00:10:14,998 --> 00:10:17,883
 Always confirm details with the vendor's
 
 204
-00:10:18,009 --> 00:10:19,451
+00:10:17,883 --> 00:10:19,325
 official documentation.
 
 205
-00:10:19,451 --> 00:10:22,417
+00:10:19,325 --> 00:10:22,338
 The full guide, with the small,
 
 206
-00:10:22,417 --> 00:10:26,310
+00:10:22,338 --> 00:10:26,292
 medium and large estates worked end to end,
 
 207
-00:10:26,310 --> 00:10:29,184
+00:10:26,292 --> 00:10:29,211
 is at www.scaitechs.com, in Guides.
 
 208
-00:10:29,184 --> 00:10:32,150
+00:10:29,211 --> 00:10:32,224
 Subscribers can download the sizing workbook
 
 209
-00:10:32,150 --> 00:10:34,560
+00:10:32,224 --> 00:10:34,672
 from the members' area.
 
 210
-00:10:34,560 --> 00:10:37,526
+00:10:34,672 --> 00:10:37,685
 Next in the series, episode nine:
 
 211
-00:10:37,526 --> 00:10:41,326
+00:10:37,685 --> 00:10:41,545
 sizing Maximo Application Suite 9.2 on AWS.
 
 212
-00:10:41,326 --> 00:10:43,273
+00:10:41,545 --> 00:10:43,523
 Thanks for watching.
 
 213
-00:10:43,273 --> 00:10:47,166
+00:10:43,523 --> 00:10:47,477
 The voice in this video is AI-generated, and
 
 214
-00:10:47,166 --> 00:10:49,576
+00:10:47,477 --> 00:10:49,925
 the examples are synthetic.
 
