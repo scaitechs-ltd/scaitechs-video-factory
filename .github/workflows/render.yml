@@ -1,4 +1,4 @@
-name: Render video
+name: Render video (remake v2 batch, branch only)
 
 # Re-times the scenes from the recorded narration, renders the 16:9 video and the SRT captions.
 # Runs on demand, and automatically after "Record narration (Azure TTS)" succeeds.
@@ -13,9 +13,6 @@ on:
         description: "Render a silent draft even if narration exists"
         type: boolean
         default: false
-  workflow_run:
-    workflows: ["Record narration (Azure TTS)"]
-    types: [completed]
 
 permissions:
   contents: write
@@ -29,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'main' }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
 
       - name: Install ffmpeg, fonts and Python packages
@@ -87,8 +84,8 @@ jobs:
           git commit -m "Captions and measured timings for: ${{ steps.eps.outputs.list }} [render]"
           for i in 1 2 3 4 5 6; do git pull --rebase && git push && break; sleep $((i*7)); done
 
-      - name: Start the Gemini review now (v1.5, 13 Dec 2026; no wait for the scheduled sweep)
-        if: success() && steps.eps.outputs.list != ''
+      - name: Start the Gemini review now (disabled on the remake branch)
+        if: false
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/review.yml/dispatches" -f ref=main -f "inputs[run_id]=sweep" || echo "::warning::could not start the review; the scheduled sweep will pick it up"
