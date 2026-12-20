@@ -42,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
 
       - uses: actions/setup-python@v5
         with:
@@ -67,7 +67,7 @@ jobs:
 
       - name: Azure login (keyless, OIDC)
         id: azlogin
-        if: vars.AZURE_CLIENT_ID != ''
+        if: vars.AZURE_CLIENT_ID != '' && github.ref_name == 'main'
         continue-on-error: true
         uses: azure/login@v2
         with:
@@ -91,4 +91,15 @@ jobs:
           git add uploads/web_uploaded.json
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git commit -m "Website storage upload record [publish-web]"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done
+
+      - name: Refresh the status records on a non-main branch
+        if: always() && github.ref_name != 'main'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python tools/pipeline_status.py
+          git add status/
+          if git diff --cached --quiet; then echo "No status change"; exit 0; fi
+          git commit -m "Pipeline status refresh [publish-web]"
           for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done
