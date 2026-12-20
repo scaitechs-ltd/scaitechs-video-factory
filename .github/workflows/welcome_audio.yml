@@ -9,7 +9,7 @@ on:
     paths: ["academy/welcome_audio_v1/*.txt"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   record:
@@ -65,8 +65,13 @@ jobs:
                       print(f"{model} attempt {attempt+1}: {e}"); time.sleep(10)
           sys.exit(1)
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.file }}
-          path: out/
-          retention-days: 2
+      - name: Save to branch academy-audio
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          mkdir -p /tmp/o && cp out/* /tmp/o/
+          git fetch origin academy-audio 2>/dev/null && git checkout -B academy-audio origin/academy-audio || git checkout --orphan academy-audio
+          git rm -rq --cached . 2>/dev/null || true
+          mkdir -p welcome_v1 && cp /tmp/o/* welcome_v1/
+          git add welcome_v1 && git commit -qm "Welcome audio ${{ matrix.file }}"
+          for i in 1 2 3 4 5; do git push origin HEAD:academy-audio && break; git pull --rebase origin academy-audio; sleep 3; done
