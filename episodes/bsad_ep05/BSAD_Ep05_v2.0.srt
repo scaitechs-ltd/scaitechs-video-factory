@@ -1,0 +1,928 @@
+1
+00:00:00,000 --> 00:00:04,382
+Building Safety and Asset Data, episode five:
+
+2
+00:00:04,382 --> 00:00:08,763
+Keeping Asset Data Accurate Through Migrations and
+
+3
+00:00:08,763 --> 00:00:11,250
+Business as Usual.
+
+4
+00:00:11,250 --> 00:00:15,537
+Asset data goes wrong in two quite different ways.
+
+5
+00:00:15,537 --> 00:00:18,983
+One is sudden, and one is slow.
+
+6
+00:00:18,983 --> 00:00:22,513
+Most organisations handle one of them well and
+
+7
+00:00:22,513 --> 00:00:24,278
+neglect the other.
+
+8
+00:00:24,278 --> 00:00:26,968
+The sudden problem is a migration,
+
+9
+00:00:26,968 --> 00:00:29,994
+an upgrade or a contract mobilisation.
+
+10
+00:00:29,994 --> 00:00:34,365
+Tens of thousands of records move in a weekend, and
+
+11
+00:00:34,365 --> 00:00:37,391
+the errors arrive all at once.
+
+12
+00:00:37,391 --> 00:00:39,996
+The slow problem is drift.
+
+13
+00:00:39,996 --> 00:00:43,947
+A pump is swapped on a Friday afternoon and
+
+14
+00:00:43,947 --> 00:00:45,712
+nobody records it.
+
+15
+00:00:45,712 --> 00:00:51,259
+A room is split in two, and the register still shows one.
+
+16
+00:00:51,259 --> 00:00:53,445
+Each change is small.
+
+17
+00:00:53,445 --> 00:00:55,294
+Over three years, the
+
+18
+00:00:55,294 --> 00:00:57,900
+register stops describing the building.
+
+19
+00:00:57,900 --> 00:01:00,169
+For higher-risk buildings in England,
+
+20
+00:01:00,169 --> 00:01:02,775
+this matters more than ever.
+
+21
+00:01:02,775 --> 00:01:05,044
+Government guidance says golden thread
+
+22
+00:01:05,044 --> 00:01:08,574
+information must be digital, secure, available when needed,
+
+23
+00:01:08,574 --> 00:01:12,021
+usable, and a single source of truth.
+
+24
+00:01:12,021 --> 00:01:15,131
+The maintenance system usually holds a large
+
+25
+00:01:15,131 --> 00:01:17,316
+part of that evidence.
+
+26
+00:01:17,316 --> 00:01:19,585
+A question we often hear:
+
+27
+00:01:19,585 --> 00:01:23,032
+so which problem should we fix first?
+
+28
+00:01:23,032 --> 00:01:26,057
+Both, with one set of tools.
+
+29
+00:01:26,057 --> 00:01:29,083
+That's the point of this episode.
+
+30
+00:01:29,083 --> 00:01:32,614
+The checks that prove a migration can keep
+
+31
+00:01:32,614 --> 00:01:34,799
+running every month afterwards.
+
+32
+00:01:34,799 --> 00:01:38,735
+The most common migration mistake is treating data as
+
+33
+00:01:38,735 --> 00:01:41,331
+something loaded near the end.
+
+34
+00:01:41,331 --> 00:01:46,941
+Data is its own workstream, with a lead who can stop a load,
+
+35
+00:01:46,941 --> 00:01:50,040
+trial loads on the critical path, and
+
+36
+00:01:50,040 --> 00:01:54,310
+a place on the risk register from week one.
+
+37
+00:01:54,310 --> 00:01:56,488
+Step one is profiling.
+
+38
+00:01:56,488 --> 00:02:00,005
+For every source object, count records by status,
+
+39
+00:02:00,005 --> 00:02:01,763
+site and class.
+
+40
+00:02:01,763 --> 00:02:05,197
+Measure how many mandatory fields are populated.
+
+41
+00:02:05,197 --> 00:02:06,620
+Find probable duplicates,
+
+42
+00:02:06,620 --> 00:02:10,137
+orphans pointing at parents that don't exist, the
+
+43
+00:02:10,137 --> 00:02:14,910
+value lists really in use, and dates that make no sense,
+
+44
+00:02:14,910 --> 00:02:19,600
+like install dates of the first of January nineteen hundred.
+
+45
+00:02:19,600 --> 00:02:22,280
+Profiling takes days, not weeks, and
+
+46
+00:02:22,280 --> 00:02:24,457
+it changes the conversation.
+
+47
+00:02:24,457 --> 00:02:27,974
+Instead of we'll migrate the asset register, the
+
+48
+00:02:27,974 --> 00:02:31,491
+project can say: forty-one thousand two hundred assets,
+
+49
+00:02:31,491 --> 00:02:34,589
+about three thousand one hundred probable duplicates,
+
+50
+00:02:34,589 --> 00:02:37,688
+eighteen hundred with no valid location, and
+
+51
+00:02:37,688 --> 00:02:40,702
+here's the plan for each group.
+
+52
+00:02:40,702 --> 00:02:43,717
+One technical detail catches people out.
+
+53
+00:02:43,717 --> 00:02:47,569
+On ORACLE, an empty string counts as null.
+
+54
+00:02:47,569 --> 00:02:51,421
+On DB2 and on SQL SERVER, it doesn't.
+
+55
+00:02:51,421 --> 00:02:56,111
+A profile that only checks for nulls can undercount blanks.
+
+56
+00:02:56,111 --> 00:02:57,869
+Check for both.
+
+57
+00:02:57,869 --> 00:03:01,721
+And whatever the source, write the profile down.
+
+58
+00:03:01,721 --> 00:03:04,401
+It becomes the baseline every later
+
+59
+00:03:04,401 --> 00:03:06,662
+reconciliation is measured against, and
+
+60
+00:03:06,662 --> 00:03:08,923
+it's the first document the
+
+61
+00:03:08,923 --> 00:03:11,100
+business-as-usual owner will inherit.
+
+62
+00:03:11,100 --> 00:03:12,151
+Step two:
+
+63
+00:03:12,151 --> 00:03:15,830
+agree the target data standard with the people
+
+64
+00:03:15,830 --> 00:03:18,545
+who'll own the data afterwards.
+
+65
+00:03:18,545 --> 00:03:22,662
+Moving from Maximo 7.6.1.2 to Maximo Application Suite 9.2,
+
+66
+00:03:22,662 --> 00:03:25,465
+the core objects carry across, and
+
+67
+00:03:25,465 --> 00:03:28,619
+that tempts a lift and shift.
+
+68
+00:03:28,619 --> 00:03:30,020
+Resist it.
+
+69
+00:03:30,020 --> 00:03:33,699
+An upgrade is the cheapest moment to retire
+
+70
+00:03:33,699 --> 00:03:35,626
+obsolete classes and statuses,
+
+71
+00:03:35,626 --> 00:03:38,342
+because everyone is already testing.
+
+72
+00:03:38,342 --> 00:03:42,021
+Between different products, for example into MRI Evolution,
+
+73
+00:03:42,021 --> 00:03:45,699
+map at field level, document every rule, and
+
+74
+00:03:45,699 --> 00:03:49,729
+keep the source key on every target record.
+
+75
+00:03:49,729 --> 00:03:52,532
+That single habit saves more reconciliation
+
+76
+00:03:52,532 --> 00:03:54,809
+time than any tool.
+
+77
+00:03:54,809 --> 00:03:58,401
+Step three: decide what happens to history.
+
+78
+00:03:58,401 --> 00:04:02,517
+Full history, a recent window, statutory history only, or
+
+79
+00:04:02,517 --> 00:04:05,671
+an archive in a reporting store.
+
+80
+00:04:05,671 --> 00:04:09,350
+Take that decision deliberately, with the compliance lead,
+
+81
+00:04:09,350 --> 00:04:12,941
+and do the same for audit history.
+
+82
+00:04:12,941 --> 00:04:16,094
+Audit records can't be recreated later.
+
+83
+00:04:16,094 --> 00:04:18,459
+A question we often hear:
+
+84
+00:04:18,459 --> 00:04:23,365
+can't we just clean the data in the migration tool?
+
+85
+00:04:23,365 --> 00:04:25,642
+Some of it, yes.
+
+86
+00:04:25,642 --> 00:04:29,321
+But clean in the source where you can,
+
+87
+00:04:29,321 --> 00:04:34,226
+because the people who know the data still work there.
+
+88
+00:04:34,226 --> 00:04:37,905
+Log every in-transit rule in a rule register,
+
+89
+00:04:37,905 --> 00:04:41,059
+with an owner and an example.
+
+90
+00:04:41,059 --> 00:04:42,898
+A synthetic example.
+
+91
+00:04:42,898 --> 00:04:47,015
+A university moving into MRI Evolution found that eleven
+
+92
+00:04:47,015 --> 00:04:52,884
+per cent of its assets had an install date of the first of
+
+93
+00:04:52,884 --> 00:04:54,723
+January nineteen hundred.
+
+94
+00:04:54,723 --> 00:04:57,439
+Nobody installed anything that day.
+
+95
+00:04:57,439 --> 00:05:00,680
+The team mapped those dates to blank,
+
+96
+00:05:00,680 --> 00:05:03,921
+with a flag saying install date unknown,
+
+97
+00:05:03,921 --> 00:05:06,636
+rather than inventing a value.
+
+98
+00:05:06,636 --> 00:05:08,125
+A year later,
+
+99
+00:05:08,125 --> 00:05:13,030
+engineers had filled in most of them during planned visits.
+
+100
+00:05:13,030 --> 00:05:14,870
+Mark unknowns honestly.
+
+101
+00:05:14,870 --> 00:05:19,775
+A fake date is a defect that looks like data.
+
+102
+00:05:19,775 --> 00:05:23,334
+Step five: reconcile after every trial load,
+
+103
+00:05:23,334 --> 00:05:25,354
+in three layers.
+
+104
+00:05:25,354 --> 00:05:28,914
+Counts: extracted, rejected and loaded, by object,
+
+105
+00:05:28,914 --> 00:05:30,934
+site and status.
+
+106
+00:05:30,934 --> 00:05:34,974
+Sums and keys: totals of numeric fields, and
+
+107
+00:05:34,974 --> 00:05:37,475
+key by key comparison.
+
+108
+00:05:37,475 --> 00:05:42,381
+And business checks: questions a building manager would ask.
+
+109
+00:05:42,381 --> 00:05:44,882
+Here's a synthetic example.
+
+110
+00:05:44,882 --> 00:05:48,441
+Nine thousand eight hundred and sixty planned
+
+111
+00:05:48,441 --> 00:05:50,462
+maintenance records extracted.
+
+112
+00:05:50,462 --> 00:05:53,444
+A hundred and forty rejected.
+
+113
+00:05:53,444 --> 00:05:57,388
+Nine thousand seven hundred and twelve loaded.
+
+114
+00:05:57,388 --> 00:05:59,023
+Do the arithmetic:
+
+115
+00:05:59,023 --> 00:06:03,929
+it should be nine thousand seven hundred and twenty.
+
+116
+00:06:03,929 --> 00:06:05,949
+Eight records vanished.
+
+117
+00:06:05,949 --> 00:06:10,951
+The load tool logged a duplicate key as a warning,
+
+118
+00:06:10,951 --> 00:06:12,971
+not an error.
+
+119
+00:06:12,971 --> 00:06:15,088
+Without a count check,
+
+120
+00:06:15,088 --> 00:06:19,128
+those eight missing planned tasks would have surfaced
+
+121
+00:06:19,128 --> 00:06:22,110
+months later as missed inspections.
+
+122
+00:06:22,110 --> 00:06:25,669
+The business checks read like a building
+
+123
+00:06:25,669 --> 00:06:27,209
+manager's checklist.
+
+124
+00:06:27,209 --> 00:06:30,672
+Every building has its fire doors.
+
+125
+00:06:30,672 --> 00:06:35,578
+Every statutory planned task has a next due date.
+
+126
+00:06:35,578 --> 00:06:40,484
+Every open work order points to an active asset.
+
+127
+00:06:40,484 --> 00:06:46,352
+A question we often hear: and if the counts all pass?
+
+128
+00:06:46,352 --> 00:06:50,777
+Then you've proved the quantity, not the quality.
+
+129
+00:06:50,777 --> 00:06:54,817
+A load can bring across exactly the right
+
+130
+00:06:54,817 --> 00:06:57,318
+number of wrong records.
+
+131
+00:06:57,318 --> 00:07:00,781
+That's what business checks are for.
+
+132
+00:07:00,781 --> 00:07:01,851
+Step six:
+
+133
+00:07:01,851 --> 00:07:05,597
+write acceptance criteria before the first trial load,
+
+134
+00:07:05,597 --> 00:07:11,037
+so nobody can negotiate them down once the results are in.
+
+135
+00:07:11,037 --> 00:07:12,107
+For example:
+
+136
+00:07:12,107 --> 00:07:16,299
+every safety-critical asset with a valid location and class,
+
+137
+00:07:16,299 --> 00:07:20,490
+at least ninety-nine point five per cent of assets
+
+138
+00:07:20,490 --> 00:07:22,006
+passing mandatory checks,
+
+139
+00:07:22,006 --> 00:07:26,198
+every statutory task with a next due date, and
+
+140
+00:07:26,198 --> 00:07:28,517
+zero unexplained count differences.
+
+141
+00:07:28,517 --> 00:07:32,173
+Step seven: plan the first ninety days.
+
+142
+00:07:32,173 --> 00:07:34,938
+Daily data checks, then weekly.
+
+143
+00:07:34,938 --> 00:07:38,149
+A fast path for safety-critical fixes.
+
+144
+00:07:38,149 --> 00:07:42,340
+And a formal handover of the checks to the
+
+145
+00:07:42,340 --> 00:07:43,767
+business-as-usual owner.
+
+146
+00:07:43,767 --> 00:07:46,175
+A question we often hear:
+
+147
+00:07:46,175 --> 00:07:49,831
+ninety-nine point five per cent sounds arbitrary.
+
+148
+00:07:49,831 --> 00:07:53,042
+Where do the numbers come from?
+
+149
+00:07:53,042 --> 00:07:54,469
+They're illustrative.
+
+150
+00:07:54,469 --> 00:07:58,661
+Set your own with the business owner and the
+
+151
+00:07:58,661 --> 00:08:00,087
+compliance lead.
+
+152
+00:08:00,087 --> 00:08:04,279
+What matters is that they're written down and signed
+
+153
+00:08:04,279 --> 00:08:07,044
+before anyone sees a result.
+
+154
+00:08:07,044 --> 00:08:10,254
+Expect trial load one to fail.
+
+155
+00:08:10,254 --> 00:08:13,465
+Its job is to find problems.
+
+156
+00:08:13,465 --> 00:08:16,765
+And make the dress rehearsal measure timings,
+
+157
+00:08:16,765 --> 00:08:20,956
+so you know before the cutover weekend whether the
+
+158
+00:08:20,956 --> 00:08:23,275
+load fits the window.
+
+159
+00:08:23,275 --> 00:08:25,678
+Now the slow problem.
+
+160
+00:08:25,678 --> 00:08:31,315
+The cheapest bad record is the one that never gets saved.
+
+161
+00:08:31,315 --> 00:08:36,121
+Both Maximo and MRI Evolution can enforce rules at entry:
+
+162
+00:08:36,121 --> 00:08:38,986
+required fields, controlled lists, classifications.
+
+163
+00:08:38,986 --> 00:08:42,775
+Confirm the exact options for your release.
+
+164
+00:08:42,775 --> 00:08:44,716
+Use them carefully.
+
+165
+00:08:44,716 --> 00:08:47,211
+Too many mandatory fields, and
+
+166
+00:08:47,211 --> 00:08:50,538
+operatives type whatever closes the job.
+
+167
+00:08:50,538 --> 00:08:54,420
+The test is simple: for every mandatory field,
+
+168
+00:08:54,420 --> 00:08:58,671
+name the report or decision that uses it.
+
+169
+00:08:58,671 --> 00:09:01,998
+Let the work update the register.
+
+170
+00:09:01,998 --> 00:09:06,342
+Give engineers short structured outcomes on the mobile job:
+
+171
+00:09:06,342 --> 00:09:10,224
+asset replaced, new asset found, location changed, and
+
+172
+00:09:10,224 --> 00:09:12,719
+not found, which triggers verification,
+
+173
+00:09:12,719 --> 00:09:14,660
+never silent deletion.
+
+174
+00:09:14,660 --> 00:09:18,079
+Measure every month, by site and class,
+
+175
+00:09:18,079 --> 00:09:21,406
+for example in Microsoft Power BI.
+
+176
+00:09:21,406 --> 00:09:25,658
+In this synthetic score, the headline is ninety-eight.
+
+177
+00:09:25,658 --> 00:09:28,615
+But inspection results are only ninety-two
+
+178
+00:09:28,615 --> 00:09:30,648
+per cent complete, and
+
+179
+00:09:30,648 --> 00:09:34,899
+that's the measure with the biggest safety impact.
+
+180
+00:09:34,899 --> 00:09:39,151
+Always show the components next to the score.
+
+181
+00:09:39,151 --> 00:09:41,646
+A question we often hear:
+
+182
+00:09:41,646 --> 00:09:46,359
+who actually owns all this after the project leaves?
+
+183
+00:09:46,359 --> 00:09:50,148
+Name a register owner and class owners.
+
+184
+00:09:50,148 --> 00:09:54,862
+The fire safety lead owns fire doors and dampers.
+
+185
+00:09:54,862 --> 00:09:57,727
+The lift engineer owns lifts.
+
+186
+00:09:57,727 --> 00:10:01,608
+And review the data standard once a year,
+
+187
+00:10:01,608 --> 00:10:05,952
+including how your criticality codes line up with a
+
+188
+00:10:05,952 --> 00:10:08,817
+task standard such as SFG20.
+
+189
+00:10:08,817 --> 00:10:10,574
+Here's the bridge.
+
+190
+00:10:10,574 --> 00:10:14,004
+A reconciliation check compares source and target.
+
+191
+00:10:14,004 --> 00:10:17,518
+A monthly check compares the register with the
+
+192
+00:10:17,518 --> 00:10:18,857
+data standard.
+
+193
+00:10:18,857 --> 00:10:21,868
+The logic is often the same.
+
+194
+00:10:21,868 --> 00:10:25,382
+Rewrite the migration's business checks as monthly checks,
+
+195
+00:10:25,382 --> 00:10:28,478
+and the migration evidence becomes the first
+
+196
+00:10:28,478 --> 00:10:31,071
+month of a continuous record.
+
+197
+00:10:31,071 --> 00:10:35,422
+The handover pack has six parts: the data standard, the
+
+198
+00:10:35,422 --> 00:10:38,518
+profiling queries, the checks, the thresholds, the
+
+199
+00:10:38,518 --> 00:10:41,195
+rule register, and the known exceptions,
+
+200
+00:10:41,195 --> 00:10:43,370
+each with an owner.
+
+201
+00:10:43,370 --> 00:10:46,884
+Hand it over in a short meeting, and
+
+202
+00:10:46,884 --> 00:10:51,987
+get the owner to sign the list of checks that move.
+
+203
+00:10:51,987 --> 00:10:53,410
+From that day,
+
+204
+00:10:53,410 --> 00:10:56,087
+accountability for the monthly checks sits
+
+205
+00:10:56,087 --> 00:11:01,190
+with the business, not with a project that has already gone.
+
+206
+00:11:01,190 --> 00:11:03,031
+One synthetic example: a
+
+207
+00:11:03,031 --> 00:11:06,126
+retail chain finished a refit programme, and
+
+208
+00:11:06,126 --> 00:11:08,804
+planned jobs kept appearing for air-handling
+
+209
+00:11:08,804 --> 00:11:11,397
+units that had been removed.
+
+210
+00:11:11,397 --> 00:11:16,166
+A monthly check of jobs closed as not found showed the
+
+211
+00:11:16,166 --> 00:11:18,341
+pattern within one quarter.
+
+212
+00:11:18,341 --> 00:11:19,345
+The lesson:
+
+213
+00:11:19,345 --> 00:11:24,030
+every project that changes a building is a small migration.
+
+214
+00:11:24,030 --> 00:11:26,624
+Hand it over like one.
+
+215
+00:11:26,624 --> 00:11:29,075
+Let's bring it together.
+
+216
+00:11:29,075 --> 00:11:31,525
+Profile before you map.
+
+217
+00:11:31,525 --> 00:11:33,976
+Reconcile in three layers.
+
+218
+00:11:33,976 --> 00:11:38,406
+And hand the same checks to the people who'll
+
+219
+00:11:38,406 --> 00:11:40,857
+run them every month.
+
+220
+00:11:40,857 --> 00:11:44,816
+The voice in this video is synthetic, and
+
+221
+00:11:44,816 --> 00:11:47,266
+every example is invented.
+
+222
+00:11:47,266 --> 00:11:49,811
+This video is general information,
+
+223
+00:11:49,811 --> 00:11:52,733
+not professional or legal advice.
+
+224
+00:11:52,733 --> 00:11:56,692
+Always confirm details with official guidance and the
+
+225
+00:11:56,692 --> 00:11:58,200
+vendor's documentation.
+
+226
+00:11:58,200 --> 00:12:03,003
+Read the full article with the worked tables,
+
+227
+00:12:03,003 --> 00:12:06,663
+three synthetic scenarios and a checklist
+
+228
+00:12:06,663 --> 00:12:09,636
+at www.scaitechs.com, in Insights.
+
+229
+00:12:09,636 --> 00:12:14,439
+Next in the series, episode six: Worked Example:
+
+230
+00:12:14,439 --> 00:12:19,128
+Golden Thread Data for Twelve High-Rise Blocks.
+
+231
+00:12:19,128 --> 00:12:22,673
+Subscribe to follow the series.
+
+232
+00:12:22,673 --> 00:12:25,075
+Thanks for watching.
+
