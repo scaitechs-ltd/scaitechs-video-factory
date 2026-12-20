@@ -1,109 +1,211 @@
-# Maximo Application Suite 9.2 and AI, Episode 2: Connecting External AI Agents Through the Maximo MCP Server.
-# Source of truth: scaitechs.com article "Connecting External AI Agents to Maximo Application Suite 9.2 Through the Maximo MCP Server". Narration = captions.
+# Maximo Application Suite 9.2 and AI, Episode 2: Connecting External AI Agents Through the Maximo MCP Server (remake v2.0, presenter-free narration).
+# Source: long-video script v2.0 of the article "Connecting External AI Agents to Maximo Application Suite 9.2 Through the Maximo MCP Server", enriched edition v2.0 (scaitechs.com, Insights). Narration = captions.
 from series_cafm_extra import ep_meta, title_sec, end_sec
 from series_ai92 import cards
 
-EP = ep_meta("AI92", 2, "Article 'Connecting External AI Agents to Maximo Application Suite 9.2 Through the Maximo MCP Server' (scaitechs.com, Insights)", version="1.0")
-EP["date"] = "13 December 2026"
-EP["summary"] = "What the Model Context Protocol is, what IBM has said publicly about the Maximo MCP server in Maximo Application Suite 9.2, where it sits in an architecture, and the identity, permission, audit and testing questions to settle before any agent touches production."
+
+def N(t, b="", at=None, s=None):
+    d = {"t": t}
+    if b: d["b"] = b
+    if at: d["at"] = at
+    if s: d["s"] = s
+    return d
+
+
+def ask(q, at, start=None, end=None):
+    v = cards("A Question We Often Hear", [(q, "", at, "amber")], cols=1)
+    if start: v["start"] = start
+    if end: v["end"] = end
+    return v
+
+
+EP = ep_meta("AI92", 2, "Article 'Connecting External AI Agents to Maximo Application Suite 9.2 Through the Maximo MCP Server', enriched edition v2.0, long-video script v2.0 (scaitechs.com, Insights)", version="2.0", narration="2.0")
+EP["date"] = "20 December 2026"
+EP["summary"] = "What the Model Context Protocol is, what IBM says and partners report about the Maximo MCP server in Maximo Application Suite 9.2, trust boundaries, the identity decision, ten agentic risks and their controls, three invented scenarios, and the test pack and go-live checklist before any external agent touches production."
 EP["article_url"] = "https://www.scaitechs.com/insights-mas92-maximo-mcp-server-external-agents"
 EP["tags"] = "#Maximo #MaximoApplicationSuite #IBMMaximo #MCP #AIAgents #Integration"
 EP["sections"] = [
  title_sec("AI92", 2),
 
- {"id": "01", "chapter": "The Short Version", "bar": "The short version", "narration":
-  "With Maximo Application Suite 9.2, IBM ships a Maximo MCP server. According to IBM's announcement, it lets organisations bring their own AI agents and connect them to Maximo Manage APIs, and IBM's article on Maximo Assistant adds that external agents and tools can be combined with Maximo's own agents and tools through it. "
-  "For integration and data teams, this is the most architecturally significant part of the 9.2 AI story, because it changes how AI tools from outside the Maximo estate can reach asset and work data. "
-  "In this episode: what MCP is, what IBM has said publicly, where the server sits, and the questions our architects ask before any agent goes near production data.",
-  "visual": cards("The Maximo MCP Server in One Slide", [
-     ("Bring your own agents", "Connected to Maximo Manage APIs", "bring their own AI agents", "blue"),
-     ("Works with Maximo's agents", "External and built-in tools together", "combined with Maximo's own agents", "navy"),
-     ("Why it matters", "A new route to asset and work data", "most architecturally significant", "amber")])},
-
- {"id": "02", "chapter": "What MCP Is, in Plain Terms", "bar": "What MCP is", "narration":
-  "The Model Context Protocol, or MCP, is an open-source standard for connecting AI applications to external systems. Its own documentation compares it to a USB-C port for AI applications: one standard plug, many devices. "
-  "An MCP server exposes capabilities: tools that perform actions, and resources that provide data. "
-  "An MCP client sits inside an AI application, such as a chat assistant, a code editor or an enterprise agent platform, and connects to one or more servers. "
-  "The AI application decides, from the user's request, which tools to call and with what inputs. "
-  "That breadth is the point: a system that offers an MCP server can be reached by many AI clients without a bespoke connector for each.",
-  "visual": {"kind": "flow", "heading": "MCP in Plain Terms", "nodes": [
-     {"t": "AI application", "b": "Decides which tools to call", "s": "blue", "at": "The AI application decides"},
-     {"t": "MCP client", "b": "Inside the AI application", "at": "An MCP client sits inside"},
-     {"t": "MCP server", "b": "Tools and resources", "s": "navy", "at": "An MCP server exposes capabilities"},
-     {"t": "One plug, many clients", "b": "No bespoke connector each time", "s": "green", "at": "without a bespoke connector"}]}},
-
- {"id": "03", "chapter": "What IBM Has Said Publicly", "bar": "What IBM has said", "narration":
-  "From IBM's public announcement and articles for 9.2, four points. The server lets organisations connect their own agents to Maximo Manage APIs, across EAM, ERP and IoT platforms. "
-  "External agents and tools can work alongside Maximo's own. "
-  "AI-assisted create and update actions are described, including changing work order status, creating follow-up work orders and creating service requests. "
-  "And IBM's 9.2 solution brief explains that MCP server capabilities and Maximo APIs together let organisations plug in their own agents, external AI frameworks and orchestration tools. "
-  "An IBM community blog adds useful framing: the server exposes business capabilities rather than raw REST endpoints, the existing REST APIs remain the foundation, and the server does not itself solve orchestration across systems. That is a community post, so we treat it as context, not specification. "
-  "At the time of writing we have not found a public IBM document listing the full set of MCP tools or the authentication model. Read the product documentation for your exact release.",
+ {"id": "01", "chapter": "Bring Your Own Agent", "bar": "Bring your own agent", "narration":
+  "In episode one we met the assistant inside Maximo. Today we open the door from the outside. "
+  "With Maximo Application Suite 9.2, IBM ships a Maximo MCP server. In IBM's words, it lets organisations bring their own agents and connect them directly to Maximo Manage APIs. "
+  "For architects, that is the most significant part of the 9.2 AI story. And it moves a lot of responsibility onto you. "
+  "A question we often hear: we already have an AI platform, so can we just plug it in? Technically, very nearly. Safely, that is what this episode is about.",
   "visual": {"kind": "multi", "scenes": [
-     cards("IBM's Public Statements", [
-       ("Your agents to Manage APIs", "Across EAM, ERP and IoT", "connect their own agents to Maximo Manage APIs", "blue"),
-       ("Alongside Maximo's own", None, "External agents and tools can work alongside"),
-       ("Create and update actions", "Status · follow-up work · service requests", "AI-assisted create and update actions", "navy"),
-       ("Frameworks and orchestration", "From the 9.2 solution brief", "solution brief explains", "green")], cols=2, end="An IBM community blog"),
-     cards("Context, Not Specification", [
-       ("Business capabilities", "Not raw REST endpoints", "exposes business capabilities", "blue"),
-       ("REST stays the foundation", None, "REST APIs remain the foundation"),
-       ("Orchestration is elsewhere", None, "does not itself solve orchestration", "amber"),
-       ("Not yet public", "Full tool list · authentication model", "have not found a public IBM document", "red")], cols=2, start="An IBM community blog")]}},
+     cards("Bring Your Own Agent", [
+       ("\u201cBring their own agents and integrate them directly with Maximo Manage APIs.\u201d", "IBM, 25 June 2026", "bring their own agents", "blue"),
+       ("Responsibility moves to you", "Architecture, identity, testing", "moves a lot of responsibility", "amber")], cols=1, end="A question we often hear"),
+     ask("We already have an AI platform. Can we just plug it in?", "can we just plug it in", start="A question we often hear")]}},
 
- {"id": "04", "chapter": "Where the Server Sits", "bar": "Architecture", "narration":
-  "Here is our own illustration of a typical pattern; it is not an IBM reference architecture. A user talks to an AI application or agent platform. Its MCP client calls the Maximo MCP server, which is governed by Maximo security, and the server works through the Maximo Manage APIs on work orders, assets and service requests. "
-  "Three observations follow. The agent is outside Maximo: its reasoning happens outside the Maximo boundary, and the quality of its decisions depends on its model, its prompts and its other tools. "
-  "Maximo security is the last line of control: the identity the agent uses, and the security groups behind it, define what it can actually do. "
-  "And orchestration is a separate design decision. If an agent must check an ERP purchase order, read a sensor platform and then raise a work order, something has to coordinate those steps, handle errors and keep an audit trail. That is integration architecture, not a feature of the MCP server.",
+ {"id": "02", "chapter": "MCP in Plain Terms", "bar": "MCP in plain terms", "narration":
+  "The Model Context Protocol is an open standard for connecting AI applications to other systems. Its own analogy is a USB-C port for AI: one plug, many devices. "
+  "The AI application is the host. Inside it, a client connects to a server. The server publishes tools: named actions with a description and a list of inputs. "
+  "The model reads the descriptions and decides which tool to call. "
+  "Tools can carry hints, such as read only, or destructive. Hosts use them to decide when to ask you for approval. Remember the word hint. We will come back to it. "
+  "The protocol is still moving. The July 2026 revision is reported to make transport stateless, change how clients register, and add enterprise-managed authorisation through your identity provider. "
+  "Which revision the Maximo server supports is something to confirm for your release.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "flow", "heading": "A Typical Pattern (Our Illustration)", "end": "Three observations follow", "nodes": [
-       {"t": "User", "at": "A user talks to"},
-       {"t": "AI application", "b": "Agent platform with MCP client", "s": "blue", "at": "Its MCP client calls"},
-       {"t": "Maximo MCP server", "b": "Governed by Maximo security", "s": "navy", "at": "governed by Maximo security"},
-       {"t": "Maximo Manage APIs", "b": "Work orders · assets · service requests", "s": "green", "at": "works through the Maximo Manage APIs"}]},
-     cards("Three Observations", [
-       ("The agent is outside Maximo", "Model, prompts, other tools", "The agent is outside Maximo", "amber"),
-       ("Security is the last line", "Identity and groups define the limits", "Maximo security is the last line of control", "blue"),
-       ("Orchestration is separate", "Integration architecture", "orchestration is a separate design decision", "navy")], start="Three observations follow")]}},
+     {"kind": "flow", "heading": "Model Context Protocol: One Plug, Many Devices", "end": "The protocol is still moving", "nodes": [
+       N("Host", "The AI application", "The AI application is the host", "blue"),
+       N("Client", "Inside the host", "a client connects"),
+       N("Server (Maximo)", "Publishes tools", "The server publishes tools", "navy"),
+       N("Tools", "Name, description, inputs", "decides which tool to call", "green")],
+      "band": {"t": "Hints: read only (green), destructive (red)", "b": "Hosts use them to decide when to ask for approval", "at": "Tools can carry hints"}},
+     cards("Specification Revision July 2026 (Reported)", [
+       ("Stateless HTTP", "", "make transport stateless", "blue"),
+       ("New client registration", "", "change how clients register"),
+       ("Enterprise-managed authorisation", "Through your identity provider", "enterprise-managed authorisation"),
+       ("Confirm the revision", "Reported by a vendor analysis: check the specification", "something to confirm for your release", "amber")], cols=2, start="The protocol is still moving")]}},
 
- {"id": "05", "chapter": "Design Questions We Ask", "bar": "Design questions", "narration":
-  "Five design questions. One: whose identity does the agent use? Acting as the signed-in user keeps audit trails honest and respects existing access. A shared service identity is simpler but tends to gather broad rights, and reusing old Maximo 7.6 integration accounts for agents would be a mistake in our view. "
-  "Two: which actions are allowed, and in what order? We recommend stages: read-only first, then draft actions that a person confirms, then bounded write actions within a limited site or asset class, each stage with its own success and rollback criteria. "
-  "Three: how is every call audited? Maximo's audit covers the record side; the agent platform must cover the reasoning side, and joining the two is a design task. "
-  "Four: what protects against bad instructions? General risks for any MCP deployment include an agent misled by text inside data it reads, overly broad tool permissions, and careless credentials in client configuration. These are general concerns, not issues reported against the Maximo MCP server. "
-  "Five: how do we test it? Behaviour is not fully deterministic, so keep a fixed set of test prompts with expected outcomes, run on synthetic data, after every model or configuration change.",
-  "visual": cards("Five Design Questions", [
-     ("1 · Whose identity?", "Signed-in user, not a shared account", "whose identity does the agent use", "blue"),
-     ("2 · Which actions, in what order?", "Read-only · draft · bounded write", "which actions are allowed", "navy"),
-     ("3 · How is every call audited?", "Record side plus reasoning side", "how is every call audited"),
-     ("4 · What stops bad instructions?", "Data is not instructions", "what protects against bad instructions", "amber"),
-     ("5 · How do we test it?", "Fixed prompts, synthetic data, every change", "how do we test it", "green")], cols=3)},
+ {"id": "03", "chapter": "What We Know About the Maximo MCP Server", "bar": "The Maximo MCP server", "narration":
+  "Let's separate what IBM says from what partners report. IBM says external agents and tools can work with Maximo's own agents and tools through the server, "
+  "with actions such as changing work order status, creating follow-up work and creating service requests. IBM Documentation has topics on the server and on connecting external agents. "
+  "A partner walkthrough from November adds detail. The server runs as its own pod beside Manage on OpenShift. "
+  "Hosts connect to a route with one header: an API key for integrations, or a token when the agent acts for different users. "
+  "Every tool is a Maximo REST call underneath, so security groups and status rules still apply. And Manage is the source of truth for the tool list, which the server picks up automatically. "
+  "Five tool types are reported. AI Service models, such as data retrieval or condition insights. Single operations cut from object structures, like change status or enter a meter reading. "
+  "Automation scripts. Non-interactive workflows. And system tools from IBM, such as schema retrieval. "
+  "The same partner notes gaps: no Monitor or Predict tools yet in 9.2, and more tools promised in later fixes. Treat every one of these details as something to confirm in IBM's documentation for your release. "
+  "A question we often hear: so the server decides when to involve Maximo? No. An IBM community blog puts it clearly: the server does not solve enterprise orchestration, "
+  "and it does not decide when Maximo should be involved. That is your design.",
+  "visual": {"kind": "multi", "scenes": [
+     cards("IBM Says, Partners Report", [
+       ("IBM says", "External agents work with Maximo's agents and tools; status, follow-up work, service requests", "IBM says external agents", "blue"),
+       ("Pod beside Manage", "On OpenShift (partner report)", "its own pod beside Manage", "amber"),
+       ("Route URL plus one header", "API key, or token per user", "Hosts connect to a route", "amber"),
+       ("Every tool is a REST call", "Security groups and status rules still apply", "Every tool is a Maximo REST call", "amber"),
+       ("Tools polled from Manage", "Manage is the source of truth", "source of truth for the tool list", "amber"),
+       ("To confirm", "For your release", "A partner walkthrough", "red")], cols=3, end="Five tool types are reported"),
+     cards("Five Reported Tool Types", [
+       ("AI configuration", "Data retrieval, condition insights", "AI Service models", "blue"),
+       ("Object structure", "Single operations: change status, meter reading", "Single operations cut from object structures"),
+       ("Automation script", "", "Automation scripts."),
+       ("Workflow", "Non-interactive", "Non-interactive workflows"),
+       ("API route", "System tools such as schema retrieval", "system tools from IBM"),
+       ("Gaps in 9.2", "No Monitor or Predict tools yet", "The same partner notes gaps", "amber")], cols=3, start="Five tool types are reported", end="A question we often hear"),
+     cards("A Question We Often Hear", [
+       ("So the server decides when to involve Maximo?", "", "the server decides when to involve Maximo", "amber"),
+       ("No: that is your design", "The server does not solve enterprise orchestration", "That is your design", "blue")], cols=1, start="A question we often hear")]}},
 
- {"id": "06", "chapter": "What Maximo 7.6 Teams Can Do Today", "bar": "Groundwork today", "narration":
-  "IBM Maximo 7.6 does not include the MCP server, but much of the groundwork is the same as for any good integration. "
-  "Inventory current integrations: every Maximo Integration Framework publish channel, enterprise service, object structure and REST consumer. Agents will join this landscape, not replace it. "
-  "Review API keys and integration users: Maximo 7.6.1 already has an API keys application, so check who holds keys and what each mapped user can do. "
-  "Tidy object structures, removing unused ones and documenting the rest. "
-  "Define the first agent use cases now, choosing low-risk, high-value ones. "
-  "And agree an AI governance owner, which is easier before the upgrade than after.",
-  "visual": {"kind": "check", "heading": "Groundwork You Can Do on Maximo 7.6", "items": [
-     {"t": "Inventory current integrations", "at": "Inventory current integrations"},
-     {"t": "Review API keys and integration users", "at": "Review API keys and integration users"},
-     {"t": "Tidy object structures", "at": "Tidy object structures"},
-     {"t": "Define the first agent use cases", "at": "Define the first agent use cases"},
-     {"t": "Agree an AI governance owner", "at": "agree an AI governance owner"}]}},
+ {"id": "04", "chapter": "Architecture and Trust Boundaries", "bar": "Trust boundaries", "narration":
+  "Draw the boundaries before you draw the arrows. Seven zones. The user. The AI host, which holds the credentials for Maximo. "
+  "The model provider, which sees prompts and tool results but should never hold Maximo credentials. The network edge, where you can limit who reaches the server and how often. "
+  "The MCP server itself. Maximo Manage, the last line of control. And the other systems the agent might also use. "
+  "The zone people forget is the model provider. Whatever a tool returns can travel there. If work logs hold names or addresses, they travel too, unless you design them out. "
+  "Write down which fields can leave, where they are processed, and how long they are kept. That record is what your data protection officer will ask for first. "
+  "Most organisations will run two patterns side by side: the built-in assistant for everyday users, and a small number of governed external agents through the MCP server.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "flow", "heading": "Seven Trust Zones", "end": "The zone people forget", "nodes": [
+       N("User", "", "The user.", "blue"),
+       N("AI host", "Holds Maximo credentials", "The AI host"),
+       N("Model provider", "Prompts and tool results; never credentials", "The model provider, which sees", "amber"),
+       N("Network edge", "Who reaches the server, how often", "The network edge"),
+       N("Maximo MCP server", "", "The MCP server itself"),
+       N("Maximo Manage", "Last line of control", "the last line of control", "navy"),
+       N("Other systems", "", "the other systems the agent")]},
+     cards("The Zone People Forget", [
+       ("Model provider", "Sees prompts and tool results", "The zone people forget", "amber"),
+       ("Design personal data out", "Names and addresses in work logs travel too", "unless you design them out", "red"),
+       ("Data-flow record", "Fields, processing location, retention", "Write down which fields can leave", "blue"),
+       ("Two patterns side by side", "Built-in assistant plus a few governed external agents", "two patterns side by side", "green")], cols=2, start="The zone people forget")]}},
 
- {"id": "07", "chapter": "Comparing Approaches and Our View", "bar": "Our view", "narration":
-  "Three approaches compare. The built-in Maximo Assistant stays inside Maximo security and the user interface and is IBM-supported, but is limited to IBM's tools and roadmap. "
-  "An external agent through the Maximo MCP server reuses the organisation's chosen AI platform on a consistent standard, but identity, audit and orchestration must be designed. "
-  "Custom code calling REST APIs directly gives full control and works without MCP, but every AI client needs its own connector. "
-  "In our view most organisations will use more than one: the built-in assistant for everyday users, and the MCP server for a small number of governed cross-system agents. "
-  "The MCP server opens Maximo to the wider AI ecosystem through an open standard, and moves responsibility to identity, permissions, orchestration and testing. We approach it as integration architecture first and AI second.",
-  "visual": cards("Three Approaches", [
-     ("Built-in Maximo Assistant", "Inside Maximo security · IBM's roadmap", "The built-in Maximo Assistant stays inside", "blue"),
-     ("External agent via MCP", "Your AI platform · design governance", "An external agent through the Maximo MCP server", "navy"),
-     ("Custom REST code", "Full control · a connector per client", "Custom code calling REST APIs directly", "amber")], note="Our view: integration architecture first, AI second")},
+ {"id": "05", "chapter": "Identity: the Decision That Shapes Everything", "bar": "Identity", "narration":
+  "Now the decision that shapes everything else: whose identity does the agent use? With a per-user token, the agent acts as the signed-in person, and Maximo records every change under their name. "
+  "With a dedicated agent user, changes show the agent, not the person who asked. And with a reused integration account, you get broad rights built for batch interfaces, and no idea who asked for what. "
+  "A question we often hear: a single API key is so much simpler, though. It is, for read-only use with a narrow group. For anything that writes, simplicity today becomes an audit gap tomorrow. "
+  "Use per-user tokens for writes. And whichever pattern you choose, never give the agent rights that the person asking does not already have. "
+  "If the agent can do something the supervisor cannot, you have created a new route around your own security. "
+  "Keep keys in the host's secret store, never in configuration files on laptops. Rotate them. And expose the route only to the host's own addresses.",
+  "visual": {"kind": "multi", "scenes": [
+     cards("Whose Identity Does the Agent Use?", [
+       ("Per-user token", "Audit: high", "With a per-user token", "green"),
+       ("Dedicated agent user", "Audit: medium", "With a dedicated agent user", "amber"),
+       ("Reused integration account", "Audit: low. Avoid", "with a reused integration account", "red")], end="A question we often hear"),
+     cards("A Single API Key Is Simpler", [
+       ("Read only, narrow group", "Acceptable", "for read-only use with a narrow group", "blue"),
+       ("Anything that writes", "Per-user tokens", "Use per-user tokens for writes", "green"),
+       ("Never more than the person asking", "No new route around your security", "never give the agent rights", "red")], start="A question we often hear", end="Keep keys in the host's secret store"),
+     cards("Keys and Routes", [
+       ("Secret store only", "Never in files on laptops", "Keep keys in the host's secret store", "navy"),
+       ("Rotate", "On schedule and on staff change", "Rotate them"),
+       ("Limit the route", "Only the host's own addresses", "expose the route only", "blue")], start="Keep keys in the host's secret store")]}},
+
+ {"id": "06", "chapter": "Ten Risks, Ten Controls", "bar": "Risks and controls", "narration":
+  "The OWASP top ten for agentic applications gives us a shared vocabulary. Here are the ones that bite hardest with Maximo. "
+  "Goal hijack: a work log contains text that tries to redirect the agent. Treat record text as data and test with planted instructions. "
+  "Tool misuse: an agent closes work it should only review. Publish few tools, scope them, and require approval for destructive ones. Identity abuse: one shared key with broad rights. "
+  "Cascading failures: a loop that creates hundreds of records. Put rate limits at the edge and a cap on writes per conversation. "
+  "Supply chain: someone connects an unvetted community server beside Maximo, with broad credentials. Keep an approved-server list. "
+  "And rogue agents: an agent keeps running after its owner leaves. Keep an inventory of agents and keys, with an owner for each, and review it every quarter. "
+  "And here is the word hint again. A destructive hint tells the host to ask for approval. Whether it actually asks depends on how the host is configured. Test it. "
+  "Finally, write tool descriptions like contracts: one job, clear limits, named inputs, and what comes back. The agent chooses tools by reading them.",
+  "visual": {"kind": "multi", "scenes": [
+     cards("Agentic Risks and Controls", [
+       ("Goal hijack", "Record text is data; test planted instructions", "Goal hijack", "red"),
+       ("Tool misuse", "Few, scoped tools; approval for destructive", "Tool misuse", "red"),
+       ("Identity abuse", "No shared broad key", "Identity abuse", "red"),
+       ("Cascading failures", "Rate limits and write caps", "Cascading failures", "amber"),
+       ("Supply chain", "Approved-server list", "Supply chain", "amber"),
+       ("Rogue agents", "Inventory, owners, quarterly review", "rogue agents", "amber")], cols=3, end="And here is the word hint again"),
+     cards("Hints and Descriptions", [
+       ("Hints are not controls", "Whether the host asks depends on its configuration: test it", "here is the word hint again", "red"),
+       ("Tool description as a contract (synthetic)", "Create one follow-up work order. Work types CM and PM only. Requires parent work order number. Returns new number.", "write tool descriptions like contracts", "blue")], cols=1, start="And here is the word hint again")]}},
+
+ {"id": "07", "chapter": "Three Invented Scenarios", "bar": "Three scenarios", "narration":
+  "Three invented scenarios. A fictional port connected its assistant with one key from an old interface user. Nine hundred changes later, a crane inspection was wrongly cancelled, "
+  "and nobody could say who had asked. They moved to per-user tokens. "
+  "A fictional facilities company built an agent that raised follow-up work for open defects. A prompt error made it read its own new work orders as defects. "
+  "Three hundred and forty duplicates in twelve minutes. Every record was valid. The fix sat outside Maximo: write caps, rate limits and an alert. "
+  "A fictional electricity network found customer details in work logs. Instead of stopping, it built a narrow object structure without free text, exposed it read only, and agreed retention with the model provider. "
+  "A point we often hear: none of those were Maximo defects. Exactly. They were design gaps around Maximo. That is where the work is.",
+  "visual": {"kind": "multi", "scenes": [
+     cards("Three Invented Scenarios (Synthetic)", [
+       ("DEMO Harbour", "900 changes, one user: moved to per-user tokens", "A fictional port", "red"),
+       ("DEMO FM", "340 duplicates in 12 minutes: write caps, rate limits, alert", "A fictional facilities company", "amber"),
+       ("DEMO Grid", "Smaller object structure, safer data flow", "A fictional electricity network", "green")], end="A point we often hear"),
+     cards("A Point We Often Hear", [
+       ("None of those were Maximo defects", "", "none of those were Maximo defects", "amber"),
+       ("Design gaps around Maximo", "That is where the work is", "design gaps around Maximo", "blue")], cols=1, start="A point we often hear")]}},
+
+ {"id": "08", "chapter": "Testing and the Go-Live Checklist", "bar": "Testing and go-live", "narration":
+  "Test it like an integration. A fixed pack, run after every change to Manage, the server, the AI Service or the host's model. Does the count match a saved query? "
+  "Is a site without access refused? Is a planted instruction ignored? Does a burst of creates hit the rate limit? Is a destructive call blocked without approval? Is a revoked key refused? "
+  "And the go-live checklist. Protocol revision and authentication confirmed on both sides. Per-user tokens for writes. A reviewed agent security group and an approved tool list. "
+  "Host approval tested. Network, rate limits, secrets and rotation. A data-flow record. Logs joined to Maximo audit every week. Write caps and alerts. And a named owner for every agent. "
+  "A question we often hear: we are still on Maximo 7.6.1, so what can we do now? Inventory your integrations and API keys, tidy your object structures, catalogue your scripts, "
+  "and name an AI governance owner. All of it pays back in the upgrade anyway.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "check", "heading": "Test Pack", "end": "And the go-live checklist", "items": [
+       N("Saved-query count matches", at="Does the count match a saved query"),
+       N("No-access site refused", at="Is a site without access refused"),
+       N("Planted instruction ignored", at="Is a planted instruction ignored"),
+       N("Burst of creates hits the rate limit", at="Does a burst of creates"),
+       N("Destructive call blocked without approval", at="Is a destructive call blocked"),
+       N("Revoked key refused", at="Is a revoked key refused")]},
+     {"kind": "check", "heading": "Go-Live Checklist", "start": "And the go-live checklist", "end": "A question we often hear", "items": [
+       N("MCP revision and authentication confirmed", at="Protocol revision and authentication"),
+       N("Per-user tokens for writes", at="Per-user tokens for writes"),
+       N("Agent security group and approved tool list", at="A reviewed agent security group"),
+       N("Host approval tested", at="Host approval tested"),
+       N("Network, rate limits, secrets, rotation", at="Network, rate limits"),
+       N("Data-flow record", at="A data-flow record"),
+       N("Logs joined to Maximo audit weekly", at="Logs joined to Maximo audit"),
+       N("Write caps and alerts", at="Write caps and alerts"),
+       N("Named owner per agent", at="a named owner for every agent")]},
+     cards("Still on Maximo 7.6.1? Start Now", [
+       ("Inventory integrations and API keys", "", "Inventory your integrations", "blue"),
+       ("Tidy object structures", "", "tidy your object structures"),
+       ("Catalogue scripts", "", "catalogue your scripts"),
+       ("Name an AI governance owner", "", "name an AI governance owner", "green")], cols=2, start="A question we often hear")]}},
+
+ {"id": "09", "chapter": "Three Takeaways", "bar": "Takeaways", "narration":
+  "Identity first. Hints are not controls. And MCP is the plug, not the plan. The full article has every table and dated source. "
+  "The voice in this video is AI-generated. Examples are synthetic, and features and protocol revisions change often: always validate with IBM's documentation, the MCP specification and your own testing.",
+  "visual": cards("Three Takeaways", [
+     ("Identity first", "Per-user tokens for writes", "Identity first", "blue"),
+     ("Hints are not controls", "Test host approval", "Hints are not controls", "red"),
+     ("MCP is the plug, not the plan", "The design is yours", "MCP is the plug", "green")])},
 
  end_sec("AI92", 2),
 ]

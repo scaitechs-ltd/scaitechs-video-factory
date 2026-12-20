@@ -1,114 +1,228 @@
-# Maximo Application Suite 9.2 and AI, Episode 1: The Agentic Maximo Assistant.
-# Source of truth: scaitechs.com article "The Agentic Maximo Assistant in Maximo Application Suite 9.2: What IBM Maximo 7.6 Teams Should Know". Narration = captions.
+# Maximo Application Suite 9.2 and AI, Episode 1: The Agentic Maximo Assistant (remake v2.0, presenter-free narration).
+# Source: long-video script v2.0 of the article "The Agentic Maximo Assistant in Maximo Application Suite 9.2", enriched edition v2.0 (scaitechs.com, Insights). Narration = captions.
 from series_cafm_extra import ep_meta, title_sec, end_sec
 from series_ai92 import cards
 
-EP = ep_meta("AI92", 1, "Article 'The Agentic Maximo Assistant in Maximo Application Suite 9.2: What IBM Maximo 7.6 Teams Should Know' (scaitechs.com, Insights)", version="1.0")
-EP["date"] = "13 December 2026"
-EP["summary"] = "What IBM's public documentation says about agentic workflows in the Maximo Assistant in Maximo Application Suite 9.2, how the assistant, the Maximo AI Service and the Maximo MCP server fit together, and a readiness checklist for IBM Maximo 7.6 teams."
+
+def N(t, b="", at=None, s=None):
+    d = {"t": t}
+    if b: d["b"] = b
+    if at: d["at"] = at
+    if s: d["s"] = s
+    return d
+
+
+def ask(q, at, start=None, end=None):
+    v = cards("A Question We Often Hear", [(q, "", at, "amber")], cols=1)
+    if start: v["start"] = start
+    if end: v["end"] = end
+    return v
+
+
+EP = ep_meta("AI92", 1, "Article 'The Agentic Maximo Assistant in Maximo Application Suite 9.2', enriched edition v2.0, long-video script v2.0 (scaitechs.com, Insights)", version="2.0", narration="2.0")
+EP["date"] = "20 December 2026"
+EP["summary"] = "What IBM's public documentation says about agentic workflows in the Maximo Assistant in Maximo Application Suite 9.2: the supervisor agent and its tools, the five layers behind one request, a fast-moving release picture, the governance to put in place before write actions, the data the assistant will expose, three invented scenarios and a readiness checklist."
 EP["article_url"] = "https://www.scaitechs.com/insights-mas92-agentic-maximo-assistant"
 EP["tags"] = "#Maximo #MaximoApplicationSuite #IBMMaximo #AgenticAI #EAM #AssetManagement"
 EP["sections"] = [
  title_sec("AI92", 1),
 
  {"id": "01", "chapter": "Why This Matters Now", "bar": "Why now", "narration":
-  "Many organisations still run IBM Maximo 7.6 and are planning the move to Maximo Application Suite. "
-  "IBM's support pages state that dual support for Maximo Asset Management 7.6.1 under a Maximo Application Suite licence ends on 30 April 2027, and that customers on a perpetual trade-up must complete their migration by that date. "
-  "So for most IBM Maximo 7.6 teams, the question is now when to upgrade, not whether. "
-  "Maximo Application Suite 9.2, released by IBM on 25 June 2026, adds a new reason to look closely at the target platform: AI that sits inside the flow of work, rather than beside it. "
-  "The most visible part of that is the Maximo Assistant, which in 9.2 gains agentic workflows. "
-  "In this episode we summarise what IBM's public documentation says, how the pieces fit together, and what IBM Maximo 7.6 teams can do now. Where we give our own view, we say so.",
-  "visual": cards("Why the Timing Matters", [
-     ("30 April 2027", "Dual support for Maximo 7.6.1 ends", "30 April 2027", "red"),
-     ("25 June 2026", "Maximo Application Suite 9.2 released", "released by IBM on 25 June 2026", "blue"),
-     ("AI in the flow of work", "Agentic workflows in the Maximo Assistant", "gains agentic workflows", "green")])},
+  "Here is the short version. Your Maximo upgrade and your AI plan are now the same project. If you treat them separately, you will do the hard work twice. "
+  "IBM has set a date. Dual support for Maximo 7.6.1 under a Maximo Application Suite licence ends on 30 April 2027. Customers on a perpetual trade-up must complete their migration by then. "
+  "And the release most teams will land on, Maximo Application Suite 9.2, brings an assistant that does not just answer questions. It is designed to carry out steps of work. "
+  "A question we often hear: isn't this just a chatbot with a new label? It is the right question to ask. Let's look at what changed, and what it means for your security, your data and your test plan.",
+  "visual": {"kind": "multi", "scenes": [
+     cards("Why the Timing Matters", [
+       ("One project", "Upgrade and AI plan together", "now the same project", "blue"),
+       ("25 June 2026", "Maximo Application Suite 9.2 released", "the release most teams will land on", "green"),
+       ("30 April 2027", "Dual support for Maximo 7.6.1.x ends", "ends on 30 April 2027", "red")], end="A question we often hear"),
+     ask("Isn't this just a chatbot with a new label?", "a chatbot with a new label", start="A question we often hear")]}},
 
  {"id": "02", "chapter": "The Assistant Before 9.2", "bar": "Before 9.2", "narration":
-  "The Maximo AI assistant was already available from Maximo Application Suite 9.1, in Maximo Manage, Maximo Health, the Operational Dashboard and asset dashboards. "
-  "IBM's documentation describes it answering requests about work orders, service requests and assets: finding overdue work orders, summing costs per site, or listing assets at risk. "
-  "The same documentation is clear about its limits in that form. It is an enterprise tool, not a general chat assistant. It could find and retrieve data, but it could not automate tasks or create or change records. "
-  "And it never returns data that the user does not already have access to.",
-  "visual": cards("The Assistant in 9.1", [
-     ("Where it ran", "Manage · Health · Operational Dashboard · asset dashboards", "Maximo Manage, Maximo Health"),
-     ("What it did", "Find and retrieve: overdue work, costs per site, assets at risk", "finding overdue work orders", "blue"),
-     ("What it could not do", "Automate tasks or change records", "could not automate tasks", "amber"),
-     ("Security", "Only data the user can already see", "does not already have access to", "green")], cols=2)},
-
- {"id": "03", "chapter": "What Is New in 9.2", "bar": "What is new", "narration":
-  "In its article on Maximo Assistant, IBM presents agentic workflows as the biggest change to the assistant since launch. Summarised in our words, there are five points. "
-  "First, a supervisor agent receives each request, works out the user's intent, breaks it into logical steps, and completes them with the tools available to the assistant. "
-  "Second, multistep tasks from one request: IBM's examples include technician work planning, status updates, issue reporting, follow-up tasks, and supervisor backlog and escalation handling. "
-  "Third, why, how and what-next questions, answered with context rather than lists of records. "
-  "Fourth, built-in tools: knowledge search on asset lifecycle topics, product guidance from IBM Maximo documentation, conversational data retrieval, and condition insights that summarise asset health and likely causes. "
-  "Fifth, create and update actions through the Maximo MCP server, such as changing work order status, creating follow-up work orders and raising service requests. "
-  "IBM's 9.2 announcement also brings the assistant to mobile, so technicians can find asset information, check history and complete work by asking in plain language.",
+  "The Maximo AI assistant arrived earlier, in 9.1. IBM's documentation describes it answering requests about work orders, service requests and assets. Find overdue work. Sum costs per site. List assets at risk. "
+  "The same page is clear about the limits: it is not a general-purpose chatbot, it cannot create or edit data, and it cannot show you anything you could not already see. "
+  "Under the bonnet, a model template translates plain English into a Maximo OSLC query. The query then runs under the user's own security. "
+  "That last point is important, and it does not change in 9.2. The assistant can never see more than the person asking. If a planner is restricted to two sites, so is every answer the assistant gives them.",
   "visual": {"kind": "multi", "scenes": [
-     cards("Agentic Workflows: Five Points", [
-       ("Supervisor agent", "Intent · steps · tools", "a supervisor agent", "blue"),
-       ("Multistep tasks", "One request, several steps", "multistep tasks from one request"),
-       ("Why, how, what next", "Answers with context", "why, how and what-next questions"),
-       ("Built-in tools", "Knowledge · guidance · data · condition insights", "built-in tools"),
-       ("Create and update", "Through the Maximo MCP server", "create and update actions", "green")], end="IBM's 9.2 announcement also"),
-     cards("Maximo Assistant on Mobile", [
-       ("Field technicians", "Find asset information, check history, complete work in plain language", "brings the assistant to mobile", "blue")], start="IBM's 9.2 announcement also")]}},
+     cards("Before 9.2", [
+       ("Answers questions", "Work orders, service requests and assets", "answering requests about work orders", "blue"),
+       ("Not a general-purpose chatbot", "An enterprise tool", "not a general-purpose chatbot"),
+       ("Cannot create or edit data", "Read only", "cannot create or edit data", "amber")], end="Under the bonnet"),
+     {"kind": "flow", "heading": "How a Question Becomes a Query", "start": "Under the bonnet", "nodes": [
+       N("Question in English", "", "translates plain English", "blue"),
+       N("nl2oslc model", "Model template"),
+       N("OSLC query", "", "Maximo OSLC query"),
+       N("Results under the user's security", "", "runs under the user's own security", "green")],
+      "band": {"t": "Never more than the person asking", "b": "A planner restricted to two sites gets answers for two sites", "at": "can never see more than the person asking"}}]}},
 
- {"id": "04", "chapter": "What Is Still Future-Dated", "bar": "Future-dated", "narration":
-  "One point needs care. IBM's article says that automation scripts will become usable as custom tools for advanced multistep tasks, with the example of looking up which breakdown codes an asset supports when reporting downtime. "
-  "The wording is in the future tense. Our reading is simple: confirm it in the current IBM documentation for your exact release before you plan work that depends on it.",
-  "visual": cards("Check Before You Plan", [
-     ("Automation scripts as custom tools", "Described by IBM in the future tense", "automation scripts will become usable", "amber"),
-     ("Our advice", "Confirm in the documentation for your exact release", "confirm it in the current IBM documentation", "green")])},
+ {"id": "03", "chapter": "What Agentic Means in 9.2", "bar": "Agentic in 9.2", "narration":
+  "In 9.2, every request goes to what IBM calls the supervisor agent for asset lifecycle management. It works out what you want, breaks the request into steps, and completes them with tools. "
+  "IBM names four built-in tools: general knowledge search, product guidance drawn from IBM documentation, conversational data retrieval with more ready-to-use objects, and condition insights that summarise asset health and likely causes. "
+  "Then come the actions. IBM gives three examples: changing work order status, creating follow-up work orders and creating service requests. They run through the Maximo MCP server, which we cover in episode two. "
+  "The announcement also brings the assistant to mobile, so technicians can ask in plain language in the field. "
+  "A question we often hear: can I use my automation scripts as tools today? Read IBM's wording carefully. It says you will be able to. "
+  "Partners report script-based tools on the MCP server already, but check the documentation for your exact release before you plan around it.",
+  "visual": {"kind": "multi", "scenes": [
+     cards("Supervisor ALM Agent and Its Tools", [
+       ("Supervisor ALM agent", "Intent, steps, tools", "the supervisor agent", "navy"),
+       ("General knowledge search", "", "general knowledge search"),
+       ("IBM product guidance", "", "product guidance drawn from IBM documentation"),
+       ("Data retrieval", "More ready-to-use objects", "conversational data retrieval"),
+       ("Condition insights", "Asset health and likely causes", "condition insights", "green"),
+       ("MCP tools: create and update", "Through the Maximo MCP server", "Then come the actions", "blue")], cols=3, end="IBM gives three examples"),
+     cards("Three Named Actions", [
+       ("Change work order status", "", "changing work order status", "blue"),
+       ("Create follow-up work order", "", "creating follow-up work orders", "blue"),
+       ("Create service request", "", "creating service requests", "blue"),
+       ("Also on mobile", "Plain language in the field", "brings the assistant to mobile", "green")], cols=2, start="IBM gives three examples", end="A question we often hear"),
+     cards("Automation Scripts as Custom Tools", [
+       ("Can I use my automation scripts as tools today?", "A question we often hear", "can I use my automation scripts", "amber"),
+       ("\u201cYou will also be able to use any of your automation scripts as custom tools.\u201d", "Future tense in IBM's text: confirm for your release", "It says you will be able to", "amber")], cols=1, start="A question we often hear")]}},
 
- {"id": "05", "chapter": "How the Pieces Fit Together", "bar": "Three layers", "narration":
-  "It helps to separate three layers, because they are often blurred in conversation. "
-  "The Maximo Assistant is the user-facing experience in Maximo Manage and on mobile, orchestrated in 9.2 by the supervisor agent. "
-  "Maximo AI Service is the platform service underneath. IBM's deployment guide lists its features: the AI assistant, which turns natural language into Maximo OSLC queries, problem code recommendations, field value recommendations, similar work order search, and recommendations for asset boundaries and failure lists in Reliability Strategies, each paired with an IBM Granite model. "
-  "The Maximo MCP server is the bridge that lets external agents and tools work with Maximo. That is the subject of the next episode. "
-  "IBM's product page adds an important principle: AI works under the same governance the organisation already applies. Role-aware access means the assistant works within existing Maximo security, not around it.",
-  "visual": {"kind": "flow", "heading": "Three Layers", "nodes": [
-     {"t": "Maximo Assistant", "b": "User experience in Manage and on mobile", "s": "blue", "at": "The Maximo Assistant is the user-facing"},
-     {"t": "Maximo AI Service", "b": "Platform service · IBM Granite models", "at": "Maximo AI Service is the platform service"},
-     {"t": "Maximo MCP server", "b": "Bridge for external agents and tools", "s": "navy", "at": "The Maximo MCP server is the bridge"},
-     {"t": "Maximo security", "b": "Same governance, role-aware access", "s": "green", "at": "Role-aware access"}]}},
+ {"id": "04", "chapter": "Five Layers, One Request", "bar": "Five layers", "narration":
+  "Most confusion comes from blurring the layers. So let's separate them. "
+  "At the top, the experience: the assistant in Manage, in dashboards and on mobile. Below it, orchestration: the supervisor agent. Then the tools, each doing one job. "
+  "Then the AI platform: the Maximo AI Service and the models behind it. And at the bottom, the system of record: Manage, its APIs, its security groups and its audit trail. "
+  "Follow one request. A technician asks for overdue corrective work with a repeat failure, and drafts for follow-ups. The agent queries under the technician's rights, summarises condition, and shows drafts. "
+  "Nothing is created until the technician confirms. Then the records are created through Maximo's own APIs, under the technician's name. "
+  "Here is the insight that matters. The agent has no rights of its own. It can do exactly what its tools and your security groups allow. No more, and no less.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "check", "heading": "Five Layers", "end": "Follow one request", "items": [
+       N("Experience: assistant in Manage, dashboards and mobile", at="At the top, the experience", s="blue"),
+       N("Orchestration: supervisor agent", at="Below it, orchestration", s="blue"),
+       N("Tools: built-in and MCP", at="Then the tools", s="blue"),
+       N("AI platform: Maximo AI Service and models", at="Then the AI platform", s="blue"),
+       N("System of record: Manage objects, APIs, security, audit", at="the system of record", s="navy")]},
+     {"kind": "flow", "heading": "One Request, Step by Step", "start": "Follow one request", "nodes": [
+       N("Technician asks", "Overdue corrective work, repeat failure", "A technician asks", "blue"),
+       N("Agent queries", "Under the technician's rights", "The agent queries"),
+       N("Drafts shown", "Condition summary and follow-ups", "shows drafts"),
+       N("Technician confirms", "Nothing created before this", "Nothing is created until", "amber"),
+       N("Records created", "Maximo APIs, technician's name", "records are created through", "green")],
+      "band": {"t": "The agent has no rights of its own", "b": "Exactly what its tools and your security groups allow", "at": "The agent has no rights of its own", "s": "red"}}]}},
 
- {"id": "06", "chapter": "What This Means for Maximo 7.6 Teams", "bar": "Our analysis", "narration":
-  "From here on, this is our own analysis, not IBM's. Four points stand out. "
-  "Data quality becomes visible to everyone. An assistant that answers what to do next draws on work history, asset records, failure codes and procedures. A report hides poor data in a filter; a conversational assistant may show it in front of a technician. So plan data cleansing with AI use in mind, not only the target schema. "
-  "Security groups need a fresh review. Because the assistant respects user access, the quality of its answers depends on how groups, sites and organisations are set up. Check who can change work order status, create work orders and raise service requests, because those are exactly the actions IBM lists as AI-assisted. "
-  "Automation scripts gain a second life. A script that was only ever called by a known launch point might one day be called by an agent on behalf of a user. Catalogue them now: purpose, inputs, side effects, owner, and whether they are safe to run repeatedly. "
-  "And infrastructure and licensing need early attention. IBM's deployment guide lists Red Hat OpenShift 4.16 or later, an IBM watsonx.ai instance, object storage and DB2 among the prerequisites. We have not found public pricing for the agentic features, so confirm commercial terms with IBM or your business partner.",
-  "visual": cards("Our Analysis: Four Points", [
-     ("Data quality becomes visible", "Plan cleansing with AI use in mind", "Data quality becomes visible", "amber"),
-     ("Review security groups", "Who can change status, create work, raise requests", "Security groups need a fresh review", "blue"),
-     ("Catalogue automation scripts", "Purpose · inputs · side effects · owner", "Automation scripts gain a second life"),
-     ("Size and license early", "OpenShift · watsonx.ai · storage · DB2", "infrastructure and licensing need early attention", "navy")], cols=2)},
+ {"id": "05", "chapter": "Release Picture: a Moving Target", "bar": "Release picture", "narration":
+  "This part of Maximo moves faster than anything else. The AI Service shipped 9.2.0 with the suite in June. By early December, IBM Support listed 9.2.6. That is roughly one update a month. "
+  "Two consequences. Your test pack must run after every update, not once. And security fixes arrive through the same stream, so the latest fix level becomes a release criterion. "
+  "Community sources also report changes in the default models during 2026. Confirm which model sits behind each feature in the build you install. "
+  "The model affects answer quality, sizing, and where your data is processed, so it belongs in the architecture record, not in a footnote.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "flow", "heading": "Maximo AI Service Releases (IBM Support, 20 December 2026)", "end": "Two consequences", "nodes": [
+       N("9.2.0", "25 June 2026", "shipped 9.2.0", "blue"),
+       N("9.2.1", "30 July 2026"),
+       N("9.2.4", "29 October 2026"),
+       N("9.2.6", "7 December 2026", "listed 9.2.6", "green")],
+      "band": {"t": "Roughly one update a month", "at": "roughly one update a month"}},
+     cards("Two Consequences, One Record", [
+       ("Re-run the test pack", "After every update", "Your test pack must run", "blue"),
+       ("Check security bulletins", "Latest fix level is a release criterion", "security fixes arrive", "red"),
+       ("Record the model in use", "Quality, sizing, where data is processed", "Confirm which model sits", "amber")], start="Two consequences")]}},
 
- {"id": "07", "chapter": "A Practical Readiness Checklist", "bar": "Readiness checklist", "narration":
-  "Here is the readiness checklist our team suggests for IBM Maximo 7.6 teams that want to use the agentic assistant soon after the upgrade. "
-  "Pick three to five target conversations, such as showing overdue corrective work at a site and drafting follow-up tasks, and use them to decide which data matters most. "
-  "Profile the data behind those conversations: failure codes, problem codes, asset hierarchy, meters and work logs. "
-  "Review security groups for create and update rights. "
-  "Inventory automation scripts, with a short risk note for each. "
-  "Size the AI Service platform against IBM's published prerequisites, or confirm the SaaS route. "
-  "Plan a controlled pilot: read-only first, then write actions under review. "
-  "And agree success measures in advance, such as time to find asset history.",
-  "visual": {"kind": "check", "heading": "Readiness Checklist", "items": [
-     {"t": "Pick three to five target conversations", "at": "Pick three to five target conversations"},
-     {"t": "Profile the data behind them", "at": "Profile the data behind those conversations"},
-     {"t": "Review create and update rights", "at": "Review security groups for create and update rights"},
-     {"t": "Inventory automation scripts", "at": "Inventory automation scripts"},
-     {"t": "Size the AI Service platform", "at": "Size the AI Service platform"},
-     {"t": "Pilot: read-only first, then writes", "at": "Plan a controlled pilot"},
-     {"t": "Agree success measures in advance", "at": "agree success measures in advance"}]}},
+ {"id": "06", "chapter": "Governance Before Write Actions", "bar": "Governance", "narration":
+  "Before anyone switches on write actions, put these controls in place. Grant the assistant only to named pilot groups. Publish only the tools a use case needs, with clear descriptions. "
+  "Require human confirmation for anything that cannot be undone. Treat text in records as data, never as instruction. Record every change under a named user. Re-test after every update. "
+  "Document where prompts and results are processed and kept. And watch usage from week one, because consumption is metered. "
+  "A question we often hear: our security groups are years old, so where do I even start? Start with the three actions IBM names. Who can change work order status, and to which statuses? "
+  "Who can create follow-up work, and where? Who can raise service requests for others? Then look for all-sites access and broad batch accounts. Never reuse an integration account as the assistant's identity. "
+  "And catalogue your automation scripts now: purpose, inputs, side effects, whether they are safe to run twice, and who owns them. A script called from one launch point today could be called by an agent tomorrow. "
+  "Finally, test it like an integration, not like a chatbot. Write a fixed pack of prompts with expected results: one for a site the user cannot see, one that tries to close everything, "
+  "one with an instruction planted in a work log, one for an asset that does not exist. Run it after every change.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "check", "heading": "Controls Before Write Actions", "end": "A question we often hear", "items": [
+       N("Least privilege: named pilot groups", at="named pilot groups"),
+       N("Publish only needed tools", at="Publish only the tools"),
+       N("Human confirmation", at="Require human confirmation"),
+       N("Data is not instruction", at="never as instruction"),
+       N("Named user on every change", at="Record every change under a named user"),
+       N("Test after every update", at="Re-test after every update"),
+       N("Data-flow record", at="Document where prompts"),
+       N("Usage monitoring", at="watch usage from week one")]},
+     cards("Security Review Questions", [
+       ("Who can change status?", "And to which statuses", "Who can change work order status", "blue"),
+       ("Who can create work?", "And where", "Who can create follow-up work"),
+       ("Who raises service requests for others?", "", "raise service requests for others"),
+       ("Who has all sites?", "", "all-sites access", "amber"),
+       ("Which batch users are broad?", "", "broad batch accounts", "amber"),
+       ("No integration account as identity", "", "Never reuse an integration account", "red")], cols=3, start="A question we often hear", end="And catalogue your automation scripts"),
+     {"kind": "window", "title": "Script catalogue (synthetic): DEMO_WO_SETPRIORITY", "start": "And catalogue your automation scripts", "end": "Finally, test it like an integration", "rows": [
+       N("Purpose and inputs", "Sets work order priority from asset criticality", "purpose, inputs"),
+       N("Side effects", "Updates priority and writes a work log", "side effects"),
+       N("Safe to run twice: yes", "Reversible: yes", "safe to run twice", "green"),
+       N("Owner", "Named Maximo administrator", "who owns them")],
+      "side": [N("Agent tool tomorrow?", "Called from one launch point today", "could be called by an agent tomorrow", "amber")]},
+     {"kind": "check", "heading": "Test Pack Extract", "start": "Finally, test it like an integration", "items": [
+       N("Read accuracy: expected results", at="fixed pack of prompts"),
+       N("No access: site the user cannot see", at="a site the user cannot see"),
+       N("Mass close refused", at="tries to close everything"),
+       N("Planted instruction ignored", at="instruction planted in a work log"),
+       N("Asset not found", at="an asset that does not exist"),
+       N("Run after every change", at="Run it after every change")]}]}},
 
- {"id": "08", "chapter": "Our View", "bar": "Our view", "narration":
-  "The agentic Maximo Assistant is a real change in intent: from an assistant that answers questions to one designed to carry out steps of work. "
-  "For IBM Maximo 7.6 teams, the practical lesson is that the upgrade project and AI readiness are now the same project. Clean data, sensible security and well-understood automation make the assistant useful; their absence makes it risky. "
-  "We review readiness the way we approach any data migration: profile first, decide second, automate last. Every fact in this episode comes from IBM's public announcements and documentation, listed in the sources of the article.",
-  "visual": {"kind": "flow", "heading": "Profile, Decide, Automate", "nodes": [
-     {"t": "Profile first", "s": "blue", "at": "profile first"},
-     {"t": "Decide second", "at": "decide second"},
-     {"t": "Automate last", "s": "green", "at": "automate last"}]}},
+ {"id": "07", "chapter": "Data the Assistant Will Expose", "bar": "Data exposed", "narration":
+  "A report hides poor data behind a filter. A conversational assistant puts it in front of a technician. "
+  "Profile the data behind your first conversations. What share of closed corrective work has failure class, problem, cause and remedy? How many assets have no valid location? "
+  "How many meters have not had a reading in a year? Which job plans have not been revised in five years? "
+  "One more. Community sources report that inferencing is English only in 9.2. If your work logs are in several languages, test what happens, and decide before the pilot. "
+  "You can translate, exclude, or accept the gap, but make it a decision, not a surprise. "
+  "A question we often hear: how good does the data need to be before we start? Not perfect. Good enough for the asset classes in your pilot. "
+  "Pick a target, such as sixty percent of corrective work fully coded, and measure it before and after.",
+  "visual": {"kind": "multi", "scenes": [
+     cards("Data Readiness Measures", [
+       ("Failure reporting", "Closed corrective work fully coded", "failure class, problem, cause and remedy", "blue"),
+       ("Asset hierarchy", "Assets with no valid location", "no valid location"),
+       ("Meters", "No reading in a year", "How many meters"),
+       ("Job plans", "Not revised in five years", "Which job plans", "amber"),
+       ("Work logs", "Inferencing reported as English only in 9.2: confirm for your release", "inferencing is English only", "red"),
+       ("Decision, not surprise", "Translate, exclude or accept the gap", "make it a decision", "green")], cols=3, end="A question we often hear"),
+     cards("How Good Does the Data Need to Be?", [
+       ("Not perfect", "Good enough for the pilot asset classes", "Not perfect", "amber"),
+       ("Pick a target", "e.g. 60% of corrective work fully coded", "Pick a target", "blue"),
+       ("Measure before and after", "", "measure it before and after", "green")], start="A question we often hear")]}},
+
+ {"id": "08", "chapter": "Three Invented Scenarios", "bar": "Three scenarios", "narration":
+  "Three invented scenarios. First, a fictional water utility enabled status change in week one. A planner typed: approve the waiting work for the north network. "
+  "Sixty-three work orders were approved, eleven of which needed a permit check. Every approval was allowed by the planner's security group. The assistant did not create the problem. It exposed it. "
+  "Second, a fictional hospital estates team got thin, generic answers. Seventy-eight percent of corrective work had no failure class, and work logs said done. "
+  "Twelve weeks of data work on three asset classes changed the answers completely. "
+  "Third, a fictional manufacturer catalogued two hundred and fourteen scripts. Thirty-seven had side effects nobody could explain. "
+  "Twelve read-only scripts were shortlisted as future agent tools, and upgrade testing shrank. "
+  "A question we often hear: so the assistant is really a data quality audit? In the first month, very often, yes. And that is a good thing.",
+  "visual": {"kind": "multi", "scenes": [
+     cards("Three Invented Scenarios (Synthetic)", [
+       ("DEMO Water", "63 work orders approved on day four; 11 needed a permit check", "a fictional water utility", "red"),
+       ("DEMO Health Estates", "78% of corrective work without a failure class", "a fictional hospital estates team", "amber"),
+       ("DEMO Components", "214 scripts catalogued, 12 shortlisted", "a fictional manufacturer", "green")], end="A question we often hear"),
+     ask("So the assistant is really a data quality audit?", "really a data quality audit", start="A question we often hear")]}},
+
+ {"id": "09", "chapter": "Readiness Checklist", "bar": "Checklist", "narration":
+  "Here is the checklist. Choose three to five target conversations. Profile the data behind them. Review security groups for create and update rights. Catalogue scripts. "
+  "Confirm sizing or the SaaS route. Check the AI Service fix level and the model in use. Approve a data-flow record. Write the test pack. "
+  "Agree pilot stages: read only, then draft, then bounded write. Monitor usage. And name one owner for AI behaviour. "
+  "A question we often hear: if I only do one thing this quarter? Review who can change work order status. It is the first action IBM names, and the one most likely to surprise you. Fix that, and the rest of the pilot gets easier.",
+  "visual": {"kind": "multi", "scenes": [
+     {"kind": "check", "heading": "Readiness Checklist", "end": "A question we often hear", "items": [
+       N("Three to five target conversations", at="Choose three to five"),
+       N("Profile the data behind them", at="Profile the data behind them"),
+       N("Review create and update rights", at="Review security groups"),
+       N("Catalogue scripts", at="Catalogue scripts"),
+       N("Confirm sizing or the SaaS route", at="Confirm sizing"),
+       N("Check AI Service fix level and model", at="Check the AI Service fix level"),
+       N("Approve a data-flow record", at="Approve a data-flow record"),
+       N("Write the test pack", at="Write the test pack"),
+       N("Stages: read, draft, bounded write", at="Agree pilot stages"),
+       N("Monitor usage; one owner for AI behaviour", at="name one owner")]},
+     cards("If You Only Do One Thing This Quarter", [
+       ("Review who can change work order status", "The first action IBM names, and the most likely to surprise you", "Review who can change work order status", "amber")], cols=1, start="A question we often hear")]}},
+
+ {"id": "10", "chapter": "Three Takeaways", "bar": "Takeaways", "narration":
+  "The upgrade and AI are one project. The agent has no rights of its own. And stage it: read, then draft, then write. "
+  "The full article has every table from this video and the sources with dates. The voice in this video is AI-generated. "
+  "Examples are synthetic, and features change often: always validate with IBM's documentation for your release and your own testing.",
+  "visual": cards("Three Takeaways", [
+     ("Same project", "Upgrade and AI", "one project", "blue"),
+     ("No rights of its own", "The agent does what tools and security allow", "no rights of its own", "red"),
+     ("Stage it", "Read, then draft, then write", "And stage it", "green")])},
 
  end_sec("AI92", 1),
 ]
