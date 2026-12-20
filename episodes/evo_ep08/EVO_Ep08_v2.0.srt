@@ -1,0 +1,860 @@
+1
+00:00:00,000 --> 00:00:03,884
+MRI Evolution Deep Dives, episode eight:
+
+2
+00:00:03,884 --> 00:00:08,376
+A Microsoft Power BI Technician Dashboard for
+
+3
+00:00:08,376 --> 00:00:10,925
+MRI Evolution Users.
+
+4
+00:00:10,925 --> 00:00:15,366
+In episode seven we said an app is built for
+
+5
+00:00:15,366 --> 00:00:18,441
+doing one job at a time.
+
+6
+00:00:18,441 --> 00:00:21,943
+But engineers ask questions across many jobs.
+
+7
+00:00:21,943 --> 00:00:25,018
+What's on my list this week?
+
+8
+00:00:25,018 --> 00:00:26,384
+What's overdue?
+
+9
+00:00:26,384 --> 00:00:28,605
+How am I doing?
+
+10
+00:00:28,605 --> 00:00:33,815
+Today we build a small report that answers those in seconds.
+
+11
+00:00:33,815 --> 00:00:35,609
+One rule first.
+
+12
+00:00:35,609 --> 00:00:37,829
+The dashboard is read-only.
+
+13
+00:00:37,829 --> 00:00:41,331
+It never writes back to MRI Evolution.
+
+14
+00:00:41,331 --> 00:00:46,114
+Jobs are still received, updated and completed in the app.
+
+15
+00:00:46,114 --> 00:00:50,470
+The dashboard sits alongside it, never instead of it.
+
+16
+00:00:50,470 --> 00:00:52,776
+A question we often hear:
+
+17
+00:00:52,776 --> 00:00:57,132
+why not just use the dashboards MRI already provides?
+
+18
+00:00:57,132 --> 00:01:01,488
+Good question, and you should look at those first.
+
+19
+00:01:01,488 --> 00:01:03,282
+Let's start there.
+
+20
+00:01:03,282 --> 00:01:07,073
+MRI's public material on MRI Evolution version seven
+
+21
+00:01:07,073 --> 00:01:11,676
+mentions MRI Agora Insights dashboards and an AI assistant.
+
+22
+00:01:11,676 --> 00:01:15,918
+If they meet your engineers' needs within your licence,
+
+23
+00:01:15,918 --> 00:01:17,363
+use them.
+
+24
+00:01:17,363 --> 00:01:21,153
+An external report makes sense where you already
+
+25
+00:01:21,153 --> 00:01:25,847
+run Microsoft Power BI, need to combine other data, or
+
+26
+00:01:25,847 --> 00:01:28,735
+want one definition shared with existing
+
+27
+00:01:28,735 --> 00:01:30,179
+management reports.
+
+28
+00:01:30,179 --> 00:01:33,970
+Write down why you chose to build, and
+
+29
+00:01:33,970 --> 00:01:37,220
+revisit that decision at every upgrade.
+
+30
+00:01:37,220 --> 00:01:39,115
+Then five principles.
+
+31
+00:01:39,115 --> 00:01:40,108
+Read-only.
+
+32
+00:01:40,108 --> 00:01:43,899
+Personal by default: engineers see their own work,
+
+33
+00:01:43,899 --> 00:01:45,794
+supervisors their team.
+
+34
+00:01:45,794 --> 00:01:48,592
+Few visuals and clear numbers.
+
+35
+00:01:48,592 --> 00:01:52,293
+One definition per measure, matching management reporting.
+
+36
+00:01:52,293 --> 00:01:54,730
+And fresh enough to trust,
+
+37
+00:01:54,730 --> 00:01:58,882
+with the last refresh time on every page.
+
+38
+00:01:58,882 --> 00:02:02,224
+Our synthetic team has thirty-eight engineers and
+
+39
+00:02:02,224 --> 00:02:03,670
+five supervisors.
+
+40
+00:02:03,670 --> 00:02:06,018
+Workshops produce seven questions.
+
+41
+00:02:06,018 --> 00:02:09,812
+Engineers ask what's on my list, what's overdue,
+
+42
+00:02:09,812 --> 00:02:14,510
+which statutory tasks are due, how am I doing, and
+
+43
+00:02:14,510 --> 00:02:16,858
+which assets keep failing.
+
+44
+00:02:16,858 --> 00:02:19,297
+Supervisors ask who's overloaded, and
+
+45
+00:02:19,297 --> 00:02:22,549
+which jobs are about to breach.
+
+46
+00:02:22,549 --> 00:02:25,801
+Anything else waits for version two.
+
+47
+00:02:25,801 --> 00:02:28,692
+Then the definitions, on one page,
+
+48
+00:02:28,692 --> 00:02:31,944
+before anyone opens Power BI Desktop.
+
+49
+00:02:31,944 --> 00:02:36,099
+Overdue: open, with the target date before today.
+
+50
+00:02:36,099 --> 00:02:38,990
+First-time fix: no follow-on job, and
+
+51
+00:02:38,990 --> 00:02:42,784
+no repeat on the same asset and problem
+
+52
+00:02:42,784 --> 00:02:44,681
+within fourteen days.
+
+53
+00:02:44,681 --> 00:02:49,739
+Repeat failure: three or more reactive jobs in ninety days.
+
+54
+00:02:49,739 --> 00:02:54,346
+Breach watch: the next target falls within two hours.
+
+55
+00:02:54,346 --> 00:02:58,050
+They're the same definitions as episode six.
+
+56
+00:02:58,050 --> 00:03:00,862
+The report needs regular job, asset,
+
+57
+00:03:00,862 --> 00:03:03,147
+location and engineer data.
+
+58
+00:03:03,147 --> 00:03:05,959
+MRI's public G-Cloud listing describes grid
+
+59
+00:03:05,959 --> 00:03:09,650
+exports to CSV and Excel, XML export, and
+
+60
+00:03:09,650 --> 00:03:11,495
+documented web services.
+
+61
+00:03:11,495 --> 00:03:12,989
+Agree a supported,
+
+62
+00:03:12,989 --> 00:03:17,119
+read-only route with MRI and your own IT team,
+
+63
+00:03:17,119 --> 00:03:20,810
+land the extracts in a staging area, and
+
+64
+00:03:20,810 --> 00:03:25,731
+document who owns it and what happens when it fails.
+
+65
+00:03:25,731 --> 00:03:27,576
+Now the arithmetic.
+
+66
+00:03:27,576 --> 00:03:30,388
+Microsoft documents up to eight scheduled
+
+67
+00:03:30,388 --> 00:03:33,640
+refreshes a day on shared capacity, and
+
+68
+00:03:33,640 --> 00:03:36,012
+up to forty-eight on Premium,
+
+69
+00:03:36,012 --> 00:03:39,176
+Premium Per User or Fabric capacity.
+
+70
+00:03:39,176 --> 00:03:43,306
+Two-hourly in working hours is six refreshes: it fits,
+
+71
+00:03:43,306 --> 00:03:45,151
+with two spare.
+
+72
+00:03:45,151 --> 00:03:48,842
+Hourly from seven till six is twelve, and
+
+73
+00:03:48,842 --> 00:03:51,127
+needs the bigger capacity.
+
+74
+00:03:51,127 --> 00:03:55,609
+A question we often hear: is two-hourly fresh enough?
+
+75
+00:03:55,609 --> 00:03:57,454
+For planning, yes.
+
+76
+00:03:57,454 --> 00:03:59,299
+For emergencies, no.
+
+77
+00:03:59,299 --> 00:04:01,672
+That's why every page says:
+
+78
+00:04:01,672 --> 00:04:05,275
+use the app for live job updates.
+
+79
+00:04:05,275 --> 00:04:09,400
+A star-shaped model keeps it fast and easy to maintain.
+
+80
+00:04:09,400 --> 00:04:12,788
+One jobs fact table, one row per job.
+
+81
+00:04:12,788 --> 00:04:15,882
+Sites, assets, engineers and a calendar around it,
+
+82
+00:04:15,882 --> 00:04:18,902
+each filtering jobs in one direction only.
+
+83
+00:04:18,902 --> 00:04:21,259
+Bidirectional filters make security and performance
+
+84
+00:04:21,259 --> 00:04:23,542
+much harder to reason about.
+
+85
+00:04:23,542 --> 00:04:26,636
+Add a one-row table stamped at every refresh,
+
+86
+00:04:26,636 --> 00:04:30,761
+so each page can say how fresh the data is.
+
+87
+00:04:30,761 --> 00:04:33,855
+And mark the calendar as a date table,
+
+88
+00:04:33,855 --> 00:04:36,212
+with weeks starting on a Monday,
+
+89
+00:04:36,212 --> 00:04:38,495
+because that's how supervisors plan.
+
+90
+00:04:38,495 --> 00:04:41,221
+We'll test everything against eleven synthetic jobs,
+
+91
+00:04:41,221 --> 00:04:43,872
+frozen at noon on a Wednesday.
+
+92
+00:04:43,872 --> 00:04:46,966
+Two engineers, a lift with a history, a
+
+93
+00:04:46,966 --> 00:04:49,323
+pump with a repeat call, and
+
+94
+00:04:49,323 --> 00:04:52,711
+one urgent job about to hit its target.
+
+95
+00:04:52,711 --> 00:04:55,805
+Small enough to check with a pencil, and
+
+96
+00:04:55,805 --> 00:04:58,825
+awkward enough to catch the usual mistakes.
+
+97
+00:04:58,825 --> 00:05:01,022
+The measures are short.
+
+98
+00:05:01,022 --> 00:05:05,416
+Overdue counts open jobs with a target date before today,
+
+99
+00:05:05,416 --> 00:05:08,880
+ignoring any calendar filter on the page.
+
+100
+00:05:08,880 --> 00:05:11,584
+Due today, emergency and urgent, and
+
+101
+00:05:11,584 --> 00:05:14,626
+breach watch follow the same pattern.
+
+102
+00:05:14,626 --> 00:05:17,330
+Response compliance counts only jobs whose
+
+103
+00:05:17,330 --> 00:05:19,189
+target has already passed,
+
+104
+00:05:19,189 --> 00:05:24,006
+so a job that arrived early but isn't due yet doesn't
+
+105
+00:05:24,006 --> 00:05:26,625
+count until its target falls.
+
+106
+00:05:26,625 --> 00:05:30,597
+First-time fix uses two helper columns: has follow-on, and
+
+107
+00:05:30,597 --> 00:05:33,216
+has repeat within fourteen days.
+
+108
+00:05:33,216 --> 00:05:37,187
+One technical tip: in those columns, scan named columns,
+
+109
+00:05:37,187 --> 00:05:39,384
+not the whole table.
+
+110
+00:05:39,384 --> 00:05:42,933
+Two columns that each scan the whole table
+
+111
+00:05:42,933 --> 00:05:47,665
+depend on each other, and you get a circular dependency.
+
+112
+00:05:47,665 --> 00:05:50,707
+Now the habit that saves you.
+
+113
+00:05:50,707 --> 00:05:54,679
+Before publishing, work the answers out by hand, and
+
+114
+00:05:54,679 --> 00:05:55,608
+compare.
+
+115
+00:05:55,608 --> 00:05:59,157
+For engineer one: four open jobs, one overdue,
+
+116
+00:05:59,157 --> 00:06:00,932
+one due today.
+
+117
+00:06:00,932 --> 00:06:03,636
+Response compliance: four targets have passed,
+
+118
+00:06:03,636 --> 00:06:06,678
+three were met, seventy-five per cent.
+
+119
+00:06:06,678 --> 00:06:09,804
+First-time fix: five completed reactive jobs; the
+
+120
+00:06:09,804 --> 00:06:14,198
+pump job had a repeat call a week later, and
+
+121
+00:06:14,198 --> 00:06:17,240
+the lift job needed a follow-on.
+
+122
+00:06:17,240 --> 00:06:20,704
+Three out of five, sixty per cent.
+
+123
+00:06:20,704 --> 00:06:23,324
+One repeat-failure asset: the lift.
+
+124
+00:06:23,324 --> 00:06:25,943
+One job on breach watch.
+
+125
+00:06:25,943 --> 00:06:30,253
+A question we often hear: what about time zones?
+
+126
+00:06:30,253 --> 00:06:32,450
+We're in the UK.
+
+127
+00:06:32,450 --> 00:06:37,604
+In the Power BI service, today and now run on UTC.
+
+128
+00:06:37,604 --> 00:06:39,041
+In summer, a
+
+129
+00:06:39,041 --> 00:06:42,167
+report opened at half past midnight still
+
+130
+00:06:42,167 --> 00:06:43,942
+thinks it's yesterday.
+
+131
+00:06:43,942 --> 00:06:46,223
+Convert timestamps in staging, and
+
+132
+00:06:46,223 --> 00:06:50,110
+test at midnight and on both clock-change weekends.
+
+133
+00:06:50,110 --> 00:06:52,317
+Microsoft Power BI's row-level security
+
+134
+00:06:52,317 --> 00:06:54,851
+restricts what each user sees.
+
+135
+00:06:54,851 --> 00:06:57,876
+Dynamic security with the user principal name,
+
+136
+00:06:57,876 --> 00:07:00,901
+which Microsoft calls the most common approach,
+
+137
+00:07:00,901 --> 00:07:05,152
+filters the engineers table to the person signed in, and
+
+138
+00:07:05,152 --> 00:07:08,912
+the relationship carries that filter to their jobs.
+
+139
+00:07:08,912 --> 00:07:12,673
+Supervisors are filtered by the supervisor column instead.
+
+140
+00:07:12,673 --> 00:07:16,842
+Test every role with view as role before publishing.
+
+141
+00:07:16,842 --> 00:07:19,785
+Engineer seven should see one job.
+
+142
+00:07:19,785 --> 00:07:24,363
+Their supervisor should see five open jobs across the team.
+
+143
+00:07:24,363 --> 00:07:26,897
+And read this line twice.
+
+144
+00:07:26,897 --> 00:07:29,840
+Row-level security applies to viewers only.
+
+145
+00:07:29,840 --> 00:07:32,047
+In one synthetic case, a
+
+146
+00:07:32,047 --> 00:07:35,072
+team added all forty-three users as workspace
+
+147
+00:07:35,072 --> 00:07:37,688
+members "to make access easier", and
+
+148
+00:07:37,688 --> 00:07:40,631
+every engineer could see everyone's performance.
+
+149
+00:07:40,631 --> 00:07:43,655
+Distribute through an app, as viewers, and
+
+150
+00:07:43,655 --> 00:07:47,498
+keep the workspace for the people who build and
+
+151
+00:07:47,498 --> 00:07:49,214
+maintain the report.
+
+152
+00:07:49,214 --> 00:07:51,422
+A question we often hear:
+
+153
+00:07:51,422 --> 00:07:55,182
+but engineers asked to see the team average.
+
+154
+00:07:55,182 --> 00:07:57,307
+Doesn't security hide it?
+
+155
+00:07:57,307 --> 00:08:01,477
+It does, if you calculate it from secured rows.
+
+156
+00:08:01,477 --> 00:08:04,910
+Use a small pre-aggregated table of team figures,
+
+157
+00:08:04,910 --> 00:08:06,300
+secured by team,
+
+158
+00:08:06,300 --> 00:08:10,142
+so engineers see the team average and never a
+
+159
+00:08:10,142 --> 00:08:11,450
+named colleague.
+
+160
+00:08:11,450 --> 00:08:14,759
+Microsoft's guidance for mobile layouts is clear.
+
+161
+00:08:14,759 --> 00:08:18,471
+Put the most important visuals at the top.
+
+162
+00:08:18,471 --> 00:08:21,860
+Don't place visuals side by side, except cards,
+
+163
+00:08:21,860 --> 00:08:23,555
+KPIs and buttons.
+
+164
+00:08:23,555 --> 00:08:26,944
+Keep fonts at nine points or larger, and
+
+165
+00:08:26,944 --> 00:08:30,253
+drop gridlines and legends that add nothing.
+
+166
+00:08:30,253 --> 00:08:34,449
+Four pages for engineers: my work today, my statutory PPM,
+
+167
+00:08:34,449 --> 00:08:36,951
+my performance, and repeat failures.
+
+168
+00:08:36,951 --> 00:08:41,067
+Two more for supervisors: team workload, and breach watch.
+
+169
+00:08:41,067 --> 00:08:45,263
+Each page is built in the mobile layout at the
+
+170
+00:08:45,263 --> 00:08:49,379
+same time as the desktop one, not squeezed afterwards.
+
+171
+00:08:49,379 --> 00:08:53,979
+On the today page, the job list is sorted by priority,
+
+172
+00:08:53,979 --> 00:08:58,579
+then by target time, and each row shows the site, the
+
+173
+00:08:58,579 --> 00:09:00,677
+room and the asset.
+
+174
+00:09:00,677 --> 00:09:04,066
+One small touch engineers loved in the pilot:
+
+175
+00:09:04,066 --> 00:09:07,375
+tapping the address opens their maps app.
+
+176
+00:09:07,375 --> 00:09:12,089
+A four-week pilot with one supervisor and eight engineers.
+
+177
+00:09:12,089 --> 00:09:16,802
+Seven of eight opened the today page every morning.
+
+178
+00:09:16,802 --> 00:09:19,298
+The performance page caused anxiety,
+
+179
+00:09:19,298 --> 00:09:22,255
+so team averages were added, and
+
+180
+00:09:22,255 --> 00:09:26,045
+everyone agreed it's for coaching, not discipline.
+
+181
+00:09:26,045 --> 00:09:29,002
+After eight weeks across the team,
+
+182
+00:09:29,002 --> 00:09:31,036
+in this synthetic example,
+
+183
+00:09:31,036 --> 00:09:33,993
+real-time status updates rose from sixty-eight
+
+184
+00:09:33,993 --> 00:09:36,396
+to eighty-three per cent.
+
+185
+00:09:36,396 --> 00:09:41,202
+That's the real prize, because it improves every SLA report,
+
+186
+00:09:41,202 --> 00:09:43,605
+not just this one.
+
+187
+00:09:43,605 --> 00:09:45,546
+Built-in options evaluated.
+
+188
+00:09:45,546 --> 00:09:47,949
+Questions and definitions first.
+
+189
+00:09:47,949 --> 00:09:49,890
+Read-only route documented.
+
+190
+00:09:49,890 --> 00:09:51,831
+Refresh within capacity.
+
+191
+00:09:51,831 --> 00:09:54,234
+Star schema, one-way filters.
+
+192
+00:09:54,234 --> 00:09:56,637
+Measures validated by hand.
+
+193
+00:09:56,637 --> 00:09:58,578
+Time zones tested.
+
+194
+00:09:58,578 --> 00:10:00,981
+Roles tested, viewers only.
+
+195
+00:10:00,981 --> 00:10:03,846
+Phone layout on every page.
+
+196
+00:10:03,846 --> 00:10:06,804
+And success measures agreed before launch,
+
+197
+00:10:06,804 --> 00:10:09,669
+checked again after eight weeks.
+
+198
+00:10:09,669 --> 00:10:14,475
+If you do one thing, keep the validation table, and
+
+199
+00:10:14,475 --> 00:10:17,340
+run it after every change.
+
+200
+00:10:17,340 --> 00:10:19,345
+Definitions before visuals.
+
+201
+00:10:19,345 --> 00:10:22,304
+Validate your DAX by hand.
+
+202
+00:10:22,304 --> 00:10:25,741
+Viewers only, and every role tested.
+
+203
+00:10:25,741 --> 00:10:29,750
+The voice in this video is synthetic, and
+
+204
+00:10:29,750 --> 00:10:33,187
+all data and figures are invented.
+
+205
+00:10:33,187 --> 00:10:35,764
+This video is general information,
+
+206
+00:10:35,764 --> 00:10:38,723
+not professional or legal advice.
+
+207
+00:10:38,723 --> 00:10:42,733
+Always confirm details with official guidance and the
+
+208
+00:10:42,733 --> 00:10:44,260
+vendor's documentation.
+
+209
+00:10:44,260 --> 00:10:48,463
+Read the full article with the data model,
+
+210
+00:10:48,463 --> 00:10:52,666
+every measure in DAX and the validation table
+
+211
+00:10:52,666 --> 00:10:55,268
+at www.scaitechs.com, in Insights.
+
+212
+00:10:55,268 --> 00:10:58,470
+Next in the series, episode nine:
+
+213
+00:10:58,470 --> 00:11:02,072
+Client Portals With MRI Evolution Reach.
+
+214
+00:11:02,072 --> 00:11:05,175
+Subscribe to follow the series.
+
+215
+00:11:05,175 --> 00:11:07,276
+Thanks for watching.
+
