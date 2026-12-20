@@ -8,7 +8,11 @@ Engines (v2, 12 Dec 2026)
           Key and region come from the environment only (GitHub secrets AZURE_SPEECH_KEY, AZURE_SPEECH_REGION).
   kokoro  Kokoro-82M (Apache 2.0 open-weight model) run on the GitHub runner itself.
           No account, no key, no monthly limit. Default voice bm_george (British male).
-  auto    Azure while the month's metered usage covers the whole episode, otherwise Kokoro (default for
+  google  Google Cloud Text-to-Speech, Chirp 3: HD British voices (20 Dec 2026). First 1 million characters a month
+          free; metered as "google_chars", capped by GOOGLE_TTS_CAP (default 950000). Key from GOOGLE_TTS_API_KEY.
+          Presenters C1 (male) and C2 (female) in tools/voices.json, falling back to Kokoro M3 / F3.
+  auto    Azure while the month's metered usage covers the whole episode, then Google (only when GOOGLE_TTS_API_KEY
+          is set and its cap covers the whole episode), otherwise Kokoro (default for
           episodes with a "presenter"). Azure uses the voice matching the presenter's sex
           (tools/voices.json "azure_voices": Ryan male, Sonia female).
 
@@ -17,7 +21,8 @@ Which engine an episode uses
   episode.json "presenter": a house presenter code from tools/voices.json (M1, F1, M2, F2: blended voices),
            or "auto" to use the series' presenter (new series take the next code, alternating male/female).
   episode.json "kokoro_voice": alternatively a voice or blend, e.g. "bm_george" or "bm_george:0.6+bm_lewis:0.4"
-  episode.json "fallback": true lets an "azure" episode switch to Kokoro when the allowance is used up.
+  episode.json "fallback": true lets an "azure" episode switch to Google (key set, within its cap) or else Kokoro
+           when the allowance is used up, keeping the presenter's sex.
   One engine is chosen per episode run, never per part, so voices are never mixed inside a video.
 
 Allowance meter
@@ -384,13 +389,160 @@ def synth_gemini(ssml_path, mp3_path, voice):
                 break
     raise GeminiQuotaExhausted(last_err)
 
+# ---------------------------------------------------------------- Google Cloud Text-to-Speech, Chirp 3: HD (20 Dec 2026)
+# Free engine with native British voices: the first 1 million Chirp 3: HD characters a month are free; the meter
+# (status/tts_usage.json "google_chars") stops at GOOGLE_TTS_CAP (default 950000) so the free amount is never passed.
+# Key from the environment only (GitHub secret GOOGLE_TTS_API_KEY). Chirp 3: HD takes plain text (no <break> or
+# <phoneme>), so the text comes from ssml_segments() exactly as for Kokoro (same lexicon and pauses); Kokoro's inline
+# phonemes "[word](/.../)" become plain respellings the voice reads correctly.
+GOOGLE_TTS_URL = "https://texttospeech.googleapis.com/v1/text:synthesize"
+GOOGLE_MAX_BYTES = 4500          # API limit is 5000 bytes per request
+GOOGLE_SR = 24000
+GOOGLE_SAY = {                   # lower-case word -> what Chirp 3: HD is given instead
+    "db2": "D B 2",
+    "saas": "sass",
+    "sql server": "Sequel Server",
+    "postgresql": "Postgres Q L",
+    "mif": "Miff",
+}
+
+
+def google_plain(text):
+    return re.sub(r"\[([^\]]+)\]\(/[^)]*/\)", lambda m: GOOGLE_SAY.get(m.group(1).lower(), m.group(1)), text)
+
+
+def google_chunks(text, limit=GOOGLE_MAX_BYTES):
+    """Split text into pieces under `limit` UTF-8 bytes, on sentence boundaries (then commas, then words)."""
+    if len(text.encode("utf-8")) <= limit:
+        return [text] if text else []
+    out, cur = [], ""
+    for unit_re in (r"(?<=[.!?])\s+", r"(?<=[,;:])\s+", r"\s+"):
+        units = re.split(unit_re, text)
+        if all(len(u.encode("utf-8")) <= limit for u in units):
+            break
+    for u in units:
+        while len(u.encode("utf-8")) > limit:          # a single word longer than the limit (never in practice)
+            out.append(u[:limit // 4]); u = u[limit // 4:]
+        cand = (cur + " " + u).strip()
+        if len(cand.encode("utf-8")) <= limit:
+            cur = cand
+        else:
+            if cur: out.append(cur)
+            cur = u
+    if cur: out.append(cur)
+    return out
+
+
+def google_requests(ssml_path, max_chars=None):
+    """[(text_or_empty, pause_after)] exactly as sent: one request per text chunk, pauses as silence."""
+    out, total = [], 0
+    for text, pause in ssml_segments(ssml_path):
+        if max_chars and total >= max_chars:
+            break                                       # samples: stop after about max_chars characters
+        pieces = google_chunks(google_plain(text)) if text else []
+        if max_chars:
+            keep = []
+            for p in pieces:
+                if total >= max_chars: break
+                keep.append(p); total += len(p)
+            pieces = keep
+        for i, p in enumerate(pieces):
+            out.append((p, pause if i == len(pieces) - 1 else 0.0))
+        if not pieces:
+            out.append(("", pause))
+    return out
+
+
+def google_chars(ssml_path, max_chars=None):
+    return sum(len(t) for t, _ in google_requests(ssml_path, max_chars))
+
+
+def google_used():
+    return int(load_json(USAGE, {}).get(month(), {}).get("google_chars", 0))
+
+
+def add_google_usage(n):
+    data = load_json(USAGE, {})
+    m = data.setdefault(month(), {})
+    m["google_chars"] = int(m.get("google_chars", 0)) + n
+    m["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    save_json(USAGE, data)
+
+
+def _google_pcm(text, voice, key):
+    """One request; returns raw 16-bit mono PCM at GOOGLE_SR."""
+    import base64, io, wave
+    body = json.dumps({"input": {"text": text},
+                       "voice": {"languageCode": "en-GB", "name": voice},
+                       "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": GOOGLE_SR}}).encode("utf-8")
+    for attempt in range(6):
+        req = urllib.request.Request(GOOGLE_TTS_URL, data=body, method="POST", headers={
+            "x-goog-api-key": key, "Content-Type": "application/json", "User-Agent": "scaitechs-video-factory"})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                data = json.loads(r.read())
+            audio = base64.b64decode(data["audioContent"])
+            if audio[:4] == b"RIFF":
+                with wave.open(io.BytesIO(audio)) as w:
+                    if w.getframerate() != GOOGLE_SR or w.getsampwidth() != 2 or w.getnchannels() != 1:
+                        raise SystemExit(f"Google TTS returned {w.getframerate()} Hz / {w.getsampwidth() * 8} bit / "
+                                         f"{w.getnchannels()} ch, expected {GOOGLE_SR} Hz 16 bit mono")
+                    return w.readframes(w.getnframes())
+            return audio
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode(errors="replace")[:400]
+            if (e.code == 429 or e.code >= 500) and attempt < 5:
+                wait = 10 * 2 ** attempt; print(f"  Google TTS HTTP {e.code}, retrying in {wait}s", flush=True)
+                time.sleep(wait); continue
+            raise SystemExit(f"Google TTS failed with HTTP {e.code} (voice {voice}): {msg}")
+        except urllib.error.URLError as e:
+            if attempt < 5:
+                wait = 10 * 2 ** attempt; print(f"  Google TTS network error ({e.reason}), retrying in {wait}s", flush=True)
+                time.sleep(wait); continue
+            raise SystemExit(f"Google TTS unreachable: {e.reason}")
+        except (KeyError, ValueError) as e:
+            if attempt < 5:
+                time.sleep(10); continue
+            raise SystemExit(f"Google TTS: unexpected response ({e})")
+
+
+def synth_google(ssml_path, mp3_path, voice, max_chars=None, meter=True):
+    """Chirp 3: HD narration of one part. Returns (mp3_bytes, characters_sent)."""
+    import wave
+    key = os.environ.get("GOOGLE_TTS_API_KEY")
+    if not key:
+        raise SystemExit("GOOGLE_TTS_API_KEY is not set (GitHub repository secret).")
+    pcm, sent = [], 0
+    for text, pause in google_requests(ssml_path, max_chars):
+        if text:
+            pcm.append(_google_pcm(text, voice, key))
+            sent += len(text)
+            if meter:
+                add_google_usage(len(text))     # billed per request, so metered as soon as each one succeeds
+        if pause > 0:
+            pcm.append(b"\x00\x00" * int(GOOGLE_SR * pause))
+    if not sent:
+        raise SystemExit(f"{ssml_path}: nothing to say")
+    wav = tempfile.NamedTemporaryFile(suffix=".wav", delete=False).name
+    with wave.open(wav, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(GOOGLE_SR); w.writeframes(b"".join(pcm))
+    # Same container and loudness as Kokoro output (48 kHz mono MP3) so retime and render behave identically.
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+                    "-ar", "48000", "-ac", "1", "-b:a", "192k", mp3_path], check=True)
+    os.unlink(wav)
+    ph = os.path.splitext(mp3_path)[0] + ".phonemes.txt"
+    if os.path.exists(ph):
+        os.unlink(ph)   # no Kokoro phoneme log for this part (as for Azure)
+    return os.path.getsize(mp3_path), sent
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("episode"); ap.add_argument("--force", action="store_true")
     ap.add_argument("--all", action="store_true", help="record every SSML file, including old versions")
-    ap.add_argument("--engine", choices=["azure", "kokoro", "auto", "gemini"], help="override episode.json engine")
-    ap.add_argument("--voice", help="override the Kokoro voice")
+    ap.add_argument("--engine", choices=["azure", "kokoro", "auto", "gemini", "google"], help="override episode.json engine")
+    ap.add_argument("--voice", help="override the Kokoro voice (or google:<Chirp 3 HD voice>, gemini:<voice>)")
+    ap.add_argument("--max-chars", type=int, help="Google samples only: stop each part after about this many characters")
     ap.add_argument("--out-dir", help="write MP3s here instead of the episode's audio/ (samples; no hash or meter update)")
     ap.add_argument("--dry-run", action="store_true", help="show what would be recorded, call nothing")
     a = ap.parse_args()
@@ -419,8 +571,17 @@ def main():
     # --voice gemini:<Name> records a Gemini sample with that prebuilt voice.
     pres = cast.get("presenters", {}).get(kvoice, {})
     gvoice = None
+    # Google Chirp 3: HD presenters (C1/C2): engine google, Kokoro blend named in "fallback" when there is no key or the
+    # month's free characters would not cover the whole episode. --voice google:<voice> records a Google sample.
+    govoice = None
     if kvoice.startswith("gemini:"):
         gvoice = kvoice.split(":", 1)[1]; kvoice = "M3"; engine = "gemini"
+    elif kvoice.startswith("google:"):
+        govoice = kvoice.split(":", 1)[1]; kvoice = "M3"; engine = "google"
+    elif pres.get("engine") == "google":
+        govoice = pres.get("google_voice"); kvoice = pres.get("fallback", "F3" if sex == "female" else "M3")
+        if engine in ("auto", "google", "azure"):
+            engine = "google"
     elif pres.get("engine") == "gemini":
         gvoice = pres.get("gemini_voice"); kvoice = pres.get("fallback", "M3")
         if engine in ("auto", "gemini", "azure"):
@@ -428,8 +589,12 @@ def main():
     elif engine == "gemini":
         gvoice = "Sadaltager" if sex != "female" else "Erinome"
 
+    if not govoice:   # Google voice of the presenter's sex (tools/voices.json "google_voices")
+        govoice = cast.get("google_voices", {}).get(sex or "male",
+                  "en-GB-Chirp3-HD-Aoede" if sex == "female" else "en-GB-Chirp3-HD-Charon")
+
     def tag(eng):
-        return f"{eng}:{avoice if eng == 'azure' else (gvoice if eng == 'gemini' else kvoice)}"
+        return f"{eng}:" + {"azure": avoice, "gemini": gvoice, "google": govoice}.get(eng, kvoice)
 
     # Work out what needs recording before choosing the engine, so the choice covers the whole episode.
     todo = []
@@ -476,24 +641,46 @@ def main():
         print(f"Engine: {tag('gemini')}"); 
         for f, _ in pending("gemini"): print(f"would record {mp3(f)} with {tag('gemini')}")
         return
+    # Google Chirp 3: HD meter: the whole episode must fit inside the month's cap, otherwise Google is not used at all.
+    gcap = int(os.environ.get("GOOGLE_TTS_CAP", "950000"))
+    gused = google_used()
+    def google_ok():
+        if not os.environ.get("GOOGLE_TTS_API_KEY"):
+            return False, "GOOGLE_TTS_API_KEY not set"
+        gneed = sum(google_chars(f, a.max_chars) for f, _ in pending("google"))
+        if gused + gneed > gcap:
+            return False, f"Google allowance: {gused} used + {gneed} needed > cap {gcap}"
+        return True, f"Google allowance: {gused} used + {gneed} needed <= cap {gcap}"
+    if engine == "google":
+        ok, why = google_ok()
+        if not ok:
+            print(f"{why}; this episode uses Kokoro {kvoice}.", flush=True)
+            engine = "kokoro"
     if engine == "auto":
-        engine = "azure" if used + need_chars <= cap else "kokoro"
+        if used + need_chars <= cap:
+            engine = "azure"
+        else:
+            ok, why = google_ok()
+            engine = "google" if ok else "kokoro"
+            if ok: print(f"Azure allowance used up; {why}: this episode uses Google {govoice}.", flush=True)
     elif engine == "azure" and used + need_chars > cap:
         if cfg.get("fallback"):
-            print(f"Azure allowance: {used} used + {need_chars} needed > cap {cap}; this episode falls back to Kokoro.")
-            engine = "kokoro"
+            ok, why = google_ok()
+            engine = "google" if ok else "kokoro"
+            print(f"Azure allowance: {used} used + {need_chars} needed > cap {cap}; this episode falls back to "
+                  + (f"Google {govoice} ({why})." if ok else "Kokoro."))
         else:
             raise SystemExit(
                 f"Azure allowance: {used} characters used this month, {need_chars} needed, cap {cap}. "
                 f"Not recording, to avoid a half-recorded episode. Set \"fallback\": true or \"engine\": \"kokoro\" "
                 f"in episode.json, or wait for the monthly reset.")
-    print(f"Engine: {tag(engine)}  (Azure used this month: {used} / cap {cap})", flush=True)
+    print(f"Engine: {tag(engine)}  (Azure used this month: {used} / cap {cap}; Google: {gused} / cap {gcap})", flush=True)
 
     key, region = os.environ.get("AZURE_SPEECH_KEY"), os.environ.get("AZURE_SPEECH_REGION")
     if engine == "azure" and not a.dry_run and (not key or not region):
         raise SystemExit("AZURE_SPEECH_KEY and AZURE_SPEECH_REGION must be set (GitHub repository secrets).")
 
-    sent = 0
+    sent = gsent = 0
     for f, h in pending(engine):
         out = mp3(f)
         same = [g for g in allfiles if g != f and os.path.exists(mp3(g, os.path.join(a.episode, "audio")))
@@ -504,21 +691,24 @@ def main():
                 shutil.copyfile(mp3(same[0], os.path.join(a.episode, "audio")), out)
                 hashes[os.path.basename(out)] = {"hash": h, "engine": tag(engine)}
             print(f"copy (same text as {os.path.basename(same[0])}): {out}", flush=True); continue
-        n_chars = len(spoken(f))
+        n_chars = google_chars(f, a.max_chars) if engine == "google" else len(spoken(f))
         if a.dry_run:
-            print(f"would record {out} with {tag(engine)} ({n_chars} SSML characters)"); continue
+            print(f"would record {out} with {tag(engine)} ({n_chars} {'' if engine == 'google' else 'SSML '}characters)"); continue
         if engine == "azure":
             n = synth_azure(f, out, key, region, avoice)
             sent += n_chars
             if not a.out_dir:
                 add_azure_usage(n_chars)
+        elif engine == "google":
+            n, nsent = synth_google(f, out, govoice, a.max_chars)   # metered per request, samples included
+            gsent += nsent
         else:
             n = synth_kokoro(f, out, kvoice)
         if not a.out_dir:
             hashes[os.path.basename(out)] = {"hash": h, "engine": tag(engine)}
             save_json(hashes_path, hashes)
         print(f"ok {out} ({n // 1024} KB)", flush=True)
-    print(f"Azure characters sent this run: {sent}" + (" (dry run)" if a.dry_run else ""))
+    print(f"Azure characters sent this run: {sent}; Google characters sent: {gsent}" + (" (dry run)" if a.dry_run else ""))
 
 if __name__ == "__main__":
     main()
