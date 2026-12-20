@@ -1,0 +1,956 @@
+1
+00:00:00,000 --> 00:00:04,485
+Moving to Maximo Application Suite 9.2.
+
+2
+00:00:04,485 --> 00:00:10,963
+Episode one: moving Maximo 7.6.1.2 from ORACLE to DB2, and
+
+3
+00:00:10,963 --> 00:00:14,825
+the pitfalls that break Go-Live.
+
+4
+00:00:14,825 --> 00:00:18,160
+Here's the uncomfortable truth about database moves.
+
+5
+00:00:18,160 --> 00:00:21,087
+The data copy almost never fails.
+
+6
+00:00:21,087 --> 00:00:24,097
+What fails is everything around it: a
+
+7
+00:00:24,097 --> 00:00:27,106
+report that quietly drops a hundred people,
+
+8
+00:00:27,106 --> 00:00:29,709
+an escalation that stops escalating, a
+
+9
+00:00:29,709 --> 00:00:33,450
+search box that errors on the first morning.
+
+10
+00:00:33,450 --> 00:00:38,411
+Maximo itself is written to run on both ORACLE and DB2.
+
+11
+00:00:38,411 --> 00:00:43,453
+The trouble sits in the SQL people wrote by hand over the
+
+12
+00:00:43,453 --> 00:00:46,869
+years and stored as data: saved queries, conditions,
+
+13
+00:00:46,869 --> 00:00:48,984
+relationships, scripts and reports.
+
+14
+00:00:48,984 --> 00:00:52,725
+Today we'll find it, before it finds you.
+
+15
+00:00:52,725 --> 00:00:56,548
+A question we often hear: if Maximo supports both,
+
+16
+00:00:56,548 --> 00:00:59,964
+why not just copy the tables across and
+
+17
+00:00:59,964 --> 00:01:01,672
+switch the connection?
+
+18
+00:01:01,672 --> 00:01:03,868
+Because the copy succeeds, and
+
+19
+00:01:03,868 --> 00:01:08,422
+the problems arrive weeks later, one ticket at a time.
+
+20
+00:01:08,422 --> 00:01:10,130
+Let's see why.
+
+21
+00:01:10,130 --> 00:01:13,133
+IBM is clear on one point.
+
+22
+00:01:13,133 --> 00:01:16,636
+You can't upgrade an ORACLE-based Maximo into a
+
+23
+00:01:16,636 --> 00:01:20,056
+DB2-based Maximo Manage in the same step.
+
+24
+00:01:20,056 --> 00:01:23,476
+The platform change is a separate move.
+
+25
+00:01:23,476 --> 00:01:27,397
+Most teams we see choose to do it first,
+
+26
+00:01:27,397 --> 00:01:30,817
+on the same release, and upgrade afterwards.
+
+27
+00:01:30,817 --> 00:01:35,905
+One change at a time keeps every defect easy to explain.
+
+28
+00:01:35,905 --> 00:01:38,157
+The precondition everyone underestimates is
+
+29
+00:01:38,157 --> 00:01:40,743
+identical software on both sides.
+
+30
+00:01:40,743 --> 00:01:44,247
+Same release, same fix pack, same interim fixes,
+
+31
+00:01:44,247 --> 00:01:45,581
+same add-ons.
+
+32
+00:01:45,581 --> 00:01:50,336
+A target built from a slightly newer fix can carry a
+
+33
+00:01:50,336 --> 00:01:52,171
+different attribute definition, and
+
+34
+00:01:52,171 --> 00:01:56,425
+the move then fails on a column nobody touched.
+
+35
+00:01:56,425 --> 00:01:59,011
+The runbook has twelve steps.
+
+36
+00:01:59,011 --> 00:02:00,346
+Freeze configuration.
+
+37
+00:02:00,346 --> 00:02:03,766
+Build the DB2 database to IBM's guidance.
+
+38
+00:02:03,766 --> 00:02:06,852
+Let Maximo create the empty schema itself;
+
+39
+00:02:06,852 --> 00:02:10,272
+never translate ORACLE table definitions by hand.
+
+40
+00:02:10,272 --> 00:02:13,359
+Apply the same customisations, compare the metadata,
+
+41
+00:02:13,359 --> 00:02:16,028
+move the data, reset the sequences,
+
+42
+00:02:16,028 --> 00:02:18,280
+restore the database-specific system properties,
+
+43
+00:02:18,280 --> 00:02:20,949
+fix the stored SQL, refresh statistics,
+
+44
+00:02:20,949 --> 00:02:24,870
+run the Integrity Checker, reconcile with the business, and
+
+45
+00:02:24,870 --> 00:02:28,707
+rehearse the whole thing at least three times.
+
+46
+00:02:28,707 --> 00:02:32,210
+A question we often hear: three full rehearsals,
+
+47
+00:02:32,210 --> 00:02:33,962
+isn't that overkill?
+
+48
+00:02:33,962 --> 00:02:36,965
+The first rehearsal finds the problems.
+
+49
+00:02:36,965 --> 00:02:39,551
+The second proves the fixes.
+
+50
+00:02:39,551 --> 00:02:42,137
+The third proves the timing.
+
+51
+00:02:42,137 --> 00:02:47,225
+Skip one and you discover the timing on the cutover weekend.
+
+52
+00:02:47,225 --> 00:02:48,466
+First trap.
+
+53
+00:02:48,466 --> 00:02:51,646
+On ORACLE, an empty string is NULL.
+
+54
+00:02:51,646 --> 00:02:55,679
+On DB2, an empty string is a real value, and
+
+55
+00:02:55,679 --> 00:02:58,084
+NULL behaves differently in concatenation.
+
+56
+00:02:58,084 --> 00:02:59,015
+On ORACLE,
+
+57
+00:02:59,015 --> 00:03:03,048
+joining a first name to a missing last name still
+
+58
+00:03:03,048 --> 00:03:05,453
+gives you the first name.
+
+59
+00:03:05,453 --> 00:03:08,710
+On DB2, the whole result becomes NULL, and
+
+60
+00:03:08,710 --> 00:03:11,503
+the person disappears from the label.
+
+61
+00:03:11,503 --> 00:03:13,597
+In one synthetic example, a
+
+62
+00:03:13,597 --> 00:03:17,630
+workload report lost a hundred and forty of nine hundred
+
+63
+00:03:17,630 --> 00:03:20,035
+technicians after the first rehearsal.
+
+64
+00:03:20,035 --> 00:03:21,276
+Nothing errored.
+
+65
+00:03:21,276 --> 00:03:25,231
+The fix was simple: wrap each part in COALESCE.
+
+66
+00:03:25,231 --> 00:03:28,101
+Finding it was the hard part, and
+
+67
+00:03:28,101 --> 00:03:31,747
+it was found only because the team compared report
+
+68
+00:03:31,747 --> 00:03:34,927
+totals between the old and new systems.
+
+69
+00:03:34,927 --> 00:03:37,021
+A question we often hear:
+
+70
+00:03:37,021 --> 00:03:40,977
+how do I find every place that does this?
+
+71
+00:03:40,977 --> 00:03:43,847
+Search every stored SQL fragment and every
+
+72
+00:03:43,847 --> 00:03:46,329
+report for the double pipe, and
+
+73
+00:03:46,329 --> 00:03:49,121
+for comparisons with an empty string.
+
+74
+00:03:49,121 --> 00:03:53,077
+We'll list where those fragments live in chapter seven.
+
+75
+00:03:53,077 --> 00:03:56,406
+Dates cause more silent errors than anything else,
+
+76
+00:03:56,406 --> 00:03:59,656
+because wrong date logic usually returns rows.
+
+77
+00:03:59,656 --> 00:04:01,717
+Just the wrong ones.
+
+78
+00:04:01,717 --> 00:04:03,777
+Most translations are straightforward.
+
+79
+00:04:03,777 --> 00:04:05,838
+Sysdate becomes current timestamp.
+
+80
+00:04:05,838 --> 00:04:09,881
+Adding a day becomes plus one day, written out.
+
+81
+00:04:09,881 --> 00:04:12,338
+One isn't straightforward at all.
+
+82
+00:04:12,338 --> 00:04:17,173
+On ORACLE, subtracting two dates gives you a number of days.
+
+83
+00:04:17,173 --> 00:04:20,898
+On DB2, it gives you a timestamp duration: a
+
+84
+00:04:20,898 --> 00:04:23,831
+packed number of years, months, days, hours,
+
+85
+00:04:23,831 --> 00:04:25,495
+minutes and seconds.
+
+86
+00:04:25,495 --> 00:04:29,537
+One day comes back as one hundred, not one.
+
+87
+00:04:29,537 --> 00:04:32,866
+So an escalation that flags work orders open
+
+88
+00:04:32,866 --> 00:04:36,592
+for more than thirty days, translated word for word,
+
+89
+00:04:36,592 --> 00:04:40,317
+compares thirty with a number like one hundred, or
+
+90
+00:04:40,317 --> 00:04:43,963
+one thousand two hundred, and flags almost nothing.
+
+91
+00:04:43,963 --> 00:04:46,024
+No error, no warning.
+
+92
+00:04:46,024 --> 00:04:50,146
+The safe form moves the arithmetic to the other side:
+
+93
+00:04:50,146 --> 00:04:53,792
+report date earlier than now minus thirty days.
+
+94
+00:04:53,792 --> 00:04:55,932
+It's correct, and it's faster,
+
+95
+00:04:55,932 --> 00:05:00,767
+because the database can use the index on the date column.
+
+96
+00:05:00,767 --> 00:05:04,809
+A question we often hear: what about time zones?
+
+97
+00:05:04,809 --> 00:05:07,662
+Agree them before the first rehearsal.
+
+98
+00:05:07,662 --> 00:05:12,180
+If the old server ran on UK time and the new
+
+99
+00:05:12,180 --> 00:05:13,924
+database runs on UTC,
+
+100
+00:05:13,924 --> 00:05:16,857
+every record created after Go-Live is an
+
+101
+00:05:16,857 --> 00:05:18,918
+hour apart in summer.
+
+102
+00:05:18,918 --> 00:05:23,039
+Test a record created at half past midnight on the
+
+103
+00:05:23,039 --> 00:05:25,100
+night the clocks change.
+
+104
+00:05:25,100 --> 00:05:28,374
+Older where clauses still use ORACLE's plus
+
+105
+00:05:28,374 --> 00:05:30,675
+sign for outer joins.
+
+106
+00:05:30,675 --> 00:05:33,861
+DB2 accepts it today, with restrictions.
+
+107
+00:05:33,861 --> 00:05:37,578
+Rewrite to the standard left outer join whenever
+
+108
+00:05:37,578 --> 00:05:39,879
+you touch the statement.
+
+109
+00:05:39,879 --> 00:05:44,392
+It reads better and removes a dependency for good.
+
+110
+00:05:44,392 --> 00:05:46,250
+Hierarchies are next.
+
+111
+00:05:46,250 --> 00:05:49,879
+ORACLE's connect by walks parents and children.
+
+112
+00:05:49,879 --> 00:05:54,038
+On DB2 you'd need a compatibility setting we don't
+
+113
+00:05:54,038 --> 00:05:58,551
+recommend for the Maximo database, or a recursive query.
+
+114
+00:05:58,551 --> 00:06:00,941
+But for locations and assets,
+
+115
+00:06:00,941 --> 00:06:04,657
+there's a better answer already inside Maximo: the
+
+116
+00:06:04,657 --> 00:06:06,073
+ancestor tables.
+
+117
+00:06:06,073 --> 00:06:08,463
+LOCANCESTOR and ASSETANCESTOR hold every
+
+118
+00:06:08,463 --> 00:06:10,410
+parent of every record,
+
+119
+00:06:10,410 --> 00:06:15,011
+so everything under building B one becomes a simple join,
+
+120
+00:06:15,011 --> 00:06:16,870
+on any database.
+
+121
+00:06:16,870 --> 00:06:19,171
+Row limits change too.
+
+122
+00:06:19,171 --> 00:06:22,799
+Rownum becomes fetch first ten rows only.
+
+123
+00:06:22,799 --> 00:06:24,303
+And watch this:
+
+124
+00:06:24,303 --> 00:06:29,790
+an old ORACLE query that picks ten rows and then sorts them
+
+125
+00:06:29,790 --> 00:06:33,418
+can legitimately return different rows after conversion.
+
+126
+00:06:33,418 --> 00:06:36,693
+When a user says the list changed,
+
+127
+00:06:36,693 --> 00:06:39,879
+check this before raising a defect.
+
+128
+00:06:39,879 --> 00:06:44,392
+A question we often hear: and DECODE, NVL, DUAL?
+
+129
+00:06:44,392 --> 00:06:48,109
+Replace them with portable forms: COALESCE for NVL,
+
+130
+00:06:48,109 --> 00:06:53,064
+CASE for DECODE, and VALUES instead of selecting from dual.
+
+131
+00:06:53,064 --> 00:06:57,666
+One subtle point: DECODE treats two NULLs as equal, and
+
+132
+00:06:57,666 --> 00:06:59,082
+CASE doesn't.
+
+133
+00:06:59,082 --> 00:07:01,383
+Test the NULL inputs.
+
+134
+00:07:01,383 --> 00:07:05,204
+Now the difference your users will feel first.
+
+135
+00:07:05,204 --> 00:07:08,194
+On ORACLE, readers never block writers.
+
+136
+00:07:08,194 --> 00:07:12,513
+On DB2, locks are real, they live in memory, and
+
+137
+00:07:12,513 --> 00:07:14,756
+when the lock list fills,
+
+138
+00:07:14,756 --> 00:07:18,577
+row locks can escalate to a whole table.
+
+139
+00:07:18,577 --> 00:07:21,235
+In a synthetic hospital example, a
+
+140
+00:07:21,235 --> 00:07:25,886
+large month-end report ran at nine on the first morning.
+
+141
+00:07:25,886 --> 00:07:29,707
+Twenty minutes later, screens froze across three sites.
+
+142
+00:07:29,707 --> 00:07:32,781
+The report held locks, they escalated, and
+
+143
+00:07:32,781 --> 00:07:35,854
+the lock timeout was still minus one,
+
+144
+00:07:35,854 --> 00:07:38,844
+which on DB2 means wait forever.
+
+145
+00:07:38,844 --> 00:07:41,419
+Users didn't get an error.
+
+146
+00:07:41,419 --> 00:07:43,163
+They just waited.
+
+147
+00:07:43,163 --> 00:07:47,483
+Set a finite lock timeout, monitor escalations from day one,
+
+148
+00:07:47,483 --> 00:07:51,304
+and move heavy reports to a read-only standby.
+
+149
+00:07:51,304 --> 00:07:53,962
+IBM's performance guidance also discusses registry
+
+150
+00:07:53,962 --> 00:07:56,536
+settings that reduce lock contention.
+
+151
+00:07:56,536 --> 00:07:59,194
+Test them against your own workload;
+
+152
+00:07:59,194 --> 00:08:01,354
+don't copy them blindly.
+
+153
+00:08:01,354 --> 00:08:02,683
+Second: statistics.
+
+154
+00:08:02,683 --> 00:08:06,172
+A freshly loaded DB2 database has none, and
+
+155
+00:08:06,172 --> 00:08:07,916
+the optimiser guesses.
+
+156
+00:08:07,916 --> 00:08:12,152
+The migration looks slow, and people blame the platform.
+
+157
+00:08:12,152 --> 00:08:16,887
+Run stats on every table and index, rebind the packages, and
+
+158
+00:08:16,887 --> 00:08:19,462
+only then start performance testing.
+
+159
+00:08:19,462 --> 00:08:21,206
+Third: page sizes.
+
+160
+00:08:21,206 --> 00:08:24,612
+DB2 stores a row inside one page.
+
+161
+00:08:24,612 --> 00:08:28,100
+Wide, heavily customised tables need large pages, and
+
+162
+00:08:28,100 --> 00:08:31,589
+adding attributes later can fail if a table
+
+163
+00:08:31,589 --> 00:08:34,164
+already sits near the limit.
+
+164
+00:08:34,164 --> 00:08:38,400
+Check row widths before the move, and leave headroom.
+
+165
+00:08:38,400 --> 00:08:42,002
+Here's where ORACLE SQL hides inside Maximo.
+
+166
+00:08:42,002 --> 00:08:43,847
+Relationship where clauses.
+
+167
+00:08:43,847 --> 00:08:45,252
+Conditional expressions.
+
+168
+00:08:45,252 --> 00:08:48,415
+Saved queries and start centre KPIs.
+
+169
+00:08:48,415 --> 00:08:51,226
+Escalation conditions, table domains, security restrictions,
+
+170
+00:08:51,226 --> 00:08:54,037
+cron task parameters, automation scripts, and
+
+171
+00:08:54,037 --> 00:08:56,321
+BIRT report data sets.
+
+172
+00:08:56,321 --> 00:09:01,328
+All of it moves as data, so the move succeeds, and
+
+173
+00:09:01,328 --> 00:09:04,930
+the problem waits until someone uses it.
+
+174
+00:09:04,930 --> 00:09:09,849
+One search on the ORACLE source finds most of it.
+
+175
+00:09:09,849 --> 00:09:13,890
+Classify every hit: works unchanged, rewrite, or retire.
+
+176
+00:09:13,890 --> 00:09:18,019
+Do the rewrites on ORACLE, before the move, and
+
+177
+00:09:18,019 --> 00:09:19,864
+test them there.
+
+178
+00:09:19,864 --> 00:09:24,344
+That takes the work off the cutover critical path.
+
+179
+00:09:24,344 --> 00:09:28,825
+A question we often hear: what about the sequences?
+
+180
+00:09:28,825 --> 00:09:33,305
+MAXSEQUENCE lists every sequence and the table it feeds.
+
+181
+00:09:33,305 --> 00:09:34,798
+After the load,
+
+182
+00:09:34,798 --> 00:09:37,609
+every sequence must restart above the
+
+183
+00:09:37,609 --> 00:09:39,893
+highest value already used.
+
+184
+00:09:39,893 --> 00:09:42,265
+In one synthetic example, the
+
+185
+00:09:42,265 --> 00:09:45,867
+reset ran before the final delta load.
+
+186
+00:09:45,867 --> 00:09:49,117
+The first service request on Go-Live morning
+
+187
+00:09:49,117 --> 00:09:51,841
+failed with a duplicate key.
+
+188
+00:09:51,841 --> 00:09:56,409
+The rule: reset sequences as the very last data step,
+
+189
+00:09:56,409 --> 00:10:00,450
+add a safety margin, and keep the evidence.
+
+190
+00:10:00,450 --> 00:10:03,612
+One more that catches experienced teams.
+
+191
+00:10:03,612 --> 00:10:06,423
+Maximo keeps database-specific system properties, the
+
+192
+00:10:06,423 --> 00:10:09,586
+mxe.db family, in its own tables.
+
+193
+00:10:09,586 --> 00:10:14,066
+Copy them from ORACLE and DB2 receives ORACLE settings.
+
+194
+00:10:14,066 --> 00:10:19,073
+Export them from a clean DB2 install before the load, and
+
+195
+00:10:19,073 --> 00:10:20,918
+restore them after.
+
+196
+00:10:20,918 --> 00:10:24,959
+And check every attribute with search type text.
+
+197
+00:10:24,959 --> 00:10:28,122
+On ORACLE it used ORACLE Text.
+
+198
+00:10:28,122 --> 00:10:32,250
+On DB2 it needs text search set up, or
+
+199
+00:10:32,250 --> 00:10:34,974
+a switch to wildcard search.
+
+200
+00:10:34,974 --> 00:10:39,454
+Otherwise the description search fails on the first morning.
+
+201
+00:10:39,454 --> 00:10:41,960
+Let's bring it together.
+
+202
+00:10:41,960 --> 00:10:45,527
+Here's the checklist we'd want signed before
+
+203
+00:10:45,527 --> 00:10:48,033
+anyone switches the connection.
+
+204
+00:10:48,033 --> 00:10:51,022
+Identical software on both sides.
+
+205
+00:10:51,022 --> 00:10:54,974
+Every stored SQL fragment searched and classified.
+
+206
+00:10:54,974 --> 00:10:57,480
+Concatenations checked for NULL.
+
+207
+00:10:57,480 --> 00:11:00,950
+Date arithmetic rewritten with labelled durations.
+
+208
+00:11:00,950 --> 00:11:03,939
+Hierarchies moved to ancestor tables.
+
+209
+00:11:03,939 --> 00:11:06,445
+Search type text handled.
+
+210
+00:11:06,445 --> 00:11:09,915
+Lock timeout and escalation monitoring agreed.
+
+211
+00:11:09,915 --> 00:11:11,940
+Row widths checked.
+
+212
+00:11:11,940 --> 00:11:14,928
+Statistics refreshed and packages rebound.
+
+213
+00:11:14,928 --> 00:11:18,398
+Sequences reset after the final delta.
+
+214
+00:11:18,398 --> 00:11:22,350
+Database properties restored from a clean install.
+
+215
+00:11:22,350 --> 00:11:24,375
+Integrity Checker clean.
+
+216
+00:11:24,375 --> 00:11:29,773
+And every custom report compared on totals, not just opened.
+
+217
+00:11:29,773 --> 00:11:36,135
+A question we often hear: if I had to pick one habit?
+
+218
+00:11:36,135 --> 00:11:39,605
+Compare business answers, not row counts.
+
+219
+00:11:39,605 --> 00:11:44,136
+None of the failures we looked at today produced
+
+220
+00:11:44,136 --> 00:11:47,124
+an error during the move.
+
+221
+00:11:47,124 --> 00:11:52,137
+Every one was caught by asking the old and new
+
+222
+00:11:52,137 --> 00:11:55,125
+systems the same business question.
+
+223
+00:11:55,125 --> 00:11:57,209
+Same version first.
+
+224
+00:11:57,209 --> 00:12:00,781
+Find the SQL stored as data.
+
+225
+00:12:00,781 --> 00:12:04,353
+Reconcile business answers, not just rows.
+
+226
+00:12:04,353 --> 00:12:06,040
+The full guide,
+
+227
+00:12:06,040 --> 00:12:09,711
+with every side-by-side example from this video,
+
+228
+00:12:09,711 --> 00:12:12,787
+is at www.scaitechs.com, in Guides.
+
+229
+00:12:12,787 --> 00:12:17,451
+Subscribers can download the search scripts and the sequence
+
+230
+00:12:17,451 --> 00:12:21,023
+reset procedure from the members' area.
+
+231
+00:12:21,023 --> 00:12:23,702
+Next in the series: discovery,
+
+232
+00:12:23,702 --> 00:12:28,267
+before you move to Maximo Application Suite 9.2.
+
+233
+00:12:28,267 --> 00:12:32,831
+This video is general information, not professional advice.
+
+234
+00:12:32,831 --> 00:12:36,006
+Always confirm details with the vendor's
+
+235
+00:12:36,006 --> 00:12:37,594
+official documentation.
+
+236
+00:12:37,594 --> 00:12:39,550
+Thanks for watching.
+
+237
+00:12:39,550 --> 00:12:43,461
+The voice in this video is synthetic, and
+
+238
+00:12:43,461 --> 00:12:45,882
+every example is synthetic.
+
+239
+00:12:45,882 --> 00:12:49,700
+Validate every change with your own testing.
+
