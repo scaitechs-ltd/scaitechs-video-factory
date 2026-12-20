@@ -1,0 +1,75 @@
+name: Lip-sync repair test (LatentSync, CPU)
+
+# Re-generates ONLY the mouth of a HeyGen clip so it follows the clip's own voice (picture and voice unchanged).
+# Free open-source LatentSync 1.6 (ByteDance, Apache 2.0), run on the free GitHub runner CPU (slow but no cost).
+# Triggered by pushing lipsync/<name>/run.txt, or by hand. Output committed to lipsync/<name>/out/.
+on:
+  push:
+    branches: [main]
+    paths: ["lipsync/**/run.txt"]
+  workflow_dispatch:
+    inputs:
+      name:
+        description: "Folder under lipsync/ (e.g. clip1)"
+        required: true
+        default: "clip1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lipsync
+  cancel-in-progress: false
+
+jobs:
+  latentsync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Which clip
+        id: w
+        run: |
+          n="${{ github.event.inputs.name }}"
+          if [ -z "$n" ]; then n=$(git diff --name-only HEAD~1 HEAD -- 'lipsync/**/run.txt' | head -1 | cut -d/ -f2); fi
+          echo "name=$n" >> $GITHUB_OUTPUT; echo "Clip: $n"
+      - name: Get LatentSync and models
+        run: |
+          sudo apt-get -y -qq install ffmpeg libgl1 >/dev/null
+          git clone -q --depth 1 https://github.com/bytedance/LatentSync /tmp/ls
+          cd /tmp/ls
+          python -m pip install -q torch==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
+          grep -v -E '^(torch|torchvision|--extra-index-url|onnxruntime-gpu|gradio)' requirements.txt > req_cpu.txt
+          python -m pip install -q -r req_cpu.txt onnxruntime==1.21.0
+          huggingface-cli download ByteDance/LatentSync-1.6 whisper/tiny.pt --local-dir checkpoints
+          huggingface-cli download ByteDance/LatentSync-1.6 latentsync_unet.pt --local-dir checkpoints
+          # CPU instead of CUDA (the code assumes an NVIDIA card)
+          sed -i 's/device="cuda"/device="cpu"/; s/).to("cuda")/).to("cpu")/' scripts/inference.py
+          sed -i 's/device="cuda", mask_image=mask_image/device="cpu", mask_image=mask_image/' latentsync/pipelines/lipsync_pipeline.py
+          sed -i 's/providers=\["CUDAExecutionProvider"\]/providers=["CPUExecutionProvider"]/; s/ctx_id=cuda_to_int(device)/ctx_id=-1/' latentsync/utils/face_detector.py
+          grep -n 'cpu\|ctx_id' scripts/inference.py latentsync/utils/face_detector.py | head
+      - name: Lip-sync (slow on CPU)
+        run: |
+          cd /tmp/ls
+          N=${{ steps.w.outputs.name }}; D=$GITHUB_WORKSPACE/lipsync/$N
+          time python -m scripts.inference --unet_config_path configs/unet/stage2_512.yaml \
+            --inference_ckpt_path checkpoints/latentsync_unet.pt --inference_steps 20 --guidance_scale 1.5 \
+            --enable_deepcache --video_path "$(ls $D/*_original.mp4)" --audio_path "$(ls $D/*_voice.wav)" \
+            --video_out_path /tmp/out.mp4
+          mkdir -p $D/out
+          # final file: repaired picture + the ORIGINAL HeyGen voice track copied untouched
+          ffmpeg -v error -y -i /tmp/out.mp4 -i "$(ls $D/*_original.mp4)" -map 0:v -map 1:a -c:v libx264 -crf 16 -preset medium -c:a copy -shortest $D/out/${N}_lipsync_latentsync_v1.mp4
+          ffprobe -v error -show_entries stream=codec_type,duration -of compact $D/out/${N}_lipsync_latentsync_v1.mp4
+      - name: Save result
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add lipsync/*/out 2>/dev/null || true
+          if git diff --cached --quiet; then echo "nothing to save"; exit 0; fi
+          git commit -m "Lip-sync test result (${{ steps.w.outputs.name }})"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done
