@@ -1,4 +1,4 @@
-name: Voice samples (Kokoro, Gemini)
+name: Voice samples (Kokoro, Gemini, Google)
 
 # Records short comparison samples without touching any episode audio or the allowance meter.
 # Trigger: edit samples/request.json (episode, part index, Kokoro voices) or run by hand.
@@ -31,15 +31,18 @@ jobs:
       - name: Record samples
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
         run: |
           python3 - <<'PY'
           import json, os, subprocess
           r = json.load(open("samples/request.json"))
           for v in r["voices"]:
               out = f"samples/voices/{v.replace(':', '-').replace('+', '_')}"
-              eng = "gemini" if v.startswith("gemini:") else "kokoro"
+              # google:<Chirp 3 HD voice> or C1/C2: about 30 seconds per part (max_chars, default 450)
+              eng = "gemini" if v.startswith("gemini:") else ("google" if v.startswith("google:") or v in ("C1", "C2") else "kokoro")
+              extra = ["--max-chars", str(r.get("max_chars", 450))] if eng == "google" else []
               rc = subprocess.run(["python3", "tools/tts.py", r["episode"], "--engine", eng, "--voice", v,
-                                   "--out-dir", out, "--all" if r.get("all") else "--force"]).returncode
+                                   "--out-dir", out, "--all" if r.get("all") else "--force", *extra]).returncode
               print(f"{v}: exit {rc}", flush=True)
           PY
           ls -R samples/voices
