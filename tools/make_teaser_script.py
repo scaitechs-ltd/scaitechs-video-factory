@@ -176,7 +176,7 @@ def build(ep):
     for i, p in enumerate(points):
         body.append(f"<p>{esc(p['title'])}.<break time=\"200ms\"/> {esc(p['line'])}</p><break time=\"350ms\"/>")
     body.append(f"<p>{esc(why)}</p><break time=\"350ms\"/>")
-    body.append("<p>Watch the full video on <sub alias=\"Sky Teck dot com\">scaitechs.com</sub>.</p>")
+    body.append("<p>Watch the full video on <sub alias=\"Sky Tecks dot com\">scaitechs.com</sub>.</p>")
     # keep it short: drop point lines from the end until under 140 words
     while sum(words(b) for b in body) > 125 and any(". " in b for b in body[2:-2]):
         for k in range(len(body) - 3, 1, -1):

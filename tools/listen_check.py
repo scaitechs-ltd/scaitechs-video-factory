@@ -7,7 +7,7 @@ Checks the CURRENT narration of each episode (episode.json "parts") before anyth
      Azure parts get the dictionary as <phoneme> markup, which Azure honours; they are covered by step 2.
   2. Listening check (faster-whisper, whole narration, word timestamps): red-flag mis-hearings anywhere
      ("go leave", "dib two", the company name spelled out...), no company name in the first 15 s,
-     company name heard as "Sky Teck" where the script says it.
+     company name heard as "Sky Tecks" where the script says it.
   3. Similarity of what was heard to what the script says, per part (warning only: numbers and acronyms differ).
 Result per episode version in status/listen_check.json: {"gate": "PASS"|"FAIL", "findings": [...]} .
 Publishing (tools/publish_web.py, tools/pipeline_status.py) requires gate PASS for the exact name and version.
@@ -31,7 +31,7 @@ RED_FLAGS = [
     (r"\bdib ?(two|2)\b", 'DB2 read as "dib two"'),
     (r"\bdeb ?(two|2)\b", 'DB2 read as "deb two"'),
     (r"\bs\.? ?c\.? ?a\.? ?i\.? ?t", "company name spelled letter by letter"),
-    (r"\bscai[- ]?techs?\b", 'company name read as written, not "Sky Teck"'),
+    (r"\bscai[- ]?techs?\b", 'company name read as written, not "Sky Tecks"'),
     (r"\bsky[- ]?techs\b", 'company name with a trailing "s"'),
     (r"\bmaxi ?mow\b", "Maximo misread"),
     (r"\bcaff ?m\b|\bc a f m\b", "CAFM spelled out instead of \"caff-em\""),
@@ -138,7 +138,7 @@ def check_episode(folder, use_whisper=True):
                 if "sky teck" in exp and not re.search(r"sky[- ]?te(c|k)", text):
                     # speech-to-text spells the brand many ways (Skytech, Sky Tech, Scitech); a miss here is a warning, not a FAIL.
                     # Spelled-out or "SCAITECHS"-as-written readings are still blocked by RED_FLAGS.
-                    warnings.append({"part": n, "issue": 'company name not recognised as "Sky Teck" by speech-to-text; listen to this part'})
+                    warnings.append({"part": n, "issue": 'company name not recognised as "Sky Tecks" by speech-to-text; listen to this part'})
                 ratio = difflib.SequenceMatcher(None, exp.split(), text.split()).ratio()
                 info["similarity"] = round(ratio, 3)
                 if ratio < 0.80:
