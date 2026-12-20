@@ -94,6 +94,7 @@ PRE = [
 ]
 # v2 remake additions (20 Dec 2026): capitalised house-style spellings and Maximo object names; existing rules unchanged.
 PRE_V2 = [
+    (r"\bAWS\b", '<sub alias="A W S">AWS</sub>'),
     (r"\bDB2U\b", '<sub alias="D B 2 U">DB2U</sub>'),
     (r"\bORACLE Database@Azure\b", '<sub alias="Oracle Database at Azure">ORACLE Database@Azure</sub>'),
     (r"\bPostgreSQL\b", '<sub alias="post gress Q L">PostgreSQL</sub>'),

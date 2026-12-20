@@ -86,7 +86,7 @@ EP["sections"] = [
        {"t": "Rehearsal 3", "b": "Proves the timing", "s": "green", "at": "The third proves"}]}]}},
 
  {"id": "03", "chapter": "NULL, Empty Strings and Missing Engineers", "bar": "NULL and empty strings", "narration":
-  "First trap. On ORACLE, an empty string is NULL. On DB2, an empty string is a real value, and NULL behaves differently in concatenation. "
+  "The first trap is that on ORACLE, an empty string is NULL. On DB2, an empty string is a real value, and NULL behaves differently in concatenation. "
   "On ORACLE, joining a first name to a missing last name still gives you the first name. "
   "On DB2, the whole result becomes NULL, and the person disappears from the label. "
   "In one synthetic example, a workload report lost a hundred and forty of nine hundred technicians after the first rehearsal. Nothing errored. "
@@ -189,9 +189,9 @@ EP["sections"] = [
   "Users didn't get an error. They just waited. "
   "Set a finite lock timeout, monitor escalations from day one, and move heavy reports to a read-only standby. "
   "IBM's performance guidance also discusses registry settings that reduce lock contention. Test them against your own workload; don't copy them blindly. "
-  "Second: statistics. A freshly loaded DB2 database has none, and the optimiser guesses. The migration looks slow, and people blame the platform. "
+  "The second fix is statistics, because a freshly loaded DB2 database has none, and the optimiser guesses. The migration looks slow, and people blame the platform. "
   "Run stats on every table and index, rebind the packages, and only then start performance testing. "
-  "Third: page sizes. DB2 stores a row inside one page. Wide, heavily customised tables need large pages, "
+  "The third fix is page sizes, because DB2 stores a row inside one page. Wide, heavily customised tables need large pages, "
   "and adding attributes later can fail if a table already sits near the limit. Check row widths before the move, and leave headroom.",
   "visual": {"kind": "multi", "scenes": [
      {"kind": "cards", "heading": "Synthetic example: frozen screens on the first morning", "end": "Set a finite lock timeout", "cols": 2, "items": [
@@ -199,12 +199,12 @@ EP["sections"] = [
        {"t": "DB2", "b": "Locks live in memory and can escalate to a whole table", "s": "amber", "at": "locks are real"},
        {"t": "09:00 month-end report", "b": "09:20 screens froze across three sites", "s": "red", "at": "Twenty minutes later"},
        {"t": "Lock timeout of minus one", "b": "On DB2: wait forever. No error.", "s": "red", "at": "the lock timeout was still minus one"}]},
-     {"kind": "cards", "heading": "Three fixes", "start": "Set a finite lock timeout", "end": "Second: statistics", "items": [
+     {"kind": "cards", "heading": "Three fixes", "start": "Set a finite lock timeout", "end": "The second fix is statistics", "items": [
        {"t": "Finite LOCKTIMEOUT", "s": "green", "at": "Set a finite lock timeout"},
        {"t": "Monitor lock escalations", "b": "From day one", "s": "green", "at": "monitor escalations"},
        {"t": "Reports on the HADR standby", "b": "Read-only", "s": "green", "at": "move heavy reports"}],
       "note": "Registry settings from IBM's performance guidance: test against your own workload"},
-     {"kind": "cards", "heading": "Statistics and page sizes", "start": "Second: statistics", "cols": 2, "items": [
+     {"kind": "cards", "heading": "Statistics and page sizes", "start": "The second fix is statistics", "cols": 2, "items": [
        {"t": "No statistics after the load", "b": "The optimiser guesses; the platform gets the blame", "s": "amber", "at": "A freshly loaded DB2 database has none"},
        {"t": "RUNSTATS, then rebind", "b": "RUNSTATS ON TABLE maximo.workorder WITH DISTRIBUTION AND DETAILED INDEXES ALL", "s": "green", "at": "Run stats on every table"},
        {"t": "One row, one page", "b": "4K · 8K · 16K · 32K pages", "s": "amber", "at": "DB2 stores a row inside one page"},

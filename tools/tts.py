@@ -66,16 +66,16 @@ IT_TERMS = [
     (r"\bOAuth\b", "\u02c8\u0259\u028a\u0254\u02d0\u03b8", "\u02c8Q\u0254\u03b8"),                  # "OH-auth"
     (r"\bYAML\b", "\u02c8j\u00e6m\u0259l", "j\u02c8\u00e6m\u0259l"),                          # "YAM-ul"
     (r"\bGUID\b", "\u02c8\u0261u\u02d0\u026ad", "\u0261\u02c8u\u026ad"),                        # "GOO-id"
-    (r"\bSQL Server\b", "\u02c8si\u02d0kw\u0259l \u02c8s\u025c\u02d0v\u0259", "s\u02c8ikw\u0259l s\u02c8\u025cv\u0259"),  # "SEQUEL server"
+    (r"\bSQL (?:Server|SERVER)\b", "\u02c8si\u02d0kw\u0259l \u02c8s\u025c\u02d0v\u0259", "s\u02c8ikw\u0259l s\u02c8\u025cv\u0259"),  # "SEQUEL server"
 ]
-LEXICON_VERSION = "kokoro-lex-4"  # 13 Dec 2026: Azure, Agile, Oracle option 1 chosen by Flavio; 13 Dec 2026: Maximo stressed on the first syllable, PostgreSQL, MIF; 13 Dec 2026: length marks removed from Kokoro phonemes (DB2 was heard as "DB2u")
+LEXICON_VERSION = "kokoro-lex-5"  # 13 Dec 2026: Azure, Agile, Oracle option 1 chosen by Flavio; 13 Dec 2026: Maximo stressed on the first syllable, PostgreSQL, MIF; 13 Dec 2026: length marks removed from Kokoro phonemes (DB2 was heard as "DB2u")
 _KOKORO_PH = {ipa: kph for _, ipa, kph in IT_TERMS}
 
 
 def it_terms(t):
     """Wrap IT terms found in plain text (between tags) in <phoneme> markup."""
     # unwrap aliases that only spelled the terms out, e.g. <sub alias="D B 2">Db2</sub>
-    t = re.sub(r'<sub\s+alias="[^"]*"\s*>\s*((?:DB2|Db2|JSON|SaaS|OAuth|YAML|GUID|SQL Server|[Gg]o-[Ll]ive|Agile|Azure|Oracle))\s*</sub>', r"\1", t)
+    t = re.sub(r'<sub\s+alias="[^"]*"\s*>\s*((?:DB2|Db2|JSON|SaaS|OAuth|YAML|GUID|SQL Server|SQL SERVER|[Gg]o-[Ll]ive|Agile|Azure|Oracle|ORACLE))\s*</sub>', r"\1", t)
     parts = re.split(r"(<[^>]+>)", t)
     inside = 0
     for i, seg in enumerate(parts):
