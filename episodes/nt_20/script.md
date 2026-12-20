@@ -1,6 +1,6 @@
 # Cognos vs Power BI: Choosing a Reporting Platform for Maximo and CAFM
 
-SCAITECHS Academy, Reporting and Analytics, Topic 20. Version 1.0, 20 December 2026. Author: Flavio Negri (SCAITECHS LTD).
+SCAITECHS Academy, Reporting and Analytics, Topic 20. Version 1.1, 20 December 2026. Author: Flavio Negri (SCAITECHS LTD).
 
 Voice: house presenter F3 (Azure neural voice while the monthly allowance lasts, otherwise the Kokoro blend), British English. Built to SCAITECHS Video Production Standard v1. Source: SCAITECHS Academy new topic NT20, long-video script v1.0 and article v1.0 'Cognos vs Power BI' (scaitechs.com, Insights).
 Synthetic examples only; no client names, scenarios or data. Captions show the narration column; the voice uses ssml/.

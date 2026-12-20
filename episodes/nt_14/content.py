@@ -17,8 +17,8 @@ def q(text, anchor):
     return cards("A Question We Often Hear", [(text, "", anchor, "amber")], cols=1, start=anchor)
 
 
-EP = cx.ep_meta(CODE, 1, "NT14 article v1.0 'Planned Preventive Maintenance (PPM) in MRI Evolution' and long-video script v1.0 (SCAITECHS Academy)", version="1.0")
-EP.update({"name": "NT14_v1.0", "narration": "NT14_Narration_v1.0", "date": "20 December 2026",
+EP = cx.ep_meta(CODE, 1, "NT14 article v1.0 'Planned Preventive Maintenance (PPM) in MRI Evolution' and long-video script v1.0 (SCAITECHS Academy)", version="1.1")
+EP.update({"name": "NT14_v1.1", "narration": "NT14_Narration_v1.1", "date": "20 December 2026",
            "series_line": f"SCAITECHS Academy · {TRACK}.",
            "summary": "How planned preventive maintenance fits together in MRI Evolution: assets, instruction sets, contracts, PPMs and dormant records; "
                       "frequency settings; calendar versus shiftable classes; family task override; actions for child assets; "
@@ -189,7 +189,7 @@ EP["sections"] = [
   "and day one is a flood of overdue tasks. Reconcile next due dates between old and new systems before you switch. "
   "And for any change to a live regime, keep a record: old value, new value, reason, approver and date.",
   "visual": {"kind": "multi", "scenes": [
-     {"kind": "flow", "heading": "Build the Plan in Order", "end": "In a synthetic estate", "nodes": [
+     {"kind": "flow", "heading": "Build the Plan in Order", "end": "Before go-live", "nodes": [
        {"t": "Clean the register", "b": "First", "s": "blue", "at": "Clean the asset register first"},
        {"t": "Record the source", "b": "Own · manufacturer · SFG20 (licensed)", "at": "Record the maintenance source"},
        {"t": "Class and families", "b": "Per regime", "at": "Choose a class per regime"},

@@ -19,6 +19,7 @@ cx.SERIES[CODE] = {"label": "SCAITECHS Academy: " + TRACK, "count": 1, "presente
 cx.TITLES[CODE] = {1: TITLE}
 
 PRE = [
+    (r"\bSQL S(?:erver|ERVER)\b", '<sub alias="sequel server">SQL SERVER</sub>'),  # v1.1: Kokoro read "SQL Server" letter by letter (Gemini review)
     (r"\bMicrosoft 365\b", '<sub alias="Microsoft three six five">Microsoft 365</sub>'),
     (r"\bREPORTUSAGELOG\b", '<sub alias="report usage log">REPORTUSAGELOG</sub>'),
     (r"\bDAX\b", '<sub alias="dax">DAX</sub>'),
@@ -56,7 +57,7 @@ def ask(q, at, **k):
     return cards("A Question We Often Hear", [(q, "", at, "amber")], cols=1, **k)
 
 
-EP = {"code": CODE, "n": 1, "name": f"NT{TOPIC}_v1.0", "narration": f"NT{TOPIC}_Narration_v1.0", "version": "1.0",
+EP = {"code": CODE, "n": 1, "name": f"NT{TOPIC}_v1.1", "narration": f"NT{TOPIC}_Narration_v1.1", "version": "1.1",
       "date": "20 December 2026", "title": TITLE, "series_line": f"SCAITECHS Academy, {TRACK}, Topic {TOPIC}.",
       "source": "SCAITECHS Academy new topic NT21, long-video script v1.0 and article v1.0 'Migrating BIRT Reports to Power BI and SSRS' (scaitechs.com, Insights)",
       "hold": 20.0,

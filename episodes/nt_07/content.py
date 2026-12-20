@@ -39,8 +39,8 @@ def build(here, ep, theme, area):
 
 
 def meta(n, nt, summary, tags):
-    ep = cx.ep_meta(CODE, n, f"NEW TOPICS December 2026: {nt} article v1.0 and long-video script v1.0 (scaitechs.com, Insights)", version="1.0")
-    ep.update({"name": f"{nt}_v1.0", "narration": f"{nt}_Narration_v1.0", "date": "20 December 2026", "summary": summary,
+    ep = cx.ep_meta(CODE, n, f"NEW TOPICS December 2026: {nt} article v1.0 and long-video script v1.0 (scaitechs.com, Insights)", version="1.1")
+    ep.update({"name": f"{nt}_v1.1", "narration": f"{nt}_Narration_v1.1", "date": "20 December 2026", "summary": summary,
                "article_url": "https://www.scaitechs.com/insights", "tags": tags})
     return ep
 
@@ -117,7 +117,7 @@ EP["sections"] = [
   "The result is eleven nodes. Two conditions decide the route. Two task nodes ask exactly one question each. "
   "Every negative line carries an action group: status back to planning, a memo, and a message to the planner. Every path ends in a stop. "
   "A question we often hear: our first draft of this had twenty-two nodes. Where did the other eleven go? "
-  "Mostly into data. The first draft usually has a node for every manager level, each with its own threshold typed in. "
+  "Mostly into data: the first draft usually has a node for every manager level, each with its own threshold typed in. "
   "Move the limits into a small table, read them from one condition, and finance can change a limit without a new process revision. "
   "A custom condition script does that in about ten lines. And because it's a script, not a Java class, it moves between environments without a build.",
   "visual": {"kind": "multi", "scenes": [
@@ -202,7 +202,7 @@ EP["sections"] = [
        {"t": "Rewrite as automation scripts", "b": "The dependency disappears", "s": "green", "at": "Rewrite them as automation scripts"},
        {"t": "Synthetic: a data-centre operator", "b": "Every permit routed to nobody in the first test", "s": "amber", "at": "a synthetic data-centre example"}],
       "end": "A question we often hear"},
-     cards("Worth Using · To Confirm for Your Release", [
+     cards("Worth Using · Confirm for Your Release", [
        ("JSON API", "Start and route workflow from a portal", "The JSON API can start", "blue"),
        ("Maximo Mobile and role-based apps", "Check workflow support in your release", "Check what your release supports", "amber"),
        ("Cron timing and time zones", "Watch them after the move", "watch cron timing", "amber")], cols=1, start="A question we often hear", end="One more point for cutover"),

@@ -1,6 +1,6 @@
 # Planned Preventive Maintenance in MRI Evolution
 
-SCAITECHS Academy · MRI Evolution and MRI Concept. Version 1.0, 20 December 2026. Author: Flavio Negri (SCAITECHS LTD).
+SCAITECHS Academy · MRI Evolution and MRI Concept. Version 1.1, 20 December 2026. Author: Flavio Negri (SCAITECHS LTD).
 
 Voice: house presenter auto (Azure neural voice while the monthly allowance lasts, otherwise the Kokoro blend), British English. Built to SCAITECHS Video Production Standard v1. Source: NT14 article v1.0 'Planned Preventive Maintenance (PPM) in MRI Evolution' and long-video script v1.0 (SCAITECHS Academy).
 Synthetic examples only; no client names, scenarios or data. Captions show the narration column; the voice uses ssml/.

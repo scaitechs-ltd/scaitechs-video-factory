@@ -1,6 +1,6 @@
 # Migrating BIRT Reports to Power BI and SQL Server Reporting Services
 
-SCAITECHS Academy, Reporting and Analytics, Topic 21. Version 1.0, 20 December 2026. Author: Flavio Negri (SCAITECHS LTD).
+SCAITECHS Academy, Reporting and Analytics, Topic 21. Version 1.1, 20 December 2026. Author: Flavio Negri (SCAITECHS LTD).
 
 Voice: house presenter F3 (Azure neural voice while the monthly allowance lasts, otherwise the Kokoro blend), British English. Built to SCAITECHS Video Production Standard v1. Source: SCAITECHS Academy new topic NT21, long-video script v1.0 and article v1.0 'Migrating BIRT Reports to Power BI and SSRS' (scaitechs.com, Insights).
 Synthetic examples only; no client names, scenarios or data. Captions show the narration column; the voice uses ssml/.
