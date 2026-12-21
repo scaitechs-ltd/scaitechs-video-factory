@@ -1,0 +1,85 @@
+name: Previews to YouTube (Unlisted, English only)
+
+# Every English video a render run produces goes to YouTube as UNLISTED (link-only, no playlist,
+# no notification), so Flavio can watch it on any device. Nothing becomes public here.
+# On his OK the same video is switched to public later, so each video is uploaded once.
+on:
+  workflow_run:
+    workflows:
+      - "Narration queue (Gemini free tier only; previews, nothing published)"
+      - "Record narration (Azure TTS, Kokoro fallback)"
+      - "Render video"
+      - "Ada section - narrate and render (Gemini free tier)"
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id whose preview artifacts to put on YouTube (Unlisted)"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: youtube-upload
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SRC_RUN: ${{ github.event.inputs.run_id || github.event.workflow_run.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --quiet requests
+      - name: Fetch preview renders of run ${{ env.SRC_RUN }}
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          run-id: ${{ env.SRC_RUN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: "*preview*"
+          path: previews_in
+      - name: Fetch rendered videos of run ${{ env.SRC_RUN }}
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          run-id: ${{ env.SRC_RUN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: "video-*"
+          path: previews_in
+      - name: Fetch section renders of run ${{ env.SRC_RUN }}
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          run-id: ${{ env.SRC_RUN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: "ada-*"
+          path: previews_in
+      - name: Upload as Unlisted
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          mkdir -p previews_in
+          find previews_in -name '*.mp4' -printf '%s %p\n' || true
+          python tools/youtube_preview.py previews_in "$SRC_RUN"
+      - name: Record the links
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add status/previews.json status/previews_latest.txt 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Nothing to record"; exit 0; fi
+          git commit -m "Preview links (YouTube Unlisted) [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done
