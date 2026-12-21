@@ -136,7 +136,10 @@ def build_v3(here, ep, flags=None):
     e.update({"engine": "gemini", "presenter": f"gemini:{cfg['VOICE']}", "theme": "maximo", "max_seconds": 900,
               "presenter_name": name, "brand_say": "Sky Tecks", "presenter_config": "episodes/_series/presenter_solution_architecture.json",
               "presenter_status": {"name": cfg.get("PRESENTER_NAME_STATUS"), "voice": cfg.get("VOICE_STATUS")},
-              "sources": ep.get("sources", {})})
+              "sources": ep.get("sources", {}),
+              # 21 Dec 2026: narrated only by the shared Gemini queue (.github/workflows/narration_queue.yml), never by
+              # tts.yml (which falls back to Kokoro when the free quota runs out)
+              "gemini_strict": True, "narration_locked": True, "narrated_by": "narration_queue.yml"})
     if flags:
         e.update(flags)
     json.dump(e, open(p, "w", encoding="utf-8"), indent=1, ensure_ascii=False)

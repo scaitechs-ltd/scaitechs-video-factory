@@ -1,103 +1,18 @@
-name: Mei v3 previews (Gemini narration, 16:9, short, reel; nothing published)
+name: Mei v3 previews (RETIRED; see narration_queue.yml)
 
-# 21 Dec 2026. Narrates and renders Mei's six Academy videos from the final scene plans v3.1 (tools/cues_v3.py):
-# MAS92 Ep02, EVO Ep08, NT19, NT20, NT21 and NT23 (Start Centers to Power BI); each as a 16:9 long video, a 2-3 min
-# short and a 40-60 s reel (9:16 and 16:9). Narration: Gemini TTS free tier only (GEMINI_API_KEY), Mei = Aoede,
-# challenger questions Puck / Leda (provisional); never Azure or Kokoro. The free tier allows only a few requests a day,
-# so the job runs in rounds: each round records what the quota allows, renders whatever is complete, uploads the
-# previews as artifacts and, if anything is left, waits for the next free-tier day (midnight Pacific = 08:00 UTC).
-# Nothing is published: no review, no website storage, no YouTube, no LinkedIn. Public repository: runner minutes are free.
-#
-# Start: merging branch remake/mei-v3 into main starts it (the merge adds .github/triggers/mei_v3.txt); later, any change
-# to that file on main, or a manual run, starts it again. Pushes to other branches never start it.
-# On main a daily run also carries on until status/mei_v3.json shows all 18 items rendered.
+# RETIRED 21 Dec 2026: Mei's six videos (MAS92 Ep02, EVO Ep08, NT19, NT20, NT21, NT23; long, short and reel) are now
+# items of the shared narration queue (.github/triggers/narration_queue.txt -> .github/workflows/narration_queue.yml),
+# so that one queue owns the Gemini free-tier quota. No push trigger and no schedule any more, so this workflow can
+# never spend quota alongside the shared queue. A run already in progress calls tools/mei_v3_queue.py, now a stub
+# that exits at once.
 on:
-  push:
-    branches: [main]
-    paths: [".github/triggers/mei_v3.txt"]
-  schedule:
-    - cron: "17 8 * * *"
   workflow_dispatch:
 
 permissions:
-  contents: write
-
-concurrency:
-  group: mei-v3-${{ github.ref_name }}
-  cancel-in-progress: false
-
-env:
-  ROUND_WAIT_MAX_MIN: "330"
+  contents: read
 
 jobs:
-  round:
-    strategy:
-      max-parallel: 1
-      fail-fast: false
-      matrix:
-        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  retired:
     runs-on: ubuntu-latest
-    timeout-minutes: 355
     steps:
-      - name: Note the round start
-        run: echo "ROUND_T0=$(date +%s)" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-          fetch-depth: 1
-
-      - name: Anything left to do?
-        id: left
-        run: |
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json
-          try: st = json.load(open("status/mei_v3.json"))
-          except Exception: st = {}
-          done = len(st) == 18 and all(v.get("rendered") for v in st.values())
-          print("done=" + ("true" if done else "false"))
-          PY
-          # scheduled runs only carry on a batch that was started
-          if [ "${{ github.event_name }}" = "schedule" ] && [ ! -f status/mei_v3.json ]; then echo "done=true" >> "$GITHUB_OUTPUT"; fi
-
-      - name: Install ffmpeg, fonts and Python packages
-        if: steps.left.outputs.done != 'true'
-        run: |
-          for i in 1 2 3; do { sudo apt-get -o Acquire::Retries=3 update -qq || true; } && sudo apt-get -o Acquire::Retries=3 install -y -qq ffmpeg fonts-inter fonts-dejavu-core libcairo2 && break; sleep $((i*15)); done
-          python3 -m pip install --quiet -r requirements.txt cairocffi pyyaml
-
-      - name: Narrate (Gemini free tier) and render what is complete
-        id: run
-        if: steps.left.outputs.done != 'true'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          git config user.name "scaitechs-video-factory[bot]"
-          git config user.email "video-factory@users.noreply.github.com"
-          set +e
-          python3 tools/mei_v3_queue.py --push
-          echo "rc=$?" >> "$GITHUB_OUTPUT"
-
-      - name: Upload previews of this round
-        if: steps.left.outputs.done != 'true' && always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mei-v3-previews-round${{ matrix.n }}-${{ github.run_attempt }}
-          path: |
-            out/*.mp4
-            out/*.srt
-          if-no-files-found: ignore
-          retention-days: 30
-
-      - name: Wait for the next free-tier day if anything is left
-        if: steps.left.outputs.done != 'true' && steps.run.outputs.rc != '0' && matrix.n != 12
-        run: |
-          python3 - <<'PY'
-          import datetime, os, time
-          now = datetime.datetime.now(datetime.timezone.utc)
-          reset = now.replace(hour=8, minute=10, second=0, microsecond=0)
-          if reset <= now: reset += datetime.timedelta(days=1)
-          left_in_job = int(os.environ["ROUND_T0"]) + 345 * 60 - now.timestamp()
-          wait = min((reset - now).total_seconds(), int(os.environ["ROUND_WAIT_MAX_MIN"]) * 60, left_in_job)
-          print(f"waiting {wait/60:.0f} min (next free-tier day starts {reset:%Y-%m-%d %H:%M} UTC)", flush=True)
-          time.sleep(max(0, wait))
-          PY
+      - run: echo "Retired. Mei's items are narrated and rendered by .github/workflows/narration_queue.yml."

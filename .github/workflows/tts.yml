@@ -40,11 +40,14 @@ jobs:
           else
             EPS=$(git diff --name-only HEAD~1 HEAD -- 'episodes/**/*.ssml' | cut -d/ -f2 | sort -u | tr '\n' ' ')
           fi
-          # 21 Dec 2026: episodes with "narration_locked" (Mei v3, Gemini strict) are narrated only by mei_v3.yml
+          # 21 Dec 2026: Gemini-voice episodes are narrated only by the shared queue (narration_queue.yml, Gemini free tier,
+          # never Kokoro): skip episodes with "narration_locked" or "gemini_strict", episodes listed in
+          # .github/triggers/narration_queue.txt, and any episode whose presenter is a Gemini voice (so a quota hit can
+          # never record a Gemini presenter with Kokoro here; list such an episode in the queue file instead).
           KEEP=""
           for e in $EPS; do
-            if python3 -c "import json,sys;sys.exit(0 if json.load(open('episodes/$e/episode.json')).get('narration_locked') else 1)" 2>/dev/null; then
-              echo "skip $e: narrated by mei_v3.yml"; else KEEP="$KEEP $e"; fi
+            if python3 tools/narration_queue.py --owns "$e" 2>/dev/null; then
+              echo "skip $e: narrated by narration_queue.yml (Gemini only)"; else KEEP="$KEEP $e"; fi
           done
           EPS=$(echo $KEEP)
           for e in $EPS; do
