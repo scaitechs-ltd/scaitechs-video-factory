@@ -59,6 +59,10 @@ def check(r, what):
         reasons = {e.get("reason") for e in err.get("errors", [])}
     except Exception:
         pass
+    # 22 Dec 2026: a video already in the playlist (409 alreadyExists, seen 20 Dec) is the wanted end state, not a failure
+    if r.status_code == 409 and "alreadyExists" in reasons and what.startswith("Playlist insert"):
+        say(f"  {what}: already there, nothing to do")
+        return r
     if reasons & STOP_REASONS:
         raise StopForToday(f"{what}: {', '.join(sorted(reasons & STOP_REASONS))}")
     raise RuntimeError(f"{what} failed ({r.status_code}): {r.text[:400]}")

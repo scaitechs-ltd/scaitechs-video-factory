@@ -1,0 +1,37 @@
+name: System packages (cached)
+description: >
+  22 Dec 2026 (Flavio: "Ubuntu's servers must never block a run again"). Installs Ubuntu packages (ffmpeg, fonts ...)
+  from .deb files kept in the GitHub Actions cache. Ubuntu's mirrors are contacted only when the cache is empty or out of
+  date, with timeouts and three tries; the downloaded files are then cached for every later run.
+inputs:
+  packages:
+    description: Space-separated Ubuntu package names
+    required: true
+  key:
+    description: Short cache name for this package set (change it when the package list changes)
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: ~/.cache/apt-debs
+        key: sys-debs-${{ runner.os }}-${{ inputs.key }}-v1
+    - shell: bash
+      env:
+        PKGS: ${{ inputs.packages }}
+      run: |
+        D="$HOME/.cache/apt-debs"; mkdir -p "$D"
+        if ls "$D"/*.deb >/dev/null 2>&1 && sudo dpkg -i "$D"/*.deb >/tmp/dpkg.log 2>&1; then
+          echo "installed from the GitHub cache: $PKGS"; exit 0
+        fi
+        echo "cache empty or out of date: installing from Ubuntu (timeouts and three tries)"
+        rm -f "$D"/*.deb; sudo mkdir -p "$D/partial"
+        for i in 1 2 3; do
+          { timeout 180 sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq || true; }
+          if timeout 600 sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Dir::Cache::Archives="$D" install -y -qq $PKGS; then
+            sudo rm -rf "$D/partial" "$D/lock"; sudo chown -R "$(id -u):$(id -g)" "$D"; exit 0
+          fi
+          echo "::warning::package install attempt $i failed"; sleep $((i*15))
+        done
+        echo "::error::could not install $PKGS"; exit 1
