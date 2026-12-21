@@ -97,7 +97,7 @@ def words(s):
 def ssml_paragraphs(path):
     t = open(path, encoding="utf-8").read()
     t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
-    paras = re.findall(r"<p>(.*?)</p>", t, flags=re.S)
+    paras = re.findall(r"<p\b[^>]*>(.*?)</p>", t, flags=re.S)   # v3: <p speaker="...">
     out = []
     for p in paras:
         p = re.sub(r'<sub\s+alias="[^"]*"\s*>(.*?)</sub>', r"\1", p)

@@ -51,6 +51,12 @@ def gate_blocks(name):
     lc = load_json_safe(os.path.join(ROOT, "status", "listen_check.json")).get(name, {})
     if lc.get("gate") != "PASS" or not lc.get("whisper"):
         why.append("pronunciation gate " + (lc.get("gate") or "not run"))
+    # 21 Dec 2026: an episode.json "publish_hold" (e.g. Mei v3 previews, gate G1) blocks publishing until removed
+    for ep in glob.glob(os.path.join(ROOT, "episodes", "*", "episode.json")) + glob.glob(os.path.join(ROOT, "episodes", "*", "*", "episode.json")):
+        cfg = load_json_safe(ep)
+        if cfg.get("publish_hold") and str(name).startswith(str(cfg.get("name", "\0"))):
+            why.append("publish hold: " + str(cfg["publish_hold"])[:80])
+            break
     sr = load_json_safe(os.path.join(ROOT, "reviews", f"second_{name}.json"))
     if sr.get("gate") == "BLOCK":
         why.append("second review BLOCK")

@@ -653,10 +653,13 @@ def compose(scenes, t, xfade=0.6):
     cur = [s for s in scenes if s.t0 <= t < s.t1] or [scenes[-1]]
     sc = cur[0]
     nxt = [s for s in scenes if abs(s.t0 - sc.t1) < 1e-6 and s is not sc]
+    # v3 scene plans (21 Dec 2026): a scene that runs on into the next speaker turn is a copy with "join_prev": no dip
+    if nxt and nxt[0].spec.get("join_prev"): nxt = []
     if nxt and t > sc.t1 - xfade / 2:
         a = (t - (sc.t1 - xfade / 2)) / (xfade / 2)
         return Image.blend(sc.frame(t), nxt[0].base_frame().convert("RGB"), ease(a))
     prv = [s for s in scenes if abs(s.t1 - sc.t0) < 1e-6 and s is not sc]
+    if prv and sc.spec.get("join_prev"): prv = []
     if prv and t < sc.t0 + xfade / 2:
         a = (t - sc.t0) / (xfade / 2)
         return Image.blend(sc.base_frame().convert("RGB"), sc.frame(t), ease(a))

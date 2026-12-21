@@ -54,7 +54,7 @@ def episodes():
     out = {}
     for p in glob.glob(os.path.join(ROOT, "episodes", "*", "episode.json")):
         e = load(p, {})
-        if e.get("name"):
+        if e.get("name") and not e.get("narration_locked"):   # 21 Dec 2026: locked v3 narration is word for word
             out[e["name"]] = os.path.basename(os.path.dirname(p))
     return out
 

@@ -316,6 +316,25 @@ GEMINI_STYLE = (
     "and SLA are spelled letter by letter.\n\nTRANSCRIPT:\n")
 
 
+def gemini_turns(path):
+    """v3 scene plans (21 Dec 2026): [(speaker, text)] when the SSML marks turns with <p speaker="...">, else None."""
+    raw = re.sub(r"<!--.*?-->", "", open(path, encoding="utf-8").read(), flags=re.S)
+    if 'speaker="' not in raw:
+        return None
+    out = []
+    for m in re.finditer(r'<p\s+speaker="([^"]+)"\s*>(.*?)</p>', raw, flags=re.S):
+        out.append((m.group(1), _gemini_plain(lexicon(m.group(2)))))
+    return out
+
+
+def _gemini_plain(t):
+    t = re.sub(r'<sub\s+alias="([^"]*)"\s*>.*?</sub>', r"\1", t, flags=re.S)
+    t = re.sub(r'<phoneme[^>]*ph="([^"]*)"[^>]*>(.*?)</phoneme>', lambda m: GEMINI_SAY.get(m.group(1), m.group(2)), t, flags=re.S)
+    t = re.sub(r"<[^>]+>", " ", t)
+    t = t.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&apos;", "'")
+    return re.sub(r"\s+", " ", t).strip()
+
+
 def gemini_text(path):
     """Plain transcript for Gemini: aliases spoken, IT terms respelled, paragraphs kept, other tags dropped."""
     t = re.sub(r"<!--.*?-->", "", read_ssml(path), flags=re.S)
@@ -333,17 +352,53 @@ class GeminiQuotaExhausted(Exception):
 
 _GEMINI_LAST = [0.0]
 
-def synth_gemini(ssml_path, mp3_path, voice):
+def gemini_request(ssml_path, voice, style=None, speakers=None, hints=None):
+    """Request body for one part. Single voice by default; with <p speaker="..."> turns and a second speaker in the
+    part (v3 scene plans: Mei + one challenger), Gemini multi-speaker TTS with two prebuilt voices."""
+    turns = gemini_turns(ssml_path)
+    note = ""
+    if hints:
+        note = "Pronunciation: " + "; ".join(f"'{w}' is said '{h}'" for w, h in hints.items()) + ".\n"
+    if style is None:
+        style_txt = GEMINI_STYLE
+    else:
+        style_txt = ("Narrate the transcript below for a professional technology explainer video. Read ONLY the transcript, "
+                     "never these notes.\n" + style.strip() + "\nLeave a clear pause of about one second between paragraphs.\n"
+                     + note + "\nTRANSCRIPT:\n")
+    if not turns:
+        return {"contents": [{"parts": [{"text": style_txt + gemini_text(ssml_path)}]}],
+                "generationConfig": {"responseModalities": ["AUDIO"],
+                                     "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+    others = sorted({sp for sp, _ in turns if sp != "Mei"})
+    if len(others) > 1:
+        raise ValueError(f"{os.path.basename(ssml_path)}: more than two speakers in one part ({others})")
+    if not others:
+        return {"contents": [{"parts": [{"text": style_txt + "\n\n".join(t for _, t in turns)}]}],
+                "generationConfig": {"responseModalities": ["AUDIO"],
+                                     "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+    guest = others[0]
+    gvoice = (speakers or {}).get(guest)
+    if not gvoice:
+        raise ValueError(f"no Gemini voice for speaker {guest} (episode.json gemini_speakers)")
+    who = {"FRENCH CHALLENGER": "a young French man with a light French accent",
+           "SPANISH CHALLENGER": "a young Spanish woman with a light Spanish accent"}.get(guest, "a viewer")
+    txt = (style_txt.replace("TRANSCRIPT:\n", "") +
+           f"This is a conversation. Mei is the presenter described above. Guest is {who}, asking a short, curious question "
+           "in English. Each line starts with the speaker's name: never read the names aloud.\n\nTRANSCRIPT:\n" +
+           "\n".join(f"{'Mei' if sp == 'Mei' else 'Guest'}: {t}" for sp, t in turns))
+    return {"contents": [{"parts": [{"text": txt}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
+                {"speaker": "Mei", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
+                {"speaker": "Guest", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": gvoice}}}]}}}}
+
+
+def synth_gemini(ssml_path, mp3_path, voice, style=None, speakers=None, hints=None):
     """One request per part. Raises GeminiQuotaExhausted when every model's daily quota is used up."""
     import base64
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise GeminiQuotaExhausted("GEMINI_API_KEY not set")
-    body = json.dumps({
-        "contents": [{"parts": [{"text": GEMINI_STYLE + gemini_text(ssml_path)}]}],
-        "generationConfig": {"responseModalities": ["AUDIO"],
-                             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}},
-    }).encode("utf-8")
+    body = json.dumps(gemini_request(ssml_path, voice, style, speakers, hints)).encode("utf-8")
     last_err = ""
     for model in GEMINI_TTS_MODELS:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -427,6 +482,12 @@ def main():
             engine = "gemini"
     elif engine == "gemini":
         gvoice = "Sadaltager" if sex != "female" else "Erinome"
+    gstyle = cfg.get("gemini_style") or pres.get("style")
+    gspeakers = cfg.get("gemini_speakers") or {}
+    ghints = cfg.get("gemini_hints") or {}
+    # strict Gemini presenters (21 Dec 2026, Mei): never another engine; each part is kept as soon as it is recorded,
+    # and a used-up free-tier day ends the run with exit code 75 so the next run carries on where this one stopped
+    strict = engine == "gemini" and (cfg.get("gemini_strict") or pres.get("strict"))
 
     def tag(eng):
         return f"{eng}:{avoice if eng == 'azure' else (gvoice if eng == 'gemini' else kvoice)}"
@@ -451,6 +512,25 @@ def main():
 
     need_chars = sum(len(spoken(f)) for f, _ in pending("azure"))
     used = azure_used()
+    if strict and not a.dry_run:
+        todo_g = pending("gemini")
+        done = 0
+        for f, h in todo_g:
+            try:
+                synth_gemini(f, mp3(f), gvoice, gstyle, gspeakers, ghints)
+            except (GeminiQuotaExhausted, urllib.error.HTTPError) as e:
+                if isinstance(e, urllib.error.HTTPError) and e.code != 429:
+                    raise
+                print(f"Gemini free tier used up for today ({str(e)[:200]}): {done} of {len(todo_g)} part(s) recorded, "
+                      f"{len(todo_g) - done} left for the next run. No other engine is used.", flush=True)
+                sys.exit(75)
+            done += 1
+            if not a.out_dir:
+                hashes[os.path.basename(mp3(f))] = {"hash": h, "engine": tag("gemini")}
+                save_json(hashes_path, hashes)
+            print(f"ok {mp3(f)} (gemini {gvoice}, strict)", flush=True)
+        print(f"Engine: {tag('gemini')} strict, {done} part(s) recorded, all parts present")
+        return
     if engine == "gemini" and not a.dry_run:
         # record every pending part to a temp folder first; only a complete set is kept (never mixed engines)
         todo_g = pending("gemini")

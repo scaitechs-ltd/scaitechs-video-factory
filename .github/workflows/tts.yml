@@ -40,6 +40,13 @@ jobs:
           else
             EPS=$(git diff --name-only HEAD~1 HEAD -- 'episodes/**/*.ssml' | cut -d/ -f2 | sort -u | tr '\n' ' ')
           fi
+          # 21 Dec 2026: episodes with "narration_locked" (Mei v3, Gemini strict) are narrated only by mei_v3.yml
+          KEEP=""
+          for e in $EPS; do
+            if python3 -c "import json,sys;sys.exit(0 if json.load(open('episodes/$e/episode.json')).get('narration_locked') else 1)" 2>/dev/null; then
+              echo "skip $e: narrated by mei_v3.yml"; else KEEP="$KEEP $e"; fi
+          done
+          EPS=$(echo $KEEP)
           for e in $EPS; do
             if [ ! -d "episodes/$e/ssml" ]; then echo "::error::episodes/$e/ssml not found"; exit 1; fi
           done

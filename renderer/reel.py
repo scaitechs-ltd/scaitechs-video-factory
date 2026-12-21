@@ -73,7 +73,7 @@ class Reel(TZ.Teaser):
         super().__init__(ep_dir, ratio, data, theme)
         if ratio == "916":
             self.box = (90, 300, self.W - 90, 1330); self.cap_y = 1440
-        pres = os.path.join(ep_dir, "reel", "presenter.mp4")
+        pres = os.path.join(ep_dir, os.environ.get("REEL_SUBDIR", "reel"), "presenter.mp4")
         self.pres = Presenter(pres, 420 if ratio == "916" else 360)
         self.label = data.get("avatar", {}).get("label", "AI presenter")
         if ratio == "169" and self.pres.proc:   # keep text clear of the presenter column on wide frames
@@ -259,7 +259,7 @@ class Reel(TZ.Teaser):
 def build_timeline(ep, silent=False):
     """reel.json (house style applied), timeline, narration path, atempo and total length; shared with tools/avatar.py."""
     import house_style
-    rd = os.path.join(ep, "reel")
+    rd = os.path.join(ep, os.environ.get("REEL_SUBDIR", "reel"))   # REEL_SUBDIR=short: the 2-3 min short (v3 plans, 21 Dec 2026)
     data = house_style.apply(json.load(open(os.path.join(rd, "reel.json"), encoding="utf-8")))
     rcfg = json.load(open(os.path.join(rd, "episode.json"), encoding="utf-8"))
     ssml = sorted(f for f in os.listdir(os.path.join(rd, "ssml")) if f.endswith("_part1.ssml"))
