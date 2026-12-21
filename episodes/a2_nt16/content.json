@@ -1,0 +1,779 @@
+{
+ "code": "NT16",
+ "name": "NT16_v1.1",
+ "narration_base": "NT16_Narration_v1.1",
+ "title": "Gathering Maximo Master Data and Metadata: MAXOBJECT, MAXATTRIBUTE, MAXRELATIONSHIP, QUERY and ACTION",
+ "series_label": "Contract Mobilisation and Data Gathering",
+ "theme": "maximo",
+ "youtube_title": "Maximo Master Data and Metadata: MAXOBJECT, MAXATTRIBUTE, MAXRELATIONSHIP, QUERY and ACTION",
+ "description": "When you inherit a Maximo system, find out what you have before you fix anything. Maximo describes itself, and five metadata tables give you the map.\nThis episode shows how to read them with plain SQL on DB2, ORACLE or SQL SERVER, and turn the results into a baseline workbook.\n\nWhat you will learn\n- Day-one ground rules: read-only access, record not fix, minimise personal data\n- MAXOBJECT and MAXOBJECTCFG: what exists, what is custom and what was never applied\n- MAXATTRIBUTE: user-defined attributes and the signals that predict data problems\n- MAXRELATIONSHIP: where clauses written in one database dialect, and how to size the conversion\n- QUERY and ACTION: orphaned saved queries and escalations that change data overnight\n- A ten-tab data gathering workbook and a ten-day plan, with MxLoader by Bruno Portaluri as a fallback\n\nFull article, with every script in DB2, ORACLE and SQL SERVER forms: https://www.scaitechs.com/videos/\n\nDisclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice in this video or the article. Check every step against your own release, licences and vendor documentation.\nAll companies, people, sites and figures in examples are synthetic.\nPresenters are AI-generated.",
+ "playlist": "Contract Mobilisation and Data Gathering",
+ "tags": "IBM Maximo, Maximo 7.6.1.2, Maximo Application Suite 9.2, Maximo metadata, MAXOBJECT, MAXATTRIBUTE, MAXRELATIONSHIP, data migration, data profiling, contract mobilisation, DB2, ORACLE, SQL SERVER, MxLoader",
+ "sources": {
+  "script": "NT16_Maximo_Master_Data_and_Metadata_Script_v1.1.md",
+  "scene_plan": "NT16_SceneCues_v3.1.md",
+  "publish_sheet": "NT16_Publish_v1.1.md",
+  "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)",
+  "imported": "21 December 2026"
+ },
+ "narration_mode": "spoken",
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "bar": "Title and series banner",
+   "text": "Contract mobilisation and data gathering. How to read a Maximo system through its own metadata: [[MAXOBJECT|max object]], [[MAXATTRIBUTE|max attribute]], [[MAXRELATIONSHIP|max relationship]], the query table and the action table.",
+   "intro": 0,
+   "visual": {
+    "kind": "title",
+    "kicker": "Contract Mobilisation and Data Gathering · SCAITECHS Academy",
+    "title": "Gathering Maximo Master Data and Metadata: MAXOBJECT, MAXATTRIBUTE, MAXRELATIONSHIP, QUERY and ACTION"
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "Maximo describes itself",
+   "bar": "Maximo describes itself",
+   "text": "{{PRESENTER_SELF_INTRO}} When you inherit a Maximo system, the urge is to start fixing things on day one. Don't. First, find out what you've actually inherited. A Maximo database holds two things. The business data everyone talks about, and a large layer of metadata that describes how that data is structured, connected, searched and changed. Until you understand the second layer, you can't judge the first. The good news: Maximo describes itself. Five tables tell you most of what you need, and you can read them with plain [[SQL|sequel]], whether the system runs on [[DB2|D B two]], [[ORACLE|Oracle]] or [[SQL SERVER|sequel server]]. Five tables? That sounds too easy. Five tables to start. Around them sit domains, sequences, escalations and object structures. But these five give you the map.",
+   "intro": 1,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "Business data",
+      "nodes": [
+       {
+        "t": "Business data"
+       },
+       {
+        "t": "Metadata",
+        "at": "The business data"
+       }
+      ],
+      "start": "start",
+      "end": "that data is"
+     },
+     {
+      "kind": "flow",
+      "heading": "Two layers: data and metadata",
+      "nodes": [
+       {
+        "t": "Data"
+       },
+       {
+        "t": "Metadata",
+        "b": "structured, connected, searched, changed"
+       }
+      ],
+      "start": "that data is",
+      "end": "Five tables tell"
+     },
+     {
+      "kind": "cards",
+      "heading": "5 tables tell you most of it",
+      "items": [
+       {
+        "t": "then five metadata table chips appear …",
+        "b": "then five metadata table chips appear, each labelled as the narration names it; a SQL icon"
+       }
+      ],
+      "cols": 1,
+      "start": "Five tables tell",
+      "end": "whether the system"
+     },
+     {
+      "kind": "cards",
+      "heading": "Plain SQL on any database",
+      "items": [
+       {
+        "t": "Read the 5 metadata tables / yes / yes / yes"
+       }
+      ],
+      "cols": 1,
+      "start": "whether the system",
+      "end": "Five tables to"
+     },
+     {
+      "kind": "window",
+      "title": "Maximo describes itself",
+      "rows": [
+       {
+        "t": "Maximo describes itself"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Five tables to",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Ground rules for day one",
+   "bar": "Ground rules for day one",
+   "text": "Five ground rules. Ask for a read-only account, or a reporting copy. Never gather with the schema owner. If you see something broken, record it; fixing comes later, under change control. Minimise personal data. Person, labour and user tables hold names and contact details. For mobilisation you need counts and structure, not people. Stamp every extract with the environment, the date and the Maximo version. And version the workbook, because the first run is your baseline, and later runs show what changed. One more habit pays off later. Agree with the system owner, in writing, what you're allowed to extract and where it will be stored. It takes ten minutes on day one, and it protects both sides if anyone later asks how the data left the system.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Read-only access",
+      "items": [
+       {
+        "t": "Read-only access"
+       },
+       {
+        "t": "Record, don't fix",
+        "at": "If you see something"
+       },
+       {
+        "t": "Minimise personal data",
+        "at": "Person, labour and"
+       },
+       {
+        "t": "Record the source",
+        "at": "Stamp every extract"
+       },
+       {
+        "t": "Version the workbook",
+        "at": "And version the"
+       }
+      ],
+      "start": "start",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "MAXOBJECT: what exists",
+   "bar": "MAXOBJECT: what exists",
+   "text": "[[MAXOBJECT|Max object]] lists every business object: tables, views and non-persistent objects used only on screens. The column to watch is user defined. It tells you what the customer created, as opposed to what IBM shipped. In a synthetic food manufacturer, one summary query showed thirty-eight user-defined objects. Twenty-one of them were real tables. That single number shaped the migration estimate, because each custom table needs its own mapping, load and reconciliation. Then check the config twin. [[MAXOBJECTCFG|Max object config]] holds definitions as edited in Database Configuration. If its changed flag isn't N, someone started a change and never applied it. Find out who, and decide before any upgrade rehearsal. For row counts, don't count every table by hand. Each database's catalogue gives you a fast estimate. Just remember it's only as fresh as the last statistics run. On [[DB2|D B two]], minus one means never analysed. Join those counts back to [[MAXOBJECT|max object]] on the entity name, and every table gets two labels: how big it is, and whether it's standard or custom. Big and custom is where your migration and reporting risk sits.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "Same SQL on DB2, ORACLE and SQL SERVER",
+      "rows": [
+       {
+        "t": "Same SQL on DB2, ORACLE and SQL SERVER"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "In a synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "1,412 objects · 38 user-defined: 21 tables, 11 non-persistent, 6 views",
+      "items": [
+       {
+        "t": "1,412 objects · 38 user-defined",
+        "b": "21 tables, 11 non-persistent, 6 views"
+       },
+       {
+        "t": "Synthetic food manufacturer",
+        "at": "That single number"
+       }
+      ],
+      "start": "In a synthetic",
+      "end": "Then check the"
+     },
+     {
+      "kind": "cards",
+      "heading": "CHANGED ≠ N",
+      "items": [
+       {
+        "t": "CHANGED ≠ N"
+       }
+      ],
+      "cols": 1,
+      "start": "Then check the",
+      "end": "For row counts"
+     },
+     {
+      "kind": "window",
+      "title": "MAXOBJECT: what exists",
+      "rows": [
+       {
+        "t": "MAXOBJECT: what exists"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "For row counts",
+      "end": "On DB2, minus"
+     },
+     {
+      "kind": "cards",
+      "heading": "Two labels for every table",
+      "items": [
+       {
+        "t": "Small",
+        "b": "Standard · Custom"
+       },
+       {
+        "t": "Big",
+        "b": "Big and standard · Big and custom: focus here"
+       }
+      ],
+      "start": "On DB2, minus",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "MAXATTRIBUTE: what each object holds",
+   "bar": "MAXATTRIBUTE: what each object holds",
+   "text": "[[MAXATTRIBUTE|Max attribute]] is where the business story lives. Filter for user-defined attributes on standard objects. That one list shows what the organisation added to Maximo, and therefore what reports, integrations and migrations depend on. Read each row as a sentence. A required, two-character criticality with a domain means every asset must map to a valid value. A free-text contract reference means expect inconsistent values. A floor area on locations means ask which system is the real master for space data. Metadata also predicts data problems. A required field added years after go-live probably has gaps in old rows. A text field with \"date\" in its name holds dates in mixed formats. And an attribute that's shorter than the one it claims to be \"same as\" will truncate values in copies and interfaces. Does required in the metadata mean the data is actually populated? No. Required stops new gaps. It doesn't fix old ones. Always profile the data behind the flag.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "MAXATTRIBUTE: what each object holds",
+      "items": [
+       {
+        "t": "MAXATTRIBUTE",
+        "b": "what each object holds"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "Metadata also predicts"
+     },
+     {
+      "kind": "check",
+      "heading": "Required, no default, added later",
+      "items": [
+       {
+        "t": "Required, no default, added later"
+       },
+       {
+        "t": "ALN with DATE in the name",
+        "at": "A text field"
+       },
+       {
+        "t": "Length differs from same-as attribute",
+        "at": "And an attribute"
+       },
+       {
+        "t": "Search type TEXT"
+       }
+      ],
+      "start": "Metadata also predicts",
+      "end": "Does required in"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Does required in the metadata mean the data is actually populated?",
+        "s": "amber"
+       }
+      ],
+      "start": "Does required in",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "MAXRELATIONSHIP: how it connects",
+   "bar": "MAXRELATIONSHIP: how it connects",
+   "text": "[[MAXRELATIONSHIP|Max relationship]] holds every named link between objects, with a [[SQL|sequel]] where clause. Relationships drive screens, conditions, escalations, reports, and the dot notation in scripts and integrations. Each where clause is written in the dialect of the database it was created on. Flag that dialect during gathering. Here's the same rule, open corrective work in the last ninety days, three ways. In a synthetic university estates team, nineteen of forty-seven custom relationships used [[SQL SERVER|sequel server]] syntax. They were planning a move to [[DB2|D B two]], and gathering sized the conversion before the business case was signed. How do I tell custom relationships from standard ones? Most releases have no user-defined flag on relationships. Compare with a clean reference database at the same version, and use naming conventions where the team kept them.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "MAXRELATIONSHIP: how it connects",
+      "rows": [
+       {
+        "t": "MAXRELATIONSHIP: how it connects"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "Each where clause"
+     },
+     {
+      "kind": "cards",
+      "heading": "MAXRELATIONSHIP: how it connects",
+      "items": [
+       {
+        "t": "MAXRELATIONSHIP: how it connects"
+       }
+      ],
+      "start": "Each where clause",
+      "end": "Here's the same"
+     },
+     {
+      "kind": "window",
+      "title": "Same rule, three dialects",
+      "rows": [
+       {
+        "t": "-- DB2"
+       },
+       {
+        "t": "WHERE reportdate > CURRENT TIMESTAMP - 90 DAYS"
+       },
+       {
+        "t": "-- ORACLE"
+       },
+       {
+        "t": "WHERE reportdate > SYSDATE - 90"
+       },
+       {
+        "t": "-- SQL SERVER"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Here's the same",
+      "end": "nineteen of forty-seven"
+     },
+     {
+      "kind": "cards",
+      "heading": "19 of 47 custom relationships in SQL SERVER syntax",
+      "items": [
+       {
+        "t": "19 of 47 custom relationships in SQL SERVER syntax"
+       }
+      ],
+      "cols": 1,
+      "start": "nineteen of forty-seven",
+      "end": "They were planning"
+     },
+     {
+      "kind": "flow",
+      "heading": "Sized before the business case",
+      "nodes": [
+       {
+        "t": "Gathering"
+       },
+       {
+        "t": "Flag the dialect"
+       },
+       {
+        "t": "Size the DB2 conversion"
+       },
+       {
+        "t": "Then sign the business case"
+       },
+       {
+        "t": "Business case signed"
+       }
+      ],
+      "start": "They were planning",
+      "end": "How do I tell"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "How do I tell custom relationships from standard ones?",
+        "s": "amber"
+       }
+      ],
+      "start": "How do I tell",
+      "end": "Most releases have"
+     },
+     {
+      "kind": "cards",
+      "heading": "Custom or standard relationship?",
+      "items": [
+       {
+        "t": "No user-defined flag in most releases"
+       },
+       {
+        "t": "Compare with a clean reference database",
+        "at": "Compare with a"
+       },
+       {
+        "t": "Use naming conventions"
+       }
+      ],
+      "start": "Most releases have",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "QUERY: what people search for",
+   "bar": "QUERY: what people search for",
+   "text": "Saved queries are the most underrated source in Maximo. They show what people really search for every day, which is often what the official reports don't answer. Join the query table to max user to see whether each owner is still active. Then look for public queries owned by people who left, near-duplicates that point to a missing standard report, hard-coded sites or dates, and platform-specific [[SQL|sequel]]. A synthetic wind farm operator had six hundred and forty saved queries in work order tracking. Fifty-four public ones still pointed at two sites that had been merged. Replacing them with eight standard queries cut calls about \"missing work orders\" in the first month. Should we just delete the private queries of people who've left? Not straight away. Start centres and KPIs often call saved queries by name, so a tidy-up can break someone's home screen. Read them first. A private query that ten leavers each wrote in slightly different ways is telling you something: there's a standard query or report the business needed and never got. Record the pattern as a finding, agree an owner, and retire the rest under change control.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "They show what people really search…"
+       }
+      ],
+      "start": "start",
+      "end": "Join the query"
+     },
+     {
+      "kind": "window",
+      "title": "QUERY: what people search for",
+      "rows": [
+       {
+        "t": "QUERY: what people search for"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Join the query",
+      "end": "Should we just"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Should we just delete the private queries of people who've left?",
+        "s": "amber"
+       }
+      ],
+      "start": "Should we just",
+      "end": "Not straight away"
+     },
+     {
+      "kind": "cards",
+      "heading": "Don't tidy saved queries straight away",
+      "items": [
+       {
+        "t": "Pitfall",
+        "b": "deleting saved queries that start centres and KPIs call by name",
+        "s": "red"
+       },
+       {
+        "t": "Fix: read them first",
+        "s": "red",
+        "at": "Start centres and"
+       },
+       {
+        "t": "record the pattern, agree an owner, retire under change control",
+        "s": "red",
+        "at": "Read them first"
+       }
+      ],
+      "start": "Not straight away",
+      "end": "there's a standard"
+     },
+     {
+      "kind": "cards",
+      "heading": "The report nobody delivered.",
+      "items": [
+       {
+        "t": "The report nobody delivered."
+       }
+      ],
+      "cols": 1,
+      "start": "there's a standard",
+      "end": "Record the pattern"
+     },
+     {
+      "kind": "check",
+      "heading": "Saved-query clean-up",
+      "items": [
+       {
+        "t": "Record the pattern as a finding"
+       },
+       {
+        "t": "Agree an owner"
+       },
+       {
+        "t": "Retire the rest under change control"
+       }
+      ],
+      "start": "Record the pattern",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "ACTION: what runs on its own",
+   "bar": "ACTION: what runs on its own",
+   "text": "The action table tells you what the system does on its own. Escalations and workflows run actions: change a status, set a value, call a custom class, or run a group of actions in sequence. Map each escalation to its actions. In a synthetic example, a wind farm escalation quietly closed preventive work left waiting for material for sixty days. The backlog figure in board reports was understated for years. Mobilisation flagged it, the figure was restated, and the escalation now notifies planners instead. Watch set value actions too. A set value that resets priority every night will undo any manual correction your planners make during the day, and nobody on the floor will know why. Why does a contract team care about that? Because your service levels are measured on those numbers. If an action changes them overnight, you need to know before you sign the baseline, not after the first penalty.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "ACTION: what runs on its own",
+      "items": [
+       {
+        "t": "ACTION: what runs on its own"
+       }
+      ],
+      "start": "start",
+      "end": "Map each escalation"
+     },
+     {
+      "kind": "cards",
+      "heading": "close after 60 days in waiting for material",
+      "items": [
+       {
+        "t": "close after 60 days in waiting for material"
+       }
+      ],
+      "start": "Map each escalation",
+      "end": "In a synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "Waiting for material 60 days: quietly closed",
+      "items": [
+       {
+        "t": "Waiting for material 60 days",
+        "b": "quietly closed"
+       }
+      ],
+      "cols": 1,
+      "start": "In a synthetic",
+      "end": "The backlog figure"
+     },
+     {
+      "kind": "flow",
+      "heading": "Restated",
+      "nodes": [
+       {
+        "t": "Understated for years"
+       },
+       {
+        "t": "Flagged at mobilisation",
+        "at": "A set value that"
+       },
+       {
+        "t": "Restated",
+        "at": "and nobody on"
+       },
+       {
+        "t": "Escalation notifies planners",
+        "at": "Mobilisation flagged it"
+       }
+      ],
+      "start": "The backlog figure",
+      "end": "Why does a contract"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Why does a contract team care about that?",
+        "s": "amber"
+       }
+      ],
+      "start": "Why does a contract",
+      "end": "Because your service"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "If an action changes them overnight…"
+       }
+      ],
+      "start": "Because your service",
+      "end": "not after the"
+     },
+     {
+      "kind": "cards",
+      "heading": "not after the first penalty",
+      "items": [
+       {
+        "t": "not after the first penalty"
+       }
+      ],
+      "cols": 1,
+      "start": "not after the",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Master data and the workbook",
+   "bar": "Master data and the workbook",
+   "text": "With the metadata mapped, profile the master data. Keep it to counts and gaps: assets by site and status, assets with no location, active preventive maintenance on assets that aren't operating, items without stock records. Use the ancestor tables for hierarchy depth, so the same [[SQL|sequel]] runs on every database. And map statuses through the synonym domain first, or one internal status splits into many. Write each finding in business language first: \"nearly two thousand production areas have no allergen zone\" lands with a contract manager. The table and column names go underneath, for the technical team. Put it all in one data gathering workbook, ten tabs, from cover to findings. Script every extract so you can run it again at the end of mobilisation. The difference between two runs is a finding in itself: it shows who's changing configuration, and how fast. A sensible plan takes ten working days per environment, with a walkthrough with the system owner on day eight and baseline sign-off on day ten. No database access? Use Database Configuration, the REST interface, or MxLoader, the free Excel tool by Bruno Portaluri, to query the same information.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "Assets by site and status",
+      "nodes": [
+       {
+        "t": "Assets by site and status"
+       },
+       {
+        "t": "Assets without a location",
+        "at": "assets with no"
+       },
+       {
+        "t": "Active PMs on inactive assets",
+        "at": "Use the ancestor"
+       },
+       {
+        "t": "Location hierarchy depth (LOCANCESTOR)",
+        "at": "And map statuses"
+       }
+      ],
+      "start": "start",
+      "end": "Put it all in"
+     },
+     {
+      "kind": "cards",
+      "heading": "Master data and the workbook",
+      "items": [
+       {
+        "t": "Master data and the workbook"
+       }
+      ],
+      "start": "Put it all in",
+      "end": "A sensible plan"
+     },
+     {
+      "kind": "flow",
+      "heading": "Walkthrough with system owner",
+      "nodes": [
+       {
+        "t": "Walkthrough with system owner"
+       },
+       {
+        "t": "Baseline sign-off",
+        "at": "and baseline sign-off"
+       }
+      ],
+      "start": "A sensible plan",
+      "end": "to query the"
+     },
+     {
+      "kind": "cards",
+      "heading": "to query the same information",
+      "items": [
+       {
+        "t": "to query the same information"
+       }
+      ],
+      "cols": 1,
+      "start": "to query the",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "text": "Read the metadata first. Profile the data behind every flag. And baseline before you sign. The full article, with every script in [[DB2|D B two]], [[ORACLE|Oracle]] and [[SQL SERVER|sequel server]] forms, is on the [[SCAITECHS|Sky Tecks]] website. Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Read the metadata first",
+      "items": [
+       {
+        "t": "Read the metadata first"
+       },
+       {
+        "t": "Profile behind every flag",
+        "at": "The full article"
+       },
+       {
+        "t": "Baseline before you sign"
+       }
+      ],
+      "start": "start",
+      "end": "ORACLE and SQL"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "Close"
+       }
+      ],
+      "cols": 1,
+      "start": "ORACLE and SQL",
+      "end": "Thanks for watching"
+     },
+     {
+      "kind": "end",
+      "start": "Thanks for watching",
+      "end": "end"
+     }
+    ]
+   }
+  }
+ ]
+}

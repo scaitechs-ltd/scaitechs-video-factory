@@ -1,0 +1,932 @@
+{
+ "code": "NT18",
+ "name": "NT18_v1.1",
+ "narration_base": "NT18_Narration_v1.1",
+ "title": "Loading Maximo Data With MxLoader",
+ "series_label": "Contract Mobilisation and Data Gathering",
+ "theme": "maximo",
+ "youtube_title": "Loading Maximo Data With MxLoader, the Free Tool by Bruno Portaluri",
+ "description": "How to load data into Maximo safely with MxLoader, the free community tool created and maintained by Bruno Portaluri. Connection, sheet anatomy, preparation, load order, side effects and reconciliation.\nMxLoader is not an IBM product; all credit for the tool belongs to Bruno Portaluri. Examples are synthetic.\n\nWhat you will learn\n- How MxLoader uses Maximo's integration framework, so business rules still apply\n- Connecting safely on Maximo Application Suite 9.2 with a dedicated API key user\n- Sheet anatomy: actions, child columns and the error column\n- The load sequence, inactive PMs and status in a second pass\n- Side effects to pause and how to reconcile control totals before sign-off\n\nTopic page: https://www.scaitechs.com/videos/\n\nDisclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice in this video or the article. Check every step against your own release, licences and vendor documentation.\nAll companies, people, sites and figures in examples are synthetic.\nPresenters are AI-generated.",
+ "playlist": "Contract Mobilisation and Data Gathering",
+ "tags": "MxLoader, Bruno Portaluri, IBM Maximo, Maximo Application Suite 9.2, Maximo Manage, data loading, data migration, integration framework, object structures, API key, preventive maintenance, reconciliation, Maximo 7.6.1.2",
+ "sources": {
+  "script": "NT18_Loading_Maximo_Data_With_MxLoader_Script_v1.1.md",
+  "scene_plan": "NT18_SceneCues_v3.1.md",
+  "publish_sheet": "NT18_Publish_v1.1.md",
+  "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)",
+  "imported": "21 December 2026"
+ },
+ "narration_mode": "spoken",
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "bar": "Title and series banner",
+   "text": "Contract mobilisation and data gathering. Loading Maximo data with [[MxLoader|M X loader]], the free community tool created by Bruno Portaluri.",
+   "intro": 0,
+   "visual": {
+    "kind": "title",
+    "kicker": "Contract Mobilisation and Data Gathering · SCAITECHS Academy",
+    "title": "Loading Maximo Data With MxLoader"
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "A spreadsheet with business rules",
+   "bar": "A spreadsheet with business rules",
+   "text": "{{PRESENTER_SELF_INTRO}} Every Maximo project reaches the same moment: someone hands you a spreadsheet with four thousand assets and asks for them in Maximo by Friday. You have four options. Typing on screen applies every rule, but takes weeks. A direct database insert is fast, and skips every rule Maximo has. [[MxLoader|M X loader]] sits in the sweet spot. It's an Excel workbook that reads and writes Maximo through the integration framework, so every record passes the same validation as one typed on screen. It was created, and is still maintained, by Bruno Portaluri. It's free to use, it isn't an IBM product, and support comes from the author and the community. Credit where it's due: a great deal of Maximo data has passed through his tool. If it isn't supported by IBM, should we be using it at all? Yes, with discipline. It uses Maximo's own supported interfaces. The discipline is yours: test, rehearse, reconcile.",
+   "intro": 1,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "Type on screen",
+      "rows": [
+       {
+        "t": "Type on screen"
+       },
+       {
+        "t": "MxLoader",
+        "at": "Typing on screen"
+       },
+       {
+        "t": "Integration file import",
+        "at": "but takes weeks"
+       },
+       {
+        "t": "Direct SQL insert"
+       },
+       {
+        "t": "No business rules"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "and skips every"
+     },
+     {
+      "kind": "cards",
+      "heading": "Three ways to load",
+      "items": [
+       {
+        "t": "Typing on screen",
+        "b": "Applies every rule · Takes weeks"
+       },
+       {
+        "t": "Direct database insert",
+        "b": "Skips every rule · Fast"
+       },
+       {
+        "t": "MxLoader",
+        "b": "Same validation as on screen · Fast enough"
+       }
+      ],
+      "start": "and skips every",
+      "end": "It was created"
+     },
+     {
+      "kind": "flow",
+      "heading": "A spreadsheet with business rules",
+      "nodes": [
+       {
+        "t": "MxLoader, created and maintained by Bruno Portaluri. Free to use"
+       },
+       {
+        "t": "non-commercial redistribution",
+        "at": "It's free to"
+       },
+       {
+        "t": "provided as-is. Support via the author's community forum.",
+        "at": "Credit where it's"
+       }
+      ],
+      "start": "It was created",
+      "end": "If it isn't supported"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "If it isn't supported by IBM, should we be using it at...",
+        "s": "amber"
+       }
+      ],
+      "start": "If it isn't supported",
+      "end": "Yes, with discipline"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "It uses Maximo's own supported interfaces."
+       }
+      ],
+      "start": "Yes, with discipline",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Connecting safely",
+   "bar": "Connecting safely",
+   "text": "Start with the config sheet. Point it at the full Manage address, ending in slash maximo, and press Test Connection before anything else. Then pick the service. With the object structure service, one bad record rolls back its whole batch. With the rest service, valid records are saved and only the bad ones report errors. For big loads, rest is usually the better choice. On [[Maximo Application Suite 9.2|Maximo Application Suite nine point two]], use an [[API key|A P I key]], created in Manage's [[API|A P I]] Keys application. With a key, the [[MXAPI|M X A P I]] object structures work by default, subject to security. And remember that a key acts as its user. So create a dedicated integration user with only the groups the load needs. Never use your own administrator key, never store keys in a shared workbook, and revoke the key when the load is done.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Test Connection",
+      "items": [
+       {
+        "t": "Test Connection"
+       }
+      ],
+      "start": "start",
+      "end": "Then pick the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Object structure service: one bad row rolls back the batch",
+      "items": [
+       {
+        "t": "Object structure service",
+        "b": "one bad row rolls back the batch"
+       },
+       {
+        "t": "REST service",
+        "b": "good rows saved, bad rows reported",
+        "at": "With the rest"
+       }
+      ],
+      "start": "Then pick the",
+      "end": "On Maximo Application"
+     },
+     {
+      "kind": "check",
+      "heading": "INTLOAD01",
+      "items": [
+       {
+        "t": "INTLOAD01"
+       }
+      ],
+      "start": "On Maximo Application",
+      "end": "And remember that"
+     },
+     {
+      "kind": "check",
+      "heading": "The API key acts as its user",
+      "items": [
+       {
+        "t": "Dedicated integration user, only the groups the load needs"
+       },
+       {
+        "t": "Never your own administrator key"
+       },
+       {
+        "t": "Never store keys in a shared workbook"
+       },
+       {
+        "t": "Revoke the key when the load is done"
+       }
+      ],
+      "start": "And remember that",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "Anatomy of a load sheet",
+   "bar": "Anatomy of a load sheet",
+   "text": "Each sheet is one load or one query. Row one names the object structure and its main object. Cell C one holds the action. D one holds a where clause, for queries. Row two lists the attributes, and the data starts on row three. The actions are query, add, change, [[AddChange|add change]], sync and delete. Add fails if the record exists. Change fails if it doesn't. [[AddChange|Add change]] does either. Sync is similar to [[AddChange|add change]], but treats child records differently. Read the user guide for your version, and test both on a copy before you load children in production. Children use dotted column names, like asset spec dot asset attribute [[ID|I D]]. One row per child, with the parent's columns repeated exactly on each line, and the sheet sorted by the parent key. Add an error column to the header, and every row tells you what went wrong. That saved sheet becomes your audit trail. And if a row fails halfway through a parent with children? Then the whole parent fails, children included, and the error column tells you why. Fix the cause at source, regenerate the sheet, and rerun only the failed parents. Because the action is [[AddChange|add change]], the rows that already loaded are simply updated again, so a rerun is safe. That's another reason to prefer [[AddChange|add change]] for rehearsals and keep plain add for the very first load of brand-new records.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Anatomy of a load sheet",
+      "items": [
+       {
+        "t": "Anatomy of a load sheet"
+       }
+      ],
+      "start": "start",
+      "end": "The actions are"
+     },
+     {
+      "kind": "window",
+      "title": "Anatomy of a load sheet",
+      "rows": [
+       {
+        "t": "Anatomy of a load sheet"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "The actions are",
+      "end": "Children use dotted"
+     },
+     {
+      "kind": "cards",
+      "heading": "Anatomy of a load sheet",
+      "items": [
+       {
+        "t": "Anatomy of a load sheet"
+       }
+      ],
+      "start": "Children use dotted",
+      "end": "Add an error"
+     },
+     {
+      "kind": "cards",
+      "heading": "Anatomy of a load sheet",
+      "items": [
+       {
+        "t": "Anatomy of a load sheet"
+       }
+      ],
+      "start": "Add an error",
+      "end": "And if a row"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "And if a row fails halfway through a parent with children?",
+        "s": "amber"
+       }
+      ],
+      "start": "And if a row",
+      "end": "Then the whole"
+     },
+     {
+      "kind": "cards",
+      "heading": "Parent fails: fix, regenerate, rerun",
+      "items": [
+       {
+        "t": "Failed parent (children included)"
+       },
+       {
+        "t": "Read the error column",
+        "at": "Fix the cause"
+       },
+       {
+        "t": "Fix the cause at source",
+        "at": "Because the action"
+       },
+       {
+        "t": "Regenerate the sheet",
+        "at": "so a rerun is"
+       },
+       {
+        "t": "Rerun only failed parents",
+        "at": "That's another reason"
+       },
+       {
+        "t": "Clean load"
+       }
+      ],
+      "start": "Then the whole",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "Prepare, then load",
+   "bar": "Prepare, then load",
+   "text": "Most load failures are preparation failures. Keep three files apart: the business's source file, a mapping sheet with every rule, and the load sheet, generated by a script. Then every rehearsal produces the same output from the same input. And watch Excel. It drops leading zeros, turns part numbers into scientific notation, reinterprets dates by locale, and hides trailing spaces. Treat keys as text, use ISO dates, and trim everything. Can't we just let Maximo reject the bad rows? You can, but forty cryptic integration errors help nobody. Validate first: mandatory values, domains, parents, duplicates, lengths and formats. Then send the business one clear list of exceptions before the load, not after. A short list in business language gets fixed in a day. Forty integration messages in a log file get forwarded around for a week, and still nobody fixes the source.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "Source file (business)",
+      "nodes": [
+       {
+        "t": "Source file (business)"
+       },
+       {
+        "t": "Mapping sheet (data lead)"
+       },
+       {
+        "t": "Load sheet (generated by script)"
+       }
+      ],
+      "start": "start",
+      "end": "Keep three files"
+     },
+     {
+      "kind": "cards",
+      "heading": "3 files, kept apart",
+      "items": [
+       {
+        "t": "3 files, kept apart"
+       }
+      ],
+      "cols": 1,
+      "start": "Keep three files",
+      "end": "and the load"
+     },
+     {
+      "kind": "flow",
+      "heading": "Same input, same output",
+      "nodes": [
+       {
+        "t": "Business source file"
+       },
+       {
+        "t": "Mapping sheet"
+       },
+       {
+        "t": "Script"
+       },
+       {
+        "t": "Load sheet"
+       }
+      ],
+      "start": "and the load",
+      "end": "And watch Excel"
+     },
+     {
+      "kind": "cards",
+      "heading": "000123 → 123",
+      "items": [
+       {
+        "t": "000123 → 123",
+        "s": "red"
+       },
+       {
+        "t": "1E05 → 100000",
+        "s": "red",
+        "at": "It drops leading"
+       },
+       {
+        "t": "03/04 → 4 March?",
+        "s": "red"
+       },
+       {
+        "t": "'PUMP ' ≠ 'PUMP'",
+        "s": "red"
+       }
+      ],
+      "start": "And watch Excel",
+      "end": "Can't we just"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Can't we just let Maximo reject the bad rows?",
+        "s": "amber"
+       }
+      ],
+      "start": "Can't we just",
+      "end": "You can, but"
+     },
+     {
+      "kind": "check",
+      "heading": "Validate before the load",
+      "items": [
+       {
+        "t": "Mandatory values"
+       },
+       {
+        "t": "Domains"
+       },
+       {
+        "t": "Parents"
+       },
+       {
+        "t": "Duplicates"
+       },
+       {
+        "t": "Lengths"
+       },
+       {
+        "t": "Formats"
+       }
+      ],
+      "start": "You can, but",
+      "end": "Then send the"
+     },
+     {
+      "kind": "flow",
+      "heading": "Exceptions: before the load, not after",
+      "nodes": [
+       {
+        "t": "Validate"
+       },
+       {
+        "t": "Exception list to the business"
+       },
+       {
+        "t": "Load"
+       }
+      ],
+      "start": "Then send the",
+      "end": "A short list"
+     },
+     {
+      "kind": "cards",
+      "heading": "Business language, fixed in a day.",
+      "items": [
+       {
+        "t": "Business language, fixed in a day."
+       }
+      ],
+      "cols": 1,
+      "start": "A short list",
+      "end": "Forty integration messages"
+     },
+     {
+      "kind": "cards",
+      "heading": "Forwarded logs fix nothing",
+      "items": [
+       {
+        "t": "Pitfall",
+        "b": "40 integration messages in a log file forwarded around for a week",
+        "s": "red"
+       },
+       {
+        "t": "Fix",
+        "b": "one clear exception list, fixed at source",
+        "s": "red"
+       }
+      ],
+      "start": "Forty integration messages",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "The load sequence",
+   "bar": "The load sequence",
+   "text": "Maximo data has dependencies, so order matters. Reference data first: domains and classifications. Then people and labour, companies, items, storerooms and stock. Then locations, parents before children. Then assets, meters, failure codes, job plans, and only then preventive maintenance. Organisations, sites, currencies and calendars are usually set up on screen by the technical team, not loaded, because there are only a handful and each one has wide consequences. Two rules save hours. Load preventive maintenance records inactive, and activate them after review. And change status in a second pass, because many objects won't accept a status on insert, or enforce the order of status changes. A synthetic data centre operator learned this on a test system. Two thousand one hundred [[PMs|P Ms]] loaded active, the generation task ran, and one thousand six hundred and forty work orders appeared overnight. On test, the lesson was free.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "The load sequence",
+      "items": [
+       {
+        "t": "The load sequence"
+       }
+      ],
+      "start": "start",
+      "end": "Two rules save"
+     },
+     {
+      "kind": "flow",
+      "heading": "Load PMs inactive, activate after review",
+      "nodes": [
+       {
+        "t": "Load PMs inactive, activate after review"
+       },
+       {
+        "t": "Status in a second pass",
+        "at": "And change status"
+       }
+      ],
+      "start": "Two rules save",
+      "end": "or enforce the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Enforce status change order.",
+      "items": [
+       {
+        "t": "Enforce status change order."
+       }
+      ],
+      "cols": 1,
+      "start": "or enforce the",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "Worked example: a location hierarchy",
+   "bar": "Worked example: a location hierarchy",
+   "text": "Let's load a synthetic distribution centre: twelve hundred and forty locations, four levels deep. Site, building, zone and bay. The parent and hierarchy system travel as child columns on the same row. Sort by level, so every parent arrives before its children. Run on test with a batch size of one and stop on error switched off. Read every error. Fix it at source, not in the sheet, because you'll load this again in the next rehearsal. Rerun only the failed rows. Then verify with read-only [[SQL|sequel]]. Count locations by depth using the ancestor table, so the same query runs on [[DB2|D B two]], [[ORACLE|Oracle]] or [[SQL SERVER|sequel server]]. Expect four levels and zero orphans. The same discipline works for assets. In a synthetic regional airport load of four thousand three hundred assets, the first pass returned three hundred and twelve errors: most for a classification attribute that didn't exist yet, the rest for locations that hadn't loaded. Two fixes at source, and the second pass came back clean. Why not set a big batch size and get it over with? On dirty data, a big batch hides which row broke. Batch size one finds the bad rows. Once the data's clean, raise it and time it.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Worked example: a location hierarchy",
+      "items": [
+       {
+        "t": "Worked example",
+        "b": "a location hierarchy"
+       }
+      ],
+      "start": "start",
+      "end": "Sort by level"
+     },
+     {
+      "kind": "check",
+      "heading": "Sort by level",
+      "items": [
+       {
+        "t": "Sort by level"
+       },
+       {
+        "t": "Batch size 1, stop on error off",
+        "at": "Run on test with"
+       },
+       {
+        "t": "Read every error",
+        "at": "Fix it at source"
+       },
+       {
+        "t": "Fix at source",
+        "at": "Rerun only the"
+       },
+       {
+        "t": "Rerun failed rows"
+       },
+       {
+        "t": "Verify"
+       }
+      ],
+      "start": "Sort by level",
+      "end": "Then verify with"
+     },
+     {
+      "kind": "window",
+      "title": "Depth 1: 1 · 2: 6 · 3: 48 · 4: 1,185",
+      "rows": [
+       {
+        "t": "Depth 1: 1 · 2: 6 · 3: 48 · 4: 1,185"
+       },
+       {
+        "t": "Orphans: 0",
+        "at": "Count locations by"
+       },
+       {
+        "t": "Same SQL on DB2, ORACLE and SQL SERVER"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Then verify with",
+      "end": "In a synthetic"
+     },
+     {
+      "kind": "window",
+      "title": "Synthetic regional airport: 4,300 assets",
+      "rows": [
+       {
+        "t": "ASSETNUM"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "In a synthetic",
+      "end": "the first pass"
+     },
+     {
+      "kind": "cards",
+      "heading": "312 errors on the first pass",
+      "items": [
+       {
+        "t": "t exist yet, the rest for locations that hadn"
+       }
+      ],
+      "cols": 1,
+      "start": "the first pass",
+      "end": "the rest for"
+     },
+     {
+      "kind": "cards",
+      "heading": "2 fixes at source: second pass clean",
+      "items": [
+       {
+        "t": "Pass 1: 312 errors"
+       },
+       {
+        "t": "Pass 2: 0 errors"
+       }
+      ],
+      "start": "the rest for",
+      "end": "Why not set a"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Why not set a big batch size and get it over with?",
+        "s": "amber"
+       }
+      ],
+      "start": "Why not set a",
+      "end": "On dirty data"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Batch size one finds the bad…"
+       },
+       {
+        "t": "Once the data's clean, raise it…"
+       }
+      ],
+      "start": "On dirty data",
+      "end": "Once the data's"
+     },
+     {
+      "kind": "cards",
+      "heading": "Clean first, then raise it.",
+      "items": [
+       {
+        "t": "Clean first, then raise it."
+       }
+      ],
+      "cols": 1,
+      "start": "Once the data's",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "Side effects and second passes",
+   "bar": "Side effects and second passes",
+   "text": "Here's the part people forget. Loading through the integration framework means Maximo reacts exactly as it would to a user. Publish channels can send every new record to other systems. Workflows can start on their own. Escalations act on fresh records. Agree with each owner what's paused for the load window, write it in the runbook, and name the person who switches it back on. Then second passes. Pass one loads preventive maintenance inactive. Planners review the real records in Maximo, with job plans attached. Pass two changes only the key and the status, site by site, so the first wave of work is manageable. When is [[MxLoader|M X loader]] the wrong tool? For millions of history records, daily feeds from other systems, or places where macro workbooks or spreadsheets of personal data aren't allowed. Use a proper integration or a controlled server-side process instead.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Loading through the integration framework means…"
+       }
+      ],
+      "start": "start",
+      "end": "Publish channels can"
+     },
+     {
+      "kind": "cards",
+      "heading": "Publish channels",
+      "items": [
+       {
+        "t": "Publish channels"
+       },
+       {
+        "t": "Workflow auto-initiate",
+        "at": "Escalations act on"
+       },
+       {
+        "t": "Escalations",
+        "at": "write it in the"
+       },
+       {
+        "t": "PM generation"
+       },
+       {
+        "t": "Scripts on save"
+       },
+       {
+        "t": "Audit tables"
+       }
+      ],
+      "start": "Publish channels can",
+      "end": "Then second passes"
+     },
+     {
+      "kind": "flow",
+      "heading": "MXPM, Add, STATUS INACTIVE",
+      "nodes": [
+       {
+        "t": "MXPM, Add, STATUS INACTIVE"
+       },
+       {
+        "t": "MXPM, Change, PMNUM, SITEID, STATUS ACTIVE",
+        "at": "Planners review the"
+       }
+      ],
+      "start": "Then second passes",
+      "end": "so the first"
+     },
+     {
+      "kind": "flow",
+      "heading": "Preventive maintenance in two passes",
+      "nodes": [
+       {
+        "t": "Pass one: loaded inactive"
+       },
+       {
+        "t": "Load inactive"
+       },
+       {
+        "t": "Planners review with job plans"
+       },
+       {
+        "t": "Activate site by site"
+       },
+       {
+        "t": "Pass two",
+        "b": "key and status, site by site"
+       }
+      ],
+      "start": "so the first",
+      "end": "When is MxLoader"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "When is MX loader the wrong tool?",
+        "s": "amber"
+       }
+      ],
+      "start": "When is MxLoader",
+      "end": "For millions of"
+     },
+     {
+      "kind": "cards",
+      "heading": "When MxLoader is not the tool",
+      "items": [
+       {
+        "t": "Case",
+        "b": "Millions of history records · Daily feeds from other systems · Macro workbooks or personal-data spreadsheets not allowed"
+       },
+       {
+        "t": "MxLoader",
+        "b": "not the tool · not the tool · not the tool",
+        "at": "or places where"
+       }
+      ],
+      "start": "For millions of",
+      "end": "Use a proper"
+     },
+     {
+      "kind": "cards",
+      "heading": "Use a proper integration instead.",
+      "items": [
+       {
+        "t": "Use a proper integration instead."
+       }
+      ],
+      "cols": 1,
+      "start": "Use a proper",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Reconcile and sign off",
+   "bar": "Reconcile and sign off",
+   "text": "A load is finished when the business agrees the numbers, not when the sheet shows no errors. Agree control totals in advance: assets by site, specification rows, stock value to the penny. In a synthetic brewery group, opening stock was four thousand two hundred pounds short. Forty-one average costs had a currency symbol in the source, and loaded as zero. The fix was in preparation, and the reload matched exactly. Treat every load that matters as a small migration. A runbook, three rehearsals, saved sheets as evidence, and the [[API key|A P I key]] revoked at the end.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Reconcile and sign off",
+      "items": [
+       {
+        "t": "Reconcile and sign off"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "The fix was in"
+     },
+     {
+      "kind": "cards",
+      "heading": "41 average costs loaded as zero",
+      "items": [
+       {
+        "t": "Source",
+        "b": "Average cost with a currency symbol · After the fix in preparation"
+       },
+       {
+        "t": "Loaded",
+        "b": "Zero · Reload matched exactly"
+       }
+      ],
+      "start": "The fix was in",
+      "end": "Treat every load"
+     },
+     {
+      "kind": "cards",
+      "heading": "Reconcile and sign off",
+      "items": [
+       {
+        "t": "Reconcile and sign off"
+       }
+      ],
+      "start": "Treat every load",
+      "end": "A runbook, three"
+     },
+     {
+      "kind": "cards",
+      "heading": "3 rehearsals, then revoke the key",
+      "items": [
+       {
+        "t": "3 rehearsals, then revoke the key"
+       }
+      ],
+      "cols": 1,
+      "start": "A runbook, three",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "text": "Prepare by script. Load in order, inactive first. Reconcile before sign-off. And thank you to Bruno Portaluri for a tool the Maximo community relies on. The full article, with sheets and reconciliation scripts, is on the [[SCAITECHS|Sky Tecks]] website. Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the documentation and your own testing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Prepare by script",
+      "items": [
+       {
+        "t": "Prepare by script"
+       },
+       {
+        "t": "Load in order, inactive first",
+        "at": "And thank you"
+       },
+       {
+        "t": "Reconcile before sign-off",
+        "at": "The full article"
+       }
+      ],
+      "start": "start",
+      "end": "Thanks for watching"
+     },
+     {
+      "kind": "end",
+      "start": "Thanks for watching",
+      "end": "end"
+     }
+    ]
+   }
+  }
+ ]
+}

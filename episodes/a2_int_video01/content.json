@@ -1,0 +1,699 @@
+{
+ "code": "Video01",
+ "name": "INT_Video01_v2.1",
+ "narration_base": "INT_Video01_Narration_v2.1",
+ "title": "MIF, REST API or MxLoader in Maximo Application Suite 9: Synchronous vs Asynchronous, the Full Guide",
+ "series_label": "Maximo Application Suite 9 Integration",
+ "theme": "maximo",
+ "youtube_title": "MIF, REST API or MxLoader in Maximo Application Suite 9: Synchronous vs Asynchronous",
+ "description": "A stopped sequential queue and a duplicate record after a REST time-out: neither is a bug, each is a design choice nobody made on purpose.\nThis guide compares MIF, the REST API and MxLoader (the free Excel tool created by Bruno Portaluri) in Maximo Application Suite 9.\n\nWhat you will learn:\n- Why the real decision is synchronous or asynchronous, and who fixes a failure\n- How the REST API, queues, Kafka and file import share one object structure and its rules\n- The bulk-call trap: a 200 status with item-level failures inside the response\n- Where MxLoader, created by Bruno Portaluri, fits and where a proper interface should replace it\n- Idempotent creates, tests that prove the pitfalls, and a decision guide for hybrid landscapes\n\nTopic page: https://www.scaitechs.com/videos/\n\nDisclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice in this video or the article. Check every step against your own release, licences and vendor documentation.\nAll companies, people, sites and figures in examples are synthetic.\nPresenters are AI-generated.",
+ "playlist": "Maximo Application Suite 9 Integration",
+ "tags": "Maximo Application Suite, Maximo Application Suite 9, IBM Maximo, MIF, Maximo Integration Framework, Maximo REST API, JSON API, MxLoader, Bruno Portaluri, synchronous vs asynchronous, Kafka, object structure, Maximo integration",
+ "sources": {
+  "script": "INT_Video01_Script_v2.1.md",
+  "scene_plan": "Video01_SceneCues_v3.1.md",
+  "publish_sheet": "INT_Video01_Publish_v1.2.md",
+  "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)",
+  "imported": "21 December 2026"
+ },
+ "narration_mode": "spoken",
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "bar": "Title and series banner",
+   "text": "[[MIF|M I F]], the [[REST API|REST A P I]], or [[MxLoader|M X Loader]], in [[Maximo Application Suite 9|Maximo Application Suite nine]]. Synchronous versus asynchronous: the full guide.",
+   "intro": 0,
+   "visual": {
+    "kind": "title",
+    "kicker": "Maximo Application Suite 9 Integration · SCAITECHS Academy",
+    "title": "MIF, REST API or MxLoader in Maximo Application Suite 9: Synchronous vs Asynchronous, the Full Guide"
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "Two failures nobody chose",
+   "bar": "Two failures nobody chose",
+   "text": "{{PRESENTER_SELF_INTRO}} Monday morning. A purchase order revision fails validation on a sequential queue. The queue stops, exactly as designed, and every order behind it waits. Nobody is alerted. Elsewhere, a portal times out after a REST call that actually succeeded. It retries, and Maximo now holds two identical service requests. Neither failure is a bug. Each one is a design choice that nobody made on purpose. So this is really a technology choice: [[MIF|M I F]], REST, or a spreadsheet? It looks like one. It's really a design choice: does the caller wait for the answer, and who fixes a failure? Get that right, and the route follows.",
+   "intro": 1,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Two failures nobody chose",
+      "items": [
+       {
+        "t": "waiting"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "It retries, and"
+     },
+     {
+      "kind": "cards",
+      "heading": "Retry: 2 identical service requests",
+      "items": [
+       {
+        "t": "Service requests"
+       },
+       {
+        "t": "duplicate"
+       },
+       {
+        "t": "Neither failure is a bug",
+        "b": "a design choice nobody made"
+       }
+      ],
+      "start": "It retries, and",
+      "end": "So this is really"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "So this is really a technology choice: MIF, REST, or...",
+        "s": "amber"
+       }
+      ],
+      "start": "So this is really",
+      "end": "It looks like"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "It's really a design choice: does…"
+       },
+       {
+        "t": "Get that right, and the route…",
+        "at": "It's really a"
+       }
+      ],
+      "start": "It looks like",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Three doors, one object structure",
+   "bar": "Three doors, one object structure",
+   "text": "None of these routes is new. The Maximo Integration Framework arrived in Maximo [[7.1|seven point one]]. The JSON [[API|A P I]], which is the [[REST API|REST A P I]] of [[Maximo Application Suite 9|Maximo Application Suite nine]], arrived in [[7.6.0.2|seven point six point zero point two]]. And [[MxLoader|M X Loader]], the free Excel tool created by Bruno Portaluri, has been many teams' everyday loading tool for years. What [[Maximo Application Suite 9|Maximo Application Suite nine]] changes is the platform around them. The [[JMS|J M S]] provider now runs inside the cluster, so partners can't write to its queues directly. Max auth headers and basic authentication are blocked for API calls, and API keys tied to a Manage user take their place. The most useful idea to carry forward is that all three routes end in the same place: the object structure. Because they share it, the same business rules and automation scripts run whichever door the data uses. Three design rules follow. Build one object structure per interface, copied from the shipped [[MXAPI|M X A P I]] structures, never edited in place. Give every partner its own integration user and API key, so revoking one never breaks another. And keep validation in the object structure or a script, so changing route never changes behaviour.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Three front doors",
+      "items": [
+       {
+        "t": "Three front doors"
+       }
+      ],
+      "start": "start",
+      "end": "Because they share"
+     },
+     {
+      "kind": "cards",
+      "heading": "1. One object structure per interface, copied from MXAPI",
+      "items": [
+       {
+        "t": "1. One object structure per interface, copied from MXAPI"
+       },
+       {
+        "t": "2. One integration user and API key per partner",
+        "at": "Three design rules"
+       },
+       {
+        "t": "3. Validation in the object structure or a script, not the route",
+        "at": "Build one object"
+       }
+      ],
+      "start": "Because they share",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "Synchronous: the REST API in practice",
+   "bar": "Synchronous: the REST API in practice",
+   "text": "Synchronous means the caller waits on one connection until the work is done, then receives the result or the error. In Maximo, that's [[REST API|REST A P I]] calls, object structure services and invocation channels. Post an asset with an API key from a vault, and Manage validates, saves and answers [[201|two oh one]], with the new record's location. One connection, one answer, and the caller owns every retry. Now the trap. A bulk call sends many records in one request. IBM's REST guide is explicit: unless the JSON itself is malformed, a bulk call returns two hundred. Business failures are reported item by item inside the response. So a test that checks only the HTTP status will pass while records are missing. Read every item. Two more habits. A patch that includes a child array can remove the children you didn't send; the merge patch type adds and updates instead. And ask only for what you need: lean, an explicit select list, and paging, on every query. And the duplicate service request from the opening? Make the create idempotent. The portal passes its own reference in a unique field, so a retry after a time-out finds the record instead of creating a second one.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "201 Created",
+      "rows": [
+       {
+        "t": "201 Created"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "Now the trap"
+     },
+     {
+      "kind": "check",
+      "heading": "x-method-override: BULK",
+      "items": [
+       {
+        "t": "x-method-override: BULK"
+       },
+       {
+        "t": "200 OK"
+       },
+       {
+        "t": "_responsedata: Error, Site NOSITE is not valid"
+       }
+      ],
+      "start": "Now the trap",
+      "end": "Business failures are"
+     },
+     {
+      "kind": "window",
+      "title": "Read every item, not just the status",
+      "rows": [
+       {
+        "t": "HTTP/1.1 200 OK"
+       },
+       {
+        "t": "["
+       },
+       {
+        "t": "{ '_responsemeta': { 'status': '201', 'Location': '<record-1 href>' } },"
+       },
+       {
+        "t": "{ '_responsedata': { 'Error': { 'reasonCode': 'BMXAA<nnnn>E', 'message': '<error text>' } },",
+        "at": "So a test that"
+       },
+       {
+        "t": "'_responsemeta': { 'status': '400' } },"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Business failures are",
+      "end": "Two more habits"
+     },
+     {
+      "kind": "cards",
+      "heading": "PATCH with a child array → children not sent can be deleted",
+      "items": [
+       {
+        "t": "PATCH with a child array → children not sent can be deleted"
+       },
+       {
+        "t": "PATCH + patchtype MERGE → others kept",
+        "at": "the merge patch"
+       }
+      ],
+      "start": "Two more habits",
+      "end": "And the duplicate"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "And the duplicate service request from the opening?",
+        "s": "amber"
+       }
+      ],
+      "start": "And the duplicate",
+      "end": "Make the create"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "The portal passes its own reference…"
+       }
+      ],
+      "start": "Make the create",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "Asynchronous: queues, Kafka and file import",
+   "bar": "Asynchronous: queues, Kafka and file imp",
+   "text": "Asynchronous means the message is accepted and stored first, then processed later. Enterprise services writing to inbound queues, publish channels, Kafka topics, and REST file imports sent with the async option. The sender gets an acknowledgement, not a result. Errors surface inside Maximo, where an administrator fixes the data and reprocesses, without the sender resending. Then choose the queue type. Sequential queues keep order and stop at the first error. Continuous queues process in parallel and move failures aside. Continuous outbound queues have been officially supported since Manage [[8.7|eight point seven]]. Kafka supports both, but processed messages aren't deleted; they leave when retention expires, so retention becomes a governance setting. And the [[REST API|REST A P I]] has an asynchronous side. A large file posted with async equals one is accepted at once; the [[APIFILEIMPORT|A P I file import]] cron task processes it later. You poll a status URL for totals, and download an error file holding only the failed rows. Fix them, and import again under a new name. So which is synchronous: [[MIF|M I F]] or REST? Both can be either. What matters is the processing model, not the product name.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "time passes",
+      "items": [
+       {
+        "t": "time passes"
+       }
+      ],
+      "start": "start",
+      "end": "Then choose the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Asynchronous: queues, Kafka and file import",
+      "items": [
+       {
+        "t": "Asynchronous",
+        "b": "queues, Kafka and file import"
+       }
+      ],
+      "cols": 1,
+      "start": "Then choose the",
+      "end": "And the REST"
+     },
+     {
+      "kind": "cards",
+      "heading": "APIFILEIMPORT",
+      "items": [
+       {
+        "t": "APIFILEIMPORT"
+       }
+      ],
+      "start": "And the REST",
+      "end": "So which is synchronous"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "So which is synchronous: MIF or REST?",
+        "s": "amber"
+       }
+      ],
+      "start": "So which is synchronous",
+      "end": "Both can be either"
+     },
+     {
+      "kind": "cards",
+      "heading": "Processing model, not product name",
+      "items": [
+       {
+        "t": "Both can be either"
+       },
+       {
+        "t": "What matters: the processing model"
+       }
+      ],
+      "start": "Both can be either",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "Where MxLoader fits",
+   "bar": "Where MxLoader fits",
+   "text": "[[MxLoader|M X Loader]], by Bruno Portaluri, is an Excel workbook that reads and writes Maximo records row by row and shows each row's result in the sheet. It drives the same object structures, so every row passes the same business rules as an interface message. In [[Maximo Application Suite 9|Maximo Application Suite nine]], you connect it over REST with an API key. It's excellent for cutover and wave loads, bulk corrections by administrators, test data, and reconciliation extracts. It's the wrong tool for anything unattended, scheduled or under formal audit. And watch for this: if a sheet runs every week, it has quietly become an interface. Give it a catalogue row and a proper design. Keep sheets under version control, named by wave and date, and run them as a dedicated user with its own key.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "MxLoader, free tool by Bruno Portaluri",
+      "items": [
+       {
+        "t": "MxLoader, free tool by Bruno Portaluri"
+       }
+      ],
+      "start": "start",
+      "end": "It's excellent for"
+     },
+     {
+      "kind": "cards",
+      "heading": "Use it for",
+      "items": [
+       {
+        "t": "Use it for"
+       },
+       {
+        "t": "Not for"
+       }
+      ],
+      "start": "It's excellent for",
+      "end": "And watch for"
+     },
+     {
+      "kind": "cards",
+      "heading": "A weekly sheet is an interface",
+      "items": [
+       {
+        "t": "One-off load",
+        "b": "Use: cutover, waves, corrections, test data · Needs: version control, named by wave and date"
+       },
+       {
+        "t": "Runs every week",
+        "b": "Has quietly become an interface · A catalogue row and a proper design"
+       }
+      ],
+      "start": "And watch for",
+      "end": "and run them"
+     },
+     {
+      "kind": "cards",
+      "heading": "Dedicated user, own key.",
+      "items": [
+       {
+        "t": "Dedicated user, own key."
+       }
+      ],
+      "cols": 1,
+      "start": "and run them",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "Pitfalls and the tests that prove them",
+   "bar": "Pitfalls and the tests that prove them",
+   "text": "Every route fails in its own way. REST fails loudly, at the caller. [[MIF|M I F]] fails quietly, inside Maximo. And [[MxLoader|M X Loader]] fails when a manual tool is treated as an interface. So every pitfall gets a test. The same create sent twice must produce one record. A merge must keep existing children. A bulk of a hundred with three invalid must report exactly three item errors. A revoked key must be refused with [[401|four oh one]]. A sequential queue must stop at a bad message, alert, and resume after the fix. A slow invocation channel must time out with a clear message, never freeze the screen. And Kafka lag must alert before retention becomes a risk. Sixteen tests in all. Keep them in a Postman collection, run them with Newman after every update, and keep the results as evidence. If the suite doesn't run automatically, it won't run at all. Who owns all this once the project team leaves? Name three owners on day one: who watches queues and errors, who rotates API keys, and who runs the regression suite.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "REST fails loudly, at the caller."
+       }
+      ],
+      "start": "start",
+      "end": "So every pitfall"
+     },
+     {
+      "kind": "check",
+      "heading": "Pitfalls and the tests that prove them",
+      "items": [
+       {
+        "t": "Pitfalls and the tests that prove them"
+       }
+      ],
+      "start": "So every pitfall",
+      "end": "A slow invocation"
+     },
+     {
+      "kind": "check",
+      "heading": "Tests that prove the design",
+      "items": [
+       {
+        "t": "Bulk of 100 with 3 invalid: exactly 3 item errors"
+       },
+       {
+        "t": "Revoked key: refused with 401"
+       },
+       {
+        "t": "Sequential queue: stops, alerts, resumes after the fix"
+       },
+       {
+        "t": "Slow invocation channel: times out with a clear message"
+       },
+       {
+        "t": "Kafka lag: alerts before retention is a risk"
+       }
+      ],
+      "start": "A slow invocation",
+      "end": "Sixteen tests in"
+     },
+     {
+      "kind": "cards",
+      "heading": "Run after every update",
+      "items": [
+       {
+        "t": "Run after every update"
+       }
+      ],
+      "start": "Sixteen tests in",
+      "end": "Who owns all"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Who owns all this once the project team leaves?",
+        "s": "amber"
+       }
+      ],
+      "start": "Who owns all",
+      "end": "Name three owners"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Pitfalls and the tests that prove them"
+       }
+      ],
+      "start": "Name three owners",
+      "end": "who rotates API"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfalls and the tests that prove",
+      "items": [
+       {
+        "t": "Pitfalls and the tests that prove"
+       }
+      ],
+      "cols": 1,
+      "start": "who rotates API",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "The decision guide",
+   "bar": "The decision guide",
+   "text": "Four questions settle most interfaces. One: is it a one-off, or run by an administrator? Then [[MxLoader|M X Loader]], or REST file import for very large files. Two: does the caller need the result now, and can it retry and handle errors? Then the [[REST API|REST A P I]], synchronously, with bulk for batches and idempotent keys. Three: must changes to the same record keep their order? Then a sequential queue, ideally one per partner. Four: high volume or bursts? Then a continuous queue or Kafka, with an error queue and reprocessing. If none applies, prefer REST for new work, and keep [[MIF|M I F]] that already works. Then write the four answers into the interface specification, so the choice can be reviewed when volumes or partners change.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "The decision guide",
+      "items": [
+       {
+        "t": "The decision guide"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "If none applies"
+     },
+     {
+      "kind": "cards",
+      "heading": "REST API, synchronous",
+      "items": [
+       {
+        "t": "REST API, synchronous"
+       }
+      ],
+      "start": "If none applies",
+      "end": "or partners change"
+     },
+     {
+      "kind": "cards",
+      "heading": "or partners change",
+      "items": [
+       {
+        "t": "or partners change"
+       }
+      ],
+      "cols": 1,
+      "start": "or partners change",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Hybrid landscapes and three scenarios",
+   "bar": "Hybrid landscapes and three scenarios",
+   "text": "Real landscapes mix all three. The pattern that works is synchronous at the edge, and asynchronous at the core. Users and portals get immediate answers, while heavy flows to finance and [[ERP|E R P]] run through queues or Kafka, where outages and replays never touch a user. Three synthetic scenarios. Work order costs must reach finance in approval order, so they use a publish channel on a sequential queue, with an alert when the oldest message is older than fifteen minutes. A building management system sends thousands of meter readings an hour. Those go to a continuous queue or Kafka, so one bad reading never blocks the others. And during a move from [[Maximo 7.6.1.2|Maximo seven point six point one point two]], reference data loads in [[MxLoader|M X Loader]] waves, while a very large asset file goes through asynchronous file import. Every wave ends with a signed-off sheet and an error file. Is there ever a good reason for the user to wait on a partner? Rarely, but yes: a budget check before approving a requisition. That's an invocation channel with a short time-out and a clear message, so a slow finance system can never freeze the approval screen.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "Synchronous at the edge",
+      "nodes": [
+       {
+        "t": "Synchronous at the edge"
+       },
+       {
+        "t": "Asynchronous at the core",
+        "at": "Users and portals"
+       }
+      ],
+      "start": "start",
+      "end": "A building management"
+     },
+     {
+      "kind": "cards",
+      "heading": "Hybrid landscapes and three scenarios",
+      "items": [
+       {
+        "t": "Meter readings",
+        "b": "thousands an hour, continuous queue or Kafka, failures do not block other meters."
+       }
+      ],
+      "start": "A building management",
+      "end": "Is there ever"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Is there ever a good reason for the user to wait on...",
+        "s": "amber"
+       }
+      ],
+      "start": "Is there ever",
+      "end": "Rarely, but yes"
+     },
+     {
+      "kind": "cards",
+      "heading": "Invocation channel: budget check",
+      "items": [
+       {
+        "t": "Rarely, but yes"
+       },
+       {
+        "t": "Short time-out",
+        "at": "That's an invocation"
+       },
+       {
+        "t": "Clear message"
+       },
+       {
+        "t": "Approval screen never freezes"
+       }
+      ],
+      "start": "Rarely, but yes",
+      "end": "so a slow finance"
+     },
+     {
+      "kind": "cards",
+      "heading": "Approval screens never freeze.",
+      "items": [
+       {
+        "t": "Approval screens never freeze."
+       }
+      ],
+      "cols": 1,
+      "start": "so a slow finance",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "text": "Decide the processing model first, then the route. Never trust a bulk two hundred. And name three owners before go-live. The full guide, with every request example, the sixteen tests and a free route estimator, is on the [[SCAITECHS|Sky Tecks]] website. Next in the series: integration design patterns that hold up in [[Maximo Application Suite 9|Maximo Application Suite nine]]. Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Decide the processing model first",
+      "items": [
+       {
+        "t": "Decide the processing model first"
+       },
+       {
+        "t": "Never trust a bulk 200",
+        "at": "And name three"
+       },
+       {
+        "t": "Name three owners"
+       }
+      ],
+      "start": "start",
+      "end": "and a free route"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "Close"
+       }
+      ],
+      "cols": 1,
+      "start": "and a free route",
+      "end": "Next in the series"
+     },
+     {
+      "kind": "check",
+      "heading": "Next: integration patterns that hold up",
+      "items": [
+       {
+        "t": "Choosing the route (this video)"
+       },
+       {
+        "t": "Integration patterns that hold up (next)"
+       }
+      ],
+      "start": "Next in the series",
+      "end": "Thanks for watching"
+     },
+     {
+      "kind": "end",
+      "start": "Thanks for watching",
+      "end": "end"
+     }
+    ]
+   }
+  }
+ ]
+}

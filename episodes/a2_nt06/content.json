@@ -1,0 +1,792 @@
+{
+ "code": "NT06",
+ "name": "NT06_v1.1",
+ "narration_base": "NT06_Narration_v1.1",
+ "title": "Maintaining Customisations Through Upgrades",
+ "series_label": "Customisation and Upgrades",
+ "theme": "maximo",
+ "youtube_title": "Maintaining Customisations Through Upgrades: Maximo 7.6.1.x to Maximo Application Suite 9.2",
+ "description": "An upgrade rarely breaks the product; it breaks what you added, and quietly. A repeatable method to find, classify, repackage and prove every customisation.\nApplies to Maximo 7.6.1.x moving to Maximo Manage in Maximo Application Suite 9.2, and to later updates; scenarios are synthetic.\n\nWhat you will learn\n- What counts as a customisation, well beyond Java classes\n- Why this upgrade changes deployment, Java runtime, application server and security at once\n- How to build the inventory from metadata and the file system, not memory\n- Six classification decisions, starting with retire\n- How the customisation archive works and five rules for building it\n- Testing and reconciliation that make silent failures loud\n\nTopic page: https://www.scaitechs.com/videos/\n\nDisclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice in this video or the article. Check every step against your own release, licences and vendor documentation.\nAll companies, people, sites and figures in examples are synthetic.\nPresenters are AI-generated.",
+ "playlist": "Customisation and Upgrades",
+ "tags": "Maximo upgrade, Maximo Application Suite 9.2, Maximo Manage, customisation archive, Maximo customisations, Maximo 7.6.1.x, automation scripts, WebSphere Liberty, Red Hat OpenShift, regression testing, Java 17, EAM",
+ "sources": {
+  "script": "NT06_Customisations_Through_Upgrades_Script_v1.1.md",
+  "scene_plan": "NT06_SceneCues_v3.1.md",
+  "publish_sheet": "NT06_Publish_v1.1.md",
+  "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)",
+  "imported": "21 December 2026"
+ },
+ "narration_mode": "spoken",
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "bar": "Title and series banner",
+   "text": "Customisation and upgrades. Maintaining customisations through upgrades, from Maximo [[7.6.1|seven point six point one]] to [[Maximo Application Suite 9.2|Maximo Application Suite nine point two]].",
+   "intro": 0,
+   "visual": {
+    "kind": "title",
+    "kicker": "Customisation and Upgrades · SCAITECHS Academy",
+    "title": "Maintaining Customisations Through Upgrades"
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "Upgrades break what you added",
+   "bar": "Upgrades break what you added",
+   "text": "{{PRESENTER_SELF_INTRO}} An upgrade rarely breaks the product. It breaks the things you added to the product. And it breaks them quietly. A validation that no longer fires. A report that runs, but returns a different total. An interface that accepts every message and drops one field. None of them raise an error on upgrade day. We upgraded fix packs for years without drama. Why is this one different? Because this time the deployment model, the Java runtime, the application server and the security model all change at once. And afterwards, updates come far more often. So we need a method, not a heroic weekend.",
+   "intro": 1,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Upgrades break what you added",
+      "items": [
+       {
+        "t": "Upgrades break what you added"
+       }
+      ],
+      "start": "start",
+      "end": "and drops one"
+     },
+     {
+      "kind": "cards",
+      "heading": "Breaks quietly on upgrade day",
+      "items": [
+       {
+        "t": "A validation that no longer fires",
+        "s": "red"
+       },
+       {
+        "t": "A report that returns a different total",
+        "s": "red"
+       },
+       {
+        "t": "An interface that accepts every message and drops one field",
+        "s": "red"
+       },
+       {
+        "t": "None raise an error on upgrade day",
+        "s": "red"
+       }
+      ],
+      "start": "and drops one",
+      "end": "We upgraded fix"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "We upgraded fix packs for years without drama. Why is this one...",
+        "s": "amber"
+       }
+      ],
+      "start": "We upgraded fix",
+      "end": "Because this time"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "And afterwards, updates come far more…"
+       },
+       {
+        "t": "So we need a method, not…",
+        "at": "and the security"
+       }
+      ],
+      "start": "Because this time",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "What counts as a customisation",
+   "bar": "What counts as a customisation",
+   "text": "Ask a team for its customisations and you usually get the Java classes. That's perhaps a third of the list. Our working definition is broader: anything that makes your system behave differently from a clean installation of the same release. That includes the data model, automation scripts, Application Designer changes, workflows, escalations, saved queries, integrations, reports, system properties, and the server configuration that used to live with the infrastructure team. Two layers deserve a spotlight. Stored SQL, hidden in queries, conditions, relationships and reports, is the most frequent source of silent errors. And server configuration, like [[web.xml|web dot X M L]] changes or JVM arguments, is the most often forgotten. In Maximo Application Suite, none of it is copied. It's re-expressed through suite and operator configuration, or retired.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "What counts as a customisation",
+      "items": [
+       {
+        "t": "Anything that makes your system behave …",
+        "b": "Anything that makes your system behave differently from a clean installation of the same release."
+       }
+      ],
+      "start": "start",
+      "end": "That includes the"
+     },
+     {
+      "kind": "cards",
+      "heading": "What counts as a customisation",
+      "items": [
+       {
+        "t": "What counts as a customisation"
+       }
+      ],
+      "start": "That includes the",
+      "end": "Two layers deserve"
+     },
+     {
+      "kind": "window",
+      "title": "Stored SQL",
+      "rows": [
+       {
+        "t": "Stored SQL"
+       },
+       {
+        "t": "Server configuration"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Two layers deserve",
+      "end": "And server configuration"
+     },
+     {
+      "kind": "cards",
+      "heading": "Server configuration in Maximo Application Suite",
+      "items": [
+       {
+        "t": "Maximo 7.6.1.x",
+        "b": "web.xml changes, JVM arguments · Lived with the infrastructure team"
+       },
+       {
+        "t": "Maximo Application Suite",
+        "b": "Not copied · Re-expressed in suite and operator configuration, or retired"
+       }
+      ],
+      "start": "And server configuration",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "Why this upgrade is different",
+   "bar": "Why this upgrade is different",
+   "text": "Five things change together. First, deployment. In Maximo [[7.6.1|seven point six point one]], you copied classes and rebuilt the [[EAR|E A R]]. In Maximo Manage, the operator on [[Red Hat OpenShift|Red Hat Open Shift]] builds images from the product and your customisation archive. Second, the Java runtime. Most older installations ran Java eight. IBM has published guidance for Java seventeen in the [[9.1|nine point one]] timeframe, asking customers to recompile custom classes, and further guidance for Java twenty-five with [[9.2|nine point two]]. Two runtime changes, two recompile-and-retest cycles. Third, WebSphere Application Server gives way to WebSphere Liberty in containers. Code that wrote to a local folder or used server-specific names needs review. Fourth, authentication moves to the suite's identity layer, which affects integrations. External callers that used basic credentials against the old server will need a supported method, such as [[API|A P I]] keys, confirmed for your release. Fifth, the product itself has moved on. Some of your customisations now duplicate standard features. What's the minimum version we can upgrade from? IBM documents the supported path and minimum levels, and they change over time. Confirm them for your release before you plan. And if the database platform is changing too, move the platform first, on the same release.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Deployment model",
+      "items": [
+       {
+        "t": "Deployment model"
+       },
+       {
+        "t": "Java runtime",
+        "at": "In Maximo 7.6.1"
+       },
+       {
+        "t": "Application server",
+        "at": "In Maximo Manage"
+       },
+       {
+        "t": "Security and identity",
+        "at": "Second, the Java"
+       },
+       {
+        "t": "Product changes",
+        "at": "IBM has published"
+       }
+      ],
+      "start": "start",
+      "end": "What's the minimum"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "What's the minimum version we can upgrade from?",
+        "s": "amber"
+       }
+      ],
+      "start": "What's the minimum",
+      "end": "IBM documents the"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Confirm them for your release before…"
+       },
+       {
+        "t": "And if the database platform is…",
+        "at": "Confirm them for"
+       }
+      ],
+      "start": "IBM documents the",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "Inventory from the system",
+   "bar": "Inventory from the system",
+   "text": "The inventory comes from the system, not from memory. A few portable queries on the metadata list every object, attribute and cron task whose class isn't a product class. They run unchanged on [[DB2|D B two]], [[ORACLE|Oracle]] and [[SQL SERVER|sequel server]]. Then compare what's registered with what's actually on disk. Registered but missing means it's broken today. On disk but not registered means dead code, or something called indirectly. Then find the source code for every class, and record the gaps. Missing source is a critical path item. Do the same for the database-held layers: export every automation script, list modified applications, and flag every report that carries hand-written SQL. One row per item, with an owner and a test case. In a synthetic rail example, the inventory found a field class on the asset status. No team claimed it and the source was lost. Testing showed it blocked decommissioning assets with open work. The business wanted that rule. It was rebuilt as a script with a named owner and a test case. For the first time, the rule was documented.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "Inventory from the system",
+      "rows": [
+       {
+        "t": "psdi.%"
+       },
+       {
+        "t": "com.ibm.%",
+        "at": "attribute and cron"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "Then compare what's"
+     },
+     {
+      "kind": "cards",
+      "heading": "Registered in metadata",
+      "items": [
+       {
+        "t": "Registered in metadata"
+       },
+       {
+        "t": "Present on disk",
+        "at": "On disk but not"
+       }
+      ],
+      "start": "Then compare what's",
+      "end": "Then find the"
+     },
+     {
+      "kind": "check",
+      "heading": "Inventory: find the gaps",
+      "items": [
+       {
+        "t": "Source code for every class (missing source = critical path)"
+       },
+       {
+        "t": "Export every automation script"
+       },
+       {
+        "t": "List modified applications"
+       },
+       {
+        "t": "Flag every report with hand-written SQL",
+        "at": "Do the same for"
+       }
+      ],
+      "start": "Then find the",
+      "end": "One row per item"
+     },
+     {
+      "kind": "cards",
+      "heading": "One owner, one test case.",
+      "items": [
+       {
+        "t": "One owner, one test case."
+       }
+      ],
+      "cols": 1,
+      "start": "One row per item",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "Classify: retire first",
+   "bar": "Classify: retire first",
+   "text": "Every item gets exactly one decision. And the first decision to consider is always: retire it. Retire, replace with configuration, convert to a script, carry forward unchanged, carry forward with changes, or rebuild. Technical teams tend to carry everything forward to be safe. That's exactly how upgrade scope doubles. How do you get a business owner to agree to retire something? Ask one question: if this disappeared tomorrow, who would notice, and how? If nobody can answer, you've found a candidate. Classify with the business owner in the room, not after the meeting.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "And the first decision to consider…"
+       }
+      ],
+      "start": "start",
+      "end": "Retire, replace with"
+     },
+     {
+      "kind": "check",
+      "heading": "Retire",
+      "items": [
+       {
+        "t": "Retire"
+       },
+       {
+        "t": "Replace with configuration",
+        "at": "Technical teams tend"
+       },
+       {
+        "t": "Convert to script"
+       },
+       {
+        "t": "Carry forward"
+       },
+       {
+        "t": "Carry forward with changes"
+       },
+       {
+        "t": "Rebuild"
+       }
+      ],
+      "start": "Retire, replace with",
+      "end": "How do you get"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "How do you get a business owner to agree to retire something?",
+        "s": "amber"
+       }
+      ],
+      "start": "How do you get",
+      "end": "Ask one question"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "If nobody can answer, you've found…"
+       },
+       {
+        "t": "Classify with the business owner in…"
+       }
+      ],
+      "start": "Ask one question",
+      "end": "Classify with the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Classify with the owner in the room",
+      "items": [
+       {
+        "t": "Classify with the business owner"
+       },
+       {
+        "t": "In the room, not after the meeting"
+       }
+      ],
+      "start": "Classify with the",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "Java, scripts, screens and SQL",
+   "bar": "Java, scripts, screens and SQL",
+   "text": "For Java that survives: put the source in version control, check the parent class in the new release, recompile for the target runtime, and remove anything that assumes one server. A classic example: a class that writes an export file to a local folder. In containers, local storage is temporary and several pods run the same code. Move the target to a shared, configured endpoint that any pod can reach. Scripts move with the database, which is why they're forgotten. Check JavaScript engine syntax, product methods they call directly, hard-coded paths and stored SQL. Screens changed in Application Designer may not merge cleanly with new product versions. Compare them with a clean install of the target, and keep heavy changes in cloned applications. And search every piece of stored SQL. Even without a platform change, new columns and changed values can shift results. And our add-ons? We have two industry solutions installed. Install them at versions compatible with your target Manage level, in the documented order. Any class of yours that extends an add-on class must be rebuilt against the new add-on libraries. Check compatibility before you fix the plan, not after.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Source in version control",
+      "items": [
+       {
+        "t": "Source in version control"
+       },
+       {
+        "t": "Check parent class",
+        "at": "check the parent"
+       },
+       {
+        "t": "Recompile for target runtime",
+        "at": "and remove anything"
+       },
+       {
+        "t": "Remove server-specific code"
+       },
+       {
+        "t": "Package in archive"
+       },
+       {
+        "t": "Test in every bundle"
+       }
+      ],
+      "start": "start",
+      "end": "A classic example"
+     },
+     {
+      "kind": "window",
+      "title": "Java, scripts, screens and SQL",
+      "rows": [
+       {
+        "t": "/opt/maximo/exports/…"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "A classic example",
+      "end": "And search every"
+     },
+     {
+      "kind": "check",
+      "heading": "Java, scripts, screens and SQL",
+      "items": [
+       {
+        "t": "Java, scripts, screens and SQL"
+       }
+      ],
+      "start": "And search every",
+      "end": "And our add-ons?"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "And our add-ons? We have two industry solutions installed.",
+        "s": "amber"
+       }
+      ],
+      "start": "And our add-ons?",
+      "end": "Install them at"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Any class of yours that extends…"
+       },
+       {
+        "t": "Check compatibility before you fix the…"
+       }
+      ],
+      "start": "Install them at",
+      "end": "Any class of"
+     },
+     {
+      "kind": "flow",
+      "heading": "Add-on classes: rebuild",
+      "nodes": [
+       {
+        "t": "Your class extends an add-on class"
+       },
+       {
+        "t": "Identify extended add-on classes"
+       },
+       {
+        "t": "Rebuild against new add-on libraries",
+        "s": "red"
+       },
+       {
+        "t": "Retest"
+       },
+       {
+        "t": "Rebuilt against the new add-on libraries"
+       }
+      ],
+      "start": "Any class of",
+      "end": "Check compatibility before"
+     },
+     {
+      "kind": "cards",
+      "heading": "Check compatibility before the plan.",
+      "items": [
+       {
+        "t": "Check compatibility before the plan."
+       }
+      ],
+      "cols": 1,
+      "start": "Check compatibility before",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "The customisation archive",
+   "bar": "The customisation archive",
+   "text": "File-based customisations reach Maximo Manage in a customisation archive. Its structure mirrors the Maximo installation folders: classes under business objects, [[DBC|D B C]] scripts under tools, your product [[XML|X M L]] under properties, plus deployment descriptors and extra Liberty files if you need them. You give Manage the archive location, reachable from [[OpenShift|Open Shift]], and the operator builds the images and runs the database update with your scripts. Five rules. Version every archive. Build it from version control in a pipeline, never from a laptop. Keep it small, because every class is a recompile at the next runtime change. Never include product files. And for [[web.xml|web dot X M L]], start from the target release's file and re-apply only your changes. Can't we just copy last year's [[web.xml|web dot X M L]] across? That's how product changes get overwritten and deployments fail. Start from the new file, every time.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "The customisation archive",
+      "rows": [
+       {
+        "t": "The customisation archive"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "plus deployment descriptors"
+     },
+     {
+      "kind": "cards",
+      "heading": "Only the extra files you need.",
+      "items": [
+       {
+        "t": "Only the extra files you need."
+       }
+      ],
+      "cols": 1,
+      "start": "plus deployment descriptors",
+      "end": "and the operator"
+     },
+     {
+      "kind": "flow",
+      "heading": "The customisation archive in Maximo Application Suite",
+      "nodes": [
+       {
+        "t": "Customisation archive"
+       },
+       {
+        "t": "Operator builds images",
+        "at": "Keep it small"
+       },
+       {
+        "t": "Database update with your scripts",
+        "at": "And for web.xml"
+       }
+      ],
+      "start": "and the operator",
+      "end": "Can't we just"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Can't we just copy last year's web dot XML across?",
+        "s": "amber"
+       }
+      ],
+      "start": "Can't we just",
+      "end": "That's how product"
+     },
+     {
+      "kind": "cards",
+      "heading": "Don't edit an old copy",
+      "items": [
+       {
+        "t": "Pitfall",
+        "b": "reusing an old file, so product changes get overwritten and deployments fail",
+        "s": "red"
+       },
+       {
+        "t": "Fix",
+        "b": "start from the new file, every time",
+        "s": "red"
+       }
+      ],
+      "start": "That's how product",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Testing that makes failures loud",
+   "bar": "Testing that makes failures loud",
+   "text": "Most upgrade defects are silent, so testing has to make them loud. Raise log levels and search for class loading, script and SQL errors. Fire every hook on every event it's bound to. Run the business scenarios. Replay real integration messages. Capture those messages from the source system before the upgrade, so you can replay exactly the same traffic afterwards. And test reports after every runtime change, because the reporting engine moves too. Then reconcile business answers. In a synthetic hospital example, every report opened. But planned maintenance compliance jumped from ninety-four point one to ninety-six point eight per cent for the same month. A script called a product method whose behaviour had changed, and some work orders dropped out of the denominator. Without reconciliation, it would have been celebrated. Rehearse the full upgrade three times on production-sized data. The first finds problems, the second proves the fixes, the third proves the timing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Deployment checks",
+      "items": [
+       {
+        "t": "Deployment checks"
+       },
+       {
+        "t": "Hook tests",
+        "at": "Raise log levels"
+       },
+       {
+        "t": "Business scenarios",
+        "at": "Fire every hook"
+       },
+       {
+        "t": "Reconciliation",
+        "at": "Capture those messages"
+       },
+       {
+        "t": "Integrations"
+       },
+       {
+        "t": "Performance"
+       }
+      ],
+      "start": "start",
+      "end": "And test reports"
+     },
+     {
+      "kind": "cards",
+      "heading": "Retest reports after runtime changes.",
+      "items": [
+       {
+        "t": "Retest reports after runtime changes."
+       }
+      ],
+      "cols": 1,
+      "start": "And test reports",
+      "end": "But planned maintenance"
+     },
+     {
+      "kind": "cards",
+      "heading": "Compliance 94.1% to 96.8%: same month",
+      "items": [
+       {
+        "t": "Before: 94.1%"
+       },
+       {
+        "t": "After: 96.8%"
+       }
+      ],
+      "start": "But planned maintenance",
+      "end": "Rehearse the full"
+     },
+     {
+      "kind": "flow",
+      "heading": "Rehearse three times",
+      "nodes": [
+       {
+        "t": "Rehearsal 1: finds problems"
+       },
+       {
+        "t": "Rehearsal 2: proves the fixes",
+        "at": "The first finds"
+       },
+       {
+        "t": "Rehearsal 3: proves the timing"
+       }
+      ],
+      "start": "Rehearse the full",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "text": "After go-live, the goal is simple: make the next update boring. In a synthetic food manufacturing example, a Java runtime change arrived within a year of go-live. Because the team had a register, a pipeline and an automated regression set, it became a two-week task: recompile, run the tests, fix two classes, publish a new archive version. In the same period they converted five classes to scripts, so the next change will be smaller still. Keep the register alive. Automate the regression set. Build the archive in a pipeline. Read every release note with the register open. Inventory from the system, retire before you rebuild, and reconcile business answers. The full article and checklist are on the [[SCAITECHS|Sky Tecks]] website. Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Close and end card"
+       }
+      ],
+      "start": "start",
+      "end": "Keep the register"
+     },
+     {
+      "kind": "check",
+      "heading": "Inventory from the system",
+      "items": [
+       {
+        "t": "Inventory from the system"
+       },
+       {
+        "t": "Retire before you rebuild",
+        "at": "Read every release"
+       },
+       {
+        "t": "Reconcile business answers",
+        "at": "Inventory from the"
+       },
+       {
+        "t": "Keep the register, automate the regression set, pipeline the archive."
+       }
+      ],
+      "start": "Keep the register",
+      "end": "The full article"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "Close"
+       }
+      ],
+      "cols": 1,
+      "start": "The full article",
+      "end": "Thanks for watching"
+     },
+     {
+      "kind": "end",
+      "start": "Thanks for watching",
+      "end": "end"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,792 @@
+{
+ "code": "NT05",
+ "name": "NT05_v1.1",
+ "narration_base": "NT05_Narration_v1.1",
+ "title": "Java Customisation vs Automation Scripts in Maximo",
+ "series_label": "Customisation and Upgrades",
+ "theme": "java",
+ "youtube_title": "Java Customisation vs Automation Scripts in Maximo and Maximo Application Suite 9.2",
+ "description": "Three requirements built twice, in Java and as automation scripts, to show where each belongs and what each costs at upgrade time.\nApplies to Maximo 7.6.1.x and Maximo Manage in Maximo Application Suite 9.2; all code and scenarios are synthetic.\n\nWhat you will learn\n- How Java classes and automation script launch points differ, and why location matters most\n- Side-by-side code for a required field, a save check and a nightly cron job\n- Seven questions that settle Java or script in a design review\n- Which script performance problems are real and which are design problems\n- How to govern scripts like code, with a customisation register\n- What the customisation archive and Java runtime changes mean in Maximo Application Suite 9.2\n\nTopic page: https://www.scaitechs.com/videos/\n\nDisclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice in this video or the article. Check every step against your own release, licences and vendor documentation.\nAll companies, people, sites and figures in examples are synthetic.\nPresenters are AI-generated.",
+ "playlist": "Customisation and Upgrades",
+ "tags": "Maximo automation scripts, Maximo Java customisation, Maximo Application Suite 9.2, Maximo Manage, customisation archive, Jython, launch points, MBO class, Maximo 7.6.1.x, Maximo upgrade, Java 17, EAM",
+ "sources": {
+  "script": "NT05_Java_vs_Automation_Scripts_Script_v1.1.md",
+  "scene_plan": "NT05_SceneCues_v3.1.md",
+  "publish_sheet": "NT05_Publish_v1.1.md",
+  "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)",
+  "imported": "21 December 2026"
+ },
+ "narration_mode": "spoken",
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "bar": "Title and series banner",
+   "text": "Customisation and upgrades. Java customisation versus automation scripts in Maximo.",
+   "intro": 0,
+   "visual": {
+    "kind": "title",
+    "kicker": "Customisation and Upgrades · SCAITECHS Academy",
+    "title": "Java Customisation vs Automation Scripts in Maximo"
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "Why the choice matters now",
+   "bar": "Why the choice matters now",
+   "text": "{{PRESENTER_SELF_INTRO}} For years, customising Maximo meant writing Java. Extend a class, compile it, rebuild the application, restart the servers. It worked. It also tied every rule to a build, a deployment window and the one person who understood the class hierarchy. Automation scripts changed that. Logic written in Python or JavaScript, stored in the database, live the moment you save it. And in Maximo Application Suite the gap has widened. Every Java change now means a new customisation archive and a redeployment of Manage. Every change to the Java runtime means recompiling and retesting every class you own. So scripts always win? No. But the default has flipped. Today, Java needs a reason. Let's see what that reason looks like.",
+   "intro": 1,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "Java classes",
+      "nodes": [
+       {
+        "t": "Java classes"
+       },
+       {
+        "t": "Automation scripts",
+        "at": "Logic written in"
+       },
+       {
+        "t": "Maximo Application Suite",
+        "b": "customisation archive",
+        "at": "stored in the"
+       }
+      ],
+      "start": "start",
+      "end": "So scripts always"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "So scripts always win?",
+        "s": "amber"
+       }
+      ],
+      "start": "So scripts always",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Two models, one difference",
+   "bar": "Two models, one difference",
+   "text": "On the Java side you have business object classes, field classes, cron task classes, integration classes and user interface beans. Each one is registered in metadata, usually in a class field, and deployed with the application. On the script side, a script is bound to a launch point. Object launch points fire on initialise, validate, save and delete. Attribute launch points fire on initialise, validate, run action and retrieve list. Then there are action, condition and integration launch points. Almost every trade-off comes from one fact. Java lives in the file system, inside the deployed application. Scripts live in the database, next to the configuration they act on. That decides how you change them, how you control them and what happens at upgrade time. And where do the scripts actually live? In the [[AUTOSCRIPT|auto script]] table, with their launch points beside them. That's why they travel with the database: in migration packages, in database copies, through upgrades. It's also why you must export them to version control yourself. The database is where they run, not the master copy.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "Java",
+      "nodes": [
+       {
+        "t": "Java"
+       },
+       {
+        "t": "Automation script",
+        "at": "cron task classes"
+       }
+      ],
+      "start": "start",
+      "end": "Almost every trade-off"
+     },
+     {
+      "kind": "flow",
+      "heading": "Java lives in the file system. Scripts live in the database.",
+      "nodes": [
+       {
+        "t": "Java lives in the file system. Scripts live in the database."
+       },
+       {
+        "t": "build and deploy",
+        "at": "Scripts live in"
+       },
+       {
+        "t": "save and activate",
+        "at": "That decides how"
+       }
+      ],
+      "start": "Almost every trade-off",
+      "end": "And where do"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "And where do the scripts actually live?",
+        "s": "amber"
+       }
+      ],
+      "start": "And where do",
+      "end": "In the AUTOSCRIPT"
+     },
+     {
+      "kind": "cards",
+      "heading": "Scripts live in the database",
+      "items": [
+       {
+        "t": "AUTOSCRIPT table + launch points"
+       },
+       {
+        "t": "Travel with the database",
+        "at": "That's why they"
+       },
+       {
+        "t": "Export to version control yourself",
+        "at": "It's also why"
+       }
+      ],
+      "start": "In the AUTOSCRIPT",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "Side by side: required field",
+   "bar": "Side by side: required field",
+   "text": "Let's build the same rule both ways. When work order priority is one, a custom justification field becomes required. In Java, that's a field class of about twenty lines: a constructor, an action method, and a call to set the required flag. Then you compile, register the class on the priority attribute, rebuild and redeploy. In a script, it's three lines on an attribute launch point, event run action. Save it, and it's live. There's a catch on the Java side people miss. If the priority attribute already has a product field class, yours must extend that class, or you silently lose product behaviour. The script simply runs after the product logic. But the Java version is type-checked. A typo in the script only fails when a user hits it. Exactly right. Compile-time checking is a real Java advantage. With scripts, you replace it with peer review and a test for every event the script is bound to. One more thing. If you write the script in JavaScript, the syntax depends on the engine your release ships. Scripts written for the older Rhino engine needed changes for Nashorn. For long-lived logic, many teams prefer Python.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Side by side: required field",
+      "items": [
+       {
+        "t": "When work order priority is 1 …",
+        "b": "When work order priority is 1, the justification field becomes required."
+       }
+      ],
+      "start": "start",
+      "end": "In Java, that's"
+     },
+     {
+      "kind": "window",
+      "title": "Java field class",
+      "rows": [
+       {
+        "t": "Java field class"
+       },
+       {
+        "t": "CUSTREASON",
+        "at": "a constructor, an"
+       },
+       {
+        "t": "Automation script, attribute launch point, Run action",
+        "at": "Then you compile"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "In Java, that's",
+      "end": "In a script, it's"
+     },
+     {
+      "kind": "cards",
+      "heading": "About 20 lines in Java, 3 in a script",
+      "items": [
+       {
+        "t": "Java field class: about 20 lines"
+       },
+       {
+        "t": "Script: 3 lines"
+       }
+      ],
+      "start": "In a script, it's",
+      "end": "There's a catch"
+     },
+     {
+      "kind": "cards",
+      "heading": "Side by side: required field",
+      "items": [
+       {
+        "t": "If the attribute already has a …",
+        "b": "If the attribute already has a product class, your Java class must extend it.",
+        "s": "red"
+       }
+      ],
+      "cols": 1,
+      "start": "There's a catch",
+      "end": "But the Java"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "But the Java version is type-checked. A typo in the script only...",
+        "s": "amber"
+       }
+      ],
+      "start": "But the Java",
+      "end": "One more thing"
+     },
+     {
+      "kind": "cards",
+      "heading": "Side by side: required field",
+      "items": [
+       {
+        "t": "JavaScript syntax depends on the engine …",
+        "b": "JavaScript syntax depends on the engine in your release. Confirm before you write."
+       }
+      ],
+      "start": "One more thing",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "Side by side: save check and night job",
+   "bar": "Side by side: save check and night job",
+   "text": "Second example: block the save of an emergency job without a justification. In Java, you extend the work order class, override app validate, and write a matching set class. In a script, it's an object launch point on validate application, and one call to service dot error with a message key. Here's the hidden cost of Java. The work order object is popular. Add-ons and industry solutions often register their own class on it. Every Java customisation must slot into one inheritance chain. Two teams can't both extend the same class independently. Several scripts can attach to the same event without knowing about each other. Isn't that a risk too? Scripts nobody knows about, all firing on save? It is. That's why we keep one script per object and event where we can, and put shared logic in a library script. Third example: a nightly job that closes resolved service requests after fourteen days. Here the code is almost identical. The difference is operational. The business will ask for twenty-one days at one site. With a script, an administrator changes it this afternoon. With Java, it waits for the next release.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "Validate application",
+      "rows": [
+       {
+        "t": "Validate application"
+       },
+       {
+        "t": "custwo",
+        "at": "In Java, you"
+       },
+       {
+        "t": "reasonrequired",
+        "at": "In a script, it's"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "Here's the hidden"
+     },
+     {
+      "kind": "cards",
+      "heading": "your class?",
+      "items": [
+       {
+        "t": "your class?"
+       }
+      ],
+      "start": "Here's the hidden",
+      "end": "Several scripts can"
+     },
+     {
+      "kind": "flow",
+      "heading": "Several scripts, one event",
+      "nodes": [
+       {
+        "t": "One event"
+       },
+       {
+        "t": "Script A"
+       },
+       {
+        "t": "Script B"
+       },
+       {
+        "t": "Script C: unaware of each other"
+       }
+      ],
+      "start": "Several scripts can",
+      "end": "Isn't that a"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Isn't that a risk too? Scripts nobody knows about, all firing on...",
+        "s": "amber"
+       }
+      ],
+      "start": "Isn't that a",
+      "end": "and put shared"
+     },
+     {
+      "kind": "cards",
+      "heading": "Side by side: save check and",
+      "items": [
+       {
+        "t": "Side by side: save check and"
+       }
+      ],
+      "cols": 1,
+      "start": "and put shared",
+      "end": "Third example: a"
+     },
+     {
+      "kind": "window",
+      "title": "Side by side: save check and night job",
+      "rows": [
+       {
+        "t": "Side by side: save check and night job"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Third example: a",
+      "end": "The business will"
+     },
+     {
+      "kind": "cards",
+      "heading": "21 days at one site",
+      "items": [
+       {
+        "t": "21 days"
+       }
+      ],
+      "cols": 1,
+      "start": "The business will",
+      "end": "With a script"
+     },
+     {
+      "kind": "cards",
+      "heading": "Change it this afternoon, or next release",
+      "items": [
+       {
+        "t": "Who changes it / Administrator / Developer and build"
+       },
+       {
+        "t": "When / This afternoon / The next release"
+       }
+      ],
+      "start": "With a script",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "The seven questions",
+   "bar": "The seven questions",
+   "text": "So how do you decide in a design review without a two-hour debate? We use seven questions. One: is there a script hook for this? Two: how heavy is the processing? Three: how often will the rule change? Four: who will maintain it? Five: does it need third-party libraries? Six: does it touch user interface classes? Seven: how sensitive is the code? If four or more answers point to scripts, use a script. If there's no hook, or you genuinely need external libraries, Java is usually unavoidable. Either way, record the decision in the customisation register. What about logic we don't want people to read or change? That's question seven. Scripts are visible to anyone who can open the automation scripts application. Restrict that access first. Java is rarely the only answer to a security question. And it isn't binary. Thin scripts calling a shared library. A Java engine for a heavy, stable calculation, with scripts deciding when to call it. Or prototype in a script, and port only the proven hot path to Java.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "We use seven questions."
+       }
+      ],
+      "start": "start",
+      "end": "We use seven"
+     },
+     {
+      "kind": "cards",
+      "heading": "7 questions to decide",
+      "items": [
+       {
+        "t": "7 questions to decide"
+       }
+      ],
+      "cols": 1,
+      "start": "We use seven",
+      "end": "One: is there"
+     },
+     {
+      "kind": "check",
+      "heading": "The seven questions",
+      "items": [
+       {
+        "t": "Java if…"
+       },
+       {
+        "t": "Script if…",
+        "at": "Three: how often"
+       }
+      ],
+      "start": "One: is there",
+      "end": "What about logic"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "What about logic we don't want people to read or change?",
+        "s": "amber"
+       }
+      ],
+      "start": "What about logic",
+      "end": "That's question seven"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Restrict that access first."
+       }
+      ],
+      "start": "That's question seven",
+      "end": "Java is rarely"
+     },
+     {
+      "kind": "cards",
+      "heading": "Java: rarely the only answer.",
+      "items": [
+       {
+        "t": "Java: rarely the only answer."
+       }
+      ],
+      "cols": 1,
+      "start": "Java is rarely",
+      "end": "And it isn't"
+     },
+     {
+      "kind": "check",
+      "heading": "Thin script, shared library",
+      "items": [
+       {
+        "t": "Thin script, shared library"
+       },
+       {
+        "t": "Java engine, script rules",
+        "at": "A Java engine"
+       },
+       {
+        "t": "Script first, Java when proven",
+        "at": "Or prototype in"
+       }
+      ],
+      "start": "And it isn't",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "Performance: real and folklore",
+   "bar": "Performance: real and folklore",
+   "text": "\"Scripts are slow\" is the most common argument for Java, and it's only partly true. Maximo caches compiled scripts. For a validation or a save check, the overhead is usually invisible next to the database calls. In one synthetic example, a logistics operator added an initialise script to the asset object to show days since the last inspection. Five hundred rows on the list tab meant five hundred history lookups. Twelve seconds to load. The fix wasn't Java. It was design: store the last inspection date when the inspection completes, and calculate only for the record on screen. Under a second. So when does Java really win on speed? Tight loops over very large sets, and complex in-memory work. But if the slow part is SQL, rewriting it in Java changes nothing. Measure first, with the script and SQL loggers, on a test system. And watch the logging. Debug level left on in production can cost more than the script itself.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "Scripts are slow?",
+      "nodes": [
+       {
+        "t": "Scripts are slow?"
+       },
+       {
+        "t": "It depends where",
+        "at": "For a validation"
+       }
+      ],
+      "start": "start",
+      "end": "Five hundred rows"
+     },
+     {
+      "kind": "cards",
+      "heading": "500 rows, 500 lookups, 12 seconds",
+      "items": [
+       {
+        "t": "Before: 500 lookups, 12 s"
+       },
+       {
+        "t": "After: under 1 s"
+       }
+      ],
+      "start": "Five hundred rows",
+      "end": "So when does"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "So when does Java really win on speed?",
+        "s": "amber"
+       }
+      ],
+      "start": "So when does",
+      "end": "Tight loops over"
+     },
+     {
+      "kind": "cards",
+      "heading": "Measure first",
+      "items": [
+       {
+        "t": "Script and SQL loggers"
+       },
+       {
+        "t": "On a test system",
+        "at": "But if the slow"
+       },
+       {
+        "t": "Watch the logging",
+        "at": "Measure first, with"
+       }
+      ],
+      "start": "Tight loops over",
+      "end": "Debug level left"
+     },
+     {
+      "kind": "cards",
+      "heading": "Debug logging can cost more.",
+      "items": [
+       {
+        "t": "Debug logging can cost more."
+       }
+      ],
+      "cols": 1,
+      "start": "Debug level left",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "Governance and the register",
+   "bar": "Governance and the register",
+   "text": "The serious objection to scripts is control. Anyone with access can change production logic in a browser. That's a governance problem, with standard answers. Restrict the automation scripts application to a few administrators. Promote with migration packages, never by retyping. Keep the master copy in version control. Name scripts consistently, log with named loggers, and retest everything on every upgrade. In a synthetic pharmaceutical example, the quality team first insisted on Java only. A governed script model, with a weekly comparison between the database and the release tag, passed a mock audit. The next year brought fourteen rule changes, all traceable, none needing a restart. Whatever the mix, keep a register: one row per customisation, with owner, test case and upgrade notes. It costs minutes now and saves weeks at upgrade time. It's also your best friend in a design review. One filter shows every rule already touching the object you're about to change.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Restrict editing",
+      "items": [
+       {
+        "t": "Restrict editing"
+       },
+       {
+        "t": "Promote with packages",
+        "at": "That's a governance"
+       },
+       {
+        "t": "Version control is the master",
+        "at": "Promote with migration"
+       },
+       {
+        "t": "Naming convention",
+        "at": "Name scripts consistently"
+       },
+       {
+        "t": "Named loggers"
+       },
+       {
+        "t": "Retest on every upgrade"
+       }
+      ],
+      "start": "start",
+      "end": "Whatever the mix"
+     },
+     {
+      "kind": "cards",
+      "heading": "Governance and the register",
+      "items": [
+       {
+        "t": "Governance and the register"
+       }
+      ],
+      "start": "Whatever the mix",
+      "end": "One filter shows"
+     },
+     {
+      "kind": "cards",
+      "heading": "One filter, every rule.",
+      "items": [
+       {
+        "t": "One filter, every rule."
+       }
+      ],
+      "cols": 1,
+      "start": "One filter shows",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "What changes in Maximo Application Suite 9.2",
+   "bar": "What changes in Maximo Application Suite",
+   "text": "In Maximo [[7.6.1|seven point six point one]], Java meant copying classes and rebuilding the [[EAR|E A R]]. In Maximo Manage, Java goes into a customisation archive that mirrors the Maximo folder structure. The operator builds new images and restarts the server bundles. Scripts? Still save and activate. And the runtime keeps moving. IBM has published guidance for [[Java 17|Java seventeen]] in the [[9.1|nine point one]] timeframe, and for [[Java 25|Java twenty-five]] with [[9.2|nine point two]]. Each step means recompiling and retesting every class in your archive. Every class you convert to a script is one less to rebuild. If you're converting, map each method to an event. Init becomes an object initialise launch point. App validate becomes validate application. Field validate and action become attribute validate and run action. Cron action becomes the script cron task. Where there's no event to map to, that's a genuine reason to keep the Java.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Maximo 7.6.1.x: copy classes, rebuild EAR, redeploy",
+      "items": [
+       {
+        "t": "Maximo 7.6.1.x",
+        "b": "copy classes, rebuild EAR, redeploy"
+       },
+       {
+        "t": "Maximo Manage",
+        "b": "customisation archive, operator rebuilds images, rolling restart",
+        "at": "In Maximo Manage"
+       },
+       {
+        "t": "Save and activate",
+        "at": "The operator builds"
+       }
+      ],
+      "start": "start",
+      "end": "And the runtime"
+     },
+     {
+      "kind": "flow",
+      "heading": "Java 8",
+      "nodes": [
+       {
+        "t": "Java 8"
+       },
+       {
+        "t": "Java 17 (9.1 timeframe)",
+        "at": "and for Java"
+       },
+       {
+        "t": "Java 25 (9.2 timeframe)"
+       },
+       {
+        "t": "Each step",
+        "b": "recompile and retest every class. Confirm for your release."
+       }
+      ],
+      "start": "And the runtime",
+      "end": "If you're converting"
+     },
+     {
+      "kind": "cards",
+      "heading": "What changes in Maximo Application Suite 9.2",
+      "items": [
+       {
+        "t": "What changes in Maximo Application Suite 9.2"
+       }
+      ],
+      "cols": 1,
+      "start": "If you're converting",
+      "end": "Cron action becomes"
+     },
+     {
+      "kind": "cards",
+      "heading": "What changes in Maximo Application Suite",
+      "items": [
+       {
+        "t": "What changes in Maximo Application Suite"
+       }
+      ],
+      "cols": 1,
+      "start": "Cron action becomes",
+      "end": "Where there's no"
+     },
+     {
+      "kind": "cards",
+      "heading": "No event to map to",
+      "items": [
+       {
+        "t": "Keep the Java where there is no event to map to",
+        "s": "red"
+       }
+      ],
+      "cols": 1,
+      "start": "Where there's no",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "text": "Scripts by default, Java by justification. Govern scripts like code. And remember that every Java class is an upgrade cost. The full article, with all the side-by-side code, is on the [[SCAITECHS|Sky Tecks]] website. Next in the series: maintaining customisations through upgrades. Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Scripts by default, Java by justification",
+      "items": [
+       {
+        "t": "Scripts by default, Java by justification"
+       },
+       {
+        "t": "Govern scripts like code",
+        "at": "And remember that"
+       },
+       {
+        "t": "Every Java class is an upgrade cost",
+        "at": "The full article"
+       }
+      ],
+      "start": "start",
+      "end": "Next in the series"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "Close"
+       }
+      ],
+      "cols": 1,
+      "start": "Next in the series",
+      "end": "Thanks for watching"
+     },
+     {
+      "kind": "end",
+      "start": "Thanks for watching",
+      "end": "end"
+     }
+    ]
+   }
+  }
+ ]
+}

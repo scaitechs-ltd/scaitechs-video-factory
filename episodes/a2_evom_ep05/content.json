@@ -1,0 +1,782 @@
+{
+ "code": "EVOM_Ep05",
+ "name": "EVOM_Ep05_v2.1",
+ "narration_base": "EVOM_Ep05_Narration_v2.1",
+ "title": "Reconciliation Framework and Checks: Proving a Maximo 7.6.1.2 to MRI Evolution Migration",
+ "series_label": "Maximo 7.6.1.2 to MRI Evolution Migration",
+ "theme": "mri",
+ "youtube_title": "IBM Maximo 7.6.1.2 to MRI Evolution: Reconciliation Framework and Checks",
+ "description": "Row counts can balance and still hide wrong records. This episode builds a reconciliation framework that proves an IBM Maximo 7.6.1.2 to MRI Evolution migration worked.\nWe cover five ledger equations, three directions of checks, SQL on the Maximo side and sign-off.\n\nWhat you will learn:\n- Why matching row counts can hide errors\n- Five ledger equations, E1 to E5, from source total to archive\n- Reconciling in three directions, with the Maximo code as the key\n- A check catalogue, including field fingerprints\n- SQL checks on the Maximo side, with DB2 and ORACLE notes in the article\n- Staying auditable without database access, the load exception register and sign-off\n\nTopic page and full article: https://www.scaitechs.com/videos/\n\nDisclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice in this video or the article. Check every step against your own release, licences and vendor documentation. SCAITECHS LTD is not affiliated with or endorsed by MRI Software.\nAll companies, people, sites and figures in examples are synthetic.\nPresenters are AI-generated.",
+ "playlist": "IBM Maximo 7.6.1.2 to MRI Evolution Migration Guide",
+ "tags": "IBM Maximo 7.6.1.2, MRI Evolution, Maximo migration, data migration, CAFM, EAM, data reconciliation, migration testing, SQL, audit trail, sign-off, data validation",
+ "sources": {
+  "script": "EVOM_Ep05_Script_v2.1.md",
+  "scene_plan": "EVOM_Ep05_SceneCues_v3.1.md",
+  "publish_sheet": "EVOM_Ep05_Publish_v1.2.md",
+  "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)",
+  "imported": "21 December 2026"
+ },
+ "narration_mode": "spoken",
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "bar": "Title and series banner",
+   "text": "Maximo to [[MRI Evolution|M R I Evolution]] migration. The reconciliation framework, and the checks that prove the move worked.",
+   "intro": 0,
+   "visual": {
+    "kind": "title",
+    "kicker": "Maximo 7.6.1.2 to MRI Evolution Migration · SCAITECHS Academy",
+    "title": "Reconciliation Framework and Checks: Proving a Maximo 7.6.1.2 to MRI Evolution Migration"
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "Why row counts lie",
+   "bar": "Why row counts lie",
+   "text": "{{PRESENTER_SELF_INTRO}} Here's a number that means nothing: ten thousand rows out, ten thousand rows in. It looks like success. It can hide two hundred wrong records, balanced by two hundred duplicates. A move from [[Maximo 7.6.1.2|Maximo seven point six point one point two]] to [[MRI Evolution|M R I Evolution]] is almost always selective. Years of closed work, paid invoices and inactive assets stay behind. So reconciliation has to prove three things at once. Everything in scope arrived, with the right content. Nothing out of scope arrived, and nothing arrived twice. And everything left behind is accounted for, by rule. Isn't that just three different counts? It's one ledger, where every record has exactly one destination. Then the totals close by construction, and any difference has a name and an owner.",
+   "intro": 1,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "200 wrong + 200 duplicates = 10,000",
+      "items": [
+       {
+        "t": "200 wrong + 200 duplicates = 10,000"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "A move from Maximo"
+     },
+     {
+      "kind": "check",
+      "heading": "Source 10,000",
+      "items": [
+       {
+        "t": "Source 10,000"
+       },
+       {
+        "t": "Target 10,000"
+       },
+       {
+        "t": "duplicates"
+       },
+       {
+        "t": "missing",
+        "at": "So reconciliation has"
+       }
+      ],
+      "start": "A move from Maximo",
+      "end": "Isn't that just"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Isn't that just three different counts?",
+        "s": "amber"
+       }
+      ],
+      "start": "Isn't that just",
+      "end": "It's one ledger"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Then the totals close by construction…"
+       }
+      ],
+      "start": "It's one ledger",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Five ledger equations",
+   "bar": "Five ledger equations",
+   "text": "The ledger rests on five equations, checked per object, per scope unit and per dry run. Financial objects are checked by count and by value. [[E1|E one]]: the source total equals what is in scope plus what is excluded by rule. E two: what is in scope equals what was extracted plus what a quality gate rejected. E three: what was extracted equals what was loaded plus the load exceptions. E four: what was loaded equals what is verified in the target plus the defects found after loading. And [[E5|E five]]: everything in Maximo at the final freeze is archived, each record tagged with its bucket. Here's a synthetic example. A university campus has about forty-eight thousand work orders. Most are history or closed. Just over two thousand are in scope. Fourteen fail a quality gate, nine fail the load, and two load with the wrong status. Every equation closes, so the dry run passes the ledger, and the steering group can see exactly which twenty-five records need action, and who owns them. Keep the ledger in a small table in the staging area, not in spreadsheets. One column matters more than it looks: the evidence reference. It says which query or which export produced each number. That's what turns a number into audit evidence. And if an equation doesn't close? Variance is allowed. Unexplained variance is not. Every difference gets a reason, an owner and a date.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Five ledger equations",
+      "items": [
+       {
+        "t": "Five ledger equations"
+       }
+      ],
+      "start": "start",
+      "end": "Here's a synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "Five ledger equations",
+      "items": [
+       {
+        "t": "Five ledger equations"
+       }
+      ],
+      "cols": 1,
+      "start": "Here's a synthetic",
+      "end": "Fourteen fail a"
+     },
+     {
+      "kind": "cards",
+      "heading": "Synthetic campus: where 2,000 in-scope work orders go",
+      "items": [
+       {
+        "t": "Total: about 48,000"
+       },
+       {
+        "t": "In scope: just over 2,000"
+       },
+       {
+        "t": "Fail quality gate: 14"
+       },
+       {
+        "t": "Fail load: 9"
+       },
+       {
+        "t": "Wrong status: 2"
+       }
+      ],
+      "start": "Fourteen fail a",
+      "end": "Every equation closes"
+     },
+     {
+      "kind": "cards",
+      "heading": "The ledger: every equation closes",
+      "items": [
+       {
+        "t": "Equation",
+        "b": "In scope = loaded + failed gate + failed load · Loaded = correct status + wrong status · Out of scope = excluded by rule, with keys"
+       },
+       {
+        "t": "Result",
+        "b": "closes · closes · closes"
+       }
+      ],
+      "start": "Every equation closes",
+      "end": "and the steering"
+     },
+     {
+      "kind": "cards",
+      "heading": "25 records need action, each with an owner",
+      "items": [
+       {
+        "t": "25 records need action, each with an owner"
+       }
+      ],
+      "cols": 1,
+      "start": "and the steering",
+      "end": "Keep the ledger"
+     },
+     {
+      "kind": "window",
+      "title": "Five ledger equations",
+      "rows": [
+       {
+        "t": "Five ledger equations"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Keep the ledger",
+      "end": "And if an equation"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "And if an equation doesn't close?",
+        "s": "amber"
+       }
+      ],
+      "start": "And if an equation",
+      "end": "Variance is allowed"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Unexplained variance is not."
+       }
+      ],
+      "start": "Variance is allowed",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "Three directions",
+   "bar": "Three directions",
+   "text": "Reconcile in three directions. Source to target: did every in-scope record arrive, with the right content? Target to source: did anything arrive that shouldn't, or arrive twice? And exclusion to archive: is every excluded record in the archive? All three directions depend on one decision: keep the original Maximo code on every migrated record. Agree which [[MRI Evolution|M R I Evolution]] field holds it for each object, make it mandatory in the load templates, and never let anyone edit it after go-live. With that key, missing records, records without a code, and codes loaded twice are each one short query.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "Source → Target",
+      "nodes": [
+       {
+        "t": "Source → Target"
+       },
+       {
+        "t": "Target → Source",
+        "at": "Target to source"
+       },
+       {
+        "t": "Excluded → Archive",
+        "at": "And exclusion to"
+       }
+      ],
+      "start": "start",
+      "end": "All three directions"
+     },
+     {
+      "kind": "window",
+      "title": "Three directions",
+      "rows": [
+       {
+        "t": "Three directions"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "All three directions",
+      "end": "make it mandatory"
+     },
+     {
+      "kind": "window",
+      "title": "Keep the original Maximo code: three short queries",
+      "rows": [
+       {
+        "t": "-- missing in target"
+       },
+       {
+        "t": "SELECT s.legacy_code FROM src s"
+       },
+       {
+        "t": "LEFT JOIN tgt t ON t.legacy_code = s.legacy_code"
+       },
+       {
+        "t": "WHERE t.legacy_code IS NULL",
+        "at": "With that key"
+       },
+       {
+        "t": "-- loaded twice"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "make it mandatory",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "The check catalogue",
+   "bar": "The check catalogue",
+   "text": "The check catalogue turns the equations into twelve tests a steering group can follow. Counts per object and scope unit. Status distributions, after mapping. Open purchase order and invoice values, equal to the penny. Field fingerprints on every mapped field. Location counts per building and per level. Every asset in its expected place. Attribute coverage. Planned maintenance schedules, with no burst of overdue work in the first run. No reference pointing to a dummy or missing record. No Maximo code loaded twice. Then the people tests: engineers can see and action their work, and the agreed management reports give the same totals on both sides. Automate the first ten from the very first dry run. Add the user tests once the target configuration is stable. And on the cutover weekend, run counts, financial values, orphans and duplicates first. They're fast, and they decide go or no-go. Why fingerprints, if the counts already match? Because a count proves a record exists. A fingerprint proves what's inside it.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "The check catalogue",
+      "items": [
+       {
+        "t": "The check catalogue"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "Planned maintenance schedules"
+     },
+     {
+      "kind": "check",
+      "heading": "Business checks after the load",
+      "items": [
+       {
+        "t": "Planned maintenance: no burst of overdue work in the first run"
+       },
+       {
+        "t": "No reference to a dummy or missing record",
+        "at": "and the agreed"
+       },
+       {
+        "t": "No Maximo code loaded twice"
+       }
+      ],
+      "start": "Planned maintenance schedules",
+      "end": "Automate the first"
+     },
+     {
+      "kind": "flow",
+      "heading": "Every dry run: EV-01 to EV-10",
+      "nodes": [
+       {
+        "t": "Every dry run: EV-01 to EV-10"
+       },
+       {
+        "t": "From dry run 2: EV-11 and EV-12",
+        "at": "Add the user"
+       },
+       {
+        "t": "Cutover weekend first",
+        "b": "EV-01, EV-03, EV-09, EV-10",
+        "at": "And on the cutover"
+       }
+      ],
+      "start": "Automate the first",
+      "end": "They're fast, and"
+     },
+     {
+      "kind": "cards",
+      "heading": "Fast checks decide go/no-go.",
+      "items": [
+       {
+        "t": "Fast checks decide go/no-go."
+       }
+      ],
+      "cols": 1,
+      "start": "They're fast, and",
+      "end": "Why fingerprints, if"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Why fingerprints, if the counts already match?",
+        "s": "amber"
+       }
+      ],
+      "start": "Why fingerprints, if",
+      "end": "Because a count"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "A fingerprint proves what's inside it."
+       }
+      ],
+      "start": "Because a count",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "SQL on the Maximo side",
+   "bar": "SQL on the Maximo side",
+   "text": "On the Maximo side, three patterns do most of the work. First, a view that puts every work order in a bucket: excluded as history, excluded by status, or in scope. Status synonyms can exist at global, organisation and site level, so the view always picks the most specific one before testing the internal value. Because the extract and the ledger both read this same view, they can't drift apart. Second, an insert that writes the key of every excluded record into the exclusion register. Keys, not counts. Keys let you prove the archive is complete, and answer the first user who asks where their job has gone. Third, the outstanding value of open purchase orders, by site and currency. Join lines to the current revision only, or values are counted twice. Filter on the internal status as well as the history flag. And guard against lines received above their cost, which would otherwise subtract value. In one synthetic case, a housing association found a difference of thirty-seven pence. The source held line costs to four decimal places, and the target rounded each line before summing. The fix was a written rule: round per line, then sum. Agree rounding, tax and currency rules before the first financial check, not after it fails. Does this SQL work on DB2 and ORACLE too? The patterns are written for [[SQL SERVER|sequel server]]. The article has a translation table for [[DB2|D B two]] and [[ORACLE|Oracle]]. Watch the NULL trap: on [[ORACLE|Oracle]] an empty string is NULL, so wrap every field before you concatenate or hash it.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "SQL on the Maximo side",
+      "rows": [
+       {
+        "t": "SQL on the Maximo side"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "Second, an insert"
+     },
+     {
+      "kind": "cards",
+      "heading": "keys, not counts",
+      "items": [
+       {
+        "t": "keys, not counts"
+       }
+      ],
+      "start": "Second, an insert",
+      "end": "Third, the outstanding"
+     },
+     {
+      "kind": "window",
+      "title": "SQL on the Maximo side",
+      "rows": [
+       {
+        "t": "SQL on the Maximo side"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Third, the outstanding",
+      "end": "Does this SQL"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Does this SQL work on DB2 and ORACLE too?",
+        "s": "amber"
+       }
+      ],
+      "start": "Does this SQL",
+      "end": "The patterns are"
+     },
+     {
+      "kind": "cards",
+      "heading": "SQL SERVER patterns, translated",
+      "items": [
+       {
+        "t": "Written for SQL SERVER"
+       },
+       {
+        "t": "Translation table for DB2 and ORACLE",
+        "at": "Watch the NULL"
+       },
+       {
+        "t": "The NULL trap"
+       }
+      ],
+      "start": "The patterns are",
+      "end": "so wrap every"
+     },
+     {
+      "kind": "cards",
+      "heading": "Wrap every field first.",
+      "items": [
+       {
+        "t": "Wrap every field first."
+       }
+      ],
+      "cols": 1,
+      "start": "so wrap every",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "No database access? Still auditable",
+   "bar": "No database access? Still auditable",
+   "text": "Now the side you often can't query. [[MRI Evolution|M R I Evolution]] is commonly delivered as a hosted service, so direct database access isn't something to assume. Where read access exists, run the same counts and totals directly. Where it doesn't, reconcile from the target's own exports. List views and reports can be exported as [[CSV|C S V]] or Excel, then loaded into the staging area and checked with the same queries. The key is reproducibility. For every export, record the screen or report, its filters and columns, who ran it and when, the row count and a file checksum. Save the view definition itself, so the same export can be produced again in the next dry run. In a synthetic ferry port example, the team had no database access at all. They built twelve saved views, one per check, exported them after every dry run, and kept a manifest. Internal audit accepted it, because every number in the sign-off pack could be regenerated from a named, stored export.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "MRI Evolution is commonly…"
+       }
+      ],
+      "start": "start",
+      "end": "Where read access"
+     },
+     {
+      "kind": "window",
+      "title": "Direct read-only query",
+      "rows": [
+       {
+        "t": "Direct read-only query"
+       },
+       {
+        "t": "Saved list view or report export"
+       },
+       {
+        "t": "API extraction"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Where read access",
+      "end": "Where it doesn't"
+     },
+     {
+      "kind": "cards",
+      "heading": "Reconcile from target exports.",
+      "items": [
+       {
+        "t": "Reconcile from target exports."
+       }
+      ],
+      "cols": 1,
+      "start": "Where it doesn't",
+      "end": "List views and"
+     },
+     {
+      "kind": "flow",
+      "heading": "When you can't query the target",
+      "nodes": [
+       {
+        "t": "MRI Evolution list views and reports"
+       },
+       {
+        "t": "Export as CSV or Excel"
+       },
+       {
+        "t": "Load into staging"
+       },
+       {
+        "t": "Check with the same queries",
+        "at": "or Excel, then"
+       },
+       {
+        "t": "Staging area"
+       }
+      ],
+      "start": "List views and",
+      "end": "The key is reproducibility"
+     },
+     {
+      "kind": "cards",
+      "heading": "No database access? Still auditable",
+      "items": [
+       {
+        "t": "No database access? Still auditable"
+       }
+      ],
+      "cols": 1,
+      "start": "The key is reproducibility",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "The load exception register",
+   "bar": "The load exception register",
+   "text": "Every record that fails to load gets an entry in the load exception register. The run, wave and file. The record key. The error, the root cause, the severity, the resolution, the outcome and a named owner. For example, an asset rejected because its type is missing turns out to be a classification with no value mapping. The mapping is added, the record is reloaded, and the entry is closed. One rule keeps the ledger honest. If an exception is closed as \"excluded by a new rule\", that rule gets a number and is applied in the next dry run, so equation one still closes. In a synthetic leisure trust example, counts matched perfectly. Fingerprints didn't. A re-run batch had loaded a hundred and fifty-five duplicates, and the same number of records with line breaks had been rejected into a log nobody read. Two faults, one balanced count.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Asset type not found",
+      "items": [
+       {
+        "t": "Asset type not found"
+       }
+      ],
+      "start": "start",
+      "end": "The mapping is"
+     },
+     {
+      "kind": "cards",
+      "heading": "Map, reload, close the entry.",
+      "items": [
+       {
+        "t": "Map, reload, close the entry."
+       }
+      ],
+      "cols": 1,
+      "start": "The mapping is",
+      "end": "One rule keeps"
+     },
+     {
+      "kind": "cards",
+      "heading": "Excluded by new rule → new scope rule → applied next dry run",
+      "items": [
+       {
+        "t": "Excluded by new rule → new scope rule → applied next dry run"
+       }
+      ],
+      "start": "One rule keeps",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Sign-off checklist",
+   "bar": "Sign-off checklist",
+   "text": "Let's bring it together. Here's what we'd want signed before the cutover. Scope rules numbered and approved. Bucket views shared by the extract and the ledger. Exclusion keys stored. The Maximo code mandatory on every target object. Status mappings keyed on internal values. Rounding, tax and currency rules agreed. An export manifest for every target export. A load exception register with owners. Checks automated from the first dry run. And a sign-off model agreed with the steering group before anyone needs it. If I could only keep one habit? Keep the keys. Every check in this episode depends on knowing exactly which record went where.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Here's what we'd want signed before…"
+       }
+      ],
+      "start": "start",
+      "end": "Scope rules numbered"
+     },
+     {
+      "kind": "check",
+      "heading": "Checklist",
+      "items": [
+       {
+        "t": "Checklist"
+       }
+      ],
+      "start": "Scope rules numbered",
+      "end": "And a sign-off"
+     },
+     {
+      "kind": "check",
+      "heading": "Before anyone needs it",
+      "items": [
+       {
+        "t": "Sign-off model agreed with the steering group"
+       }
+      ],
+      "start": "And a sign-off",
+      "end": "If I could only"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "If I could only keep one habit?",
+        "s": "amber"
+       }
+      ],
+      "start": "If I could only",
+      "end": "Keep the keys"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Every check in this episode depends…"
+       }
+      ],
+      "start": "Keep the keys",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "text": "One ledger, five equations. Keys, not counts. And evidence anyone can reproduce. The full article, with every query from this video and the [[DB2|D B two]] and [[ORACLE|Oracle]] translations, is on the [[SCAITECHS|Sky Tecks]] website. Next in the series: the issues, pitfalls and lessons that recur in these migrations. Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "One ledger, five equations",
+      "items": [
+       {
+        "t": "One ledger, five equations"
+       },
+       {
+        "t": "Keys, not counts",
+        "at": "The full article"
+       },
+       {
+        "t": "Reproducible evidence"
+       }
+      ],
+      "start": "start",
+      "end": "and ORACLE translations"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "Close"
+       }
+      ],
+      "cols": 1,
+      "start": "and ORACLE translations",
+      "end": "Next in the series"
+     },
+     {
+      "kind": "check",
+      "heading": "Next: issues, pitfalls and lessons",
+      "items": [
+       {
+        "t": "Reconciliation framework and checks (this video)"
+       },
+       {
+        "t": "Issues, pitfalls and lessons (next)"
+       }
+      ],
+      "start": "Next in the series",
+      "end": "Thanks for watching"
+     },
+     {
+      "kind": "end",
+      "start": "Thanks for watching",
+      "end": "end"
+     }
+    ]
+   }
+  }
+ ]
+}

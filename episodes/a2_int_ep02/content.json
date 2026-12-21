@@ -1,0 +1,767 @@
+{
+ "code": "Episode02",
+ "name": "INT_Ep02_v2.1",
+ "narration_base": "INT_Ep02_Narration_v2.1",
+ "title": "Maximo and Maximo Application Suite Integration Patterns That Hold Up",
+ "series_label": "Maximo Application Suite 9 Integration",
+ "theme": "maximo",
+ "youtube_title": "Maximo and Maximo Application Suite Integration Patterns That Hold Up",
+ "description": "Two interfaces on the same platform: one runs quietly for years, the other raises a ticket every week. The difference is the pattern and whether failure was designed in.\nThis episode walks through inbound and outbound patterns, queues, Kafka and error handling in Maximo Application Suite 9.\n\nWhat you will learn:\n- Four questions to answer for every interface before choosing REST, a queue or a file\n- Five inbound and five outbound patterns, with where each one holds up and where it fails\n- How queues behave in Maximo Application Suite 9, and the two roles Kafka can play\n- Error handling, reprocessing and idempotency that survive partner outages and pod restarts\n- Patterns to steer away from, plus a design checklist\n\nTopic page: https://www.scaitechs.com/videos/\n\nDisclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice in this video or the article. Check every step against your own release, licences and vendor documentation.\nAll companies, people, sites and figures in examples are synthetic.\nPresenters are AI-generated.",
+ "playlist": "Maximo Application Suite 9 Integration",
+ "tags": "Maximo Application Suite, Maximo Application Suite 9, IBM Maximo, Maximo integration patterns, Maximo Integration Framework, MIF, Maximo REST API, publish channel, enterprise service, sequential queue, Kafka, idempotency, integration architecture",
+ "sources": {
+  "script": "INT_Ep02_Script_v2.1.md",
+  "scene_plan": "Episode02_SceneCues_v3.1.md",
+  "publish_sheet": "INT_Episode02_Publish_v1.2.md",
+  "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)",
+  "imported": "21 December 2026"
+ },
+ "narration_mode": "spoken",
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "bar": "Title and series banner",
+   "text": "[[Maximo Application Suite 9|Maximo Application Suite nine]] integration. Integration patterns that hold up.",
+   "intro": 0,
+   "visual": {
+    "kind": "title",
+    "kicker": "Maximo Application Suite 9 Integration · SCAITECHS Academy",
+    "title": "Maximo and Maximo Application Suite Integration Patterns That Hold Up"
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "Two interfaces, one estate",
+   "bar": "Two interfaces, one estate",
+   "text": "{{PRESENTER_SELF_INTRO}} Picture two interfaces in the same Maximo estate. One has run quietly for years. The other raises a ticket every week. Same platform, same team, same partner technology. The difference is rarely the technology. It is whether the pattern matched the need, and whether failure was designed in from the start. The integration framework concepts carry over from Maximo [[7.6.1|seven point six point one]]: object structures, publish channels, enterprise services and end points. What changes in [[Maximo Application Suite 9|Maximo Application Suite nine]] is the plumbing underneath: queues, network paths, certificates and authentication. So if the concepts are the same, can't we just lift the interfaces across as they are? You can lift them. But anything that only worked because nobody tested its failure path tends to fail in the first week.",
+   "intro": 1,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "INT-007 · 4 years, no incidents",
+      "items": [
+       {
+        "t": "INT-007 · 4 years, no incidents"
+       },
+       {
+        "t": "INT-019 · 1 ticket a week",
+        "at": "It is whether"
+       },
+       {
+        "t": "Not the technology."
+       }
+      ],
+      "start": "start",
+      "end": "The integration framework"
+     },
+     {
+      "kind": "cards",
+      "heading": "Same concepts, new plumbing",
+      "items": [
+       {
+        "t": "Carries over from Maximo 7.6.1",
+        "b": "Object structures · Publish channels · Enterprise services · End points"
+       },
+       {
+        "t": "Changes in Maximo Application Suite 9",
+        "b": "Queues · Network paths · Certificates · Authentication"
+       }
+      ],
+      "start": "The integration framework",
+      "end": "So if the concepts"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "So if the concepts are the same, can't we just lift the...",
+        "s": "amber"
+       }
+      ],
+      "start": "So if the concepts",
+      "end": "You can lift"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "But anything that only worked because…"
+       }
+      ],
+      "start": "You can lift",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Four questions before any tool",
+   "bar": "Four questions before any tool",
+   "text": "Before anyone picks REST, a queue or a file, ask four questions for each interface. First: who starts the exchange? A partner, Manage itself, or a person running a load? Second: if the receiver is down, can the sender simply resend, or must the message wait somewhere safe? Third: does the sender need an answer inside its own transaction? And fourth: does order matter? For example, a status change that must not arrive before the record it changes. The answers usually point clearly to one pattern. A partner that cannot resend points to a queue. A sender that needs an answer now points to synchronous REST. Order that matters points to a sequential queue, or to the receiver ordering by change date. When the answers point two ways, the interface is usually doing two jobs, such as a real-time update and a nightly reconciliation. Split it into two interfaces, with one pattern each, and give each its own catalogue entry.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Four questions before any tool",
+      "items": [
+       {
+        "t": "Four questions before any tool"
+       }
+      ],
+      "start": "start",
+      "end": "The answers usually"
+     },
+     {
+      "kind": "cards",
+      "heading": "Four questions before any tool",
+      "items": [
+       {
+        "t": "Four questions before any tool"
+       }
+      ],
+      "cols": 1,
+      "start": "The answers usually",
+      "end": "Order that matters"
+     },
+     {
+      "kind": "flow",
+      "heading": "Order matters",
+      "nodes": [
+       {
+        "t": "Order that matters"
+       },
+       {
+        "t": "Order matters?"
+       },
+       {
+        "t": "Sequential queue"
+       },
+       {
+        "t": "or receiver orders by change date"
+       },
+       {
+        "t": "Sequential queue, or receiver orders by change date"
+       }
+      ],
+      "start": "Order that matters",
+      "end": "When the answers"
+     },
+     {
+      "kind": "cards",
+      "heading": "2 jobs in one interface",
+      "items": [
+       {
+        "t": "2 jobs in one interface"
+       }
+      ],
+      "cols": 1,
+      "start": "When the answers",
+      "end": "such as a real-time"
+     },
+     {
+      "kind": "flow",
+      "heading": "Split it: one pattern each",
+      "nodes": [
+       {
+        "t": "Real-time update: one pattern"
+       },
+       {
+        "t": "Nightly reconciliation",
+        "b": "one pattern"
+       },
+       {
+        "t": "Two catalogue entries"
+       }
+      ],
+      "start": "such as a real-time",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "Inbound patterns",
+   "bar": "Inbound patterns",
+   "text": "Inbound, there are five patterns. Synchronous REST: the partner calls the REST and JSON API and gets the result at once. Simple, fast and easy to test. But the partner owns retries, and maintenance windows or pod restarts show up as partner errors. Notice the key travels in a header, never in the URL, where it would end up in proxy logs. The queued enterprise service: the partner posts a message, and Manage processes it from an inbound queue. The queue absorbs outages, and operators can correct and resubmit failed records. File-based: files land in a controlled location and are loaded through a file service or the REST import action, provided you add secure transfer and duplicate detection. Interface tables: for partners that can only read and write database tables. And bulk loads, with REST bulk, import file, or MX Loader, Bruno Portaluri's Excel workbook, for cutover and one-off corrections. We run a MX Loader sheet every Monday. Is that an interface? If it runs every Monday, yes. Give it an owner, a schedule and monitoring, or replace it with a proper interface.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Inbound patterns",
+      "items": [
+       {
+        "t": "Inbound patterns"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "Notice the key"
+     },
+     {
+      "kind": "window",
+      "title": "Inbound patterns",
+      "rows": [
+       {
+        "t": "…"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Notice the key",
+      "end": "Interface tables: for"
+     },
+     {
+      "kind": "cards",
+      "heading": "Interface tables: table-only partners.",
+      "items": [
+       {
+        "t": "Interface tables",
+        "b": "table-only partners."
+       }
+      ],
+      "cols": 1,
+      "start": "Interface tables: for",
+      "end": "We run a MX Loader"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "We run a MX Loader sheet every Monday. Is that an interface?",
+        "s": "amber"
+       }
+      ],
+      "start": "We run a MX Loader",
+      "end": "If it runs every"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Give it an owner, a schedule…"
+       }
+      ],
+      "start": "If it runs every",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "Outbound patterns",
+   "bar": "Outbound patterns",
+   "text": "Outbound has five as well. The event-driven publish channel: a change on the channel's main object creates a message that is filtered, transformed and delivered through a queue to an end point. This is the standard way for Manage to tell other systems about change. Partner pull: the partner queries the REST API on a schedule, with a change date filter. Easy to start, but it puts polling load on Manage, and every partner writes its own delta logic. The invocation channel: Manage calls another system during a transaction and waits. Keep those calls short, and design what the user sees when the other system is down. A Kafka business topic, which we'll come to. And a reporting copy for analytics, instead of paging through the transactional API every night. One tip pays for itself. Filter publish channels tightly. A channel that fires on every save of a work order, whether or not a mapped field changed, multiplies traffic and hides the real events.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Outbound patterns",
+      "items": [
+       {
+        "t": "Outbound patterns"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "This is the standard"
+     },
+     {
+      "kind": "cards",
+      "heading": "How Manage announces change.",
+      "items": [
+       {
+        "t": "How Manage announces change."
+       }
+      ],
+      "cols": 1,
+      "start": "This is the standard",
+      "end": "Partner pull: the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Partner pull: easy start, hidden cost",
+      "items": [
+       {
+        "t": "Gain",
+        "b": "Easy to start · Partner queries the REST API on a schedule, change date filter"
+       },
+       {
+        "t": "Cost",
+        "b": "Polling load on Manage · Every partner writes its own delta logic",
+        "at": "Keep those calls"
+       }
+      ],
+      "start": "Partner pull: the",
+      "end": "One tip pays"
+     },
+     {
+      "kind": "cards",
+      "heading": "save",
+      "items": [
+       {
+        "t": "save"
+       }
+      ],
+      "start": "One tip pays",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "Queues in Maximo Application Suite 9",
+   "bar": "Queues in Maximo Application Suite 9",
+   "text": "Now the plumbing. In Maximo [[7.6.1|seven point six point one]], most estates used the WebSphere service integration bus. That's gone. Manage runs on Liberty, inside OpenShift. IBM documents two main routes: a Liberty server that supports [[JMS|J M S]] messaging, and Kafka as an external message provider. Many estates also use an external [[JMS|J M S]] provider; confirm that for your release and licence. With Kafka, a few behaviours differ. Consumption is managed by cron tasks. Processed messages are not deleted; they expire with the topic's retention period. The message size limit in Manage must match the broker. And a failed message cannot be deleted from Manage. An operator skips it in Message Reprocessing to release the queue. Then choose queue behaviour. A sequential queue stops at a failed message until someone fixes, reprocesses or skips it. That protects order, but one bad record can hold up a whole partner. A continuous queue sets the failure aside and carries on, so later messages can overtake earlier ones. Which one should be the default? Neither. Decide per interface, write the reason down, and put an alert on queue depth and on the age of the oldest message.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "That's gone."
+       },
+       {
+        "t": "Manage runs on Liberty, inside OpenShift."
+       }
+      ],
+      "start": "start",
+      "end": "IBM documents two"
+     },
+     {
+      "kind": "cards",
+      "heading": "Liberty JMS",
+      "items": [
+       {
+        "t": "Liberty JMS"
+       },
+       {
+        "t": "Kafka provider",
+        "at": "and Kafka as"
+       }
+      ],
+      "start": "IBM documents two",
+      "end": "Then choose queue"
+     },
+     {
+      "kind": "flow",
+      "heading": "Sequential",
+      "nodes": [
+       {
+        "t": "Sequential"
+       },
+       {
+        "t": "Continuous",
+        "at": "That protects order"
+       }
+      ],
+      "start": "Then choose queue",
+      "end": "Which one should"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Which one should be the default?",
+        "s": "amber"
+       }
+      ],
+      "start": "Which one should",
+      "end": "and on the age"
+     },
+     {
+      "kind": "cards",
+      "heading": "Watch the oldest message age.",
+      "items": [
+       {
+        "t": "Watch the oldest message age."
+       }
+      ],
+      "cols": 1,
+      "start": "and on the age",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "Kafka: two roles",
+   "bar": "Kafka: two roles",
+   "text": "Kafka appears in two quite different roles, and mixing them up causes long, confusing design reviews. First, Kafka as the queue provider. Manage uses topics as its own integration queues. Partners never see them. That's platform configuration, owned by the team that runs Maximo Application Suite. Second, Kafka as a business end point. A publish channel with a Kafka handler writes to a topic that other systems subscribe to. That is an interface, and it deserves its own contract: topic name, message key, schema, retention, and who may consume it. Key by site and work order number, so all events for one work order stay in order on one partition.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "Kafka as queue provider · platform configuration",
+      "nodes": [
+       {
+        "t": "Kafka as queue provider · platform configuration"
+       },
+       {
+        "t": "Kafka as business end point · an interface"
+       }
+      ],
+      "start": "start",
+      "end": "First, Kafka as"
+     },
+     {
+      "kind": "flow",
+      "heading": "Kafka role one: the queue provider",
+      "nodes": [
+       {
+        "t": "Kafka as queue provider"
+       },
+       {
+        "t": "Topics = Manage's own integration queues"
+       },
+       {
+        "t": "Partners never see them"
+       }
+      ],
+      "start": "First, Kafka as",
+      "end": "That's platform configuration"
+     },
+     {
+      "kind": "cards",
+      "heading": "Platform configuration, platform team.",
+      "items": [
+       {
+        "t": "Platform configuration, platform team."
+       }
+      ],
+      "cols": 1,
+      "start": "That's platform configuration",
+      "end": "Second, Kafka as"
+     },
+     {
+      "kind": "window",
+      "title": "Kafka: two roles",
+      "rows": [
+       {
+        "t": "Kafka: two roles"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Second, Kafka as",
+      "end": "topic name, message"
+     },
+     {
+      "kind": "window",
+      "title": "Kafka business end point: the contract",
+      "rows": [
+       {
+        "t": "topic: <site>.workorder.events"
+       },
+       {
+        "t": "key: <siteid>-<wonum>"
+       },
+       {
+        "t": "schema: <workorder-event-schema>"
+       },
+       {
+        "t": "retention: <agreed retention>"
+       },
+       {
+        "t": "consumers: <approved consumer list>",
+        "at": "Key by site and"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "topic name, message",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "Errors, reprocessing and idempotency",
+   "bar": "Errors, reprocessing and idempotency",
+   "text": "Error handling is a design decision, not something you add after the first incident. For each interface, record each class of error, who is told, and who may reprocess. For queued traffic, Message Reprocessing and Message Tracking remain the operator's tools. For REST traffic, Manage keeps no queue of failures for you. The caller needs its own error store, with the payload, the [[BMXAA|B M X double A]] code, the [[HTTP|H T T P]] status and a correlation [[ID|I D]]. And never retry a four hundred error in a loop. Retry time-outs and server errors, with back-off. A business validation error needs a person, not a faster retry. Who should be allowed to edit a payload before reprocessing? Named roles only, and every edit logged. It's sometimes the fastest fix, which is exactly why it needs control. Finally, duplicates. Messages will occasionally arrive twice, after a time-out or a retry. Design receivers so a repeat does no harm. Use a stable business key, such as work order number and site, and apply a change only if its change date is newer than what you already hold. Same message twice, same result once. That's idempotency in practice.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Errors, reprocessing and idempotency",
+      "items": [
+       {
+        "t": "Errors, reprocessing and idempotency"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "And never retry"
+     },
+     {
+      "kind": "check",
+      "heading": "do not retry",
+      "items": [
+       {
+        "t": "do not retry"
+       },
+       {
+        "t": "stop and alert",
+        "at": "A business validation"
+       },
+       {
+        "t": "fix security"
+       },
+       {
+        "t": "retry with back-off"
+       }
+      ],
+      "start": "And never retry",
+      "end": "Who should be"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Who should be allowed to edit a payload before reprocessing?",
+        "s": "amber"
+       }
+      ],
+      "start": "Who should be",
+      "end": "Named roles only"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "It's sometimes the fastest fix, which…"
+       }
+      ],
+      "start": "Named roles only",
+      "end": "Same message twice"
+     },
+     {
+      "kind": "cards",
+      "heading": "Same message twice, result once.",
+      "items": [
+       {
+        "t": "Same message twice, result once."
+       }
+      ],
+      "cols": 1,
+      "start": "Same message twice",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Patterns we steer away from",
+   "bar": "Patterns we steer away from",
+   "text": "Five patterns we steer away from. Chains of synchronous calls, where Manage calls middleware that calls a third system that calls back into Manage. Every link adds delay and a failure point. Desktop tools as production interfaces, which work until their owner is on holiday. Aggressive polling, which costs capacity and hides failures in normal noise. One object structure for every partner, so any change affects all of them and every partner sees every field. Give each interface its own structure. And mapping logic scattered across layers, which turns every change into a three-team investigation. Decide where mapping lives for each interface, and keep it there. In one synthetic example, a utility's sequential queue stopped on a Saturday on a single closed finance account. By Monday, more than two thousand messages were waiting. Monitoring watched pod health, not queue age.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Patterns we steer away from",
+      "items": [
+       {
+        "t": "Patterns we steer away from",
+        "s": "red"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "Give each interface"
+     },
+     {
+      "kind": "cards",
+      "heading": "Give each interface its own structure",
+      "items": [
+       {
+        "t": "Give each interface its own structure"
+       }
+      ],
+      "cols": 1,
+      "start": "Give each interface",
+      "end": "In one synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "Patterns we steer away from",
+      "items": [
+       {
+        "t": "A water utility",
+        "b": "2,300 messages behind one closed GL account. Nothing alerted."
+       }
+      ],
+      "start": "In one synthetic",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Design checklist",
+   "bar": "Design checklist",
+   "text": "Let's bring it together. Here's what we'd want written down for every interface before build starts. Four questions answered. One pattern, with a reason. One object structure, with only the fields it needs. Queue provider and behaviour agreed. Error classes, owners and reprocessing rights. A REST error store with correlation [[IDs|I Ds]]. Idempotent receivers. Filtered publish channels. Alerts on queue depth and age. And failure tests, partner down, bad data, expired key and duplicate delivery, run before go-live and after every update. If I could only do one thing this month? Test one failure path per interface. You'll learn more from that than from any design document.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Here's what we'd want written down…"
+       }
+      ],
+      "start": "start",
+      "end": "Four questions answered"
+     },
+     {
+      "kind": "check",
+      "heading": "Checklist",
+      "items": [
+       {
+        "t": "Checklist"
+       }
+      ],
+      "start": "Four questions answered",
+      "end": "And failure tests"
+     },
+     {
+      "kind": "check",
+      "heading": "Failure tests before go-live",
+      "items": [
+       {
+        "t": "Partner down"
+       },
+       {
+        "t": "Bad data"
+       },
+       {
+        "t": "Expired key"
+       },
+       {
+        "t": "Duplicate delivery"
+       },
+       {
+        "t": "Run before go-live and after every update"
+       }
+      ],
+      "start": "And failure tests",
+      "end": "If I could only"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "If I could only do one thing this month?",
+        "s": "amber"
+       }
+      ],
+      "start": "If I could only",
+      "end": "Test one failure"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "You'll learn more from that than…"
+       }
+      ],
+      "start": "Test one failure",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "10",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "text": "Pattern before tool. Design failure in. Same message twice, same result once. The full article, with every comparison table and request example, is on the [[SCAITECHS|Sky Tecks]] website, in Insights. Next in the series: secure data exchange for Maximo and Maximo Application Suite. Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Pattern before tool",
+      "items": [
+       {
+        "t": "Pattern before tool"
+       },
+       {
+        "t": "Design failure in",
+        "at": "The full article"
+       },
+       {
+        "t": "Same message twice, same result once",
+        "at": "Next in the series"
+       }
+      ],
+      "start": "start",
+      "end": "Thanks for watching"
+     },
+     {
+      "kind": "end",
+      "start": "Thanks for watching",
+      "end": "end"
+     }
+    ]
+   }
+  }
+ ]
+}

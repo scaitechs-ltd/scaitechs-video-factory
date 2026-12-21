@@ -1,0 +1,746 @@
+{
+ "code": "EVOM_Ep04",
+ "name": "EVOM_Ep04_v2.1",
+ "narration_base": "EVOM_Ep04_Narration_v2.1",
+ "title": "Architecture, ETL Options, Costs and Risks",
+ "series_label": "Maximo 7.6.1.2 to MRI Evolution Migration",
+ "theme": "mri",
+ "youtube_title": "IBM Maximo 7.6.1.2 to MRI Evolution: Architecture, ETL Options, Costs and Risks",
+ "description": "The machinery behind an IBM Maximo 7.6.1.2 to MRI Evolution migration: staging, ETL tools, load routes, costs and risks.\nWe compare tooling options, explain why the read-back route must be agreed first, and estimate costs by their drivers.\n\nWhat you will learn:\n- Why a staging and reconciliation area sits at the heart of the design\n- Run identifiers and repeatable steps for every dry run\n- Comparing ETL options: SQL scripts, SSIS, Azure Data Factory, Microsoft Fabric, Databricks and more\n- Load routes and how to read the target back in a hosted service\n- Cost drivers, including cleansing and decommissioning\n- The main risks, mitigations and personal data considerations\n\nTopic page and full article: https://www.scaitechs.com/videos/\n\nDisclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice in this video or the article. Check every step against your own release, licences and vendor documentation. SCAITECHS LTD is not affiliated with or endorsed by MRI Software.\nAll companies, people, sites and figures in examples are synthetic.\nPresenters are AI-generated.",
+ "playlist": "IBM Maximo 7.6.1.2 to MRI Evolution Migration Guide",
+ "tags": "IBM Maximo 7.6.1.2, MRI Evolution, Maximo migration, data migration, CAFM, EAM, ETL, migration architecture, staging area, Azure Data Factory, SSIS, cost estimation, risk register",
+ "sources": {
+  "script": "EVOM_Ep04_Script_v2.1.md",
+  "scene_plan": "EVOM_Ep04_SceneCues_v3.1.md",
+  "publish_sheet": "EVOM_Ep04_Publish_v1.2.md",
+  "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)",
+  "imported": "21 December 2026"
+ },
+ "narration_mode": "spoken",
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "bar": "Title and series banner",
+   "text": "Maximo to [[MRI Evolution|M R I Evolution]] migration. Architecture, [[ETL|E T L]] options, costs, and risks.",
+   "intro": 0,
+   "visual": {
+    "kind": "title",
+    "kicker": "Maximo 7.6.1.2 to MRI Evolution Migration · SCAITECHS Academy",
+    "title": "Architecture, ETL Options, Costs and Risks"
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "The staging area at the heart",
+   "bar": "The staging area at the heart",
+   "text": "{{PRESENTER_SELF_INTRO}} We've covered what moves and where it lands. Today: the machinery. What you build, which tools to use, what it costs, and what's most likely to go wrong. Here's the reference architecture. Extract from a read-only copy of the Maximo database, never from production. Land the in-scope tables as a snapshot. Apply the value maps, the building rule and the selection rules in a staging area. Generate load-ready files for each [[MRI Evolution|M R I Evolution]] environment, and load them through the vendor's documented import routes. Then bring an export of the target back into staging, and reconcile. Excluded and historical data goes to the archive. Refresh the read-only copy for every dry run, and label it, so each run knows exactly which snapshot it used. The staging and reconciliation area is the heart of the design. It sits between the two products and belongs to neither. It makes every step repeatable, and it keeps the evidence of every dry run in one place. Why not just extract straight from Maximo and load straight into the target? Because then the evidence lives nowhere. When two teams disagree about a number, the staging area is the referee. Without it, it's one spreadsheet against another.",
+   "intro": 1,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Read-only Maximo copy",
+      "items": [
+       {
+        "t": "Read-only Maximo copy"
+       },
+       {
+        "t": "Landing",
+        "at": "Extract from a"
+       },
+       {
+        "t": "Mapping and staging",
+        "at": "never from production"
+       },
+       {
+        "t": "Load-ready files",
+        "at": "Land the in-scope"
+       },
+       {
+        "t": "MRI Evolution (TEST, UAT, LIVE)"
+       },
+       {
+        "t": "Target read-back"
+       }
+      ],
+      "start": "start",
+      "end": "Generate load-ready files"
+     },
+     {
+      "kind": "cards",
+      "heading": "Load, export back, reconcile, archive",
+      "items": [
+       {
+        "t": "Staging"
+       },
+       {
+        "t": "Generate load-ready files per environment"
+       },
+       {
+        "t": "Load through the vendor's documented import routes"
+       },
+       {
+        "t": "Export the target back into staging"
+       },
+       {
+        "t": "Reconcile"
+       },
+       {
+        "t": "Excluded and historical data to the archive"
+       }
+      ],
+      "start": "Generate load-ready files",
+      "end": "The staging and"
+     },
+     {
+      "kind": "check",
+      "heading": "Ledgers",
+      "items": [
+       {
+        "t": "Ledgers"
+       },
+       {
+        "t": "Exclusion register",
+        "at": "It sits between"
+       },
+       {
+        "t": "Error log",
+        "at": "It makes every"
+       },
+       {
+        "t": "Evidence"
+       }
+      ],
+      "start": "The staging and",
+      "end": "Why not just"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Why not just extract straight from Maximo and load straight into the...",
+        "s": "amber"
+       }
+      ],
+      "start": "Why not just",
+      "end": "Because then the"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "When two teams disagree about a…"
+       },
+       {
+        "t": "Without it, it's one spreadsheet against…",
+        "at": "Without it, it's"
+       }
+      ],
+      "start": "Because then the",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Run IDs and repeatable steps",
+   "bar": "Run IDs and repeatable steps",
+   "text": "Give every run an identifier, and put it on every row, every file and every log entry. Then log each step: rows in, rows out, rows rejected, start and finish. Make every step idempotent: running it twice must give the same result as running it once. In practice, delete and insert by run identifier, use a cut-off parameter instead of the current date, and name every load file with its run and environment. And never hand-edit a load file. If it needs fixing, fix the rule and generate it again.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "Run IDs and repeatable steps",
+      "rows": [
+       {
+        "t": "Run IDs and repeatable steps"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "Make every step"
+     },
+     {
+      "kind": "cards",
+      "heading": "DELETE by run ID, then INSERT",
+      "items": [
+       {
+        "t": "DELETE by run ID, then INSERT"
+       }
+      ],
+      "start": "Make every step",
+      "end": "If it needs fixing"
+     },
+     {
+      "kind": "cards",
+      "heading": "Never patch a load file by hand",
+      "items": [
+       {
+        "t": "Pitfall: fixing the generated file",
+        "s": "red"
+       },
+       {
+        "t": "Fix",
+        "b": "fix the rule and generate it again",
+        "s": "red"
+       }
+      ],
+      "start": "If it needs fixing",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "ETL tooling options",
+   "bar": "ETL tooling options",
+   "text": "There's no single right [[ETL|E T L]] tool. Plain [[SQL|sequel]] scripts and views cost nothing extra and are transparent, but you build the orchestration and logging yourself. [[SSIS|S S I S]] is mature and well logged, but ageing and tied to Windows. Azure Data Factory and Microsoft Fabric pipelines are managed and scalable, with consumption costs. Databricks handles very large volumes and can share a platform with the archive, but it's heavy for small loads. Pentaho is open source and flexible. And spreadsheet templates are familiar to [[CAFM|CAF M]] teams, but error-prone at volume. Score the options against weighted criteria, not habit. In this synthetic example, with Azure staging and a strong [[SQL|sequel]] team, plain [[SQL|sequel]] wins for extraction, rules and reconciliation, and a pipeline tool comes second for orchestration. In a synthetic botanic garden trust, every object started on spreadsheet templates. By the second dry run, nobody could say which version had been loaded. They moved to generated files from a small staging database, and kept spreadsheets for what they're good at: business review of value maps. Most programmes end with a mixed approach: [[SQL|sequel]] for extraction, rules and reconciliation; the vendor's documented route for the import itself; and a pipeline tool to orchestrate, schedule and alert. Choose the tool after you've proved the load route, not before.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "ETL tooling options",
+      "rows": [
+       {
+        "t": "ETL tooling options"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "Score the options"
+     },
+     {
+      "kind": "window",
+      "title": "Synthetic example: re-score with your own weights",
+      "rows": [
+       {
+        "t": "Synthetic example: re-score with your own weights"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Score the options",
+      "end": "Most programmes end"
+     },
+     {
+      "kind": "cards",
+      "heading": "The mixed approach most programmes end with",
+      "items": [
+       {
+        "t": "Job",
+        "b": "Extraction, rules, reconciliation · The import itself · Orchestrate, schedule, alert"
+       },
+       {
+        "t": "Tool",
+        "b": "SQL · Vendor's documented route · Pipeline tool",
+        "at": "rules and reconciliation; the"
+       }
+      ],
+      "start": "Most programmes end",
+      "end": "Choose the tool"
+     },
+     {
+      "kind": "cards",
+      "heading": "Prove the load route first.",
+      "items": [
+       {
+        "t": "Prove the load route first."
+       }
+      ],
+      "cols": 1,
+      "start": "Choose the tool",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "Load routes and reading the target back",
+   "bar": "Load routes and reading the target back",
+   "text": "How do you actually load [[MRI Evolution|M R I Evolution]]? The public government listing states import as [[CSV|C S V]] and [[XML|X M L]], and web services with documentation, but no [[API|A P I]] sandbox. Everything else, which entities each template covers, how errors come back, how big a batch can be, you confirm for your release with your vendor or provider. And here's the question that decides whether reconciliation works at all: how will you read the target back? In a hosted service, direct database access is usually limited. Agree scheduled exports, read-only views or reports, before the build starts. And if the contract's already signed without that? Then negotiate it as a change, and reconcile from grid exports in the meantime. It's slower, but it's evidence. Just don't plan around access you haven't been given. A synthetic conference centre group signed its hosted service without read-back exports. For months, reconciliation depended on people exporting grids by hand. At renewal, scheduled exports and the end-of-contract extraction format went into the contract. Settle both before you sign: your reconciliation now, and your own exit later.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Publicly stated vs confirm for your release",
+      "items": [
+       {
+        "t": "Publicly stated vs confirm for your release"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "And here's the"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "In a hosted service, direct database…"
+       },
+       {
+        "t": "Agree scheduled exports, read-only views or…",
+        "at": "In a hosted service"
+       }
+      ],
+      "start": "And here's the",
+      "end": "And if the contract's"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "And if the contract's already signed without that?",
+        "s": "amber"
+       }
+      ],
+      "start": "And if the contract's",
+      "end": "Then negotiate it"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "It's slower, but it's evidence."
+       }
+      ],
+      "start": "Then negotiate it",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "Staging and hosting choices",
+   "bar": "Staging and hosting choices",
+   "text": "For staging, a dedicated [[SQL SERVER|sequel server]] or [[Azure SQL|Azure sequel]] database is the default: isolated, familiar, and cheap at migration scale. A lakehouse unifies staging and the archive, but adds moving parts. And never stage inside the Maximo database you're about to switch off. A synthetic marina group chose a lakehouse because the migration \"might grow\". Set-up took longer than the build. They moved staging to a plain database, and kept the lakehouse for the archive, where it really paid off.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "Dedicated SQL SERVER or Azure SQL",
+      "rows": [
+       {
+        "t": "Dedicated SQL SERVER or Azure SQL"
+       },
+       {
+        "t": "Lakehouse",
+        "at": "isolated, familiar, and"
+       },
+       {
+        "t": "best when the archive is a lakehouse too"
+       },
+       {
+        "t": "Inside the source database"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "And never stage"
+     },
+     {
+      "kind": "cards",
+      "heading": "Never stage inside Maximo.",
+      "items": [
+       {
+        "t": "Never stage inside Maximo."
+       }
+      ],
+      "cols": 1,
+      "start": "And never stage",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "Costs and their drivers",
+   "bar": "Costs and their drivers",
+   "text": "No prices here: they depend on contracts and change over time. What matters is the drivers. The Maximo licence during dual running, now that regular support for Maximo [[7.6.1|seven point six point one]] ended on the thirtieth of September twenty twenty-five. Extended or sustained support needs [[7.6.1.3|seven point six point one point three]] or later, so confirm your position with [[IBM|I B M]]. The target subscription, where the number of test environments limits your dry runs. The migration team. The staging and archive platform. And the two lines most often missing: data cleansing by the business, and decommissioning. Estimate from drivers, not from database size. Objects in scope, rules, value maps, dry runs, cutover and the archive. This synthetic table shows the method. Your multipliers will differ, but the structure won't. And watch the length of dual running. Every month that both systems stay live adds licence cost, support effort and a second set of data to keep in step. A short, well-rehearsed cutover, followed by a proven archive, is usually the cheapest route. Why does configuration get its own line? Isn't it part of the migration? It's design, not migration. Workflows, service levels and reports are rebuilt in the new product. Count them as migration, and the plan slips the moment anyone redesigns a workflow.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "Data cleansing",
+      "nodes": [
+       {
+        "t": "Data cleansing"
+       },
+       {
+        "t": "Decommissioning",
+        "at": "The Maximo licence"
+       }
+      ],
+      "start": "start",
+      "end": "thirtieth of September"
+     },
+     {
+      "kind": "flow",
+      "heading": "Maximo 7.6.1: regular support ended",
+      "nodes": [
+       {
+        "t": "30 Sep 2025: regular support ended"
+       },
+       {
+        "t": "Now: dual running"
+       },
+       {
+        "t": "Staying: sustained support"
+       }
+      ],
+      "start": "thirtieth of September",
+      "end": "Estimate from drivers"
+     },
+     {
+      "kind": "cards",
+      "heading": "Synthetic",
+      "items": [
+       {
+        "t": "Synthetic"
+       }
+      ],
+      "cols": 1,
+      "start": "Estimate from drivers",
+      "end": "And watch the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Dual running cost grows every month",
+      "items": [
+       {
+        "t": "both systems live"
+       }
+      ],
+      "cols": 1,
+      "start": "And watch the",
+      "end": "support effort and"
+     },
+     {
+      "kind": "cards",
+      "heading": "A second data set to sync.",
+      "items": [
+       {
+        "t": "A second data set to sync."
+       }
+      ],
+      "cols": 1,
+      "start": "support effort and",
+      "end": "A short, well-rehearsed"
+     },
+     {
+      "kind": "cards",
+      "heading": "The cheapest route",
+      "items": [
+       {
+        "t": "Dual running / Months / Short"
+       },
+       {
+        "t": "Cost / Grows each month / Usually the cheapest"
+       }
+      ],
+      "start": "A short, well-rehearsed",
+      "end": "Why does configuration"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Why does configuration get its own line? Isn't it part of the...",
+        "s": "amber"
+       }
+      ],
+      "start": "Why does configuration",
+      "end": "It's design, not"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Workflows, service levels and reports are…"
+       },
+       {
+        "t": "Count them as migration, and the…",
+        "at": "Count them as"
+       }
+      ],
+      "start": "It's design, not",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "Risks and mitigations",
+   "bar": "Risks and mitigations",
+   "text": "Most risks here are about people and access, not technology. Different teams own the source and the target, and hand-offs lose information: share one staging area, one ledger and one defect log. Target environments drift apart: check reference parity before every load. Access to the target is limited: contract for exports, and reconcile from them. Scope grows in later phases: parameterise the extraction, with a ledger per phase. And the business cleanses late: run the quality gates from the very first dry run, with a weekly error trend. The parity check is one query. Export the value lists from each environment, join them, and list any code that exists in one but not the other. In a synthetic cinema chain, loads passed in test and failed in user acceptance testing. Three priority values and an asset type had been configured in test only. The parity check became a mandatory step before every load. Which risk would you watch first? The cutover window. Time every dry run. If the third rehearsal doesn't fit the window, the real one won't either.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "synthetic",
+      "items": [
+       {
+        "t": "synthetic",
+        "s": "red"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "The parity check is"
+     },
+     {
+      "kind": "window",
+      "title": "Risks and mitigations",
+      "rows": [
+       {
+        "t": "Risks and mitigations"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "The parity check is",
+      "end": "Three priority values"
+     },
+     {
+      "kind": "cards",
+      "heading": "3 priority values + 1 asset type: test only",
+      "items": [
+       {
+        "t": "configured in test only"
+       }
+      ],
+      "cols": 1,
+      "start": "Three priority values",
+      "end": "Which risk would"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Which risk would you watch first?",
+        "s": "amber"
+       }
+      ],
+      "start": "Which risk would",
+      "end": "The cutover window"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Time every dry run."
+       }
+      ],
+      "start": "The cutover window",
+      "end": "If the third"
+     },
+     {
+      "kind": "cards",
+      "heading": "Rehearsal 3 must fit the window",
+      "items": [
+       {
+        "t": "the real one won"
+       }
+      ],
+      "cols": 1,
+      "start": "If the third",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Personal data",
+   "bar": "Personal data",
+   "text": "Extracts contain personal data: names, contact details, sometimes notes. Extract only the fields the target needs. Encrypt at rest and in transit. Use named accounts, never shared logins. Set a written retention period for extracts, load files and evidence. And use synthetic or masked data in development wherever you can. Does the archive need the same controls? Yes, and for longer. The archive keeps personal data for years, so agree its retention rules and access with your data protection lead before the first record lands in it.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Personal data",
+      "items": [
+       {
+        "t": "Personal data"
+       }
+      ],
+      "start": "start",
+      "end": "Set a written"
+     },
+     {
+      "kind": "cards",
+      "heading": "Written retention for every extract.",
+      "items": [
+       {
+        "t": "Written retention for every extract."
+       }
+      ],
+      "cols": 1,
+      "start": "Set a written",
+      "end": "Does the archive"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Does the archive need the same controls?",
+        "s": "amber"
+       }
+      ],
+      "start": "Does the archive",
+      "end": "Yes, and for"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "The archive keeps personal data for…"
+       }
+      ],
+      "start": "Yes, and for",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "text": "Let's bring it together. Three ideas to take away. Put a staging and reconciliation area at the heart, with a run identifier on everything. Agree how you'll load and read the target back before you build. And estimate costs by drivers, including cleansing and decommissioning. The full article, with the tool comparison, the cost drivers and the risk register from this video, is on the [[SCAITECHS|Sky Tecks]] website. Next in the series: the reconciliation framework, and the checks that prove it worked. Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Three ideas to take away."
+       }
+      ],
+      "start": "start",
+      "end": "Put a staging"
+     },
+     {
+      "kind": "check",
+      "heading": "Staging at the heart",
+      "items": [
+       {
+        "t": "Staging at the heart"
+       },
+       {
+        "t": "Agree read-back first",
+        "at": "Agree how you'll"
+       },
+       {
+        "t": "Cost by drivers",
+        "at": "And estimate costs"
+       }
+      ],
+      "start": "Put a staging",
+      "end": "and the risk"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "Close"
+       }
+      ],
+      "cols": 1,
+      "start": "and the risk",
+      "end": "Next in the series"
+     },
+     {
+      "kind": "check",
+      "heading": "Next: reconciliation framework and checks",
+      "items": [
+       {
+        "t": "Architecture, tools, costs and risks (this video)"
+       },
+       {
+        "t": "Reconciliation framework and checks (next)"
+       }
+      ],
+      "start": "Next in the series",
+      "end": "Thanks for watching"
+     },
+     {
+      "kind": "end",
+      "start": "Thanks for watching",
+      "end": "end"
+     }
+    ]
+   }
+  }
+ ]
+}
