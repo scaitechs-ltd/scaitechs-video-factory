@@ -1,0 +1,17 @@
+<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="en-GB">
+  <!-- SUP_Ep04_v3.2, part 3 of 6. Presenter ADA: voice from tools/voices.json. Spoken forms in sub alias. -->
+  <voice name="en-GB-SoniaNeural">
+    <!-- Section 04: Level three: the partial match -->
+    <p>Level three finds the root cause. The survey system had changed its building reference format, adding a leading zero, so a synthetic code like <sub alias="B zero seven">B07</sub> became <sub alias="B zero zero seven">B007</sub>. The load matched building references with a partial match, so some new references now matched a different building whose code contained the same characters.</p>
+    <p>Here is the difference in one comparison. In the fragile version, any location whose code contains the reference can match, and the first one wins. A format change silently changes which building matches, and records that match nothing are skipped without a word. In the robust version, only an exact match on a normalised code within the right site is accepted. A format change then produces no match at all, and the record goes to an exception file for someone to review.</p>
+    <!-- [SPANISH CHALLENGER] --> <p>Why would anyone write a partial match in the first place?</p>
+    <p>Usually for convenience, because the codes did not quite line up on day one, so someone used like. It works perfectly, until the day the source changes its format. The leading zero did not cause this incident on its own. It exposed a load that guessed instead of stopping.</p>
+    <break time="600ms"/>
+    <!-- Section 05: Measuring the exact extent -->
+    <p>Measuring the extent precisely is what turns a correction from guesswork into a controlled change. Level three used two independent sources.</p>
+    <p>The first was audit records. Organisation C had switched on Maximo's electronic audit for the asset location. That writes each change to an audit table, <sub alias="A underscore asset">A_ASSET</sub>, with the user and the time of the change. Bruno Portaluri's Maximo blog has a clear walk-through of setting this up. Check the columns and audit behaviour in your own release. The second source was the previous night's backup, restored to a non-production copy, which gives each asset's location before the load.</p>
+    <p>Join the two with a read-only query and you get the exact list: asset, old location, new location and change time. A second read-only query finds the preventive maintenance work orders that inherited the wrong location. Run both on the copy and cross-check against the planners' own list.</p>
+    <p>The load updated nineteen hundred and forty assets that night, and six hundred and twelve had their location changed, in twenty-one buildings that lost assets and seventeen that wrongly gained them. There were a hundred and forty-seven future work orders, and none had started. One more row matters most. Before reversing anything, level three asked the survey team whether any of those moves were real. None were, and if some had been, they would have been left alone.</p>
+    <break time="600ms"/>
+  </voice>
+</speak>
