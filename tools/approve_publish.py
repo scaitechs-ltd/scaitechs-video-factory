@@ -116,13 +116,25 @@ def _gh(path, **kw):
     return r
 
 
+def audio_since(item):
+    """Time of the newest commit that changed the item's narration audio ('' if unknown). A preview made before it
+    was rendered from older audio (e.g. a voice Flavio did not choose) and is never published."""
+    try:
+        c = _gh("commits", params={"path": f"episodes/{item}/audio", "per_page": 1}).json()
+        return c[0]["commit"]["committer"]["date"] if c else ""
+    except Exception:
+        return ""
+
+
 def find_artifact(item):
-    """Newest non-expired azure-preview-<id>-<run_number>-<attempt> artifact of the preview workflow, or None."""
+    """Newest non-expired azure-preview-<id>-<run_number>-<attempt> artifact of the preview workflow made after the
+    item's current narration audio was committed, or None."""
     pat = re.compile(r"^azure-preview-%s-(\d+)-(\d+)$" % re.escape(item.replace("/", "-")))
+    since = audio_since(item)
     runs = _gh(f"actions/workflows/{WORKFLOW}/runs", params={"per_page": 20}).json().get("workflow_runs", [])
     for run in runs:  # newest first
         arts = _gh(f"actions/runs/{run['id']}/artifacts", params={"per_page": 100}).json().get("artifacts", [])
-        hits = [a for a in arts if pat.match(a["name"]) and not a.get("expired")]
+        hits = [a for a in arts if pat.match(a["name"]) and not a.get("expired") and a.get("created_at", "") >= since]
         if hits:
             a = max(hits, key=lambda a: int(pat.match(a["name"]).group(2)))
             return {"id": a["id"], "name": a["name"], "run_id": run["id"], "run_url": run.get("html_url", ""),
@@ -169,7 +181,7 @@ def run_item(item, work, changes):
         return rec
     art = find_artifact(item)
     if not art:
-        rec.update(state="waiting", reason=f"no preview artifact of {WORKFLOW} yet for this item")
+        rec.update(state="waiting", reason=f"no preview of {WORKFLOW} rendered from the current narration yet")
         return rec
     rec["artifact"] = art
     d = os.path.join(work, str(art["run_id"]), item.replace("/", "-"))
