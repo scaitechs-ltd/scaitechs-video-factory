@@ -1,0 +1,30 @@
+name: Azure English voice options per presenter (samples only, nothing published)
+# 21 Dec 2026: Flavio wants more English voice options for Ada, Mark and Mei before any narration runs.
+on:
+  push:
+    branches: [voice-options]
+    paths: [".github/triggers/azure_voice_options.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  options:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record the options
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          AZURE_TTS_HARD_CAP: "6000000"
+        run: python3 tools/azure_voice_options.py
+      - name: Commit
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add -A samples/voice_trials/azure_options_v1 status/tts_usage.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "English voice options per presenter [azure-options]"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin voice-options && git push -q origin HEAD:voice-options && exit 0; sleep $((i*5)); done
+          exit 1
