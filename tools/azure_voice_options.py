@@ -27,9 +27,24 @@ ITALIAN = {
         "it-IT-GiuseppeMultilingualNeural", "it-IT-AlessioMultilingualNeural", "it-IT-MarcelloMultilingualNeural",
         "it-IT-DiegoNeural", "it-IT-BenignoNeural", "it-IT-GianniNeural", "en-GB-OllieMultilingualNeural"],
 }
+SPANISH = {
+    "Espanola (female)": [
+        "es-ES-ArabellaMultilingualNeural", "es-ES-XimenaMultilingualNeural", "es-ES-ElviraNeural", "es-ES-AbrilNeural",
+        "es-ES-EstrellaNeural", "es-ES-IreneNeural", "es-ES-LaiaNeural", "en-GB-AdaMultilingualNeural"],
+    "Espanol (male)": [
+        "es-ES-TristanMultilingualNeural", "es-ES-IsidoraMultilingualNeural", "es-ES-AlvaroNeural", "es-ES-ArnauNeural",
+        "es-ES-DarioNeural", "es-ES-EliasNeural", "es-ES-NilNeural", "en-GB-OllieMultilingualNeural"],
+}
+FRENCH = {
+    "Francaise (female)": [
+        "fr-FR-VivienneMultilingualNeural", "fr-FR-DeniseNeural", "fr-FR-BrigitteNeural", "fr-FR-CelesteNeural",
+        "fr-FR-CoralieNeural", "fr-FR-EloiseNeural", "fr-FR-JosephineNeural", "en-GB-AdaMultilingualNeural"],
+    "Francais (male)": [
+        "fr-FR-RemyMultilingualNeural", "fr-FR-LucienMultilingualNeural", "fr-FR-HenriNeural", "fr-FR-AlainNeural",
+        "fr-FR-ClaudeNeural", "fr-FR-JeromeNeural", "fr-FR-YvesNeural", "en-GB-OllieMultilingualNeural"],
+}
 LANG = os.environ.get("OPTIONS_LANG", "en-GB")
-if LANG == "it-IT":
-    OPTIONS = ITALIAN
+OPTIONS = {"it-IT": ITALIAN, "es-ES": SPANISH, "fr-FR": FRENCH}.get(LANG, OPTIONS)
 OUT = os.path.join(tts.ROOT if hasattr(tts, "ROOT") else os.getcwd(), "samples", "voice_trials", "azure_options_v1" if LANG == "en-GB" else f"azure_options_{LANG}_v1")
 
 
