@@ -1,192 +1,1204 @@
-# Episode 4 content: OpenShift, Azure and DB2 for Maximo Teams.
-# Source of truth: Guide04_MAS92_OpenShift_Azure_Db2_Primer_v1.2 (scaitechs.com, Guides).
-# Narration = captions. Items the guide marks "to be confirmed" are left out or phrased as "confirm with IBM".
-from series_mas92_extra import add_disclaimer, ep_meta, title_sec, end_sec, fits_visual
-
-EP = ep_meta(4, "Guide 04 'Maximo Application Suite 9.2 on Red Hat OpenShift, Azure and DB2: a practitioner's primer' v1.2 (scaitechs.com, Guides)", version="1.3", narration="1.2")
-EP["sections"] = [
- title_sec(4),
-
- {"id": "01", "chapter": "Hook", "narration":
-  "You know Maximo well. You have tuned WebSphere, written automation scripts and fixed integrations at two in the morning. "
-  "But you have never run Maximo on containers. "
-  "This episode gives you the vocabulary, the shape of the platform and the daily habits you need. "
-  "With them, you can explain the target design to your team, ask platform engineers the right questions, and spot common mistakes early.",
-  "visual": {"kind": "cards", "heading": "A primer for Maximo people", "items": [
-     {"t": "You know Maximo", "b": "WebSphere, scripts, integrations", "s": "green", "at": "You know Maximo well"},
-     {"t": "Containers are new", "b": "A different vocabulary and different habits", "s": "amber", "at": "never run Maximo on containers"},
-     {"t": "This episode", "b": "Vocabulary · shape · daily habits", "s": "navy", "at": "This episode gives you"}]}},
-
- {"id": "02", "chapter": "Where This Episode Fits", "bar": "Where it fits", "narration":
-  "Here is where this episode fits. On the left is on-premises Maximo 7.6. In the middle is the migration path. "
-  "On the right is Maximo Application Suite 9.2 on Red Hat OpenShift. "
-  "This episode covers the target platform: OpenShift, Azure and DB2, explained for Maximo teams.",
-  "visual": fits_visual(2, "This episode: the target platform", "Ten OpenShift concepts · Azure specifics · DB2 choices · install · day-two habits",
-                        "On the left is on-premises Maximo 7.6", "In the middle is the migration path", "On the right is Maximo Application Suite 9.2", "This episode covers the target platform")},
-
- {"id": "03", "chapter": "Ten Concepts, Part One", "bar": "Ten concepts (1)", "narration":
-  "Start with ten concepts. A container is a packaged application with everything it needs to run. "
-  "A pod is one or more containers that run together, and it is the unit that starts, stops and moves between machines. "
-  "A deployment keeps a set number of identical pods running, and replaces any that fail. "
-  "A service gives those pods one stable internal name. "
-  "And a route publishes a service to the outside world with a host name, so users and partners can reach it.",
-  "visual": {"kind": "cards", "heading": "Ten concepts: part one", "cols": 5, "items": [
-     {"t": "Container", "b": "A packaged application", "at": "A container is"},
-     {"t": "Pod", "b": "Containers that run together; starts, stops, moves", "at": "A pod is"},
-     {"t": "Deployment", "b": "Keeps a set number of pods running", "at": "A deployment keeps"},
-     {"t": "Service", "b": "One stable internal name", "at": "A service gives"},
-     {"t": "Route", "b": "An external host name", "at": "a route publishes"}]}},
-
- {"id": "04", "chapter": "Ten Concepts, Part Two", "bar": "Ten concepts (2)", "narration":
-  "Five more. A namespace, also called a project, groups related resources and permissions. "
-  "An operator is software that installs and runs an application, by reading a custom resource that describes what you want. "
-  "A persistent volume claim asks for storage, and a storage class says what kind of storage it gets. "
-  "Secrets and config maps hold passwords and settings outside the container image. "
-  "And nodes are the machines, created in groups by MachineSets. "
-  "Here is how they fit together. A MachineSet gives you nodes. An operator reads a custom resource and creates deployments in a namespace. "
-  "Pods get settings from config maps and secrets, storage from claims, an internal name from a service, and an external address from a route.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "Ten concepts: part two", "end": "Here is how they fit together", "cols": 5, "items": [
-       {"t": "Namespace", "b": "Groups resources and permissions", "at": "A namespace, also called"},
-       {"t": "Operator", "b": "Reads a custom resource, runs the application", "s": "blue", "at": "An operator is software"},
-       {"t": "Volume claim and storage class", "b": "Storage, and its kind", "at": "A persistent volume claim"},
-       {"t": "Secret and config map", "b": "Passwords and settings", "at": "Secrets and config maps"},
-       {"t": "Node and MachineSet", "b": "Machines, created in groups", "at": "nodes are the machines"}]},
-     {"kind": "flow", "heading": "How the ten fit together", "start": "Here is how they fit together", "nodes": [
-       {"t": "MachineSet", "b": "Gives you nodes", "at": "A MachineSet gives you nodes"},
-       {"t": "Operator", "b": "Reads a custom resource", "s": "blue", "at": "An operator reads a custom resource"},
-       {"t": "Deployments and pods", "b": "In a namespace", "at": "creates deployments in a namespace"},
-       {"t": "Settings and storage", "b": "Config maps, secrets, claims", "at": "Pods get settings"},
-       {"t": "Service and route", "b": "Internal name, external address", "s": "green", "at": "an external address from a route"}]}]}},
-
- {"id": "05", "chapter": "How the Suite Is Assembled", "bar": "The four layers", "narration":
-  "Now picture the suite as four layers. At the bottom is infrastructure: an Azure virtual network, load balancers, DNS, and disk and file storage. "
-  "Above it is the platform: Red Hat OpenShift, normally Azure Red Hat OpenShift, with its nodes, router, registry and monitoring. "
-  "Next come the shared services: the certificate manager, MongoDB for Core settings, the Suite License Service for AppPoints, and DB2 through the Db2u operator. "
-  "At the top sit Suite Core, which handles sign-in, licences and administration, and Maximo Manage, the application you know, running as several server bundles.",
-  "visual": {"kind": "flow", "heading": "Four layers, bottom to top", "nodes": [
-     {"t": "Infrastructure", "b": "Virtual network · load balancers · DNS · disk and file storage", "at": "At the bottom is infrastructure"},
-     {"t": "Platform", "b": "Azure Red Hat OpenShift · nodes · router · registry · monitoring", "at": "Above it is the platform"},
-     {"t": "Shared services", "b": "Certificates · MongoDB · Suite License Service · Db2u", "at": "Next come the shared services"},
-     {"t": "Suite and applications", "b": "Suite Core · Maximo Manage server bundles", "s": "blue", "at": "At the top sit Suite Core"}]}},
-
- {"id": "06", "chapter": "Azure Specifics", "narration":
-  "On Azure, Microsoft states that Azure Red Hat OpenShift is the preferred platform for the suite, where it meets your needs. "
-  "Microsoft and Red Hat run the control plane, with a single joint support route. Self-managed OpenShift is for cases that need more control. "
-  "Storage comes in two flavours. Block disks, Azure Disk Premium SSD, serve databases. Azure Files Premium over NFS serves anything shared. "
-  "Avoid Azure Blob storage through CSI, and SMB file shares, because they lack the hard links some pods need. "
-  "The secure transfer required setting on the storage account blocks NFS mounts. "
-  "Check your virtual CPU quota first, because 44 cores is the install minimum. "
-  "And create new clusters with managed identities, because you cannot convert later.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "Azure Red Hat OpenShift", "end": "Storage comes in two flavours", "cols": 2, "items": [
-       {"t": "Preferred platform", "b": "Per Microsoft, where it meets your needs", "s": "blue", "at": "Azure Red Hat OpenShift is the preferred"},
-       {"t": "Joint support", "b": "Microsoft and Red Hat run the control plane", "at": "Microsoft and Red Hat run"}]},
-     {"kind": "cards", "heading": "Storage and set-up traps", "start": "Storage comes in two flavours", "cols": 3, "items": [
-       {"t": "Block: Premium SSD", "b": "Databases (ReadWriteOnce)", "s": "green", "at": "Block disks"},
-       {"t": "Shared: Azure Files NFS", "b": "Doclinks, DB2 metadata (ReadWriteMany)", "s": "green", "at": "Azure Files Premium over NFS"},
-       {"t": "Avoid Blob CSI and SMB", "b": "No hard links", "s": "red", "at": "Avoid Azure Blob storage"},
-       {"t": "Secure transfer setting", "b": "Blocks NFS mounts", "s": "amber", "at": "secure transfer required"},
-       {"t": "44-core quota", "b": "The install minimum", "s": "amber", "at": "44 cores"},
-       {"t": "Managed identities", "b": "At creation; no later conversion", "s": "amber", "at": "managed identities"}]}]}},
-
- {"id": "07", "chapter": "DB2 Choices and Settings", "bar": "DB2 choices", "narration":
-  "For DB2 on Azure there are two established routes. In-cluster Db2u, installed by the Maximo Application Suite command-line tool or the Ansible collection. "
-  "Or DB2 on Azure virtual machines, run by your DBA team, with HADR and Pacemaker for high availability. "
-  "A managed DB2 offering in your own Azure subscription also exists, but confirm suite support with IBM. "
-  "Whatever the route, check the Manage settings. Use row-organised tables. "
-  "Set the DB2 workload to Maximo, because the automation defaults to an analytics setting. "
-  "Increase the sequence cache to 50. Keep the DB2 and Manage server time zones identical. "
-  "Give DB2 a dedicated, tainted MachineSet. And run the DB2 setup for Manage before users arrive.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "DB2 routes on Azure", "end": "Whatever the route", "items": [
-       {"t": "In-cluster Db2u", "b": "Installed by the mas CLI or Ansible", "s": "blue", "at": "In-cluster Db2u"},
-       {"t": "DB2 on Azure VMs", "b": "Your DBAs · HADR with Pacemaker", "at": "DB2 on Azure virtual machines"},
-       {"t": "Managed DB2 in your subscription", "b": "Confirm suite support with IBM", "s": "amber", "at": "A managed DB2 offering"}]},
-     {"kind": "check", "heading": "Manage settings to check", "start": "Whatever the route", "items": [
-       {"t": "Row-organised tables", "at": "Use row-organised tables"},
-       {"t": "DB2 workload set to Maximo, not analytics", "s": "amber", "at": "Set the DB2 workload to Maximo"},
-       {"t": "Sequence cache 50", "at": "sequence cache to 50"},
-       {"t": "DB2 and Manage time zones identical", "at": "time zones identical"},
-       {"t": "Dedicated, tainted MachineSet for DB2", "at": "dedicated, tainted MachineSet"},
-       {"t": "DB2 setup for Manage before users arrive", "at": "run the DB2 setup for Manage"}]}]}},
-
- {"id": "07b", "chapter": "DNS, Certificates and Cost", "bar": "DNS and cost", "narration":
-  "Two more Azure topics matter early: DNS and cost. The default cluster domain produces browser trust warnings, because its certificate authority is not trusted. "
-  "For anything beyond a sandbox, delegate a sub-domain you control to an Azure DNS zone, and use your own certificates. "
-  "On cost, the Azure Red Hat OpenShift licence is billed per worker virtual CPU, and both licence and machines can be reserved. "
-  "Fewer, larger worker nodes waste less to per-node overhead. "
-  "Scale non-production machine sets down out of hours, and share one non-production cluster across environments by namespace where policy allows.",
-  "visual": {"kind": "cards", "heading": "DNS, certificates and cost levers", "cols": 3, "items": [
-     {"t": "Custom domain", "b": "Delegated sub-domain; your own certificates", "s": "amber", "at": "delegate a sub-domain"},
-     {"t": "Licence per worker vCPU", "b": "Reserve licence and machines", "at": "billed per worker virtual CPU"},
-     {"t": "Fewer, larger workers", "b": "Less per-node overhead", "s": "green", "at": "Fewer, larger worker nodes"},
-     {"t": "Scale down out of hours", "b": "Non-production machine sets", "s": "green", "at": "Scale non-production machine sets"},
-     {"t": "Shared non-production", "b": "One cluster, namespaces per environment", "at": "share one non-production cluster"}]}},
-
- {"id": "08", "chapter": "Install with the mas CLI", "bar": "Install flow", "narration":
-  "The install is driven by the Maximo Application Suite command-line tool, which runs as a container. "
-  "Prepare your entitlement key and the AppPoint licence file. Have a cluster ready, with both storage classes, DNS and a certificate approach decided. "
-  "Choose the operator catalog version, and keep OpenShift, catalog and tool versions aligned. "
-  "Run the tool and answer the prompts. Before it starts, it prints an equivalent non-interactive command. "
-  "Save it in source control: it becomes your repeatable build for every environment. "
-  "Then watch the pipeline install the dependencies, then Core, then Manage, and verify each route.",
-  "visual": {"kind": "flow", "heading": "Install with the mas CLI", "w": 320, "nodes": [
-     {"t": "Entitlements", "b": "Entitlement key · AppPoint licence file", "at": "Prepare your entitlement key"},
-     {"t": "Cluster ready", "b": "Storage classes · DNS · certificates", "at": "Have a cluster ready"},
-     {"t": "Catalog", "b": "Versions aligned", "at": "Choose the operator catalog"},
-     {"t": "Run and answer", "b": "Interactive prompts", "at": "Run the tool and answer"},
-     {"t": "Save the command", "b": "Repeatable build in source control", "s": "green", "at": "Save it in source control"},
-     {"t": "Watch and verify", "b": "Dependencies, Core, Manage, routes", "at": "watch the pipeline"}]}},
-
- {"id": "09", "chapter": "Day-Two Habits", "bar": "Day-two habits", "narration":
-  "Day-two operations need new habits. Your daily tools are the OpenShift console and the oc command: get pods, read logs, read events, describe, and restart a rollout. "
-  "When something fails, read the events first, because they answer most questions. "
-  "Run must-gather before opening a support case, and attach the output. "
-  "Never change a running pod. Customisations go into the build, through the customisation archive, never onto a live server. "
-  "And expect smaller, more frequent upgrades: several catalog updates a year, rather than one big upgrade every few years.",
-  "visual": {"kind": "cards", "heading": "Day-two habits", "cols": 3, "items": [
-     {"t": "Console and oc", "b": "Pods · logs · events · describe · rollout restart", "s": "blue", "at": "Your daily tools"},
-     {"t": "Events first", "b": "They answer most questions", "s": "green", "at": "read the events first"},
-     {"t": "must-gather", "b": "Before every support case", "at": "Run must-gather"},
-     {"t": "Never change a running pod", "b": "Customisations go into the build", "s": "red", "at": "Never change a running pod"},
-     {"t": "Smaller, frequent upgrades", "b": "Several catalog updates a year", "s": "navy", "at": "expect smaller, more frequent upgrades"}]}},
-
- {"id": "10", "chapter": "Pitfalls", "narration":
-  "A few pitfalls appear again and again. In-cluster Kafka data is likely to be lost in a disaster recovery. "
-  "The default cluster domain, left beyond a sandbox, gives untrusted certificates that break users and integrations. "
-  "Moving DB2 from version 11 to 12 without a licence file fails or falls back to a trial. "
-  "Partner sources report that some user management interfaces are removed in 9.2, so check integrations before upgrading. "
-  "Storage access modes and the administrative permission mode cannot be changed later without data loss. "
-  "And skipping releases: 9.0 must go through 9.1 to reach 9.2.",
-  "visual": {"kind": "cards", "heading": "Pitfalls", "cols": 3, "items": [
-     {"t": "In-cluster Kafka in DR", "b": "Data likely lost", "s": "red", "at": "In-cluster Kafka"},
-     {"t": "Default domain", "b": "Untrusted certificates", "s": "red", "at": "The default cluster domain"},
-     {"t": "DB2 11 to 12, no licence file", "b": "Fails or falls back to trial", "s": "amber", "at": "without a licence file"},
-     {"t": "Removed user interfaces", "b": "Check integrations first", "s": "amber", "at": "some user management interfaces"},
-     {"t": "Irreversible choices", "b": "Access modes, permission mode", "s": "red", "at": "cannot be changed later"},
-     {"t": "Skipping releases", "b": "9.0 goes through 9.1", "s": "amber", "at": "skipping releases"}]}},
-
- {"id": "11", "chapter": "Talking Points for the Team", "bar": "Talking points", "narration":
-  "Finally, talking points for your team. Maximo is still Maximo: Manage 9.2 is the application we know, now in containers. "
-  "What changes is the platform: operators replace the install runbook, and configuration is declared, not patched by hand. "
-  "Core is the front door for sign-in, licences and administration. Manage runs as separate bundles that scale independently. "
-  "Data lives in DB2 and a small MongoDB. Every environment is built from the same command and catalog version. "
-  "And the first risks are the OpenShift version, storage, DNS and certificates, Java 25 and removed interfaces.",
-  "visual": {"kind": "check", "heading": "Talking points", "items": [
-     {"t": "Maximo is still Maximo, now in containers", "at": "Maximo is still Maximo"},
-     {"t": "Operators replace the install runbook", "at": "What changes is the platform"},
-     {"t": "Core: sign-in, licences, administration", "at": "Core is the front door"},
-     {"t": "Data in DB2 and a small MongoDB", "at": "Data lives in DB2"},
-     {"t": "Same command and catalog everywhere", "at": "Every environment is built"},
-     {"t": "First risks: version, storage, DNS, certificates, Java 25", "s": "amber", "at": "the first risks"}]}},
-
- end_sec("12", 4,
-  "Read the full primer, with the command cheat sheet, the learning pack and a weekend study plan, at www.scaitechs.com, in Guides. "
-  "Next in the series, episode five: choosing the Maximo database on Azure. Subscribe to follow the series. Thanks for watching."),
-]
-
-# sequential section ids
-for _k, _s in enumerate(EP["sections"]):
-    _s["id"] = f"{_k:02d}"
-add_disclaimer(EP)
+# Generated by tools/mas92_v3_from_scenecues.py from the final scene plan (remake v3, 21 Dec 2026). Do not hand-edit narration:
+# it is the scene plan's narration word for word, in written caption form; {PRESENTER_NAME} comes from
+# episodes/_series/presenter_solution_architecture.json. Regenerate with tools/mas92_v3_build_all.py.
+import json
+EP = json.loads(r"""{
+ "name": "MAS92_Ep04_v3.1",
+ "narration": "MAS92_Ep04_Narration_v3.1",
+ "version": "3.1",
+ "date": "21 December 2026",
+ "title": "OpenShift, Azure and DB2 for Maximo Teams",
+ "series_line": "Moving to Maximo Application Suite 9.2.",
+ "source": "MAS92_Ep04_SceneCues_v3.1.md (narration word for word from MAS92_Ep04_Script_v2.2.md)",
+ "hold": 20.0,
+ "sources": {
+  "script": "MAS92_Ep04_Script_v2.2.md",
+  "script_drive_id": "1tCK6WlahcT97fJHDFtg7oUXPlZKGDMKZ",
+  "scene_plan": "MAS92_Ep04_SceneCues_v3.1.md",
+  "scene_plan_drive_id": "1f4uvUQYqi6HPHsanV7faTsDQBOqPhlkJ",
+  "short_reel": "MAS92_Ep04_ShortReel_v1.md",
+  "publish_sheet": "MAS92_Ep04_Publish_v1.2.md",
+  "index": "INDEX_PeerReview_Mark_MAS92_v1.0.md (1OchvUx8MG_IP_Cm6XGXUQm06K2X4n1qs)"
+ },
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "narration": "Moving to Maximo Application Suite 9.2. OpenShift, Azure and DB2, for the people who will run it every day.",
+   "visual": {
+    "kind": "title",
+    "kicker": "Moving to Maximo Application Suite 9.2",
+    "title": "OpenShift, Azure and DB2 for Maximo Teams",
+    "subtitle": ""
+   },
+   "notes": "House title slide: series name, title, company line. No episode number."
+  },
+  {
+   "id": "01",
+   "chapter": "Maximo is still Maximo",
+   "bar": "Maximo is still Maximo",
+   "narration": "If you've run Maximo for years, here's the good news. Maximo is still Maximo. Same applications, same security model, same automation scripts, integration framework and BIRT reports. What changes is the platform underneath. Red Hat OpenShift replaces the WebSphere cell. Operators replace the install runbook. The suite has a front door, called Core, for login, licences and administration, and applications such as Manage, which runs as separate bundles for users, cron, integration and reports. Data lives in DB2, plus a small MongoDB for Core settings. So what do I actually need to learn first? Ten concepts, three habits, and one honest conversation about who owns what. That's this episode.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Maximo is still Maximo",
+      "items": [
+       {
+        "t": "Same applications; same security model; same automation scripts; same integration framework; same BIRT reports",
+        "at": "Same applications, same"
+       }
+      ],
+      "end": "What changes is",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Maximo is still Maximo",
+      "items": [
+       {
+        "t": "What changes: the platform underneath",
+        "s": "blue"
+       }
+      ],
+      "start": "What changes is",
+      "end": "Red Hat OpenShift"
+     },
+     {
+      "kind": "flow",
+      "heading": "Two stacks, same Maximo",
+      "nodes": [
+       {
+        "t": "Maximo 7.6.1.2: WebSphere cell; deployment manager; JVM servers; NFS share"
+       },
+       {
+        "t": "Maximo Application Suite 9.2 on Azure Red Hat OpenShift: Core; Manage bundles ui, cron, mea, report; DB2; MongoDB; RWO disks; RWX shares"
+       },
+       {
+        "t": "Operators replace the install runbook",
+        "at": "Operators replace the"
+       },
+       {
+        "t": "Core: login, licences, administration",
+        "at": "The suite has"
+       },
+       {
+        "t": "Manage bundles: ui, cron, mea, report",
+        "at": "and applications such"
+       },
+       {
+        "t": "DB2 for data; MongoDB for Core settings",
+        "at": "Data lives in"
+       }
+      ],
+      "start": "Red Hat OpenShift",
+      "end": "So what do"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "What do I actually need to learn first?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "So what do",
+      "end": "Ten concepts, three"
+     },
+     {
+      "kind": "cards",
+      "heading": "10 concepts. 3 habits. 1 conversation.",
+      "items": [
+       {
+        "t": "10",
+        "b": "Concepts"
+       },
+       {
+        "t": "3",
+        "b": "Habits"
+       },
+       {
+        "t": "1",
+        "b": "Honest conversation about ownership"
+       }
+      ],
+      "start": "Ten concepts, three",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Ten concepts in ninety seconds",
+   "bar": "Ten concepts in ninety seconds",
+   "narration": "A container is one packaged process, built from an image. A pod runs one or more containers together, and it's disposable. A deployment keeps the right number of pods running. A service gives those pods one internal name. A route gives them an outside address. A namespace, or project, keeps one environment's pieces together. An operator reads a custom resource, which describes what you want, and keeps creating deployments until the cluster matches it. A persistent volume claim asks a storage class for disk that survives restarts. Secrets and config maps carry passwords and settings. And nodes, the servers, come from machine sets. Behind all ten sit three habits. The operator owns the running state, so you change the declaration, not the pod. Pods are disposable, so nothing written inside a container survives a restart. And the platform is shared, so some decisions that used to be yours now belong to someone else.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "How the ten fit together",
+      "nodes": [
+       {
+        "t": "Container image → Pod (disposable)",
+        "at": "A pod runs"
+       },
+       {
+        "t": "Deployment: right number of pods",
+        "at": "A deployment keeps"
+       },
+       {
+        "t": "Service: one internal name",
+        "at": "A service gives"
+       },
+       {
+        "t": "Route: external URL",
+        "at": "A route gives"
+       },
+       {
+        "t": "Namespace: one environment's pieces",
+        "at": "A namespace, or"
+       }
+      ],
+      "end": "An operator reads",
+      "start": "start"
+     },
+     {
+      "kind": "flow",
+      "heading": "From declaration to running pods",
+      "nodes": [
+       {
+        "t": "Custom resource (what you want)"
+       },
+       {
+        "t": "Pods running",
+        "s": "blue"
+       },
+       {
+        "t": "Operator (via OLM)"
+       },
+       {
+        "t": "Custom resource"
+       },
+       {
+        "t": "Deployment"
+       },
+       {
+        "t": "Pod"
+       }
+      ],
+      "start": "An operator reads",
+      "end": "A persistent volume"
+     },
+     {
+      "kind": "flow",
+      "heading": "What feeds a pod",
+      "nodes": [
+       {
+        "t": "Secret and Config map: passwords and settings",
+        "at": "Secrets and config"
+       },
+       {
+        "t": "MachineSet → Node: the servers",
+        "at": "And nodes, the"
+       }
+      ],
+      "start": "A persistent volume",
+      "end": "Behind all ten"
+     },
+     {
+      "kind": "check",
+      "heading": "Three habits",
+      "items": [
+       {
+        "t": "1. The operator owns the running state"
+       },
+       {
+        "t": "2. Pods are disposable"
+       },
+       {
+        "t": "3. The platform is shared"
+       }
+      ],
+      "start": "Behind all ten",
+      "end": "so some decisions"
+     },
+     {
+      "kind": "cards",
+      "heading": "Ten concepts in ninety seconds",
+      "items": [
+       {
+        "t": "Some decisions now belong to someone else",
+        "s": "blue"
+       }
+      ],
+      "start": "so some decisions",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "Old world, new world",
+   "bar": "Old world, new world",
+   "narration": "Here's the table worth pinning next to your desk for three months. Restarting a misbehaving server becomes a rollout restart, which replaces pods one by one. Adding capacity for month-end means raising the replica count in the Manage workspace. Heap sizes, JDBC details and customisations all move into declared configuration. A fix pack becomes a move to a newer operator catalog. And instead of tailing system out log, you read pod logs, or collect a must-gather for IBM Support. Some things don't change at all. The logging application, cron task setup, and your DB2 backup commands are still there. In one synthetic example, logins slowed at month-end. An administrator scaled the user interface deployment from two pods to four, and the slowdown eased. Twenty minutes later, there were two pods again. Who scaled it back down? The Manage operator. It reconciled the deployment back to the two replicas declared in the workspace. The fix was to raise the count in the workspace configuration, and add a runbook line: scale bundles there, never on the deployment.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Old world, new world",
+      "items": [
+       {
+        "t": "Restart a JVM",
+        "b": "oc rollout restart deployment/<bundle>"
+       },
+       {
+        "t": "Add capacity for month-end",
+        "b": "Raise bundle replicas in the ManageWorkspace"
+       },
+       {
+        "t": "Change heap size",
+        "b": "JVM options per bundle in the workspace"
+       },
+       {
+        "t": "Edit maximo.properties",
+        "b": "JDBC configuration in the suite admin dashboard"
+       },
+       {
+        "t": "Run buildmaximoear",
+        "b": "Customisation archive; operator builds images"
+       },
+       {
+        "t": "Apply a fix pack",
+        "b": "mas update to a newer catalog"
+       },
+       {
+        "t": "Read SystemOut.log",
+        "b": "oc logs -f <pod>"
+       },
+       {
+        "t": "Collect logs for a case",
+        "b": "mas must-gather"
+       },
+       {
+        "t": "Restart a JVM → rollout restart (pods replaced one by one)",
+        "at": "Restarting a misbehaving"
+       },
+       {
+        "t": "Month-end capacity → replica count in the Manage workspace",
+        "at": "Adding capacity for"
+       },
+       {
+        "t": "Heap, JDBC, customisations → declared configuration",
+        "at": "Heap sizes, JDBC"
+       },
+       {
+        "t": "Fix pack → newer operator catalog",
+        "at": "A fix pack"
+       }
+      ],
+      "end": "And instead of",
+      "start": "start"
+     },
+     {
+      "kind": "code",
+      "heading": "Logs, the new way (illustrative)",
+      "code": "oc logs -f <pod> -n <manage-namespace>\nmas must-gather            # collect for IBM Support\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "And instead of",
+      "end": "Some things don't"
+     },
+     {
+      "kind": "check",
+      "heading": "Still there",
+      "items": [
+       {
+        "t": "Logging application"
+       },
+       {
+        "t": "Cron Task Setup"
+       },
+       {
+        "t": "DB2 backup commands"
+       },
+       {
+        "t": "Tablespace queries"
+       }
+      ],
+      "start": "Some things don't",
+      "end": "In one synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "Old world, new world",
+      "items": [
+       {
+        "t": "A water utility: month-end logins slow",
+        "s": "blue"
+       }
+      ],
+      "start": "In one synthetic",
+      "end": "An administrator scaled"
+     },
+     {
+      "kind": "cards",
+      "heading": "ui pods: 2 → 4 → 2",
+      "items": [
+       {
+        "t": " → ",
+        "b": "ui pods"
+       }
+      ],
+      "start": "An administrator scaled",
+      "end": "Who scaled it"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Who scaled it back down?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Who scaled it",
+      "end": "The Manage operator"
+     },
+     {
+      "kind": "cards",
+      "heading": "Old world, new world",
+      "items": [
+       {
+        "t": "The operator reconciled it back",
+        "s": "blue"
+       }
+      ],
+      "start": "The Manage operator",
+      "end": "The fix was"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: scaling the deployment",
+        "s": "red"
+       },
+       {
+        "t": "Fix: raise replicas in the workspace; runbook line: scale bundles there, never on the deployment",
+        "s": "green"
+       }
+      ],
+      "start": "The fix was",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "Azure Red Hat OpenShift: managed, not hands-off",
+   "bar": "Azure Red Hat OpenShift",
+   "narration": "Azure Red Hat OpenShift is managed, but not hands-off. Microsoft and Red Hat run the control plane and the platform monitoring. You add worker nodes, start upgrades, test your applications on new versions, and back up your own data. In practice, the cluster is kept alive for you. The suite, Manage, DB2, MongoDB, their backups and their monitoring are all yours. Can we switch the cluster off at night to save money? No. Microsoft's support policy says workers must not be scaled to zero, the cluster must not be shut down, and deallocating any virtual machine in the cluster resource group isn't supported. Savings come from right-sizing and reserved capacity. The same policy keeps at least three workers, leaves cluster operators managed, and warns against configuration changes the documentation doesn't support. Upgrades are yours to start. Check IBM's compatibility information first, upgrade non-production, then run the Manage smoke tests: login, one work order end to end, a cron task, an integration message each way, and a report. Nodes are drained one at a time, so bundles with two or more replicas stay available. Single-replica bundles blink.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Who runs what on Azure Red Hat OpenShift",
+      "items": [
+       {
+        "t": "Control plane",
+        "b": "Microsoft and Red Hat: yes · Your organisation: -"
+       },
+       {
+        "t": "Worker nodes",
+        "b": "Microsoft and Red Hat: platform · Your organisation: add and size"
+       },
+       {
+        "t": "Cluster upgrades",
+        "b": "Microsoft and Red Hat: provide · Your organisation: start and test"
+       },
+       {
+        "t": "Monitoring",
+        "b": "Microsoft and Red Hat: platform monitoring · Your organisation: suite, Manage, DB2, MongoDB"
+       },
+       {
+        "t": "Logging",
+        "b": "Microsoft and Red Hat: platform · Your organisation: applications"
+       },
+       {
+        "t": "Network policies",
+        "b": "Microsoft and Red Hat: - · Your organisation: yes"
+       },
+       {
+        "t": "Application data and backups",
+        "b": "Microsoft and Red Hat: - · Your organisation: yes"
+       },
+       {
+        "t": "Yours: add workers, start upgrades, test, back up your data",
+        "at": "You add worker"
+       }
+      ],
+      "end": "In practice, the",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Azure Red Hat OpenShift: managed, not hands-off",
+      "items": [
+       {
+        "t": "Cluster kept alive for you.",
+        "s": "blue"
+       }
+      ],
+      "start": "In practice, the",
+      "end": "The suite, Manage"
+     },
+     {
+      "kind": "cards",
+      "heading": "Azure Red Hat OpenShift: managed, not hands-off",
+      "items": [
+       {
+        "t": "Everything above the cluster is yours",
+        "s": "blue"
+       }
+      ],
+      "start": "The suite, Manage",
+      "end": "Can we switch"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Can we switch the cluster off at night?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Can we switch",
+      "end": "No. Microsoft's support"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Not supported on Azure Red Hat OpenShift",
+        "s": "red"
+       },
+       {
+        "t": "Savings: right-sizing and reserved capacity",
+        "s": "green",
+        "at": "and deallocating any"
+       },
+       {
+        "t": "3 workers minimum; operators stay Managed",
+        "at": "The same policy"
+       }
+      ],
+      "start": "No. Microsoft's support",
+      "end": "Upgrades are yours"
+     },
+     {
+      "kind": "flow",
+      "heading": "Upgrades are yours to start",
+      "nodes": [
+       {
+        "t": "Check IBM compatibility"
+       },
+       {
+        "t": "Upgrade non-production"
+       },
+       {
+        "t": "Manage smoke tests"
+       },
+       {
+        "t": "Production in an agreed window"
+       },
+       {
+        "t": "Smoke tests: login; work order; cron task; integration each way; report",
+        "at": "login, one work"
+       }
+      ],
+      "start": "Upgrades are yours",
+      "end": "Nodes are drained"
+     },
+     {
+      "kind": "code",
+      "heading": "Cluster health checks (illustrative)",
+      "code": "oc get clusterversion\noc get nodes\noc get clusteroperators\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "Nodes are drained",
+      "end": "Single-replica bundles blink"
+     },
+     {
+      "kind": "cards",
+      "heading": "Azure Red Hat OpenShift: managed, not hands-off",
+      "items": [
+       {
+        "t": "Single-replica bundles blink",
+        "s": "blue"
+       }
+      ],
+      "start": "Single-replica bundles blink",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "How a request reaches Manage",
+   "bar": "How a request reaches Manage",
+   "narration": "Follow one user opening a work order. The name resolves through Azure DNS. Traffic reaches the load balancer, then the OpenShift router, which matches the host name and handles the certificate. A service balances across ready pods. A user interface pod serves the page, Core handles the login, and Manage queries DB2 over an encrypted connection. When something fails, the hop tells you where to look. A router page saying the application isn't available means no ready pod behind the service. A name resolution error is DNS, not OpenShift. Outbound traffic matters as much. Partners see your firewall or load balancer address, never a pod. Agree which one before you give out an address. In one synthetic case, every outbound purchase order failed at midnight with a handshake error. The supplier had renewed its certificate under a new authority that Manage didn't trust. In the old world, the WebSphere administrator imported the chain. In the new world, nobody owned the task. Keep one certificate register, with an owner for every entry.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Seven hops to a work order",
+      "items": [
+       {
+        "t": "1 Azure DNS"
+       },
+       {
+        "t": "2 Azure Load Balancer"
+       },
+       {
+        "t": "3 OpenShift router (TLS)"
+       },
+       {
+        "t": "4 Service"
+       },
+       {
+        "t": "5 ui bundle pod"
+       },
+       {
+        "t": "6 Core login"
+       },
+       {
+        "t": "7 DB2 over JDBC with TLS"
+       },
+       {
+        "t": "nslookup"
+       },
+       {
+        "t": "firewall rules"
+       },
+       {
+        "t": "oc get routes"
+       },
+       {
+        "t": "oc get endpoints"
+       },
+       {
+        "t": "oc get pods"
+       }
+      ],
+      "end": "When something fails",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "The hop tells you where to look",
+      "items": [
+       {
+        "t": "Router page: application is not available",
+        "b": "Service with no ready pod · oc get endpoints"
+       },
+       {
+        "t": "Name resolution error",
+        "b": "DNS, not OpenShift · nslookup"
+       }
+      ],
+      "start": "When something fails",
+      "end": "A name resolution"
+     },
+     {
+      "kind": "cards",
+      "heading": "How a request reaches Manage",
+      "items": [
+       {
+        "t": "Name error? DNS, not OpenShift.",
+        "s": "blue"
+       }
+      ],
+      "start": "A name resolution",
+      "end": "Outbound traffic matters"
+     },
+     {
+      "kind": "cards",
+      "heading": "How a request reaches Manage",
+      "items": [
+       {
+        "t": "Outbound: partners see the firewall",
+        "s": "blue"
+       }
+      ],
+      "start": "Outbound traffic matters",
+      "end": "In one synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "How a request reaches Manage",
+      "items": [
+       {
+        "t": "A logistics business: every PO to a supplier fails at midnight",
+        "s": "blue"
+       }
+      ],
+      "start": "In one synthetic",
+      "end": "The supplier had"
+     },
+     {
+      "kind": "cards",
+      "heading": "Certificate chain: who owned it?",
+      "items": [
+       {
+        "t": "Supplier renews its certificate under a new authority",
+        "b": "Old world: WebSphere administrator imports the chain · New world: nobody owned the task"
+       }
+      ],
+      "start": "The supplier had",
+      "end": "Keep one certificate"
+     },
+     {
+      "kind": "cards",
+      "heading": "How a request reaches Manage",
+      "items": [
+       {
+        "t": "One certificate register. One owner each.",
+        "s": "blue"
+       }
+      ],
+      "start": "Keep one certificate",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "DB2 choices and settings on Azure",
+   "bar": "DB2 choices and settings on Azure",
+   "narration": "Now the database. There's no single right answer for where DB2 runs. There's the answer that meets your recovery targets with the team you have. In the cluster, DB2 is installed automatically and upgraded by the operator, but a cluster outage takes the database with it. On Azure virtual machines, your DBAs keep classic administration and mature HADR with Pacemaker, and the database survives cluster rebuilds. A sensible pattern is in-cluster for development and test, and for production whichever option meets your recovery objectives. Check one setting before anything else. The automation's default workload value is analytics. For Manage, set it to Maximo: that's what IBM's own DB2 instance example for the suite uses, and what IBM's Manage performance guidance recommends. Use the DB2 Warehouse instance type, keep row-organised tables, raise the sequence cache to fifty, and set the same time zone for DB2 and the suite. In one synthetic rehearsal, a load of one point eight million historical work orders failed after two hours: transaction log full. DB2 still had the laboratory default of thirty gigabytes for logs, the load committed every fifty thousand rows, and archived logs shared the same volume. What changed after that? Commits every thousand rows, primary and secondary logs reviewed, archived logs moved to their own volume, and a log usage alert at seventy per cent. Laboratory defaults are a starting point, never a production size.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "DB2 choices and settings on Azure",
+      "items": [
+       {
+        "t": "Meet your recovery targets with the team you have",
+        "s": "blue"
+       }
+      ],
+      "end": "In the cluster",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Where DB2 runs on Azure",
+      "items": [
+       {
+        "t": "Install effort",
+        "b": "In-cluster DB2 (Db2u operator): automatic · DB2 on Azure VMs: DBA-led · IBM DB2 Bring Your Own Cloud on Azure: suite support to confirm"
+       },
+       {
+        "t": "Day-2 skills",
+        "b": "In-cluster DB2 (Db2u operator): OpenShift and operator · DB2 on Azure VMs: classic DB2 administration · IBM DB2 Bring Your Own Cloud on Azure: -"
+       },
+       {
+        "t": "High availability",
+        "b": "In-cluster DB2 (Db2u operator): operator, in-cluster · DB2 on Azure VMs: mature HADR with Pacemaker · IBM DB2 Bring Your Own Cloud on Azure: -"
+       },
+       {
+        "t": "Upgrades",
+        "b": "In-cluster DB2 (Db2u operator): by the operator · DB2 on Azure VMs: by the DBA team · IBM DB2 Bring Your Own Cloud on Azure: -"
+       },
+       {
+        "t": "Coupling",
+        "b": "In-cluster DB2 (Db2u operator): cluster outage takes the database · DB2 on Azure VMs: survives cluster rebuilds · IBM DB2 Bring Your Own Cloud on Azure: -"
+       },
+       {
+        "t": "Best fit",
+        "b": "In-cluster DB2 (Db2u operator): development and test · DB2 on Azure VMs: production by recovery objectives · IBM DB2 Bring Your Own Cloud on Azure: -"
+       },
+       {
+        "t": "VMs: classic administration, HADR with Pacemaker, survives cluster rebuilds",
+        "at": "On Azure virtual"
+       },
+       {
+        "t": "Dev and test in-cluster; production by recovery objectives",
+        "at": "A sensible pattern"
+       }
+      ],
+      "start": "In the cluster",
+      "end": "Check one setting"
+     },
+     {
+      "kind": "code",
+      "heading": "DB2_WORKLOAD: ANALYTICS → MAXIMO",
+      "code": "- DB2_WORKLOAD = ANALYTICS      # tool default\n+ DB2_WORKLOAD = MAXIMO         # IBM's suite example and Manage performance guidance\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "Check one setting",
+      "end": "Use the DB2"
+     },
+     {
+      "kind": "check",
+      "heading": "DB2 settings for Manage",
+      "items": [
+       {
+        "t": "DB2_WORKLOAD = MAXIMO"
+       },
+       {
+        "t": "Instance type: DB2 Warehouse (db2wh)",
+        "at": "and set the"
+       },
+       {
+        "t": "Row-organised tables"
+       },
+       {
+        "t": "Sequence cache 50"
+       },
+       {
+        "t": "Same time zone for DB2 and the suite"
+       },
+       {
+        "t": "One partition, no MPP"
+       }
+      ],
+      "start": "Use the DB2",
+      "end": "In one synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "DB2 choices and settings on Azure",
+      "items": [
+       {
+        "t": "A housing association: 1.8 million historical work orders",
+        "s": "blue"
+       }
+      ],
+      "start": "In one synthetic",
+      "end": "DB2 still had"
+     },
+     {
+      "kind": "cards",
+      "heading": "Transaction log full after two hours",
+      "items": [
+       {
+        "t": "Log used, % of 30 GB",
+        "b": ""
+       }
+      ],
+      "note": "Transaction log usage during the load (illustrative)",
+      "start": "DB2 still had",
+      "end": "What changed after"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "What changed after that?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "What changed after",
+      "end": "Commits every thousand"
+     },
+     {
+      "kind": "cards",
+      "heading": "Before and after the rehearsal",
+      "items": [
+       {
+        "t": "Commit every 50,000 rows",
+        "b": "Commit every 1,000 rows"
+       },
+       {
+        "t": "30 GB laboratory log default",
+        "b": "Primary and secondary logs reviewed",
+        "at": "and a log"
+       },
+       {
+        "t": "Archived logs on the same volume",
+        "b": "Archived logs on their own volume"
+       },
+       {
+        "t": "No alert",
+        "b": "Log usage alert at 70%"
+       }
+      ],
+      "start": "Commits every thousand",
+      "end": "Laboratory defaults are"
+     },
+     {
+      "kind": "cards",
+      "heading": "DB2 choices and settings on Azure",
+      "items": [
+       {
+        "t": "Lab defaults are not production sizes.",
+        "s": "blue"
+       }
+      ],
+      "start": "Laboratory defaults are",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "Reading the cluster",
+   "bar": "Reading the cluster",
+   "narration": "Learn to read pod status the way you once read system out log. Pending means the pod can't be placed: no room, a taint, or a storage claim not bound. Running but not ready means Liberty is still starting, or Manage can't reach DB2. Crash loop back-off means it starts and exits, again and again. Out-of-memory killed means the heap was set larger than the container allows. And check the operators daily. A failing operator doesn't stop running pods, but it stops your changes being applied. In one synthetic weekend, a heavy report and a DB2 reorganisation ran on the same node as the only cron pod. The node ran short of memory, the cron pod was evicted, and its replacement couldn't fit anywhere. Nobody noticed until Monday, when planners found no preventive maintenance work orders. But wasn't the cluster monitoring green? It was. A green cluster with stopped cron tasks is still an outage. The fix was a tainted machine set for DB2, realistic requests and limits, an alert for any pod not ready for ten minutes, and a Maximo-level check that key cron tasks have run.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Pod status decoder",
+      "items": [
+       {
+        "t": "Pending",
+        "b": "can't be placed: no room, a taint, or an unbound claim · nothing new starts"
+       },
+       {
+        "t": "ImagePullBackOff",
+        "b": "registry or entitlement · bundle never starts"
+       },
+       {
+        "t": "Running but not Ready",
+        "b": "Liberty starting, or can't reach DB2 · router page: not available"
+       },
+       {
+        "t": "CrashLoopBackOff",
+        "b": "starts and exits, again and again · intermittent errors"
+       },
+       {
+        "t": "OOMKilled",
+        "b": "heap larger than the container allows · sessions dropped"
+       },
+       {
+        "t": "Evicted",
+        "b": "node under pressure · work silently stops"
+       },
+       {
+        "t": "Pending: can't be placed",
+        "at": "Pending means the"
+       },
+       {
+        "t": "Running but not Ready: starting, or can't reach DB2",
+        "at": "Running but not"
+       },
+       {
+        "t": "CrashLoopBackOff: starts and exits",
+        "at": "Crash loop back-off"
+       },
+       {
+        "t": "OOMKilled: heap larger than the container allows",
+        "at": "Out-of-memory killed means"
+       }
+      ],
+      "end": "And check the",
+      "start": "start"
+     },
+     {
+      "kind": "code",
+      "heading": "Daily: is every operator healthy? (illustrative)",
+      "code": "oc get pods -n mas-inst1-manage\noc describe pod <pod>\noc logs --previous <pod>\noc get csv -A | grep -v Succeeded     # daily: is every operator healthy?\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "And check the",
+      "end": "In one synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "Reading the cluster",
+      "items": [
+       {
+        "t": "A transport operator: no PM work orders all weekend",
+        "s": "blue"
+       }
+      ],
+      "start": "In one synthetic",
+      "end": "The node ran"
+     },
+     {
+      "kind": "cards",
+      "heading": "Reading the cluster",
+      "items": [
+       {
+        "t": "One node, three heavy tenants",
+        "s": "blue"
+       }
+      ],
+      "start": "The node ran",
+      "end": "But wasn't the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Wasn't the cluster monitoring green?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "But wasn't the",
+      "end": "It was. A"
+     },
+     {
+      "kind": "cards",
+      "heading": "Reading the cluster",
+      "items": [
+       {
+        "t": "Green cluster. Stopped cron. Outage.",
+        "s": "blue"
+       }
+      ],
+      "start": "It was. A",
+      "end": "The fix was"
+     },
+     {
+      "kind": "check",
+      "heading": "The fix",
+      "items": [
+       {
+        "t": "Tainted machine set for DB2"
+       },
+       {
+        "t": "Realistic requests and limits",
+        "at": "an alert for"
+       },
+       {
+        "t": "Alert: pod not ready for 10 minutes"
+       },
+       {
+        "t": "Maximo check: key cron tasks have run"
+       }
+      ],
+      "start": "The fix was",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Who does what",
+   "bar": "Who does what",
+   "narration": "The biggest change for a Maximo administrator is the line between your work and the platform team's. You own everything declared in the suite and Manage resources, and everything inside Maximo. The platform team owns the cluster, nodes, storage classes, networking and access. The DBA owns DB2 configuration, backups and restores. Security signs off certificates and identity. Agree that line in writing before go-live, including who may run a rollout restart in production. Then work the checklist. Changes made in the workspace, never on a deployment. Nothing written inside a container. DB2 on tainted nodes. Workload set to Maximo, logs sized for real loads. One certificate register. Egress addresses confirmed with partners. Alerts on pods, volumes, certificates, backups and log usage, plus Maximo checks for cron tasks and integration queues. And a timed disaster recovery rehearsal with Manage connected. If I had to pick one habit? Collect the evidence before you restart anything. A restart wipes the logs that explain what went wrong. Take the previous logs and a must-gather first, then restart.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Who does what",
+      "items": [
+       {
+        "t": "Start cluster upgrades"
+       },
+       {
+        "t": "Catalog updates",
+        "at": "You own everything"
+       },
+       {
+        "t": "ManageWorkspace configuration"
+       },
+       {
+        "t": "Customisation archive"
+       },
+       {
+        "t": "DB2 backups and restores"
+       },
+       {
+        "t": "Certificates and identity"
+       },
+       {
+        "t": "Disaster recovery rehearsal"
+       },
+       {
+        "t": "Platform team: cluster, nodes, storage classes, networking, access",
+        "at": "The platform team owns"
+       },
+       {
+        "t": "DBA: DB2 configuration, backups, restores. Security: certificates, identity",
+        "at": "The DBA owns"
+       }
+      ],
+      "end": "Agree that line",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Who does what",
+      "items": [
+       {
+        "t": "Agree the line in writing",
+        "s": "blue"
+       }
+      ],
+      "start": "Agree that line",
+      "end": "Then work the"
+     },
+     {
+      "kind": "check",
+      "heading": "Checklist",
+      "items": [
+       {
+        "t": "Changes in the workspace, never on a deployment"
+       },
+       {
+        "t": "Nothing written inside a container"
+       },
+       {
+        "t": "DB2 on tainted nodes"
+       },
+       {
+        "t": "Workload MAXIMO, logs sized for real loads"
+       },
+       {
+        "t": "One certificate register"
+       },
+       {
+        "t": "Egress addresses confirmed with partners"
+       },
+       {
+        "t": "Alerts: pods, volumes, certificates, backups, log usage"
+       },
+       {
+        "t": "Maximo checks: cron tasks, integration queues"
+       },
+       {
+        "t": "Timed DR rehearsal with Manage connected"
+       },
+       {
+        "t": "DB2 tainted; workload MAXIMO; logs sized",
+        "at": "DB2 on tainted"
+       },
+       {
+        "t": "Certificates; egress addresses",
+        "at": "One certificate register"
+       },
+       {
+        "t": "Alerts and Maximo checks",
+        "at": "Alerts on pods"
+       }
+      ],
+      "start": "Then work the",
+      "end": "And a timed"
+     },
+     {
+      "kind": "cards",
+      "heading": "Who does what",
+      "items": [
+       {
+        "t": "A timed DR rehearsal, Manage connected",
+        "s": "blue"
+       }
+      ],
+      "start": "And a timed",
+      "end": "If I had"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "If I had to pick one habit?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "If I had",
+      "end": "Collect the evidence"
+     },
+     {
+      "kind": "flow",
+      "heading": "Evidence first, then restart",
+      "nodes": [
+       {
+        "t": "Previous logs (oc logs --previous)"
+       },
+       {
+        "t": "must-gather",
+        "at": "Take the previous"
+       },
+       {
+        "t": "Restart"
+       }
+      ],
+      "start": "Collect the evidence",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "narration": "Declare it, don't edit it. Know which hop failed, and who owns it. Size for production, and alert on what the business feels. The full guide, with the oc command sheet and the old-world, new-world table, is on the SCAITECHS website. The rest of the series is on the channel and the website.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Three takeaways",
+      "items": [
+       {
+        "t": "Declare it, don't edit it"
+       },
+       {
+        "t": "Know your hop, know your owner"
+       },
+       {
+        "t": "Size for production, alert like the business"
+       }
+      ],
+      "end": "The full guide",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "scaitechs.com: guide, oc command sheet, old world / new world table",
+        "s": "blue"
+       }
+      ],
+      "start": "The full guide",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "10",
+   "chapter": "Next",
+   "narration": "Thanks for watching. The presenter and voice are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "visual": {
+    "kind": "end",
+    "title": "OpenShift, Azure and DB2 for Maximo Teams",
+    "subtitle": "Read the full guide at www.scaitechs.com",
+    "next": "Next in this series: Choosing the Maximo Database on Azure"
+   },
+   "notes": "End card: author block, guide link, next title (no episode number), AI-presenter notice, disclaimer."
+  }
+ ]
+}""")
+FLAGS = json.loads(r"""{}""")
