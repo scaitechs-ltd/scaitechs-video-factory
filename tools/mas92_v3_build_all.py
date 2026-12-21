@@ -46,6 +46,10 @@ FLAGS = {3: {"pilot": True, "status": "approved",
              "status_detail": "v3 pilot APPROVED by Flavio 21 Dec 2026 12:36 CET (top priority; publish after his preview, alone, ahead of the rest of the section)."}}
 
 
+# End-screen hold (s): 8 s instead of 20 s where the estimate is over 888 s (arbiter, 21 Dec 2026: Ep01 step A; Ep07 at 896 s)
+HOLD = {1: 8.0, 7: 8.0}
+
+
 def title(n):
     return EP02_TITLE if n == 2 else FINAL[n][6]
 
@@ -71,7 +75,7 @@ def num_words(n):
 
 def norm(t, name):
     t = t.replace("{PRESENTER_NAME}", name)
-    t = re.sub(r"(?i)\bsky[- ]?tecks?\b|\bSCAITECHS\b|\bscaitechs\b", "skyteck", t)
+    t = re.sub(r"(?i)\bsky[- ]?tecks\b|\bSCAITECHS\b|\bscaitechs\b", "skytecks", t)   # strict: "Sky Teck" no longer matches
     t = re.sub(r"\.com\b", " dot com", t)
     t = re.sub(r"(\d)\.(?=\d)", r"\1 point ", t)
     t = t.replace("’", "'").replace("–", " ").replace("—", " ")
@@ -92,7 +96,7 @@ def norm(t, name):
 
 HOUSE_EQUIV = [  # spelling-only differences created by the house pronunciation rules (same sounds)
     (r" 's\b", "'s"), (r"\brun book\b", "runbook"), (r"\bmongo db\b", "mongodb"),
-    (r"\bburt\b", "birt"), (r"\bracy\b", "raci"), (r"\beye ops\b", "iops"), (r"\bsequel server\b", "sql server"),
+    (r"\bburt\b", "birt"), (r"\bracy\b", "raci"), (r"\beye ops\b", "iops"), (r"\bsequel server\b", "sql server"), (r"\bp l sequel\b", "p l sql"),
 ]
 
 
@@ -160,7 +164,7 @@ def main():
                        "short_reel": f[4], "publish_sheet": f[5], "index": "INDEX_PeerReview_Mark_MAS92_v1.0.md (1OchvUx8MG_IP_Cm6XGXUQm06K2X4n1qs)"}
             subprocess.run([sys.executable, os.path.join(ROOT, "tools", "mas92_v3_from_scenecues.py"), os.path.join(srcdir, f[2]), epdir,
                             "--n", str(n), "--title", title(n), "--next", next_title(n), "--version", "3.1",
-                            "--sources", json.dumps(sources), "--flags", json.dumps(FLAGS.get(n, {}))], check=True)
+                            "--sources", json.dumps(sources), "--flags", json.dumps({**FLAGS.get(n, {}), **({"hold": HOLD[n]} if n in HOLD else {})})], check=True)
             for old in glob.glob(os.path.join(epdir, "ssml", "*.ssml")):
                 os.remove(old)
             r = subprocess.run([sys.executable, os.path.join(epdir, "make_spec.py")], capture_output=True, text=True)

@@ -88,7 +88,10 @@ def it_terms(t):
     return "".join(parts)
 
 
-def lexicon(t):
+def lexicon(t, brand=None):
+    """brand: per-episode spoken company name (episode.json "brand_say"); default the house BRAND.
+    21 Dec 2026: the Moving to Maximo Application Suite 9.2 v3.1 scripts say "Sky Tecks" (final S)."""
+    BRAND = brand or globals()["BRAND"]
     t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
     t = it_terms(t)
     t = re.sub(r'(<sub\s+alias=")([^"]*)("\s*>)', lambda m: m.group(1) + re.sub(r"(?i)sky[- ]?techs?", BRAND, m.group(2)) + m.group(3), t)
@@ -99,8 +102,17 @@ def lexicon(t):
     return t
 
 
+def brand_for(path):
+    """episode.json "brand_say" next to the ssml/ folder, if any (else None = house BRAND)."""
+    cfg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(path))), "episode.json")
+    try:
+        return json.load(open(cfg, encoding="utf-8")).get("brand_say")
+    except (OSError, ValueError):
+        return None
+
+
 def read_ssml(path):
-    return lexicon(open(path, encoding="utf-8").read())
+    return lexicon(open(path, encoding="utf-8").read(), brand_for(path))
 
 
 def spoken(path):
@@ -323,7 +335,7 @@ def gemini_turns(path):
         return None
     out = []
     for m in re.finditer(r'<p\s+speaker="([^"]+)"\s*>(.*?)</p>', raw, flags=re.S):
-        out.append((m.group(1), _gemini_plain(lexicon(m.group(2)))))
+        out.append((m.group(1), _gemini_plain(lexicon(m.group(2), brand_for(path)))))
     return out
 
 
@@ -360,7 +372,9 @@ def gemini_request(ssml_path, voice, style=None, speakers=None, hints=None):
     if hints:
         note = "Pronunciation: " + "; ".join(f"'{w}' is said '{h}'" for w, h in hints.items()) + ".\n"
     if style is None:
-        style_txt = GEMINI_STYLE
+        # per-episode spoken brand (episode.json "brand_say", e.g. MAS92 v3.1 "Sky Tecks"); house default "Sky Teck"
+        b = brand_for(ssml_path) or BRAND
+        style_txt = GEMINI_STYLE.replace("'Sky Teck' is two words, 'sky' and 'tech'", f"'{b}' is two words, 'sky' and '{b.split()[-1].lower()}'")
     else:
         style_txt = ("Narrate the transcript below for a professional technology explainer video. Read ONLY the transcript, "
                      "never these notes.\n" + style.strip() + "\nLeave a clear pause of about one second between paragraphs.\n"
