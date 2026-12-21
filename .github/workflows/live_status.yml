@@ -1,0 +1,71 @@
+name: Live status for the command centre
+
+# v1.0, 21 Dec 2026 (Flavio: the dashboard must always show the real, current situation).
+# tools/live_status.py works out the stage of every video from evidence (recordings, previews, approvals, published
+# files) and this job publishes live.csv + live.json on the branch "live-status" (one commit, replaced each time, so
+# main gets no extra commits). The Video Master Plan sheet loads live.csv in tab "10 FACTORY LIVE"; the dashboards of
+# all Claude accounts read that tab. Read-only for everything else: it never narrates, renders, approves or publishes.
+on:
+  schedule:
+    - cron: "3,13,23,33,43,53 * * * *"
+  workflow_run:
+    workflows:
+      - "Azure narration of all episodes (ADA, MARK, MEI; previews only, nothing published)"
+      - "Approved by Flavio - publish to website"
+      - "Previews to YouTube (Unlisted, English only)"
+      - "Post-publish auto-review (auto-pilot)"
+      - "Upload to YouTube"
+    types: [requested, completed]
+  push:
+    branches: [main]
+    paths: ["tools/live_status.py", ".github/workflows/live_status.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: live-status
+  cancel-in-progress: false
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /status/
+            /uploads/
+            /.github/triggers/
+            /episodes/_series/
+            /episodes/*/episode.json
+            /episodes/*/spec.json
+            /episodes/*/ssml/
+            /episodes/*/audio/.tts_hashes.json
+      - name: Work out the stage of every video
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: UTC
+        run: python3 tools/live_status.py /tmp/live
+      - name: Publish on the live-status branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/live
+          git init -q -b live-status
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add live.csv live.json
+          git commit -qm "Live status $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" live-status && exit 0; sleep $((i*5))
+          done
+          exit 1
