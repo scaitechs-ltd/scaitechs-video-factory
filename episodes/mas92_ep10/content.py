@@ -1,179 +1,1207 @@
-# Episode 10 content: Pre-Migration Discovery: Maximo 7.6 on Oracle to Maximo Application Suite 9.2 on DB2.
-# Source of truth: Guide10_PreMigration_Discovery_Oracle_Maximo76_to_MAS92_Db2 v2.0 (scaitechs.com, Guides).
-# Narration = captions. Synthetic examples only; no client names. Scripts are described, never read aloud.
-from series_mas92_extra import add_disclaimer, end_sec, fits_visual, SERIES_LABEL, SUBTITLE
-
-TITLE = "Pre-Migration Discovery: Maximo 7.6 on Oracle to Maximo Application Suite 9.2 on DB2"
-EP = {"name": "MAS92_Ep10_v1.0", "narration": "MAS92_Ep10_Narration_v1.0", "version": "1.0", "date": "14 December 2026",
-      "title": TITLE, "series_line": f"{SERIES_LABEL}, Episode 10 (extension).",
-      "source": "Guide 10 'Pre-Migration Discovery: Maximo 7.6 on Oracle to Maximo Application Suite 9.2 on DB2' v2.0 (scaitechs.com, Guides)", "hold": 20.0}
-EP["sections"] = [
- {"id": "00", "chapter": "Title", "narration": "Moving to Maximo Application Suite 9.2, episode ten: Pre-Migration Discovery, from Maximo 7.6 on Oracle to Maximo Application Suite 9.2 on DB2.",
-  "visual": {"kind": "title", "kicker": f"{SERIES_LABEL} · Episode 10", "title": "Pre-Migration Discovery: Maximo 7.6 on Oracle to MAS 9.2 on DB2", "subtitle": SUBTITLE},
-  "notes": "Title card (house style)."},
-
- {"id": "01", "chapter": "Hook", "narration":
-  "Most Maximo 7.6 estates on Oracle have been customised for a decade or more, and the documentation rarely keeps up. "
-  "Reports run in BIRT and Cognos, logic hides in PL/SQL packages and triggers, and nobody is quite sure which fields are standard. "
-  "Before anyone designs the move to Maximo Application Suite 9.2 on DB2, you need evidence. This episode shows how to collect it, read-only, in about two weeks.",
-  "visual": {"kind": "cards", "heading": "Evidence before design", "items": [
-     {"t": "Years of customisation", "b": "Documentation rarely keeps up", "s": "amber", "at": "customised for a decade"},
-     {"t": "Hidden logic", "b": "Reports, PL/SQL packages, triggers", "s": "red", "at": "logic hides in PL/SQL"},
-     {"t": "Read-only discovery", "b": "About two weeks of evidence", "s": "green", "at": "collect it, read-only"}]}},
-
- {"id": "02", "chapter": "Where This Episode Fits", "bar": "Where it fits", "narration":
-  "Here is where this episode fits. On the left is on-premises Maximo 7.6, with its Oracle database, reports, scripts and integrations. "
-  "In the middle is the migration path. On the right is Maximo Application Suite 9.2 on DB2. "
-  "This episode works entirely on the left: it measures the source before any design decision is made.",
-  "visual": fits_visual(0, "This episode: discovery of the source", "Reports · data dictionary · Oracle objects · PL/SQL · volumes · customisations",
-                        "On the left is on-premises Maximo 7.6", "In the middle is the migration path", "On the right is Maximo Application Suite 9.2", "This episode works entirely on the left")},
-
- {"id": "03", "chapter": "Why Discovery Comes First", "bar": "Why discovery first", "narration":
-  "Three things change at once: the database, the application platform and often the hosting. "
-  "IBM's upgrade guidance is clear that the database platform does not change inside the upgrade itself, so the move from Oracle to DB2 is its own step. "
-  "The risks are predictable. Oracle-only SQL in relationships and reports. Empty strings that Oracle stores as NULL and DB2 does not. "
-  "Indexes, views and code created directly in Oracle that Maximo knows nothing about. And custom Java built for an older runtime.",
-  "visual": {"kind": "cards", "heading": "The predictable risks", "cols": 2, "items": [
-     {"t": "Database move is its own step", "b": "Not part of the upgrade itself", "s": "navy", "at": "its own step"},
-     {"t": "Oracle-only SQL", "b": "Relationships, conditions, reports", "s": "red", "at": "Oracle-only SQL"},
-     {"t": "Empty string versus NULL", "b": "Silent differences after the move", "s": "red", "at": "Empty strings"},
-     {"t": "Objects outside Maximo", "b": "Indexes, views, code, jobs", "s": "amber", "at": "Maximo knows nothing about"},
-     {"t": "Custom Java", "b": "Built for an older runtime", "s": "amber", "at": "custom Java"}]}},
-
- {"id": "04", "chapter": "The Discovery Pack", "narration":
-  "The answer is a discovery pack: ten read-only SQL scripts, run as the Maximo schema owner on a restored copy of production. "
-  "Script zero zero is the pre-flight check. It confirms the Oracle release, the character set, every installed product and add-on, and that every column the pack needs exists in your fix pack. "
-  "A run-all script then writes one output file per script. "
-  "The scripts are not read out in this video. Subscribers can download the full pack, with the diagrams and a sample of every output, from www.scaitechs.com.",
-  "visual": {"kind": "flow", "heading": "Ten read-only scripts", "nodes": [
-     {"t": "Restored copy", "b": "Schema owner, read-only", "at": "restored copy of production"},
-     {"t": "00 Pre-flight", "b": "Versions, add-ons, column check", "s": "blue", "at": "pre-flight check"},
-     {"t": "01 to 08", "b": "One output file per script", "at": "one output file per script"},
-     {"t": "Download", "b": "Subscribers: scaitechs.com", "s": "green", "at": "Subscribers can download"}]}},
-
- {"id": "05", "chapter": "Reports: Scripts 01 and 02", "bar": "Reports", "narration":
-  "Script zero one inventories every BIRT report: description, application, standard or custom, executions in the last twelve months, last run, schedules, and the security groups that can run it. "
-  "It also flags reports whose SQL uses Oracle-only syntax. The expected outcome is a report register, already sorted into migrate, review and retirement candidates. "
-  "Script zero two does the same for Cognos. Cognos definitions live outside Maximo, in the content store and the audit database, so request access to both on day one.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "Script 01: BIRT register", "end": "Script zero two", "items": [
-       {"t": "Usage and security", "b": "Runs, last run, schedules, groups", "s": "blue", "at": "executions in the last twelve months"},
-       {"t": "Oracle SQL flag", "b": "DB2 rewrite candidates", "s": "amber", "at": "Oracle-only syntax"},
-       {"t": "Disposition", "b": "Migrate, review, retire", "s": "green", "at": "report register"}]},
-     {"kind": "cards", "heading": "Script 02: Cognos", "start": "Script zero two", "items": [
-       {"t": "Outside Maximo", "b": "Content store and audit database", "s": "amber", "at": "content store"},
-       {"t": "Access on day one", "b": "Request both early", "s": "red", "at": "request access to both"}]}]}},
-
- {"id": "06", "chapter": "Data Dictionary and Relationships", "bar": "Data dictionary", "narration":
-  "Script zero three snapshots the whole data dictionary and classifies every object and attribute as standard, add-on or custom. "
-  "It uses the user-defined flags, the industry solution prefixes and, best of all, a comparison with a clean installation of the same fix pack. "
-  "Script zero four lists every logical relationship and scans every place Maximo stores SQL text, flagging Oracle-only functions such as NVL, DECODE and ROWNUM. "
-  "The outcome is a data dictionary with an origin for every field, and a rewrite list for DB2.",
-  "visual": {"kind": "cards", "heading": "Scripts 03 and 04", "cols": 2, "items": [
-     {"t": "Standard, add-on or custom", "b": "For every object and attribute", "s": "blue", "at": "standard, add-on or custom"},
-     {"t": "Baseline comparison", "b": "Clean install, same fix pack", "s": "green", "at": "clean installation"},
-     {"t": "Stored SQL scan", "b": "Relationships, conditions, queries", "s": "amber", "at": "scans every place"},
-     {"t": "DB2 rewrite list", "b": "NVL, DECODE, ROWNUM and more", "s": "red", "at": "rewrite list for DB2"}]}},
-
- {"id": "07", "chapter": "Database Objects and Code", "bar": "Objects and code", "narration":
-  "Script zero five reconciles what physically exists in Oracle with what Maximo knows about. "
-  "Any index, view, synonym or database link that Maximo does not know will not be recreated on DB2, and function-based or Oracle Text indexes need a redesign. "
-  "Script zero six inventories PL/SQL packages, procedures, triggers, sequences and scheduled jobs, and scores each one for conversion complexity. "
-  "If some code has already been converted, by hand or with AI, it goes into a tracker with a reviewer, test evidence and a result comparison against Oracle.",
-  "visual": {"kind": "flow", "heading": "Scripts 05 and 06", "nodes": [
-     {"t": "Physical versus logical", "b": "Oracle objects vs Maximo metadata", "at": "reconciles what physically exists"},
-     {"t": "Redesign list", "b": "Function-based and Text indexes", "s": "amber", "at": "need a redesign"},
-     {"t": "Code inventory", "b": "Packages, triggers, sequences, jobs", "s": "blue", "at": "inventories PL/SQL packages"},
-     {"t": "Conversion tracker", "b": "Reviewer, tests, result comparison", "s": "green", "at": "goes into a tracker"}]}},
-
- {"id": "08", "chapter": "Volumes and Customisations", "bar": "Volumes and customisations", "narration":
-  "Script zero seven measures volumes: the largest tables with their indexes and large objects, growth by year, attachments, and the audit and log tables worth archiving first. "
-  "Script zero eight inventories the customisations that decide compatibility: Java classes, automation scripts, workflows, escalations, cron tasks, integrations, properties and security. "
-  "It ends with a one-page scorecard, and each item gets a first-pass category: portable, review, rework, or retire.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "Script 07: volumes", "end": "Script zero eight", "items": [
-       {"t": "Largest tables", "b": "Tables, indexes, large objects", "s": "blue", "at": "the largest tables"},
-       {"t": "Growth by year", "b": "Sizing and migration window", "at": "growth by year"},
-       {"t": "Archive first", "b": "Audit and log tables", "s": "green", "at": "worth archiving first"}]},
-     {"kind": "cards", "heading": "Script 08: customisations", "start": "Script zero eight", "cols": 4, "items": [
-       {"t": "Portable", "b": "Retest", "s": "green", "at": "portable"},
-       {"t": "Review", "b": "Check syntax and behaviour", "s": "blue", "at": "review"},
-       {"t": "Rework", "b": "Rebuild or redesign", "s": "amber", "at": "rework"},
-       {"t": "Retire", "b": "Remove before migration", "s": "red", "at": "or retire"}]}]}},
-
- {"id": "09", "chapter": "Classification and Disposition", "bar": "Disposition", "narration":
-  "Every item then goes through the same decision tree. Has it been used in the last twelve months? If not, and no owner objects, retire it. "
-  "Does it match the standard baseline? Then it moves with the platform and only needs a regression test. "
-  "If it is custom, does it contain Oracle-only SQL, custom Java, PL/SQL, files or messaging? If yes, it is rework. If not, it is review. "
-  "Retiring before you migrate is the biggest saving available.",
-  "visual": {"kind": "flow", "heading": "Disposition decision tree", "nodes": [
-     {"t": "Used in twelve months?", "b": "No owner objects: retire", "s": "red", "at": "Has it been used"},
-     {"t": "Matches baseline?", "b": "Portable: regression test", "s": "green", "at": "match the standard baseline"},
-     {"t": "Oracle SQL, Java, PL/SQL?", "b": "Yes: rework. No: review", "s": "amber", "at": "If yes, it is rework"},
-     {"t": "Retire first", "b": "Biggest saving", "s": "navy", "at": "biggest saving"}]}},
-
- {"id": "10", "chapter": "Oracle to DB2 Watch-List", "bar": "Watch-list", "narration":
-  "Keep a short watch-list for the database move. COALESCE instead of NVL, CASE instead of DECODE, FETCH FIRST instead of ROWNUM, and ANSI joins instead of the Oracle outer join marker. "
-  "Recursive queries replace CONNECT BY. Sequences must restart above the migrated values. "
-  "And agree a data rule for empty strings early, because those differences return results without any error.",
-  "visual": {"kind": "window", "title": "Synthetic examples: Oracle to DB2", "rows": [
-     {"t": "NVL  →  COALESCE", "b": "Portable null handling", "at": "COALESCE instead of NVL"},
-     {"t": "DECODE  →  CASE", "b": "Standard conditional logic", "at": "CASE instead of DECODE"},
-     {"t": "ROWNUM  →  FETCH FIRST", "b": "Row limiting", "at": "FETCH FIRST instead of ROWNUM"},
-     {"t": "CONNECT BY  →  recursive query", "b": "Hierarchies", "at": "Recursive queries replace"}],
-   "side": [{"t": "Empty strings", "b": "Agree a data rule early", "s": "red", "at": "agree a data rule"}],
-   "note": "Mock-up, synthetic example"}},
-
- {"id": "11", "chapter": "Lessons From Public Sources", "bar": "Lessons", "narration":
-  "Public sources repeat the same lessons. Community reports describe a converted database that upgraded cleanly but then failed on encryption settings, so test sign-in and encrypted properties early. "
-  "Reports run through integrations may not appear in the usage log, so confirm with owners before retiring them. "
-  "Missing text indexes have stopped upgrade runs. And published case studies, from utilities to public-sector estates, all started with an assessment that classified every customisation before the upgrade.",
-  "visual": {"kind": "cards", "heading": "Lessons from public sources", "cols": 2, "items": [
-     {"t": "Encryption settings", "b": "Test sign-in and encrypted properties early", "s": "red", "at": "failed on encryption settings"},
-     {"t": "Usage log gaps", "b": "Confirm with owners before retiring", "s": "amber", "at": "may not appear in the usage log"},
-     {"t": "Text indexes", "b": "Inventory them before the run", "s": "amber", "at": "Missing text indexes"},
-     {"t": "Assessment first", "b": "Every published case started here", "s": "green", "at": "started with an assessment"}]}},
-
- {"id": "12", "chapter": "Using AI Safely", "bar": "AI, safely", "narration":
-  "AI can shorten this work considerably. Use it to summarise each package and script for the workshops, to produce a first-pass conversion of Oracle SQL, and to find duplicate reports. "
-  "But treat every output as a draft. Keep production data and credentials out of public tools, review every conversion for NULL and empty-string behaviour, and prove it by comparing results on the same restored data.",
-  "visual": {"kind": "cards", "heading": "AI as a draft, proved by evidence", "cols": 3, "items": [
-     {"t": "Summarise", "b": "Packages and scripts for workshops", "s": "blue", "at": "summarise each package"},
-     {"t": "First-pass conversion", "b": "Oracle SQL to DB2 or ANSI", "s": "blue", "at": "first-pass conversion"},
-     {"t": "Find duplicates", "b": "Reports and scripts", "at": "find duplicate reports"},
-     {"t": "No production data", "b": "Out of public tools", "s": "red", "at": "Keep production data"},
-     {"t": "Human review", "b": "NULL and empty strings", "s": "amber", "at": "review every conversion"},
-     {"t": "Prove it", "b": "Same restored data", "s": "green", "at": "prove it by comparing"}]}},
-
- {"id": "13", "chapter": "Plan of Action", "bar": "Plan", "narration":
-  "The plan runs in five phases. Mobilise in week one, with read-only access and the Cognos databases. Automated discovery in weeks one and two. "
-  "Analysis and classification in weeks two and three. Disposition workshops with owners in weeks three and four. "
-  "Then the migration design and roadmap in weeks four and five, with an estimate built on evidence rather than recollection.",
-  "visual": {"kind": "flow", "heading": "Five phases, about five weeks", "nodes": [
-     {"t": "Mobilise", "b": "Week 1: access", "at": "Mobilise in week one"},
-     {"t": "Discovery", "b": "Weeks 1-2: scripts", "s": "blue", "at": "Automated discovery"},
-     {"t": "Analysis", "b": "Weeks 2-3: classify", "at": "Analysis and classification"},
-     {"t": "Workshops", "b": "Weeks 3-4: decide", "s": "amber", "at": "Disposition workshops"},
-     {"t": "Design", "b": "Weeks 4-5: roadmap", "s": "green", "at": "migration design and roadmap"}]}},
-
- {"id": "14", "chapter": "Checklist", "narration":
-  "Here is a short checklist. Pre-flight run, with no missing columns and no pending configuration changes. All scripts run on a restored copy. "
-  "Cognos content store and audit data collected. Every item classified against a baseline. "
-  "Every item given a disposition and an owner. Converted code tracked with test evidence. And the design signed off before execution starts.",
-  "visual": {"kind": "check", "heading": "Checklist", "items": [
-     {"t": "Pre-flight clean", "at": "Pre-flight run"},
-     {"t": "All scripts on a restored copy", "at": "All scripts run"},
-     {"t": "Cognos content and audit collected", "at": "Cognos content store"},
-     {"t": "Classified against a baseline", "at": "classified against a baseline"},
-     {"t": "Disposition and owner for every item", "at": "disposition and an owner"},
-     {"t": "Converted code with test evidence", "at": "Converted code tracked"},
-     {"t": "Design signed off", "at": "design signed off"}]}},
-
- end_sec("15", 9,
-  "Read the full guide, with the diagrams and sample outputs, at www.scaitechs.com, in Guides. Subscribers can download the complete discovery pack there. "
-  "Related guides cover the same journey from SQL Server, and staying on Oracle. Subscribe to follow the series. Thanks for watching.",
-  title="Pre-Migration Discovery"),
-]
-for _k, _s in enumerate(EP["sections"]):
-    _s["id"] = f"{_k:02d}"
-add_disclaimer(EP)
+# Generated by tools/mas92_v3_from_scenecues.py from the final scene plan (remake v3, 21 Dec 2026). Do not hand-edit narration:
+# it is the scene plan's narration word for word, in written caption form; {PRESENTER_NAME} comes from
+# episodes/_series/presenter_solution_architecture.json. Regenerate with tools/mas92_v3_build_all.py.
+import json
+EP = json.loads(r"""{
+ "name": "MAS92_Ep10_v3.1",
+ "narration": "MAS92_Ep10_Narration_v3.1",
+ "version": "3.1",
+ "date": "21 December 2026",
+ "title": "Pre-Migration Discovery",
+ "series_line": "Moving to Maximo Application Suite 9.2.",
+ "source": "MAS92_Ep10_SceneCues_v3.1.md (narration word for word from MAS92_Ep10_Script_v2.2.md)",
+ "hold": 20.0,
+ "sources": {
+  "script": "MAS92_Ep10_Script_v2.2.md",
+  "script_drive_id": "1B3wjRP2DnWVML6_Ltskqm7S5F3hq3-Tc",
+  "scene_plan": "MAS92_Ep10_SceneCues_v3.1.md",
+  "scene_plan_drive_id": "1OPE7i_yzzk323es5w7E-ngFs3ZvKDSFG",
+  "short_reel": "MAS92_Ep10_ShortReel_v1.md",
+  "publish_sheet": "MAS92_Ep10_Publish_v1.3.md",
+  "index": "INDEX_PeerReview_Mark_MAS92_v1.0.md (1OchvUx8MG_IP_Cm6XGXUQm06K2X4n1qs)"
+ },
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "The plan that died in week one",
+   "bar": "The plan that died in week one",
+   "narration": "Picture a migration plan signed off on a Friday. On Monday, someone finds forty thousand lines of database code that nobody had mentioned, and the plan is dead before the first sprint starts. Most Maximo migrations do not fail on the hard technical problems. They fail on the things nobody knew were there: a nightly job, a report that runs once a year for a regulator, an outside system reading tables directly. Discovery is how you find those things while they are still cheap to fix, and before they are written into a budget that cannot absorb them. We know our system well, because we have run it for twelve years, so why do we need discovery? That is exactly why you need it. Twelve years means twelve years of small, undocumented decisions, made by people who may have moved on. In this episode we look at the read-only SQL pack, the ten conversations no query replaces, the watch-list, three discovery stories, and the one decision all of it feeds.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "The plan that died in week one",
+      "items": [
+       {
+        "t": "Signed Friday. Dead Monday.",
+        "s": "blue"
+       }
+      ],
+      "end": "On Monday, someone",
+      "start": "start"
+     },
+     {
+      "kind": "title",
+      "kicker": "Moving to Maximo Application Suite 9.2",
+      "title": "Pre-Migration Discovery",
+      "subtitle": "SCAITECHS LTD · Data Analytics, Engineering and Solution Architecture",
+      "start": "On Monday, someone",
+      "end": "forty thousand lines"
+     },
+     {
+      "kind": "cards",
+      "heading": "40,000 lines nobody mentioned",
+      "items": [
+       {
+        "t": "40000",
+        "b": "Lines of database code nobody mentioned"
+       }
+      ],
+      "start": "forty thousand lines",
+      "end": "and the plan"
+     },
+     {
+      "kind": "cards",
+      "heading": "The plan that died in week one",
+      "items": [
+       {
+        "t": "Dead before the first sprint.",
+        "s": "blue"
+       }
+      ],
+      "start": "and the plan",
+      "end": "Most Maximo migrations"
+     },
+     {
+      "kind": "cards",
+      "heading": "What sinks a plan in week one",
+      "items": [
+       {
+        "t": "Unknown jobs: a nightly job; a yearly regulator report",
+        "at": "a nightly job"
+       },
+       {
+        "t": "Direct readers: outside systems reading Maximo tables",
+        "at": "an outside system"
+       }
+      ],
+      "start": "Most Maximo migrations",
+      "end": "Discovery is how"
+     },
+     {
+      "kind": "cards",
+      "heading": "The plan that died in week one",
+      "items": [
+       {
+        "t": "Cheap to fix early, costly late",
+        "s": "blue"
+       }
+      ],
+      "note": "Cost to fix over the project (illustrative)",
+      "start": "Discovery is how",
+      "end": "We know our"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Twelve years running it. Why discovery?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "We know our",
+      "end": "That is exactly"
+     },
+     {
+      "kind": "cards",
+      "heading": "The plan that died in week one",
+      "items": [
+       {
+        "t": "Twelve years of small, undocumented decisions",
+        "s": "blue"
+       }
+      ],
+      "start": "That is exactly",
+      "end": "In this episode"
+     },
+     {
+      "kind": "flow",
+      "heading": "This episode",
+      "nodes": [
+       {
+        "t": "Read-only SQL pack"
+       },
+       {
+        "t": "Ten conversations",
+        "at": "and the one"
+       },
+       {
+        "t": "Watch-list"
+       },
+       {
+        "t": "Three discovery stories"
+       },
+       {
+        "t": "One decision"
+       }
+      ],
+      "start": "In this episode",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "Three changes at once",
+   "bar": "Three changes at once",
+   "narration": "This move changes three things at once. The database changes from ORACLE to DB2. The application platform changes from Maximo 7.6.1.2 to Maximo Application Suite 9.2 on containers, with a much newer Java runtime, so confirm the exact version for your release. And the hosting model often changes too, from servers on premises to a cloud platform. Each change is manageable on its own. Together, on a system customised for years and documented only in parts, they are where the delays and the overruns come from. Discovery comes first, and it has a shape. In weeks one and two you agree access and run a read-only SQL pack. In weeks two and three you hold a set of short interviews. In weeks three to five you classify what you found, decide, and design. About five weeks later you have a migration backlog where every item has a decision, an estimate and an owner.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Three changes at once",
+      "items": [
+       {
+        "t": "ORACLE"
+       },
+       {
+        "t": "Maximo 7.6.1.2",
+        "at": "so confirm the"
+       },
+       {
+        "t": "servers on premises"
+       },
+       {
+        "t": "DB2",
+        "s": "blue"
+       },
+       {
+        "t": "Maximo Application Suite 9.2 on containers",
+        "s": "blue"
+       },
+       {
+        "t": "cloud platform",
+        "s": "blue"
+       },
+       {
+        "t": "Maximo 7.6.1.2 → Maximo Application Suite 9.2 on containers",
+        "at": "The application platform"
+       },
+       {
+        "t": "On premises → cloud platform",
+        "at": "And the hosting"
+       }
+      ],
+      "end": "Each change is",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Three changes at once",
+      "items": [
+       {
+        "t": "Together: where delays come from",
+        "s": "blue"
+       }
+      ],
+      "note": "Illustrative values",
+      "start": "Each change is",
+      "end": "Discovery comes first"
+     },
+     {
+      "kind": "flow",
+      "heading": "Five weeks of discovery",
+      "nodes": [
+       {
+        "t": "Weeks 1-2: agree access, run the read-only SQL pack"
+       },
+       {
+        "t": "Weeks 2-3: short interviews with ten roles"
+       },
+       {
+        "t": "Weeks 3-5: classify, decide, design"
+       },
+       {
+        "t": "Weeks 2-3: interviews",
+        "at": "In weeks two"
+       }
+      ],
+      "start": "Discovery comes first",
+      "end": "About five weeks"
+     },
+     {
+      "kind": "cards",
+      "heading": "Three changes at once",
+      "items": [
+       {
+        "t": "Every item: a decision, an estimate, an owner",
+        "s": "blue"
+       }
+      ],
+      "start": "About five weeks",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "The read-only SQL pack",
+   "bar": "The read-only SQL pack",
+   "narration": "The pack is nine read-only scripts. They cover a pre-flight check, BIRT reports, Cognos reports, the data dictionary, relationships, physical objects, database code, volumetrics and customisations. Nothing is changed on the source system, and each script answers one question. We will look at six of them in this episode. The first question is how much of the data model is custom. The script joins MAXATTRIBUTE to MAXOBJECT, and because both tables carry a USERDEFINED column, the query qualifies it with the table alias, as a.USERDEFINED, or ORACLE rejects it as ambiguous. A handful of custom attributes on standard objects is normal. Hundreds of custom objects usually means someone built a whole module inside Maximo, and that module needs its own test plan and its own owner. Run the pre-flight script before any of the others. It confirms the read-only account, the schema owner, the database version and the character set, so every later result can be trusted and repeated.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Nine read-only scripts",
+      "items": [
+       {
+        "t": "Pre-flight check"
+       },
+       {
+        "t": "BIRT reports",
+        "at": "volumetrics and customisations"
+       },
+       {
+        "t": "Cognos reports"
+       },
+       {
+        "t": "Data dictionary"
+       },
+       {
+        "t": "Relationships"
+       },
+       {
+        "t": "Physical objects"
+       },
+       {
+        "t": "Database code"
+       },
+       {
+        "t": "Volumetrics"
+       },
+       {
+        "t": "Customisations"
+       }
+      ],
+      "end": "Nothing is changed",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "The read-only SQL pack",
+      "items": [
+       {
+        "t": "Read-only. One question each.",
+        "s": "blue"
+       }
+      ],
+      "start": "Nothing is changed",
+      "end": "We will look"
+     },
+     {
+      "kind": "cards",
+      "heading": "The read-only SQL pack",
+      "items": [
+       {
+        "t": "6 of the 9 in this episode",
+        "s": "blue"
+       }
+      ],
+      "start": "We will look",
+      "end": "The first question"
+     },
+     {
+      "kind": "code",
+      "heading": "How much of the model is custom? (illustrative)",
+      "code": "SELECT o.objectname, COUNT(*) AS custom_attributes\n  FROM maxattribute a\n  JOIN maxobject o ON o.objectname = a.objectname\n WHERE a.userdefined = 1          -- unqualified USERDEFINED: ORA-00918 ambiguous\n GROUP BY o.objectname\n ORDER BY 2 DESC;\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "The first question",
+      "end": "A handful of"
+     },
+     {
+      "kind": "cards",
+      "heading": "The read-only SQL pack",
+      "items": [
+       {
+        "t": "Normal vs a module built inside Maximo",
+        "s": "blue"
+       }
+      ],
+      "note": "Illustrative values",
+      "start": "A handful of",
+      "end": "Run the pre-flight"
+     },
+     {
+      "kind": "check",
+      "heading": "Pre-flight first",
+      "items": [
+       {
+        "t": "Read-only account"
+       },
+       {
+        "t": "Schema owner"
+       },
+       {
+        "t": "Database version"
+       },
+       {
+        "t": "Character set"
+       }
+      ],
+      "start": "Run the pre-flight",
+      "end": "so every later"
+     },
+     {
+      "kind": "cards",
+      "heading": "The read-only SQL pack",
+      "items": [
+       {
+        "t": "Every later result: trusted and repeatable",
+        "s": "blue"
+       }
+      ],
+      "start": "so every later",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "Stored SQL and database code",
+   "bar": "Stored SQL and database code",
+   "narration": "The second question is how much stored SQL uses syntax that only ORACLE understands. The script searches relationships, saved queries, conditions and escalations for NVL, DECODE, SYSDATE, ROWNUM, plus-sign joins and CONNECT BY. Count the hits by source and by construct, and you have the most reliable early estimate of conversion effort, long before anyone opens a report designer. The third question is about database code that Maximo does not know about. Standard Maximo keeps its logic in the application, so every package, trigger and procedure in the Maximo schema is a customisation. The ORACLE data dictionary lets you count the lines of source by object type, and list the scheduled database jobs with their owners and run times. A few hundred lines is a small job. Tens of thousands of lines change the whole plan, as we will see in the stories. Do the triggers really matter if the application still works? They matter because a trigger runs silently on every insert or update, so it can be the only place a business rule lives. If it is not rebuilt on DB2, the rule simply stops, and nothing tells you.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "code",
+      "heading": "ORACLE-only syntax in stored SQL (illustrative)",
+      "code": "SELECT 'MAXRELATIONSHIP' src, name, whereclause sqltext FROM maxrelationship\nUNION ALL SELECT 'QUERY', name, clause FROM query\nUNION ALL SELECT 'CONDITION', conditionnum, expression FROM condition\nUNION ALL SELECT 'ESCALATION', escalation, condition FROM escalation\n-- flag NVL, DECODE, SYSDATE, ROWNUM, (+), CONNECT BY per row\n",
+      "label": "Illustrative, confirm for your release",
+      "end": "Count the hits",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Hits by source and construct",
+      "items": [
+       {
+        "t": "Relationships",
+        "b": "values: [38, 12, 9, 0, 21, 2]"
+       },
+       {
+        "t": "Saved queries",
+        "b": "values: [17, 6, 14, 3, 4, 1]",
+        "at": "long before anyone"
+       },
+       {
+        "t": "Conditions",
+        "b": "values: [11, 9, 7, 0, 1, 0]"
+       },
+       {
+        "t": "Escalations",
+        "b": "values: [3, 1, 12, 0, 0, 0]"
+       }
+      ],
+      "note": "illustrative",
+      "start": "Count the hits",
+      "end": "The third question"
+     },
+     {
+      "kind": "cards",
+      "heading": "Stored SQL and database code",
+      "items": [
+       {
+        "t": "Code Maximo does not know about",
+        "s": "blue"
+       }
+      ],
+      "start": "The third question",
+      "end": "The ORACLE data"
+     },
+     {
+      "kind": "code",
+      "heading": "Lines of source by object type (illustrative)",
+      "code": "SELECT type, COUNT(*) AS lines\n  FROM all_source\n WHERE owner = '<MAXIMO_SCHEMA>'\n GROUP BY type;\nSELECT job_name, owner, next_run_date, last_run_duration\n  FROM all_scheduler_jobs\n WHERE owner = '<MAXIMO_SCHEMA>';\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "The ORACLE data",
+      "end": "A few hundred"
+     },
+     {
+      "kind": "cards",
+      "heading": "Stored SQL and database code",
+      "items": [
+       {
+        "t": "Hundreds of lines vs tens of thousands",
+        "s": "blue"
+       }
+      ],
+      "start": "A few hundred",
+      "end": "Do the triggers"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Do triggers matter if the application works?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Do the triggers",
+      "end": "They matter because"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: a business rule that lives only in a trigger",
+        "s": "red"
+       },
+       {
+        "t": "Fix: rebuild every trigger on DB2, or the rule simply stops and nothing tells you",
+        "s": "green"
+       }
+      ],
+      "start": "They matter because",
+      "end": "If it is"
+     },
+     {
+      "kind": "cards",
+      "heading": "Stored SQL and database code",
+      "items": [
+       {
+        "t": "Not rebuilt on DB2: the rule simply stops",
+        "s": "blue"
+       }
+      ],
+      "start": "If it is",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "Growth, sequences, report usage",
+   "bar": "Growth, sequences, report usage",
+   "narration": "The fourth question is growth by year. Count work orders by the year of the report date, and the same for the other large transaction tables. The curve shows what you can archive before you move, and how much DB2 storage you will need for the next five years. The fifth question is whether any sequence sits behind its own data. MAXSEQUENCE tells you the table and the column each sequence feeds, so you can compare the sequence's current value with the highest value already in that column. When a sequence is lower, someone loaded data around Maximo at some point. That is an existing defect waiting to cause a duplicate key error, so fix it before the migration, not after, or you carry it straight into the new system. The sixth question is which reports actually run. If report usage logging is switched on, twelve months of REPORTUSAGELOG history shows the long tail of reports nobody opens any more. Those are retirement candidates, but only after you check with the reporting lead, because some audit and regulatory reports run just once a year. Can we run this whole pack ourselves? Yes, because every script is read-only. The article on the topic page at scaitechs.com describes all nine scripts and how to read every result.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Work orders by year of REPORTDATE",
+      "items": [
+       {
+        "t": "Work orders by year of REPORTDATE",
+        "s": "blue"
+       }
+      ],
+      "note": "Work orders by year of REPORTDATE (illustrative)",
+      "end": "The fifth question",
+      "start": "start"
+     },
+     {
+      "kind": "code",
+      "heading": "Sequences behind their own data (illustrative)",
+      "code": "SELECT s.tbname, s.name, s.sequencename, q.last_number,\n       (SELECT MAX(workorderid) FROM workorder) AS max_key\n  FROM maxsequence s\n  JOIN all_sequences q ON q.sequence_name = s.sequencename\n                      AND q.sequence_owner = '<MAXIMO_SCHEMA>'\n WHERE s.tbname = 'WORKORDER' AND s.name = 'WORKORDERID';\n-- last_number lower than max_key  ->  fix before the migration\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "The fifth question",
+      "end": "When a sequence"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: data loaded around Maximo",
+        "s": "red"
+       },
+       {
+        "t": "Fix it before the migration, not after",
+        "s": "green",
+        "at": "That is an"
+       }
+      ],
+      "start": "When a sequence",
+      "end": "The sixth question"
+     },
+     {
+      "kind": "cards",
+      "heading": "Growth, sequences, report usage",
+      "items": [
+       {
+        "t": "12 months of REPORTUSAGELOG",
+        "s": "blue"
+       }
+      ],
+      "note": "long tail of reports never run; one annual regulator report kept",
+      "start": "The sixth question",
+      "end": "because some audit"
+     },
+     {
+      "kind": "cards",
+      "heading": "Growth, sequences, report usage",
+      "items": [
+       {
+        "t": "Check the annual reports first.",
+        "s": "blue"
+       }
+      ],
+      "start": "because some audit",
+      "end": "Can we run"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Can we run this whole pack ourselves?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Can we run",
+      "end": "Yes, because every"
+     },
+     {
+      "kind": "cards",
+      "heading": "Growth, sequences, report usage",
+      "items": [
+       {
+        "t": "Yes: every script is read-only",
+        "s": "blue"
+       }
+      ],
+      "start": "Yes, because every",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "Ten conversations",
+   "bar": "Ten conversations",
+   "narration": "Queries show what exists, while people explain why it exists, and who would notice if it stopped. Plan ten short interviews, thirty to forty-five minutes each, in the first two weeks. The roles are the administrator, the DBA, the integration owner, the reporting lead, finance, planning, the mobile lead, security, the service desk and the business owner. Ask the administrator what was ever changed directly in the database. Ask the DBA which outside systems log in, and which jobs run at night. Ask the integration owner who reads Maximo tables directly instead of using the integration framework. Ask finance which monthly figures come out of Maximo, and who checks them. And ask the business owner what has to be true on the first Monday after go-live. End every interview with the same question: what do you know about Maximo that you think nobody else knows? It regularly produces the most valuable line in the backlog, and it costs nothing to ask.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Ten conversations",
+      "items": [
+       {
+        "t": "Queries show what. People explain why.",
+        "s": "blue"
+       }
+      ],
+      "end": "Plan ten short",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Ten conversations",
+      "items": [
+       {
+        "t": "Ten roles, 30 to 45 minutes each",
+        "s": "blue"
+       }
+      ],
+      "start": "Plan ten short",
+      "end": "Ask the administrator"
+     },
+     {
+      "kind": "cards",
+      "heading": "Conversations no query replaces",
+      "items": [
+       {
+        "t": "Administrator / what was ever changed directly in the database?"
+       },
+       {
+        "t": "DBA / which outside systems log in, which jobs run at night?"
+       },
+       {
+        "t": "Integration owner / who reads Maximo tables directly?"
+       },
+       {
+        "t": "Finance / which monthly figures come out of Maximo, who checks them?"
+       },
+       {
+        "t": "Business owner / what must be true on the first Monday after go-live?"
+       },
+       {
+        "t": "DBA: outside logins, night jobs",
+        "at": "Ask the DBA"
+       },
+       {
+        "t": "Integration owner: direct table readers",
+        "at": "Ask the integration"
+       },
+       {
+        "t": "Finance: monthly figures and who checks them",
+        "at": "Ask finance which"
+       },
+       {
+        "t": "Business owner: the first Monday after go-live",
+        "at": "And ask the"
+       }
+      ],
+      "start": "Ask the administrator",
+      "end": "what do you"
+     },
+     {
+      "kind": "cards",
+      "heading": "Ten conversations",
+      "items": [
+       {
+        "t": "What nobody else knows?",
+        "s": "blue"
+       }
+      ],
+      "start": "what do you",
+      "end": "It regularly produces"
+     },
+     {
+      "kind": "cards",
+      "heading": "Ten conversations",
+      "items": [
+       {
+        "t": "The most valuable line in the backlog costs nothing",
+        "s": "blue"
+       }
+      ],
+      "start": "It regularly produces",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "The twenty-item watch-list",
+   "bar": "The twenty-item watch-list",
+   "narration": "Discovery feeds a twenty-item watch-list. For each item you know three things: how severe it is, which script or interview finds it, and where the fix is explained. The red items are the silent killers. Empty strings turn labels into NULLs. Date arithmetic returns the wrong rows without an error. Searches that worked on ORACLE Text fail on day one. The amber items include locking behaviour, database code, sequences, system properties and report SQL. They cause visible problems, but only if nobody plans for them. Where are the fixes for each item explained? Every item links to the video and guide on moving from ORACLE to DB2, with ORACLE and DB2 code side by side, and the report items link to the video on BIRT and Cognos reports, with its SQL dialect cookbook. The watch-list is the bridge between what discovery finds and what the build team must change.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "The twenty-item watch-list",
+      "items": [
+       {
+        "t": "Empty strings"
+       },
+       {
+        "t": "Date arithmetic",
+        "at": "and where the"
+       },
+       {
+        "t": "Text search"
+       },
+       {
+        "t": "Locking"
+       },
+       {
+        "t": "Database code"
+       },
+       {
+        "t": "Sequences"
+       },
+       {
+        "t": "System properties"
+       },
+       {
+        "t": "Report SQL"
+       }
+      ],
+      "end": "The red items",
+      "start": "start"
+     },
+     {
+      "kind": "check",
+      "heading": "The silent killers",
+      "items": [
+       {
+        "t": "Empty strings: labels joined to NULL vanish on DB2"
+       },
+       {
+        "t": "Date arithmetic: wrong rows, no error"
+       },
+       {
+        "t": "Text search: ORACLE Text searches fail on day one"
+       },
+       {
+        "t": "Text search: fails on day one",
+        "at": "Searches that worked"
+       }
+      ],
+      "start": "The red items",
+      "end": "The amber items"
+     },
+     {
+      "kind": "cards",
+      "heading": "Red vs amber",
+      "items": [
+       {
+        "t": "Behaviour: no error, wrong result / visible problem if unplanned"
+       },
+       {
+        "t": "Examples: empty strings, dates, text search / locking, database code, sequences, system properties, report SQL",
+        "at": "but only if"
+       }
+      ],
+      "start": "The amber items",
+      "end": "Where are the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Where are the fixes explained?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Where are the",
+      "end": "Every item links"
+     },
+     {
+      "kind": "cards",
+      "heading": "The twenty-item watch-list",
+      "items": [
+       {
+        "t": "The watch-list is the bridge",
+        "s": "blue"
+       }
+      ],
+      "start": "Every item links",
+      "end": "The watch-list is"
+     },
+     {
+      "kind": "cards",
+      "heading": "The twenty-item watch-list",
+      "items": [
+       {
+        "t": "From what discovery finds to what the build team changes",
+        "s": "blue"
+       }
+      ],
+      "start": "The watch-list is",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "Three discovery stories",
+   "bar": "Three discovery stories",
+   "narration": "The first story is about a rail maintenance company in our synthetic example, which has four hundred and ten reports. Two hundred and sixty have not run in a year, and the team wants to retire them all. One interview stops them: a safety compliance report runs once a year for the regulator, has no owner, and uses CONNECT BY over the location hierarchy. Two hundred and fifty-nine reports are retired, and the last one is rewritten with LOCANCESTOR and gets an owner. Report work falls by more than half. The second story starts with a database job the pack finds running every night at two. Nobody on the project knows it, but the DBA interview traces it: it writes stock levels to a file that a warehouse system collects. The warehouse team thought Maximo sent it. Without discovery, the warehouse would have stopped getting stock levels on the first night after go-live, and instead the feed becomes a proper Maximo publish channel before the move. The third story is forty-one thousand lines of database code in eighteen packages, a cost allocation engine built over a decade. Estimates to convert it range from eight to fourteen weeks, so the team changes the order. They upgrade on ORACLE first, keep the engine running unchanged, and plan the move to DB2 as a separate project, which protects the go-live date.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Three discovery stories",
+      "items": [
+       {
+        "t": "A rail maintenance company: 410 reports",
+        "s": "blue"
+       }
+      ],
+      "end": "Two hundred and",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "410 reports. 260 idle. 259 retired.",
+      "items": [
+       {
+        "t": "410",
+        "b": "Reports"
+       },
+       {
+        "t": "260",
+        "b": "Not run in a year"
+       },
+       {
+        "t": "259",
+        "b": "Retired"
+       },
+       {
+        "t": "1",
+        "b": "Rewritten with LOCANCESTOR, owner assigned"
+       }
+      ],
+      "start": "Two hundred and",
+      "end": "One interview stops"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: retire all 260",
+        "s": "red"
+       },
+       {
+        "t": "Fix: one yearly regulator report (CONNECT BY over locations) rewritten with LOCANCESTOR and given an owner",
+        "s": "green",
+        "at": "and uses CONNECT"
+       }
+      ],
+      "start": "One interview stops",
+      "end": "Report work falls"
+     },
+     {
+      "kind": "cards",
+      "heading": "Three discovery stories",
+      "items": [
+       {
+        "t": "Report work: down by half.",
+        "s": "blue"
+       }
+      ],
+      "start": "Report work falls",
+      "end": "The second story"
+     },
+     {
+      "kind": "cards",
+      "heading": "Three discovery stories",
+      "items": [
+       {
+        "t": "The 02:00 job nobody knew",
+        "s": "blue"
+       }
+      ],
+      "start": "The second story",
+      "end": "Nobody on the"
+     },
+     {
+      "kind": "flow",
+      "heading": "The 02:00 job nobody knew",
+      "nodes": [
+       {
+        "t": "Pack finds a job at 02:00 every night"
+       },
+       {
+        "t": "DBA interview traces it",
+        "at": "The warehouse team"
+       },
+       {
+        "t": "Writes stock levels to a file",
+        "at": "and instead the"
+       },
+       {
+        "t": "Warehouse system collects it"
+       },
+       {
+        "t": "Becomes a Maximo publish channel before the move"
+       }
+      ],
+      "start": "Nobody on the",
+      "end": "The third story"
+     },
+     {
+      "kind": "cards",
+      "heading": "41,000 lines. 18 packages. 8-14 weeks.",
+      "items": [
+       {
+        "t": "41000",
+        "b": "Lines of database code"
+       },
+       {
+        "t": "18",
+        "b": "Packages",
+        "at": "Estimates to convert"
+       },
+       {
+        "t": "8-14",
+        "b": "Conversion estimate (weeks)"
+       }
+      ],
+      "start": "The third story",
+      "end": "so the team"
+     },
+     {
+      "kind": "flow",
+      "heading": "Change the order, protect go-live",
+      "nodes": [
+       {
+        "t": "Maximo 7.6.1.2 on ORACLE"
+       },
+       {
+        "t": "Maximo Application Suite 9.2 on DB2",
+        "s": "blue",
+        "at": "and plan the"
+       },
+       {
+        "t": "Upgrade on ORACLE first"
+       },
+       {
+        "t": "Cost engine runs unchanged"
+       },
+       {
+        "t": "Move to DB2: a separate project"
+       }
+      ],
+      "start": "so the team",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "What discovery produces",
+   "bar": "What discovery produces",
+   "narration": "So what do you actually get at the end of five weeks? You get a migration backlog. Every report, every custom object, every piece of database code and every integration becomes one line. Each line has an origin, which is standard Maximo, an industry add-on, or custom. Each line has one of four decisions: retire, migrate as is, migrate and retest, or rework. Then it gets an effort estimate and a named owner. The most valuable decision is usually retire, because every item you retire before the move is one less thing to convert, test and support. Discovery also produces two pictures every steering group needs: the architecture before and after, and the data flows. The flows that touch the database directly, instead of going through the integration framework, are the ones that break when the database changes. A word on artificial intelligence, which can speed up discovery by classifying reports, drafting SQL rewrites and summarising long packages. Three rules keep it safe: no client data or proprietary schema in public AI services, a human reviews every rewrite, and nothing is accepted until it produces the same results as the original on real data, in a controlled environment.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "The discovery backlog: one line per item",
+      "items": [
+       {
+        "t": "Report"
+       },
+       {
+        "t": "Custom object",
+        "at": "every piece of"
+       },
+       {
+        "t": "Database package"
+       },
+       {
+        "t": "Integration"
+       }
+      ],
+      "end": "Each line has one",
+      "start": "start"
+     },
+     {
+      "kind": "check",
+      "heading": "Four decisions",
+      "items": [
+       {
+        "t": "Retire"
+       },
+       {
+        "t": "Migrate as is",
+        "at": "Then it gets"
+       },
+       {
+        "t": "Migrate and retest"
+       },
+       {
+        "t": "Rework"
+       },
+       {
+        "t": "Retire: one less thing to convert, test and support",
+        "at": "The most valuable"
+       }
+      ],
+      "start": "Each line has one",
+      "end": "Discovery also produces"
+     },
+     {
+      "kind": "cards",
+      "heading": "What discovery produces",
+      "items": [
+       {
+        "t": "Architecture before and after, and the data flows",
+        "s": "blue"
+       }
+      ],
+      "start": "Discovery also produces",
+      "end": "A word on"
+     },
+     {
+      "kind": "check",
+      "heading": "AI in discovery: three rules",
+      "items": [
+       {
+        "t": "No client data or proprietary schema in public AI services"
+       },
+       {
+        "t": "A human reviews every rewrite",
+        "at": "Three rules keep"
+       },
+       {
+        "t": "Accepted only when results match the original on real data, in a controlled environment"
+       }
+      ],
+      "start": "A word on",
+      "end": "a human reviews"
+     },
+     {
+      "kind": "cards",
+      "heading": "What discovery produces",
+      "items": [
+       {
+        "t": "A human reviews every rewrite",
+        "s": "blue"
+       }
+      ],
+      "start": "a human reviews",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "From findings to the decision",
+   "bar": "From findings to the decision",
+   "narration": "And that is the point of discovery: one decision, made well. In which order do you change the database and the application? Little database code and mostly portable SQL point to moving to DB2 first, on the same version, and then upgrading. An ORACLE licence renewal coming soon points the same way. A large database code estate, or many systems reading the database directly, points to upgrading on ORACLE first. A library full of reports nobody owns says retire and rationalise before either step. Five weeks still sounds long, so is it really worth it? Compare it with re-planning in month three, with a team already hired and a date already announced. Five weeks of discovery is the cheapest insurance a migration can buy. Write the decision down with its evidence and the date, so that when a sponsor asks why this order, you answer with a page of evidence, not an opinion.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "From findings to the decision",
+      "items": [
+       {
+        "t": "One decision, made well.",
+        "s": "blue"
+       }
+      ],
+      "end": "In which order",
+      "start": "start"
+     },
+     {
+      "kind": "flow",
+      "heading": "Which order?",
+      "nodes": [
+       {
+        "t": "Upgrade first: large code estate or many direct readers",
+        "at": "A large database"
+       },
+       {
+        "t": "Retire first: reports nobody owns",
+        "at": "A library full"
+       }
+      ],
+      "start": "In which order",
+      "end": "Five weeks still"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Five weeks still sounds long. Worth it?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Five weeks still",
+      "end": "Compare it with"
+     },
+     {
+      "kind": "cards",
+      "heading": "Five weeks now vs re-planning in month three",
+      "items": [
+       {
+        "t": "Team: not yet hired / already hired"
+       },
+       {
+        "t": "Date: not yet announced / already announced",
+        "at": "Five weeks of"
+       }
+      ],
+      "start": "Compare it with",
+      "end": "Write the decision"
+     },
+     {
+      "kind": "cards",
+      "heading": "From findings to the decision",
+      "items": [
+       {
+        "t": "A page of evidence, not an opinion",
+        "s": "blue"
+       }
+      ],
+      "start": "Write the decision",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "10",
+   "chapter": "Close",
+   "bar": "Close",
+   "narration": "Three takeaways close this episode. Run the read-only pack first. Have the ten conversations, and end each one with the same question. Let the evidence decide the order of the move. The article on the topic page at scaitechs.com has the full guide, with the sample queries and the watch-list, and SCAITECHS will cover moving your BIRT and Cognos reports to DB2 in the next episode.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Three takeaways",
+      "items": [
+       {
+        "t": "Run the read-only pack first"
+       },
+       {
+        "t": "Have the ten conversations, end each with the same question"
+       },
+       {
+        "t": "Let the evidence decide the order"
+       },
+       {
+        "t": "Ten conversations, one closing question",
+        "at": "Have the ten"
+       },
+       {
+        "t": "Evidence decides the order",
+        "at": "Let the evidence"
+       }
+      ],
+      "end": "The article on",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close",
+      "items": [
+       {
+        "t": "scaitechs.com: full guide, sample queries, watch-list",
+        "s": "blue"
+       }
+      ],
+      "start": "The article on",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "11",
+   "chapter": "Next",
+   "narration": "This video gives general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice. All companies, people, sites and figures are synthetic. The presenter and voice are AI-generated, so always validate with the vendor's documentation and your own testing. Thanks for watching, and see you in the next episode.",
+   "visual": {
+    "kind": "end",
+    "title": "Pre-Migration Discovery",
+    "subtitle": "Read the full guide at www.scaitechs.com",
+    "next": "Watch the whole series in the playlist"
+   },
+   "notes": "End card: author block, guide link, next title (no episode number), AI-presenter notice, disclaimer."
+  }
+ ]
+}""")
+FLAGS = json.loads(r"""{}""")
