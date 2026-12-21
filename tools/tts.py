@@ -88,7 +88,10 @@ def it_terms(t):
     return "".join(parts)
 
 
-def lexicon(t):
+def lexicon(t, brand=None):
+    """brand: per-episode spoken company name (episode.json "brand_say"); default the house BRAND.
+    21 Dec 2026: the Moving to Maximo Application Suite 9.2 v3.1 scripts say "Sky Tecks" (final S)."""
+    BRAND = brand or globals()["BRAND"]
     t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
     t = it_terms(t)
     t = re.sub(r'(<sub\s+alias=")([^"]*)("\s*>)', lambda m: m.group(1) + re.sub(r"(?i)sky[- ]?techs?", BRAND, m.group(2)) + m.group(3), t)
@@ -99,8 +102,17 @@ def lexicon(t):
     return t
 
 
+def brand_for(path):
+    """episode.json "brand_say" next to the ssml/ folder, if any (else None = house BRAND)."""
+    cfg = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(path))), "episode.json")
+    try:
+        return json.load(open(cfg, encoding="utf-8")).get("brand_say")
+    except (OSError, ValueError):
+        return None
+
+
 def read_ssml(path):
-    return lexicon(open(path, encoding="utf-8").read())
+    return lexicon(open(path, encoding="utf-8").read(), brand_for(path))
 
 
 def spoken(path):
@@ -340,7 +352,7 @@ def synth_gemini(ssml_path, mp3_path, voice):
     if not key:
         raise GeminiQuotaExhausted("GEMINI_API_KEY not set")
     body = json.dumps({
-        "contents": [{"parts": [{"text": GEMINI_STYLE + gemini_text(ssml_path)}]}],
+        "contents": [{"parts": [{"text": GEMINI_STYLE.replace("'Sky Teck' is two words, 'sky' and 'tech'", f"'{brand_for(ssml_path) or BRAND}' is two words, 'sky' and '{(brand_for(ssml_path) or BRAND).split()[-1].lower()}'") + gemini_text(ssml_path)}]}],
         "generationConfig": {"responseModalities": ["AUDIO"],
                              "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}},
     }).encode("utf-8")

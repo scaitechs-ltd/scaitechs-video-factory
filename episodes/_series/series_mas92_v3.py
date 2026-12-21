@@ -134,7 +134,7 @@ def build_v3(here, ep, flags=None):
     p = os.path.join(here, "episode.json")
     e = json.load(open(p, encoding="utf-8"))
     e.update({"engine": "gemini", "presenter": f"gemini:{cfg['VOICE']}", "theme": "maximo", "max_seconds": 900,
-              "presenter_name": name, "presenter_config": "episodes/_series/presenter_solution_architecture.json",
+              "presenter_name": name, "brand_say": "Sky Tecks", "presenter_config": "episodes/_series/presenter_solution_architecture.json",
               "presenter_status": {"name": cfg.get("PRESENTER_NAME_STATUS"), "voice": cfg.get("VOICE_STATUS")},
               "sources": ep.get("sources", {})})
     if flags:
