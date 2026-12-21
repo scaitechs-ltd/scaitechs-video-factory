@@ -151,6 +151,19 @@ def convert(text, rules):
     return "".join(disp), "".join(ssml), "".join(spk), omap
 
 
+HOST = "Ada"
+GUEST_VOICES = {"FRENCH CHALLENGER": "Puck", "SPANISH CHALLENGER": "Leda"}   # provisional, as the scene plans state
+
+
+def speaker_of(label):
+    """Script label -> TTS speaker: presenter lines (NARRATION, ADA) are the host; challengers keep their placeholder."""
+    if label and "CHALLENGER" in label:
+        return label.strip("[]")
+    if label == "QUESTION":
+        return "CHALLENGER"
+    return HOST
+
+
 # ---------------------------------------------------------------- cue file parsing
 CUE_RX = re.compile(r"^\[\[(.*)\]\]\s*$")
 SPEAK_RX = re.compile(r"^\*\*(NARRATION|ADA|MEI|MARK|\[FRENCH CHALLENGER\]|\[SPANISH CHALLENGER\]|CHALLENGER|QUESTION):\*\*\s*(.*)$")
@@ -478,12 +491,17 @@ def build(here, cues_file, script_file=None, presenter="ADA", folder_code=None):
         for m in re.finditer(bad, public):
             problems.append(f"public text: {why}: ...{public[max(0, m.start() - 40):m.end() + 20]}...")
     # ---- outputs: script.md, timings, ssml, spec, episode.json
-    part, words, assign = 1, 0, []
+    # parts: title section alone, then at most ~PART_WORDS words, and never two different challengers in one part
+    # (Gemini multi-speaker TTS takes two voices per request: the presenter and one guest)
+    part, words, assign, guests = 1, 0, [], set()
     for k, s in enumerate(secs):
         wc = len(s["narration"].split())
-        if (k == 1 and secs[0]["title_section"]) or (k > 0 and words + wc > PART_WORDS):
-            part += 1; words = 0
-        words += wc; assign.append(part)
+        g = {speaker_of(w) for w, *_ in s["turns"]} - {HOST}
+        if len(g) > 1:
+            problems.append(f"{s['id']}: two different challengers in one section ({sorted(g)}): split needed for two-voice TTS")
+        if (k == 1 and secs[0]["title_section"]) or (k > 0 and (words + wc > PART_WORDS or len(guests | g) > 1)):
+            part += 1; words = 0; guests = set()
+        words += wc; guests |= g; assign.append(part)
     L = [f"# {doc['title']}", "",
          f"{series}. Version {version} (scene plan {os.path.basename(cues_file)}). Author: Flavio Negri (SCAITECHS LTD).", "",
          f"Presenter: Ada (AI-generated presenter, labelled as AI). Voice: tools/voices.json presenter {presenter} (Gemini TTS, free tier).",
@@ -515,8 +533,7 @@ def build(here, cues_file, script_file=None, presenter="ADA", folder_code=None):
             if a != p: continue
             body.append(f"    <!-- Section {s['id']}: {escape(s['chapter'])} -->")
             for who, d, x, sp in s["turns"]:
-                tag = f"<!-- {who} --> " if who and "CHALLENGER" in who or who in ("QUESTION",) else ""
-                body.append(f"    {tag}<p>{x.strip()}</p>")
+                body.append(f'    <p speaker="{speaker_of(who)}">{x.strip()}</p>')
             body.append('    <break time="600ms"/>')
         lead = '    <mstts:silence type="Leading-exact" value="400ms"/>\n' if p == 1 else ""
         xml = (f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="en-GB">\n'
@@ -543,6 +560,8 @@ def build(here, cues_file, script_file=None, presenter="ADA", folder_code=None):
     json.dump({"name": name, "title": doc["title"], "spec": "spec.json", "script": "script.md", "timings": "timings_est.json",
                "ssml_dir": "ssml", "audio_dir": "audio", "parts": f"audio/{parts_name}_part{{n}}.mp3", "max_seconds": 900,
                "series": series, "presenter": presenter, "engine": "gemini", "theme": doc["theme"],
+               "narration_locked": True, "brand_say": "Sky Tecks", "gemini_presenter": HOST,
+               "gemini_speakers": {k: v for k, v in GUEST_VOICES.items()},
                "source": os.path.relpath(cues_file, here), "section": "Ada (Area 1, CAFM and EAM)"},
               open(os.path.join(here, "episode.json"), "w"), indent=1, ensure_ascii=False)
     res = {"name": name, "sections": len(secs), "parts": nparts, "words": words_total,

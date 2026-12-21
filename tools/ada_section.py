@@ -18,7 +18,8 @@ Checks per episode (all must pass):
   5 anchors    every scene and build step resolves in the renderer (renderer/render.py build())
   6 length     estimated runtime (145 wpm + sentence pauses + 20 s end hold) between 10:00 and 15:30; warning outside
                10:30-14:30: measure after narration (render_episode.py refuses anything over 15:00)
-  7 voice cfg  presenter ADA exists in tools/voices.json with engine gemini and no fallback voice
+  7 voice cfg  presenter ADA exists in tools/voices.json with engine gemini, strict (no fallback voice)
+  8 speakers   every SSML part builds a valid Gemini request (Ada + at most one challenger voice, from episode.json)
 """
 import glob, json, os, re, sys
 
@@ -119,8 +120,18 @@ def check_one(folder, code, res=None):
     put("1_words", a == raw, "identical" if a == raw else "; ".join(diff_words(a, raw)))
     cfg = json.load(open(os.path.join(here, "episode.json")))
     ssml = sorted(glob.glob(os.path.join(here, "ssml", "*.ssml")), key=lambda f: int(re.search(r"part(\d+)", f).group(1)))
-    sent = words(" ".join(tts.gemini_text(f) for f in ssml))
+    tts.apply_episode_settings(cfg)
+    sent_txt, bad_req = [], []
+    for f in ssml:
+        turns = tts.gemini_turns(f)
+        sent_txt.append(" ".join(t for _, t in turns) if turns else tts.gemini_text(f))
+        try:   # the exact request tools/tts.py will send (presenter + at most one challenger voice per part)
+            tts.gemini_request(f, "VOICE", None, cfg.get("gemini_speakers"), cfg.get("gemini_hints"))
+        except ValueError as e:
+            bad_req.append(str(e)[:120])
+    sent = words(" ".join(sent_txt))
     put("2_voice", sent == b, "identical" if sent == b else "; ".join(diff_words(b, sent)))
+    put("8_speakers", not bad_req, "; ".join(bad_req) or "every part: Ada plus at most one challenger voice")
     caps = open(os.path.join(here, "script.md"), encoding="utf-8").read()
     left = [m for rx in SPOKEN_LEFT_IN_CAPTIONS for m in re.findall(rx, caps)]
     put("3_captions", not left, ", ".join(sorted(set(left))) or "written forms only")
@@ -140,7 +151,7 @@ def check_one(folder, code, res=None):
     put("6_length", 600 <= sec <= 930, f"{res['est']} estimated" + (" (near the 14:30 cap: measure after narration)" if sec > 870 else "")
         + (" (near the 10:00 floor: measure after narration)" if sec < 630 else ""))
     v = json.load(open(os.path.join(ROOT, "tools", "voices.json")))["presenters"].get(cfg.get("presenter"), {})
-    put("7_voice_cfg", v.get("engine") == "gemini" and "fallback" in v and v.get("fallback") is None,
+    put("7_voice_cfg", v.get("engine") == "gemini" and v.get("strict") is True and v.get("fallback") is None,
         f"presenter {cfg.get('presenter')}, gemini_voice {v.get('gemini_voice')!r}")
     return r
 

@@ -4,9 +4,10 @@ name: Ada section - narrate and render (Gemini free tier)
 # THE ONE ACTION: when Flavio has chosen Ada's voice, change tools/voices.json presenters.ADA.gemini_voice from "TBD" to
 # the chosen Gemini voice name and push branch remake/ada-v3. This workflow then:
 #   1. validates every episode (tools/ada_section.py check: word for word, captions, public text, anchors, length),
-#   2. records the narration one episode after another with Gemini TTS, free tier only (tools/tts.py; no billing, no batch,
-#      no fallback voice). Each finished episode is committed to the branch at once; when the daily free quota runs out the
-#      run stops cleanly and the next run (Run workflow, same branch) continues where it stopped,
+#   2. records the narration one episode after another with Gemini TTS, free tier only (tools/tts.py strict mode; no billing,
+#      no batch, no fallback voice; challengers [FRENCH/SPANISH CHALLENGER] with their provisional voices Puck/Leda through
+#      Gemini two-speaker TTS). Recorded parts are committed to the branch at once; when the daily free quota runs out the
+#      run stops cleanly (exit 75) and the next run (Run workflow, same branch) continues where it stopped,
 #   3. renders every episode whose narration is complete (renderer/render_episode.py), keeps MP4 + SRT as 30-day artifacts
 #      and commits captions and measured timings to the branch.
 # It never publishes, uploads, merges or pushes to main. While the voice is "TBD" it validates and stops.
@@ -74,16 +75,16 @@ jobs:
           B="${{ github.ref_name }}"
           for e in ${{ steps.eps.outputs.list }}; do
             echo "::group::$e"
-            if ! python3 tools/tts.py "episodes/$e" --force; then
-              echo "::warning::$e not recorded (most likely the daily free quota): stopping here; run again after the reset to continue"
-              echo "::endgroup::"; break
-            fi
-            git add -A "episodes/$e/audio"
+            set +e; python3 tools/tts.py "episodes/$e" --force; rc=$?; set -e
+            # strict Gemini presenter: parts are kept as they are recorded, so commit whatever exists, even after a stop
+            git add -A "episodes/$e/audio" 2>/dev/null || true
             if ! git diff --cached --quiet; then
               git commit -qm "Ada section: narration for $e [tts]"
               for i in 1 2 3 4 5 6; do git pull -q --rebase origin "$B" && git push -q origin "HEAD:$B" && break; sleep $((i*5)); done
             fi
             echo "::endgroup::"
+            if [ $rc -eq 75 ]; then echo "::notice::Gemini free tier used up for today at $e: run this workflow again after the reset (it carries on)"; break; fi
+            if [ $rc -ne 0 ]; then echo "::error::$e: tts.py failed (exit $rc)"; exit $rc; fi
           done
       - name: Pronunciation gate (listening check, warning only)
         if: ${{ !startsWith(steps.voice.outputs.voice, 'TBD') && github.event.inputs.render_only != 'true' }}
