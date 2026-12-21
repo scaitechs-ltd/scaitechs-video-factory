@@ -396,6 +396,11 @@ def main():
     a = ap.parse_args()
 
     cfg = load_json(os.path.join(a.episode, "episode.json"), {})
+    # 21 Dec 2026: a presenter whose voice is still "TBD" in tools/voices.json (Ada) is never recorded in a stand-in voice.
+    _p = load_json(VOICES, {}).get("presenters", {}).get(cfg.get("presenter") or "", {})
+    if str(_p.get("voice", "")).upper() == "TBD" and not a.voice:
+        raise SystemExit(f"{a.episode}: presenter {cfg.get('presenter')} has no narration voice yet "
+                         "(tools/voices.json presenters.%s.voice = TBD). Choose the voice first." % cfg.get("presenter"))
     files = sorted(glob.glob(os.path.join(a.episode, "ssml", "*.ssml")))
     if not files: raise SystemExit(f"no SSML files in {a.episode}/ssml")
     allfiles = files
