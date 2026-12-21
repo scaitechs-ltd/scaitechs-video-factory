@@ -9,6 +9,7 @@ on:
       - "Narration queue (Gemini free tier only; previews, nothing published)"
       - "Record narration (Azure TTS, Kokoro fallback)"
       - "Render video"
+      - "Azure narration of all episodes (ADA, MARK, MEI; previews only, nothing published)"
       - "Ada section - narrate and render (Gemini free tier)"
     types: [completed]
   workflow_dispatch:
@@ -27,7 +28,7 @@ concurrency:
 
 jobs:
   preview:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:

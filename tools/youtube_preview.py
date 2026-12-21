@@ -36,6 +36,8 @@ def main(folder, run_id):
         name = os.path.splitext(os.path.basename(f))[0]
         if NOT_EN.search(name):
             print(f"- {name}: not English, skipped"); continue
+        if "bsad" in name.lower():
+            print(f"- {name}: Building Safety not approved yet, skipped"); continue
         size = os.path.getsize(f)
         if state.get(name, {}).get("bytes") == size:
             print(f"- {name}: already on YouTube {state[name]['url']}"); continue
