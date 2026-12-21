@@ -182,16 +182,21 @@ AZURE_HARD_CAP = int(os.environ.get("AZURE_TTS_HARD_CAP", "1500000"))
 AZURE_SPEAKERS = {}          # speaker name in <p speaker="..."> -> Azure voice (voices.json "azure_speakers" + episode.json)
 
 
+def _wrap_tag(inner, open_, close):
+    """Wrap the content of each <p> (or the whole voice content when it has no <p>) in open_ ... close."""
+    if '<p' in inner:
+        return re.sub(r'(<p\b[^>]*>)(.*?)(</p>)', lambda m: m.group(1) + open_ + m.group(2) + close + m.group(3), inner, flags=re.S)
+    lead = re.match(r'\s*(?:<mstts:silence[^>]*/>\s*)*', inner).group(0)    # mstts:silence must stay a child of <voice>
+    return lead + open_ + inner[len(lead):] + close
+
+
 def _wrap_lang(inner, lang):
     """Azure multilingual voices: the text to read in another language goes inside <lang xml:lang="..">. <lang> holds
     text (not <p>), so each paragraph's content is wrapped; a voice without paragraphs has its whole content wrapped."""
-    if '<p' in inner:
-        return re.sub(r'(<p\b[^>]*>)(.*?)(</p>)', lambda m: f'{m.group(1)}<lang xml:lang="{lang}">{m.group(2)}</lang>{m.group(3)}',
-                      inner, flags=re.S)
-    return f'<lang xml:lang="{lang}">{inner}</lang>'
+    return _wrap_tag(inner, f'<lang xml:lang="{lang}">', "</lang>")
 
 
-def azure_ssml(ssml_path, voice, lang=None, speakers=None, host=None):
+def azure_ssml(ssml_path, voice, lang=None, speakers=None, host=None, rate=None):
     """The SSML document sent to Azure for one part (21 Dec 2026, all presenters on Azure).
     - Azure scripts (<voice name="...">): the voice name is replaced by the presenter's voice.
     - v3 scene plans written for Gemini (<p speaker="..."> turns, no <voice>): consecutive turns are grouped into
@@ -240,6 +245,11 @@ def azure_ssml(ssml_path, voice, lang=None, speakers=None, host=None):
         inner = "\n".join(f'<voice name="{v}">{x}</voice>' for v, x in groups)
     else:
         inner = f'<voice name="{voice}">{inner}</voice>'
+    if rate:
+        # 21 Dec 2026 (Flavio): calm, clear delivery, presenter's "azure_rate" (e.g. "-5%") on the presenter's voice only
+        inner = re.sub(r'(<voice name="' + re.escape(voice) + r'">)(.*?)(</voice>)',
+                       lambda vm: vm.group(1) + _wrap_tag(vm.group(2), f'<prosody rate="{rate}">', "</prosody>") + vm.group(3),
+                       inner, flags=re.S)
     if lang and not lang.lower().startswith("en"):
         inner = re.sub(r'(<voice\b[^>]*>)(.*?)(</voice>)', lambda vm: vm.group(1) + _wrap_lang(vm.group(2), lang) + vm.group(3),
                        inner, flags=re.S)
@@ -247,9 +257,9 @@ def azure_ssml(ssml_path, voice, lang=None, speakers=None, host=None):
     return head + inner + tail
 
 
-def synth_azure(ssml_path, mp3_path, key, region, voice=None, lang=None):
+def synth_azure(ssml_path, mp3_path, key, region, voice=None, lang=None, rate=None):
     url = f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1"
-    body = azure_ssml(ssml_path, voice or AZURE_VOICE, lang).encode("utf-8")
+    body = azure_ssml(ssml_path, voice or AZURE_VOICE, lang, rate=rate).encode("utf-8")
     if azure_used() + len(body) > AZURE_HARD_CAP:
         raise SystemExit(f"{ssml_path}: Azure spending cap reached ({azure_used()} of {AZURE_HARD_CAP} characters this "
                          f"month). Nothing sent. Raising the cap needs Flavio's OK.")
@@ -649,10 +659,13 @@ def main():
     allfiles = files
     if not a.all:
         files = current_parts(a.episode, files, cfg)
-    audio = a.out_dir or os.path.join(a.episode, "audio")
+    _lang = a.lang or cfg.get("language")
+    _sub = [_lang] if _lang and not _lang.lower().startswith("en") else []
+    # 21 Dec 2026: non-English narration goes to audio/<lang>/ (own hashes file), never over the English MP3s
+    audio = a.out_dir or os.path.join(a.episode, "audio", *_sub)
     os.makedirs(audio, exist_ok=True)
     mp3 = lambda f, d=audio: os.path.join(d, os.path.splitext(os.path.basename(f))[0] + ".mp3")
-    hashes_path = os.path.join(a.episode, "audio", ".tts_hashes.json")
+    hashes_path = os.path.join(a.episode, "audio", *_sub, ".tts_hashes.json")
     hashes = {} if a.out_dir else load_json(hashes_path, {})
 
     # Episodes with a presenter default to "auto": Azure first while the allowance covers the episode.
@@ -670,8 +683,10 @@ def main():
     # episode.json engine still says ("gemini" in older files): never Gemini, never Kokoro, never a mix inside an episode.
     azure_only = False
     _p = cast.get("presenters", {}).get(kvoice, {})
+    arate = None
     if _p.get("azure_voice") and (_p.get("engine") == "azure") and a.engine in (None, "azure"):
         avoice, engine, azure_only = _p["azure_voice"], "azure", True
+        arate = _p.get("azure_rate")
 
     # Gemini presenters (G1/G2): engine gemini, Kokoro blend named in "fallback" when the free quota runs out.
     # --voice gemini:<Name> records a Gemini sample with that prebuilt voice.
@@ -709,6 +724,8 @@ def main():
 
     def tag(eng):
         t = f"{eng}:{avoice if eng == 'azure' else (gvoice if eng == 'gemini' else kvoice)}"
+        if eng == "azure" and arate:
+            t += f"~{arate}"          # a rate change re-records the part
         return t + (f"@{lang}" if eng == "azure" and lang and not lang.lower().startswith("en") else "")
 
     # Work out what needs recording before choosing the engine, so the choice covers the whole episode.
@@ -795,18 +812,18 @@ def main():
     sent = 0
     for f, h in pending(engine):
         out = mp3(f)
-        same = [g for g in allfiles if g != f and os.path.exists(mp3(g, os.path.join(a.episode, "audio")))
+        same = [g for g in allfiles if g != f and os.path.exists(mp3(g, os.path.join(a.episode, "audio", *_sub)))
                 and spoken(g) == spoken(f)
                 and hashes.get(os.path.basename(mp3(g)), {}).get("engine") == tag(engine)]
         if same:
             if not a.dry_run:
-                shutil.copyfile(mp3(same[0], os.path.join(a.episode, "audio")), out)
+                shutil.copyfile(mp3(same[0], os.path.join(a.episode, "audio", *_sub)), out)
                 hashes[os.path.basename(out)] = {"hash": h, "engine": tag(engine)}
             print(f"copy (same text as {os.path.basename(same[0])}): {out}", flush=True); continue
         n_chars = len(spoken(f))
         if a.dry_run:
             if engine == "azure":
-                body = azure_ssml(f, avoice, lang)     # proves the Azure document builds (speakers, voices, language)
+                body = azure_ssml(f, avoice, lang, rate=arate)     # proves the Azure document builds (speakers, voices, language)
                 vs = sorted(set(re.findall(r'<voice name="([^"]+)"', body)))
                 print(f"would record {out} with {tag(engine)} ({n_chars} SSML characters; voices {', '.join(vs)})")
                 if a.show_ssml:
@@ -816,7 +833,7 @@ def main():
             sent += n_chars if engine == "azure" else 0
             continue
         if engine == "azure":
-            n = synth_azure(f, out, key, region, avoice, lang)
+            n = synth_azure(f, out, key, region, avoice, lang, arate)
             sent += n_chars
             if not a.out_dir:
                 add_azure_usage(n_chars)
