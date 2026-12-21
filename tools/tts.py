@@ -99,6 +99,14 @@ def lexicon(t):
     return t
 
 
+def apply_episode_settings(cfg):
+    """21 Dec 2026, v3 sections: episode.json "brand_say" (how the company name is said, e.g. "Sky Tecks" as the final
+    scripts write it) and "gemini_presenter" (speaker name of the presenter's turns). Defaults keep earlier episodes as they were."""
+    global BRAND
+    BRAND = cfg.get("brand_say") or "Sky Teck"
+    PRESENTER_SPEAKER[0] = cfg.get("gemini_presenter") or "Mei"
+
+
 def read_ssml(path):
     return lexicon(open(path, encoding="utf-8").read())
 
@@ -292,6 +300,7 @@ def synth_kokoro(ssml_path, mp3_path, voice, speed=None):
 # model), so one request = one narration part, models are tried in order, and when the daily quota runs out the
 # whole episode falls back to the presenter's Kokoro blend (parts are recorded to a temp folder first, so engines
 # are never mixed inside a video).
+GEMINI_MODELS_OVERRIDE = []   # 21 Dec 2026: per presenter (tools/voices.json "gemini_models"), best free-tier model first
 GEMINI_TTS_MODELS = [m for m in os.environ.get("GEMINI_TTS_MODELS", "gemini-2.5-flash-preview-tts,gemini-3.1-flash-tts-preview").split(",") if m]
 # IT dictionary terms as plain respellings the model reads correctly (keyed by the IPA used in IT_TERMS)
 GEMINI_SAY = {
@@ -352,6 +361,9 @@ class GeminiQuotaExhausted(Exception):
 
 _GEMINI_LAST = [0.0]
 
+PRESENTER_SPEAKER = ["Mei"]   # name of the presenter's turns in <p speaker="..."> (episode.json "gemini_presenter"; Mei by default)
+
+
 def gemini_request(ssml_path, voice, style=None, speakers=None, hints=None):
     """Request body for one part. Single voice by default; with <p speaker="..."> turns and a second speaker in the
     part (v3 scene plans: Mei + one challenger), Gemini multi-speaker TTS with two prebuilt voices."""
@@ -369,7 +381,8 @@ def gemini_request(ssml_path, voice, style=None, speakers=None, hints=None):
         return {"contents": [{"parts": [{"text": style_txt + gemini_text(ssml_path)}]}],
                 "generationConfig": {"responseModalities": ["AUDIO"],
                                      "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
-    others = sorted({sp for sp, _ in turns if sp != "Mei"})
+    host = PRESENTER_SPEAKER[0]
+    others = sorted({sp for sp, _ in turns if sp != host})
     if len(others) > 1:
         raise ValueError(f"{os.path.basename(ssml_path)}: more than two speakers in one part ({others})")
     if not others:
@@ -383,12 +396,12 @@ def gemini_request(ssml_path, voice, style=None, speakers=None, hints=None):
     who = {"FRENCH CHALLENGER": "a young French man with a light French accent",
            "SPANISH CHALLENGER": "a young Spanish woman with a light Spanish accent"}.get(guest, "a viewer")
     txt = (style_txt.replace("TRANSCRIPT:\n", "") +
-           f"This is a conversation. Mei is the presenter described above. Guest is {who}, asking a short, curious question "
+           f"This is a conversation. {host} is the presenter described above. Guest is {who}, asking a short, curious question "
            "in English. Each line starts with the speaker's name: never read the names aloud.\n\nTRANSCRIPT:\n" +
-           "\n".join(f"{'Mei' if sp == 'Mei' else 'Guest'}: {t}" for sp, t in turns))
+           "\n".join(f"{host if sp == host else 'Guest'}: {t}" for sp, t in turns))
     return {"contents": [{"parts": [{"text": txt}]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [
-                {"speaker": "Mei", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
+                {"speaker": host, "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
                 {"speaker": "Guest", "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": gvoice}}}]}}}}
 
 
@@ -400,7 +413,7 @@ def synth_gemini(ssml_path, mp3_path, voice, style=None, speakers=None, hints=No
         raise GeminiQuotaExhausted("GEMINI_API_KEY not set")
     body = json.dumps(gemini_request(ssml_path, voice, style, speakers, hints)).encode("utf-8")
     last_err = ""
-    for model in GEMINI_TTS_MODELS:
+    for model in (GEMINI_MODELS_OVERRIDE or GEMINI_TTS_MODELS):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         for attempt in range(4):
             wait = 21 - (time.time() - _GEMINI_LAST[0])          # free tier: about 3 requests per minute
@@ -451,6 +464,7 @@ def main():
     a = ap.parse_args()
 
     cfg = load_json(os.path.join(a.episode, "episode.json"), {})
+    apply_episode_settings(cfg)
     files = sorted(glob.glob(os.path.join(a.episode, "ssml", "*.ssml")))
     if not files: raise SystemExit(f"no SSML files in {a.episode}/ssml")
     allfiles = files
@@ -480,6 +494,11 @@ def main():
         gvoice = pres.get("gemini_voice"); kvoice = pres.get("fallback", "M3")
         if engine in ("auto", "gemini", "azure"):
             engine = "gemini"
+        # 21 Dec 2026: a section presenter whose voice is not chosen yet carries gemini_voice "TBD" (Ada): never record
+        if not gvoice or str(gvoice).upper().startswith("TBD"):
+            raise SystemExit(f"Presenter {cfg.get('presenter')}: voice not chosen yet "
+                             f"(tools/voices.json gemini_voice = {gvoice!r}). Nothing recorded.")
+        GEMINI_MODELS_OVERRIDE[:] = pres.get("gemini_models") or []
     elif engine == "gemini":
         gvoice = "Sadaltager" if sex != "female" else "Erinome"
     gstyle = cfg.get("gemini_style") or pres.get("style")
