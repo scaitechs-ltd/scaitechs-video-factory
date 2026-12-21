@@ -168,7 +168,7 @@ def anchor(narr, off, minw=3, maxw=9):
     return None
 
 
-def scene_visual(sc, payload, chapter, narr, notes):
+def _scene_visual(sc, payload, chapter, narr, notes):
     cue = sc["cue"]; kind = cue["_kind"]; sid = cue.get("id", "")
     heading = screen(cue.get("text")) or chapter
     p = payload.get(sid) or {}
@@ -224,6 +224,27 @@ def scene_visual(sc, payload, chapter, narr, notes):
         v["note"] = note
     if cue.get("illustrative") == "true" and vk == "cards" and "note" not in v:
         v["note"] = "Illustrative values"
+    return v
+
+
+# ---------------------------------------------------------------- v3 pass-through (22 Dec 2026)
+# The visual above is the old card/flow/check/code preview. The v3 engine (renderer/v3, plan built by
+# tools/cues_v3_plan.py) needs the cue's own instructions, so they ride along untouched under "v3cue"
+# instead of being dropped: photo, broll, motion, beats, pip, lower_third, sfx, hold, wipe/chapter, ...
+V3_PASS = ("photo", "broll", "kw", "src", "motion", "beats", "pip", "slot", "lower_third", "sfx", "hold", "chapter",
+           "layout", "illustrative", "tag", "who", "fix", "from", "to", "steps", "items", "cols", "rows", "main", "label", "text")
+
+
+def v3cue(cue, kind=None):
+    out = {k: cue[k] for k in V3_PASS if cue.get(k) not in (None, "")}
+    if kind: out["kind"] = kind
+    out["wipe"] = kind == "chapter_wipe" or cue.get("_kind") == "chapter_wipe"
+    return out
+
+
+def scene_visual(sc, payload, chapter, narr, notes):
+    v = _scene_visual(sc, payload, chapter, narr, notes)
+    v["v3cue"] = v3cue(sc["cue"], sc["cue"].get("_kind"))
     return v
 
 
