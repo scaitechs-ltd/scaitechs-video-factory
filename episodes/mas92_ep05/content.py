@@ -1,176 +1,1065 @@
-# Episode 5 content: Choosing the Maximo Database on Azure.
-# Source of truth: Guide05_Azure_Database_Options_Maximo_MAS92 v1.1 (scaitechs.com, Guides).
-# Narration = captions. Items the guide marks "to be confirmed" are left out or phrased as "confirm with IBM".
-from series_mas92_extra import add_disclaimer, ep_meta, title_sec, end_sec, fits_visual
-
-EP = ep_meta(5, "Guide 05 'Choosing the Target Database on Microsoft Azure when Moving Maximo 7.6 to Maximo Application Suite 9.2' v1.1 (scaitechs.com, Guides)", version="1.2", narration="1.1")
-EP["sections"] = [
- title_sec(5),
-
- {"id": "01", "chapter": "Hook", "narration":
-  "Which database should Maximo Manage use on Azure? There are at least eight candidates, and they are not equal. "
-  "Some are tested and supported. Some are supported engines on a hosting model nobody has named. One is simply not supported. "
-  "This episode sorts them, and gives you a decision tree you can use in a design workshop.",
-  "visual": {"kind": "cards", "heading": "Eight candidates, not equal", "items": [
-     {"t": "Tested and supported", "b": "Named by Microsoft or IBM", "s": "green", "at": "Some are tested and supported"},
-     {"t": "Confirm with IBM", "b": "Supported engine, unnamed hosting model", "s": "amber", "at": "Some are supported engines"},
-     {"t": "Not supported", "b": "Do not design on it", "s": "red", "at": "One is simply not supported"}]}},
-
- {"id": "02", "chapter": "Where This Episode Fits", "bar": "Where it fits", "narration":
-  "Here is where this episode fits. On the left is on-premises Maximo 7.6, on Oracle, SQL Server or DB2. "
-  "In the middle is the migration path, where the database and hosting are chosen. On the right is Maximo Application Suite 9.2 on Azure. "
-  "This episode covers the choice of the Manage database on Azure, and what it means for reporting and integration.",
-  "visual": fits_visual(1, "This episode: the database on Azure", "Options · support status · decision tree · migration impact · Microsoft Fabric",
-                        "On the left is on-premises Maximo 7.6", "In the middle is the migration path", "On the right is Maximo Application Suite 9.2", "This episode covers the choice")},
-
- {"id": "03", "chapter": "Two IBM Rules", "narration":
-  "Two IBM rules shape every decision. First, the database platform cannot change during the upgrade. "
-  "IBM lists upgrading from one database platform to another as unsupported, with Oracle to DB2 as its example. "
-  "Second, Maximo Manage supports the same database families as Maximo Asset Management: DB2, Oracle and SQL Server. "
-  "So the question on Azure is not which engine is supported. It is which hosting model of each engine is supported. "
-  "Generate the IBM software product compatibility report, the SPCR, for your exact Manage release, and save it with the decision. Repeat it at every release, because support statements change with each one.",
-  "visual": {"kind": "cards", "heading": "Two rules that shape every decision", "items": [
-     {"t": "Rule 1: no platform change", "b": "Not during the upgrade; Oracle to DB2 is IBM's example", "s": "red", "at": "First, the database platform cannot change"},
-     {"t": "Rule 2: three families", "b": "DB2, Oracle and SQL Server, as in Maximo Asset Management", "s": "green", "at": "Second, Maximo Manage supports"},
-     {"t": "The real question", "b": "Which hosting model of each engine? Keep the SPCR with the decision", "s": "navy", "at": "So the question on Azure"}]}},
-
- {"id": "04", "chapter": "The Options on Azure", "bar": "The options", "narration":
-  "Now the options. Azure SQL Database is not supported: Microsoft says so for Maximo Application Suite on Azure. "
-  "Azure SQL Managed Instance is tested and supported, according to Microsoft, but confirm the version and update policy in the SPCR. "
-  "DB2 through the Db2u operator inside OpenShift is documented by IBM. "
-  "SQL Server, DB2 or Oracle on Azure virtual machines use supported engines, but the hosting model is not named, so confirm it with IBM. "
-  "Oracle Database@Azure places Exadata inside Azure data centres. The Exadata service is the closest to Oracle on premises, but confirm support with IBM. "
-  "Avoid Autonomous Database, which the community reports is not supported.",
-  "visual": {"kind": "cards", "heading": "Database options for Manage on Azure", "cols": 3, "items": [
-     {"t": "Azure SQL Database", "b": "Not supported", "s": "red", "at": "Azure SQL Database is not supported"},
-     {"t": "Azure SQL Managed Instance", "b": "Tested and supported, per Microsoft; check SPCR", "s": "green", "at": "Azure SQL Managed Instance is tested"},
-     {"t": "Db2u in OpenShift", "b": "Documented by IBM", "s": "green", "at": "DB2 through the Db2u operator"},
-     {"t": "SQL Server, DB2, Oracle on VMs", "b": "Supported engines; confirm hosting with IBM", "s": "amber", "at": "on Azure virtual machines use supported engines"},
-     {"t": "Oracle Database@Azure", "b": "Exadata service: confirm with IBM", "s": "amber", "at": "Oracle Database@Azure places Exadata"},
-     {"t": "Autonomous Database", "b": "Avoid", "s": "red", "at": "Avoid Autonomous Database"}]}},
-
- {"id": "05", "chapter": "The Decision Tree", "narration":
-  "Use a decision tree in the design workshop. Is the source Oracle? If so, does the organisation want to keep Oracle as a strategic database? "
-  "If it does, Oracle on Azure virtual machines with Data Guard, or Oracle Database@Azure once IBM confirms support. "
-  "If not, choose the target family. A Microsoft-centric estate points to Azure SQL Managed Instance. "
-  "The IBM default with the lowest licence cost inside the suite points to DB2. Either way, the conversion is a separate project. "
-  "If the source is already DB2, keep DB2: Db2u in the cluster, or DB2 on virtual machines for an independent lifecycle. "
-  "If it is SQL Server, choose Managed Instance when IBM confirms the update policy, or SQL Server on virtual machines.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "flow", "heading": "Decision tree: Oracle source", "end": "If the source is already DB2", "nodes": [
-       {"t": "Source Oracle?", "b": "Yes: continue", "at": "Is the source Oracle?"},
-       {"t": "Keep Oracle?", "b": "Strategic database, skills, licences", "at": "does the organisation want to keep Oracle"},
-       {"t": "Yes: Oracle on Azure", "b": "VMs with Data Guard; Database@Azure once IBM confirms", "s": "blue", "at": "Oracle on Azure virtual machines with Data Guard"},
-       {"t": "No: SQL MI or DB2", "b": "Microsoft-centric, or IBM default and lowest licence cost", "s": "blue", "at": "choose the target family"},
-       {"t": "Separate project", "b": "The conversion, before or after", "s": "amber", "at": "the conversion is a separate project"}]},
-     {"kind": "cards", "heading": "Decision tree: DB2 or SQL Server source", "start": "If the source is already DB2", "cols": 2, "items": [
-       {"t": "DB2 source: keep DB2", "b": "Db2u in the cluster, or VMs for an independent lifecycle", "s": "green", "at": "If the source is already DB2"},
-       {"t": "SQL Server source", "b": "Managed Instance if IBM confirms the update policy; otherwise VMs", "s": "green", "at": "If it is SQL Server"}]}]}},
-
- {"id": "06", "chapter": "Migration Impact", "narration":
-  "When the platform does change, there are two variants. Convert first, on Maximo 7.6, then upgrade. Or upgrade first on the existing platform, then convert. "
-  "Practitioners judge the risks to be similar. The deciding factors are usually end-of-support dates, the age of the source database and where the team's skills are strongest. "
-  "The effort differs sharply by pair. Oracle to Oracle, and SQL Server to Managed Instance, are low to medium. "
-  "Oracle to SQL Server, Oracle to DB2 and SQL Server to DB2 are high. "
-  "They involve data types, case sensitivity, sequences, and SQL hidden in metadata and reports. Oracle to DB2 also means rewriting PL/SQL.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "Two variants of a platform change", "end": "The effort differs sharply", "cols": 3, "items": [
-       {"t": "Convert first", "b": "On Maximo 7.6, then upgrade", "at": "Convert first"},
-       {"t": "Upgrade first", "b": "On the existing platform, then convert", "at": "Or upgrade first"},
-       {"t": "Deciding factors", "b": "Support dates · source age · team skills", "s": "navy", "at": "The deciding factors"}]},
-     {"kind": "cards", "heading": "Effort by source and target", "start": "The effort differs sharply", "cols": 3, "items": [
-       {"t": "Low to medium", "b": "Oracle to Oracle · SQL Server to Managed Instance", "s": "green", "at": "are low to medium"},
-       {"t": "High", "b": "Oracle to SQL Server · Oracle to DB2 · SQL Server to DB2", "s": "red", "at": "SQL Server to DB2 are high"},
-       {"t": "Why high", "b": "Data types, case, sequences, hidden SQL; PL/SQL for DB2", "s": "amber", "at": "They involve data types"}]}]}},
-
- {"id": "07", "chapter": "Licensing, Resilience and Placement", "bar": "Licensing and resilience", "narration":
-  "Several considerations cut across every option. Licensing: Oracle virtual CPU counting, Azure Hybrid Benefit, and the DB2 entitlement in your own contract. "
-  "For Oracle on Azure, constrained virtual CPU sizes improve licence efficiency. "
-  "Resilience: plan zone and region recovery for the database, and for attachments, MongoDB and configuration too. "
-  "Placement: keep the database close to the Manage pods, and measure latency from the worker nodes. "
-  "Networking: use private endpoints, and keep subnets of /27 or larger for database services. "
-  "And collation: moving to or from SQL Server can create case-sensitivity collisions, so profile unique keys early.",
-  "visual": {"kind": "cards", "heading": "Cross-cutting considerations", "cols": 3, "items": [
-     {"t": "Licensing", "b": "Oracle vCPUs · Azure Hybrid Benefit · DB2 entitlement", "s": "amber", "at": "Licensing: Oracle virtual CPU"},
-     {"t": "Constrained vCPU sizes", "b": "Oracle licence efficiency", "s": "green", "at": "constrained virtual CPU sizes"},
-     {"t": "Resilience", "b": "Database, attachments, MongoDB, configuration", "at": "Resilience: plan zone"},
-     {"t": "Placement", "b": "Measure latency from the worker nodes", "at": "Placement: keep the database"},
-     {"t": "Private endpoints", "b": "Subnets of /27 or larger", "at": "Networking: use private endpoints"},
-     {"t": "Collation", "b": "Profile case collisions early", "s": "red", "at": "case-sensitivity collisions"}]}},
-
- {"id": "08", "chapter": "Reporting with Microsoft Fabric", "bar": "Microsoft Fabric", "narration":
-  "Reporting is part of the database decision. Microsoft Fabric can take a copy of Maximo data through mirroring, for the SQL Server family and Oracle, or through pipelines, for DB2. "
-  "Never point Fabric at Manage as a writable database. "
-  "Keep BIRT for operational documents, such as work order prints, and move analytics to Power BI. "
-  "Mirroring has limits on data types, tables and large objects. So pilot it with the fifty most-used tables, from a non-production copy, and compare row counts.",
-  "visual": {"kind": "flow", "heading": "Reporting with Microsoft Fabric", "nodes": [
-     {"t": "Manage database", "b": "Operational; never written by Fabric", "s": "red", "at": "Never point Fabric at Manage"},
-     {"t": "Mirroring or pipelines", "b": "SQL Server family and Oracle: mirroring · DB2: pipelines", "at": "through mirroring"},
-     {"t": "Power BI analytics", "b": "BIRT stays for operational documents", "s": "blue", "at": "move analytics to Power BI"},
-     {"t": "Pilot first", "b": "Fifty most-used tables; compare row counts", "s": "green", "at": "pilot it with the fifty"}]}},
-
- {"id": "09", "chapter": "Recommendations by Profile", "bar": "By profile", "narration":
-  "The guide ends with recommendations by organisation profile. An Oracle shop: Oracle on Azure virtual machines now, and evaluate Oracle Database@Azure once IBM confirms support. "
-  "A Microsoft shop: Azure SQL Managed Instance, with Fabric mirroring. "
-  "A cost-driven organisation: Db2u in the cluster, using the suite entitlement, after checking the contract. "
-  "Minimum change: the same engine as today, on Azure virtual machines. "
-  "And a regulated, high-availability profile: DB2 with HADR, or Oracle with Data Guard, on virtual machines.",
-  "visual": {"kind": "cards", "heading": "Recommendation by profile", "cols": 5, "items": [
-     {"t": "Oracle shop", "b": "Oracle on VMs now; Database@Azure once IBM confirms", "at": "An Oracle shop"},
-     {"t": "Microsoft shop", "b": "Azure SQL Managed Instance", "at": "A Microsoft shop"},
-     {"t": "Cost-driven", "b": "Db2u in the cluster; check the contract", "at": "A cost-driven organisation"},
-     {"t": "Minimum change", "b": "Same engine on VMs", "at": "Minimum change"},
-     {"t": "Regulated, HA", "b": "DB2 HADR or Oracle Data Guard on VMs", "at": "a regulated, high-availability profile"}]}},
-
- {"id": "09b", "chapter": "Azure-Native Services", "bar": "Azure services", "narration":
-  "The database is only one part of the landing zone. The guide maps the suite to Azure-native services. "
-  "Microsoft Entra ID provides single sign-on through SAML federation, replacing the old WebSphere directory set-up. Watch for user names that do not match. "
-  "Azure Key Vault holds database passwords, API keys and certificates, synchronised into OpenShift secrets. "
-  "Azure API Management can publish selected Maximo REST interfaces, with OAuth validation and rate limiting in front of them. "
-  "Azure Monitor and Log Analytics collect pod logs and events, replacing log files on local disks. "
-  "For attachments, Azure Blob storage has no native S3 interface. "
-  "So the practical options are a volume on Azure Files Premium over NFS, or an S3-compatible gateway, which you should confirm with IBM.",
-  "visual": {"kind": "cards", "heading": "Integrating with Azure-native services", "cols": 3, "items": [
-     {"t": "Microsoft Entra ID", "b": "SAML single sign-on; watch user-name matching", "s": "blue", "at": "Microsoft Entra ID provides"},
-     {"t": "Azure Key Vault", "b": "Passwords, API keys, certificates into OpenShift secrets", "at": "Azure Key Vault holds"},
-     {"t": "Azure API Management", "b": "OAuth validation and rate limiting in front of REST", "at": "Azure API Management can publish"},
-     {"t": "Azure Monitor", "b": "Pod logs and events, not local log files", "at": "Azure Monitor and Log Analytics"},
-     {"t": "Attachments", "b": "Azure Files NFS volume, or an S3-compatible gateway", "s": "amber", "at": "For attachments"}]}},
-
- {"id": "10", "chapter": "Top Risks", "narration":
-  "The top risks are predictable. An unsupported hosting model chosen without IBM confirmation. A platform change attempted during the upgrade. "
-  "Long upgrade runs on SQL Server, where date and text conversions can take days. Oracle-specific SQL hidden in metadata and reports. "
-  "And incomplete recovery, where the database is restored but attachments, MongoDB or configuration are not.",
-  "visual": {"kind": "cards", "heading": "Top risks", "cols": 5, "items": [
-     {"t": "Unconfirmed hosting", "b": "Raise an IBM case; log the answer", "s": "red", "at": "An unsupported hosting model"},
-     {"t": "Change in the upgrade", "b": "Separate projects", "s": "red", "at": "A platform change attempted"},
-     {"t": "Long SQL Server runs", "b": "Rehearse with large tiers", "s": "amber", "at": "Long upgrade runs"},
-     {"t": "Hidden Oracle SQL", "b": "Automated scans", "s": "amber", "at": "Oracle-specific SQL hidden"},
-     {"t": "Incomplete recovery", "b": "Full-stack DR tests", "s": "red", "at": "incomplete recovery"}]}},
-
- {"id": "11", "chapter": "Checklist", "narration":
-  "Three tips before the checklist. Search metadata tables and BIRT designs for vendor functions such as ROWNUM, NVL, DECODE and SYSDATE, to size the SQL rewrites. "
-  "Size the upgrade tier generously for rehearsals, then scale it down after go-live. "
-  "And put the database certificate in the suite's JDBC configuration from day one. "
-  "Here is a short checklist. The SPCR generated, with the database version and hosting model confirmed by IBM in writing. "
-  "Any platform change planned as a separate project. Integrity Checker clean. Case-collision and SQL syntax scans complete. "
-  "Latency measured from the worker nodes. Backup and recovery tested for the whole stack. "
-  "And the licence position confirmed for every engine.",
-  "visual": {"kind": "check", "heading": "Checklist", "items": [
-     {"t": "SPCR generated; IBM confirmation in writing", "at": "The SPCR generated"},
-     {"t": "Platform change as a separate project", "at": "Any platform change planned"},
-     {"t": "Integrity Checker clean", "at": "Integrity Checker clean"},
-     {"t": "Case-collision and syntax scans", "at": "Case-collision and SQL syntax scans"},
-     {"t": "Latency measured from worker nodes", "at": "Latency measured"},
-     {"t": "Whole-stack backup and recovery tested", "at": "Backup and recovery tested"},
-     {"t": "Licence position for every engine", "at": "licence position confirmed"}]}},
-
- end_sec("12", 5,
-  "Read the full guide, with ten scenarios and the Azure integration patterns, at www.scaitechs.com, in Guides. "
-  "Next in the series, episode six: choosing the Maximo database on AWS. Subscribe to follow the series. Thanks for watching."),
-]
-
-# sequential section ids
-for _k, _s in enumerate(EP["sections"]):
-    _s["id"] = f"{_k:02d}"
-add_disclaimer(EP)
+# Generated by tools/mas92_v3_from_scenecues.py from the final scene plan (remake v3, 21 Dec 2026). Do not hand-edit narration:
+# it is the scene plan's narration word for word, in written caption form; {PRESENTER_NAME} comes from
+# episodes/_series/presenter_solution_architecture.json. Regenerate with tools/mas92_v3_build_all.py.
+import json
+EP = json.loads(r"""{
+ "name": "MAS92_Ep05_v3.1",
+ "narration": "MAS92_Ep05_Narration_v3.1",
+ "version": "3.1",
+ "date": "21 December 2026",
+ "title": "Choosing the Maximo Database on Azure",
+ "series_line": "Moving to Maximo Application Suite 9.2.",
+ "source": "MAS92_Ep05_SceneCues_v3.1.md (narration word for word from MAS92_Ep05_Script_v2.2.md)",
+ "hold": 20.0,
+ "sources": {
+  "script": "MAS92_Ep05_Script_v2.2.md",
+  "script_drive_id": "1iStNNkYX2U68EgiTPt52UWCyMRN2fAuG",
+  "scene_plan": "MAS92_Ep05_SceneCues_v3.1.md",
+  "scene_plan_drive_id": "16tvaWwU23dyZWneCXG7KT6RYYBxvv2so",
+  "short_reel": "MAS92_Ep05_ShortReel_v1.md",
+  "publish_sheet": "MAS92_Ep05_Publish_v1.2.md",
+  "index": "INDEX_PeerReview_Mark_MAS92_v1.0.md (1OchvUx8MG_IP_Cm6XGXUQm06K2X4n1qs)"
+ },
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "narration": "Moving to Maximo Application Suite 9.2. Choosing the Maximo database on Azure. DB2, ORACLE or SQL SERVER.",
+   "visual": {
+    "kind": "title",
+    "kicker": "Moving to Maximo Application Suite 9.2",
+    "title": "Choosing the Maximo Database on Azure",
+    "subtitle": ""
+   },
+   "notes": "House title slide: series name, title, company line. No episode number."
+  },
+  {
+   "id": "01",
+   "chapter": "Why the database comes first",
+   "bar": "Why the database comes first",
+   "narration": "Most cloud designs start with the cluster and treat the database as a detail. For Maximo Manage, that order is backwards. The database decides your recovery time, your licence bill, your reporting options and how hard the migration will be. In this episode we compare every way to host the Maximo Manage database on Azure, narrow them to four realistic options, score them in a decision matrix, and walk through five synthetic failures that show what goes wrong when the choice is made by default. We're a Microsoft shop. Isn't the answer obviously Azure SQL? It depends which Azure SQL you mean. One of them isn't supported at all. Let's start with the rules.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Cluster first, database later?",
+      "items": [
+       {
+        "t": "Backwards: database first",
+        "at": "For Maximo Manage"
+       }
+      ],
+      "end": "The database decides",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Why the database comes first",
+      "items": [
+       {
+        "t": "What the database decides",
+        "s": "blue"
+       }
+      ],
+      "start": "The database decides",
+      "end": "In this episode"
+     },
+     {
+      "kind": "flow",
+      "heading": "This episode",
+      "nodes": [
+       {
+        "t": "Every hosting option"
+       },
+       {
+        "t": "Four realistic options",
+        "at": "to host the"
+       },
+       {
+        "t": "Decision matrix",
+        "at": "and walk through"
+       },
+       {
+        "t": "Five synthetic failures"
+       }
+      ],
+      "start": "In this episode",
+      "end": "We're a Microsoft"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Microsoft shop: isn't it obviously Azure SQL?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "We're a Microsoft",
+      "end": "It depends which"
+     },
+     {
+      "kind": "cards",
+      "heading": "Why the database comes first",
+      "items": [
+       {
+        "t": "Which Azure SQL?",
+        "s": "blue"
+       }
+      ],
+      "start": "It depends which",
+      "end": "Let's start with"
+     },
+     {
+      "kind": "cards",
+      "heading": "Why the database comes first",
+      "items": [
+       {
+        "t": "Start with the rules",
+        "s": "blue"
+       }
+      ],
+      "start": "Let's start with",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Two rules before any option",
+   "bar": "Two rules before any option",
+   "narration": "Rule one. IBM does not support changing the database platform during the upgrade. Its own example is ORACLE to DB2. If you want a different database, that's a separate migration, done either before the upgrade, on Maximo 7.6.1, or after it, on Manage 9.2. Rule two. Maximo Manage supports the same three database families as before: DB2, ORACLE and SQL SERVER. So on Azure, the real question isn't which engine. It's which hosting model of each engine is supported. We use four labels throughout. Supported, where an IBM document says so. Tested and supported, where Microsoft states that it and IBM tested it. To confirm with IBM, where no public statement exists. And not supported. The Software Product Compatibility Report, the SPCR, has the final word on versions. Generate it for your exact release.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "Rule 1: no platform change inside the upgrade",
+      "nodes": [
+       {
+        "t": "Maximo 7.6.1.x on ORACLE"
+       },
+       {
+        "t": "Maximo Manage 9.2 on DB2",
+        "s": "blue",
+        "at": "or after it"
+       },
+       {
+        "t": "Different database = separate migration: before (Maximo 7.6.1) or after (Manage 9.2)",
+        "at": "If you want"
+       }
+      ],
+      "end": "Rule two. Maximo",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Rule 2: same three database families",
+      "items": [
+       {
+        "t": "Maximo Asset Management",
+        "b": "DB2: True · ORACLE: True · SQL SERVER: True"
+       },
+       {
+        "t": "Maximo Manage 9.2",
+        "b": "DB2: True · ORACLE: True · SQL SERVER: True",
+        "at": "the real question"
+       }
+      ],
+      "start": "Rule two. Maximo",
+      "end": "It's which hosting"
+     },
+     {
+      "kind": "cards",
+      "heading": "Two rules before any option",
+      "items": [
+       {
+        "t": "Not which engine. Which hosting model.",
+        "s": "blue"
+       }
+      ],
+      "start": "It's which hosting",
+      "end": "We use four"
+     },
+     {
+      "kind": "check",
+      "heading": "Four labels",
+      "items": [
+       {
+        "t": "Supported (IBM)"
+       },
+       {
+        "t": "Tested and supported (per Microsoft)"
+       },
+       {
+        "t": "To confirm with IBM"
+       },
+       {
+        "t": "Not supported"
+       },
+       {
+        "t": "To confirm with IBM; Not supported",
+        "at": "To confirm with"
+       }
+      ],
+      "start": "We use four",
+      "end": "The Software Product"
+     },
+     {
+      "kind": "cards",
+      "heading": "Two rules before any option",
+      "items": [
+       {
+        "t": "The SPCR has the final word on versions",
+        "s": "blue"
+       }
+      ],
+      "start": "The Software Product",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "The shortlist: in and out",
+   "bar": "The shortlist: in and out",
+   "narration": "Here's the full list. Azure SQL Database, single or elastic pool: excluded. Microsoft's own architecture page says it isn't supported for the suite. It's the most tempting option for a Microsoft shop, and the one to drop first. Keep it for reporting marts, not for Manage. SQL database in Microsoft Fabric is out too. It shares the engine family Microsoft lists as unsupported, and it's built for small software-as-a-service apps. On ORACLE Database at Azure, avoid Autonomous Database, which the community reports as not supported for Manage. That leaves four realistic options. DB2 inside the OpenShift cluster through the DB2U operator. DB2 on Azure virtual machines. ORACLE, on virtual machines or ORACLE Database at Azure. And SQL SERVER, as Azure SQL Managed Instance or on virtual machines. Which of those has the strongest support statement? Two. IBM documents the DB2U operator for Manage. Microsoft states that it and IBM tested and support Managed Instance. Every virtual machine option runs a supported engine, but the hosting model itself is still one to confirm with IBM.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Every way to host the Manage database on Azure",
+      "items": [
+       {
+        "t": "Azure SQL Database (single or elastic pool)",
+        "b": "Excluded: not supported for the suite"
+       },
+       {
+        "t": "SQL database in Microsoft Fabric",
+        "b": "Out: not a Manage database",
+        "at": "It's the most"
+       },
+       {
+        "t": "ORACLE Autonomous Database (Database@Azure)",
+        "b": "Avoid: community reports not supported"
+       },
+       {
+        "t": "DB2U in the cluster",
+        "b": "Shortlist"
+       },
+       {
+        "t": "DB2 on Azure VMs",
+        "b": "Shortlist"
+       },
+       {
+        "t": "ORACLE on VMs or ORACLE Database@Azure",
+        "b": "Shortlist"
+       },
+       {
+        "t": "SQL SERVER: Managed Instance or VMs",
+        "b": "Shortlist"
+       },
+       {
+        "t": "Azure SQL Database: excluded (not supported for the suite)",
+        "at": "Azure SQL Database"
+       },
+       {
+        "t": "Keep it for reporting marts, not for Manage",
+        "at": "Keep it for"
+       },
+       {
+        "t": "SQL database in Microsoft Fabric: not a Manage database",
+        "at": "SQL database in"
+       },
+       {
+        "t": "ORACLE Autonomous Database: avoid",
+        "at": "On ORACLE Database"
+       }
+      ],
+      "end": "That leaves four",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "The shortlist: in and out",
+      "items": [
+       {
+        "t": "Four realistic options",
+        "s": "blue"
+       }
+      ],
+      "start": "That leaves four",
+      "end": "Which of those"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Which has the strongest support statement?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Which of those",
+      "end": "Two. IBM documents"
+     },
+     {
+      "kind": "cards",
+      "heading": "Support labels for the four options",
+      "items": [
+       {
+        "t": "DB2U in cluster",
+        "b": "Supported (IBM)"
+       },
+       {
+        "t": "Managed Instance",
+        "b": "Tested and supported (per Microsoft)"
+       },
+       {
+        "t": "DB2 on VMs",
+        "b": "To confirm with IBM (hosting model)"
+       },
+       {
+        "t": "ORACLE on VMs or Database@Azure",
+        "b": "To confirm with IBM (hosting model)"
+       },
+       {
+        "t": "SQL SERVER on VMs",
+        "b": "To confirm with IBM (hosting model)"
+       }
+      ],
+      "start": "Two. IBM documents",
+      "end": "Every virtual machine"
+     },
+     {
+      "kind": "cards",
+      "heading": "The shortlist: in and out",
+      "items": [
+       {
+        "t": "VM hosting models: confirm with IBM",
+        "s": "blue"
+       }
+      ],
+      "start": "Every virtual machine",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "DB2 in the cluster or on virtual machines",
+   "bar": "DB2 in the cluster or on",
+   "narration": "DB2U is IBM's default path and the most automated. It also uses the DB2 entitlement in the suite, so check your contract. But it has one weakness that most designs miss. When a node fails, the DB2 pod doesn't move to another node, because of how stateful workloads and disk attachments behave. And a premium disk on a zonal machine can't follow the pod into another zone. In one synthetic example, a database worker node failed at ten past two in the morning. Manage stayed down until twenty to six. The night shift couldn't close safety-critical work orders. The resilience test before go-live had only deleted the pod, which restarted on the same healthy node, so it proved nothing. The fix was an HADR standby in a second zone, a tested takeover runbook, and a new test that powers off the node. DB2 on virtual machines takes the database out of the cluster. A primary in one zone, a standby in another, Pacemaker for automatic takeover, a load balancer holding the virtual address, and an auxiliary standby in a second region for disaster recovery. It's proven, and its lifecycle is independent of OpenShift upgrades. The price is skills: someone must own Pacemaker, HADR and patching. And the entitlement covers those virtual machines? That's a question for IBM. The licensing document for the previous release caps DB2 Standard Edition per server, and how standbys are counted isn't stated. Get it in writing.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "DB2U across three availability zones",
+      "nodes": [
+       {
+        "t": "Uses the DB2 entitlement in the suite: check your contract",
+        "at": "It also uses"
+       },
+       {
+        "t": "Node fails: the DB2 pod does not move",
+        "at": "When a node"
+       },
+       {
+        "t": "A zonal premium disk can't follow the pod",
+        "at": "And a premium"
+       }
+      ],
+      "end": "In one synthetic",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "DB2 in the cluster or on virtual machines",
+      "items": [
+       {
+        "t": "A light-rail operator: database node lost at 02:10",
+        "s": "blue"
+       }
+      ],
+      "start": "In one synthetic",
+      "end": "Manage stayed down"
+     },
+     {
+      "kind": "cards",
+      "heading": "Down 02:10 to 05:40: 3 h 30 min",
+      "items": [
+       {
+        "t": "02:10",
+        "b": "Node lost"
+       },
+       {
+        "t": "05:40",
+        "b": "Manage back"
+       },
+       {
+        "t": "3 h 30 min",
+        "b": "Outage",
+        "s": "red"
+       }
+      ],
+      "start": "Manage stayed down",
+      "end": "The resilience test"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: the test only deleted the pod",
+        "s": "red"
+       },
+       {
+        "t": "Fix: HADR standby in a second zone; tested takeover runbook; a test that powers off the node",
+        "s": "green",
+        "at": "The fix was"
+       }
+      ],
+      "start": "The resilience test",
+      "end": "DB2 on virtual"
+     },
+     {
+      "kind": "cards",
+      "heading": "DB2 in the cluster or on virtual machines",
+      "items": [
+       {
+        "t": "DB2 on Azure VMs: HADR topology",
+        "s": "blue"
+       }
+      ],
+      "start": "DB2 on virtual",
+      "end": "It's proven, and"
+     },
+     {
+      "kind": "code",
+      "heading": "HADR roles and sync modes (illustrative)",
+      "code": "db2 get db cfg for <dbname> | grep -i HADR\n  HADR_LOCAL_HOST   = <primary-zone1>\n  HADR_TARGET_LIST  = <standby-zone2>|<aux-region2>\n  HADR_SYNCMODE     = NEARSYNC      # principal standby, zone 2\n# auxiliary standby in a second region runs SUPERASYNC\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "It's proven, and",
+      "end": "And the entitlement"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "And the entitlement covers those VMs?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "And the entitlement",
+      "end": "That's a question"
+     },
+     {
+      "kind": "cards",
+      "heading": "DB2 in the cluster or on virtual machines",
+      "items": [
+       {
+        "t": "Standby counting: not stated",
+        "s": "blue"
+       }
+      ],
+      "start": "That's a question",
+      "end": "Get it in"
+     },
+     {
+      "kind": "cards",
+      "heading": "DB2 in the cluster or on virtual machines",
+      "items": [
+       {
+        "t": "Get it in writing.",
+        "s": "blue"
+       }
+      ],
+      "start": "Get it in",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "ORACLE on Azure",
+   "bar": "ORACLE on Azure",
+   "narration": "For an ORACLE estate, ORACLE on Azure is the closest thing to a lift. No conversion, the same skills, and the upgrade stays the only big change. Use virtual machines with Data Guard, or ORACLE Database at Azure with the Exadata or Base Database services, after you have IBM's written position. Two synthetic traps. A port operator bought fast disks with generous performance, and still waited four seconds to save a work order. The virtual machine size had a lower disk cap than the disks, and redo logs shared a volume with data. The fix: a size with a higher cap, a constrained vCPU variant to avoid extra licences, and a dedicated redo volume. And a food manufacturer passed technical review with two ORACLE standbys, while the licence model counted only the primary. The licence review caught it three months before go-live. Count every standby and every non-production copy before you size anything.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "ORACLE on Azure: two routes",
+      "items": [
+       {
+        "t": "High availability: Data Guard, observer in a third zone / Exadata or Base Database Service (tick)"
+       },
+       {
+        "t": "Autonomous (cross)",
+        "at": "and the upgrade"
+       },
+       {
+        "t": "ORACLE on Azure VMs"
+       },
+       {
+        "t": "ORACLE Database@Azure"
+       },
+       {
+        "t": "After IBM's written position",
+        "at": "Use virtual machines"
+       }
+      ],
+      "end": "Two synthetic traps",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "ORACLE on Azure",
+      "items": [
+       {
+        "t": "A port operator: saving a work order takes 4 seconds",
+        "s": "blue"
+       }
+      ],
+      "start": "Two synthetic traps",
+      "end": "The virtual machine"
+     },
+     {
+      "kind": "cards",
+      "heading": "The VM cap, not the disks, set the speed",
+      "items": [
+       {
+        "t": "Disk performance bought",
+        "b": "100"
+       },
+       {
+        "t": "VM size disk cap",
+        "b": "55",
+        "s": "red"
+       }
+      ],
+      "note": "VM disk cap vs disk performance bought (illustrative, relative)",
+      "start": "The virtual machine",
+      "end": "The fix: a"
+     },
+     {
+      "kind": "check",
+      "heading": "The fix",
+      "items": [
+       {
+        "t": "VM size with a higher disk cap"
+       },
+       {
+        "t": "Constrained vCPU variant (no extra licences)"
+       },
+       {
+        "t": "Dedicated redo volume"
+       }
+      ],
+      "start": "The fix: a",
+      "end": "And a food"
+     },
+     {
+      "kind": "cards",
+      "heading": "Two standbys. Zero licences budgeted.",
+      "items": [
+       {
+        "t": "2",
+        "b": "Standbys built"
+       },
+       {
+        "t": "0",
+        "b": "Standbys licensed",
+        "s": "red"
+       }
+      ],
+      "start": "And a food",
+      "end": "The licence review"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: licence model counted only the primary",
+        "s": "red"
+       },
+       {
+        "t": "Fix: count every standby and every non-production copy before sizing",
+        "s": "green"
+       }
+      ],
+      "start": "The licence review",
+      "end": "Count every standby"
+     },
+     {
+      "kind": "cards",
+      "heading": "ORACLE on Azure",
+      "items": [
+       {
+        "t": "Count every standby. Every copy.",
+        "s": "blue"
+       }
+      ],
+      "start": "Count every standby",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "SQL SERVER and the update policy",
+   "bar": "SQL SERVER and the update policy",
+   "narration": "For a SQL SERVER estate, Managed Instance is the natural target: managed patching, backups, zone redundancy and native mirroring into Microsoft Fabric. But one setting now matters more than any other: the update policy. Moving to a newer policy is one-way. And the Always-up-to-date policy restores only to another Always-up-to-date instance, never to a boxed SQL SERVER. The Azure portal now creates new instances with the twenty twenty-five policy by default, while other tools default to twenty twenty-two. Set it explicitly in your infrastructure code. In a synthetic example, a university team chose Always-up-to-date to get Fabric mirroring. During acceptance, IBM Support asked for a defect to be reproduced on a certified version. There was no way back. They rebuilt the instance, reran the upgrade, and fed reporting through pipelines instead of mirroring. So mirroring is risky? Mirroring is useful, but test it with your data. In another synthetic case, mirroring skipped row-version columns and truncated long descriptions over one megabyte. A row-by-row comparison of fifty key tables caught it during the reporting pilot.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "SQL SERVER and the update policy",
+      "items": [
+       {
+        "t": "Azure SQL Managed Instance for Manage",
+        "s": "blue"
+       }
+      ],
+      "end": "But one setting",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Update policy: can you go back?",
+      "items": [
+       {
+        "t": "SQL SERVER 2022 update policy",
+        "b": "Can you go back?: n/a (baseline policy) · Restore to boxed SQL SERVER?: yes, to SQL SERVER 2022"
+       },
+       {
+        "t": "SQL SERVER 2025 update policy",
+        "b": "Can you go back?: no (one-way move) · Restore to boxed SQL SERVER?: yes, to SQL SERVER 2025"
+       },
+       {
+        "t": "Always-up-to-date update policy",
+        "b": "Can you go back?: no · Restore to boxed SQL SERVER?: no",
+        "s": "red"
+       },
+       {
+        "t": "Newer policy: one-way",
+        "at": "Moving to a"
+       },
+       {
+        "t": "Always-up-to-date: never to a boxed SQL SERVER",
+        "at": "And the Always-up-to-date"
+       }
+      ],
+      "note": "cells checked against Microsoft Learn, Update policy in Azure SQL Managed Instance (peer review 21 Dec 2026)",
+      "start": "But one setting",
+      "end": "The Azure portal"
+     },
+     {
+      "kind": "code",
+      "heading": "Set the update policy in code (illustrative)",
+      "code": "managedInstance:\n  name: <mi-maximo-prod>\n  updatePolicy: <SQLServer2022 | SQLServer2025 | AlwaysUpToDate>   # set explicitly\n  # portal default: SQL SERVER 2025 policy; other tools default to SQL SERVER 2022\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "The Azure portal",
+      "end": "Set it explicitly"
+     },
+     {
+      "kind": "cards",
+      "heading": "SQL SERVER and the update policy",
+      "items": [
+       {
+        "t": "Set the update policy in code.",
+        "s": "blue"
+       }
+      ],
+      "start": "Set it explicitly",
+      "end": "In a synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "SQL SERVER and the update policy",
+      "items": [
+       {
+        "t": "A university estates team: no way back",
+        "s": "blue"
+       }
+      ],
+      "start": "In a synthetic",
+      "end": "During acceptance, IBM"
+     },
+     {
+      "kind": "flow",
+      "heading": "What happened",
+      "nodes": [
+       {
+        "t": "Chose Always-up-to-date for Fabric mirroring"
+       },
+       {
+        "t": "IBM Support: reproduce on a certified version",
+        "at": "reran the upgrade"
+       },
+       {
+        "t": "No way back"
+       },
+       {
+        "t": "Rebuilt the instance, reran the upgrade"
+       },
+       {
+        "t": "Reporting via pipelines"
+       }
+      ],
+      "start": "During acceptance, IBM",
+      "end": "So mirroring is"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "So mirroring is risky?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "So mirroring is",
+      "end": "Mirroring is useful"
+     },
+     {
+      "kind": "cards",
+      "heading": "SQL SERVER and the update policy",
+      "items": [
+       {
+        "t": "Useful, but test it with your data",
+        "s": "blue"
+       }
+      ],
+      "start": "Mirroring is useful",
+      "end": "A row-by-row comparison"
+     },
+     {
+      "kind": "cards",
+      "heading": "50 key tables compared row by row",
+      "items": [
+       {
+        "t": "50",
+        "b": "Key tables compared row by row"
+       }
+      ],
+      "start": "A row-by-row comparison",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "The decision matrix",
+   "bar": "The decision matrix",
+   "narration": "The decision tree removes options that can't work. The matrix ranks what's left. Nine criteria, six options, scores from one to five. The criteria are support certainty, operations effort, resilience, licence exposure, reporting, independence from OpenShift, exit flexibility, and migration effort from your source. Profile A: a Microsoft shop with a SQL SERVER source. Managed Instance scores four point three five, well ahead of the rest. Clear answer. Profile B: an ORACLE source, driven by cost. Now the top four options sit within half a point of each other. That's normal for an ORACLE estate, and it means the matrix has done its job. The decision now rests on two facts you can obtain: IBM's written support statement for each hosting model, and real licence quotes. Three rules keep it honest. An option IBM won't confirm in writing leaves the matrix. An option without tested automatic failover scores two at most on resilience. And licence scores come from quotes, never from prices found online. Can I use your scores as they are? Use them as a starting point only. Rescore with your own evidence, and record the weights, scores and IBM answers in your design log.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "The decision matrix",
+      "items": [
+       {
+        "t": "9 criteria. 6 options. Scores 1 to 5.",
+        "s": "blue"
+       }
+      ],
+      "end": "The criteria are",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Decision matrix",
+      "items": [
+       {
+        "t": "IBM support certainty"
+       },
+       {
+        "t": "Low operations effort"
+       },
+       {
+        "t": "HA and DR maturity"
+       },
+       {
+        "t": "Low licence exposure"
+       },
+       {
+        "t": "Reporting and Fabric integration"
+       },
+       {
+        "t": "Lifecycle independent of OpenShift"
+       },
+       {
+        "t": "Exit flexibility"
+       },
+       {
+        "t": "Migration effort from SQL SERVER"
+       },
+       {
+        "t": "Migration effort from ORACLE"
+       }
+      ],
+      "start": "The criteria are",
+      "end": "Profile A: a"
+     },
+     {
+      "kind": "cards",
+      "heading": "Profile A: Microsoft shop, SQL SERVER source",
+      "items": [
+       {
+        "t": "Managed Instance",
+        "b": "4.35",
+        "s": "blue"
+       },
+       {
+        "t": "SQL SERVER on VMs",
+        "b": "3.65"
+       }
+      ],
+      "note": "other options lower; see the guide",
+      "start": "Profile A: a",
+      "end": "Profile B: an"
+     },
+     {
+      "kind": "cards",
+      "heading": "Profile B: ORACLE source, cost-driven",
+      "items": [
+       {
+        "t": "Decide on: IBM's written support statement + real licence quotes",
+        "at": "The decision now"
+       }
+      ],
+      "note": "Profile B: ORACLE source, cost-driven",
+      "start": "Profile B: an",
+      "end": "Three rules keep"
+     },
+     {
+      "kind": "check",
+      "heading": "Three rules keep it honest",
+      "items": [
+       {
+        "t": "No written IBM support: score 0, leave the matrix"
+       },
+       {
+        "t": "No tested failover: resilience 2 at most"
+       },
+       {
+        "t": "Licence scores from quotes, never list prices"
+       },
+       {
+        "t": "Licence scores from quotes",
+        "at": "And licence scores"
+       }
+      ],
+      "start": "Three rules keep",
+      "end": "Can I use"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Can I use your scores as they are?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Can I use",
+      "end": "Use them as"
+     },
+     {
+      "kind": "cards",
+      "heading": "The decision matrix",
+      "items": [
+       {
+        "t": "Rescore with your own evidence",
+        "s": "blue"
+       }
+      ],
+      "start": "Use them as",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Cost drivers and questions for IBM",
+   "bar": "Cost drivers and questions for IBM",
+   "narration": "We don't quote prices. They change with region, agreement and negotiation. What doesn't change is what drives the bill: compute sized for peaks, standby copies, licences counted under each vendor's cloud rules, storage performance, backup retention, rehearsal environments, people, and extended support while the decision drags on. Model three states: rehearsal, steady state and a disaster recovery test. Separate one-off costs from recurring ones. And price the exit, because an instance you can't restore elsewhere has a cost too. Then send IBM the written questions: what the DB2 entitlement covers, how standbys and test copies are counted, which update policies are certified, and whether your exact hosting model is supported.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Cost drivers and questions for IBM",
+      "items": [
+       {
+        "t": "No prices. Only what drives them.",
+        "s": "blue"
+       }
+      ],
+      "end": "What doesn't change",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Cost drivers and questions for IBM",
+      "items": [
+       {
+        "t": "What drives the bill",
+        "s": "blue"
+       }
+      ],
+      "start": "What doesn't change",
+      "end": "Model three states"
+     },
+     {
+      "kind": "cards",
+      "heading": "Three habits for the cost model",
+      "items": [
+       {
+        "t": "One-off vs recurring"
+       },
+       {
+        "t": "Exit price"
+       },
+       {
+        "t": "Price the exit",
+        "at": "And price the"
+       }
+      ],
+      "start": "Model three states",
+      "end": "Then send IBM"
+     },
+     {
+      "kind": "check",
+      "heading": "Written questions for IBM",
+      "items": [
+       {
+        "t": "Entitlement scope"
+       },
+       {
+        "t": "Per-server limits in 9.2"
+       },
+       {
+        "t": "DB2 on VMs covered?"
+       },
+       {
+        "t": "Standby counting"
+       },
+       {
+        "t": "Non-production copies"
+       },
+       {
+        "t": "Certified update policies"
+       },
+       {
+        "t": "Mirroring and support"
+       },
+       {
+        "t": "Hosting model in writing"
+       }
+      ],
+      "start": "Then send IBM",
+      "end": "which update policies"
+     },
+     {
+      "kind": "cards",
+      "heading": "Cost drivers and questions for IBM",
+      "items": [
+       {
+        "t": "Hosting model: in writing",
+        "s": "blue"
+       }
+      ],
+      "start": "which update policies",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "narration": "Choose the database before the cluster, and choose it with evidence, not defaults. Drop what isn't supported. Test real failures: power off nodes and fail zones, don't just delete pods. And decide with IBM's written answers and real quotes. The full guide, with the comparison table, decision tree, matrix and selection checklist, is on the SCAITECHS website. Next in the series: choosing the Maximo database on AWS.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "Evidence, not defaults",
+        "s": "blue"
+       }
+      ],
+      "end": "Drop what isn't",
+      "start": "start"
+     },
+     {
+      "kind": "check",
+      "heading": "Three takeaways",
+      "items": [
+       {
+        "t": "Drop what is not supported"
+       },
+       {
+        "t": "Test the failure, not the pod"
+       },
+       {
+        "t": "Decide with IBM's answers and real quotes"
+       }
+      ],
+      "start": "Drop what isn't",
+      "end": "The full guide"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "scaitechs.com: table, decision tree, matrix, checklist",
+        "s": "blue"
+       }
+      ],
+      "start": "The full guide",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "10",
+   "chapter": "Next",
+   "narration": "Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "visual": {
+    "kind": "end",
+    "title": "Choosing the Maximo Database on Azure",
+    "subtitle": "Read the full guide at www.scaitechs.com",
+    "next": "Next in this series: Choosing the Maximo Database on AWS"
+   },
+   "notes": "End card: author block, guide link, next title (no episode number), AI-presenter notice, disclaimer."
+  }
+ ]
+}""")
+FLAGS = json.loads(r"""{}""")
