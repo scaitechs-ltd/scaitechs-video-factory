@@ -19,7 +19,18 @@ OPTIONS = {
         "en-US-EmmaMultilingualNeural", "en-US-AvaMultilingualNeural", "en-US-JennyMultilingualNeural",
         "en-US-SerenaMultilingualNeural", "en-GB-BellaNeural", "en-GB-AbbiNeural"],
 }
-OUT = os.path.join(tts.ROOT if hasattr(tts, "ROOT") else os.getcwd(), "samples", "voice_trials", "azure_options_v1")
+ITALIAN = {
+    "Italiana (female)": [
+        "it-IT-IsabellaMultilingualNeural", "it-IT-ElsaNeural", "it-IT-IsabellaNeural", "it-IT-FiammaNeural",
+        "it-IT-PalmiraNeural", "it-IT-PierinaNeural", "en-GB-AdaMultilingualNeural"],
+    "Italiano (male)": [
+        "it-IT-GiuseppeMultilingualNeural", "it-IT-AlessioMultilingualNeural", "it-IT-MarcelloMultilingualNeural",
+        "it-IT-DiegoNeural", "it-IT-BenignoNeural", "it-IT-GianniNeural", "en-GB-OllieMultilingualNeural"],
+}
+LANG = os.environ.get("OPTIONS_LANG", "en-GB")
+if LANG == "it-IT":
+    OPTIONS = ITALIAN
+OUT = os.path.join(tts.ROOT if hasattr(tts, "ROOT") else os.getcwd(), "samples", "voice_trials", "azure_options_v1" if LANG == "en-GB" else f"azure_options_{LANG}_v1")
 
 
 def main():
@@ -43,10 +54,10 @@ def main():
             out = os.path.join(OUT, f"{name}_{n}_{label}.mp3")
             if os.path.exists(out):
                 continue
-            path = als.ssml_file("en-GB", v)
+            path = als.ssml_file(LANG, v)
             chars = len(tts.spoken(path))
             try:
-                tts.synth_azure(path, out, key, region, v, None, "-5%")
+                tts.synth_azure(path, out, key, region, v, (LANG if (LANG != "en-GB" and "Multilingual" in v) else None), "-5%")
             except SystemExit as e:
                 print(f"{v}: failed: {e}"); continue
             tts.add_azure_usage(chars); total += chars
