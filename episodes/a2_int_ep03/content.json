@@ -1,0 +1,718 @@
+{
+ "code": "Episode03",
+ "name": "INT_Ep03_v2.1",
+ "narration_base": "INT_Ep03_Narration_v2.1",
+ "title": "Secure Data Exchange for Maximo and Maximo Application Suite",
+ "series_label": "Maximo Application Suite 9 Integration",
+ "theme": "maximo",
+ "youtube_title": "Secure Data Exchange for Maximo and Maximo Application Suite",
+ "description": "Integration security findings are rarely exotic: an integration user copied from an administrator, a key that never expires, a certificate nobody tracks.\nThis episode sets out a practical security design for Maximo Application Suite 9 interfaces, from TLS to logs.\n\nWhat you will learn:\n- A reference picture with an API gateway, an integration layer and a small set of integration users\n- TLS and outbound certificate trust in Maximo Application Suite 9, including full chains and alias naming\n- API keys as bearer secrets: headers not URLs, owners, expiry and rotation\n- Least-privilege integration users, OAuth, gateways and secret storage\n- Protecting payloads, files and logs, plus a security review checklist\n\nTopic page: https://www.scaitechs.com/videos/\n\nDisclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice in this video or the article. Check every step against your own release, licences and vendor documentation.\nAll companies, people, sites and figures in examples are synthetic.\nPresenters are AI-generated.",
+ "playlist": "Maximo Application Suite 9 Integration",
+ "tags": "Maximo Application Suite, Maximo Application Suite 9, IBM Maximo, Maximo security, Maximo API key, TLS certificates, API gateway, least privilege, OAuth, secrets management, Maximo integration, OpenShift",
+ "sources": {
+  "script": "INT_Ep03_Script_v2.1.md",
+  "scene_plan": "Episode03_SceneCues_v3.1.md",
+  "publish_sheet": "INT_Episode03_Publish_v1.2.md",
+  "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)",
+  "imported": "21 December 2026"
+ },
+ "narration_mode": "spoken",
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "bar": "Title and series banner",
+   "text": "[[Maximo Application Suite 9|Maximo Application Suite nine]] integration. Secure data exchange.",
+   "intro": 0,
+   "visual": {
+    "kind": "title",
+    "kicker": "Maximo Application Suite 9 Integration · SCAITECHS Academy",
+    "title": "Secure Data Exchange for Maximo and Maximo Application Suite"
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "The findings are never exotic",
+   "bar": "The findings are never exotic",
+   "text": "{{PRESENTER_SELF_INTRO}} When we review the security of an integration estate, the findings are almost never exotic. An integration user copied from an administrator. A key that never expires. A certificate nobody tracks. A file left on a shared drive. Integrations move critical asset data under accounts nobody signs in with, which makes them easy to forget. And moving to [[Maximo Application Suite 9|Maximo Application Suite nine]] changes almost every mechanism they rely on: authentication, certificates, network paths, logs and file locations. Isn't security the platform team's job? The platform team secures the platform. Who each interface runs as, what it can reach, and where its key lives: that's an integration design decision.",
+   "intro": 1,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "The findings are never exotic",
+      "items": [
+       {
+        "t": "The findings are never exotic"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "Isn't security the"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Isn't security the platform team's job?",
+        "s": "amber"
+       }
+      ],
+      "start": "Isn't security the",
+      "end": "The platform team secures"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Who each interface runs as, what…"
+       }
+      ],
+      "start": "The platform team secures",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "The reference picture",
+   "bar": "The reference picture",
+   "text": "The principle is simple. Partners never reach Manage directly. An [[API|A P I]] gateway handles partner authentication, quotas and allow-lists. An integration layer handles file transfer, mapping and retries. Manage sees a small number of well-defined integration users. Outbound calls leave through a known path. And every component sends its logs to one place. Each control in this episode is simple on its own. The value comes from applying all of them, consistently, to every interface.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "The reference picture",
+      "items": [
+       {
+        "t": "The reference picture"
+       }
+      ],
+      "start": "start",
+      "end": "Each control in"
+     },
+     {
+      "kind": "cards",
+      "heading": "Simple controls, applied everywhere",
+      "items": [
+       {
+        "t": "One control"
+       },
+       {
+        "t": "Few integration users"
+       },
+       {
+        "t": "Known outbound path"
+       },
+       {
+        "t": "Logs in one place"
+       },
+       {
+        "t": "Applied consistently"
+       },
+       {
+        "t": "Every interface",
+        "at": "The value comes"
+       }
+      ],
+      "start": "Each control in",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "TLS and certificate trust",
+   "bar": "TLS and certificate trust",
+   "text": "Every hop should use [[TLS|T L S]] [[1.2|one point two]] or higher, including connections that never leave the corporate network. Inbound, [[TLS|T L S]] terminates at the [[OpenShift|open shift]] route, or at a gateway in front of it, with certificates the platform team manages. Outbound is where teams get caught. The WebSphere trust store of Maximo [[7.6.1|seven point six point one]] no longer exists. Instead, IBM documents importing trusted certificates through the Manage tile of the workspace configuration. The format must be pem, and each alias must be unique within the workspace. Import the full chain the partner presents: intermediate and root, as well as the leaf. In one synthetic example, a university imported only the leaf. The partner renewed under a new intermediate over a weekend, and every outbound call failed on Monday morning. Name each alias for whose it is and when it expires, record the expiry in the interface catalogue, and alert thirty to sixty days ahead. And when a script throws a certificate error, can we just trust everything for now? Never. Trust-all code removes the very protection [[TLS|T L S]] exists to provide. Fix the chain instead.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "TLS 1.2+",
+      "items": [
+       {
+        "t": "TLS 1.2+"
+       }
+      ],
+      "start": "start",
+      "end": "Outbound is where"
+     },
+     {
+      "kind": "cards",
+      "heading": "TLS and certificate trust",
+      "items": [
+       {
+        "t": "TLS and certificate trust"
+       }
+      ],
+      "start": "Outbound is where",
+      "end": "Import the full"
+     },
+     {
+      "kind": "cards",
+      "heading": "Monday 06:00 · handshake failed",
+      "items": [
+       {
+        "t": "Monday 06:00 · handshake failed"
+       }
+      ],
+      "start": "Import the full",
+      "end": "And when a script"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "And when a script throws a certificate error, can we just trust...",
+        "s": "amber"
+       }
+      ],
+      "start": "And when a script",
+      "end": "Trust-all code removes"
+     },
+     {
+      "kind": "window",
+      "title": "Never trust everything",
+      "rows": [
+       {
+        "t": "// anti-pattern: never ship this"
+       },
+       {
+        "t": "public void checkServerTrusted(X509Certificate[] chain, String authType) {"
+       },
+       {
+        "t": "// empty: accepts every certificate"
+       },
+       {
+        "t": "}"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Trust-all code removes",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "API keys and rotation",
+   "bar": "API keys and rotation",
+   "text": "In Maximo Application Suite, the Manage [[API|A P I]] is usually called with an [[API|A P I]] key. It's a bearer secret: anyone holding it acts as that user, with that user's permissions. IBM's documentation says keys are encrypted at storage by default, can be sent as a header or a query parameter, and recommends the header for security reasons. Expiry is set when the key is created, and minus one means it never expires. Four rules apply. One integration user and one key per partner and purpose, never shared. An expiry on every key, with the rotation date in the operations calendar. Storage only in a vault: never in Git, email, tickets or spreadsheets. And a written revocation runbook: delete the key, confirm a four oh one, issue a new key, and tell the partner. Here's the catch. Each user can have only one key, so rotating in place leaves a gap while the partner switches. Avoid it with two integration users per partner, identical in security, and alternate between them. In one synthetic example, a transport operator's fuel card partner used a single key that never expired, for four years. It sat in a configuration file and an old email. When the partner changed supplier, nobody could say who still held it. The fix took an afternoon: revoke, confirm the four oh one, and move the partner behind the gateway with two rotating users. What about keys passed in the URL? They're easier to test. They're also easier to leak. [[URLs|U R Ls]] end up in proxy logs and monitoring tools. Header only.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "API keys: the facts",
+      "items": [
+       {
+        "t": "API keys: the facts"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "It's a bearer"
+     },
+     {
+      "kind": "window",
+      "title": "A bearer secret in a header",
+      "rows": [
+       {
+        "t": "GET /maximo/api/os/<object structure>?lean=1"
+       },
+       {
+        "t": "apikey: <partner key>"
+       },
+       {
+        "t": "# anyone holding this value acts as the integration user",
+        "at": "IBM's documentation says"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "It's a bearer",
+      "end": "Four rules apply"
+     },
+     {
+      "kind": "check",
+      "heading": "One user and one key per partner and purpose",
+      "items": [
+       {
+        "t": "One user and one key per partner and purpose"
+       },
+       {
+        "t": "Expiry on every key",
+        "at": "An expiry on"
+       },
+       {
+        "t": "Vault only",
+        "at": "Storage only in"
+       },
+       {
+        "t": "Revocation runbook",
+        "at": "And a written"
+       }
+      ],
+      "start": "Four rules apply",
+      "end": "issue a new key"
+     },
+     {
+      "kind": "cards",
+      "heading": "New key, tell the partner.",
+      "items": [
+       {
+        "t": "New key, tell the partner."
+       }
+      ],
+      "cols": 1,
+      "start": "issue a new key",
+      "end": "Here's the catch"
+     },
+     {
+      "kind": "cards",
+      "heading": "API keys and rotation",
+      "items": [
+       {
+        "t": "API keys and rotation"
+       }
+      ],
+      "start": "Here's the catch",
+      "end": "What about keys"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "What about keys passed in the URL? They're easier to test.",
+        "s": "amber"
+       }
+      ],
+      "start": "What about keys",
+      "end": "They're also easier"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Header only."
+       }
+      ],
+      "start": "They're also easier",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "Least-privilege integration users",
+   "bar": "Least-privilege integration users",
+   "text": "Integration users created by copying an administrator can read and change everything, at every site. Instead, create a security group per interface or partner. Grant only the object structures and actions it needs, restricted to the relevant sites. Use object structure authorisation, so you can grant read, insert or save on that structure without exposing any application. No access to administrative object structures such as [[API|A P I]] keys, users, security groups or system properties. Data restrictions on sensitive fields the integration must never read. No user interface access where it can be avoided. And a quarterly access review, plus an immediate one when a partner relationship ends. One more point: how integration users count for licensing depends on your terms, so confirm with the licence owner before creating them in bulk. In another synthetic review, a helpdesk integration user had been copied from an administrator to get it working. A test call with its key read labour pay rates, and created a security group. The new design granted two object structures, two sites and nothing administrative, and ran in parallel for a week before the old user was disabled.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Copied from MAXADMIN · all applications · all sites",
+      "items": [
+       {
+        "t": "Copied from MAXADMIN · all applications · all sites"
+       },
+       {
+        "t": "INT_PARTA · 2 object structures · 2 sites · no admin structures",
+        "at": "Instead, create a"
+       }
+      ],
+      "start": "start",
+      "end": "No access to"
+     },
+     {
+      "kind": "check",
+      "heading": "No admin object structures",
+      "items": [
+       {
+        "t": "No admin object structures"
+       },
+       {
+        "t": "Data restrictions on sensitive fields",
+        "at": "Data restrictions on"
+       },
+       {
+        "t": "No start centre or UI",
+        "at": "And a quarterly"
+       },
+       {
+        "t": "Quarterly access review",
+        "at": "One more point"
+       }
+      ],
+      "start": "No access to",
+      "end": "so confirm with"
+     },
+     {
+      "kind": "cards",
+      "heading": "Check licences before bulk users.",
+      "items": [
+       {
+        "t": "Check licences before bulk users."
+       }
+      ],
+      "cols": 1,
+      "start": "so confirm with",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "OAuth, gateways and secrets",
+   "bar": "OAuth, gateways and secrets",
+   "text": "Partners increasingly ask for [[OAuth|oh-auth]] or mutual [[TLS|T L S]]. The cleanest answer is to let the gateway speak their language, and speak [[API|A P I]] keys to Manage. With a gateway, the partner gets short-lived tokens from your identity provider. The gateway checks the token and the quota, then calls Manage with that partner's key from its own vault. The Manage key never leaves your control, and you can revoke one partner without touching the others. When a partner presents a client certificate, validate it at the gateway too. Secrets drift. End point passwords end up in scripts, [[SFTP|S F T P]] keys on shared drives. Store each secret once and inject it where it's needed. Mark end point password properties as encrypted. Platform credentials are [[OpenShift|open shift]] secrets managed by the operators, often synchronised from an external vault. And keep a secrets inventory per interface.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "The cleanest answer is to let…"
+       }
+      ],
+      "start": "start",
+      "end": "With a gateway"
+     },
+     {
+      "kind": "cards",
+      "heading": "Where the Manage key lives",
+      "items": [
+       {
+        "t": "Where the Manage key lives"
+       }
+      ],
+      "cols": 1,
+      "start": "With a gateway",
+      "end": "And keep a secrets"
+     },
+     {
+      "kind": "cards",
+      "heading": "A secrets inventory per interface.",
+      "items": [
+       {
+        "t": "A secrets inventory per interface."
+       }
+      ],
+      "cols": 1,
+      "start": "And keep a secrets",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "Payloads, files and logs",
+   "bar": "Payloads, files and logs",
+   "text": "Object structures copied from the shipped ones expose far more than a partner needs, often names, phone numbers or labour rates. Build interface-specific structures with only the fields required, and classify each field. Mask payloads in logs, and never copy production data to test without masking it. For files, use [[SFTP|S F T P]] with key-based authentication and a separate account per partner. Encrypt and sign confidential files with [[PGP|P G P]] outside Manage, check a checksum, detect duplicates, and quarantine failures. In Maximo Application Suite, file end points use a persistent volume, so an integration layer usually moves files between [[SFTP|S F T P]] and Manage. And logs. Pod logs vanish on restart unless they're forwarded. Set up forwarding before go-live, use a correlation [[ID|I D]] on every [[REST|R E S T]] call, and switch on Message Tracking where a dispute is likely.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Payloads, files and logs",
+      "items": [
+       {
+        "t": "Payloads, files and logs"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "For files, use"
+     },
+     {
+      "kind": "cards",
+      "heading": "Payloads, files and logs",
+      "items": [
+       {
+        "t": "Payloads, files and logs"
+       }
+      ],
+      "start": "For files, use",
+      "end": "so an integration"
+     },
+     {
+      "kind": "check",
+      "heading": "File controls",
+      "items": [
+       {
+        "t": "Encrypt and sign with PGP outside Manage"
+       },
+       {
+        "t": "Check a checksum",
+        "at": "Set up forwarding"
+       },
+       {
+        "t": "Detect duplicates"
+       },
+       {
+        "t": "Quarantine failures"
+       },
+       {
+        "t": "File end points on a persistent volume"
+       }
+      ],
+      "start": "so an integration",
+      "end": "and switch on"
+     },
+     {
+      "kind": "cards",
+      "heading": "Message Tracking where disputes loom.",
+      "items": [
+       {
+        "t": "Message Tracking where disputes loom."
+       }
+      ],
+      "cols": 1,
+      "start": "and switch on",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Anti-patterns we find most often",
+   "bar": "Anti-patterns we find most often",
+   "text": "The anti-patterns we find most often. An administrator account, or a named person's account, used by an interface. One key shared by several partners, so you can't revoke one without stopping the others. Keys in [[URLs|U R Ls]]. Keys with no expiry and no owner. Retrying authentication failures in a loop, which floods logs and can look like an attack. Plain [[FTP|F T P]] or shared drives for operational or personal data. And production data in test without masking. None of these needs new technology to fix. Each needs an owner and a routine.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Anti-patterns we find most often",
+      "items": [
+       {
+        "t": "Anti-patterns we find most often",
+        "s": "red"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "Keys in URLs"
+     },
+     {
+      "kind": "cards",
+      "heading": "Keys in URLs. No expiry.",
+      "items": [
+       {
+        "t": "Keys in URLs. No expiry."
+       }
+      ],
+      "cols": 1,
+      "start": "Keys in URLs",
+      "end": "Retrying authentication failures"
+     },
+     {
+      "kind": "cards",
+      "heading": "Three more pitfalls, and the fixes",
+      "items": [
+       {
+        "t": "Pitfall",
+        "b": "retrying authentication failures in a loop (floods logs, looks like an attack)",
+        "s": "red"
+       },
+       {
+        "t": "Pitfall",
+        "b": "plain FTP or shared drives for operational or personal data",
+        "s": "red"
+       },
+       {
+        "t": "Pitfall",
+        "b": "production data in test without masking",
+        "s": "red"
+       }
+      ],
+      "start": "Retrying authentication failures",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Security review checklist",
+   "bar": "Security review checklist",
+   "text": "Let's bring it together. Here's the checklist we'd run against every interface in the catalogue. A dedicated least-privilege user. One key per partner, with an expiry, in a vault, in the header. Two users for zero-gap rotation. A rehearsed revocation runbook. Partner authentication at the gateway. [[TLS|T L S]] on every hop, full chains imported, expiry alerts set. Known egress paths. Masked payloads, forwarded logs, correlation [[IDs|I Ds]]. Secure file transfer. And a quarterly access review. Where would you start on Monday? List every key, who holds it and when it expires. Most estates can't answer that on the first day.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Here's the checklist we'd run against…"
+       }
+      ],
+      "start": "start",
+      "end": "A dedicated least-privilege"
+     },
+     {
+      "kind": "check",
+      "heading": "Checklist",
+      "items": [
+       {
+        "t": "Checklist"
+       }
+      ],
+      "start": "A dedicated least-privilege",
+      "end": "Two users for"
+     },
+     {
+      "kind": "cards",
+      "heading": "2 users for zero-gap rotation",
+      "items": [
+       {
+        "t": "Rehearsed revocation runbook"
+       },
+       {
+        "t": "Partner authentication at the gateway"
+       }
+      ],
+      "start": "Two users for",
+      "end": "Masked payloads, forwarded"
+     },
+     {
+      "kind": "check",
+      "heading": "The security checklist, continued",
+      "items": [
+       {
+        "t": "Masked payloads"
+       },
+       {
+        "t": "Forwarded logs"
+       },
+       {
+        "t": "Correlation IDs"
+       },
+       {
+        "t": "Secure file transfer"
+       },
+       {
+        "t": "Quarterly access review"
+       }
+      ],
+      "start": "Masked payloads, forwarded",
+      "end": "Where would you"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Where would you start on Monday?",
+        "s": "amber"
+       }
+      ],
+      "start": "Where would you",
+      "end": "List every key"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Most estates can't answer that on…"
+       }
+      ],
+      "start": "List every key",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "10",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "text": "Partners never reach Manage directly. Every key has an owner and an expiry. Import the full chain. The full article, with the rotation runbook and the review checklist, is on the [[SCAITECHS|Sky Tecks]] website, in Insights. Next in the series: lightweight integration governance. Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Partners never reach Manage directly",
+      "items": [
+       {
+        "t": "Partners never reach Manage directly"
+       },
+       {
+        "t": "Every key has an owner and an expiry",
+        "at": "The full article"
+       },
+       {
+        "t": "Import the full chain"
+       }
+      ],
+      "start": "start",
+      "end": "Next in the series"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "Close"
+       }
+      ],
+      "cols": 1,
+      "start": "Next in the series",
+      "end": "Thanks for watching"
+     },
+     {
+      "kind": "end",
+      "start": "Thanks for watching",
+      "end": "end"
+     }
+    ]
+   }
+  }
+ ]
+}

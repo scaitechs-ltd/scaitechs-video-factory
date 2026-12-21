@@ -1,0 +1,664 @@
+{
+ "code": "EVOM_Ep03",
+ "name": "EVOM_Ep03_v2.1",
+ "narration_base": "EVOM_Ep03_Narration_v2.1",
+ "title": "Object Mapping and Load Order",
+ "series_label": "Maximo 7.6.1.2 to MRI Evolution Migration",
+ "theme": "mri",
+ "youtube_title": "IBM Maximo 7.6.1.2 to MRI Evolution: Object Mapping and Load Order",
+ "description": "How Maximo objects map to MRI Evolution entities, and the order they must load in.\nWe cover structural and value mapping, keys and traceability, the building reshape, planned maintenance and seven load waves with gates.\n\nWhat you will learn:\n- Keeping structural mapping and value mapping as two separate layers\n- Carrying the Maximo key for traceability, including site-scoped keys\n- Reshaping the location hierarchy so buildings come first\n- Mapping assets and classifications to asset types\n- Loading planned maintenance without an overdue flood on day one\n- Seven load waves, each with a check at its gate\n\nTopic page and full article: https://www.scaitechs.com/videos/\n\nDisclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice in this video or the article. Check every step against your own release, licences and vendor documentation. SCAITECHS LTD is not affiliated with or endorsed by MRI Software.\nAll companies, people, sites and figures in examples are synthetic.\nPresenters are AI-generated.",
+ "playlist": "IBM Maximo 7.6.1.2 to MRI Evolution Migration Guide",
+ "tags": "IBM Maximo 7.6.1.2, MRI Evolution, Maximo migration, data migration, CAFM, EAM, object mapping, load order, value mapping, location hierarchy, PPM schedules, traceability",
+ "sources": {
+  "script": "EVOM_Ep03_Script_v2.1.md",
+  "scene_plan": "EVOM_Ep03_SceneCues_v3.1.md",
+  "publish_sheet": "EVOM_Ep03_Publish_v1.2.md",
+  "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)",
+  "imported": "21 December 2026"
+ },
+ "narration_mode": "spoken",
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "bar": "Title and series banner",
+   "text": "Maximo to [[MRI Evolution|M R I Evolution]] migration. Object mapping, and load order.",
+   "intro": 0,
+   "visual": {
+    "kind": "title",
+    "kicker": "Maximo 7.6.1.2 to MRI Evolution Migration · SCAITECHS Academy",
+    "title": "Object Mapping and Load Order"
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "Two layers of mapping",
+   "bar": "Two layers of mapping",
+   "text": "{{PRESENTER_SELF_INTRO}} You've decided what moves. Now you need to decide where each piece lands in [[MRI Evolution|M R I Evolution]], and in what order. Let's start with the one habit that keeps every mapping under control: two layers, kept apart. Structural mapping says which Maximo table and column feeds which [[MRI Evolution|M R I Evolution]] entity and field, and with what transformation. Value mapping says which Maximo code becomes which target code: statuses, priorities, crafts, classifications and units. Keep the value maps as tables in the staging database, owned by the business and versioned. A value map buried inside a script can't be reviewed by the people who own the data. A table can be exported, reviewed, signed and joined. Isn't a lookup table just a CASE statement with extra steps? Technically, yes. Organisationally, no. The business can't sign a CASE statement. They can sign a table.",
+   "intro": 1,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Structural mapping",
+      "items": [
+       {
+        "t": "Structural mapping"
+       },
+       {
+        "t": "Value mapping",
+        "at": "and column feeds"
+       }
+      ],
+      "start": "start",
+      "end": "Keep the value"
+     },
+     {
+      "kind": "cards",
+      "heading": "Approved by",
+      "items": [
+       {
+        "t": "Approved by"
+       },
+       {
+        "t": "Version",
+        "at": "A value map buried"
+       }
+      ],
+      "start": "Keep the value",
+      "end": "Isn't a lookup"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Isn't a lookup table just a CASE statement with extra steps?",
+        "s": "amber"
+       }
+      ],
+      "start": "Isn't a lookup",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Keys and traceability",
+   "bar": "Keys and traceability",
+   "text": "Here's a detail that catches experienced teams. Most Maximo business keys are unique within a site, not across the database. A location code, an asset number and a work order number are unique together with the site. A purchase order number is unique with the site and the revision. So build a legacy reference from the site and the business key, and load it onto every migrated record, in a field users can search. The target assigns its own identifiers. The legacy reference is how support teams trace any record back to Maximo, long after go-live. In a synthetic theatre group, four sites each had a location called plant room one. The first load used the location code alone, and all four merged into a single target location, with assets from four cities in one room. A uniqueness gate in staging now catches that before any load. One more rule: never build target keys from Maximo's internal numeric identifiers. They mean nothing to users, and they differ between copies of the source.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "+ SITEID",
+      "nodes": [
+       {
+        "t": "+ SITEID"
+       },
+       {
+        "t": "+ SITEID + REVISIONNUM",
+        "at": "Most Maximo business"
+       }
+      ],
+      "start": "start",
+      "end": "So build a legacy"
+     },
+     {
+      "kind": "cards",
+      "heading": "SITE01/ASSET/10045",
+      "items": [
+       {
+        "t": "SITE01/ASSET/10045"
+       }
+      ],
+      "start": "So build a legacy",
+      "end": "The first load"
+     },
+     {
+      "kind": "cards",
+      "heading": "4 sites, 1 merged plant room",
+      "items": [
+       {
+        "t": "plant room one"
+       },
+       {
+        "t": "code alone"
+       }
+      ],
+      "start": "The first load",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "Buildings first: reshaping the hierarchy",
+   "bar": "Buildings first: reshaping the hierarchy",
+   "text": "Maximo keeps every place in one locations table, and the parent and child links in the hierarchy table, per location system. [[MRI Evolution|M R I Evolution]] separates buildings from the locations inside them. So the reshape has three steps. First, choose the primary location system for each site. Second, apply a written building rule. For example: a location is a building if its classification is in the building class list. Third, walk down the tree and assign every lower location to its nearest building ancestor. A recursive query does the walk in one pass. It carries the building down the tree as it goes, and anything left without a building is listed as an exception for review. If your copy keeps the [[LOCANCESTOR|loc ancestor]] table current, a simple join gives the same answer without recursion. The rule matters more than the query. Write it down, run it, and let the estates owner review the exceptions, not the whole estate. In one synthetic example, a few hundred exceptions took a single afternoon.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Target names are generic. Confirm for your release.",
+      "items": [
+       {
+        "t": "Target names are generic. Confirm for your release."
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "So the reshape"
+     },
+     {
+      "kind": "cards",
+      "heading": "3 steps to reshape",
+      "items": [
+       {
+        "t": "3 steps to reshape"
+       }
+      ],
+      "cols": 1,
+      "start": "So the reshape",
+      "end": "First, choose the"
+     },
+     {
+      "kind": "check",
+      "heading": "1. Choose the primary system",
+      "items": [
+       {
+        "t": "1. Choose the primary system"
+       },
+       {
+        "t": "2. Apply the building rule",
+        "at": "For example: a"
+       },
+       {
+        "t": "3. Assign each location to its nearest building ancestor",
+        "at": "Third, walk down"
+       }
+      ],
+      "start": "First, choose the",
+      "end": "A recursive query"
+     },
+     {
+      "kind": "window",
+      "title": "building",
+      "rows": [
+       {
+        "t": "building"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "A recursive query",
+      "end": "If your copy"
+     },
+     {
+      "kind": "window",
+      "title": "LOCANCESTOR: the same answer, no recursion",
+      "rows": [
+       {
+        "t": "SELECT a.location, a.ancestor"
+       },
+       {
+        "t": "FROM locancestor a"
+       },
+       {
+        "t": "WHERE a.systemid = '<primary system>'"
+       },
+       {
+        "t": "AND a.siteid = '<site>'"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "If your copy",
+      "end": "The rule matters"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Write it down, run it, and…"
+       },
+       {
+        "t": "In one synthetic example, a few…",
+        "at": "Write it down"
+       }
+      ],
+      "start": "The rule matters",
+      "end": "In one synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "Exceptions: one afternoon.",
+      "items": [
+       {
+        "t": "Exceptions: one afternoon."
+       }
+      ],
+      "cols": 1,
+      "start": "In one synthetic",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "Assets and classifications",
+   "bar": "Assets and classifications",
+   "text": "Classifications are usually the most debated mapping, because they're many to one. Several Maximo classes become one asset type in the target. And every attribute needs one of four outcomes. Map it, when a compatible target field exists. Merge it, when several attributes form one field, like make and model. Keep it as a note, when engineers need it but there's no field. Or archive only, when nobody needs it day to day. Asset specifications are stored one row per attribute, so you pivot them into one row per asset for the load. Watch string joins. On [[SQL SERVER|sequel server]], joining two strings with a plus sign returns nothing if either is missing. Use concat with a separator, or coalesce each part. How do you stop the classification workshop running for weeks? Bring data, not opinions. A list of every class with its asset count and attribute usage settles most arguments in a day.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Assets and classifications",
+      "items": [
+       {
+        "t": "Assets and classifications"
+       }
+      ],
+      "start": "start",
+      "end": "And every attribute"
+     },
+     {
+      "kind": "cards",
+      "heading": "4 outcomes for every attribute",
+      "items": [
+       {
+        "t": "then four outcome chips fan out around an attribute card, the"
+       }
+      ],
+      "cols": 1,
+      "start": "And every attribute",
+      "end": "Map it, when"
+     },
+     {
+      "kind": "cards",
+      "heading": "Assets and classifications",
+      "items": [
+       {
+        "t": "Assets and classifications"
+       }
+      ],
+      "start": "Map it, when",
+      "end": "Asset specifications are"
+     },
+     {
+      "kind": "window",
+      "title": "Illustrative example",
+      "rows": [
+       {
+        "t": "+ returns NULL if either side is NULL. Use CONCAT_WS or COALESCE."
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Asset specifications are",
+      "end": "Use concat with"
+     },
+     {
+      "kind": "cards",
+      "heading": "Concat with a separator.",
+      "items": [
+       {
+        "t": "Concat with a separator."
+       }
+      ],
+      "cols": 1,
+      "start": "Use concat with",
+      "end": "How do you stop"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "How do you stop the classification workshop running for weeks?",
+        "s": "amber"
+       }
+      ],
+      "start": "How do you stop",
+      "end": "Bring data, not"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "A list of every class with…"
+       }
+      ],
+      "start": "Bring data, not",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "Planned maintenance without a flood",
+   "bar": "Planned maintenance without a flood",
+   "text": "Planned maintenance is where a mapping looks right on paper and goes wrong on the first morning. Frequency and unit map to the schedule frequency. Job plans and their tasks become task instructions. [[PM|P M]] sequences, where a bigger job replaces a smaller one every few visits, often need a visit pattern or several schedules. And routes are often rebuilt rather than migrated. Above all, carry the last-done and next-due dates. Without them, the target assumes every schedule has never been done and generates every visit as overdue. Check the overdue list at cut-off too. Some schedules really are overdue in Maximo, and the planner should know each one by name before go-live, rather than discover them on a dashboard. Then test generation on a pilot before the full load: three months of visits, compared with the Maximo forecast. In a synthetic stadium, that test caught seasonal schedules generating visits all through the closed season, before any engineer saw them.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Planned maintenance without a flood",
+      "items": [
+       {
+        "t": "Planned maintenance without a flood"
+       }
+      ],
+      "start": "start",
+      "end": "Above all, carry"
+     },
+     {
+      "kind": "check",
+      "heading": "overdue",
+      "items": [
+       {
+        "t": "overdue"
+       },
+       {
+        "t": "Last done",
+        "at": "Without them, the"
+       }
+      ],
+      "start": "Above all, carry",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "Work, purchasing and stores",
+   "bar": "Work, purchasing and stores",
+   "text": "Open work orders become tasks. Status goes through the value map from its internal value. Priority goes through a map too, and agree what priority one means on both sides. Asset and location become references to records already loaded. And don't forget long descriptions. They sit in a separate table, and they're where engineers keep access notes and hazards. For purchasing, use the current revision only, and move the outstanding quantity and value on each line. Received and paid history goes to the archive. For stores, load opening balances per storeroom and bin at the cut-off, and reconcile both quantity and value. What about work logs, planned labour and materials on the open work orders? Decide per item, and write the decision down. They can travel as structured lines, if the target supports them for your release. They can travel as a short summary note on the task. Or they can stay in the archive, linked by the legacy reference. Most programmes choose a summary note for logs, and structured lines only for materials still to be issued.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Work, purchasing and stores",
+      "items": [
+       {
+        "t": "Work, purchasing and stores"
+       }
+      ],
+      "cols": 1,
+      "start": "start",
+      "end": "For purchasing, use"
+     },
+     {
+      "kind": "cards",
+      "heading": "Archive",
+      "items": [
+       {
+        "t": "Archive"
+       }
+      ],
+      "start": "For purchasing, use",
+      "end": "What about work"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "What about work logs, planned labour and materials on the open work...",
+        "s": "amber"
+       }
+      ],
+      "start": "What about work",
+      "end": "Decide per item"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "They can travel as structured lines…"
+       },
+       {
+        "t": "They can travel as a short…",
+        "at": "They can travel as structured"
+       },
+       {
+        "t": "Or they can stay in the…",
+        "at": "They can travel as a"
+       },
+       {
+        "t": "Most programmes choose a summary note…"
+       }
+      ],
+      "start": "Decide per item",
+      "end": "Or they can stay"
+     },
+     {
+      "kind": "cards",
+      "heading": "Or archive, linked by reference.",
+      "items": [
+       {
+        "t": "Or archive, linked by reference."
+       }
+      ],
+      "cols": 1,
+      "start": "Or they can stay",
+      "end": "Most programmes choose"
+     },
+     {
+      "kind": "cards",
+      "heading": "Logs and materials: what most choose",
+      "items": [
+       {
+        "t": "Logs",
+        "b": "Summary note"
+       },
+       {
+        "t": "Materials still to be issued",
+        "b": "Structured lines"
+       }
+      ],
+      "start": "Most programmes choose",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "References between records",
+   "bar": "References between records",
+   "text": "In [[MRI Evolution|M R I Evolution]], a task points to its building, location, asset, trade and client through identifiers the target manages itself. They can differ between test, user acceptance testing and live. So agree with your provider how references are resolved: by code at load time, or in two passes, loading parents, exporting their identifiers, and resolving children in staging. Can we save time by reusing the test load files in live? Never. Rebuild the load files for each environment, and run a reference check before each load. A file built for test carries test's identifiers. In live, at best it's rejected. At worst, it loads and points to the wrong records, and nobody notices until an engineer is sent to the wrong building.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "target-managed ID",
+      "items": [
+       {
+        "t": "target-managed ID"
+       }
+      ],
+      "start": "start",
+      "end": "Can we save time"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "Can we save time by reusing the test load files in live?",
+        "s": "amber"
+       }
+      ],
+      "start": "Can we save time",
+      "end": "and nobody notices"
+     },
+     {
+      "kind": "cards",
+      "heading": "Wrong reference, wrong building.",
+      "items": [
+       {
+        "t": "Wrong reference, wrong building."
+       }
+      ],
+      "cols": 1,
+      "start": "and nobody notices",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Seven waves",
+   "bar": "Seven waves",
+   "text": "Now the load order, in seven waves. One: reference data, such as value lists, statuses, priorities, trades and asset types. Two: parties, meaning clients, suppliers and engineers. Three: structure, buildings first, then locations level by level. Four: assets, with their data fields and meters. Five: stores, with opening balances at the cut-off. Six: planned maintenance, task instructions and schedules with their last-done dates. And seven: open transactions, so tasks, purchase orders and invoices. Between every wave, run a check before starting the next. After wave three, for example: is there any location whose building didn't arrive in the target export? A missing reference found after wave three costs minutes. Found in wave seven, it costs a reload. In a synthetic airport retail estate, the team loaded open tasks before the last batch of locations, to save an evening. Two hundred tasks were rejected and had to be fixed by hand. The wave order isn't a suggestion.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Seven waves",
+      "items": [
+       {
+        "t": "Seven waves"
+       }
+      ],
+      "start": "start",
+      "end": "And seven: open"
+     },
+     {
+      "kind": "cards",
+      "heading": "Last wave: open transactions.",
+      "items": [
+       {
+        "t": "Last wave: open transactions."
+       }
+      ],
+      "cols": 1,
+      "start": "And seven: open",
+      "end": "Between every wave"
+     },
+     {
+      "kind": "window",
+      "title": "Seven waves",
+      "rows": [
+       {
+        "t": "Seven waves"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Between every wave",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "text": "Let's bring it together. Three ideas to take away. Keep structural and value mapping apart, with value maps owned by the business. Decide your buildings first, and reshape everything below them. And load in waves, with a check at every gate. The full article, with every side-by-side mapping table and query from this video, is on the [[SCAITECHS|Sky Tecks]] website. Next in the series: architecture, [[ETL|E T L]] options, costs and risks. Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Three ideas to take away."
+       }
+      ],
+      "start": "start",
+      "end": "Keep structural and"
+     },
+     {
+      "kind": "check",
+      "heading": "Two layers, kept apart",
+      "items": [
+       {
+        "t": "Two layers, kept apart"
+       },
+       {
+        "t": "Buildings first",
+        "at": "Decide your buildings"
+       },
+       {
+        "t": "Waves with gates",
+        "at": "The full article"
+       }
+      ],
+      "start": "Keep structural and",
+      "end": "Next in the series"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "Close"
+       }
+      ],
+      "cols": 1,
+      "start": "Next in the series",
+      "end": "Thanks for watching"
+     },
+     {
+      "kind": "end",
+      "start": "Thanks for watching",
+      "end": "end"
+     }
+    ]
+   }
+  }
+ ]
+}

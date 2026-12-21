@@ -1,0 +1,848 @@
+{
+ "code": "NT02",
+ "name": "NT02_v1.1",
+ "narration_base": "NT02_Narration_v1.1",
+ "title": "Two-Step Migration: Maximo 7.6.1.2 From SQL SERVER to ORACLE, Then to Maximo Application Suite 9.2 on ORACLE",
+ "series_label": "IBM Maximo and Maximo Application Suite",
+ "theme": "oracle",
+ "youtube_title": "Two-Step Migration: Maximo 7.6.1.x From SQL SERVER to ORACLE, Then Maximo Application Suite 9.2",
+ "description": "Why converting the database first, on the same Maximo release, and upgrading second makes every difference traceable to one change.\nCovers Maximo 7.6.1.x on SQL SERVER moving to ORACLE, then to Maximo Manage in Maximo Application Suite 9.2, with synthetic worked examples.\n\nWhat you will learn\n- The three possible routes and why converting first usually wins\n- Why empty strings become NULL on ORACLE, and how to profile them before the first rehearsal\n- How case sensitivity, date arithmetic and SQL SERVER functions break stored SQL inside Maximo\n- When to reset sequences and why the mxe.db properties must come from a clean ORACLE install\n- What to prepare for the upgrade step and how long to wait between the two steps\n- A sign-off checklist built on business reconciliation, not row counts\n\nTopic page: https://www.scaitechs.com/videos/\n\nDisclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice in this video or the article. Check every step against your own release, licences and vendor documentation.\nAll companies, people, sites and figures in examples are synthetic.\nPresenters are AI-generated.",
+ "playlist": "IBM Maximo and Maximo Application Suite",
+ "tags": "Maximo migration, SQL SERVER to ORACLE, Maximo Application Suite 9.2, Maximo Manage, Maximo 7.6.1.x, database migration, Maximo upgrade, empty string NULL, MAXSEQUENCE, Integrity Checker, ORACLE, data reconciliation, EAM",
+ "sources": {
+  "script": "NT02_TwoStep_SQLSERVER_to_ORACLE_to_MAS92_Script_v1.1.md",
+  "scene_plan": "NT02_SceneCues_v3.1.md",
+  "publish_sheet": "NT02_Publish_v1.1.md",
+  "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)",
+  "imported": "21 December 2026"
+ },
+ "narration_mode": "spoken",
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "bar": "Title and series banner",
+   "text": "A two-step migration. Maximo [[7.6.1|seven point six point one]], from [[SQL SERVER|sequel server]] to [[ORACLE|Oracle]], and then on to [[Maximo Application Suite 9.2|Maximo Application Suite nine point two]], still on [[ORACLE|Oracle]].",
+   "intro": 0,
+   "visual": {
+    "kind": "title",
+    "kicker": "IBM Maximo and Maximo Application Suite · SCAITECHS Academy",
+    "title": "Two-Step Migration: Maximo 7.6.1.2 From SQL SERVER to ORACLE, Then to Maximo Application Suite 9.2 on ORACLE"
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "One change at a time",
+   "bar": "One change at a time",
+   "text": "{{PRESENTER_SELF_INTRO}} Changing database and upgrading Maximo are both big moves. Doing them in the same weekend means that when a number changes, nobody can say which move changed it. Plenty of Maximo [[7.6.1|seven point six point one]] systems still run on [[SQL SERVER|sequel server]]. When the organisation's standard is [[ORACLE|Oracle]], or the [[ORACLE|Oracle]] team and licences are already there, the upgrade feels like the right moment to switch. It is. But the order matters more than the moment. Be honest about the alternative, too. [[Maximo Application Suite 9.2|Maximo Application Suite nine point two]] still supports [[SQL SERVER|sequel server]]. If your estate is healthy and the deadline is tight, staying put removes a whole workstream. So moving to [[ORACLE|Oracle]] is optional? Technically, yes. It's a business decision. This video is for teams who've already made it.",
+   "intro": 1,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "New database",
+      "nodes": [
+       {
+        "t": "New database"
+       },
+       {
+        "t": "New release"
+       },
+       {
+        "t": "Which one broke it?"
+       }
+      ],
+      "start": "start",
+      "end": "and licences are"
+     },
+     {
+      "kind": "flow",
+      "heading": "The right moment, the right order",
+      "nodes": [
+       {
+        "t": "SQL SERVER, Maximo 7.6.1.2"
+       },
+       {
+        "t": "Step one",
+        "b": "same version, new database"
+       },
+       {
+        "t": "Prove it"
+       },
+       {
+        "t": "Step two: upgrade on ORACLE",
+        "s": "red",
+        "at": "But the order"
+       },
+       {
+        "t": "ORACLE, Maximo Application Suite 9.2"
+       }
+      ],
+      "start": "and licences are",
+      "end": "Be honest about"
+     },
+     {
+      "kind": "flow",
+      "heading": "One change at a time",
+      "nodes": [
+       {
+        "t": "Reasons to move",
+        "b": "corporate standard, skills, licences already held, consolidation."
+       },
+       {
+        "t": "Reasons to stay",
+        "b": "supported version, tight deadline, logic outside Maximo.",
+        "at": "If your estate"
+       }
+      ],
+      "start": "Be honest about",
+      "end": "So moving to"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "So moving to ORACLE is optional?",
+        "s": "amber"
+       }
+      ],
+      "start": "So moving to",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Three routes, one recommendation",
+   "bar": "Three routes, one recommendation",
+   "text": "There are three possible routes. Route A converts the database first, on the same Maximo release, and upgrades afterwards. Route B upgrades on [[SQL SERVER|sequel server]] and converts later. Route C does everything in one weekend. Route C isn't an upgrade path IBM describes, and every defect then has three possible causes. Route B is reasonable when the upgrade date is fixed and the [[ORACLE|Oracle]] team isn't ready yet. But for most estates, Route A wins. Here's why. In step one, users test a system they already know, so they spot a wrong total instantly. The [[SQL|sequel]] clean-up happens on familiar software. And when the upgrade arrives, the stored [[SQL|sequel]] is already [[ORACLE|Oracle]]-ready, so upgrade testing can focus on the new interface, security and operations.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "Three routes, one recommendation",
+      "rows": [
+       {
+        "t": "SQL SERVER 7.6.1.x → ORACLE 7.6.1.x → Maximo Application Suite 9.2 on ORACLE"
+       },
+       {
+        "t": "Upgrade on SQL SERVER, then convert",
+        "at": "Route B upgrades"
+       },
+       {
+        "t": "All in one weekend",
+        "at": "Route C isn't"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "Step one: same version, new database",
+   "bar": "Step one: same version, new database",
+   "text": "Step one has a golden rule: identical software on both sides. Same release, fix pack, interim fixes and add-ons. Let Maximo create the empty [[ORACLE|Oracle]] schema itself, from the same media. Never translate [[SQL SERVER|sequel server]] table definitions by hand. Agree the [[ORACLE|Oracle]] build early. A Unicode character set, because [[SQL SERVER|sequel server]] already holds Unicode text. Character length semantics, because Maximo lengths are characters, not bytes; confirm that against the install guide for your fix pack. Oracle Text, if any attribute uses text search. And the server time zone, or every new record drifts by an hour in summer. Then the pattern: empty Maximo, re-apply configuration, compare metadata, load data only, reset sequences, restore properties, gather statistics, run the Integrity Checker, and reconcile with the business. Don't skip the metadata comparison. Extract max attribute from both sides, object by object and attribute by attribute, with type, length, scale and required flag, and run a straightforward diff. The target should show zero unexplained differences before a single business row moves. In practice, the differences you find are custom attributes someone added directly in production years ago and never recorded anywhere. Better to find them now than as a failed load at two in the morning. What about the [[ROWSTAMP|row stamp]] column? Every table has one. Good catch. On [[SQL SERVER|sequel server]], [[ROWSTAMP|row stamp]] is a database-generated row version. On [[ORACLE|Oracle]], it's a number maintained by Maximo's triggers. Don't copy one into the other as if they were the same thing, and re-baseline any integration that uses [[ROWSTAMP|row stamp]] for delta extracts.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Same release",
+      "items": [
+       {
+        "t": "Same release"
+       },
+       {
+        "t": "Same fix pack",
+        "at": "Let Maximo create"
+       },
+       {
+        "t": "Same interim fixes",
+        "at": "Never translate SQL"
+       },
+       {
+        "t": "Same add-ons"
+       },
+       {
+        "t": "Same customisation archive"
+       }
+      ],
+      "start": "start",
+      "end": "Agree the ORACLE"
+     },
+     {
+      "kind": "flow",
+      "heading": "Unicode character set (AL32UTF8)",
+      "nodes": [
+       {
+        "t": "Unicode character set (AL32UTF8)"
+       },
+       {
+        "t": "Character length semantics",
+        "at": "Character length semantics"
+       },
+       {
+        "t": "ORACLE Text if search type TEXT",
+        "at": "confirm that against"
+       },
+       {
+        "t": "Time zone agreed",
+        "at": "And the server"
+       }
+      ],
+      "start": "Agree the ORACLE",
+      "end": "Then the pattern"
+     },
+     {
+      "kind": "check",
+      "heading": "Step one: same version, new database",
+      "items": [
+       {
+        "t": "Step one: same version, new database"
+       }
+      ],
+      "start": "Then the pattern",
+      "end": "Don't skip the"
+     },
+     {
+      "kind": "window",
+      "title": "SQL SERVER",
+      "rows": [
+       {
+        "t": "SQL SERVER"
+       },
+       {
+        "t": "ORACLE"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Don't skip the",
+      "end": "The target should"
+     },
+     {
+      "kind": "cards",
+      "heading": "0 unexplained differences",
+      "items": [
+       {
+        "t": "0 unexplained differences"
+       }
+      ],
+      "cols": 1,
+      "start": "The target should",
+      "end": "What about the"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "What about the row stamp column? Every table has one.",
+        "s": "amber"
+       }
+      ],
+      "start": "What about the",
+      "end": "and re-baseline any"
+     },
+     {
+      "kind": "cards",
+      "heading": "Re-baseline ROWSTAMP delta extracts.",
+      "items": [
+       {
+        "t": "Re-baseline ROWSTAMP delta extracts."
+       }
+      ],
+      "cols": 1,
+      "start": "and re-baseline any",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "Empty strings become NULL",
+   "bar": "Empty strings become NULL",
+   "text": "Here's the trap that hits first. On [[SQL SERVER|sequel server]], an empty string and null are different values. On [[ORACLE|Oracle]], an empty string is null. That has two consequences. First, any required column holding empty strings fails to load. Second, any stored query that tests \"equals empty string\" returns nothing on [[ORACLE|Oracle]]. Ever. No error, just an empty list. In one synthetic example, a ferry operator lost three thousand four hundred asset rows in the first rehearsal. An old interface had filled a required custom field with blanks. The team set an agreed default at source, fixed the interface, and the second rehearsal loaded cleanly. How do I find these before the rehearsal? Profile the source. Generate a count of empty strings for every not-null text column, straight from the [[SQL SERVER|sequel server]] catalogue. The article gives you the script.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "window",
+      "title": "SQL SERVER",
+      "rows": [
+       {
+        "t": "SQL SERVER"
+       },
+       {
+        "t": "ORACLE",
+        "at": "On ORACLE, an"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "start",
+      "end": "That has two"
+     },
+     {
+      "kind": "cards",
+      "heading": "Empty strings become NULL",
+      "items": [
+       {
+        "t": "` into NOT NULL column",
+        "b": "SQL SERVER tick, ORACLE cross. `WHERE description ="
+       }
+      ],
+      "start": "That has two",
+      "end": "An old interface"
+     },
+     {
+      "kind": "cards",
+      "heading": "3,400 asset rows lost in rehearsal one",
+      "items": [
+       {
+        "t": "required custom field filled with blanks by an old interface"
+       }
+      ],
+      "cols": 1,
+      "start": "An old interface",
+      "end": "How do I find"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "How do I find these before the rehearsal?",
+        "s": "amber"
+       }
+      ],
+      "start": "How do I find",
+      "end": "Profile the source"
+     },
+     {
+      "kind": "window",
+      "title": "Empty strings become NULL",
+      "rows": [
+       {
+        "t": "` → `description IS NULL`; `description <>"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Profile the source",
+      "end": "The article gives"
+     },
+     {
+      "kind": "cards",
+      "heading": "The article gives you the script",
+      "items": [
+       {
+        "t": "The article gives you the script"
+       }
+      ],
+      "cols": 1,
+      "start": "The article gives",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "Case, dates and functions",
+   "bar": "Case, dates and functions",
+   "text": "The second trap is quieter. Most [[SQL SERVER|sequel server]] Maximo databases ignore case when they compare text. [[ORACLE|Oracle]] doesn't. A synthetic pharmaceutical calibration query searched for \"balance\". On [[SQL SERVER|sequel server]] it found two hundred and twelve lab balances. On [[ORACLE|Oracle]] it found thirty-seven, because most descriptions start with a capital B. The fix: compare in upper case, and add a function-based index if the table is large. Better still, correct literals to the case Maximo actually stores. The function swaps are mostly mechanical. Is null becomes [[NVL|N V L]], or better, coalesce, which works on both. The plus sign for joining text becomes double pipe. [[GETDATE|Get date]] becomes sysdate. Top ten becomes fetch first ten rows only. And no-lock hints simply go. Dates need thought, not just translation. [[DATEDIFF|Date diff]] counts midnights crossed. [[ORACLE|Oracle]] date subtraction counts exact twenty-four hour periods. A synthetic ski resort escalation flagged late lift work a night too late until the team agreed a calendar-day rule and tested at one minute to midnight and one minute past. So where does all this [[SQL|sequel]] actually live? In relationships, saved queries, conditions, escalations, table domains, start centre KPIs, cron task parameters, automation scripts and report designs. Search them all on the source, then classify each hit: works, rewrite, or retire.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "ORACLE doesn't."
+       }
+      ],
+      "start": "start",
+      "end": "A synthetic pharmaceutical"
+     },
+     {
+      "kind": "cards",
+      "heading": "'balance': 212 on SQL SERVER, 37 on ORACLE",
+      "items": [
+       {
+        "t": "SQL SERVER: 212"
+       },
+       {
+        "t": "ORACLE: 37",
+        "at": "On ORACLE it"
+       }
+      ],
+      "start": "A synthetic pharmaceutical",
+      "end": "The function swaps"
+     },
+     {
+      "kind": "cards",
+      "heading": "Case, dates and functions",
+      "items": [
+       {
+        "t": "Case, dates and functions"
+       }
+      ],
+      "start": "The function swaps",
+      "end": "Top ten becomes"
+     },
+     {
+      "kind": "cards",
+      "heading": "Dialect: TOP and NOLOCK",
+      "items": [
+       {
+        "t": "SQL SERVER",
+        "b": "TOP 10 · WITH (NOLOCK) hint"
+       },
+       {
+        "t": "ORACLE",
+        "b": "FETCH FIRST 10 ROWS ONLY · Simply goes"
+       }
+      ],
+      "start": "Top ten becomes",
+      "end": "Dates need thought"
+     },
+     {
+      "kind": "window",
+      "title": "Case, dates and functions",
+      "rows": [
+       {
+        "t": "Case, dates and functions"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Dates need thought",
+      "end": "ORACLE date subtraction"
+     },
+     {
+      "kind": "cards",
+      "heading": "Dates: midnights versus 24-hour periods",
+      "items": [
+       {
+        "t": "SQL SERVER DATEDIFF",
+        "b": "Counts midnights crossed"
+       },
+       {
+        "t": "ORACLE date subtraction",
+        "b": "Counts exact 24-hour periods"
+       }
+      ],
+      "start": "ORACLE date subtraction",
+      "end": "A synthetic ski"
+     },
+     {
+      "kind": "window",
+      "title": "The calendar-day rule",
+      "rows": [
+       {
+        "t": "-- ORACLE: calendar-day rule (was DATEDIFF(day, targstartdate, GETDATE()) >= 1)"
+       },
+       {
+        "t": "WHERE TRUNC(targstartdate) < TRUNC(SYSDATE)"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "A synthetic ski",
+      "end": "and tested at"
+     },
+     {
+      "kind": "cards",
+      "heading": "Test one minute past midnight.",
+      "items": [
+       {
+        "t": "Test one minute past midnight."
+       }
+      ],
+      "cols": 1,
+      "start": "and tested at",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "Sequences and system properties",
+   "bar": "Sequences and system properties",
+   "text": "[[MAXSEQUENCE|Max sequence]] lists every sequence and the column it feeds. After the final delta load, and only then, restart every [[ORACLE|Oracle]] sequence above the highest value in use, with a safety margin. Reset too early and the first record on go-live morning fails with a duplicate key. Now one that catches experienced teams. Maximo keeps database-specific settings in its own tables: the m x e dot d b properties. They even tell Maximo which null function to use when it builds [[SQL|sequel]]. Copy them from [[SQL SERVER|sequel server]], and [[ORACLE|Oracle]] receives [[SQL SERVER|sequel server]] instructions. Export them from a clean [[ORACLE|Oracle]] install before the load, and restore them afterwards. And don't stop at Maximo itself. Look for [[SQL SERVER|sequel server]] agent jobs, linked servers and stored procedures feeding finance. They're usually forgotten until the first month-end, when the finance interface goes quiet and someone asks why. List them in week one, give each an owner, and decide whether it moves to [[ORACLE|Oracle]], moves into Maximo, or retires.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Sequences and system properties",
+      "items": [
+       {
+        "t": "Sequences and system properties"
+       }
+      ],
+      "start": "start",
+      "end": "After the final"
+     },
+     {
+      "kind": "flow",
+      "heading": "Sequences: reset after the final delta",
+      "nodes": [
+       {
+        "t": "Final delta load"
+       },
+       {
+        "t": "Final delta load"
+       },
+       {
+        "t": "Restart every ORACLE sequence above highest value + margin",
+        "s": "red",
+        "at": "with a safety"
+       },
+       {
+        "t": "Go-live"
+       },
+       {
+        "t": "Go-live morning"
+       }
+      ],
+      "start": "After the final",
+      "end": "Now one that"
+     },
+     {
+      "kind": "window",
+      "title": "Copied from SQL SERVER",
+      "rows": [
+       {
+        "t": "Copied from SQL SERVER"
+       },
+       {
+        "t": "From clean ORACLE install",
+        "at": "Maximo keeps database-specific"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Now one that",
+      "end": "Copy them from"
+     },
+     {
+      "kind": "cards",
+      "heading": "No SQL SERVER settings on ORACLE.",
+      "items": [
+       {
+        "t": "No SQL SERVER settings on ORACLE."
+       }
+      ],
+      "cols": 1,
+      "start": "Copy them from",
+      "end": "Export them from"
+     },
+     {
+      "kind": "window",
+      "title": "Database settings: export, then restore",
+      "rows": [
+       {
+        "t": "SELECT propname, propvalue"
+       },
+       {
+        "t": "FROM maxpropvalue",
+        "at": "They're usually forgotten"
+       },
+       {
+        "t": "WHERE propname LIKE 'mxe.db.%'",
+        "at": "List them in"
+       }
+      ],
+      "side": [
+       {
+        "t": "Illustrative",
+        "b": "Confirm for your release",
+        "s": "amber"
+       }
+      ],
+      "start": "Export them from",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "Step two: the upgrade on ORACLE",
+   "bar": "Step two: the upgrade on ORACLE",
+   "text": "Once step one has survived at least one month-end, step two is a standard IBM upgrade. The database stays on [[ORACLE|Oracle]]. Manage runs in containers on Red Hat OpenShift, points at the same database, and updates the data model during deployment. Prepare the usual list. Confirm your fix pack is a supported upgrade source. Fix every Integrity Checker error. Rebuild Java customisations for the newer Java level. Retest reports. Plan users, single sign-on and API keys. And confirm your [[ORACLE|Oracle]] version on IBM's compatibility report for [[9.2|nine point two]]. How long should we wait between the two steps? Long enough to prove step one under real load. One full month-end close, one cycle of planned maintenance generation, and the main integrations running cleanly for a few weeks. In practice that's one to three months. Use the gap well: build the OpenShift platform, run the first upgrade rehearsal on a copy of the new [[ORACLE|Oracle]] database, and train users on the new interface while their numbers are still familiar. Here's the pay-off. If a total changes during step two, you already know it isn't the database. That alone saves weeks of argument.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Step two: the upgrade on ORACLE",
+      "items": [
+       {
+        "t": "Maximo Application Suite 9.2, Manage on …",
+        "b": "Maximo Application Suite 9.2, Manage on Red Hat OpenShift, database unchanged on ORACLE"
+       }
+      ],
+      "start": "start",
+      "end": "Prepare the usual"
+     },
+     {
+      "kind": "cards",
+      "heading": "Upgrade source level confirmed",
+      "items": [
+       {
+        "t": "Upgrade source level confirmed"
+       },
+       {
+        "t": "Integrity Checker clean",
+        "at": "Rebuild Java customisations"
+       },
+       {
+        "t": "Customisations rebuilt for Java 17"
+       },
+       {
+        "t": "BIRT retested"
+       },
+       {
+        "t": "Users and single sign-on"
+       },
+       {
+        "t": "API keys for integrations"
+       }
+      ],
+      "start": "Prepare the usual",
+      "end": "And confirm your"
+     },
+     {
+      "kind": "cards",
+      "heading": "Check IBM's compatibility report.",
+      "items": [
+       {
+        "t": "Check IBM's compatibility report."
+       }
+      ],
+      "cols": 1,
+      "start": "And confirm your",
+      "end": "How long should"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "How long should we wait between the two steps?",
+        "s": "amber"
+       }
+      ],
+      "start": "How long should",
+      "end": "Long enough to"
+     },
+     {
+      "kind": "check",
+      "heading": "Long enough to prove step one",
+      "items": [
+       {
+        "t": "One full month-end close"
+       },
+       {
+        "t": "One cycle of planned maintenance generation",
+        "at": "and the main"
+       },
+       {
+        "t": "Main integrations running cleanly for a few weeks"
+       }
+      ],
+      "start": "Long enough to",
+      "end": "In practice that's"
+     },
+     {
+      "kind": "cards",
+      "heading": "1 to 3 months between the steps",
+      "items": [
+       {
+        "t": "1 to 3 months"
+       }
+      ],
+      "cols": 1,
+      "start": "In practice that's",
+      "end": "Use the gap well"
+     },
+     {
+      "kind": "flow",
+      "heading": "Use the gap well",
+      "nodes": [
+       {
+        "t": "Build the OpenShift platform"
+       },
+       {
+        "t": "Upgrade rehearsal on an ORACLE copy",
+        "at": "That alone saves"
+       },
+       {
+        "t": "Train users"
+       }
+      ],
+      "start": "Use the gap well",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "The sign-off checklist",
+   "bar": "The sign-off checklist",
+   "text": "Before anyone switches the connection: identical software on both sides. Metadata compared. Empty strings profiled and resolved. Stored [[SQL|sequel]] searched and rewritten. Case-sensitive comparisons reviewed. Database properties restored from a clean install. Sequences reset after the final delta. Text indexes built and statistics gathered. Integrity Checker clean. Integrations re-baselined. And business reconciliation signed. If I had to pick one habit? Reconcile business answers, not just rows. Open work by site, stock value by storeroom, calibration due this week. Ask both systems the same question, and explain every difference in writing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Checklist",
+      "items": [
+       {
+        "t": "Checklist"
+       }
+      ],
+      "start": "start",
+      "end": "If I had to pick"
+     },
+     {
+      "kind": "cards",
+      "heading": "A Question We Often Hear",
+      "cols": 1,
+      "items": [
+       {
+        "t": "If I had to pick one habit?",
+        "s": "amber"
+       }
+      ],
+      "start": "If I had to pick",
+      "end": "Reconcile business answers"
+     },
+     {
+      "kind": "cards",
+      "heading": "{{PRESENTER_NAME}}",
+      "items": [
+       {
+        "t": "Open work by site, stock value…"
+       },
+       {
+        "t": "Ask both systems the same question…"
+       }
+      ],
+      "start": "Reconcile business answers",
+      "end": "Ask both systems"
+     },
+     {
+      "kind": "cards",
+      "heading": "Explain every difference in writing.",
+      "items": [
+       {
+        "t": "Explain every difference in writing."
+       }
+      ],
+      "cols": 1,
+      "start": "Ask both systems",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "text": "Convert first, upgrade second. Remember that empty strings and case change meaning. And reconcile business answers. The full article, with every script and side-by-side example, is on the [[SCAITECHS|Sky Tecks]] website. Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "intro": 0,
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Convert first, upgrade second",
+      "items": [
+       {
+        "t": "Convert first, upgrade second"
+       },
+       {
+        "t": "Empty strings and case change meaning",
+        "at": "The full article"
+       },
+       {
+        "t": "Reconcile business answers"
+       }
+      ],
+      "start": "start",
+      "end": "Thanks for watching"
+     },
+     {
+      "kind": "end",
+      "start": "Thanks for watching",
+      "end": "end"
+     }
+    ]
+   }
+  }
+ ]
+}
