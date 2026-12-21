@@ -655,262 +655,262 @@ MongoDB, Core,
 Manage and attachments need their own recovery plan.
 
 165
-00:06:39,523 --> 00:06:41,724
+00:06:39,523 --> 00:06:41,462
 A complete backup has eight layers,
 
 166
-00:06:41,724 --> 00:06:46,264
+00:06:41,462 --> 00:06:45,461
 from the cluster definition in Git to the keys in a vault.
 
 167
-00:06:46,264 --> 00:06:48,053
+00:06:45,461 --> 00:06:47,036
 DB2 is only one.
 
 168
-00:06:48,053 --> 00:06:50,254
+00:06:47,036 --> 00:06:48,975
 Keep copies outside the cluster, or
 
 169
-00:06:50,254 --> 00:06:52,730
+00:06:48,975 --> 00:06:51,156
 a cluster loss takes them too.
 
 170
-00:06:52,730 --> 00:06:54,587
+00:06:51,156 --> 00:06:52,792
 In one synthetic rehearsal, the
 
 171
-00:06:54,587 --> 00:06:57,064
+00:06:52,792 --> 00:06:54,973
 database upgrade stopped five hours in.
 
 172
-00:06:57,064 --> 00:06:58,577
+00:06:54,973 --> 00:06:56,306
 Archive logging was on,
 
 173
-00:06:58,577 --> 00:07:02,154
+00:06:56,306 --> 00:06:59,457
 but the archive log share kept its thirty gigabyte default,
 
 174
-00:07:02,154 --> 00:07:05,662
+00:06:59,457 --> 00:07:02,547
 and the upgrade wrote many times the daily volume.
 
 175
-00:07:05,662 --> 00:07:08,551
+00:07:02,547 --> 00:07:05,092
 Size it from rehearsal, add a margin, and
 
 176
-00:07:08,551 --> 00:07:10,684
+00:07:05,092 --> 00:07:06,970
 alert at seventy per cent.
 
 177
-00:07:10,684 --> 00:07:12,816
+00:07:06,970 --> 00:07:08,849
 For later upgrades, order matters.
 
 178
-00:07:12,816 --> 00:07:14,261
+00:07:08,849 --> 00:07:10,121
 Back up everything.
 
 179
-00:07:14,261 --> 00:07:16,462
+00:07:10,121 --> 00:07:12,060
 Bring MongoDB and OpenShift to versions
 
 180
-00:07:16,462 --> 00:07:18,250
+00:07:12,060 --> 00:07:13,635
 supported at both levels.
 
 181
-00:07:18,250 --> 00:07:21,827
+00:07:13,635 --> 00:07:16,786
 Adopt the newest catalog, upgrade DB2 if needed, then Core,
 
 182
-00:07:21,827 --> 00:07:23,272
+00:07:16,786 --> 00:07:18,058
 then each application.
 
 183
-00:07:23,272 --> 00:07:26,161
+00:07:18,058 --> 00:07:20,603
 One trap IBM has confirmed in a technote:
 
 184
-00:07:26,161 --> 00:07:29,050
+00:07:20,603 --> 00:07:23,148
 some versions of its install tooling set the
 
 185
-00:07:29,050 --> 00:07:31,251
+00:07:23,148 --> 00:07:25,087
 suite routing mode to path, and
 
 186
-00:07:31,251 --> 00:07:34,140
+00:07:25,087 --> 00:07:27,631
 after the upgrade to nine point two the
 
 187
-00:07:34,140 --> 00:07:36,273
+00:07:27,631 --> 00:07:29,510
 home page can't be reached.
 
 188
-00:07:36,273 --> 00:07:38,749
+00:07:29,510 --> 00:07:31,691
 Check it's set to subdomain first.
 
 189
-00:07:38,749 --> 00:07:40,692
+00:07:31,691 --> 00:07:33,545
 So where should DB2 run?
 
 190
-00:07:40,692 --> 00:07:43,639
+00:07:33,545 --> 00:07:36,356
 In the cluster, it's the standard IBM pattern, and
 
 191
-00:07:43,639 --> 00:07:45,896
+00:07:36,356 --> 00:07:38,509
 a good fit for new estates.
 
 192
-00:07:45,896 --> 00:07:46,961
+00:07:38,509 --> 00:07:39,526
 On virtual machines,
 
 193
-00:07:46,961 --> 00:07:50,535
+00:07:39,526 --> 00:07:42,935
 your DBAs keep a familiar model with HADR and Pacemaker, and
 
 194
-00:07:50,535 --> 00:07:52,792
+00:07:42,935 --> 00:07:45,088
 the database survives any cluster rebuild.
 
 195
-00:07:52,792 --> 00:07:54,484
+00:07:45,088 --> 00:07:46,703
 Managed services exist on AWS,
 
 196
-00:07:54,484 --> 00:07:57,368
+00:07:46,703 --> 00:07:49,454
 but support for Manage is still to confirm.
 
 197
-00:07:57,368 --> 00:07:59,687
+00:07:49,454 --> 00:07:51,667
 On Azure there's no Microsoft-managed DB2 service,
 
 198
-00:07:59,687 --> 00:08:02,885
+00:07:51,667 --> 00:07:54,717
 so plan on the cluster or on virtual machines.
 
 199
-00:08:02,885 --> 00:08:05,518
+00:07:54,717 --> 00:07:57,229
 Here's the checklist we'd want signed before the
 
 200
-00:08:05,518 --> 00:08:06,834
+00:07:57,229 --> 00:07:58,485
 first production build.
 
 201
-00:08:06,834 --> 00:08:08,151
+00:07:58,485 --> 00:07:59,741
 Same database platform.
 
 202
-00:08:08,151 --> 00:08:09,467
+00:07:59,741 --> 00:08:00,997
 Integrity Checker clean.
 
 203
-00:08:09,467 --> 00:08:12,037
+00:08:00,997 --> 00:08:03,449
 Archive built from source on Java twenty-five.
 
 204
-00:08:12,037 --> 00:08:14,294
+00:08:03,449 --> 00:08:05,602
 Manual approval in production, catalog pinned.
 
 205
-00:08:14,294 --> 00:08:17,805
+00:08:05,602 --> 00:08:08,951
 DB2U instance with the right access mode on every volume.
 
 206
-00:08:17,805 --> 00:08:20,375
+00:08:08,951 --> 00:08:11,403
 Workload set to Maximo, archive logging on.
 
 207
-00:08:20,375 --> 00:08:23,886
+00:08:11,403 --> 00:08:14,752
 A storage class named for every claim, set to retain.
 
 208
-00:08:23,886 --> 00:08:26,143
+00:08:14,752 --> 00:08:16,905
 A DB2 node in every zone.
 
 209
-00:08:26,143 --> 00:08:28,086
+00:08:16,905 --> 00:08:18,759
 Takeover rehearsed with users connected.
 
 210
-00:08:28,086 --> 00:08:31,283
+00:08:18,759 --> 00:08:21,810
 Backups off the cluster, and a timed restore drill.
 
 211
-00:08:31,283 --> 00:08:33,853
+00:08:21,810 --> 00:08:24,262
 If I had to pick one habit?
 
 212
-00:08:33,853 --> 00:08:35,483
+00:08:24,262 --> 00:08:25,817
 Test the production shape.
 
 213
-00:08:35,483 --> 00:08:38,681
+00:08:25,817 --> 00:08:28,867
 None of the six scenarios was a product defect.
 
 214
-00:08:38,681 --> 00:08:41,940
+00:08:28,867 --> 00:08:31,977
 Each came from a platform default or an untested assumption,
 
 215
-00:08:41,940 --> 00:08:45,514
+00:08:31,977 --> 00:08:35,386
 and each was caught by a test that scaled, failed over,
 
 216
-00:08:45,514 --> 00:08:48,084
+00:08:35,386 --> 00:08:37,838
 restored or patched the way production will.
 
 217
-00:08:48,084 --> 00:08:50,127
+00:08:37,838 --> 00:08:40,018
 Change the resource, not the pod.
 
 218
-00:08:50,127 --> 00:08:52,511
+00:08:40,018 --> 00:08:42,561
 Put every volume on the right access mode,
 
 219
-00:08:52,511 --> 00:08:54,838
+00:08:42,561 --> 00:08:45,043
 in the right zone, and keep it.
 
 220
-00:08:54,838 --> 00:08:57,449
+00:08:45,043 --> 00:08:47,828
 Rehearse takeover and restore before you need them.
 
 221
-00:08:57,449 --> 00:09:00,116
+00:08:47,828 --> 00:08:50,674
 The full guide, with every table from this video,
 
 222
-00:09:00,116 --> 00:09:01,876
+00:08:50,674 --> 00:08:52,550
 is on the SCAITECHS website.
 
 223
-00:09:01,876 --> 00:09:03,408
+00:08:52,550 --> 00:08:54,185
 Next in the series: OpenShift,
 
 224
-00:09:03,408 --> 00:09:06,303
+00:08:54,185 --> 00:08:57,273
 Azure and DB2 for Maximo teams, the day-to-day view.
 
 225
-00:09:06,303 --> 00:09:07,472
+00:08:57,273 --> 00:08:58,466
 Thanks for watching.
 
 226
-00:09:07,472 --> 00:09:09,477
+00:08:58,466 --> 00:09:00,512
 The presenter and voice are AI-generated.
 
 227
-00:09:09,477 --> 00:09:10,424
+00:09:00,512 --> 00:09:01,478
 Examples are synthetic;
 
 228
-00:09:10,424 --> 00:09:11,928
+00:09:01,478 --> 00:09:03,012
 always validate with the vendor's
 
 229
-00:09:11,928 --> 00:09:13,654
+00:09:03,012 --> 00:09:04,774
 documentation and your own testing.
 
