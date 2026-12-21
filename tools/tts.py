@@ -20,6 +20,13 @@ Which engine an episode uses
   episode.json "fallback": true lets an "azure" episode switch to Kokoro when the allowance is used up.
   One engine is chosen per episode run, never per part, so voices are never mixed inside a video.
 
+Azure presenters (21 Dec 2026 20:28 CET, Flavio)
+  tools/voices.json presenters with "engine": "azure" and "azure_voice" (ADA, MARK alias "gemini:Charon", MEI) are
+  recorded with that Azure multilingual voice whatever episode.json "engine" says; no Gemini, no Kokoro fallback.
+  Gemini-style v3 scripts (<p speaker="...">) become <voice> blocks (challengers: voices.json "azure_speakers").
+  --lang it-IT|es-ES|fr-FR (or episode.json "language") makes the same voice read text written in that language.
+  The hard stop is AZURE_TTS_HARD_CAP characters per month (status/tts_usage.json meter).
+
 Allowance meter
   status/tts_usage.json keeps the Azure characters sent per calendar month (UTC). The cap used for decisions
   is AZURE_TTS_CAP (default 470000, a safety margin under the 500000 free characters). The F0 tier never bills;
@@ -172,14 +179,80 @@ def current_parts(episode, files, cfg):
 AZURE_HARD_CAP = int(os.environ.get("AZURE_TTS_HARD_CAP", "1500000"))
 
 
-def synth_azure(ssml_path, mp3_path, key, region, voice=None):
+AZURE_SPEAKERS = {}          # speaker name in <p speaker="..."> -> Azure voice (voices.json "azure_speakers" + episode.json)
+
+
+def _wrap_lang(inner, lang):
+    """Azure multilingual voices: the text to read in another language goes inside <lang xml:lang="..">. <lang> holds
+    text (not <p>), so each paragraph's content is wrapped; a voice without paragraphs has its whole content wrapped."""
+    if '<p' in inner:
+        return re.sub(r'(<p\b[^>]*>)(.*?)(</p>)', lambda m: f'{m.group(1)}<lang xml:lang="{lang}">{m.group(2)}</lang>{m.group(3)}',
+                      inner, flags=re.S)
+    return f'<lang xml:lang="{lang}">{inner}</lang>'
+
+
+def azure_ssml(ssml_path, voice, lang=None, speakers=None, host=None):
+    """The SSML document sent to Azure for one part (21 Dec 2026, all presenters on Azure).
+    - Azure scripts (<voice name="...">): the voice name is replaced by the presenter's voice.
+    - v3 scene plans written for Gemini (<p speaker="..."> turns, no <voice>): consecutive turns are grouped into
+      <voice> elements, the presenter's turns (host = episode.json "gemini_presenter", Mei by default) with `voice`,
+      a challenger with AZURE_SPEAKERS / `speakers`.
+    - plain <p> without <voice>: wrapped in one <voice>.
+    lang (e.g. "it-IT", "es-ES", "fr-FR"): the same multilingual voice reads the text in that language
+    (<lang xml:lang> inside <voice>); the text itself must already be in that language. None/en-* = as written."""
+    t = re.sub(r"<!--.*?-->", "", read_ssml(ssml_path), flags=re.S)
+    m = re.search(r"(<speak\b[^>]*>)(.*)(</speak>)", t, flags=re.S)
+    if not m:
+        raise SystemExit(f"{ssml_path}: no <speak> element")
+    head, inner, tail = m.groups()
+    if "mstts:" in inner and "xmlns:mstts" not in head:
+        head = head[:-1] + ' xmlns:mstts="http://www.w3.org/2001/mstts">'
+    speakers = dict(AZURE_SPEAKERS, **(speakers or {}))
+    host = host or PRESENTER_SPEAKER[0]
+    if 'speaker="' in inner and "<voice" in inner:
+        inner = re.sub(r"</?voice\b[^>]*>", "", inner)      # turns decide the voices
+    if "<voice" in inner:
+        inner = re.sub(r'<voice\s+name="[^"]+"', f'<voice name="{voice}"', inner)
+    elif 'speaker="' in inner:
+        groups, pre = [], ""          # [[voice, xml]]
+        pos = 0
+        for pm in re.finditer(r'<p\s+speaker="([^"]+)"\s*>(.*?)</p>', inner, flags=re.S):
+            between = inner[pos:pm.start()]
+            pos = pm.end()
+            sp = pm.group(1)
+            v = voice if sp == host else speakers.get(sp)
+            if not v:
+                raise SystemExit(f"{ssml_path}: no Azure voice for speaker {sp!r} (tools/voices.json azure_speakers)")
+            if groups and groups[-1][0] == v:
+                groups[-1][1] += between
+            else:
+                if groups and between.strip():   # pauses between two speakers stay with the one who just spoke
+                    groups[-1][1] += between
+                elif not groups:
+                    pre += between
+                groups.append([v, ""])
+            groups[-1][1] += f"<p>{pm.group(2)}</p>"
+        rest = inner[pos:]
+        if not groups:
+            raise SystemExit(f"{ssml_path}: speaker turns found but none parsed")
+        groups[0][1] = pre + groups[0][1]
+        groups[-1][1] += rest
+        inner = "\n".join(f'<voice name="{v}">{x}</voice>' for v, x in groups)
+    else:
+        inner = f'<voice name="{voice}">{inner}</voice>'
+    if lang and not lang.lower().startswith("en"):
+        inner = re.sub(r'(<voice\b[^>]*>)(.*?)(</voice>)', lambda vm: vm.group(1) + _wrap_lang(vm.group(2), lang) + vm.group(3),
+                       inner, flags=re.S)
+        head = re.sub(r'xml:lang="[^"]*"', f'xml:lang="{lang}"', head)
+    return head + inner + tail
+
+
+def synth_azure(ssml_path, mp3_path, key, region, voice=None, lang=None):
     url = f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1"
-    body = read_ssml(ssml_path).encode("utf-8")
+    body = azure_ssml(ssml_path, voice or AZURE_VOICE, lang).encode("utf-8")
     if azure_used() + len(body) > AZURE_HARD_CAP:
         raise SystemExit(f"{ssml_path}: Azure spending cap reached ({azure_used()} of {AZURE_HARD_CAP} characters this "
                          f"month). Nothing sent. Raising the cap needs Flavio's OK.")
-    if voice and voice != AZURE_VOICE:
-        body = re.sub(rb'<voice name="[^"]+"', b'<voice name="' + voice.encode() + b'"', body)
     req = urllib.request.Request(url, data=body, method="POST", headers={
         "Ocp-Apim-Subscription-Key": key,
         "Content-Type": "application/ssml+xml",
@@ -201,6 +274,27 @@ def synth_azure(ssml_path, mp3_path, key, region, voice=None):
             if e.code in (429, 500, 502, 503) and attempt < 3:
                 wait = 15 * (attempt + 1); print(f"  HTTP {e.code}, retrying in {wait}s", flush=True); time.sleep(wait); continue
             raise SystemExit(f"{ssml_path}: Azure TTS failed with HTTP {e.code}: {msg}")
+
+
+def azure_check_voices(key, region, voices):
+    """Free call: the region's voice list. Returns the voices from `voices` that the region does not offer."""
+    req = urllib.request.Request(f"https://{region}.tts.speech.microsoft.com/cognitiveservices/voices/list",
+                                 headers={"Ocp-Apim-Subscription-Key": key, "User-Agent": "scaitechs-video-factory"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        have = {v.get("ShortName") for v in json.loads(r.read())}
+    return sorted(v for v in set(voices) if v not in have)
+
+
+def resolve_presenter(code, cast):
+    """A presenter code, or an alias listed in tools/voices.json presenters.<CODE>.aliases (e.g. "gemini:Charon" ->
+    MARK, 21 Dec 2026), so episodes keep their presenter code while the voice moves to Azure."""
+    pres = cast.get("presenters", {})
+    if code in pres:
+        return code
+    for c, p in pres.items():
+        if code in (p.get("aliases") or []):
+            return c
+    return code
 
 # ---------------------------------------------------------------- Kokoro
 _PIPE = None
@@ -501,9 +595,14 @@ def gemini_plan(episode):
     kvoice = p or cfg.get("kokoro_voice", "M2")
     engine = cfg.get("engine", "auto" if p else "azure")
     cast = load_json(VOICES, {})
+    kvoice = resolve_presenter(kvoice, cast)
     pres = cast.get("presenters", {}).get(kvoice, {})
     sex = pres.get("sex")
     gvoice = None
+    if pres.get("engine") == "azure" and pres.get("azure_voice"):
+        # 21 Dec 2026: Azure presenters (ADA, MARK, MEI) are never narrated by the Gemini queue
+        return {"engine": "azure", "voice": pres["azure_voice"], "parts": [], "pending": [], "signature": "",
+                "error": f"presenter {kvoice} is narrated with Azure ({pres['azure_voice']}), not by the Gemini queue"}
     if kvoice.startswith("gemini:"):
         gvoice = kvoice.split(":", 1)[1]; engine = "gemini"
     elif pres.get("engine") == "gemini":
@@ -535,6 +634,9 @@ def main():
     ap.add_argument("--voice", help="override the Kokoro voice")
     ap.add_argument("--out-dir", help="write MP3s here instead of the episode's audio/ (samples; no hash or meter update)")
     ap.add_argument("--dry-run", action="store_true", help="show what would be recorded, call nothing")
+    ap.add_argument("--lang", help="Azure multilingual voices: language the SSML text is written in (it-IT, es-ES, fr-FR; "
+                                   "default episode.json \"language\", else English as written). Nothing is translated here.")
+    ap.add_argument("--show-ssml", action="store_true", help="with --dry-run: print the SSML each part would send to Azure")
     ap.add_argument("--strict", action="store_true",
                     help="Gemini only, never another engine (shared narration queue, 21 Dec 2026): refuses non-Gemini "
                          "episodes (exit 2) and voices not chosen yet (exit 4); quota used up = exit 75")
@@ -558,8 +660,18 @@ def main():
     kvoice = a.voice or presenter_for(cfg) or cfg.get("kokoro_voice", "M2")
     cap = int(os.environ.get("AZURE_TTS_CAP", "470000"))
     cast = load_json(VOICES, {})
+    kvoice = resolve_presenter(kvoice, cast)      # e.g. "gemini:Charon" -> MARK (Azure since 21 Dec 2026)
     sex = cast.get("presenters", {}).get(kvoice, {}).get("sex")
     avoice = cast.get("azure_voices", {}).get(sex, AZURE_VOICE) if sex else AZURE_VOICE
+    lang = a.lang or cfg.get("language")
+    AZURE_SPEAKERS.update({k: v for k, v in (cast.get("azure_speakers") or {}).items() if not k.startswith("_")})
+    AZURE_SPEAKERS.update(cfg.get("azure_speakers") or {})
+    # 21 Dec 2026 20:28 CET (Flavio): presenters with "azure_voice" (ADA, MARK, MEI) are Azure only, whatever the
+    # episode.json engine still says ("gemini" in older files): never Gemini, never Kokoro, never a mix inside an episode.
+    azure_only = False
+    _p = cast.get("presenters", {}).get(kvoice, {})
+    if _p.get("azure_voice") and (_p.get("engine") == "azure") and a.engine in (None, "azure"):
+        avoice, engine, azure_only = _p["azure_voice"], "azure", True
 
     # Gemini presenters (G1/G2): engine gemini, Kokoro blend named in "fallback" when the free quota runs out.
     # --voice gemini:<Name> records a Gemini sample with that prebuilt voice.
@@ -596,7 +708,8 @@ def main():
               "(Set GEMINI_QUOTA_OWNER=narration_queue to run it by hand.)", flush=True); sys.exit(5)
 
     def tag(eng):
-        return f"{eng}:{avoice if eng == 'azure' else (gvoice if eng == 'gemini' else kvoice)}"
+        t = f"{eng}:{avoice if eng == 'azure' else (gvoice if eng == 'gemini' else kvoice)}"
+        return t + (f"@{lang}" if eng == "azure" and lang and not lang.lower().startswith("en") else "")
 
     # Work out what needs recording before choosing the engine, so the choice covers the whole episode.
     todo = []
@@ -665,7 +778,7 @@ def main():
     if engine == "auto":
         engine = "azure" if used + need_chars <= cap else "kokoro"
     elif engine == "azure" and used + need_chars > cap:
-        if cfg.get("fallback"):
+        if cfg.get("fallback") and not azure_only:
             print(f"Azure allowance: {used} used + {need_chars} needed > cap {cap}; this episode falls back to Kokoro.")
             engine = "kokoro"
         else:
@@ -692,9 +805,18 @@ def main():
             print(f"copy (same text as {os.path.basename(same[0])}): {out}", flush=True); continue
         n_chars = len(spoken(f))
         if a.dry_run:
-            print(f"would record {out} with {tag(engine)} ({n_chars} SSML characters)"); continue
+            if engine == "azure":
+                body = azure_ssml(f, avoice, lang)     # proves the Azure document builds (speakers, voices, language)
+                vs = sorted(set(re.findall(r'<voice name="([^"]+)"', body)))
+                print(f"would record {out} with {tag(engine)} ({n_chars} SSML characters; voices {', '.join(vs)})")
+                if a.show_ssml:
+                    print(body)
+            else:
+                print(f"would record {out} with {tag(engine)} ({n_chars} SSML characters)")
+            sent += n_chars if engine == "azure" else 0
+            continue
         if engine == "azure":
-            n = synth_azure(f, out, key, region, avoice)
+            n = synth_azure(f, out, key, region, avoice, lang)
             sent += n_chars
             if not a.out_dir:
                 add_azure_usage(n_chars)
@@ -704,7 +826,7 @@ def main():
             hashes[os.path.basename(out)] = {"hash": h, "engine": tag(engine)}
             save_json(hashes_path, hashes)
         print(f"ok {out} ({n // 1024} KB)", flush=True)
-    print(f"Azure characters sent this run: {sent}" + (" (dry run)" if a.dry_run else ""))
+    print(f"Azure characters {'needed' if a.dry_run else 'sent'} this run: {sent}" + (" (dry run)" if a.dry_run else ""))
 
 if __name__ == "__main__":
     main()
