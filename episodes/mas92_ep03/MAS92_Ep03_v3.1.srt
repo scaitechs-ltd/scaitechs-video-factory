@@ -1,0 +1,916 @@
+1
+00:00:00,000 --> 00:00:03,828
+Moving to Maximo Application Suite 9.2.
+
+2
+00:00:03,828 --> 00:00:09,251
+Running it on Red Hat OpenShift, with DB2 underneath.
+
+3
+00:00:09,251 --> 00:00:11,888
+Here's the first thing to accept.
+
+4
+00:00:11,888 --> 00:00:13,866
+Moving from Maximo 7.6.1.2 to
+
+5
+00:00:13,866 --> 00:00:17,602
+Maximo Application Suite 9.2 is not a fix pack.
+
+6
+00:00:17,602 --> 00:00:20,239
+Your business data survives almost intact.
+
+7
+00:00:20,239 --> 00:00:22,510
+Nearly everything around it changes.
+
+8
+00:00:22,510 --> 00:00:25,586
+The database is upgraded in place when Maximo
+
+9
+00:00:25,586 --> 00:00:27,857
+Manage is activated against it.
+
+10
+00:00:27,857 --> 00:00:30,567
+Around it, the runtime, platform, identity, licensing,
+
+11
+00:00:30,567 --> 00:00:33,570
+customisation build and patching are all new.
+
+12
+00:00:33,570 --> 00:00:36,281
+Manage 9.2 also runs on Java twenty-five,
+
+13
+00:00:36,281 --> 00:00:40,017
+so every custom class must be recompiled and retested.
+
+14
+00:00:40,017 --> 00:00:44,119
+So where does the time actually go on these programmes?
+
+15
+00:00:44,119 --> 00:00:45,291
+The cluster?
+
+16
+00:00:45,291 --> 00:00:46,463
+Usually not.
+
+17
+00:00:46,463 --> 00:00:49,832
+The cluster is a few weeks of work.
+
+18
+00:00:49,832 --> 00:00:52,543
+The biggest schedule risk is the customisation
+
+19
+00:00:52,543 --> 00:00:54,447
+estate and the integrations.
+
+20
+00:00:54,447 --> 00:00:58,256
+For a mid-sized estate, plan five to eight months, and
+
+21
+00:00:58,256 --> 00:01:01,992
+at least two full rehearsals on a production-sized copy.
+
+22
+00:01:01,992 --> 00:01:05,537
+The direct sources are Maximo 7.6.0.10, 7.6.1.2, or 7.6.1.3.
+
+23
+00:01:05,537 --> 00:01:08,735
+And the database platform must stay the same.
+
+24
+00:01:08,735 --> 00:01:12,975
+DB2 to DB2, ORACLE to ORACLE, SQL SERVER to SQL SERVER.
+
+25
+00:01:12,975 --> 00:01:15,547
+If you're on ORACLE and want DB2,
+
+26
+00:01:15,547 --> 00:01:17,772
+that's a separate project first, and
+
+27
+00:01:17,772 --> 00:01:20,969
+an earlier video in this series covers it.
+
+28
+00:01:20,969 --> 00:01:22,499
+Before the first rehearsal,
+
+29
+00:01:22,499 --> 00:01:25,696
+run the Integrity Checker and fix every error.
+
+30
+00:01:25,696 --> 00:01:28,616
+Document and disable custom triggers, procedures and views,
+
+31
+00:01:28,616 --> 00:01:30,076
+then reapply them.
+
+32
+00:01:30,076 --> 00:01:33,343
+Keep the crypto property values from the old system,
+
+33
+00:01:33,343 --> 00:01:36,540
+because Manage needs them to read encrypted data.
+
+34
+00:01:36,540 --> 00:01:39,460
+And build the customisation archive from source control,
+
+35
+00:01:39,460 --> 00:01:43,005
+not from a copy of the old installation folder.
+
+36
+00:01:43,005 --> 00:01:45,925
+Then the sequence: cluster and storage, dependencies, Core,
+
+37
+00:01:45,925 --> 00:01:49,539
+a restored copy of production on the target DB2, and
+
+38
+00:01:49,539 --> 00:01:51,347
+Manage activated against it.
+
+39
+00:01:51,347 --> 00:01:53,849
+Activation upgrades the schema, one way.
+
+40
+00:01:53,849 --> 00:01:57,742
+Always rehearse on a copy, and keep the original backup.
+
+41
+00:01:57,742 --> 00:02:00,631
+Everything in the cluster is installed and kept
+
+42
+00:02:00,631 --> 00:02:02,420
+in shape by operators.
+
+43
+00:02:02,420 --> 00:02:05,653
+A catalog source points at IBM's Maximo Operator Catalog,
+
+44
+00:02:05,653 --> 00:02:07,098
+refreshed roughly monthly.
+
+45
+00:02:07,098 --> 00:02:10,950
+A subscription asks for one operator on a named channel.
+
+46
+00:02:10,950 --> 00:02:13,771
+An install plan lists what will change.
+
+47
+00:02:13,771 --> 00:02:17,348
+And the custom resource describes what you want: the suite,
+
+48
+00:02:17,348 --> 00:02:19,825
+the Manage workspace, the DB2 instance.
+
+49
+00:02:19,825 --> 00:02:22,026
+The operator keeps reconciling the cluster
+
+50
+00:02:22,026 --> 00:02:23,815
+back to that description.
+
+51
+00:02:23,815 --> 00:02:26,635
+So the first working rule is simple.
+
+52
+00:02:26,635 --> 00:02:29,456
+Change the custom resource, never the child.
+
+53
+00:02:29,456 --> 00:02:33,033
+An edit to a deployment the operator owns will be
+
+54
+00:02:33,033 --> 00:02:35,510
+put back at the next reconcile.
+
+55
+00:02:35,510 --> 00:02:37,023
+In one synthetic example,
+
+56
+00:02:37,023 --> 00:02:40,600
+production Manage moved to a newer patch level in the
+
+57
+00:02:40,600 --> 00:02:42,802
+middle of a working Tuesday, and
+
+58
+00:02:42,802 --> 00:02:44,934
+users were logged out mid-transaction.
+
+59
+00:02:44,934 --> 00:02:46,723
+Nobody had planned it.
+
+60
+00:02:46,723 --> 00:02:50,231
+How does that happen without anyone pressing a button?
+
+61
+00:02:50,231 --> 00:02:52,089
+Automatic install plan approval, and
+
+62
+00:02:52,089 --> 00:02:55,253
+a catalog source pointing at a moving tag.
+
+63
+00:02:55,253 --> 00:02:58,074
+A routine catalog refresh did the rest.
+
+64
+00:02:58,074 --> 00:03:00,963
+The fix: manual approval for every production subscription,
+
+65
+00:03:00,963 --> 00:03:04,540
+and a catalog pinned to a dated version and promoted
+
+66
+00:03:04,540 --> 00:03:06,673
+from test through change control.
+
+67
+00:03:06,673 --> 00:03:09,110
+Most clusters built with IBM's tooling run
+
+68
+00:03:09,110 --> 00:03:12,470
+DB2 inside the cluster, through the DB2 Universal Operator.
+
+69
+00:03:12,470 --> 00:03:15,171
+There are two kinds of custom resource.
+
+70
+00:03:15,171 --> 00:03:17,872
+The older DB2U cluster is marked deprecated.
+
+71
+00:03:17,872 --> 00:03:20,243
+Start new deployments on DB2U instance.
+
+72
+00:03:20,243 --> 00:03:23,933
+You can't switch between them in place; that's a migration.
+
+73
+00:03:23,933 --> 00:03:26,370
+Each DB2 pod needs several volumes, and
+
+74
+00:03:26,370 --> 00:03:28,807
+the access mode can't be changed later
+
+75
+00:03:28,807 --> 00:03:30,520
+without rebuilding the volume.
+
+76
+00:03:30,520 --> 00:03:30,981
+Data,
+
+77
+00:03:30,981 --> 00:03:33,419
+active logs and temporary space go on
+
+78
+00:03:33,419 --> 00:03:34,802
+read-write-once block storage.
+
+79
+00:03:34,802 --> 00:03:35,263
+Metadata,
+
+80
+00:03:35,263 --> 00:03:38,294
+backups and archived logs go on read-write-many shares.
+
+81
+00:03:38,294 --> 00:03:40,665
+The tool defaults are laboratory sizes.
+
+82
+00:03:40,665 --> 00:03:44,091
+Size data at two and a half to three times
+
+83
+00:03:44,091 --> 00:03:45,540
+your current database, and
+
+84
+00:03:45,540 --> 00:03:48,900
+size archived logs from what you measure in rehearsal.
+
+85
+00:03:48,900 --> 00:03:50,942
+Then the settings that matter.
+
+86
+00:03:50,942 --> 00:03:54,631
+The DB2 Warehouse instance type, as in IBM's own example.
+
+87
+00:03:54,631 --> 00:03:56,344
+Workload set to Maximo.
+
+88
+00:03:56,344 --> 00:03:57,398
+Row-organised tables.
+
+89
+00:03:57,398 --> 00:03:58,188
+One partition,
+
+90
+00:03:58,188 --> 00:04:00,889
+because no suite application supports partitioned DB2.
+
+91
+00:04:00,889 --> 00:04:03,656
+Memory requests equal to limits, on a dedicated,
+
+92
+00:04:03,656 --> 00:04:04,710
+tainted node.
+
+93
+00:04:04,710 --> 00:04:06,489
+And archive logging switched on,
+
+94
+00:04:06,489 --> 00:04:08,597
+because the default is circular logging,
+
+95
+00:04:08,597 --> 00:04:10,639
+which allows offline backups only.
+
+96
+00:04:10,639 --> 00:04:14,328
+Is circular logging really that bad for a test environment?
+
+97
+00:04:14,328 --> 00:04:16,370
+For a sandbox, it's fine.
+
+98
+00:04:16,370 --> 00:04:18,149
+For anything needing online backup,
+
+99
+00:04:18,149 --> 00:04:20,850
+point-in-time recovery or HADR, it's a blocker.
+
+100
+00:04:20,850 --> 00:04:22,233
+Decide per environment.
+
+101
+00:04:22,233 --> 00:04:24,953
+On both clouds the pattern is the same.
+
+102
+00:04:24,953 --> 00:04:26,253
+Block disks for databases,
+
+103
+00:04:26,253 --> 00:04:28,441
+network file shares for anything shared, and
+
+104
+00:04:28,441 --> 00:04:31,456
+no object storage pretending to be a file system.
+
+105
+00:04:31,456 --> 00:04:32,757
+In a synthetic example,
+
+106
+00:04:32,757 --> 00:04:35,181
+attachments worked with one user interface pod.
+
+107
+00:04:35,181 --> 00:04:36,186
+Scaled to three,
+
+108
+00:04:36,186 --> 00:04:39,202
+two pods stayed pending with a volume attach error.
+
+109
+00:04:39,202 --> 00:04:42,276
+The doc links claim sat on the cluster's default class,
+
+110
+00:04:42,276 --> 00:04:43,518
+which was read-write-once.
+
+111
+00:04:43,518 --> 00:04:45,705
+The fix was a read-write-many claim, a
+
+112
+00:04:45,705 --> 00:04:47,893
+checksum-verified copy of over a terabyte, and
+
+113
+00:04:47,893 --> 00:04:50,376
+a rule that no Manage claim uses the
+
+114
+00:04:50,376 --> 00:04:51,913
+default class without review.
+
+115
+00:04:51,913 --> 00:04:53,746
+Five rules prevent most incidents.
+
+116
+00:04:53,746 --> 00:04:56,525
+Bind the volume where the pod first lands, and
+
+117
+00:04:56,525 --> 00:04:58,949
+keep a DB2 node in every zone.
+
+118
+00:04:58,949 --> 00:05:00,250
+Set reclaim to retain,
+
+119
+00:05:00,250 --> 00:05:02,969
+so deleting a namespace doesn't delete the database.
+
+120
+00:05:02,969 --> 00:05:04,802
+Size shared storage for throughput.
+
+121
+00:05:04,802 --> 00:05:05,748
+Allow expansion.
+
+122
+00:05:05,748 --> 00:05:09,059
+And test permissions, hard links and locking on every share.
+
+123
+00:05:09,059 --> 00:05:11,483
+Why does the zone matter so much?
+
+124
+00:05:11,483 --> 00:05:14,203
+Because a block disk lives in one zone.
+
+125
+00:05:14,203 --> 00:05:15,799
+In one synthetic case, a
+
+126
+00:05:15,799 --> 00:05:19,169
+node pool upgrade left the only DB2 node in zone two,
+
+127
+00:05:19,169 --> 00:05:21,594
+while the disks sat in zone one.
+
+128
+00:05:21,594 --> 00:05:23,426
+Every Manage pod came back.
+
+129
+00:05:23,426 --> 00:05:24,668
+DB2 stayed pending.
+
+130
+00:05:24,668 --> 00:05:25,609
+Now resilience.
+
+131
+00:05:25,609 --> 00:05:28,902
+A standby that has never been tested is a theory.
+
+132
+00:05:28,902 --> 00:05:32,489
+Let's look at four patterns, and two ways they quietly fail.
+
+133
+00:05:32,489 --> 00:05:34,370
+A single pod restarts in minutes,
+
+134
+00:05:34,370 --> 00:05:36,487
+but can't survive losing its zone.
+
+135
+00:05:36,487 --> 00:05:38,075
+HADR across zones survives that,
+
+136
+00:05:38,075 --> 00:05:40,780
+with no committed work lost in normal operation.
+
+137
+00:05:40,780 --> 00:05:43,779
+HADR to a second region covers a regional disaster.
+
+138
+00:05:43,779 --> 00:05:46,836
+External DB2 on virtual machines gives your DBAs a familiar
+
+139
+00:05:46,836 --> 00:05:48,953
+model that outlives any cluster rebuild.
+
+140
+00:05:48,953 --> 00:05:52,540
+Near sync is the usual choice across zones in one region.
+
+141
+00:05:52,540 --> 00:05:55,245
+Super async is for a distant recovery region.
+
+142
+00:05:55,245 --> 00:05:56,480
+Now the failures.
+
+143
+00:05:56,480 --> 00:05:57,774
+In one synthetic test,
+
+144
+00:05:57,774 --> 00:05:59,655
+takeover finished in under two minutes,
+
+145
+00:05:59,655 --> 00:06:01,772
+but users saw errors for forty.
+
+146
+00:06:01,772 --> 00:06:04,183
+Manage still pointed at the old primary.
+
+147
+00:06:04,183 --> 00:06:06,947
+The fix was a stable service name that always
+
+148
+00:06:06,947 --> 00:06:08,534
+selects the current primary, and
+
+149
+00:06:08,534 --> 00:06:10,416
+a runbook check of Manage connections
+
+150
+00:06:10,416 --> 00:06:11,651
+after every takeover.
+
+151
+00:06:11,651 --> 00:06:12,356
+In another,
+
+152
+00:06:12,356 --> 00:06:15,355
+six months of green dashboards hid a broken standby.
+
+153
+00:06:15,355 --> 00:06:17,531
+A nightly job used a non-logged load,
+
+154
+00:06:17,531 --> 00:06:19,354
+which a standby can't replay.
+
+155
+00:06:19,354 --> 00:06:21,236
+Set block non-logged to yes, and
+
+156
+00:06:21,236 --> 00:06:23,940
+check tablespace state on the standby every month.
+
+157
+00:06:23,940 --> 00:06:26,939
+Can we at least run reports on the standby?
+
+158
+00:06:26,939 --> 00:06:27,880
+Technically, yes.
+
+159
+00:06:27,880 --> 00:06:30,644
+But reads on a standby are a licence question
+
+160
+00:06:30,644 --> 00:06:32,467
+as well as a setting.
+
+161
+00:06:32,467 --> 00:06:33,996
+Check your entitlement first.
+
+162
+00:06:33,996 --> 00:06:36,112
+And remember: HADR protects DB2 only.
+
+163
+00:06:36,112 --> 00:06:36,818
+MongoDB, Core,
+
+164
+00:06:36,818 --> 00:06:39,523
+Manage and attachments need their own recovery plan.
+
+165
+00:06:39,523 --> 00:06:41,724
+A complete backup has eight layers,
+
+166
+00:06:41,724 --> 00:06:46,264
+from the cluster definition in Git to the keys in a vault.
+
+167
+00:06:46,264 --> 00:06:48,053
+DB2 is only one.
+
+168
+00:06:48,053 --> 00:06:50,254
+Keep copies outside the cluster, or
+
+169
+00:06:50,254 --> 00:06:52,730
+a cluster loss takes them too.
+
+170
+00:06:52,730 --> 00:06:54,587
+In one synthetic rehearsal, the
+
+171
+00:06:54,587 --> 00:06:57,064
+database upgrade stopped five hours in.
+
+172
+00:06:57,064 --> 00:06:58,577
+Archive logging was on,
+
+173
+00:06:58,577 --> 00:07:02,154
+but the archive log share kept its thirty gigabyte default,
+
+174
+00:07:02,154 --> 00:07:05,662
+and the upgrade wrote many times the daily volume.
+
+175
+00:07:05,662 --> 00:07:08,551
+Size it from rehearsal, add a margin, and
+
+176
+00:07:08,551 --> 00:07:10,684
+alert at seventy per cent.
+
+177
+00:07:10,684 --> 00:07:12,816
+For later upgrades, order matters.
+
+178
+00:07:12,816 --> 00:07:14,261
+Back up everything.
+
+179
+00:07:14,261 --> 00:07:16,462
+Bring MongoDB and OpenShift to versions
+
+180
+00:07:16,462 --> 00:07:18,250
+supported at both levels.
+
+181
+00:07:18,250 --> 00:07:21,827
+Adopt the newest catalog, upgrade DB2 if needed, then Core,
+
+182
+00:07:21,827 --> 00:07:23,272
+then each application.
+
+183
+00:07:23,272 --> 00:07:26,161
+One trap IBM has confirmed in a technote:
+
+184
+00:07:26,161 --> 00:07:29,050
+some versions of its install tooling set the
+
+185
+00:07:29,050 --> 00:07:31,251
+suite routing mode to path, and
+
+186
+00:07:31,251 --> 00:07:34,140
+after the upgrade to nine point two the
+
+187
+00:07:34,140 --> 00:07:36,273
+home page can't be reached.
+
+188
+00:07:36,273 --> 00:07:38,749
+Check it's set to subdomain first.
+
+189
+00:07:38,749 --> 00:07:40,692
+So where should DB2 run?
+
+190
+00:07:40,692 --> 00:07:43,639
+In the cluster, it's the standard IBM pattern, and
+
+191
+00:07:43,639 --> 00:07:45,896
+a good fit for new estates.
+
+192
+00:07:45,896 --> 00:07:46,961
+On virtual machines,
+
+193
+00:07:46,961 --> 00:07:50,535
+your DBAs keep a familiar model with HADR and Pacemaker, and
+
+194
+00:07:50,535 --> 00:07:52,792
+the database survives any cluster rebuild.
+
+195
+00:07:52,792 --> 00:07:54,484
+Managed services exist on AWS,
+
+196
+00:07:54,484 --> 00:07:57,368
+but support for Manage is still to confirm.
+
+197
+00:07:57,368 --> 00:07:59,687
+On Azure there's no Microsoft-managed DB2 service,
+
+198
+00:07:59,687 --> 00:08:02,885
+so plan on the cluster or on virtual machines.
+
+199
+00:08:02,885 --> 00:08:05,518
+Here's the checklist we'd want signed before the
+
+200
+00:08:05,518 --> 00:08:06,834
+first production build.
+
+201
+00:08:06,834 --> 00:08:08,151
+Same database platform.
+
+202
+00:08:08,151 --> 00:08:09,467
+Integrity Checker clean.
+
+203
+00:08:09,467 --> 00:08:12,037
+Archive built from source on Java twenty-five.
+
+204
+00:08:12,037 --> 00:08:14,294
+Manual approval in production, catalog pinned.
+
+205
+00:08:14,294 --> 00:08:17,805
+DB2U instance with the right access mode on every volume.
+
+206
+00:08:17,805 --> 00:08:20,375
+Workload set to Maximo, archive logging on.
+
+207
+00:08:20,375 --> 00:08:23,886
+A storage class named for every claim, set to retain.
+
+208
+00:08:23,886 --> 00:08:26,143
+A DB2 node in every zone.
+
+209
+00:08:26,143 --> 00:08:28,086
+Takeover rehearsed with users connected.
+
+210
+00:08:28,086 --> 00:08:31,283
+Backups off the cluster, and a timed restore drill.
+
+211
+00:08:31,283 --> 00:08:33,853
+If I had to pick one habit?
+
+212
+00:08:33,853 --> 00:08:35,483
+Test the production shape.
+
+213
+00:08:35,483 --> 00:08:38,681
+None of the six scenarios was a product defect.
+
+214
+00:08:38,681 --> 00:08:41,940
+Each came from a platform default or an untested assumption,
+
+215
+00:08:41,940 --> 00:08:45,514
+and each was caught by a test that scaled, failed over,
+
+216
+00:08:45,514 --> 00:08:48,084
+restored or patched the way production will.
+
+217
+00:08:48,084 --> 00:08:50,127
+Change the resource, not the pod.
+
+218
+00:08:50,127 --> 00:08:52,511
+Put every volume on the right access mode,
+
+219
+00:08:52,511 --> 00:08:54,838
+in the right zone, and keep it.
+
+220
+00:08:54,838 --> 00:08:57,449
+Rehearse takeover and restore before you need them.
+
+221
+00:08:57,449 --> 00:09:00,116
+The full guide, with every table from this video,
+
+222
+00:09:00,116 --> 00:09:01,876
+is on the SCAITECHS website.
+
+223
+00:09:01,876 --> 00:09:03,408
+Next in the series: OpenShift,
+
+224
+00:09:03,408 --> 00:09:06,303
+Azure and DB2 for Maximo teams, the day-to-day view.
+
+225
+00:09:06,303 --> 00:09:07,472
+Thanks for watching.
+
+226
+00:09:07,472 --> 00:09:09,477
+The presenter and voice are AI-generated.
+
+227
+00:09:09,477 --> 00:09:10,424
+Examples are synthetic;
+
+228
+00:09:10,424 --> 00:09:11,928
+always validate with the vendor's
+
+229
+00:09:11,928 --> 00:09:13,654
+documentation and your own testing.
+
