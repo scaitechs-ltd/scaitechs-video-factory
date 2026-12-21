@@ -47,7 +47,7 @@ def main():
         runs = gh(f"repos/{REPO}/actions/workflows/{w['id']}/runs?status=completed&per_page=10").get("workflow_runs", [])
         done = [r for r in runs if r.get("conclusion") in ("success", "failure")][:FAILS]
         if len(done) == FAILS and all(r["conclusion"] == "failure" for r in done):
-            subprocess.run(["gh", "workflow", "disable", str(w["id"]), "-R", REPO], check=True)
+            subprocess.run(["gh", "api", "-X", "PUT", f"repos/{REPO}/actions/workflows/{w['id']}/disable"], check=True)
             line = f"switched off '{w['name']}' after {FAILS} failed runs in a row (last: {done[0]['html_url']})"
             acted.append(line); print(line)
     since = (NOW - datetime.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
