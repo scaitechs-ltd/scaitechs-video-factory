@@ -144,8 +144,22 @@ def slot_time(s):
     return dt.datetime.strptime(s, "%Y-%m-%dT%H").replace(tzinfo=dt.timezone.utc)
 
 
+def held_ids():
+    """LinkedIn items paused by the post-publish auto-review (status/content_holds.json); they stay pending, not skipped."""
+    h = load(os.path.join(ROOT, "status", "content_holds.json"), {}).get("holds", {})
+    ids, bases = set(), set()
+    for v in h.values():
+        ids |= set(v.get("linkedin", []))
+        bases.add(v.get("base", ""))
+    return ids | {k for k, b in REEL_KEY.items() if b in bases}
+
+
 def run_queue(dry):
     queue, state = load(QUEUE, []), load(STATE, {"posted": {}, "skipped": {}, "last": {}})
+    held = held_ids()
+    if held:
+        print(f"paused by the auto-review: {sorted(held)}")
+        queue = [q for q in queue if q["id"] not in held]
     t = now()
     due = sorted((q for q in queue if q["id"] not in state["posted"] and q["id"] not in state["skipped"]
                   and slot_time(q["due"]) <= t), key=lambda q: q["due"])

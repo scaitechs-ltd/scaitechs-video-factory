@@ -1,0 +1,138 @@
+name: Post-publish auto-review (auto-pilot)
+
+# v1.0, 21 Dec 2026. Flavio's standing instruction (21 Dec 2026 12:53 CET): after every video is uploaded, review each new
+# or updated video automatically (consistency, privacy, risk, errors, wrong or inappropriate IT narration), take it
+# offline, fix it and republish it on auto-pilot, without asking each time.
+#
+# What one run does (tools/post_publish_review.py, details in its header):
+#   deterministic house checks (tools/house_checks.py) -> captions vs approved narration -> Gemma pass A (technical)
+#   and pass B (risk/privacy/legal) -> act only on findings both passes agree on, or that the deterministic checks find
+#   -> HIGH: YouTube unlisted (never deleted) + website 'being updated' notice with noindex (status/content_holds.json,
+#   applied by the website's hourly build) + LinkedIn item paused -> minimal fix -> all checks again -> republish.
+#   Not fixable with confidence after 2 attempts: stays offline, "needs-human" in status/review_state.json.
+# AI: Gemma models only (own free quota), never the Gemini TTS / text models the narration queue needs. No billing.
+# Records: status/review_state.json, status/review_log.jsonl, status/review_sheet_rows.tsv (rows for the Video Master
+# Plan '4 Shared log': this repository has no Google Sheets credential), reviews/postpub_*.json. Public repository:
+# records carry rule ids, locations and hashes only, never the flagged text; nothing secret is printed.
+#
+# Starts: after each upload/publish job finishes successfully; every 3 hours (moves items that are offline through the
+# fix loop and picks up anything changed); a daily sweep of everything published; by hand; or by a push to main that
+# changes .github/triggers/post_publish_review.txt.
+on:
+  workflow_run:
+    workflows:
+      - "Upload to YouTube"
+      - "Upload ready-made videos to YouTube"
+      - "Publish to website storage"
+      - "Publish reels to website storage"
+      - "Translate subtitles (IT, ES, FR) and publish them"
+    types: [completed]
+  schedule:
+    - cron: "37 */3 * * *"     # follow-up cycle (offline items, changed items)
+    - cron: "41 4 * * *"       # daily sweep of everything published
+  push:
+    branches: [main]
+    paths: [".github/triggers/post_publish_review.txt"]
+  workflow_dispatch:
+    inputs:
+      items:
+        description: "Base names to review (e.g. MAS92_Ep03), space separated; blank = everything published"
+        required: false
+        default: ""
+      folders:
+        description: "Episode folders to review as they are now (e.g. mas92_ep03), space separated"
+        required: false
+        default: ""
+      force_ai:
+        description: "Run both Gemma passes even if the content did not change"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write     # start the narration queue after a narration fix
+
+concurrency:
+  group: post-publish-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --quiet requests
+      - name: Self-test (mocked, no keys; stops the run if the review logic is broken)
+        run: bash tests/post_publish_review/selftest.sh
+      - name: Review, take offline, fix, republish
+        id: run
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          REVIEW_DENY_TERMS: ${{ secrets.REVIEW_DENY_TERMS }}
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          ITEMS: ${{ github.event.inputs.items }}
+          FOLDERS: ${{ github.event.inputs.folders }}
+          FORCE_AI: ${{ github.event.inputs.force_ai }}
+        run: |
+          mode=trigger; max_ai=8
+          if [ "$EVENT" = "schedule" ] && [ "$SCHEDULE" = "41 4 * * *" ]; then mode=sweep; max_ai=25; fi
+          args="--mode $mode --live --apply --max-ai-items $max_ai"
+          [ -n "$ITEMS" ] && args="$args --items $ITEMS"
+          [ -n "$FOLDERS" ] && args="$args --folders $FOLDERS"
+          [ "$FORCE_AI" = "true" ] && args="$args --force-ai"
+          python tools/post_publish_review.py $args | tee /tmp/review_out.txt
+          echo "summary=$(tail -1 /tmp/review_out.txt)" >> "$GITHUB_OUTPUT"
+      - name: Commit the records and fixes
+        id: commit
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          for p in status/review_state.json status/review_log.jsonl status/review_sheet_rows.tsv status/content_holds.json \
+                   academy/auto-review/privacy.json reviews publish data/linkedin_queue.json episodes .github/triggers/narration_queue.txt; do
+            [ -e "$p" ] && git add -- "$p"
+          done
+          if git diff --cached --quiet; then echo "Nothing to record"; exit 0; fi
+          narr=$(git diff --cached --name-only -- '.github/triggers/narration_queue.txt' | wc -l)
+          echo "narration=$narr" >> "$GITHUB_OUTPUT"
+          git commit -q -m "Post-publish auto-review: records and fixes [review]"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 7; done
+      - name: Re-record corrected narration parts (narration queue)
+        if: steps.commit.outputs.narration == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/narration_queue.yml/dispatches" -f ref=main \
+            || echo "::warning::narration queue not available on main yet; its daily run will pick the item up once it is"
+      - name: Phone alert on takedown or needs-human
+        if: always()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SUMMARY: ${{ steps.run.outputs.summary }}
+        run: |
+          [ -z "$NTFY_TOPIC" ] && exit 0
+          msg=$(python3 - <<'PY'
+          import json, os
+          try: s = json.loads(os.environ.get("SUMMARY") or "{}")
+          except Exception: s = {}
+          parts = []
+          if s.get("offline"): parts.append(f"{s['offline']} taken offline for automatic fixing")
+          if s.get("republished"): parts.append(f"{s['republished']} fixed and republished")
+          if s.get("needs_human"): parts.append(f"{s['needs_human']} kept offline, need a decision (status/review_state.json)")
+          print("; ".join(parts))
+          PY
+          )
+          [ -z "$msg" ] && exit 0
+          curl -fsS -H "Title: SCAITECHS auto-review" -d "$msg" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null || true
