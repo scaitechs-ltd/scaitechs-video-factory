@@ -1,197 +1,1232 @@
-# Episode 3 content: Maximo Application Suite 9.2 on OpenShift with DB2.
-# Source of truth: Guide03_Maximo76_to_MAS92_OpenShift_Db2_Cloud_v1.2 (scaitechs.com, Guides).
-# Narration = captions. Items the guide marks "to be confirmed" are left out or phrased as "confirm with IBM".
-from series_mas92_extra import add_disclaimer, ep_meta, title_sec, end_sec, fits_visual
-
-EP = ep_meta(3, "Guide 03 'Upgrading Maximo 7.6 to Maximo Application Suite 9.2 on Red Hat OpenShift with DB2' v1.2 (scaitechs.com, Guides)", version="1.2", narration="1.1")
-EP["sections"] = [
- title_sec(3),
-
- {"id": "01", "chapter": "Hook", "narration":
-  "Moving from Maximo 7.6 to Maximo Application Suite 9.2 is not a fix pack. "
-  "The business data survives largely intact, because the existing database is upgraded in place when Maximo Manage is activated against it. "
-  "Almost everything around the database changes: the runtime, the deployment model, identity, storage and the way you patch. "
-  "This episode walks through that change, and how to run it as a controlled programme.",
-  "visual": {"kind": "cards", "heading": "Not a fix pack", "cols": 2, "items": [
-     {"t": "The data survives", "b": "The database is upgraded in place on activation", "s": "green", "at": "The business data survives"},
-     {"t": "Everything around it changes", "b": "Runtime · deployment · identity · storage · patching", "s": "amber", "at": "Almost everything around the database changes"}]}},
-
- {"id": "02", "chapter": "Where This Episode Fits", "bar": "Where it fits", "narration":
-  "Here is where this episode fits. On the left is on-premises Maximo 7.6 on WebSphere. In the middle is the migration path. "
-  "On the right is Maximo Application Suite 9.2 on Red Hat OpenShift, with DB2, on Azure or AWS. "
-  "This episode covers the upgrade itself, and the platform that replaces the WebSphere cell.",
-  "visual": fits_visual(2, "This episode: the upgrade and the platform", "Prerequisites · upgrade sequence · WebSphere to OpenShift · rehearsals",
-                        "On the left is on-premises Maximo 7.6", "In the middle is the migration path", "On the right is Maximo Application Suite 9.2", "This episode covers the upgrade")},
-
- {"id": "03", "chapter": "Key Facts for Planning", "bar": "Key facts", "narration":
-  "A few facts frame the plan. Maximo Application Suite 9.2 was released on 25 June 2026. "
-  "Maximo 7.6.1 reached the end of standard support on 30 September 2025, and Maximo 7.6.0 in September 2021. "
-  "The direct upgrade sources are Maximo Asset Management 7.6.0.10, 7.6.1.2 or 7.6.1.3. "
-  "Maximo Manage 9.2 runs on Java 25, so custom Java classes need recompiling and retesting. "
-  "And cross-platform upgrades are not supported. If the source is Oracle or SQL Server and DB2 is the target, plan a separate data migration.",
-  "visual": {"kind": "cards", "heading": "Key facts for planning", "cols": 3, "items": [
-     {"t": "Released 25 June 2026", "b": "Maximo Application Suite 9.2", "s": "blue", "at": "was released on 25 June 2026"},
-     {"t": "7.6 out of standard support", "b": "7.6.1: 30 September 2025 · 7.6.0: September 2021", "s": "red", "at": "reached the end of standard support"},
-     {"t": "Direct sources", "b": "7.6.0.10 · 7.6.1.2 · 7.6.1.3", "at": "The direct upgrade sources"},
-     {"t": "Java 25", "b": "Recompile and retest custom Java", "s": "amber", "at": "runs on Java 25"},
-     {"t": "Same database platform", "b": "A platform change is a separate migration", "s": "amber", "at": "cross-platform upgrades are not supported"}]}},
-
- {"id": "04", "chapter": "Reference Architecture", "narration":
-  "Both clouds can run the same logical design. One Red Hat OpenShift cluster per environment tier, or a shared non-production cluster with namespace separation. "
-  "Inside it run Suite Core and Maximo Manage, with DB2 either in the cluster through the Db2u operator, or external. "
-  "Around them sit MongoDB for Core, the Suite License Service, the foundational services and a certificate manager. "
-  "On Azure, Microsoft names Azure Red Hat OpenShift as the preferred platform. On AWS, the managed equivalent is Red Hat OpenShift Service on AWS, known as ROSA. "
-  "Plan the network for more than 800 pods, and define both shared and single-writer storage classes. "
-  "For production, prefer an even-numbered OpenShift release with extended update support.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "One logical design, two clouds", "end": "Plan the network", "items": [
-       {"t": "Cluster per tier", "b": "Or a shared non-production cluster with namespaces", "at": "One Red Hat OpenShift cluster per environment tier"},
-       {"t": "Core, Manage and DB2", "b": "Db2u in the cluster, or external", "s": "blue", "at": "Inside it run Suite Core"},
-       {"t": "Shared services", "b": "MongoDB · Suite License Service · foundational services · certificates", "at": "Around them sit MongoDB"},
-       {"t": "Azure or AWS", "b": "Azure Red Hat OpenShift · ROSA", "s": "navy", "at": "On Azure, Microsoft names"}]},
-     {"kind": "cards", "heading": "Decide early", "start": "Plan the network", "items": [
-       {"t": "Network", "b": "Room for more than 800 pods", "at": "more than 800 pods"},
-       {"t": "Storage classes", "b": "Shared (RWX) and single-writer (RWO)", "s": "amber", "at": "define both shared"},
-       {"t": "OpenShift release", "b": "Even-numbered, extended update support", "at": "prefer an even-numbered"}]}]}},
-
- {"id": "05", "chapter": "Prerequisites", "narration":
-  "Before the upgrade, check seven prerequisites. The source must be at a supported level, with add-ons that have a Manage equivalent. "
-  "The database platform stays the same: DB2 to DB2, Oracle to Oracle, SQL Server to SQL Server. "
-  "Metadata must be clean, so run the Integrity Checker in report mode and fix every error. "
-  "Document and disable custom triggers, procedures and views, and reapply them afterwards. "
-  "Keep the Maximo 7.6 encryption property values, because Manage needs them to read encrypted data. "
-  "Build the customisation archive, a zip that mirrors the old folder structure. "
-  "And note what does not migrate, such as Maximo Archiving and the old LDAP synchronisation configuration.",
-  "visual": {"kind": "check", "heading": "Seven prerequisites", "items": [
-     {"t": "Supported source level and add-ons", "at": "The source must be at a supported level"},
-     {"t": "Same database platform", "at": "The database platform stays the same"},
-     {"t": "Clean metadata: Integrity Checker", "at": "Metadata must be clean"},
-     {"t": "Custom triggers, procedures, views disabled", "at": "Document and disable custom triggers"},
-     {"t": "Encryption property values kept", "at": "Keep the Maximo 7.6 encryption"},
-     {"t": "Customisation archive built", "at": "Build the customisation archive"},
-     {"t": "Unsupported items noted", "s": "amber", "at": "note what does not migrate"}]}},
-
- {"id": "06", "chapter": "The Upgrade Sequence", "bar": "Upgrade sequence", "narration":
-  "The sequence itself has eight steps. Build the OpenShift cluster and storage classes. "
-  "Install the platform dependencies, including MongoDB, the Suite License Service and DB2. "
-  "Install Suite Core and configure identity, mail and certificates. "
-  "Restore a copy of the production database onto the target DB2. "
-  "Install Manage with the same components and industry solutions, pointed at the restored database, with the encryption keys and archive address. "
-  "Activate: Manage upgrades the database and builds the server images. "
-  "Rerun the Integrity Checker, and check users, attachments, reports and integrations. "
-  "Then smoke test, followed by full regression and performance tests. "
-  "Remember that the schema upgrade is one way. Always rehearse on a restored copy, and keep the original backup.",
-  "visual": {"kind": "flow", "heading": "The upgrade sequence", "w": 300, "nodes": [
-     {"t": "1. Cluster", "b": "OpenShift and storage classes", "at": "Build the OpenShift cluster"},
-     {"t": "2. Dependencies", "b": "MongoDB · licensing · DB2", "at": "Install the platform dependencies"},
-     {"t": "3. Suite Core", "b": "Identity, mail, certificates", "at": "Install Suite Core"},
-     {"t": "4. Restore", "b": "Production copy onto DB2", "at": "Restore a copy"},
-     {"t": "5. Install Manage", "b": "Same components; keys; archive", "at": "Install Manage with the same"},
-     {"t": "6. Activate", "b": "Database upgraded, images built", "s": "blue", "at": "Activate: Manage upgrades"},
-     {"t": "7. Verify", "b": "Integrity Checker, users, attachments", "at": "Rerun the Integrity Checker"},
-     {"t": "8. Test", "b": "Smoke, regression, performance", "s": "green", "at": "Then smoke test"}],
-     "band": {"t": "One way only", "b": "Rehearse on a restored copy; keep the original backup", "s": "amber", "at": "the schema upgrade is one way"}}},
-
- {"id": "07", "chapter": "From WebSphere to OpenShift", "bar": "WebSphere to OpenShift", "narration":
-  "For teams who know WebSphere, most familiar ideas still exist, in a new place. "
-  "The deployment manager becomes operators, which reconcile custom resources such as the Manage workspace. "
-  "JVM clusters for user interface, integration, cron and reports become Manage server bundles, each with its own pod count. "
-  "Building and deploying the EAR becomes a customisation archive, referenced by address, built on activation. "
-  "Service integration bus queues become Liberty JMS, or Kafka. "
-  "And log files on disk become pod logs, read with the oc command and forwarded centrally.",
-  "visual": {"kind": "window", "title": "Where familiar settings now live", "rows": [
-     {"t": "Deployment manager  →  Operators", "b": "Reconcile custom resources, such as the Manage workspace", "at": "The deployment manager becomes operators"},
-     {"t": "JVM clusters  →  Server bundles", "b": "User interface, mea (integration), cron, report: each with its own pod count", "at": "JVM clusters for user interface"},
-     {"t": "EAR build  →  Customisation archive", "b": "Referenced by address; images built on activation", "at": "Building and deploying the EAR"},
-     {"t": "SIB queues  →  Liberty JMS or Kafka", "b": "The Liberty JMS server is a single pod", "at": "Service integration bus queues"},
-     {"t": "Log files  →  Pod logs", "b": "Read with oc logs; forwarded centrally", "at": "log files on disk become pod logs"}],
-     "side": [{"t": "Same Maximo, new platform", "b": "Configuration is declared and reconciled, not patched by hand", "s": "navy", "at": "most familiar ideas still exist"}],
-     "note": "Mock-up, synthetic"}},
-
- {"id": "07b", "chapter": "Identity, Licences and Certificates", "bar": "Identity and trust", "narration":
-  "Three areas catch teams late. First, identity. The suite handles sign-in itself, through LDAP, SAML or OpenID Connect, and the old directory synchronisation set-up does not migrate. "
-  "Map every human and system account before the first rehearsal, and move integrations to API keys. "
-  "Treat any RMI-based batch client as a rewrite item. "
-  "Second, licences. AppPoints replace named and concurrent Maximo licences, so build the licence model from real login data, not from the old contract. "
-  "Third, certificates. Trust now runs in three directions: inbound routes, outbound end points and internal services. "
-  "Use a custom domain with certificates you control, and register every outbound end point early.",
-  "visual": {"kind": "cards", "heading": "Identity, licences and certificates", "items": [
-     {"t": "Identity", "b": "LDAP, SAML or OpenID Connect · map every account · API keys for integrations", "s": "blue", "at": "First, identity"},
-     {"t": "RMI clients", "b": "Rewrite items", "s": "red", "at": "RMI-based batch client"},
-     {"t": "AppPoints", "b": "Licence model from real login data", "s": "amber", "at": "Second, licences"},
-     {"t": "Certificates", "b": "Inbound, outbound, internal · custom domain", "s": "navy", "at": "Third, certificates"}]}},
-
- {"id": "08", "chapter": "Pitfalls for WebSphere Teams", "bar": "Pitfalls", "narration":
-  "Experienced teams fall into the same traps. Editing a live pod: the operator reverts it at the next reconcile. "
-  "A JVM heap close to the pod memory limit: the pod is killed for running out of memory. "
-  "Running critical integrations on the Liberty JMS server, which is a single pod and not highly available. "
-  "Automatic approval of operator updates, which can upgrade production unexpectedly. "
-  "Forgetting egress: a locked-down cluster cannot reach mail, directory or partner end points until rules are opened. "
-  "And restarting to fix everything. Deleting a pod is the new restart, and it hides the evidence, so collect logs and events first.",
-  "visual": {"kind": "cards", "heading": "Pitfalls for WebSphere teams", "cols": 3, "items": [
-     {"t": "Editing live pods", "b": "Reverted at the next reconcile", "s": "red", "at": "Editing a live pod"},
-     {"t": "Heap near the pod limit", "b": "Out-of-memory kills", "s": "red", "at": "A JVM heap close to"},
-     {"t": "Single-pod JMS", "b": "Not highly available", "s": "amber", "at": "single pod and not highly available"},
-     {"t": "Auto-approved updates", "b": "Manual approval in production", "s": "amber", "at": "Automatic approval of operator updates"},
-     {"t": "Egress forgotten", "b": "Mail, directory, partners blocked", "s": "amber", "at": "Forgetting egress"},
-     {"t": "Restart first", "b": "Collect logs and events first", "s": "red", "at": "restarting to fix everything"}]}},
-
- {"id": "09", "chapter": "Shape of the Programme", "bar": "The programme", "narration":
-  "For most organisations, we recommend a three-phase programme. "
-  "A platform foundation phase: cluster, storage, DB2, MongoDB, identity and certificates. "
-  "An upgrade rehearsal phase, with at least two full rehearsals on a production-sized copy of the database. "
-  "And a cutover phase, with a defined fallback window. "
-  "For a mid-sized estate with moderate customisation, five to eight months of elapsed time is realistic. "
-  "Plan a four to six week ramp-up for WebSphere administrators, paired with platform engineers. "
-  "And raise firewall and DNS requests in week one, because they often take longer than the build.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "flow", "heading": "A three-phase programme", "end": "For a mid-sized estate", "nodes": [
-       {"t": "Foundation", "b": "Cluster · storage · DB2 · MongoDB · identity · certificates", "at": "A platform foundation phase"},
-       {"t": "Rehearsal", "b": "At least two full rehearsals, production-sized", "s": "blue", "at": "An upgrade rehearsal phase"},
-       {"t": "Cutover", "b": "With a defined fallback window", "s": "green", "at": "And a cutover phase"}]},
-     {"kind": "cards", "heading": "Time and people", "start": "For a mid-sized estate", "items": [
-       {"t": "Five to eight months", "b": "Mid-sized estate, moderate customisation", "s": "navy", "at": "five to eight months"},
-       {"t": "Four to six week ramp-up", "b": "Administrators paired with platform engineers", "at": "four to six week ramp-up"},
-       {"t": "Week one requests", "b": "Firewall and DNS", "s": "amber", "at": "raise firewall and DNS requests"}]}]}},
-
- {"id": "10", "chapter": "Tips", "narration":
-  "A few tips. Restore the Maximo 7.6 database on the target DB2 early, and run the Integrity Checker there. "
-  "Keep a one-page decision log for storage classes and access modes, which cannot easily be changed later. "
-  "Script the attachment copy, and run it incrementally during rehearsals. "
-  "Separate the user interface, integration, cron and report bundles from the first non-production environment. "
-  "Turn on DB2 archive logging before the first rehearsal. "
-  "Keep a do not edit pods rule visible on the team board. "
-  "And build a synthetic smoke-test pack: one work order lifecycle, one purchase order, one message each way, and one report.",
-  "visual": {"kind": "cards", "heading": "Tips", "cols": 3, "items": [
-     {"t": "Restore early", "b": "Run the Integrity Checker on the target", "at": "Restore the Maximo 7.6 database"},
-     {"t": "Decision log", "b": "Storage classes and access modes", "at": "one-page decision log"},
-     {"t": "Incremental attachments", "b": "Only the delta at cutover", "at": "Script the attachment copy"},
-     {"t": "Separate bundles early", "b": "Realistic performance tests", "at": "Separate the user interface"},
-     {"t": "Archive logging", "b": "Before the first rehearsal", "s": "amber", "at": "Turn on DB2 archive logging"},
-     {"t": "Smoke-test pack", "b": "Work order, purchase order, messages, report", "s": "green", "at": "synthetic smoke-test pack"}]}},
-
- {"id": "11", "chapter": "Checklist", "narration":
-  "Here is a short checklist. Source at a supported level, on the same database platform. OpenShift version checked against the IBM compatibility report. "
-  "Storage classes defined and tested. Customisation archive built on Java 25 from source control. "
-  "Server bundles separated and sized. Operator catalog pinned, with manual approval in production. "
-  "Two timed rehearsals complete. And the fallback plan and go or no-go criteria signed off.",
-  "visual": {"kind": "check", "heading": "Checklist", "items": [
-     {"t": "Supported source, same database platform", "at": "Source at a supported level"},
-     {"t": "OpenShift version checked", "at": "OpenShift version checked"},
-     {"t": "Storage classes defined and tested", "at": "Storage classes defined"},
-     {"t": "Archive built on Java 25", "at": "Customisation archive built"},
-     {"t": "Bundles separated and sized", "at": "Server bundles separated"},
-     {"t": "Catalog pinned, manual approval", "at": "Operator catalog pinned"},
-     {"t": "Two timed rehearsals", "at": "Two timed rehearsals"},
-     {"t": "Fallback and go or no-go signed off", "at": "fallback plan"}]}},
-
- end_sec("12", 3,
-  "Read the full guide, with the mapping table, the day-two runbook outline and a worked example, at www.scaitechs.com, in Guides. "
-  "Next in the series, episode four: OpenShift, Azure and DB2 for Maximo teams. Subscribe to follow the series. Thanks for watching.",
-  title="Maximo Application Suite 9.2 on OpenShift with DB2"),
-]
-
-# sequential section ids
-for _k, _s in enumerate(EP["sections"]):
-    _s["id"] = f"{_k:02d}"
-add_disclaimer(EP)
+# Generated by tools/mas92_v3_from_scenecues.py from the final scene plan (remake v3, 21 Dec 2026). Do not hand-edit narration:
+# it is the scene plan's narration word for word, in written caption form; {PRESENTER_NAME} comes from
+# episodes/_series/presenter_solution_architecture.json. Regenerate with tools/mas92_v3_build_all.py.
+import json
+EP = json.loads(r"""{
+ "name": "MAS92_Ep03_v3.1",
+ "narration": "MAS92_Ep03_Narration_v3.1",
+ "version": "3.1",
+ "date": "21 December 2026",
+ "title": "Maximo Application Suite 9.2 on OpenShift with DB2",
+ "series_line": "Moving to Maximo Application Suite 9.2.",
+ "source": "MAS92_Ep03_SceneCues_v3.1.md (narration word for word from MAS92_Ep03_Script_v2.2.md)",
+ "hold": 20.0,
+ "sources": {
+  "script": "MAS92_Ep03_Script_v2.2.md",
+  "script_drive_id": "1Xxx7oOPOyAzWXfX--bhlNfhhd5YOIH_Q",
+  "scene_plan": "MAS92_Ep03_SceneCues_v3.1.md",
+  "scene_plan_drive_id": "1tY01xEfbjNCOrPazWj0MUP1t6gsgTyDB",
+  "short_reel": "MAS92_Ep03_ShortReel_v1.md",
+  "publish_sheet": "MAS92_Ep03_Publish_v1.2.md",
+  "index": "INDEX_PeerReview_Mark_MAS92_v1.0.md (1OchvUx8MG_IP_Cm6XGXUQm06K2X4n1qs)"
+ },
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "narration": "Moving to Maximo Application Suite 9.2. Running it on Red Hat OpenShift, with DB2 underneath.",
+   "visual": {
+    "kind": "title",
+    "kicker": "Moving to Maximo Application Suite 9.2",
+    "title": "Maximo Application Suite 9.2 on OpenShift with DB2",
+    "subtitle": ""
+   },
+   "notes": "House title slide: series name, title, company line. No episode number."
+  },
+  {
+   "id": "01",
+   "chapter": "Not a fix pack",
+   "bar": "Not a fix pack",
+   "narration": "Here's the first thing to accept. Moving from Maximo 7.6.1.2 to Maximo Application Suite 9.2 is not a fix pack. Your business data survives almost intact. Nearly everything around it changes. The database is upgraded in place when Maximo Manage is activated against it. Around it, the runtime, platform, identity, licensing, customisation build and patching are all new. Manage 9.2 also runs on Java twenty-five, so every custom class must be recompiled and retested. So where does the time actually go on these programmes? The cluster? Usually not. The cluster is a few weeks of work. The biggest schedule risk is the customisation estate and the integrations. For a mid-sized estate, plan five to eight months, and at least two full rehearsals on a production-sized copy.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Not a fix pack",
+      "items": [
+       {
+        "t": "Maximo 7.6.1.2",
+        "at": "Moving from Maximo"
+       },
+       {
+        "t": "→ Maximo Application Suite 9.2",
+        "at": "to Maximo Application"
+       },
+       {
+        "t": "Not a fix pack.",
+        "at": "is not a"
+       },
+       {
+        "t": "Data: survives.",
+        "at": "Your business data"
+       },
+       {
+        "t": "Everything else: changes.",
+        "at": "Nearly everything around"
+       }
+      ],
+      "end": "The database is",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Same data. New everything else.",
+      "items": [
+       {
+        "t": "Manage 9.2 runs on Java 25: recompile and retest every custom class",
+        "at": "Manage 9.2 also"
+       }
+      ],
+      "start": "The database is",
+      "end": "So where does"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Where does the time actually go? The cluster?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "So where does",
+      "end": "Usually not. The"
+     },
+     {
+      "kind": "cards",
+      "heading": "Not a fix pack",
+      "items": [
+       {
+        "t": "The cluster: a few weeks of work",
+        "s": "blue"
+       }
+      ],
+      "start": "Usually not. The",
+      "end": "The biggest schedule"
+     },
+     {
+      "kind": "cards",
+      "heading": "Not a fix pack",
+      "items": [
+       {
+        "t": "Where the schedule risk sits",
+        "s": "blue"
+       }
+      ],
+      "note": "Where the schedule risk sits (illustrative)",
+      "start": "The biggest schedule",
+      "end": "For a mid-sized"
+     },
+     {
+      "kind": "cards",
+      "heading": "Mid-sized estate: plan 5 to 8 months",
+      "items": [
+       {
+        "t": "5-8",
+        "b": "Mid-sized estate"
+       },
+       {
+        "t": "2+",
+        "b": "Full rehearsals, production-sized copy"
+       }
+      ],
+      "note": "Indicative planning range, from the guide",
+      "start": "For a mid-sized",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "The upgrade route and its preconditions",
+   "bar": "The upgrade route and its",
+   "narration": "The direct sources are Maximo 7.6.0.10, 7.6.1.2, or 7.6.1.3. And the database platform must stay the same. DB2 to DB2, ORACLE to ORACLE, SQL SERVER to SQL SERVER. If you're on ORACLE and want DB2, that's a separate project first, and an earlier video in this series covers it. Before the first rehearsal, run the Integrity Checker and fix every error. Document and disable custom triggers, procedures and views, then reapply them. Keep the crypto property values from the old system, because Manage needs them to read encrypted data. And build the customisation archive from source control, not from a copy of the old installation folder. Then the sequence: cluster and storage, dependencies, Core, a restored copy of production on the target DB2, and Manage activated against it. Activation upgrades the schema, one way. Always rehearse on a copy, and keep the original backup.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "The upgrade route and its preconditions",
+      "items": [
+       {
+        "t": "Maximo 7.6.0.10"
+       },
+       {
+        "t": "Maximo 7.6.1.2"
+       },
+       {
+        "t": "Maximo 7.6.1.3"
+       },
+       {
+        "t": "Maximo Manage 9.2",
+        "s": "blue"
+       },
+       {
+        "t": "Same database platform",
+        "at": "And the database"
+       },
+       {
+        "t": "ORACLE → DB2 in the same step: Not supported",
+        "at": "If you're on"
+       },
+       {
+        "t": "Moving Maximo 7.6.1.2 from ORACLE to DB2",
+        "at": "and an earlier"
+       }
+      ],
+      "end": "Before the first",
+      "start": "start"
+     },
+     {
+      "kind": "check",
+      "heading": "Before the first rehearsal",
+      "items": [
+       {
+        "t": "Integrity Checker clean"
+       },
+       {
+        "t": "No pending MAXOBJECTCFG / MAXSYSINDEXES changes",
+        "at": "Document and disable"
+       },
+       {
+        "t": "Custom triggers and views documented and disabled"
+       }
+      ],
+      "start": "Before the first",
+      "end": "Keep the crypto"
+     },
+     {
+      "kind": "cards",
+      "heading": "The upgrade route and its preconditions",
+      "items": [
+       {
+        "t": "Keep the crypto property values",
+        "s": "blue"
+       }
+      ],
+      "start": "Keep the crypto",
+      "end": "And build the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: archive copied from the old folder",
+        "s": "red"
+       },
+       {
+        "t": "Fix: build the archive from source control (reachable by URL; Java 25 rebuild)",
+        "s": "green"
+       }
+      ],
+      "start": "And build the",
+      "end": "Then the sequence"
+     },
+     {
+      "kind": "cards",
+      "heading": "Eight steps, one way",
+      "items": [
+       {
+        "t": "Cluster and storage"
+       },
+       {
+        "t": "Dependencies"
+       },
+       {
+        "t": "Core 9.2"
+       },
+       {
+        "t": "Restore database copy"
+       },
+       {
+        "t": "Install Manage pointing at it"
+       },
+       {
+        "t": "Activate"
+       },
+       {
+        "t": "Integrity Checker and checks"
+       },
+       {
+        "t": "Smoke and regression tests"
+       }
+      ],
+      "start": "Then the sequence",
+      "end": "Activation upgrades the"
+     },
+     {
+      "kind": "cards",
+      "heading": "The upgrade route and its preconditions",
+      "items": [
+       {
+        "t": "Activation: one way.",
+        "s": "blue"
+       }
+      ],
+      "start": "Activation upgrades the",
+      "end": "Always rehearse on"
+     },
+     {
+      "kind": "cards",
+      "heading": "The upgrade route and its preconditions",
+      "items": [
+       {
+        "t": "Rehearse on a copy. Keep the original backup.",
+        "s": "blue"
+       }
+      ],
+      "start": "Always rehearse on",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "Operators: change the resource, not the pod",
+   "bar": "Operators: change the resource",
+   "narration": "Everything in the cluster is installed and kept in shape by operators. A catalog source points at IBM's Maximo Operator Catalog, refreshed roughly monthly. A subscription asks for one operator on a named channel. An install plan lists what will change. And the custom resource describes what you want: the suite, the Manage workspace, the DB2 instance. The operator keeps reconciling the cluster back to that description. So the first working rule is simple. Change the custom resource, never the child. An edit to a deployment the operator owns will be put back at the next reconcile. In one synthetic example, production Manage moved to a newer patch level in the middle of a working Tuesday, and users were logged out mid-transaction. Nobody had planned it. How does that happen without anyone pressing a button? Automatic install plan approval, and a catalog source pointing at a moving tag. A routine catalog refresh did the rest. The fix: manual approval for every production subscription, and a catalog pinned to a dated version and promoted from test through change control.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "How operators keep the cluster in shape",
+      "nodes": [
+       {
+        "t": "CatalogSource"
+       },
+       {
+        "t": "Subscription (channel 9.2.x)",
+        "at": "A catalog source"
+       },
+       {
+        "t": "InstallPlan",
+        "at": "A subscription asks"
+       },
+       {
+        "t": "ClusterServiceVersion",
+        "at": "An install plan"
+       },
+       {
+        "t": "Custom resource",
+        "at": "And the custom"
+       },
+       {
+        "t": "Deployments and pods",
+        "at": "The operator keeps"
+       }
+      ],
+      "end": "So the first",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Operators: change the resource, not the pod",
+      "items": [
+       {
+        "t": "Edit the server, restart → Change the custom resource"
+       },
+       {
+        "t": "Fix pack on a planned weekend → Pinned catalog, promoted test → production"
+       },
+       {
+        "t": "Restart to fix it → Collect evidence, then restart"
+       },
+       {
+        "t": "Maximo 7.6.1.2 habit"
+       },
+       {
+        "t": "Maximo Application Suite 9.2 rule"
+       }
+      ],
+      "start": "So the first",
+      "end": "Change the custom"
+     },
+     {
+      "kind": "cards",
+      "heading": "Operators: change the resource, not the pod",
+      "items": [
+       {
+        "t": "Change the resource, never the child.",
+        "s": "blue"
+       }
+      ],
+      "start": "Change the custom",
+      "end": "An edit to"
+     },
+     {
+      "kind": "cards",
+      "heading": "Operators: change the resource, not the pod",
+      "items": [
+       {
+        "t": "Edits to owned objects are put back",
+        "s": "blue"
+       }
+      ],
+      "start": "An edit to",
+      "end": "In one synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "A logistics company: production moved to a new patch level at 11:20 on a Tuesday.",
+      "items": [
+       {
+        "t": "Nobody had planned it.",
+        "at": "Nobody had planned"
+       }
+      ],
+      "start": "In one synthetic",
+      "end": "How does that"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Without anyone pressing a button?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "How does that",
+      "end": "Automatic install plan"
+     },
+     {
+      "kind": "code",
+      "heading": "Subscription and catalog source (illustrative)",
+      "code": "# Subscription (production)\nspec:\n  channel: 9.2.x\n  name: ibm-mas\n  source: ibm-operator-catalog\n- installPlanApproval: Automatic\n+ installPlanApproval: Manual\n# CatalogSource\n- image: icr.io/cpopen/ibm-maximo-operator-catalog:<moving-tag>\n+ image: icr.io/cpopen/ibm-maximo-operator-catalog:<dated-tag>   # promoted test -> production\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "Automatic install plan",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "DB2 in the cluster",
+   "bar": "DB2 in the cluster",
+   "narration": "Most clusters built with IBM's tooling run DB2 inside the cluster, through the DB2 Universal Operator. There are two kinds of custom resource. The older DB2U cluster is marked deprecated. Start new deployments on DB2U instance. You can't switch between them in place; that's a migration. Each DB2 pod needs several volumes, and the access mode can't be changed later without rebuilding the volume. Data, active logs and temporary space go on read-write-once block storage. Metadata, backups and archived logs go on read-write-many shares. The tool defaults are laboratory sizes. Size data at two and a half to three times your current database, and size archived logs from what you measure in rehearsal. Then the settings that matter. The DB2 Warehouse instance type, as in IBM's own example. Workload set to Maximo. Row-organised tables. One partition, because no suite application supports partitioned DB2. Memory requests equal to limits, on a dedicated, tainted node. And archive logging switched on, because the default is circular logging, which allows offline backups only. Is circular logging really that bad for a test environment? For a sandbox, it's fine. For anything needing online backup, point-in-time recovery or HADR, it's a blocker. Decide per environment.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "DB2 in the cluster",
+      "items": [
+       {
+        "t": "DB2 in the cluster: the DB2 Universal Operator",
+        "s": "blue"
+       }
+      ],
+      "end": "There are two",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Two kinds of custom resource",
+      "items": [
+       {
+        "t": "Status",
+        "b": "Db2uCluster: Older API, deprecated in the ibm-mas db2 role · Db2uInstance: Recommended for new deployments"
+       },
+       {
+        "t": "Archive logs",
+        "b": "Db2uCluster: RWO by default · Db2uInstance: RWX by default",
+        "at": "The older DB2U"
+       },
+       {
+        "t": "Switch",
+        "b": "span: Cannot be switched in place: moving between them is a migration",
+        "at": "Start new deployments"
+       },
+       {
+        "t": "Cannot be switched in place: moving between them is a migration",
+        "at": "You can't switch"
+       }
+      ],
+      "start": "There are two",
+      "end": "Each DB2 pod"
+     },
+     {
+      "kind": "cards",
+      "heading": "One DB2 pod, seven volumes",
+      "items": [
+       {
+        "t": "Role default 30Gi = laboratory size",
+        "at": "The tool defaults"
+       }
+      ],
+      "start": "Each DB2 pod",
+      "end": "Size data at"
+     },
+     {
+      "kind": "cards",
+      "heading": "Size data at 2.5 to 3x today's database",
+      "items": [
+       {
+        "t": "Current database",
+        "b": "400"
+       },
+       {
+        "t": "Data volume to provision (2.5x to 3x)",
+        "b": "",
+        "s": "blue"
+       }
+      ],
+      "note": "Size data at 2.5 to 3x today's database (illustrative)",
+      "start": "Size data at",
+      "end": "Then the settings"
+     },
+     {
+      "kind": "check",
+      "heading": "The settings that matter",
+      "items": [
+       {
+        "t": "Instance type: DB2 Warehouse (db2wh)"
+       },
+       {
+        "t": "DB2_WORKLOAD = MAXIMO",
+        "at": "The DB2 Warehouse"
+       },
+       {
+        "t": "Row-organised tables",
+        "at": "Workload set to"
+       },
+       {
+        "t": "One partition: no DB2 MPP",
+        "at": "One partition, because"
+       },
+       {
+        "t": "Memory requests = limits",
+        "at": "Memory requests equal"
+       },
+       {
+        "t": "Dedicated, tainted node"
+       },
+       {
+        "t": "Archive logging on (LOGARCHMETH1)"
+       },
+       {
+        "t": "sslConnection=true"
+       }
+      ],
+      "start": "Then the settings",
+      "end": "And archive logging"
+     },
+     {
+      "kind": "code",
+      "heading": "Circular logging is the default (illustrative)",
+      "code": "db2 get db cfg for <dbname> | grep LOGARCHMETH1\n  First log archive method (LOGARCHMETH1) = OFF      # circular logging\ndb2 update db cfg for <dbname> using LOGARCHMETH1 DISK:<archive-log-path>\n# the database then needs a full backup before use (backup pending)\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "And archive logging",
+      "end": "Is circular logging really"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Circular logging: that bad for test?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Is circular logging really",
+      "end": "For a sandbox"
+     },
+     {
+      "kind": "cards",
+      "heading": "DB2 in the cluster",
+      "items": [
+       {
+        "t": "Sandbox",
+        "b": "Circular logging: fine · Archive logging: fine"
+       },
+       {
+        "t": "Online backup",
+        "b": "Circular logging: no · Archive logging: yes",
+        "at": "For anything needing"
+       },
+       {
+        "t": "Point-in-time recovery",
+        "b": "Circular logging: no · Archive logging: yes"
+       },
+       {
+        "t": "HADR",
+        "b": "Circular logging: blocker · Archive logging: yes"
+       }
+      ],
+      "start": "For a sandbox",
+      "end": "Decide per environment"
+     },
+     {
+      "kind": "cards",
+      "heading": "DB2 in the cluster",
+      "items": [
+       {
+        "t": "Decide per environment.",
+        "s": "blue"
+       }
+      ],
+      "start": "Decide per environment",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "Storage classes: five rules",
+   "bar": "Storage classes: five rules",
+   "narration": "On both clouds the pattern is the same. Block disks for databases, network file shares for anything shared, and no object storage pretending to be a file system. In a synthetic example, attachments worked with one user interface pod. Scaled to three, two pods stayed pending with a volume attach error. The doc links claim sat on the cluster's default class, which was read-write-once. The fix was a read-write-many claim, a checksum-verified copy of over a terabyte, and a rule that no Manage claim uses the default class without review. Five rules prevent most incidents. Bind the volume where the pod first lands, and keep a DB2 node in every zone. Set reclaim to retain, so deleting a namespace doesn't delete the database. Size shared storage for throughput. Allow expansion. And test permissions, hard links and locking on every share. Why does the zone matter so much? Because a block disk lives in one zone. In one synthetic case, a node pool upgrade left the only DB2 node in zone two, while the disks sat in zone one. Every Manage pod came back. DB2 stayed pending.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Same pattern on both clouds",
+      "items": [
+       {
+        "t": "RWO",
+        "b": "Azure: Premium SSD managed disks · AWS: EBS gp3 · OpenShift Data Foundation: Ceph RBD"
+       },
+       {
+        "t": "RWX",
+        "b": "Azure: Azure Files Premium (NFS) or Azure NetApp Files · AWS: Amazon EFS or FSx for NetApp ONTAP · OpenShift Data Foundation: CephFS",
+        "at": "Block disks for"
+       },
+       {
+        "t": "Avoid",
+        "b": "Azure: Blob CSI (no hard links) · AWS: Object storage mounted as a file system · OpenShift Data Foundation: -",
+        "at": "network file shares"
+       }
+      ],
+      "end": "In a synthetic",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Storage classes: five rules",
+      "items": [
+       {
+        "t": "A water utility: attachments worked on one pod, failed on three.",
+        "s": "blue"
+       }
+      ],
+      "start": "In a synthetic",
+      "end": "Scaled to three"
+     },
+     {
+      "kind": "cards",
+      "heading": "Storage classes: five rules",
+      "items": [
+       {
+        "t": "One pod fine. Three pods: two pending.",
+        "s": "blue"
+       }
+      ],
+      "start": "Scaled to three",
+      "end": "The fix was"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: doc links on the default class (RWO)",
+        "s": "red"
+       },
+       {
+        "t": "Fix: RWX claim; checksum-verified copy of 1 TB+; no Manage claim on the default class without review",
+        "s": "green"
+       }
+      ],
+      "start": "The fix was",
+      "end": "Five rules prevent"
+     },
+     {
+      "kind": "cards",
+      "heading": "Storage classes: five rules",
+      "items": [
+       {
+        "t": "Five rules. Most incidents prevented.",
+        "s": "blue"
+       }
+      ],
+      "start": "Five rules prevent",
+      "end": "Bind the volume"
+     },
+     {
+      "kind": "check",
+      "heading": "Storage class: five rules",
+      "items": [
+       {
+        "t": "1. WaitForFirstConsumer, a DB2 node in every zone"
+       },
+       {
+        "t": "2. reclaimPolicy: Retain",
+        "at": "Set reclaim to"
+       },
+       {
+        "t": "3. Size RWX for throughput",
+        "at": "Size shared storage"
+       },
+       {
+        "t": "4. allowVolumeExpansion: true",
+        "at": "And test permissions"
+       },
+       {
+        "t": "5. Test permissions, hard links, locking"
+       }
+      ],
+      "start": "Bind the volume",
+      "end": "Why does the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Why does the zone matter so much?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Why does the",
+      "end": "Because a block"
+     },
+     {
+      "kind": "cards",
+      "heading": "Storage classes: five rules",
+      "items": [
+       {
+        "t": "A block disk lives in one zone",
+        "s": "blue"
+       }
+      ],
+      "start": "Because a block",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "HADR: the standby you can trust",
+   "bar": "HADR: the standby you can trust",
+   "narration": "Now resilience. A standby that has never been tested is a theory. Let's look at four patterns, and two ways they quietly fail. A single pod restarts in minutes, but can't survive losing its zone. HADR across zones survives that, with no committed work lost in normal operation. HADR to a second region covers a regional disaster. External DB2 on virtual machines gives your DBAs a familiar model that outlives any cluster rebuild. Near sync is the usual choice across zones in one region. Super async is for a distant recovery region. Now the failures. In one synthetic test, takeover finished in under two minutes, but users saw errors for forty. Manage still pointed at the old primary. The fix was a stable service name that always selects the current primary, and a runbook check of Manage connections after every takeover. In another, six months of green dashboards hid a broken standby. A nightly job used a non-logged load, which a standby can't replay. Set block non-logged to yes, and check tablespace state on the standby every month. Can we at least run reports on the standby? Technically, yes. But reads on a standby are a licence question as well as a setting. Check your entitlement first. And remember: HADR protects DB2 only. MongoDB, Core, Manage and attachments need their own recovery plan.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "HADR: the standby you can trust",
+      "items": [
+       {
+        "t": "An untested standby is a theory.",
+        "at": "A standby that"
+       },
+       {
+        "t": "4 patterns. 2 quiet failures.",
+        "at": "Let's look at"
+       }
+      ],
+      "end": "A single pod",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Four HADR patterns (indicative, synthetic)",
+      "items": [
+       {
+        "t": "Recovery after zone loss",
+        "b": "A: not survived · B: takeover in minutes · C: survives regional loss · D: takeover in minutes"
+       },
+       {
+        "t": "Data loss",
+        "b": "A: restore point · B: none in normal operation (NEARSYNC/SYNC) · C: possible, mode dependent · D: mode dependent",
+        "at": "HADR across zones"
+       },
+       {
+        "t": "Effort",
+        "b": "A: low · B: medium · C: high · D: high",
+        "at": "HADR to a"
+       },
+       {
+        "t": "Best fit",
+        "b": "A: sandbox and test · B: production in one region · C: regional disaster recovery · D: DBA-led estates, survives cluster rebuild",
+        "at": "External DB2 on"
+       }
+      ],
+      "start": "A single pod",
+      "end": "Near sync is"
+     },
+     {
+      "kind": "cards",
+      "heading": "NEARSYNC: default choice across zones in one region",
+      "items": [
+       {
+        "t": "Data safety",
+        "b": "5 · 4 · 3 · 1"
+       },
+       {
+        "t": "Response time",
+        "b": "1 · 3 · 4 · 5"
+       }
+      ],
+      "note": "Sync modes: safety vs response time (illustrative)",
+      "start": "Near sync is",
+      "end": "Now the failures"
+     },
+     {
+      "kind": "cards",
+      "heading": "HADR: the standby you can trust",
+      "items": [
+       {
+        "t": "A hospital estates provider: takeover in two minutes, users down for forty.",
+        "s": "blue"
+       }
+      ],
+      "start": "Now the failures",
+      "end": "In one synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "Takeover 2 min. Users down 40 min.",
+      "items": [
+       {
+        "t": "< 2",
+        "b": "Takeover",
+        "s": "blue"
+       },
+       {
+        "t": "40",
+        "b": "User errors",
+        "s": "red"
+       }
+      ],
+      "start": "In one synthetic",
+      "end": "Manage still pointed"
+     },
+     {
+      "kind": "cards",
+      "heading": "HADR: the standby you can trust",
+      "items": [
+       {
+        "t": "Point Manage at the current primary",
+        "s": "blue"
+       }
+      ],
+      "start": "Manage still pointed",
+      "end": "In another, six"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "A housing maintenance group: six months of green dashboards, three tablespaces unusable on the standby.",
+        "s": "red"
+       },
+       {
+        "t": "Fix: BLOCKNONLOGGED = YES; monthly tablespace check on the standby",
+        "s": "green",
+        "at": "A nightly job"
+       }
+      ],
+      "start": "In another, six",
+      "end": "Set block non-logged"
+     },
+     {
+      "kind": "code",
+      "heading": "Block non-logged loads; check the standby (illustrative)",
+      "code": "db2 update db cfg for <dbname> using BLOCKNONLOGGED YES\n# monthly, on the standby:\ndb2pd -db <dbname> -tablespaces\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "Set block non-logged",
+      "end": "Can we at"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Reports on the standby?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Can we at",
+      "end": "Technically, yes. But"
+     },
+     {
+      "kind": "cards",
+      "heading": "HADR: the standby you can trust",
+      "items": [
+       {
+        "t": "A setting AND a licence question",
+        "s": "blue"
+       }
+      ],
+      "start": "Technically, yes. But",
+      "end": "And remember: HADR"
+     },
+     {
+      "kind": "cards",
+      "heading": "HADR: the standby you can trust",
+      "items": [
+       {
+        "t": "HADR protects DB2 only.",
+        "s": "blue"
+       }
+      ],
+      "start": "And remember: HADR",
+      "end": "MongoDB, Core, Manage"
+     },
+     {
+      "kind": "check",
+      "heading": "Needs its own recovery plan",
+      "items": [
+       {
+        "t": "MongoDB"
+       },
+       {
+        "t": "Core"
+       },
+       {
+        "t": "Manage"
+       },
+       {
+        "t": "Attachments"
+       }
+      ],
+      "start": "MongoDB, Core, Manage",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "Backup layers and upgrade order",
+   "bar": "Backup layers and upgrade order",
+   "narration": "A complete backup has eight layers, from the cluster definition in Git to the keys in a vault. DB2 is only one. Keep copies outside the cluster, or a cluster loss takes them too. In one synthetic rehearsal, the database upgrade stopped five hours in. Archive logging was on, but the archive log share kept its thirty gigabyte default, and the upgrade wrote many times the daily volume. Size it from rehearsal, add a margin, and alert at seventy per cent. For later upgrades, order matters. Back up everything. Bring MongoDB and OpenShift to versions supported at both levels. Adopt the newest catalog, upgrade DB2 if needed, then Core, then each application. One trap IBM has confirmed in a technote: some versions of its install tooling set the suite routing mode to path, and after the upgrade to nine point two the home page can't be reached. Check it's set to subdomain first.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Eight layers of a complete backup",
+      "items": [
+       {
+        "t": "Cluster definition"
+       },
+       {
+        "t": "Operator state",
+        "at": "Keep copies outside"
+       },
+       {
+        "t": "Suite Core (MongoDB)"
+       },
+       {
+        "t": "Licensing"
+       },
+       {
+        "t": "Manage database (DB2)"
+       },
+       {
+        "t": "Attachments"
+       },
+       {
+        "t": "Customisation archive"
+       },
+       {
+        "t": "Secrets and keys"
+       }
+      ],
+      "end": "In one synthetic",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Backup layers and upgrade order",
+      "items": [
+       {
+        "t": "A rail maintenance organisation: archive log share 100 per cent full at 02:00 during rehearsal.",
+        "s": "blue"
+       }
+      ],
+      "start": "In one synthetic",
+      "end": "Archive logging was"
+     },
+     {
+      "kind": "cards",
+      "heading": "Size from rehearsal. Alert at 70%.",
+      "items": [
+       {
+        "t": "Share used (30Gi default)",
+        "b": ""
+       }
+      ],
+      "note": "Archive log share during rehearsal (illustrative)",
+      "start": "Archive logging was",
+      "end": "For later upgrades"
+     },
+     {
+      "kind": "cards",
+      "heading": "Order of operations for later upgrades",
+      "items": [
+       {
+        "t": "1. Verified backup of every layer"
+       },
+       {
+        "t": "2. MongoDB to a certified version",
+        "at": "Bring MongoDB and"
+       },
+       {
+        "t": "3. OpenShift to a supported EUS release",
+        "at": "Adopt the newest"
+       },
+       {
+        "t": "4. Newest catalog for the current release"
+       },
+       {
+        "t": "5. DB2, if the target needs it"
+       },
+       {
+        "t": "6. Core, then each application"
+       },
+       {
+        "t": "7. Integrity Checker, smoke and regression tests"
+       }
+      ],
+      "start": "For later upgrades",
+      "end": "One trap IBM"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: suite routingMode = path",
+        "s": "red"
+       },
+       {
+        "t": "Fix: check routingMode = subdomain before 9.2 (IBM technote 7280506)",
+        "s": "green",
+        "at": "Check it's set"
+       }
+      ],
+      "start": "One trap IBM",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Where to run DB2",
+   "bar": "Where to run DB2",
+   "narration": "So where should DB2 run? In the cluster, it's the standard IBM pattern, and a good fit for new estates. On virtual machines, your DBAs keep a familiar model with HADR and Pacemaker, and the database survives any cluster rebuild. Managed services exist on AWS, but support for Manage is still to confirm. On Azure there's no Microsoft-managed DB2 service, so plan on the cluster or on virtual machines. Here's the checklist we'd want signed before the first production build. Same database platform. Integrity Checker clean. Archive built from source on Java twenty-five. Manual approval in production, catalog pinned. DB2U instance with the right access mode on every volume. Workload set to Maximo, archive logging on. A storage class named for every claim, set to retain. A DB2 node in every zone. Takeover rehearsed with users connected. Backups off the cluster, and a timed restore drill. If I had to pick one habit? Test the production shape. None of the six scenarios was a product defect. Each came from a platform default or an untested assumption, and each was caught by a test that scaled, failed over, restored or patched the way production will.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Where should DB2 run?",
+      "items": [
+       {
+        "t": "Installed by",
+        "b": "In-cluster DB2 (Universal Operator): IBM tooling, operator · External DB2 on VMs: DBA team · Managed DB2 service: Cloud provider"
+       },
+       {
+        "t": "Patching",
+        "b": "In-cluster DB2 (Universal Operator): Operator, with the catalog · External DB2 on VMs: DBA team · Managed DB2 service: Provider",
+        "at": "In the cluster"
+       },
+       {
+        "t": "High availability",
+        "b": "In-cluster DB2 (Universal Operator): HADR across zones · External DB2 on VMs: HADR and Pacemaker · Managed DB2 service: Provider feature",
+        "at": "On virtual machines"
+       },
+       {
+        "t": "Survives cluster rebuild",
+        "b": "In-cluster DB2 (Universal Operator): No · External DB2 on VMs: Yes · Managed DB2 service: Yes",
+        "at": "Managed services exist"
+       },
+       {
+        "t": "Typical fit",
+        "b": "In-cluster DB2 (Universal Operator): New estates, standard IBM pattern · External DB2 on VMs: Existing DBA model · Managed DB2 service: AWS only; Manage support to confirm"
+       }
+      ],
+      "end": "On Azure there's",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Where to run DB2",
+      "items": [
+       {
+        "t": "Azure: plan on the cluster or on virtual machines",
+        "s": "blue"
+       }
+      ],
+      "start": "On Azure there's",
+      "end": "Here's the checklist"
+     },
+     {
+      "kind": "cards",
+      "heading": "Where to run DB2",
+      "items": [
+       {
+        "t": "Where to run DB2",
+        "s": "blue"
+       }
+      ],
+      "start": "Here's the checklist",
+      "end": "Same database platform"
+     },
+     {
+      "kind": "check",
+      "heading": "Checklist",
+      "items": [
+       {
+        "t": "Same database platform"
+       },
+       {
+        "t": "Integrity Checker clean",
+        "at": "Manual approval in"
+       },
+       {
+        "t": "Archive from source, Java 25",
+        "at": "Workload set to"
+       },
+       {
+        "t": "Manual approval, catalog pinned",
+        "at": "A DB2 node"
+       },
+       {
+        "t": "Db2uInstance, right access mode per volume",
+        "at": "Backups off the"
+       },
+       {
+        "t": "Workload MAXIMO, archive logging on"
+       },
+       {
+        "t": "Named storage class per claim, Retain"
+       },
+       {
+        "t": "A DB2 node in every zone"
+       },
+       {
+        "t": "Takeover rehearsed with users connected"
+       },
+       {
+        "t": "Backups off the cluster, timed restore drill"
+       }
+      ],
+      "start": "Same database platform",
+      "end": "If I had"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "If I had to pick one habit?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "If I had",
+      "end": "Test the production"
+     },
+     {
+      "kind": "cards",
+      "heading": "Where to run DB2",
+      "items": [
+       {
+        "t": "Test the production shape.",
+        "s": "blue"
+       }
+      ],
+      "start": "Test the production",
+      "end": "None of the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Where to run DB2",
+      "items": [
+       {
+        "t": "Platform defaults. Untested assumptions.",
+        "at": "Each came from"
+       }
+      ],
+      "start": "None of the",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "narration": "Change the resource, not the pod. Put every volume on the right access mode, in the right zone, and keep it. Rehearse takeover and restore before you need them. The full guide, with every table from this video, is on the SCAITECHS website. Next in the series: OpenShift, Azure and DB2 for Maximo teams, the day-to-day view.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Three takeaways",
+      "items": [
+       {
+        "t": "Change the resource, not the pod"
+       },
+       {
+        "t": "Right access mode, right zone, retained",
+        "at": "Put every volume"
+       },
+       {
+        "t": "Rehearse takeover and restore",
+        "at": "Rehearse takeover and"
+       }
+      ],
+      "end": "The full guide",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "Close and end card",
+        "s": "blue"
+       }
+      ],
+      "start": "The full guide",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "10",
+   "chapter": "Next",
+   "narration": "Thanks for watching. The presenter and voice are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "visual": {
+    "kind": "end",
+    "title": "Maximo Application Suite 9.2 on OpenShift with DB2",
+    "subtitle": "Read the full guide at www.scaitechs.com",
+    "next": "Next in this series: OpenShift, Azure and DB2 for Maximo Teams"
+   },
+   "notes": "End card: author block, guide link, next title (no episode number), AI-presenter notice, disclaimer."
+  }
+ ]
+}""")
+FLAGS = json.loads(r"""{"pilot": true, "status": "approved", "status_detail": "v3 pilot APPROVED by Flavio 21 Dec 2026 12:36 CET (top priority; publish after his preview, alone, ahead of the rest of the section)."}""")
