@@ -1,184 +1,952 @@
-# Episode 9 content: Sizing Maximo Application Suite 9.2 on AWS.
-# Source of truth: Guide09_AWS_Sizing_Resources_Maximo_MAS92 v1.1 (scaitechs.com, Guides).
-# Narration = captions. Items the guide marks "to be confirmed" are left out or phrased as "confirm with IBM".
-from series_mas92_extra import add_disclaimer, ep_meta, title_sec, end_sec, fits_visual
-
-EP = ep_meta(9, "Guide 09 'Sizing Maximo Application Suite 9.2 on AWS' v1.1 (scaitechs.com, Guides)", version="1.3", narration="1.2")
-EP["sections"] = [
- title_sec(9),
-
- {"id": "01", "chapter": "Hook", "narration":
-  "Here is a common sizing mistake: counting named users instead of measuring concurrency. "
-  "It can make a cluster two to three times too large, or leave it too small at the peak. "
-  "This final episode applies the measure, translate and measure again method to AWS, with real AWS limits that change the answer.",
-  "visual": {"kind": "cards", "heading": "Measure concurrency, not licences", "items": [
-     {"t": "Named users", "b": "The wrong input", "s": "red", "at": "counting named users"},
-     {"t": "Two to three times off", "b": "Too large, or too small at peak", "s": "amber", "at": "two to three times too large"},
-     {"t": "AWS limits matter", "b": "They change the answer", "s": "navy", "at": "real AWS limits"}]}},
-
- {"id": "02", "chapter": "Where This Episode Fits", "bar": "Where it fits", "narration":
-  "Here is where this episode fits. On the left is on-premises Maximo 7.6, whose workload we measure. "
-  "In the middle is the migration path, where resources are sized, tested and right-sized. On the right is Maximo Application Suite 9.2 on AWS. "
-  "This episode covers sizing the cluster and the database on AWS.",
-  "visual": fits_visual(1, "This episode: sizing on AWS", "Hosting model · IBM reference figures · machine pools · storage · Amazon RDS · right-sizing",
-                        "On the left is on-premises Maximo 7.6", "In the middle is the migration path", "On the right is Maximo Application Suite 9.2", "This episode covers sizing")},
-
- {"id": "03", "chapter": "Starting Point and Hosting", "bar": "Hosting on AWS", "narration":
-  "First, the starting point. The source must be Maximo 7.6.0.10, 7.6.1.2 or 7.6.1.3, and the database engine stays the same through the upgrade. "
-  "AWS describes three ways to run the suite: the IBM-managed service, a dedicated IBM-managed option, and customer-hosted. "
-  "For the customer-hosted route, the sizing depends on the OpenShift model. "
-  "With ROSA hosted control planes, the control plane lives in a Red Hat account, but routers, registry and monitoring run on your worker nodes. That overhead must be added to the workers. "
-  "ROSA classic keeps the control plane and infrastructure nodes in your account, with seven or nine instances at minimum. "
-  "Self-managed OpenShift on EC2 is the third option. Whichever you choose, get IBM's confirmation for the model in writing.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "The starting point", "end": "For the customer-hosted route", "cols": 2, "items": [
-       {"t": "Supported source, same engine", "b": "7.6.0.10 · 7.6.1.2 · 7.6.1.3", "s": "amber", "at": "The source must be"},
-       {"t": "Three ways on AWS", "b": "IBM-managed · dedicated · customer-hosted", "at": "AWS describes three ways"}]},
-     {"kind": "cards", "heading": "Customer-hosted OpenShift models", "start": "For the customer-hosted route", "cols": 3, "items": [
-       {"t": "ROSA hosted control planes", "b": "Platform components on your workers: add the overhead", "s": "amber", "at": "With ROSA hosted control planes"},
-       {"t": "ROSA classic", "b": "Seven or nine instances minimum", "at": "ROSA classic keeps"},
-       {"t": "Self-managed on EC2", "b": "Your control plane", "at": "Self-managed OpenShift on EC2"}],
-      "note": "Confirm the chosen model with IBM in writing"}]}},
-
- {"id": "04", "chapter": "Measure Before You Size", "bar": "Measure first", "narration":
-  "Start the baseline as soon as the project is approved. It is cheap, and every later decision depends on it. "
-  "Cover a full business cycle, at one to fifteen minute granularity. "
-  "Measure peak concurrent users, and the share of heavy users, such as planners working in complex work orders or scheduling. "
-  "Measure cron, escalation, integration and report workloads separately. "
-  "Capture each JVM's live set after garbage collection, and its thread pool use. "
-  "On the database, capture CPU, memory, I/O, throughput, latency and the top SQL statements, using each engine's own tools.",
-  "visual": {"kind": "check", "heading": "Build the baseline", "items": [
-     {"t": "Start as soon as the project is approved", "at": "Start the baseline"},
-     {"t": "A full business cycle, 1 to 15 minute granularity", "at": "Cover a full business cycle"},
-     {"t": "Peak concurrency and heavy-user share", "at": "Measure peak concurrent users"},
-     {"t": "Cron, escalation, integration, reports separately", "at": "Measure cron, escalation"},
-     {"t": "JVM live set and thread pools", "at": "Capture each JVM's live set"},
-     {"t": "Database CPU, memory, I/O, latency, top SQL", "at": "On the database, capture"}]}},
-
- {"id": "05", "chapter": "IBM Reference Figures", "bar": "IBM reference figures", "narration":
-  "IBM provides a sizing calculator, and its performance site publishes reference figures from a standard workload. "
-  "IBM's reference figures are roughly 50 to 75 users per Manage user interface pod for a standard workload, and 30 to 40 for heavy work order or scheduling use. "
-  "Each additional Manage pod requests one core and two gigabytes, with limits of six cores and ten gigabytes. "
-  "Keep CPU and memory limit overcommit below 300 percent. Give each worker node at least 300 gigabytes of storage. "
-  "And an in-cluster DB2 Warehouse needs at least about six cores and 18 gigabytes, on a dedicated worker, or use an external database. "
-  "Treat these as a starting point to adjust with your own baseline, not a guarantee, and confirm with IBM that they still hold for 9.2.",
-  "visual": {"kind": "cards", "heading": "IBM reference figures (standard workload)", "cols": 3, "items": [
-     {"t": "50 to 75 users per pod", "b": "Standard workload", "s": "blue", "at": "roughly 50 to 75 users"},
-     {"t": "30 to 40 per pod", "b": "Heavy work order or scheduling use", "s": "amber", "at": "30 to 40 for heavy"},
-     {"t": "Per extra Manage pod", "b": "Request 1 core, 2 GB · limit 6 cores, 10 GB", "at": "Each additional Manage pod"},
-     {"t": "Overcommit below 300%", "b": "CPU and memory limits", "at": "below 300 percent"},
-     {"t": "300 GB per worker", "b": "Node storage", "at": "at least 300 gigabytes"},
-     {"t": "In-cluster DB2 Warehouse", "b": "About 6 cores and 18 GB; dedicated worker", "at": "an in-cluster DB2 Warehouse"}],
-     "note": "Reference values, not a guarantee; confirm for 9.2 with IBM"}},
-
- {"id": "06", "chapter": "Pods, Heap and Machine Pools", "bar": "Pods and machine pools", "narration":
-  "A pod limit is not a heap size. The Manage pod memory limit also covers Liberty caches, compilation and the monitoring sidecar. "
-  "A heap equal to the pod limit gets the pod killed under load, so keep the heap at about 60 percent of the limit, and verify with garbage collection logs. "
-  "On ROSA, nodes are grouped into machine pools, and an instance type cannot be changed after the pool is created. "
-  "Match the node family to the pod ratio. General purpose families, such as m6i, give one virtual CPU to four gigabytes, which suits Manage bundles. "
-  "Memory-optimised families, such as r6i, give one to eight, which suits in-cluster DB2 and MongoDB. "
-  "Compute-optimised families are rarely a good fit. And keep one spare node per pool, so an OpenShift upgrade can drain a node safely.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "A pod limit is not a heap size", "end": "On ROSA, nodes are grouped", "cols": 2, "items": [
-       {"t": "The limit covers more", "b": "Liberty caches, compilation, monitoring sidecar", "s": "amber", "at": "also covers Liberty caches"},
-       {"t": "Heap about 60% of limit", "b": "Verify with garbage collection logs", "s": "green", "at": "keep the heap at about 60 percent"}]},
-     {"kind": "cards", "heading": "Machine pools on ROSA", "start": "On ROSA, nodes are grouped", "items": [
-       {"t": "Fixed instance type", "b": "Per pool, at creation", "s": "amber", "at": "cannot be changed after the pool"},
-       {"t": "m-family 1 : 4", "b": "Manage bundles", "s": "blue", "at": "General purpose families"},
-       {"t": "r-family 1 : 8", "b": "In-cluster DB2 and MongoDB", "s": "blue", "at": "Memory-optimised families"},
-       {"t": "One spare per pool", "b": "Safe node drains during upgrades", "s": "green", "at": "keep one spare node per pool"}]}]}},
-
- {"id": "07", "chapter": "Worked Example: The Cluster", "bar": "Cluster example", "narration":
-  "The guide's worked example uses a synthetic water company at three sizes. "
-  "The method: user interface pods equal concurrent users divided by 50, plus ten percent spare. Add the cron, integration, report and messaging pods. "
-  "Multiply by the per-pod requests, add the foundation overhead, and divide by the usable capacity of each node. "
-  "At about 100 users, that gives four m6i.4xlarge workers. At about 500 users, six m6i.4xlarge workers. "
-  "At about 2,000 users, eight m6i.8xlarge workers. "
-  "All three stay well under IBM's 300 percent overcommit guidance. "
-  "The CPU and memory node counts come out equal, because the pod ratio matches the node family ratio. That is the effect you want.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "flow", "heading": "The cluster calculation", "end": "At about 100 users", "nodes": [
-       {"t": "UI pods", "b": "Concurrent users ÷ 50, plus 10% spare", "at": "user interface pods equal"},
-       {"t": "Other bundles", "b": "Cron, integration, report, messaging", "at": "Add the cron, integration"},
-       {"t": "Requests", "b": "Pods × per-pod requests", "at": "Multiply by the per-pod requests"},
-       {"t": "Overhead and nodes", "b": "Add foundation; ÷ usable capacity", "s": "blue", "at": "add the foundation overhead"}]},
-     {"kind": "cards", "heading": "Worked example: workers (synthetic)", "start": "At about 100 users", "items": [
-       {"t": "~100 users", "b": "4 × m6i.4xlarge", "at": "At about 100 users"},
-       {"t": "~500 users", "b": "6 × m6i.4xlarge", "at": "At about 500 users"},
-       {"t": "~2,000 users", "b": "8 × m6i.8xlarge", "at": "At about 2,000 users"}],
-      "note": "All well under 300% overcommit; CPU and memory node counts equal when ratios match"}]}},
-
- {"id": "08", "chapter": "Database Sizing on Amazon RDS", "bar": "Database sizing", "narration":
-  "For the database, the method is the same for every engine. CPU is the on-premises virtual CPU times peak utilisation, times a 1.2 safety factor, times growth. "
-  "Memory is the database memory in use, times 1.2, divided by 0.7. Storage and I/O get headroom and growth. "
-  "Then check the instance class's own storage bandwidth, which can cap throughput below what the volume could deliver. "
-  "Storage limits on Amazon RDS are engine-specific. With gp3, Oracle gets a 12,000 IOPS baseline from 200 gigabytes, and DB2 from 400 gigabytes. "
-  "SQL Server gets a 3,000 IOPS baseline at any size, so provision its IOPS and throughput explicitly. "
-  "In the worked example, the largest case is memory-driven, so the instance class moves up to db.r6i.12xlarge. "
-  "And keep the latency between Manage and the database under 10 milliseconds for production.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "flow", "heading": "Database sizing method", "end": "Storage limits on Amazon RDS", "nodes": [
-       {"t": "CPU", "b": "vCPU × peak × 1.2 × growth", "at": "CPU is the on-premises"},
-       {"t": "Memory", "b": "In use × 1.2 ÷ 0.7", "at": "Memory is the database memory"},
-       {"t": "Storage and I/O", "b": "Headroom and growth", "at": "Storage and I/O get headroom"},
-       {"t": "Class bandwidth", "b": "Can cap the volume", "s": "amber", "at": "check the instance class"}]},
-     {"kind": "cards", "heading": "Amazon RDS gp3 baselines differ by engine", "start": "Storage limits on Amazon RDS", "cols": 3, "items": [
-       {"t": "Oracle", "b": "12,000 IOPS from 200 GB", "s": "green", "at": "Oracle gets a 12,000"},
-       {"t": "DB2", "b": "12,000 IOPS from 400 GB", "s": "green", "at": "DB2 from 400"},
-       {"t": "SQL Server", "b": "3,000 IOPS at any size: provision explicitly", "s": "amber", "at": "SQL Server gets a 3,000"},
-       {"t": "Memory-driven class", "b": "Largest case: db.r6i.12xlarge", "at": "the largest case is memory-driven"},
-       {"t": "Latency", "b": "Under 10 ms for production", "s": "navy", "at": "keep the latency between Manage"}]}]}},
-
- {"id": "09", "chapter": "Measure After You Move", "bar": "Measure after", "narration":
-  "Plan to be wrong, then measure. Build the post-migration measurement plan before go-live, not after the first incident. "
-  "Use OpenShift monitoring and Amazon CloudWatch Container Insights for the cluster, and Amazon RDS Database Insights with native tools for the database. "
-  "Run load tests at peak, at one and a half times peak, and with failure scenarios. "
-  "Agree service level objectives and alerts. "
-  "And commit to savings plans or reserved instances only after one to three months of measured use.",
-  "visual": {"kind": "flow", "heading": "Plan to be wrong, then measure", "nodes": [
-     {"t": "Plan before go-live", "b": "Not after the first incident", "at": "Build the post-migration measurement plan"},
-     {"t": "Observability", "b": "OpenShift · Container Insights · Database Insights", "at": "Use OpenShift monitoring"},
-     {"t": "Load tests", "b": "Peak · 1.5 × peak · failures", "s": "blue", "at": "Run load tests at peak"},
-     {"t": "Objectives and alerts", "b": "Agreed and live", "at": "Agree service level objectives"},
-     {"t": "Commit later", "b": "After one to three months", "s": "green", "at": "commit to savings plans"}]}},
-
- {"id": "10", "chapter": "Top Risks", "narration":
-  "The top risks on AWS: sizing from named users. A source version that was not stepped up to a supported level. "
-  "Assuming a managed database service is supported by IBM. Hosted control plane overhead not counted on the workers. "
-  "Heap set equal to the pod limit. Storage throughput or instance bandwidth set too low, giving a slow month-end. "
-  "An integration backlog reprocessed after cutover, saturating the integration pods. "
-  "And commitments bought before right-sizing.",
-  "visual": {"kind": "cards", "heading": "Top risks", "cols": 4, "items": [
-     {"t": "Named users", "b": "Measure concurrency", "s": "red", "at": "sizing from named users"},
-     {"t": "Unsupported source", "b": "Fix-pack step first", "s": "amber", "at": "A source version"},
-     {"t": "Assumed support", "b": "Written IBM confirmation", "s": "red", "at": "Assuming a managed database"},
-     {"t": "Control plane overhead", "b": "Add it to workers", "s": "amber", "at": "Hosted control plane overhead"},
-     {"t": "Heap equals limit", "b": "About 60% instead", "s": "red", "at": "Heap set equal"},
-     {"t": "Throughput too low", "b": "Provision explicitly", "s": "amber", "at": "Storage throughput or instance bandwidth"},
-     {"t": "Integration backlog", "b": "Clear or throttle queues", "s": "amber", "at": "An integration backlog"},
-     {"t": "Early commitments", "b": "After right-sizing", "s": "amber", "at": "commitments bought before"}]}},
-
- {"id": "11", "chapter": "Checklist", "narration":
-  "Two tips first. Keep the CPU to memory ratio of your pods aligned with the node family ratio, to avoid stranded capacity. "
-  "And rehearse the upgrade on a production-sized copy at least twice, because the duration of the database upgrade step is itself a sizing input for the cutover window. "
-  "Here is the final checklist. Source version and database engine confirmed against the compatibility report. "
-  "IBM confirmation in writing for the ROSA model and the database service. Baseline covering a full business cycle. "
-  "Sizing workbook completed with measured values. Machine pools, instance families and storage classes designed. "
-  "Latency measured in the target network. Monitoring in place before load testing. "
-  "And right-sizing reviews booked, with commitments deferred until after them.",
-  "visual": {"kind": "check", "heading": "Checklist", "items": [
-     {"t": "Source and engine checked in the SPCR", "at": "Source version and database engine"},
-     {"t": "IBM confirmation: ROSA model and database", "at": "IBM confirmation in writing"},
-     {"t": "Full business cycle baseline", "at": "Baseline covering"},
-     {"t": "Workbook with measured values", "at": "Sizing workbook completed"},
-     {"t": "Pools, families, storage classes", "at": "Machine pools, instance families"},
-     {"t": "Latency measured in target network", "at": "Latency measured"},
-     {"t": "Monitoring before load tests", "at": "Monitoring in place"},
-     {"t": "Right-sizing reviews; commitments later", "at": "right-sizing reviews booked"}]}},
-
- end_sec("12", 9,
-  "Read the full guide, with the sizing workbook and the database calculation, at www.scaitechs.com, in Guides. "
-  "That completes the series. Watch it again from episode zero in the playlist, and subscribe for more. Thanks for watching.",
-  title="Sizing Maximo Application Suite 9.2 on AWS"),
-]
-add_disclaimer(EP)
+# Generated by tools/mas92_v3_from_scenecues.py from the final scene plan (remake v3, 21 Dec 2026). Do not hand-edit narration:
+# it is the scene plan's narration word for word, in written caption form; {PRESENTER_NAME} comes from
+# episodes/_series/presenter_solution_architecture.json. Regenerate with tools/mas92_v3_build_all.py.
+import json
+EP = json.loads(r"""{
+ "name": "MAS92_Ep09_v3.1",
+ "narration": "MAS92_Ep09_Narration_v3.1",
+ "version": "3.1",
+ "date": "21 December 2026",
+ "title": "Sizing Maximo Application Suite 9.2 on AWS",
+ "series_line": "Moving to Maximo Application Suite 9.2.",
+ "source": "MAS92_Ep09_SceneCues_v3.1.md (narration word for word from MAS92_Ep09_Script_v2.1.md)",
+ "hold": 20.0,
+ "sources": {
+  "script": "MAS92_Ep09_Script_v2.1.md",
+  "script_drive_id": "1-OJaOEgJiy1Edt-_ta5CbDjf2IBLxqqw",
+  "scene_plan": "MAS92_Ep09_SceneCues_v3.1.md",
+  "scene_plan_drive_id": "12c_UtFvOhCwx3X_cj1hjgJuD6kUNPAQB",
+  "short_reel": "MAS92_Ep09_ShortReel_v1.md",
+  "publish_sheet": "MAS92_Ep09_Publish_v1.2.md",
+  "index": "INDEX_PeerReview_Mark_MAS92_v1.0.md (1OchvUx8MG_IP_Cm6XGXUQm06K2X4n1qs)"
+ },
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "narration": "Moving to Maximo Application Suite 9.2. Sizing Maximo Application Suite 9.2 on AWS.",
+   "visual": {
+    "kind": "title",
+    "kicker": "Moving to Maximo Application Suite 9.2",
+    "title": "Sizing Maximo Application Suite 9.2 on AWS",
+    "subtitle": ""
+   },
+   "notes": "House title slide: series name, title, company line. No episode number."
+  },
+  {
+   "id": "01",
+   "chapter": "Why sizing goes wrong",
+   "bar": "Why sizing goes wrong",
+   "narration": "I'm {PRESENTER_NAME}, an AI-generated presenter. Most sizing mistakes are made in the first fortnight. Someone copies the number of named users from a licence report, multiplies it by a rule of thumb, and turns it into a node count before anyone has looked at what the system actually does. The result is either a cluster twice the size it needs to be, or a database that runs out of I/O on the first month-end. Today we follow one synthetic estate from measurement to nodes, database and storage, and we show every multiplication on screen. Can't I just use IBM's sizing figures and be done? Use them, but feed them the right input. IBM's own figures are published for reference only, and they only work if you start from peak concurrent users measured on your own system.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Mistakes made in the first fortnight",
+      "items": [
+       {
+        "t": "Named users x rule of thumb = node count?",
+        "at": "Someone copies the"
+       }
+      ],
+      "end": "The result is",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Two outcomes",
+      "items": [
+       {
+        "t": "Half the nodes greyed out: twice the size it needs / gauge pinned red under 'Month-end': out of I/O on the first close"
+       },
+       {
+        "t": "Oversized cluster",
+        "at": "or a database"
+       },
+       {
+        "t": "Undersized database"
+       }
+      ],
+      "start": "The result is",
+      "end": "Today we follow"
+     },
+     {
+      "kind": "flow",
+      "heading": "One synthetic estate, end to end",
+      "nodes": [
+       {
+        "t": "Measurement"
+       },
+       {
+        "t": "Pods"
+       },
+       {
+        "t": "Nodes"
+       },
+       {
+        "t": "Database"
+       },
+       {
+        "t": "Storage"
+       }
+      ],
+      "start": "Today we follow",
+      "end": "Can't I just"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Can't I just use IBM's sizing figures?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Can't I just",
+      "end": "Use them, but"
+     },
+     {
+      "kind": "cards",
+      "heading": "Why sizing goes wrong",
+      "items": [
+       {
+        "t": "Feed them the right input",
+        "s": "blue"
+       }
+      ],
+      "start": "Use them, but",
+      "end": "and they only"
+     },
+     {
+      "kind": "cards",
+      "heading": "Why sizing goes wrong",
+      "items": [
+       {
+        "t": "Start from peak concurrent users, measured",
+        "s": "blue"
+       }
+      ],
+      "start": "and they only",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Measure before you size",
+   "bar": "Measure before you size",
+   "narration": "A baseline is a set of measurements taken over a defined window. Three rules make it useful. Capture a full business cycle, a month at least, including month-end. Capture at one to fifteen minute intervals, because hourly averages hide the bursts that cause time-outs. And label every peak with its business cause, or you will size the wrong tier. Each measurement drives one part of the design. Concurrent users drive the user interface pods. Cron, integration and report activity drive their own bundles. Database CPU, memory and I/O drive the instance class and storage. Here is the estate we'll size: six hundred peak concurrent users, thirty per cent of them heavy users in work orders and scheduling, on a DB2 database. Every number on this card was measured, not assumed.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "The sizing flow",
+      "nodes": [
+       {
+        "t": "Measure"
+       },
+       {
+        "t": "Translate"
+       },
+       {
+        "t": "Size the database"
+       },
+       {
+        "t": "Measure again"
+       }
+      ],
+      "end": "Three rules make",
+      "start": "start"
+     },
+     {
+      "kind": "check",
+      "heading": "Three baseline rules",
+      "items": [
+       {
+        "t": "A full business cycle (a month at least, incl. month-end)"
+       },
+       {
+        "t": "1 to 15 minute intervals (hourly hides bursts)"
+       },
+       {
+        "t": "Label every peak with its business cause"
+       },
+       {
+        "t": "1 to 15 minute intervals",
+        "at": "Capture at one"
+       },
+       {
+        "t": "Label every peak",
+        "at": "And label every"
+       }
+      ],
+      "start": "Three rules make",
+      "end": "Each measurement drives"
+     },
+     {
+      "kind": "cards",
+      "heading": "Each measurement drives one part",
+      "items": [
+       {
+        "t": "Peak concurrent users",
+        "b": "ui bundle"
+       },
+       {
+        "t": "Heavy-application share",
+        "b": "users per pod",
+        "at": "integration and report"
+       },
+       {
+        "t": "Cron instances and overlap",
+        "b": "cron bundle"
+       },
+       {
+        "t": "Integration messages per hour",
+        "b": "mea bundle"
+       },
+       {
+        "t": "Report runs per hour",
+        "b": "report bundle"
+       },
+       {
+        "t": "Database CPU, memory, IOPS, data size",
+        "b": "database class and storage"
+       },
+       {
+        "t": "Attachments and growth",
+        "b": "shared storage"
+       }
+      ],
+      "start": "Each measurement drives",
+      "end": "Here is the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Measure before you size",
+      "items": [
+       {
+        "t": "Synthetic medium estate: 600 peak users, 30% heavy, DB2",
+        "s": "blue"
+       }
+      ],
+      "start": "Here is the",
+      "end": "Every number on"
+     },
+     {
+      "kind": "cards",
+      "heading": "Measure before you size",
+      "items": [
+       {
+        "t": "Measured, not assumed.",
+        "s": "blue"
+       }
+      ],
+      "start": "Every number on",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "Sizing each Manage bundle",
+   "bar": "Sizing each Manage bundle",
+   "narration": "Maximo Manage lets you split the work into server bundles: user interface, cron, integration, reports and a stand-alone message server. Size each one from its own measurement, not from one blended number. The all-in-one bundle is for development and small test environments. For the user interface, IBM's performance team publishes reference ranges of fifty to seventy-five users per pod for a standard workload, and thirty to forty for heavy work order or scheduler use. We plan with the mid-points: sixty and thirty-five. Four hundred and twenty standard users need seven pods. A hundred and eighty heavy users need just over five. Twelve point one four rounds up to thirteen, and ten per cent spare rounds up to two. Fifteen user interface pods. Fifteen pods for six hundred users? That sounds like a lot. Heavy users are the reason. Thirty per cent of the users take almost half the pods. Measure that share honestly; it moves the answer more than any other input. Add the other bundles from their own baselines, two cron, two integration, two report and one message server, and the estate runs twenty-two Manage pods.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Manage server bundles",
+      "items": [
+       {
+        "t": "all: development and small test only",
+        "at": "The all-in-one bundle"
+       }
+      ],
+      "end": "For the user",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Sizing each Manage bundle",
+      "items": [
+       {
+        "t": "Users per ui pod: IBM reference ranges",
+        "s": "blue"
+       }
+      ],
+      "start": "For the user",
+      "end": "Four hundred and"
+     },
+     {
+      "kind": "code",
+      "heading": "ui replicas, worked",
+      "code": "standard users  600 x 70% = 420      heavy users  600 x 30% = 180\n420 / 60 = 7.00 pods\n180 / 35 = 5.14 pods\n7.00 + 5.14 = 12.14  -> round up to 13\nspare  13 x 10% = 1.3 -> round up to 2\nui replicas = 13 + 2 = 15\n",
+      "label": "Synthetic estate: illustrative planning values",
+      "start": "Four hundred and",
+      "end": "Fifteen pods for"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Fifteen pods for 600 users? A lot!",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Fifteen pods for",
+      "end": "Heavy users are"
+     },
+     {
+      "kind": "cards",
+      "heading": "Sizing each Manage bundle",
+      "items": [
+       {
+        "t": "30% of users take almost half the pods",
+        "s": "blue"
+       }
+      ],
+      "start": "Heavy users are",
+      "end": "Add the other"
+     },
+     {
+      "kind": "cards",
+      "heading": "22 Manage pods",
+      "items": [
+       {
+        "t": "15",
+        "b": "ui"
+       },
+       {
+        "t": "2",
+        "b": "cron"
+       },
+       {
+        "t": "1",
+        "b": "standalonejms"
+       },
+       {
+        "t": "22",
+        "b": "Manage pods"
+       }
+      ],
+      "start": "Add the other",
+      "end": "and the estate"
+     },
+     {
+      "kind": "cards",
+      "heading": "Sizing each Manage bundle",
+      "items": [
+       {
+        "t": "Twenty-two Manage pods",
+        "s": "blue"
+       }
+      ],
+      "start": "and the estate",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "From pods to worker nodes",
+   "bar": "From pods to worker nodes",
+   "narration": "The pods run on Red Hat OpenShift Service on AWS, ROSA for short. Pods are placed on worker nodes by their requests, so we plan each Manage pod at two virtual CPUs and eight gigabytes, close to what it really uses in steady state. Twenty-two pods ask for forty-four virtual CPUs and a hundred and seventy-six gigabytes. Then add the foundation: the suite core, MongoDB, the licensing service, and the OpenShift platform components that run on workers when the control plane is hosted. That brings us to fifty-six and two hundred and twenty-four. Only about ninety per cent of a node can be allocated, and we plan to run at seventy per cent of that, so we divide by nought point six three. On M six I, four X large nodes, sixteen virtual CPUs and sixty-four gigabytes each, both CPU and memory give five point five six, so six nodes, plus one spare. Seven worker nodes. Notice that CPU and memory agree exactly. That's what happens when the pod ratio, one to four, matches the node family ratio. Mismatch them and you pay for capacity nobody can use. Can I let the autoscaler deal with peaks instead? Not for user interface pods. Manage sessions are stateful, and scaling in disconnects users. Treat replicas as a planned setting, and use node autoscaling only to give room for planned changes and failures.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "From pods to worker nodes",
+      "items": [
+       {
+        "t": "Red Hat OpenShift Service on AWS",
+        "s": "blue"
+       }
+      ],
+      "end": "Twenty-two pods ask",
+      "start": "start"
+     },
+     {
+      "kind": "code",
+      "heading": "From requests to gross capacity",
+      "code": "Manage requests   22 x 2 = 44 vCPU      22 x 8 = 176 GiB\nfoundation        + 12 vCPU             + 48 GiB\ntotal requests    56 vCPU               224 GiB\ngross = requests / (0.9 allocatable x 0.7 target) = / 0.63\n56 / 0.63 = 88.89 vCPU                  224 / 0.63 = 355.56 GiB\n",
+      "label": "Synthetic estate: illustrative planning values",
+      "start": "Twenty-two pods ask",
+      "end": "On M six"
+     },
+     {
+      "kind": "cards",
+      "heading": "Match the family to the pod ratio",
+      "items": [
+       {
+        "t": "m6i, m7i, m6a, m7a",
+        "b": "1 : 4 · Manage bundles"
+       },
+       {
+        "t": "r6i, r7i",
+        "b": "1 : 8 · in-cluster DB2 and MongoDB",
+        "at": "both CPU and"
+       }
+      ],
+      "start": "On M six",
+      "end": "Seven worker nodes"
+     },
+     {
+      "kind": "cards",
+      "heading": "From pods to worker nodes",
+      "items": [
+       {
+        "t": "7 worker nodes",
+        "s": "blue"
+       }
+      ],
+      "start": "Seven worker nodes",
+      "end": "Mismatch them and"
+     },
+     {
+      "kind": "cards",
+      "heading": "From pods to worker nodes",
+      "items": [
+       {
+        "t": "Mismatch: pay for unusable capacity.",
+        "s": "blue"
+       }
+      ],
+      "start": "Mismatch them and",
+      "end": "Can I let"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Can the autoscaler handle peaks instead?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Can I let",
+      "end": "Not for user"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: autoscaling ui pods",
+        "s": "red"
+       },
+       {
+        "t": "Fix: replicas are a planned setting; node autoscaling only for planned changes and failures",
+        "s": "green"
+       }
+      ],
+      "start": "Not for user",
+      "end": "Treat replicas as"
+     },
+     {
+      "kind": "cards",
+      "heading": "From pods to worker nodes",
+      "items": [
+       {
+        "t": "Replicas: a planned setting",
+        "s": "blue"
+       }
+      ],
+      "start": "Treat replicas as",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "Losing a zone, keeping the service",
+   "bar": "Losing a zone, keeping the service",
+   "narration": "One spare node protects you from losing one node. It doesn't protect you from losing an Availability Zone. That needs a second check. Spread the seven nodes three, two and two. Remove the biggest zone. Four nodes remain: sixty-four virtual CPUs and two hundred and fifty-six gigabytes. A zone failure is a short, accepted period of high load, so we drop the seventy per cent target and only divide by nought point nine. We need sixty-two point two and two hundred and forty-eight point nine. It passes, by less than two virtual CPUs. In one synthetic example, a team ran exactly three nodes at ninety-two per cent of requests. During an OpenShift upgrade the first node drained, the new node arrived in the wrong zone, pods stayed pending, and the maintenance window ran out. The fix was two nodes per zone, planned at seventy per cent.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Losing a zone, keeping the service",
+      "items": [
+       {
+        "t": "One node is not one zone",
+        "s": "blue"
+       }
+      ],
+      "end": "Spread the seven",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Losing a zone, keeping the service",
+      "items": [
+       {
+        "t": "Remove the biggest zone",
+        "s": "blue"
+       }
+      ],
+      "start": "Spread the seven",
+      "end": "A zone failure"
+     },
+     {
+      "kind": "code",
+      "heading": "Zone loss check",
+      "code": "nodes left  4 x (16 vCPU, 64 GiB) = 64 vCPU, 256 GiB\nneed        56 / 0.9 = 62.2 vCPU     224 / 0.9 = 248.9 GiB\nresult      pass, narrowly (1.8 vCPU and 7.1 GiB to spare)\n",
+      "label": "Synthetic estate: illustrative planning values",
+      "start": "A zone failure",
+      "end": "It passes, by"
+     },
+     {
+      "kind": "cards",
+      "heading": "Losing a zone, keeping the service",
+      "items": [
+       {
+        "t": "Pass, by two vCPUs.",
+        "s": "blue"
+       }
+      ],
+      "start": "It passes, by",
+      "end": "In one synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "Losing a zone, keeping the service",
+      "items": [
+       {
+        "t": "A transport operator: upgrade stalls at 80%",
+        "s": "blue"
+       }
+      ],
+      "start": "In one synthetic",
+      "end": "During an OpenShift"
+     },
+     {
+      "kind": "flow",
+      "heading": "How the window ran out",
+      "nodes": [
+       {
+        "t": "First node drains"
+       },
+       {
+        "t": "New node arrives in the wrong zone"
+       },
+       {
+        "t": "Pods stay pending"
+       },
+       {
+        "t": "Maintenance window runs out"
+       },
+       {
+        "t": "Fix: two nodes per zone, planned at 70%",
+        "at": "The fix was"
+       }
+      ],
+      "start": "During an OpenShift",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "Sizing the DB2 database",
+   "bar": "Sizing the DB2 database",
+   "narration": "The database method is the same for every engine. Measured use, times a safety factor of one point two, times growth. We assume ten per cent growth a year for three years: one point three three one. Sixteen virtual CPUs at fifty-five per cent is eight point eight busy. With safety and growth, fourteen. Memory in use of sixty-four gigabytes becomes a hundred and nine point seven once we leave thirty per cent for the operating system and agents. r6i, four X large covers both. Storage grows to fifteen hundred and fifty-eight gigabytes, and peak I/O to about ten thousand four hundred eye-ops. So that's the database done? Not quite. On Amazon RDS for DB2 Standard Edition, four X large is the largest r6i class on offer. This estate lands exactly on the ceiling. Any further growth means a newer class or a different edition, and that's a licence conversation. Find it at sizing time, not at the first capacity alarm. And note that IBM's support for Amazon RDS for DB2 as the Manage database is still to be confirmed in writing for your release.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "The database method",
+      "items": [
+       {
+        "t": "CPU = vCPU x P95 use x 1.2 safety x growth"
+       },
+       {
+        "t": "Memory = memory in use x 1.2 / 0.7",
+        "at": "We assume ten"
+       },
+       {
+        "t": "Storage = data x growth x 1.3"
+       },
+       {
+        "t": "Growth: 10% a year for 3 years = 1.1^3 = 1.331"
+       }
+      ],
+      "end": "Sixteen virtual CPUs",
+      "start": "start"
+     },
+     {
+      "kind": "code",
+      "heading": "DB2 sizing, worked",
+      "code": "vCPU     16 x 0.55 = 8.80 -> x 1.2 = 10.56 -> x 1.331 = 14.06 vCPU\nmemory   64 x 1.2 = 76.8 -> / 0.7 = 109.7 GiB\nclass    db.r6i.4xlarge = 16 vCPU, 128 GiB  -> covers both\nstorage  900 x 1.331 = 1,197.9 -> x 1.3 = 1,558 GiB\nIOPS     6,000 x 1.3 x 1.331 = 10,382      throughput 180 -> 312 MiB/s\n",
+      "label": "Synthetic estate: illustrative planning values",
+      "start": "Sixteen virtual CPUs",
+      "end": "So that's the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "So that's the database done?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "So that's the",
+      "end": "Not quite. On"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Amazon RDS for DB2 Standard Edition: largest db.r6i class is 4xlarge",
+        "s": "red"
+       },
+       {
+        "t": "Options when growth arrives: db.r7i (Standard, up to 8xlarge) or Advanced Edition (licence change)",
+        "s": "green",
+        "at": "four X large is"
+       }
+      ],
+      "start": "Not quite. On",
+      "end": "Find it at"
+     },
+     {
+      "kind": "cards",
+      "heading": "Sizing the DB2 database",
+      "items": [
+       {
+        "t": "Find the ceiling at sizing time.",
+        "s": "blue"
+       }
+      ],
+      "start": "Find it at",
+      "end": "And note that"
+     },
+     {
+      "kind": "cards",
+      "heading": "Sizing the DB2 database",
+      "items": [
+       {
+        "t": "IBM support for Amazon RDS for DB2: confirm in writing",
+        "s": "blue"
+       }
+      ],
+      "start": "And note that",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "Storage thresholds that bite",
+   "bar": "Storage thresholds that bite",
+   "narration": "Storage on AWS has thresholds, and they differ by engine. On Amazon RDS for DB2, gp3 gives three thousand eye-ops below four hundred gigabytes, and twelve thousand from four hundred upwards. In a synthetic example, a team allocated three hundred and fifty gigabytes to keep a margin. On the first month-end, cron and close reports ran together and screens took half a minute. The volume sat flat at three thousand eye-ops. Moving to four hundred and fifty fixed it. Size I/O to the peak window, and know the threshold for your engine. There's a second ceiling: the instance itself. Every class has its own storage bandwidth limit, and small classes only reach their maximum in short bursts. Size month-end against the baseline figure. Our estate needs about three hundred and twelve megabytes a second, comfortably inside the four X large baseline. For attachments, use Amazon EFS with elastic throughput and a regional file system. Bursting mode can run out of credits during a bulk load. And never put database files on EFS.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "gp3 baseline on Amazon RDS for DB2",
+      "items": [
+       {
+        "t": "400",
+        "b": "iops: 3000 · mib_s: 125"
+       }
+      ],
+      "end": "In a synthetic",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Storage thresholds that bite",
+      "items": [
+       {
+        "t": "A housing maintenance organisation: first month-end",
+        "s": "blue"
+       }
+      ],
+      "start": "In a synthetic",
+      "end": "On the first"
+     },
+     {
+      "kind": "cards",
+      "heading": "Screens 20 to 30 s. Volume flat at 3,000 IOPS.",
+      "items": [
+       {
+        "t": "20-30 s",
+        "b": "Screen response at month-end",
+        "s": "red"
+       },
+       {
+        "t": "3000",
+        "b": "Volume IOPS at 350 GiB"
+       },
+       {
+        "t": "12000",
+        "b": "Baseline IOPS at 450 GiB"
+       },
+       {
+        "t": "450 GiB allocated → 12,000 IOPS baseline",
+        "at": "Moving to four"
+       }
+      ],
+      "start": "On the first",
+      "end": "There's a second"
+     },
+     {
+      "kind": "cards",
+      "heading": "Instance storage limits",
+      "items": [
+       {
+        "t": "r6i.2xlarge",
+        "b": "mbps: 312.5 · iops: 12000 · covers: borderline"
+       },
+       {
+        "t": "r6i.4xlarge",
+        "b": "mbps: 625 · iops: 20000 · covers: yes",
+        "at": "and small classes"
+       }
+      ],
+      "start": "There's a second",
+      "end": "For attachments, use"
+     },
+     {
+      "kind": "cards",
+      "heading": "Storage thresholds that bite",
+      "items": [
+       {
+        "t": "Attachments on Amazon EFS",
+        "s": "blue"
+       }
+      ],
+      "start": "For attachments, use",
+      "end": "And never put"
+     },
+     {
+      "kind": "code",
+      "heading": "Attachments, sized",
+      "code": "attachments  800 GiB + 15 GiB x 36 months = 1,340 GiB\n-> Amazon EFS, Regional, Elastic throughput\n# never put database data or active logs on EFS\n",
+      "label": "Synthetic estate: illustrative planning values",
+      "start": "And never put",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Non-production and growth",
+   "bar": "Non-production and growth",
+   "narration": "Non-production is often a third to a half of the bill, because it gets copied from production. Size each environment for its purpose instead. Development, test and user acceptance together come to six nodes, against seven in production. Sharing one MongoDB and one licensing service across the three, if IBM's support statement allows it, brings that to five. Scaling the pools down outside working hours cuts node hours by about seventy per cent. Now growth. At eight per cent more users a year, six hundred becomes seven hundred and fifty-six in year three. Rerun the same steps and the cluster needs an eighth node. Then why not build eight nodes now, to be safe? Because adding a node takes minutes, and changing a database class means a failover. Grow what is hard to change; measure what is easy to change. Size the database for three years, size the cluster for today plus margin, and write down the year each component reaches its limit. Apply each headroom layer once: utilisation target, spare node, safety factor and growth. Stack them twice and the cluster ends up thirty to fifty per cent too big.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Non-production and growth",
+      "items": [
+       {
+        "t": "Size each environment for its purpose",
+        "s": "blue"
+       }
+      ],
+      "end": "Development, test and",
+      "start": "start"
+     },
+     {
+      "kind": "code",
+      "heading": "Non-production cluster, worked",
+      "code": "Manage      3 + 8 + 14 = 25 vCPU        12 + 32 + 56 = 100 GiB\nfoundation  (three instances + platform)  22 vCPU, 88 GiB\ntotal       47 vCPU, 188 GiB -> / 0.63 = 74.6 vCPU, 298.4 GiB\n            -> 5 nodes + 1 spare = 6 nodes\nsharing MongoDB and licensing (to confirm for your release): 5 nodes\n",
+      "label": "Synthetic estate: illustrative planning values",
+      "start": "Development, test and",
+      "end": "Scaling the pools"
+     },
+     {
+      "kind": "cards",
+      "heading": "Non-production and growth",
+      "items": [
+       {
+        "t": "Node hours: about -70%",
+        "s": "blue"
+       }
+      ],
+      "start": "Scaling the pools",
+      "end": "Now growth. At"
+     },
+     {
+      "kind": "flow",
+      "heading": "Year three",
+      "nodes": [
+       {
+        "t": "Users 600 x 1.08^3 = 756"
+       },
+       {
+        "t": "ui 529.2 / 60 + 226.8 / 35 = 8.82 + 6.48 = 15.30 -> 16, + 2 spare = 18",
+        "at": "Rerun the same"
+       },
+       {
+        "t": "Manage pods 18 + 7 = 25 -> 62 vCPU, 248 GiB"
+       },
+       {
+        "t": "Gross 98.4 vCPU / 16 = 6.15 -> 7 + 1 spare = 8 nodes"
+       }
+      ],
+      "start": "Now growth. At",
+      "end": "Then why not"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Why not build eight nodes now, to be safe?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Then why not",
+      "end": "Because adding a"
+     },
+     {
+      "kind": "cards",
+      "heading": "Grow what is hard to change",
+      "items": [
+       {
+        "t": "Example: add a node (minutes) / change a database class (failover)"
+       },
+       {
+        "t": "Size for: today plus margin / three years"
+       }
+      ],
+      "start": "Because adding a",
+      "end": "Grow what is"
+     },
+     {
+      "kind": "cards",
+      "heading": "Non-production and growth",
+      "items": [
+       {
+        "t": "Grow what's hard to change.",
+        "s": "blue"
+       }
+      ],
+      "start": "Grow what is",
+      "end": "Size the database"
+     },
+     {
+      "kind": "cards",
+      "heading": "Non-production and growth",
+      "items": [
+       {
+        "t": "Database: three years. Cluster: today plus margin.",
+        "s": "blue"
+       }
+      ],
+      "start": "Size the database",
+      "end": "Apply each headroom"
+     },
+     {
+      "kind": "cards",
+      "heading": "Headroom stacked twice: 30 to 50% too big",
+      "items": [
+       {
+        "t": "Utilisation target"
+       },
+       {
+        "t": "Spare node",
+        "at": "Stack them twice"
+       },
+       {
+        "t": "Safety factor"
+       },
+       {
+        "t": "Growth"
+       }
+      ],
+      "note": "Illustrative values",
+      "start": "Apply each headroom",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "narration": "Measure concurrency, not licences. Do the arithmetic per bundle, per node and per zone. And record every ceiling with the year you expect to reach it. The full guide, with three estates sized end to end and the arithmetic for each, is on the SCAITECHS website. Rerun every step there with your own measurements. Next in the series: pre-migration discovery, before you move to Maximo Application Suite 9.2.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Three takeaways",
+      "items": [
+       {
+        "t": "Measure concurrency, not licences"
+       },
+       {
+        "t": "Do the arithmetic per bundle, per node, per zone"
+       },
+       {
+        "t": "Record every ceiling and the year you'll hit it"
+       },
+       {
+        "t": "Per bundle, per node, per zone",
+        "at": "Do the arithmetic"
+       },
+       {
+        "t": "Record every ceiling and its year",
+        "at": "And record every"
+       }
+      ],
+      "end": "The full guide",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "scaitechs.com: three estates sized end to end",
+        "s": "blue"
+       }
+      ],
+      "start": "The full guide",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "10",
+   "chapter": "Next",
+   "narration": "Thanks for watching. The presenter and voice in this video are AI-generated. Examples and figures are synthetic; always validate with the vendor's documentation and your own load testing.",
+   "visual": {
+    "kind": "end",
+    "title": "Sizing Maximo Application Suite 9.2 on AWS",
+    "subtitle": "Read the full guide at www.scaitechs.com",
+    "next": "Next in this series: Pre-Migration Discovery"
+   },
+   "notes": "End card: author block, guide link, next title (no episode number), AI-presenter notice, disclaimer."
+  }
+ ]
+}""")
+FLAGS = json.loads(r"""{}""")
