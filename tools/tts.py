@@ -166,9 +166,18 @@ def current_parts(episode, files, cfg):
     return keep
 
 # ---------------------------------------------------------------- Azure
+# 21 Dec 2026 (Flavio): Azure moves to the paid Standard S0 tier with a spending cap. This is the factory's own hard
+# stop, independent of the Azure budget alert: no Azure request is sent once this month's metered characters would
+# pass AZURE_TTS_HARD_CAP (default 1,500,000, roughly GBP 18 at the standard neural rate). Raise it only on his OK.
+AZURE_HARD_CAP = int(os.environ.get("AZURE_TTS_HARD_CAP", "1500000"))
+
+
 def synth_azure(ssml_path, mp3_path, key, region, voice=None):
     url = f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1"
     body = read_ssml(ssml_path).encode("utf-8")
+    if azure_used() + len(body) > AZURE_HARD_CAP:
+        raise SystemExit(f"{ssml_path}: Azure spending cap reached ({azure_used()} of {AZURE_HARD_CAP} characters this "
+                         f"month). Nothing sent. Raising the cap needs Flavio's OK.")
     if voice and voice != AZURE_VOICE:
         body = re.sub(rb'<voice name="[^"]+"', b'<voice name="' + voice.encode() + b'"', body)
     req = urllib.request.Request(url, data=body, method="POST", headers={
