@@ -18,6 +18,7 @@ import requests
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(ROOT, "uploads", "web_uploaded.json")
 VER = "2021-08-06"
+APPROVED_EXTRA = set()  # names approved by Flavio in the current tools/approve_publish.py run (not yet committed)
 
 
 def now():
@@ -51,10 +52,13 @@ def gate_blocks(name):
     lc = load_json_safe(os.path.join(ROOT, "status", "listen_check.json")).get(name, {})
     if lc.get("gate") != "PASS" or not lc.get("whisper"):
         why.append("pronunciation gate " + (lc.get("gate") or "not run"))
-    # 21 Dec 2026: an episode.json "publish_hold" (e.g. Mei v3 previews, gate G1) blocks publishing until removed
+    # 21 Dec 2026: an episode.json "publish_hold" (e.g. Mei v3 previews, gate G1) blocks publishing until removed,
+    # or until Flavio approves the preview of this exact name (tools/approve_publish.py: manual verdict approved_by Flavio)
+    mv = load_json_safe(os.path.join(ROOT, "reviews", "manual_verdicts.json")).get(name, {})
+    approved = name in APPROVED_EXTRA or (mv.get("approved_by") == "Flavio" and str(mv.get("verdict", "")).upper() == "GREEN")
     for ep in glob.glob(os.path.join(ROOT, "episodes", "*", "episode.json")) + glob.glob(os.path.join(ROOT, "episodes", "*", "*", "episode.json")):
         cfg = load_json_safe(ep)
-        if cfg.get("publish_hold") and str(name).startswith(str(cfg.get("name", "\0"))):
+        if cfg.get("publish_hold") and not approved and str(name).startswith(str(cfg.get("name", "\0"))):
             why.append("publish hold: " + str(cfg["publish_hold"])[:80])
             break
     sr = load_json_safe(os.path.join(ROOT, "reviews", f"second_{name}.json"))
