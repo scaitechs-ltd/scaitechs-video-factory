@@ -1,0 +1,157 @@
+name: Ada section - narrate and render (Gemini free tier)
+
+# 21 Dec 2026. Ada's section (Area 1, CAFM and EAM): 31 videos rebuilt from the final scene plans (tools/ada_section.py).
+# THE ONE ACTION: when Flavio has chosen Ada's voice, change tools/voices.json presenters.ADA.gemini_voice from "TBD" to
+# the chosen Gemini voice name and push branch remake/ada-v3. This workflow then:
+#   1. validates every episode (tools/ada_section.py check: word for word, captions, public text, anchors, length),
+#   2. records the narration one episode after another with Gemini TTS, free tier only (tools/tts.py; no billing, no batch,
+#      no fallback voice). Each finished episode is committed to the branch at once; when the daily free quota runs out the
+#      run stops cleanly and the next run (Run workflow, same branch) continues where it stopped,
+#   3. renders every episode whose narration is complete (renderer/render_episode.py), keeps MP4 + SRT as 30-day artifacts
+#      and commits captions and measured timings to the branch.
+# It never publishes, uploads, merges or pushes to main. While the voice is "TBD" it validates and stops.
+on:
+  push:
+    branches: [remake/ada-v3]
+    paths: ["tools/voices.json"]
+  workflow_dispatch:
+    inputs:
+      episodes:
+        description: "Episode folders (space-separated), or 'all' for the whole section"
+        default: "all"
+      render_only:
+        description: "Skip narration; render episodes whose narration is already complete"
+        type: boolean
+        default: false
+      silent_draft:
+        description: "Render silent drafts with estimated timings even without narration (visual check)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ada-section-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  narrate:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs:
+      ready: ${{ steps.ready.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install
+        run: |
+          { sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq || true; }
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y -qq ffmpeg fonts-inter fonts-dejavu-core >/dev/null
+          python3 -m pip install --quiet -r requirements.txt
+      - name: Validate the section (must pass before any request is spent)
+        run: python3 tools/ada_section.py check
+      - name: Episode list
+        id: eps
+        run: |
+          E="${{ github.event.inputs.episodes }}"
+          if [ -z "$E" ] || [ "$E" = "all" ]; then E=$(python3 tools/ada_section.py list | tr '\n' ' '); fi
+          echo "list=$E" >> "$GITHUB_OUTPUT"; echo "Episodes: $E"
+      - name: Is Ada's voice chosen?
+        id: voice
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('tools/voices.json'))['presenters']['ADA']['gemini_voice'])")
+          echo "voice=$V" >> "$GITHUB_OUTPUT"
+          case "$V" in TBD*|"") echo "::notice::Ada's voice is not chosen yet (gemini_voice = $V): validation only, nothing recorded.";; *) echo "Ada's voice: $V";; esac
+      - name: Record narration, one episode at a time (Gemini TTS free tier)
+        if: ${{ !startsWith(steps.voice.outputs.voice, 'TBD') && github.event.inputs.render_only != 'true' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          B="${{ github.ref_name }}"
+          for e in ${{ steps.eps.outputs.list }}; do
+            echo "::group::$e"
+            if ! python3 tools/tts.py "episodes/$e" --force; then
+              echo "::warning::$e not recorded (most likely the daily free quota): stopping here; run again after the reset to continue"
+              echo "::endgroup::"; break
+            fi
+            git add -A "episodes/$e/audio"
+            if ! git diff --cached --quiet; then
+              git commit -qm "Ada section: narration for $e [tts]"
+              for i in 1 2 3 4 5 6; do git pull -q --rebase origin "$B" && git push -q origin "HEAD:$B" && break; sleep $((i*5)); done
+            fi
+            echo "::endgroup::"
+          done
+      - name: Pronunciation gate (listening check, warning only)
+        if: ${{ !startsWith(steps.voice.outputs.voice, 'TBD') && github.event.inputs.render_only != 'true' }}
+        continue-on-error: true
+        run: |
+          pip install -q faster-whisper
+          done=""
+          for e in ${{ steps.eps.outputs.list }}; do [ -f "episodes/$e/audio/.tts_hashes.json" ] && done="$done $e"; done
+          [ -n "$done" ] && python3 tools/listen_check.py $done || true
+          B="${{ github.ref_name }}"
+          git add status/listen_check.json 2>/dev/null && git commit -qm "Ada section: pronunciation gate [listen]" && \
+            for i in 1 2 3 4 5; do git pull -q --rebase origin "$B" && git push -q origin "HEAD:$B" && break; sleep 5; done || true
+      - name: Episodes ready to render
+        id: ready
+        run: |
+          git pull -q --rebase origin "${{ github.ref_name }}" || true
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          eps = "${{ steps.eps.outputs.list }}".split()
+          silent = "${{ github.event.inputs.silent_draft }}" == "true"
+          ready = []
+          for e in eps:
+              cfg = json.load(open(f"episodes/{e}/episode.json"))
+              n = len([f for f in os.listdir(f"episodes/{e}/ssml") if f.endswith(".ssml")])
+              have = all(os.path.exists(os.path.join("episodes", e, cfg["parts"].format(n=k))) for k in range(1, n + 1))
+              if have or silent:
+                  ready.append(e)
+          print("list=" + json.dumps(ready))
+          PY
+
+  render:
+    needs: narrate
+    if: needs.narrate.outputs.ready != '[]' && needs.narrate.outputs.ready != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        episode: ${{ fromJSON(needs.narrate.outputs.ready) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
+      - name: Install ffmpeg, fonts and Python packages
+        run: |
+          { sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 update -qq || true; }
+          sudo apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 install -y -qq ffmpeg fonts-inter fonts-dejavu-core >/dev/null
+          python3 -m pip install --quiet -r requirements.txt
+      - name: Render
+        run: |
+          ARGS="--jobs 4"
+          if [ "${{ github.event.inputs.silent_draft }}" = "true" ]; then ARGS="$ARGS --silent"; fi
+          python3 renderer/render_episode.py "episodes/${{ matrix.episode }}" $ARGS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ada-${{ matrix.episode }}-${{ github.run_number }}
+          path: |
+            out/*.mp4
+            out/*.srt
+          retention-days: 30
+      - name: Commit captions and measured timings to this branch
+        if: github.event.inputs.silent_draft != 'true'
+        run: |
+          e="${{ matrix.episode }}"; B="${{ github.ref_name }}"
+          n=$(python3 -c "import json;print(json.load(open('episodes/$e/episode.json'))['name'])")
+          [ -f "out/$n.srt" ] && cp "out/$n.srt" "episodes/$e/$n.srt"
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add "episodes/$e/"*.srt "episodes/$e/timings_measured.json" 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "Ada section: captions and measured timings for $e [render]"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin "$B" && git push -q origin "HEAD:$B" && break; sleep $((i*6)); done

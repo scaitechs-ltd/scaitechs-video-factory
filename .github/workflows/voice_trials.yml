@@ -1,15 +1,28 @@
 name: Free narrator trials
 # Records samples/voice_trials/script.txt with free, commercially licensed engines (tools/voice_trials.py)
 # and commits samples/voices/<name>/Voice_Trial.mp3. Runs on a push to samples/voice_trials/** or by hand.
+# 21 Dec 2026: + Ada blind voice test (kit J27): 6 Gemini prebuilt voices under blind codes, Gemini TTS free tier only.
+#   Start it on branch remake/ada-v3 by either
+#     - Actions > Free narrator trials > Run workflow > branch remake/ada-v3, engine "gemini-ada-blind", or
+#     - pushing a change to samples/voice_trials/ada_blind_v1/RUN.txt on branch remake/ada-v3.
+#   Samples are committed to the same branch (samples/voices/ada_blind_v1/, never to main) and kept as a 14-day artifact.
+#   Resumable: a run stopped by the daily free quota keeps what it recorded; run it again after the reset.
 on:
   workflow_dispatch:
+    inputs:
+      engine:
+        description: "qwen-chatterbox (free open models) or gemini-ada-blind (Ada blind test, Gemini free tier)"
+        type: choice
+        options: [qwen-chatterbox, gemini-ada-blind]
+        default: qwen-chatterbox
   push:
-    branches: [main]
+    branches: [main, remake/ada-v3]
     paths: ["samples/voice_trials/**", "tools/voice_trials.py"]
 permissions:
   contents: write
 jobs:
   trial:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.engine == 'qwen-chatterbox')
     strategy:
       fail-fast: false
       matrix:
@@ -33,3 +46,38 @@ jobs:
           git add samples/voices
           git commit -qm "Voice trial: ${{ matrix.engine }} [trial]" || exit 0
           for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q && break; sleep 7; done
+
+  ada_blind:
+    # Ada blind voice test: never on main (the samples belong to the Ada section branch until Flavio has chosen)
+    if: >-
+      github.ref != 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.engine == 'gemini-ada-blind') ||
+       (github.event_name == 'push' && contains(join(github.event.commits.*.modified, ' '), 'samples/voice_trials/ada_blind_v1/RUN.txt')) ||
+       (github.event_name == 'push' && contains(join(github.event.commits.*.added, ' '), 'samples/voice_trials/ada_blind_v1/RUN.txt')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency:
+      group: ada-blind-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get install -y -qq ffmpeg >/dev/null || true
+      - name: Record the blind samples (Gemini TTS free tier, 36 requests, about 4,800 characters)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 tools/voice_trials.py gemini-blind samples/voice_trials/ada_blind_v1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ada-blind-voice-test-${{ github.run_number }}
+          path: samples/voices/ada_blind_v1/
+          retention-days: 14
+      - name: Commit the samples to this branch
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add samples/voices/ada_blind_v1 || true
+          git commit -qm "Ada blind voice test samples (codes only) [trial]" || exit 0
+          B="${{ github.ref_name }}"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin "$B" && git push -q origin "HEAD:$B" && break; sleep 7; done
