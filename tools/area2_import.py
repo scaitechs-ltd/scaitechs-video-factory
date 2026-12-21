@@ -17,7 +17,9 @@ What it does, without changing a spoken word:
   - visuals: each scene cue becomes a factory layout (cards, flow, check, window) anchored to the narration phrase that
     follows it; build steps reveal items on their phrase; photo, B-roll and chapter-wipe cues are covered by the chapter bar
     (no stock-asset step in the factory yet);
-  - YouTube title and description come from the publish sheet.
+  - YouTube title and description come from the publish sheet;
+  - owner-approved narration cuts (episodes/<folder>/source/cut_list_*.md, lines "- CUT <chapter> | <text>") are removed
+    word for word from both the script and the scene plan before the check, with the cues that existed only for them.
 Each episode's make_spec.py (episodes/_series/series_area2.py) then writes script.md, ssml/, spec.json and the rest.
 """
 import json, os, re, sys
@@ -141,6 +143,64 @@ def parse_script(path):
         if line.startswith("|") and len(c) >= 2 and not set(c[0]) <= set("-: ") and not c[0].startswith("Write"):
             pron.append((c[0], c[1]))
     return "spoken", chs, pron
+
+
+# ---------------------------------------------------------------- approved cuts (episodes/<folder>/source/cut_list_*.md)
+CUT = re.compile(r"^- CUT (\d+) \| (.+)$")
+
+
+def load_cuts(folder):
+    """{chapter: [text, ...]} from every cut list in the episode's source folder (owner-approved narration cuts)."""
+    d = os.path.join(ROOT, "episodes", folder, "source"); cuts, files = {}, []
+    if os.path.isdir(d):
+        for f in sorted(os.listdir(d)):
+            if f.startswith("cut_list") and f.endswith(".md"):
+                files.append(f"source/{f}")
+                for line in open(os.path.join(d, f), encoding="utf-8"):
+                    m = CUT.match(line.strip())
+                    if m: cuts.setdefault(int(m.group(1)), []).append(norm(m.group(2)))
+    return cuts, files
+
+
+def cut_text(text, cuts, where, problems):
+    for c in cuts:
+        n = text.count(c)
+        if n != 1: problems.append(f"{where}: cut text found {n} times (must be once): {c[:60]!r}"); continue
+        text = text.replace(c, " ", 1)
+    return norm(text)
+
+
+def cut_events(ev, cuts, where, problems):
+    """Removes the cut passages from the scene plan's spoken turns; drops a build step whose next spoken turn is entirely
+    cut, and a scene cue whose spoken turns (up to the next cue) are all cut: they existed only for the removed words."""
+    spans, joined = [], ""
+    for i, e in enumerate(ev):
+        if e[0] == "text":
+            t = norm(e[2]); joined += (" " if joined else ""); spans.append((i, len(joined), len(joined) + len(t))); joined += t
+    gone = [False] * len(joined)
+    for c in cuts:
+        n = joined.count(c)
+        if n != 1: problems.append(f"{where}: cut text found {n} times in the scene plan (must be once): {c[:60]!r}"); continue
+        a = joined.find(c)
+        for k in range(a, a + len(c)): gone[k] = True
+    new_text, dropped = {}, set()
+    for i, a, b in spans:
+        t = norm("".join(ch for k, ch in enumerate(joined[a:b], a) if not gone[k]))
+        if t: new_text[i] = t
+        else: dropped.add(i)
+    out = []
+    for i, e in enumerate(ev):
+        if e[0] == "text":
+            if i in new_text: out.append(("text", e[1], new_text[i]))
+            continue
+        nxt = [j for j in range(i + 1, len(ev)) if ev[j][0] == "text"]
+        if e[0] == "step" and nxt and nxt[0] in dropped: continue
+        if e[0] == "cue":
+            stop = next((j for j in range(i + 1, len(ev)) if ev[j][0] == "cue"), len(ev))
+            mine = [j for j in nxt if j < stop]
+            if mine and all(j in dropped for j in mine): continue
+        out.append(e)
+    return out
 
 
 # ---------------------------------------------------------------- spoken -> written (captions)
@@ -348,6 +408,12 @@ def build_content(code, src):
     pairs = table_pairs(pron) if mode == "spoken" else None
     conv = (lambda t: convert_spoken(t, pairs)) if mode == "spoken" else (lambda t: convert_written(t, pron))
     problems, sections = [], []
+    cuts, cut_files = load_cuts(folder)
+    for n, cs in cuts.items():
+        if n in script_chs: script_chs[n] = cut_text(script_chs[n], cs, f"{code} chapter {n} (script)", problems)
+        else: problems.append(f"{code}: cut list names chapter {n}, which is not in the script")
+    for ch in chapters:
+        if ch["n"] in cuts: ch["ev"] = cut_events(ch["ev"], cuts[ch["n"]], f"{code} chapter {ch['n']}", problems)
     title_v = {"kind": "title", "kicker": series_label + " · SCAITECHS Academy", "title": tidy(title)}
     if chapters and chapters[0]["n"] != 0:
         sections.append({"id": "00", "chapter": "Title", "text": "", "hold": 5.0, "visual": title_v})
@@ -405,7 +471,7 @@ def build_content(code, src):
            "series_label": series_label, "theme": pub["theme"], "youtube_title": pub["youtube_title"],
            "description": pub["description"], "playlist": pub["playlist"], "tags": pub["tags"],
            "sources": {"script": script_f, "scene_plan": cues_f, "publish_sheet": pub_f,
-                       "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)", "imported": "21 December 2026"},
+                       "index": "INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)", "imported": "21 December 2026", **({"cuts": cut_files} if cut_files else {})},
            "narration_mode": mode, "sections": sections}
     return folder, out, problems
 
@@ -433,7 +499,8 @@ def main():
         open(os.path.join(d, "make_spec.py"), "w").write(MAKE_SPEC)
         ns = sum(len(s["visual"].get("scenes", [])) for s in content["sections"])
         print(f"{code} -> episodes/{folder}: {len(content['sections'])} sections, {ns} scenes, "
-              f"mode {content['narration_mode']}, self-intro tokens {sum(s.get('intro', 0) for s in content['sections'])}")
+              f"mode {content['narration_mode']}, self-intro tokens {sum(s.get('intro', 0) for s in content['sections'])}"
+              + (f", cuts from {', '.join(content['sources']['cuts'])}" if content['sources'].get('cuts') else ""))
     if allp:
         print("\n".join(allp)); sys.exit(1)
 

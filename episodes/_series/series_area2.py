@@ -154,7 +154,8 @@ def build(here):
             f"{ep['series_label']}. Version {name.rsplit('_v', 1)[1]}, {src['imported']}. Author: Flavio Negri (SCAITECHS LTD).", "",
             f"Presenter: {cfg['PRESENTER_NAME']}. Voice: Gemini {cfg['VOICE']} (presenter config episodes/_series/presenter_area2.json), British English.",
             f"Sources (final versions, {src['index']}): script {src['script']}, scene plan {src['scene_plan']}, publish sheet {src['publish_sheet']}.",
-            "Narration is word for word from the approved script except the presenter's self-introduction (config token).",
+            "Narration is word for word from the approved script except the presenter's self-introduction (config token)"
+            + (f" and the owner-approved cuts in {', '.join(src['cuts'])} (whole sentences removed, nothing reworded)." if src.get("cuts") else "."),
             "Synthetic examples only. Captions show the narration column (written forms); the voice reads ssml/ (approved spoken forms).", ""]
     open(os.path.join(here, "script.md"), "w", encoding="utf-8").write("\n".join(head + rows) + "\n")
     json.dump(tim, open(os.path.join(here, "timings_est.json"), "w"), indent=1)
