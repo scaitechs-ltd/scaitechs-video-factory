@@ -20,4 +20,17 @@ blob = open(f"{o}/ai/status/review_log.jsonl").read() + open(f"{o}/ai/reviews/po
 assert "07700" not in blob and "Jane" not in blob, "public records must not carry flagged text"
 print("selftest OK:", {k: v["status"] for k, v in st.items()})
 PY
+# legacy catalogue (published before 21 Dec 2026): review and log only, no edits, no takedown without a privacy finding
+python3 tools/post_publish_review.py --mode sweep --no-ai --out "$out/sweep" >/dev/null
+python3 - "$out" <<'PY'
+import json, sys
+o = sys.argv[1]
+st = json.load(open(f"{o}/sweep/status/review_state.json"))["items"]
+log = [json.loads(l) for l in open(f"{o}/sweep/status/review_log.jsonl")]
+legacy = [k for k, v in st.items() if v.get("legacy")]
+assert legacy, "the published catalogue must be treated as legacy"
+assert not [r for r in log if r["item"] in legacy and r["step"] in ("fix", "republish")], "no automatic edits on legacy items"
+assert not [r for r in log if r["item"] in legacy and r["step"] == "takedown"], "no takedown without a privacy finding"
+print(f"legacy OK: {len(legacy)} older items reviewed and logged only")
+PY
 rm -rf "$out"

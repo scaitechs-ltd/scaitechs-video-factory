@@ -23,7 +23,8 @@ queue text and website article):
   6. re-check and republish all checks again; if clean, YouTube goes back to its previous privacy and the hold is
                             lifted. Not fixable with confidence after 2 attempts -> stays offline, "needs-human".
 Records: status/review_state.json (per item), status/review_log.jsonl (append only), status/review_sheet_rows.tsv
-(rows for the Video Master Plan '4 Shared log': no Sheets credential exists in this repository),
+(rows only, no header, tab-separated in the '4 Shared log' column order When | Chat | Flavio asked |
+What was done | Result or next step: paste under the last row, then empty the file; no Sheets credential exists here),
 reviews/postpub_<item>.json. The repository is PUBLIC: records carry rule ids, locations and hashes, never the
 flagged text, the deny-list terms or the AI's free-text explanations.
 
@@ -50,10 +51,14 @@ REMAKE_MAJOR = 3                       # v3.x = the Academy remake; older versio
 TAKEDOWN_CATS = {"privacy", "confidentiality", "inappropriate", "legal"}
 ALWAYS_TAKEDOWN_RULES = {"personal_email", "personal_phone", "uk_ni_number", "drive_link", "drive_id",
                          "confidential_term", "current_contract", "inappropriate"}       # golden rule: act at once
+# legacy items (first published and not updated since the cut-over) are taken offline only for these
+LEGACY_TAKEDOWN_RULES = {"personal_email", "personal_phone", "uk_ni_number", "drive_link", "drive_id", "confidential_term", "current_contract"}
 LEGAL_RULES = {"disclaimer_missing", "ai_notice_missing", "mri_line_missing"}
 MAX_TAKEDOWNS = int(os.environ.get("REVIEW_MAX_TAKEDOWNS", "3"))
 MAX_LIVE_EDITS = int(os.environ.get("REVIEW_MAX_EDITS", "10"))     # text edits to live items per run (blast radius)
-CUTOVER = os.environ.get("REVIEW_CUTOVER", "2026-12-21T00:00:00Z")  # published before this = legacy (pre-remake)  # circuit breaker for non-privacy takedowns per run
+# legacy = first published, and not updated, on/after this time; legacy items are reviewed and logged only (default, no
+# repository variable needed). Only a HIGH privacy/confidentiality finding takes a legacy item offline (needs-human).
+CUTOVER = os.environ.get("REVIEW_CUTOVER", "2026-12-21T00:00:00Z")  # circuit breaker for non-privacy takedowns per run
 SITE = "https://www.scaitechs.com"
 
 
@@ -546,12 +551,11 @@ def classify(item, det, ai_agreed):
         a = dict(f, source="deterministic")
         if f["severity"] == "HIGH":
             if f["rule"] in ALWAYS_TAKEDOWN_RULES:
-                a["takedown"] = True; priv = True
-            elif f["rule"] in LEGAL_RULES or f["rule"] == "transcript_mismatch":
-                # legacy (pre-remake) videos: legal-line gaps are fixed in place, without a takedown
-                a["takedown"] = not legacy
+                # golden rule: privacy / confidentiality is taken offline at once, legacy items included
+                a["takedown"] = (not legacy) or f["rule"] in LEGACY_TAKEDOWN_RULES
+                priv = priv or a["takedown"]
             else:
-                a["takedown"] = not legacy
+                a["takedown"] = not legacy        # legacy items: review and log only
         acts.append(a)
     for f in ai_agreed:
         if not f.get("in_text"):
@@ -560,8 +564,10 @@ def classify(item, det, ai_agreed):
              "loc": "quote", "hash": hc.h(f.get("quote") or ""), "fix": "", "source": "ai_agreed", "_ai": f}
         cat = f.get("category")
         if f["severity"] == "HIGH":
-            if cat in ("privacy", "confidentiality", "inappropriate"):
+            if cat in ("privacy", "confidentiality"):
                 a["takedown"] = True; priv = True
+            elif cat == "inappropriate":
+                a["takedown"] = not legacy; priv = priv or not legacy
             elif cat == "legal":
                 a["takedown"] = not legacy
             elif cat == "accuracy" and f.get("certain") and f.get("in_text"):
@@ -900,8 +906,25 @@ def main():
         # uncertain AI fact findings are for a person to verify, never auto-edited
         fixable = [x for x in acts if x["severity"] in ("HIGH", "MEDIUM") and not x.get("needs_verify")]
         if item.get("legacy"):
-            # pre-remake videos are being replaced by the Academy remake: only HIGH problems are corrected on them
-            fixable = [x for x in fixable if x["severity"] == "HIGH"]
+            # Flavio's mandate covers NEW or UPDATED items only: legacy items are reviewed and logged, never edited.
+            # A privacy/confidentiality HIGH has already taken them offline above; a person decides the fix.
+            if taken_now or was_held:
+                st.update(status="needs-human", why="legacy item taken offline for a privacy/confidentiality finding; "
+                          "no automatic edits on legacy items")
+                summary["needs_human"] += 1
+                sheet_rows.append([item["key"], "Auto-review: privacy/confidentiality finding on an older video",
+                                   "Kept offline (no automatic edits on older videos)", "Needs a decision: fix or keep unlisted"])
+            else:
+                st.update(status="logged" if acts else "clean", why="legacy item: review and log only" if acts else "")
+                summary["clean"] += 0 if acts else 1
+                summary["logged"] = summary.get("logged", 0) + (1 if acts else 0)
+            st.update(version=item["version"], content_hash=sha(json.dumps(surf, sort_keys=True)), updated_at=now(),
+                      verify=len(verify), counts=counts, legacy=True)
+            save(os.path.join(out, "reviews", f"postpub_{item['key'].replace('/', '_')}.json"),
+                 {"schema": "scaitechs.postpub_review/1", "version": VERSION, "item": item["key"], "name": item["name"],
+                  "reviewed_at": now(), "status": st["status"], "legacy": True, "transcript": tstats, "ai": ai_info,
+                  "findings": [{k: v for k, v in x.items() if not k.startswith("_")} for x in acts]})
+            continue
         if fixable and not (taken_now or was_held) and edits_done >= MAX_LIVE_EDITS:
             log(item, "fix", "deferred to the next cycle (edit limit per run)")
             st.update(status="needs-fix-next-cycle", why="edit limit per run reached", updated_at=now())
@@ -1013,13 +1036,13 @@ def main():
         for r in log_rows:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     if sheet_rows:
-        new = not os.path.exists(rows_p)
+        # rows ONLY (no header), tab-separated in the tab's own column order: When | Chat | Flavio asked | What was done |
+        # Result or next step. Paste straight under the last row of '4 Shared log', then empty this file.
+        clean = lambda x: re.sub(r"[\t\r\n]+", " ", str(x)).strip()
+        when = dt.datetime.now(dt.timezone.utc).strftime("%d %b %H:%M UTC")
         with open(rows_p, "a", encoding="utf-8") as fh:
-            if new:
-                fh.write("When\tChat\tFlavio asked\tWhat was done\tResult or next step\n")
-            when = dt.datetime.now(dt.timezone.utc).strftime("%d %b %H:%M UTC")
             for k, did, res, nxt in sheet_rows:
-                fh.write(f"{when}\tAuto-review (GitHub)\tAuto-pilot review of {k}\t{did}. {res}\t{nxt}\n")
+                fh.write("\t".join(clean(c) for c in (when, "Auto-review (GitHub)", f"Auto-pilot review of {k}", f"{did}. {res}", nxt)) + "\n")
     say(json.dumps(summary))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
