@@ -4,7 +4,8 @@
 Runs every 30 minutes in GitHub Actions (free, outside Claude). Two checks:
   1. A workflow whose last 3 finished runs all FAILED is switched off (gh workflow disable, reversible with
      `gh workflow enable`), so it can never fail 50 times in a row again.
-  2. Mass firing: more than STORM_LIMIT runs started in the last hour across the repository rings an alert.
+  2. Mass firing: more than STORM_LIMIT runs started in the last hour: the workflow that started the most is switched
+     off and an alert rings (22 Dec 2026).
 Every action is written to status/circuit_breaker.json and announced once via ntfy (repo secret NTFY_TOPIC).
 It never deletes anything and never re-enables a workflow by itself: re-enabling is a decision for Flavio.
 """
@@ -53,7 +54,21 @@ def main():
     since = (NOW - datetime.timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
     n = gh(f"repos/{REPO}/actions/runs?created=>={since}&per_page=1").get("total_count", 0)
     if n > STORM_LIMIT:
+        # 22 Dec 2026: a storm is stopped, not only reported: the workflow that started most runs in the hour is switched off
+        counts, page = {}, 1
+        while page <= 10:
+            rs = gh(f"repos/{REPO}/actions/runs?created=>={since}&per_page=100&page={page}").get("workflow_runs", [])
+            for r in rs:
+                counts[(r["workflow_id"], r["name"])] = counts.get((r["workflow_id"], r["name"]), 0) + 1
+            if len(rs) < 100:
+                break
+            page += 1
+        top = sorted(((c, k) for k, c in counts.items() if k[1] not in KEEP), reverse=True)
         line = f"mass firing: {n} runs started in the last hour (limit {STORM_LIMIT})"
+        if top:
+            c, (wid, name) = top[0]
+            subprocess.run(["gh", "api", "-X", "PUT", f"repos/{REPO}/actions/workflows/{wid}/disable"], check=True)
+            line += f"; switched off '{name}' ({c} runs this hour)"
         acted.append(line); print(line)
     if acted:
         log = (log + [{"at": NOW.isoformat(timespec="seconds"), "what": a} for a in acted])[-200:]

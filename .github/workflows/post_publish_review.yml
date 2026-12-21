@@ -51,7 +51,7 @@ on:
 
 permissions:
   contents: write
-  actions: write     # start the narration queue after a narration fix
+  actions: read      # 22 Dec 2026: no longer starts other workflows
 
 concurrency:
   group: post-publish-review
@@ -116,9 +116,9 @@ jobs:
         if: steps.commit.outputs.narration == '1'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api -X POST "repos/${{ github.repository }}/actions/workflows/narration_queue.yml/dispatches" -f ref=main \
-            || echo "::warning::narration queue not available on main yet; its daily run will pick the item up once it is"
+        # 22 Dec 2026: the Gemini narration queue is retired and no workflow starts another narration run by itself
+        # any more (mass-firing guard). Corrected parts are re-recorded by azure_narrate_all.yml on request.
+        run: echo "::notice::narration text corrected; re-record with azure_narrate_all.yml (input only=<items>)"
       - name: Phone alert on takedown or needs-human
         if: always()
         env:

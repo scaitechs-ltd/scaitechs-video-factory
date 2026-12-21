@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import youtube_upload as yu
 
 ROOT = yu.ROOT
-STATE = os.path.join(ROOT, "status", "previews.json")
+STATE = os.path.join(ROOT, ".preview_state", "previews.json")  # never committed: repo is public
 NOT_EN = re.compile(r"_(IT|ES|FR|DE|it|es|fr|de)(_|\.|$)")
 NOW = lambda: datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -38,7 +38,7 @@ def main(folder, run_id):
             print(f"- {name}: not English, skipped"); continue
         size = os.path.getsize(f)
         if state.get(name, {}).get("bytes") == size:
-            print(f"- {name}: already on YouTube {state[name]['url']}"); continue
+            print(f"- {name}: already on YouTube"); continue
         todo.append((name, f, size))
     if not todo:
         print("Nothing new to preview."); return
@@ -55,15 +55,10 @@ def main(folder, run_id):
                        "privacy": v.get("status", {}).get("privacyStatus", "unlisted"),
                        "source_run": run_id, "uploaded": NOW(), "review": "waiting for Flavio"}
         lines.append(f"{name}: https://youtu.be/{vid}")
-        print(f"- {name}: https://youtu.be/{vid} ({state[name]['privacy']})")
+        print(f"- {name}: uploaded ({state[name]['privacy']})")  # no link in public logs
         os.makedirs(os.path.dirname(STATE), exist_ok=True)
         json.dump(state, open(STATE, "w"), indent=1, sort_keys=True)
     if lines:
-        with open(os.path.join(ROOT, "status", "previews_latest.txt"), "w") as fh:
-            fh.write("\n".join(lines) + "\n")
-        summ = os.environ.get("GITHUB_STEP_SUMMARY")
-        if summ:
-            open(summ, "a").write("## Previews on YouTube (Unlisted)\n" + "\n".join(f"- {l}" for l in lines) + "\n")
         topic = os.environ.get("NTFY_TOPIC")
         if topic:
             try:
