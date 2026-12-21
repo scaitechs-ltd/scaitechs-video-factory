@@ -1,173 +1,1088 @@
-# Episode 6 content: Choosing the Maximo Database on AWS.
-# Source of truth: Guide06_AWS_Database_Options_Maximo_MAS92 v1.1 (scaitechs.com, Guides).
-# Narration = captions. Items the guide marks "to be confirmed" are left out or phrased as "confirm with IBM".
-from series_mas92_extra import add_disclaimer, ep_meta, title_sec, end_sec, fits_visual
-
-EP = ep_meta(6, "Guide 06 'Choosing the Target Database on Amazon Web Services when Moving Maximo 7.6 to Maximo Application Suite 9.2' v1.1 (scaitechs.com, Guides)", version="1.2", narration="1.1")
-EP["sections"] = [
- title_sec(6),
-
- {"id": "01", "chapter": "Hook", "narration":
-  "On AWS, the database question looks easy. Amazon RDS runs Oracle, SQL Server and DB2, so surely Maximo Manage can use any of them. "
-  "The truth is more careful than that. An engine that IBM supports is not the same as a managed service that IBM supports. "
-  "And one of the most talked-about AWS services is not a database at all. "
-  "This episode sorts out the options, the tools and the traps.",
-  "visual": {"kind": "cards", "heading": "It looks easy on AWS", "items": [
-     {"t": "Amazon RDS runs all three", "b": "Oracle, SQL Server and DB2", "s": "blue", "at": "Amazon RDS runs Oracle"},
-     {"t": "Engine is not service", "b": "Supported engine, but is the managed service supported?", "s": "amber", "at": "An engine that IBM supports"},
-     {"t": "Not a database", "b": "One famous service has another job", "s": "red", "at": "is not a database at all"}]}},
-
- {"id": "02", "chapter": "Where This Episode Fits", "bar": "Where it fits", "narration":
-  "Here is where this episode fits. On the left is on-premises Maximo 7.6, on Oracle, SQL Server or DB2. "
-  "In the middle is the migration path, where the database and hosting are chosen. On the right is Maximo Application Suite 9.2, here on Red Hat OpenShift Service on AWS. "
-  "This episode covers the choice of the Manage database on AWS, with reporting and integration around it.",
-  "visual": fits_visual(1, "This episode: the database on AWS", "Options · support status · decision tree · migration tooling · S3 data lake",
-                        "On the left is on-premises Maximo 7.6", "In the middle is the migration path", "On the right is Maximo Application Suite 9.2", "This episode covers the choice")},
-
- {"id": "03", "chapter": "Key Messages", "narration":
-  "Start with four key messages. Maximo Manage supports three database families: DB2, Oracle and SQL Server. "
-  "The upgrade cannot change the database platform, and IBM gives Oracle to DB2 as its example. "
-  "Whether IBM supports each Amazon RDS service for Manage 9.2 is not clearly stated in public IBM material. So get the answer in writing, per service and version. "
-  "And the lowest-risk path is usually same engine, new home. That means Oracle to Amazon RDS for Oracle, or SQL Server to Amazon RDS for SQL Server, subject to IBM confirmation. "
-  "A move to DB2 brings licence and alignment benefits, but it adds a conversion project.",
-  "visual": {"kind": "cards", "heading": "Four key messages", "cols": 2, "items": [
-     {"t": "Three families", "b": "DB2, Oracle, SQL Server", "s": "green", "at": "Maximo Manage supports three database families"},
-     {"t": "No platform change in the upgrade", "b": "Oracle to DB2 is IBM's own example", "s": "red", "at": "The upgrade cannot change"},
-     {"t": "Managed services: confirm in writing", "b": "Per service and version", "s": "amber", "at": "Whether IBM supports each Amazon RDS service"},
-     {"t": "Same engine, new home", "b": "Usually the lowest-risk path", "s": "navy", "at": "the lowest-risk path is usually"}]}},
-
- {"id": "04", "chapter": "Amazon S3 Is Not a Database", "bar": "S3 is not a database", "narration":
-  "That famous service is Amazon S3. It is object storage, with no SQL engine, no transactions and no referential integrity. Manage cannot run its schema on it. "
-  "But S3 does four jobs very well. It stores attachments, because Manage can be configured to use S3 buckets for documents. "
-  "It stores backups, from Amazon RDS, from DB2 in the cluster and from the cluster itself. "
-  "It hosts the reporting data lake, where copies of Maximo tables are queried without touching the live database. "
-  "And it can stage integration files, replacing an SFTP server, with events that trigger the next step.",
-  "visual": {"kind": "cards", "heading": "Amazon S3: four proper jobs", "cols": 5, "items": [
-     {"t": "Not a database", "b": "No SQL, no transactions, no integrity", "s": "red", "at": "It is object storage"},
-     {"t": "Attachments", "b": "Manage documents in S3 buckets", "s": "green", "at": "It stores attachments"},
-     {"t": "Backups", "b": "RDS, in-cluster DB2, the cluster", "s": "green", "at": "It stores backups"},
-     {"t": "Reporting data lake", "b": "Copies of Maximo tables", "s": "green", "at": "reporting data lake"},
-     {"t": "Integration staging", "b": "Instead of an SFTP server", "s": "green", "at": "stage integration files"}]}},
-
- {"id": "05", "chapter": "The Options on AWS", "bar": "The options", "narration":
-  "Now the operational database options. Amazon RDS for Oracle and Amazon RDS for SQL Server are managed, with no operating system access, and are the same engine as many sources. "
-  "Amazon RDS for DB2 is managed DB2, with high availability run by AWS. For all three, confirm Manage support with IBM. "
-  "DB2 inside OpenShift, through the Db2u operator, is the path IBM documents, often with no extra database licence. "
-  "Self-managed DB2, Oracle or SQL Server on Amazon EC2 gives maximum control, with your own licences and runbooks. "
-  "Amazon RDS Custom adds operating system access to a managed service, again subject to IBM confirmation. "
-  "And Amazon Aurora PostgreSQL, or any other engine, is not supported for Manage.",
-  "visual": {"kind": "cards", "heading": "Database options for Manage on AWS", "cols": 3, "items": [
-     {"t": "RDS for Oracle or SQL Server", "b": "Managed; same engine as the source; confirm with IBM", "s": "amber", "at": "Amazon RDS for Oracle and Amazon RDS for SQL Server"},
-     {"t": "RDS for DB2", "b": "Managed DB2; confirm with IBM", "s": "amber", "at": "Amazon RDS for DB2 is managed DB2"},
-     {"t": "Db2u in OpenShift", "b": "Documented by IBM; check your entitlement", "s": "green", "at": "DB2 inside OpenShift"},
-     {"t": "Self-managed on EC2", "b": "Maximum control; your licences", "at": "Self-managed DB2, Oracle or SQL Server"},
-     {"t": "RDS Custom", "b": "OS access; confirm with IBM", "s": "amber", "at": "Amazon RDS Custom adds"},
-     {"t": "Aurora PostgreSQL", "b": "Not supported for Manage", "s": "red", "at": "Amazon Aurora PostgreSQL"}]}},
-
- {"id": "06", "chapter": "The Decision Tree", "narration":
-  "Work through six questions, and stop at the first answer that settles the choice. "
-  "One: are you moving to the IBM-run software as a service? Then IBM runs the database, and non-DB2 sources must be converted first. "
-  "Two: is there a firm strategy to exit Oracle or SQL Server licences within three years? Then target DB2. "
-  "Three: has IBM confirmed the matching Amazon RDS engine in writing? Then use it. "
-  "Four: does the DBA team need operating system access? Then use EC2, or RDS Custom once IBM confirms. "
-  "Five, for DB2: who runs it? Db2u for a small, cost-sensitive team, RDS for DB2 for an AWS-run service, or EC2 for strict tier separation. "
-  "Six: will heavy reporting hit the operational database? Then add a reporting copy.",
-  "visual": {"kind": "flow", "heading": "Six questions, in order", "w": 320, "nodes": [
-     {"t": "1. IBM-run SaaS?", "b": "IBM runs DB2; convert non-DB2 sources first", "at": "One: are you moving"},
-     {"t": "2. Exit licences?", "b": "Firm plan within three years: DB2", "at": "Two: is there a firm strategy"},
-     {"t": "3. IBM confirmed RDS?", "b": "Same engine on RDS", "s": "green", "at": "Three: has IBM confirmed"},
-     {"t": "4. OS access needed?", "b": "EC2, or RDS Custom once confirmed", "at": "Four: does the DBA team"},
-     {"t": "5. Who runs DB2?", "b": "Db2u · RDS for DB2 · EC2", "s": "blue", "at": "Five, for DB2"},
-     {"t": "6. Heavy reporting?", "b": "Add a reporting copy", "at": "Six: will heavy reporting"}]}},
-
- {"id": "07", "chapter": "Migration Tools and Traps", "bar": "Tools and traps", "narration":
-  "For a same-engine move, the native tools work well. For a move to DB2, there are traps. "
-  "AWS Database Migration Service does not cover Oracle or SQL Server to DB2. Its schema conversion lists no such path. "
-  "So the reliable route is an ETL reload into an empty schema built by Maximo itself. "
-  "Do not rely on DB2's Oracle compatibility mode as a shortcut. It is not officially supported for Maximo, so rewrite custom code in native DB2 SQL. "
-  "Hidden database code is the next trap: triggers, procedures, jobs and database links that are not in the Maximo data dictionary. "
-  "Inventory them with one query per engine, and compare the result with what Maximo knows about.",
-  "visual": {"kind": "cards", "heading": "Migration tools and traps", "cols": 2, "items": [
-     {"t": "No DMS path to DB2", "b": "Not from Oracle, not from SQL Server", "s": "red", "at": "does not cover Oracle or SQL Server to DB2"},
-     {"t": "ETL reload", "b": "Into an empty schema built by Maximo", "s": "green", "at": "the reliable route is an ETL reload"},
-     {"t": "No compatibility shortcut", "b": "Rewrite in native DB2 SQL", "s": "red", "at": "Do not rely on DB2's Oracle compatibility mode"},
-     {"t": "Hidden database code", "b": "One inventory query per engine", "s": "amber", "at": "Hidden database code"}]}},
-
- {"id": "08", "chapter": "Reporting on AWS", "narration":
-  "Reporting can move off the operational database, into a Maximo data lake on S3. The pattern has five stages. "
-  "Capture: for Amazon RDS for Oracle, zero-ETL integration to Amazon Redshift needs no pipeline to run. For SQL Server, AWS Database Migration Service can stream changes into S3. "
-  "Store: land the data as Parquet or Iceberg tables, in raw, curated and published zones. "
-  "Catalogue: use the AWS Glue Data Catalog, with Lake Formation for column and row security, for example to hide personal data. "
-  "Query: Amazon Athena for ad hoc SQL, Amazon Redshift for dashboards and heavy joins. "
-  "Visualise: dashboards on top. BIRT stays for operational documents.",
-  "visual": {"kind": "flow", "heading": "The Maximo data lake on Amazon S3", "nodes": [
-     {"t": "Capture", "b": "Zero-ETL from RDS for Oracle · DMS changes for SQL Server", "at": "Capture: for Amazon RDS"},
-     {"t": "Store", "b": "Parquet or Iceberg · raw, curated, published", "at": "Store: land the data"},
-     {"t": "Catalogue", "b": "Glue Data Catalog · Lake Formation security", "at": "Catalogue: use"},
-     {"t": "Query", "b": "Athena ad hoc · Redshift for dashboards", "at": "Query: Amazon Athena"},
-     {"t": "Visualise", "b": "Dashboards; BIRT for operational documents", "s": "green", "at": "Visualise: dashboards"}]}},
-
- {"id": "09", "chapter": "Recommendations by Profile", "bar": "By profile", "narration":
-  "The guide recommends by profile. A large Oracle shop with paid licences and strong DBAs: Amazon RDS for Oracle, or Oracle on EC2 until IBM confirms RDS. "
-  "A large SQL Server shop: Amazon RDS for SQL Server. "
-  "An organisation exiting Oracle with a small DBA team: Amazon RDS for DB2. "
-  "A cost-sensitive organisation with a DB2 entitlement in its contract: Db2u in OpenShift. "
-  "A regulated organisation needing operating system controls: self-managed on EC2, or RDS Custom. "
-  "And an organisation that wants no platform operations at all: the IBM-run service on AWS.",
-  "visual": {"kind": "cards", "heading": "Recommendation by profile", "cols": 3, "items": [
-     {"t": "Oracle shop", "b": "RDS for Oracle, or EC2 until IBM confirms", "at": "A large Oracle shop"},
-     {"t": "SQL Server shop", "b": "RDS for SQL Server", "at": "A large SQL Server shop"},
-     {"t": "Exiting Oracle, small team", "b": "RDS for DB2", "at": "exiting Oracle with a small DBA team"},
-     {"t": "Cost-sensitive", "b": "Db2u, with entitlement in contract", "at": "A cost-sensitive organisation"},
-     {"t": "Regulated", "b": "EC2 or RDS Custom", "at": "A regulated organisation"},
-     {"t": "No platform operations", "b": "IBM-run service on AWS", "s": "navy", "at": "wants no platform operations"}]}},
-
- {"id": "10", "chapter": "Top Risks", "narration":
-  "The top risks echo the key messages. Assuming IBM supports a managed service because it supports the engine. "
-  "Combining the platform change with the version upgrade. Relying on AWS migration tooling for a move to DB2. "
-  "Latency between Manage pods and the database, so keep the primary in the same region and zone, and measure. "
-  "Collation and case-sensitivity changes that alter search results and integration matching. "
-  "And disaster recovery that covers only the database, not the cluster, MongoDB, secrets, certificates and attachments.",
-  "visual": {"kind": "cards", "heading": "Top risks", "cols": 3, "items": [
-     {"t": "Engine is not service", "b": "Written IBM confirmation", "s": "red", "at": "Assuming IBM supports a managed service"},
-     {"t": "Change in the upgrade", "b": "Two separate, rehearsed steps", "s": "red", "at": "Combining the platform change"},
-     {"t": "Tooling to DB2", "b": "ETL reload instead", "s": "red", "at": "Relying on AWS migration tooling"},
-     {"t": "Latency", "b": "Same region and zone; measure", "s": "amber", "at": "Latency between Manage pods"},
-     {"t": "Collation", "b": "Regression-test searches", "s": "amber", "at": "Collation and case-sensitivity"},
-     {"t": "Database-only DR", "b": "Cover the whole stack", "s": "red", "at": "disaster recovery that covers only"}]}},
-
- {"id": "11", "chapter": "Tips", "narration":
-  "A few tips. Generate the SPCR for the suite and for Manage, and attach both to the architecture decision record. "
-  "Run the Integrity Checker at the start, midway and before cutover, and track the error count as a project measure. "
-  "Use the RDS end point name in the connection string, never an IP address. "
-  "Keep all Manage parameters in a dedicated, version-controlled parameter group. "
-  "Size RDS storage with headroom, because the upgrade can grow logs and temporary space. "
-  "And turn on performance monitoring from day one, so you have a baseline before users arrive.",
-  "visual": {"kind": "cards", "heading": "Tips", "cols": 3, "items": [
-     {"t": "SPCR in the decision record", "b": "Suite and Manage", "at": "Generate the SPCR"},
-     {"t": "Integrity Checker three times", "b": "Error count as a measure", "at": "Run the Integrity Checker"},
-     {"t": "End point name", "b": "Never an IP address", "at": "Use the RDS end point name"},
-     {"t": "Parameter group", "b": "Dedicated, version-controlled", "at": "dedicated, version-controlled parameter group"},
-     {"t": "Storage headroom", "b": "The upgrade grows logs", "s": "amber", "at": "Size RDS storage with headroom"},
-     {"t": "Monitoring from day one", "b": "A baseline before users", "s": "green", "at": "turn on performance monitoring"}]}},
-
- {"id": "12", "chapter": "Checklist", "narration":
-  "Here is a short checklist. Written IBM confirmation for the chosen database service and version. Licence position on AWS confirmed. "
-  "Database objects outside the data dictionary inventoried. Vendor-specific SQL in the configuration identified. "
-  "Region and zone layout fixed, with a latency test plan. Recovery objectives agreed. "
-  "Sequence chosen: convert first, or upgrade first. And two full dress rehearsals, with timings.",
-  "visual": {"kind": "check", "heading": "Checklist", "items": [
-     {"t": "IBM confirmation for service and version", "at": "Written IBM confirmation"},
-     {"t": "Licence position on AWS", "at": "Licence position on AWS"},
-     {"t": "Objects outside the dictionary", "at": "Database objects outside"},
-     {"t": "Vendor-specific SQL identified", "at": "Vendor-specific SQL"},
-     {"t": "Region, zones, latency plan", "at": "Region and zone layout"},
-     {"t": "Recovery objectives agreed", "at": "Recovery objectives agreed"},
-     {"t": "Convert first or upgrade first", "at": "Sequence chosen"},
-     {"t": "Two dress rehearsals, timed", "at": "two full dress rehearsals"}]}},
-
- end_sec("13", 6,
-  "Read the full guide, with ten scenarios and the AWS integration patterns, at www.scaitechs.com, in Guides. "
-  "Next in the series, episode seven: choosing the right platform for Maximo Application Suite 9.2. Subscribe to follow the series. Thanks for watching."),
-]
-add_disclaimer(EP)
+# Generated by tools/mas92_v3_from_scenecues.py from the final scene plan (remake v3, 21 Dec 2026). Do not hand-edit narration:
+# it is the scene plan's narration word for word, in written caption form; {PRESENTER_NAME} comes from
+# episodes/_series/presenter_solution_architecture.json. Regenerate with tools/mas92_v3_build_all.py.
+import json
+EP = json.loads(r"""{
+ "name": "MAS92_Ep06_v3.1",
+ "narration": "MAS92_Ep06_Narration_v3.1",
+ "version": "3.1",
+ "date": "21 December 2026",
+ "title": "Choosing the Maximo Database on AWS",
+ "series_line": "Moving to Maximo Application Suite 9.2.",
+ "source": "MAS92_Ep06_SceneCues_v3.1.md (narration word for word from MAS92_Ep06_Script_v2.1.md)",
+ "hold": 20.0,
+ "sources": {
+  "script": "MAS92_Ep06_Script_v2.1.md",
+  "script_drive_id": "10HPTxXR1GsEXLy06nyPqqO-b4kRtTD_Y",
+  "scene_plan": "MAS92_Ep06_SceneCues_v3.1.md",
+  "scene_plan_drive_id": "1j-JGP_oaw5Bg9s87hXVr071DPyc6wC6Q",
+  "short_reel": "MAS92_Ep06_ShortReel_v1.md",
+  "publish_sheet": "MAS92_Ep06_Publish_v1.2.md",
+  "index": "INDEX_PeerReview_Mark_MAS92_v1.0.md (1OchvUx8MG_IP_Cm6XGXUQm06K2X4n1qs)"
+ },
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Title",
+   "narration": "Moving to Maximo Application Suite 9.2. Choosing the Maximo database on AWS. DB2, ORACLE or SQL SERVER.",
+   "visual": {
+    "kind": "title",
+    "kicker": "Moving to Maximo Application Suite 9.2",
+    "title": "Choosing the Maximo Database on AWS",
+    "subtitle": ""
+   },
+   "notes": "House title slide: series name, title, company line. No episode number."
+  },
+  {
+   "id": "01",
+   "chapter": "Managed services change the question",
+   "bar": "Managed services change the",
+   "narration": "On AWS, every Maximo database engine comes in a managed flavour. That's attractive, and it raises a question public documentation doesn't answer: does IBM support Maximo Manage on that managed service, or only on the engine itself? In this episode we list every hosting option for the Manage database on AWS, cut it to four realistic choices, score them in a decision matrix, and look at four synthetic failures that show where each choice breaks. If IBM supports ORACLE, surely Amazon RDS for ORACLE is fine? It may well be. But \"may well be\" isn't a design decision. By the end, you'll know exactly what to ask, and whom.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Managed services change the question",
+      "items": [
+       {
+        "t": "Every engine has a managed flavour",
+        "s": "blue"
+       }
+      ],
+      "end": "That's attractive, and",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Managed services change the question",
+      "items": [
+       {
+        "t": "Supported on the engine, or on the service?",
+        "s": "blue"
+       }
+      ],
+      "start": "That's attractive, and",
+      "end": "In this episode"
+     },
+     {
+      "kind": "flow",
+      "heading": "This episode",
+      "nodes": [
+       {
+        "t": "Every hosting option"
+       },
+       {
+        "t": "Four realistic choices",
+        "at": "option for the"
+       },
+       {
+        "t": "Decision matrix",
+        "at": "and look at"
+       },
+       {
+        "t": "Four synthetic failures"
+       }
+      ],
+      "start": "In this episode",
+      "end": "If IBM supports"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "IBM supports ORACLE, so Amazon RDS for ORACLE is fine?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "If IBM supports",
+      "end": "It may well"
+     },
+     {
+      "kind": "cards",
+      "heading": "Managed services change the question",
+      "items": [
+       {
+        "t": "'May well be' isn't a design decision",
+        "s": "blue"
+       }
+      ],
+      "start": "It may well",
+      "end": "By the end"
+     },
+     {
+      "kind": "cards",
+      "heading": "Managed services change the question",
+      "items": [
+       {
+        "t": "What to ask, and whom",
+        "s": "blue"
+       }
+      ],
+      "start": "By the end",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "Three families, one rule, and S3",
+   "bar": "Three families, one rule, and S3",
+   "narration": "Maximo Manage supports three database families: DB2, ORACLE and SQL SERVER. PostgreSQL is not among them, and that includes Amazon Aurora. If you see AWS material recommending PostgreSQL as an ORACLE modernisation target, it isn't written for Maximo. The governing rule is the same as on any cloud. The upgrade can't change the database platform. A move to DB2 is a separate project, either before the upgrade, on Maximo 7.6.1, or after it, on Manage 9.2. And one point that comes up in almost every workshop: Amazon S3 is object storage, not a database. It has no SQL engine and no transactions. What it does very well is hold Manage attachments, database and cluster backups, the reporting data lake, and integration files.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Three families. PostgreSQL is not one.",
+      "items": [
+       {
+        "t": "DB2",
+        "b": "supported: True"
+       },
+       {
+        "t": "ORACLE",
+        "b": "supported: True",
+        "at": "If you see"
+       },
+       {
+        "t": "SQL SERVER",
+        "b": "supported: True"
+       },
+       {
+        "t": "Aurora PostgreSQL",
+        "b": "supported: False"
+       },
+       {
+        "t": "RDS for PostgreSQL",
+        "b": "supported: False"
+       },
+       {
+        "t": "MySQL",
+        "b": "supported: False"
+       },
+       {
+        "t": "MariaDB",
+        "b": "supported: False"
+       }
+      ],
+      "end": "it isn't written",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Three families, one rule, and S3",
+      "items": [
+       {
+        "t": "Not written for Maximo.",
+        "s": "blue"
+       }
+      ],
+      "start": "it isn't written",
+      "end": "The governing rule"
+     },
+     {
+      "kind": "flow",
+      "heading": "No platform change inside the upgrade",
+      "nodes": [
+       {
+        "t": "Maximo 7.6.1.x on ORACLE"
+       },
+       {
+        "t": "Maximo Manage 9.2 on DB2",
+        "s": "blue",
+        "at": "A move to"
+       }
+      ],
+      "start": "The governing rule",
+      "end": "And one point"
+     },
+     {
+      "kind": "cards",
+      "heading": "Three families, one rule, and S3",
+      "items": [
+       {
+        "t": "Amazon S3: object storage, not a database",
+        "s": "blue"
+       }
+      ],
+      "start": "And one point",
+      "end": "It has no"
+     },
+     {
+      "kind": "cards",
+      "heading": "Three families, one rule, and S3",
+      "items": [
+       {
+        "t": "No SQL engine. No transactions.",
+        "s": "blue"
+       }
+      ],
+      "start": "It has no",
+      "end": "What it does"
+     },
+     {
+      "kind": "cards",
+      "heading": "Three families, one rule, and S3",
+      "items": [
+       {
+        "t": "What Amazon S3 does well",
+        "s": "blue"
+       }
+      ],
+      "start": "What it does",
+      "end": "the reporting data"
+     },
+     {
+      "kind": "cards",
+      "heading": "Three families, one rule, and S3",
+      "items": [
+       {
+        "t": "Amazon S3 holds files, not transactions",
+        "s": "blue"
+       }
+      ],
+      "start": "the reporting data",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "The shortlist on AWS",
+   "bar": "The shortlist on AWS",
+   "narration": "Here's the full list. Amazon RDS for ORACLE, for SQL SERVER and for DB2. DB2 inside the OpenShift cluster through the DB2U operator. Any of the three engines self-managed on Amazon EC2. And RDS Custom, which gives you operating system access on a managed service. Look at the support column. The DB2U operator is documented by IBM. For every RDS service, IBM's public position isn't stated. An IBM technote on cloud databases exists, but only logged-in customers can read it. So each managed service is \"to confirm for your release\", and the answer must be in writing. In practice, design workshops end up comparing four options. DB2 in the cluster on ROSA. DB2 on EC2 with HADR, or its managed twin, Amazon RDS for DB2. ORACLE on RDS or EC2. And SQL SERVER on RDS or EC2, where the version is supported.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Every hosting option on AWS",
+      "items": [
+       {
+        "t": "Amazon RDS for ORACLE",
+        "b": "to confirm for your release"
+       },
+       {
+        "t": "Amazon RDS for SQL SERVER",
+        "b": "to confirm for your release"
+       },
+       {
+        "t": "Amazon RDS for DB2",
+        "b": "to confirm for your release"
+       },
+       {
+        "t": "DB2U in OpenShift",
+        "b": "documented by IBM"
+       },
+       {
+        "t": "Self-managed on Amazon EC2",
+        "b": "engine supported; hosting to confirm"
+       },
+       {
+        "t": "Amazon RDS Custom",
+        "b": "to confirm for your release"
+       },
+       {
+        "t": "DB2U in OpenShift; self-managed on Amazon EC2",
+        "at": "DB2 inside the"
+       },
+       {
+        "t": "Amazon RDS Custom: OS access on a managed service",
+        "at": "And RDS Custom"
+       }
+      ],
+      "end": "Look at the",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Support column",
+      "items": [
+       {
+        "t": "DB2U in OpenShift"
+       },
+       {
+        "t": "Amazon RDS for DB2",
+        "at": "IBM's public position"
+       },
+       {
+        "t": "Amazon RDS for ORACLE",
+        "at": "So each managed"
+       },
+       {
+        "t": "Amazon RDS for SQL SERVER"
+       }
+      ],
+      "start": "Look at the",
+      "end": "and the answer"
+     },
+     {
+      "kind": "cards",
+      "heading": "The shortlist on AWS",
+      "items": [
+       {
+        "t": "The answer must be in writing.",
+        "s": "blue"
+       }
+      ],
+      "start": "and the answer",
+      "end": "In practice, design"
+     },
+     {
+      "kind": "cards",
+      "heading": "The shortlist on AWS",
+      "items": [
+       {
+        "t": "Four realistic options",
+        "s": "blue"
+       }
+      ],
+      "start": "In practice, design",
+      "end": "And SQL SERVER"
+     },
+     {
+      "kind": "cards",
+      "heading": "The shortlist on AWS",
+      "items": [
+       {
+        "t": "Four options on the workshop table",
+        "s": "blue"
+       }
+      ],
+      "start": "And SQL SERVER",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "DB2 in the cluster: the zone trap",
+   "bar": "DB2 in the cluster: the zone trap",
+   "narration": "DB2U on ROSA is IBM's default, most automated path, and it can use the DB2 entitlement in the suite. Check your contract. The storage split is well documented: EBS for data, logs and temporary space, EFS for metadata and backups. Never put DB2 data on EFS. Now the trap. An EBS volume lives in one Availability Zone. If that zone goes, the DB2 pod can't restart elsewhere. It waits. In a synthetic example, a transport operator assumed that a cluster across three zones meant a database across three zones. In a planned game day they stopped one zone's worker nodes. The pod stayed pending. Restoring from S3 backup took four hours and ten minutes, against a one-hour objective. They built DB2U HADR across two zones and asked IBM to confirm the procedure for their operator version. Doesn't the installation tooling set up HADR for me? Not by default. The operator offers HADR, but IBM's public install automation doesn't set it up. Build it, test it, and confirm the procedure with IBM.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "DB2 in the cluster: the zone trap",
+      "items": [
+       {
+        "t": "DB2U on Red Hat OpenShift Service on AWS",
+        "s": "blue"
+       }
+      ],
+      "end": "The storage split",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "DB2 storage split on AWS",
+      "items": [
+       {
+        "t": "Data",
+        "b": "EBS: True · EFS: never"
+       },
+       {
+        "t": "Logs",
+        "b": "EBS: True · EFS: -"
+       },
+       {
+        "t": "Temporary space",
+        "b": "EBS: True · EFS: -"
+       },
+       {
+        "t": "Metadata",
+        "b": "EBS: - · EFS: True"
+       },
+       {
+        "t": "Backups",
+        "b": "EBS: - · EFS: True"
+       },
+       {
+        "t": "Never put DB2 data on Amazon EFS",
+        "at": "Never put DB2"
+       }
+      ],
+      "start": "The storage split",
+      "end": "Now the trap"
+     },
+     {
+      "kind": "cards",
+      "heading": "DB2 in the cluster: the zone trap",
+      "items": [
+       {
+        "t": "An EBS volume lives in one zone",
+        "s": "blue"
+       }
+      ],
+      "start": "Now the trap",
+      "end": "In a synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "DB2 in the cluster: the zone trap",
+      "items": [
+       {
+        "t": "A transport operator: the game day",
+        "s": "blue"
+       }
+      ],
+      "start": "In a synthetic",
+      "end": "Restoring from S3"
+     },
+     {
+      "kind": "cards",
+      "heading": "Objective 1 hour. Restore 4 h 10 min.",
+      "items": [
+       {
+        "t": "1 h",
+        "b": "Recovery objective"
+       },
+       {
+        "t": "4 h 10 min",
+        "b": "Measured restore from Amazon S3",
+        "s": "red"
+       }
+      ],
+      "start": "Restoring from S3",
+      "end": "They built DB2U"
+     },
+     {
+      "kind": "flow",
+      "heading": "The fix",
+      "nodes": [
+       {
+        "t": "DB2U in one zone"
+       },
+       {
+        "t": "DB2U HADR across two zones",
+        "s": "blue"
+       },
+       {
+        "t": "Build HADR across zones"
+       },
+       {
+        "t": "Test a zone loss"
+       },
+       {
+        "t": "IBM confirms the procedure for the operator version"
+       }
+      ],
+      "start": "They built DB2U",
+      "end": "Doesn't the installation"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Doesn't the tooling set up HADR for me?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Doesn't the installation",
+      "end": "Not by default"
+     },
+     {
+      "kind": "check",
+      "heading": "Not by default",
+      "items": [
+       {
+        "t": "Operator offers HADR"
+       },
+       {
+        "t": "IBM's public install automation does not set it up",
+        "at": "test it, and"
+       },
+       {
+        "t": "Build it, test it, confirm the procedure with IBM"
+       }
+      ],
+      "start": "Not by default",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "DB2 on EC2 or Amazon RDS for DB2",
+   "bar": "DB2 on EC2 or Amazon RDS for DB2",
+   "narration": "DB2 on EC2 takes the database out of the cluster. A primary in one zone, a standby in another, Pacemaker for automatic takeover, and an auxiliary standby in a second region. One AWS detail: subnets don't span zones, so a classic floating address doesn't work. IBM documents an overlay IP, routed through the VPC route table, instead. Amazon RDS for DB2 is the managed twin. AWS runs patching, backups and Multi-AZ. But there's no operating system access, so the DB2 settings that IBM's automation applies from inside the database server must be reproduced through parameter groups and admin procedures. And a major version upgrade follows the standard RDS upgrade path, so rehearse it with Manage connected. In a synthetic example, a housing association planned RDS for DB2 and cited an AWS blog as proof of support. The design authority asked for IBM's written position. The answer took six weeks and came with conditions. The team kept the target, mapped every required setting, and rehearsed the upgrade on RDS before committing.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "DB2 on EC2 or Amazon RDS for DB2",
+      "items": [
+       {
+        "t": "DB2 on Amazon EC2: HADR topology",
+        "s": "blue"
+       }
+      ],
+      "end": "One AWS detail",
+      "start": "start"
+     },
+     {
+      "kind": "code",
+      "heading": "Overlay IP through the VPC route table (illustrative)",
+      "code": "# VPC route table: overlay IP -> current DB2 primary\nDestination           Target\n<overlay-ip>/32       <eni-db2-primary-zoneA>    # before takeover\n<overlay-ip>/32       <eni-db2-standby-zoneB>    # after Pacemaker takeover\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "One AWS detail",
+      "end": "Amazon RDS for"
+     },
+     {
+      "kind": "cards",
+      "heading": "Amazon RDS for DB2: the managed twin",
+      "items": [
+       {
+        "t": "Patching, backups, Multi-AZ by AWS (tick)"
+       },
+       {
+        "t": "HADR managed through replicas (tick)",
+        "at": "through parameter groups"
+       },
+       {
+        "t": "No operating system access (cross) / to confirm"
+       },
+       {
+        "t": "Amazon RDS for DB2"
+       },
+       {
+        "t": "IBM support for Manage 9.2"
+       },
+       {
+        "t": "DB2 settings through parameter groups and admin procedures",
+        "at": "But there's no"
+       },
+       {
+        "t": "Major version upgrade: rehearse it first",
+        "at": "And a major"
+       }
+      ],
+      "start": "Amazon RDS for",
+      "end": "In a synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "DB2 on EC2 or Amazon RDS for DB2",
+      "items": [
+       {
+        "t": "A housing association: a blog post as proof of support",
+        "s": "blue"
+       }
+      ],
+      "start": "In a synthetic",
+      "end": "The answer took"
+     },
+     {
+      "kind": "flow",
+      "heading": "From blog post to IBM's position",
+      "nodes": [
+       {
+        "t": "Design cites a blog"
+       },
+       {
+        "t": "Design authority asks for IBM's written position",
+        "at": "and rehearsed the"
+       },
+       {
+        "t": "Answer in 6 weeks, with conditions"
+       },
+       {
+        "t": "Every setting mapped"
+       },
+       {
+        "t": "Upgrade rehearsed on Amazon RDS"
+       }
+      ],
+      "start": "The answer took",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "ORACLE and SQL SERVER: same engine, new home",
+   "bar": "ORACLE and SQL SERVER: same",
+   "narration": "For many estates, the lowest-risk path is the same engine in a new home: ORACLE to RDS for ORACLE, or SQL SERVER to RDS for SQL SERVER. Same SQL, same skills. On RDS for ORACLE you gain managed patching and zero-ETL into Amazon Redshift for reporting. You lose operating system access, so inventory scheduler jobs, file utilities and database links first. Two synthetic traps. A port authority moved ORACLE to EC2 on fast io two volumes, and saves ran three times slower. The instance had a lower storage bandwidth limit than the volumes, and the primary sat in a different zone from most Manage pods. The fix: a larger instance class, the primary moved next to Manage, and redo logs on their own volume. The slower of volume and instance always wins. And a water company created its SQL SERVER instance from a template with the default collation. Searches changed, and an integration that matched supplier codes without regard to case started creating duplicates. On RDS, collation is fixed at creation. They rebuilt the instance and wrote the collation into code. Should I take the newest engine RDS offers? Not before you check. RDS offers newer ORACLE and SQL SERVER releases than many Maximo estates run. Which ones IBM certifies for Manage 9.2 is in the SPCR, not the console.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "Same engine, new home",
+      "nodes": [
+       {
+        "t": "ORACLE"
+       },
+       {
+        "t": "SQL SERVER",
+        "at": "or SQL SERVER"
+       },
+       {
+        "t": "Amazon RDS for ORACLE",
+        "s": "blue"
+       },
+       {
+        "t": "Amazon RDS for SQL SERVER",
+        "s": "blue"
+       }
+      ],
+      "end": "On RDS for",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Amazon RDS for ORACLE: gain and lose",
+      "items": [
+       {
+        "t": "Managed patching / operating system access"
+       },
+       {
+        "t": "Zero-ETL into Amazon Redshift / scheduler jobs, file utilities, database links (inventory first)",
+        "at": "so inventory scheduler"
+       },
+       {
+        "t": "Gain"
+       },
+       {
+        "t": "Lose"
+       }
+      ],
+      "start": "On RDS for",
+      "end": "Two synthetic traps"
+     },
+     {
+      "kind": "cards",
+      "heading": "ORACLE and SQL SERVER: same engine, new home",
+      "items": [
+       {
+        "t": "A port authority: saves 3x slower",
+        "s": "blue"
+       }
+      ],
+      "start": "Two synthetic traps",
+      "end": "The instance had"
+     },
+     {
+      "kind": "cards",
+      "heading": "The slower of volume and instance wins",
+      "items": [
+       {
+        "t": "io2 volume throughput",
+        "b": "100"
+       },
+       {
+        "t": "Instance storage bandwidth limit",
+        "b": "35",
+        "s": "red"
+       }
+      ],
+      "note": "Volume vs instance limit (illustrative, relative)",
+      "start": "The instance had",
+      "end": "The fix: a"
+     },
+     {
+      "kind": "check",
+      "heading": "The fix",
+      "items": [
+       {
+        "t": "Larger instance class"
+       },
+       {
+        "t": "Primary next to Manage"
+       },
+       {
+        "t": "Redo logs on their own volume"
+       }
+      ],
+      "start": "The fix: a",
+      "end": "The slower of"
+     },
+     {
+      "kind": "cards",
+      "heading": "ORACLE and SQL SERVER: same engine, new home",
+      "items": [
+       {
+        "t": "The slower one always wins.",
+        "s": "blue"
+       }
+      ],
+      "start": "The slower of",
+      "end": "And a water"
+     },
+     {
+      "kind": "code",
+      "heading": "Collation: source vs target (illustrative)",
+      "code": "-- source (on premises)\nSELECT SERVERPROPERTY('Collation');   -- <case-insensitive collation>\n-- target (Amazon RDS, template default)\nSELECT SERVERPROPERTY('Collation');   -- <different default collation>\n",
+      "label": "Illustrative, confirm for your release",
+      "start": "And a water",
+      "end": "On RDS, collation"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: default collation from a template",
+        "s": "red"
+       },
+       {
+        "t": "Fix: collation fixed at creation, so rebuild and write it into code",
+        "s": "green"
+       }
+      ],
+      "start": "On RDS, collation",
+      "end": "Should I take"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Should I take the newest engine RDS offers?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Should I take",
+      "end": "Not before you"
+     },
+     {
+      "kind": "cards",
+      "heading": "ORACLE and SQL SERVER: same engine, new home",
+      "items": [
+       {
+        "t": "Certified in the SPCR, not the console",
+        "s": "blue"
+       }
+      ],
+      "start": "Not before you",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "The decision matrix",
+   "bar": "The decision matrix",
+   "narration": "Agree the weights before anyone scores. Then score each option from one to five, with evidence for every number. This example is a synthetic organisation that runs ORACLE today, has a small database team and a one-hour recovery objective. Support certainty carries a quarter of the weight, migration effort a fifth. ORACLE on RDS scores three point seven three, ORACLE on EC2 three point six nine. They lead because the source is ORACLE. DB2U follows at three point four six. The matrix also carries a gate. Any option scoring one or two on support certainty isn't a candidate until IBM answers in writing. Keep it visible, to show what a yes from IBM would change. And if our strategy is to leave ORACLE? Then raise the weights for alignment and licence position, and rescore. DB2U or DB2 on EC2 come first. Record the result in an architecture decision record, with IBM's answers attached.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "The decision matrix",
+      "items": [
+       {
+        "t": "Weights first. Evidence for every score.",
+        "s": "blue"
+       }
+      ],
+      "end": "This example is",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Weights (synthetic ORACLE estate, 1-hour objective)",
+      "items": [
+       {
+        "t": "IBM support certainty",
+        "b": "25"
+       },
+       {
+        "t": "Migration effort from current source",
+        "b": "20",
+        "at": "Support certainty carries"
+       },
+       {
+        "t": "HA and DR fit",
+        "b": "15"
+       },
+       {
+        "t": "Operational effort",
+        "b": "10"
+       },
+       {
+        "t": "Licence position",
+        "b": "10"
+       },
+       {
+        "t": "Alignment with IBM tooling and future SaaS",
+        "b": "8"
+       },
+       {
+        "t": "Reporting options",
+        "b": "7"
+       },
+       {
+        "t": "Skills available now",
+        "b": "5"
+       }
+      ],
+      "start": "This example is",
+      "end": "ORACLE on RDS"
+     },
+     {
+      "kind": "cards",
+      "heading": "Weighted scores",
+      "items": [
+       {
+        "t": "Weighted score"
+       }
+      ],
+      "start": "ORACLE on RDS",
+      "end": "The matrix also"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Gate: support certainty 1 or 2",
+        "s": "red"
+       },
+       {
+        "t": "Not a candidate until IBM answers in writing; keep it visible",
+        "s": "green",
+        "at": "Keep it visible"
+       }
+      ],
+      "start": "The matrix also",
+      "end": "And if our"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "And if our strategy is to leave ORACLE?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "And if our",
+      "end": "Then raise the"
+     },
+     {
+      "kind": "cards",
+      "heading": "The decision matrix",
+      "items": [
+       {
+        "t": "Raise alignment and licence weights",
+        "s": "blue"
+       }
+      ],
+      "note": "show the two weights rising and the DB2 options moving to the top; no new numbers",
+      "start": "Then raise the",
+      "end": "Record the result"
+     },
+     {
+      "kind": "cards",
+      "heading": "The decision matrix",
+      "items": [
+       {
+        "t": "Architecture decision record, IBM's answers attached",
+        "s": "blue"
+       }
+      ],
+      "start": "Record the result",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Tooling gaps and the SaaS question",
+   "bar": "Tooling gaps and the SaaS question",
+   "narration": "If you do head for DB2, know the tooling gap. AWS DMS has no ORACLE or SQL SERVER to DB2 path. The sound approach is an empty Maximo schema on DB2 at the same version, your configuration applied, then the data reloaded table by table, and sequences reset. Don't use DB2's ORACLE compatibility mode as a shortcut: IBM doesn't officially support it for Maximo. One question settles everything early. Are you heading for Maximo Application Suite as a Service? AWS guidance says the database must then be supplied in DB2 format. Choosing ORACLE or SQL SERVER now only postpones the conversion. We don't quote prices. Ask every vendor how standbys and test copies are counted, check ORACLE's cloud licensing rules, and confirm what the DB2 entitlement covers before anything is sized.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "flow",
+      "heading": "No AWS DMS path to DB2",
+      "nodes": [
+       {
+        "t": "ORACLE"
+       },
+       {
+        "t": "SQL SERVER",
+        "at": "AWS DMS has"
+       },
+       {
+        "t": "DB2",
+        "s": "blue",
+        "at": "then the data"
+       },
+       {
+        "t": "Empty schema → configuration → reload → reset MAXSEQUENCE",
+        "at": "The sound approach"
+       }
+      ],
+      "end": "Don't use DB2's",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: DB2's ORACLE compatibility mode as a shortcut",
+        "s": "red"
+       },
+       {
+        "t": "Fix: not officially supported by IBM for Maximo, so reload properly",
+        "s": "green"
+       }
+      ],
+      "start": "Don't use DB2's",
+      "end": "One question settles"
+     },
+     {
+      "kind": "cards",
+      "heading": "Tooling gaps and the SaaS question",
+      "items": [
+       {
+        "t": "The question that settles it",
+        "s": "blue"
+       }
+      ],
+      "start": "One question settles",
+      "end": "Choosing ORACLE or"
+     },
+     {
+      "kind": "cards",
+      "heading": "Tooling gaps and the SaaS question",
+      "items": [
+       {
+        "t": "ORACLE now = conversion later.",
+        "s": "blue"
+       }
+      ],
+      "start": "Choosing ORACLE or",
+      "end": "We don't quote"
+     },
+     {
+      "kind": "check",
+      "heading": "Cost drivers (no figures)",
+      "items": [
+       {
+        "t": "Instance size"
+       },
+       {
+        "t": "Standbys"
+       },
+       {
+        "t": "Licences under cloud rules"
+       },
+       {
+        "t": "Storage performance"
+       },
+       {
+        "t": "Backups"
+       },
+       {
+        "t": "Rehearsals"
+       },
+       {
+        "t": "People"
+       }
+      ],
+      "start": "We don't quote",
+      "end": "check ORACLE's cloud"
+     },
+     {
+      "kind": "cards",
+      "heading": "Tooling gaps and the SaaS question",
+      "items": [
+       {
+        "t": "Ask every vendor how copies are counted",
+        "s": "blue"
+       }
+      ],
+      "start": "check ORACLE's cloud",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Close and end card",
+   "bar": "Close and end card",
+   "narration": "A multi-zone cluster isn't a multi-zone database, and a blog post isn't a support statement. Same engine, new home is usually the lowest risk, if IBM confirms it. Test the loss of a zone, not just a pod. And decide with IBM's written answers and real quotes. The full guide, with the comparison table, decision tree, matrix and selection checklist, is on the SCAITECHS website. For the Azure view of the same decision, watch the Azure video in this series.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "Multi-zone cluster is not a multi-zone database",
+        "s": "blue"
+       }
+      ],
+      "end": "Same engine, new",
+      "start": "start"
+     },
+     {
+      "kind": "check",
+      "heading": "Three takeaways",
+      "items": [
+       {
+        "t": "Same engine, new home: if IBM confirms"
+       },
+       {
+        "t": "Test the zone, not the pod"
+       },
+       {
+        "t": "Decide with IBM's answers and real quotes"
+       }
+      ],
+      "start": "Same engine, new",
+      "end": "The full guide"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close and end card",
+      "items": [
+       {
+        "t": "scaitechs.com: table, decision tree, matrix, checklist",
+        "s": "blue"
+       }
+      ],
+      "start": "The full guide",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "10",
+   "chapter": "Next",
+   "narration": "Thanks for watching. The presenter and voice in this video are AI-generated. Examples are synthetic; always validate with the vendor's documentation and your own testing.",
+   "visual": {
+    "kind": "end",
+    "title": "Choosing the Maximo Database on AWS",
+    "subtitle": "Read the full guide at www.scaitechs.com",
+    "next": "Next in this series: Choosing the Right Platform for Maximo Application Suite 9.2"
+   },
+   "notes": "End card: author block, guide link, next title (no episode number), AI-presenter notice, disclaimer."
+  }
+ ]
+}""")
+FLAGS = json.loads(r"""{}""")
