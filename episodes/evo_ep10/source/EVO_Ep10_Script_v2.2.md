@@ -21,7 +21,7 @@ Most organisations choose facilities software about once a decade. That's long e
 
 The shortlist is crowded, and the vocabulary doesn't help. Vendors use CAFM, CMMS, IWMS and EAM in overlapping ways, and every demo looks good, because every demo follows the vendor's best path.
 
-In this episode we do three things. We explain the difference between CAFM and IWMS in plain terms. We set out a neutral, weighted way to evaluate MRI Evolution alongside any other platform. And we follow a synthetic organisation through the whole decision, from problem list to recommendation.
+In this episode we do three things. We explain the difference between CAFM and IWMS in plain terms. We set out a neutral, weighted way to evaluate MRI Evolution alongside any other platform. And we follow a synthetic organisation through the whole decision.
 
 We won't rank products. The right answer depends on your estate, your operating model and your data, and a framework you can defend is worth more than anyone's league table.
 QUESTION: So is this a sales pitch for MRI Evolution?
@@ -39,7 +39,7 @@ CAFM, computer-aided facilities management, supports the day-to-day running of b
 
 IWMS, an integrated workplace management system, is broader. MRI's guide describes it as building on CAFM to provide a strategic, enterprise-level solution, adding areas such as real estate and lease management, capital projects, energy and sustainability, and portfolio analytics. In short, CAFM handles operational execution, and IWMS supports strategic planning at scale.
 
-Two neighbours complete the picture. CMMS, computerised maintenance management, focuses on equipment maintenance, often in industrial settings. EAM, enterprise asset management, such as IBM Maximo 7.6.1.2 or Maximo Application Suite 9.2, covers the full lifecycle of complex assets, with deep work management, inventory and reliability.
+Two neighbours complete the picture. CMMS, computerised maintenance management, focuses on equipment maintenance, often in industrial settings. EAM, enterprise asset management, such as IBM Maximo 7.6.1.2 or Maximo Application Suite 9.2, covers the full lifecycle of complex assets.
 
 The boundaries blur. MRI Evolution is listed on the UK G-Cloud framework as a CAFM, CMMS and IWMS platform. Treat labels as a starting point, not a decision.
 SCREEN: cards
@@ -56,7 +56,7 @@ MRI's guide notes that CAFM typically has a lower upfront cost and faster implem
 
 In our view, CAFM is often the right choice when the main pain is operational: jobs, planned maintenance, compliance and service levels. It suits organisations whose leases, capital planning and portfolio strategy are handled well elsewhere, or are simply not complex. It suits service providers, whose clients own the strategic decisions about their buildings. And it suits anyone for whom speed to value matters more than breadth.
 
-There's a hidden advantage too. A narrower platform means a narrower data model to govern. Fewer modules means fewer configuration decisions, fewer interfaces to maintain, and fewer people who need training before go-live.
+There's a hidden advantage too. A narrower platform means a narrower data model to govern. Fewer modules mean fewer decisions, fewer interfaces and less training before go-live.
 SCREEN: check
 HEADING: Signs CAFM is enough
 - Operational pain | Jobs, planned maintenance, compliance, service levels | the main pain is operational
@@ -71,7 +71,7 @@ IWMS tends to make sense in four situations.
 
 When the organisation owns or leases a large, multi-site portfolio, and needs lease, space and capital planning in the same place as operations. When sustainability reporting and energy management are strategic priorities that need joined-up data. When senior leadership wants portfolio-level analytics, not operational reports. And when there is real capacity to run a larger, longer implementation, and to govern a broader data model for years afterwards.
 
-That last condition is the one most often skipped. An IWMS is not only a bigger licence. It is a bigger change programme, with more owners, more data and more decisions.
+That last condition is often skipped. An IWMS is not only a bigger licence, but a bigger change programme, with more owners, data and decisions.
 QUESTION: So which is better, CAFM or IWMS?
 Neither, universally. Many organisations do well with a strong CAFM platform plus specialist tools for leases or energy, joined by integration and a shared reporting layer. Others genuinely benefit from a single IWMS. The evidence for which one you need is in your own problem list.
 SCREEN: check
@@ -88,7 +88,7 @@ Let's meet our synthetic organisation. DEMO Community Trust is a fictional not-f
 
 The board asks a simple question: replace the CAFM with another CAFM, or move to an IWMS?
 
-The project lead starts by writing down what the board needs to know. What problems are we solving, and how big are they? Do they need an IWMS, or a CAFM plus better integration? And what will each option cost over five years, and how long will it take?
+The project lead turns that into three questions. What problems are we solving, and how big are they? Do they need an IWMS, or a CAFM plus better integration? And what will each option cost over five years, and how long will it take?
 
 Interviews and a short data review produce six problems. Statutory compliance is hard to evidence. Reactive jobs arrive only by phone and email. Engineers have no mobile working. Lease break dates were missed twice in two years. The capital plan isn't linked to asset condition. And energy reporting is assembled by hand every quarter.
 
@@ -107,7 +107,7 @@ The team defines three options. Option A: CAFM only, replacing the old product a
 
 Then, before any vendor walks in, the team agrees weights. Fit to operational scenarios, twenty-five per cent. Mobile working, fifteen. Lease and portfolio capability, fifteen. Reporting and data access, fifteen. Integration, ten. Implementation risk and time, ten. Five-year total cost, ten.
 
-Agreeing weights first protects the process from the most impressive presentation. Once the weights are signed off, nobody can quietly move them to favour a product they liked in the demo.
+Agreeing weights first protects the process from the most impressive presentation. Once they are signed off, nobody can quietly move them to favour a demo they liked.
 SCREEN: cards
 HEADING: Weights agreed before any demo
 - Operational fit | 25 per cent of the score | Fit to operational scenarios, twenty-five
@@ -120,7 +120,7 @@ BAR: Scenarios, assets, mobile
 NARRATION:
 Now the framework itself: eight areas, applied identically to every vendor, MRI Evolution included.
 
-One: fit to core processes. Write five to eight real scenarios from your own operation, and ask every vendor to demonstrate them with your sample data. Log an urgent reactive call, dispatch it, complete it on a mobile device, close it and report it. Set up a statutory planned maintenance schedule for a new asset type and generate a month of work. Show compliance across twenty sites. Give one client or business unit visibility of only their own sites. Scripted scenarios reveal far more than a standard demo.
+One: fit to core processes. Write five to eight real scenarios from your own operation, and ask every vendor to demonstrate them with your sample data. Take an urgent reactive call from first log to mobile completion and report. Set up statutory planned maintenance for a new asset type and generate a month of work. Show compliance across twenty sites. Give one client or business unit visibility of only their own sites. Scripted scenarios reveal far more than a standard demo.
 
 Two: the asset and location model. How flexible is the hierarchy, and how are asset types classified? Can it align with maintenance libraries such as SFG20? SFG20 publicly lists MRI Software as a digital partner; check partner lists for every platform you consider.
 
@@ -138,9 +138,9 @@ Four: reporting and analytics. Check built-in dashboards against your list of ma
 
 Five: integration. List every system the platform must talk to, from finance and HR to building management and IoT sensors, and ask for evidence of supported methods, with effort and cost.
 
-Six: self-service. If you're a service provider, client portals matter. MRI publicly describes MRI Evolution Reach as a client engagement portal; test equivalent capability everywhere, as we covered in the client portal video.
+Six: self-service. If you're a service provider, client portals matter. MRI publicly describes MRI Evolution Reach as a client engagement portal; test equivalent capability everywhere.
 
-Seven: security, hosting and assurance. Ask for hosting locations, certifications and evidence. MRI's G-Cloud listing, for example, states ISO 27001 certification and Cyber Essentials Plus. Make sure what you rely on is current, and covers the service you'll actually buy.
+Seven: security, hosting and assurance. Ask for hosting locations, certifications and evidence. MRI's G-Cloud listing, for example, states ISO 27001 certification and Cyber Essentials Plus. Check that they are current and cover the service you'll actually buy.
 
 Eight: total cost over five years, including licences per module, mobile users, implementation, migration, training, integrations and upgrades. Ask every vendor for a full, itemised view.
 QUESTION: Why five years and not the first-year price?
@@ -155,7 +155,7 @@ HEADING: Areas four to eight
 ## 09 The synthetic result
 BAR: The synthetic result
 NARRATION:
-Back to DEMO Community Trust. MRI Evolution and three anonymised alternatives, two CAFM-led and one IWMS-led, demonstrate the same six scripted scenarios with synthetic data: DEMO sites, ZZ postcodes and example dot invalid email addresses. Engineers test each mobile app in two real buildings.
+Back to DEMO Community Trust. MRI Evolution and three anonymised alternatives, two CAFM-led and one IWMS-led, demonstrate the same six scripted scenarios with synthetic data. Engineers test each mobile app in two real buildings.
 
 The illustrative weighted scores, out of five: Option A, CAFM only, three point four, with six months to value. Option B, CAFM plus targeted tools, four point zero, with eight months, and a five-year cost index of one hundred and twenty-five against one hundred for Option A. Option C, IWMS, three point eight, with fourteen months and a cost index of one hundred and seventy.
 
@@ -172,9 +172,9 @@ HEADING: Illustrative weighted scores
 ## 10 A fair process and checklist
 BAR: Fair process and checklist
 NARRATION:
-A fair process has a few habits. Involve the right people: helpdesk operators, planners, engineers, finance, IT, and a client representative if you serve clients. Take references from organisations similar to yours. Pilot if you can, because a short paid pilot on a few sites is worth more than any presentation. And plan data migration early, because moving data from the old system often decides the timeline more than configuration does. Profile the source data before you sign.
+A fair process has a few habits. Involve the right people: helpdesk operators, planners, engineers, finance, IT, and a client representative if you serve clients. Take references from organisations similar to yours. Run a short paid pilot if you can; it is worth more than any presentation. And plan data migration early, because it often decides the timeline more than configuration does. Profile the source data before you sign.
 
-Avoid four mistakes. Buying IWMS breadth you won't use, because unused modules still cost money and add complexity. Buying CAFM and expecting portfolio strategy. Judging on the demo, when your scenarios show your path. And ignoring data quality, because no platform fixes a poor asset register on its own.
+Avoid four mistakes. Buying IWMS breadth you won't use, which still costs money. Buying CAFM and expecting portfolio strategy. Judging on the demo, when your scenarios show your path. And ignoring data quality, because no platform fixes a poor asset register on its own.
 
 The checklist. Problems sized and classed as operational or strategic. Options defined. Weights signed off before demos. The same scripts and synthetic data for every vendor. Mobile tested in real buildings. Data routes and integrations confirmed in writing. Five-year costs itemised. Migration profiled. A review point in the calendar.
 SCREEN: check
@@ -187,7 +187,7 @@ HEADING: Selection checklist
 ## 11 Close
 BAR: Close
 NARRATION:
-To sum up. CAFM supports daily operations. IWMS adds strategic portfolio, lease, capital and sustainability capability. Many platforms, MRI Evolution included, span categories, so labels matter less than fit. Size your problems first, agree weights before demos, test every product against the same scenarios, compare five-year costs, and plan migration from the outset.
+To sum up. CAFM supports daily operations. IWMS adds strategic portfolio, lease, capital and sustainability capability. Many platforms, MRI Evolution included, span categories, so labels matter less than fit. Size your problems first, agree weights before demos, use the same scenarios for every product, and plan migration from the outset.
 
 The article and the full synthetic scenario are on the topic page at scaitechs.com, with links to every public source we used. Product capabilities, licensing and certifications change, so confirm for your release and your contract.
 

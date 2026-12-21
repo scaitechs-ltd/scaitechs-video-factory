@@ -3,13 +3,13 @@
 # episodes/_series/presenter_solution_architecture.json. Regenerate with tools/mas92_v3_build_all.py.
 import json
 EP = json.loads(r"""{
- "name": "MAS92_Ep00_v3.1",
- "narration": "MAS92_Ep00_Narration_v3.1",
- "version": "3.1",
+ "name": "MAS92_Ep00_v3.2",
+ "narration": "MAS92_Ep00_Narration_v3.2",
+ "version": "3.2",
  "date": "21 December 2026",
  "title": "The Series in Under 4 Minutes",
  "series_line": "Moving to Maximo Application Suite 9.2.",
- "source": "MAS92_Ep00_SceneCues_v3.1.md (narration word for word from MAS92_Ep00_Script_v2.1.md)",
+ "source": "MAS92_Ep00_SceneCues_v3.1.md (narration shortened 21 Dec 2026 to run under four minutes)",
  "hold": 20.0,
  "sources": {
   "script": "MAS92_Ep00_Script_v2.1.md",
@@ -37,7 +37,7 @@ EP = json.loads(r"""{
    "id": "01",
    "chapter": "Why this series",
    "bar": "Why this series",
-   "narration": "I'm {PRESENTER_NAME}, an AI-generated presenter. Ten episodes, one route: from Maximo 7.6.1 point two on ORACLE, to Maximo Application Suite nine point two on DB2, in the cloud. Here is the one thing to remember from each.",
+   "narration": "I'm {PRESENTER_NAME}, an AI-generated presenter. Ten episodes, one route: from Maximo 7.6.1.2 on ORACLE, to Maximo Application Suite 9.2 on DB2, in the cloud. Here is the one thing to remember from each.",
    "visual": {
     "kind": "multi",
     "scenes": [
@@ -63,7 +63,7 @@ EP = json.loads(r"""{
        }
       ],
       "start": "Ten episodes, one",
-      "end": "from Maximo 7.6.1"
+      "end": "from Maximo 7.6.1.2"
      },
      {
       "kind": "flow",
@@ -74,14 +74,14 @@ EP = json.loads(r"""{
        },
        {
         "t": "Maximo 7.6.1.2 on DB2",
-        "at": "two on ORACLE"
+        "at": "on ORACLE, to"
        },
        {
         "t": "Maximo Application Suite 9.2 on DB2",
-        "at": "point two on DB2"
+        "at": "on DB2, in"
        }
       ],
-      "start": "from Maximo 7.6.1",
+      "start": "from Maximo 7.6.1.2",
       "end": "Here is the"
      },
      {
@@ -129,7 +129,7 @@ EP = json.loads(r"""{
    "id": "02",
    "chapter": "Moving Maximo 7.6.1.2 from ORACLE to DB2",
    "bar": "Moving Maximo 7.6.1.2 from",
-   "narration": "Moving Maximo 7.6 point one point two from ORACLE to D B two. Change the database first, on the same release. What breaks go-live isn't the data copy; it's the ORACLE SQL stored as data in queries, conditions and scripts.",
+   "narration": "Moving Maximo 7.6.1.2 from ORACLE to DB2. Change the database first, on the same release. What breaks go-live isn't the data copy; it's the ORACLE SQL stored as data in queries, conditions and scripts.",
    "visual": {
     "kind": "multi",
     "scenes": [
@@ -172,7 +172,7 @@ EP = json.loads(r"""{
    "id": "03",
    "chapter": "BIRT and Cognos reports to DB2",
    "bar": "BIRT and Cognos reports to DB2",
-   "narration": "BIRT and Cognos reports to DB2. Every report data set is ORACLE SQL in disguise. Scan every design, rewrite what needs it, and compare report totals between the old and new systems.",
+   "narration": "BIRT and Cognos reports to DB2. Every report data set is ORACLE SQL in disguise. Scan every design, rewrite what needs it, and compare totals between old and new.",
    "visual": {
     "kind": "multi",
     "scenes": [
@@ -259,7 +259,7 @@ EP = json.loads(r"""{
    "id": "05",
    "chapter": "OpenShift, Azure and DB2 for Maximo teams",
    "bar": "OpenShift, Azure and DB2 for",
-   "narration": "OpenShift, Azure and DB2 for Maximo teams. The jobs stay the same; the tools change. Restarting a server becomes rolling a deployment, adding capacity becomes raising a replica count, and you never edit files inside a pod.",
+   "narration": "OpenShift, Azure and DB2 for Maximo teams. The jobs stay the same; the tools change. Restarting a server becomes rolling a deployment, and you never edit files inside a pod.",
    "visual": {
     "kind": "multi",
     "scenes": [
@@ -345,7 +345,7 @@ EP = json.loads(r"""{
    "id": "07",
    "chapter": "Choosing the Maximo database on AWS",
    "bar": "Choosing the Maximo database on",
-   "narration": "Choosing the Maximo database on AWS. Same engine, new home, is usually the lowest-risk path; a move to DB2 is a conversion project of its own. And AWS migration tools won't convert ORACLE or SQL SERVER to DB2 for you.",
+   "narration": "Choosing the Maximo database on AWS. Same engine, new home, is usually the lowest-risk path; a move to DB2 is a conversion project of its own. And AWS migration tools won't do that conversion for you.",
    "visual": {
     "kind": "multi",
     "scenes": [
@@ -414,7 +414,7 @@ EP = json.loads(r"""{
    "id": "08",
    "chapter": "Choosing the right platform",
    "bar": "Choosing the right platform",
-   "narration": "Choosing the right platform. There are two decisions, not one: the database engine, and where OpenShift runs. Each has its own costs and risks, so score them separately, then combine.",
+   "narration": "Choosing the right platform. There are two decisions, not one: the database engine, and where OpenShift runs. Each has its own costs, so score them separately, then combine.",
    "visual": {
     "kind": "multi",
     "scenes": [
@@ -466,7 +466,7 @@ EP = json.loads(r"""{
    "id": "09",
    "chapter": "Sizing on Azure",
    "bar": "Sizing on Azure",
-   "narration": "Sizing on Azure. Measure peak concurrent users on your own system, over a full business cycle, not named licences. Then size each server bundle from its own baseline, never from one blended number.",
+   "narration": "Sizing on Azure. Measure peak concurrent users on your own system, over a full business cycle, not named licences. Then size each server bundle from its own baseline.",
    "visual": {
     "kind": "multi",
     "scenes": [
@@ -625,7 +625,7 @@ EP = json.loads(r"""{
    "id": "12",
    "chapter": "Close and end card",
    "bar": "Close and end card",
-   "narration": "Start with discovery, then follow the route in order. Watch the full series, and read the guides on the SCAITECHS website; each one has the detail, the checklists and the worked examples behind these takeaways.",
+   "narration": "Start with discovery, then follow the route in order. Watch the full series, and read the guides on the SCAITECHS website for the detail, checklists and worked examples.",
    "visual": {
     "kind": "multi",
     "scenes": [

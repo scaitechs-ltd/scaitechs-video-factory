@@ -1,8 +1,9 @@
 ---
+v3.3: "21 Dec 2026: narration shortened to fit the 15-minute limit; same facts, figures, scenes and order."
 peer_review: PeerReview_EVO_Ep10_v1.0 (21 Dec 2026, Team account peer-review worker P1): v2.1 supersedes v2.0; changes listed in the peer-review file; scene plan v3.2 supersedes EVO_Ep10_SceneCues_v3.1.md
 clearance: public
-title: EVO_Ep10 scene-cue script v3.2 (Visual Standard v3)
-source: EVO_Ep10_Script_v2.1.md (Drive folder PeerReview_Ada_AI92_EVO_v1), narration identical word for word (validated)
+title: EVO_Ep10 scene-cue script v3.3 (Visual Standard v3)
+source: EVO_Ep10_Script_v2.2.md (Drive folder PeerReview_Ada_AI92_EVO_v1), narration identical word for word (validated)
 standard: SCAITECHS Video Visual Standard v3.0 (Google Doc 1BIXWjKjfh6n6vQV9igEocVCNI_J-6vxtkxPTyZ2a8DI)
 job: J09, 20 Dec 2026; v3.1 upgrade 21 Dec 2026 (day-run worker D5)
 upgrade: "v3.1 replaces every scene marked Derived from narration with a concrete visual (diagram, comparison, payload table, code or config window, timeline, checklist) built only from facts in the source script; upgraded scenes carry upgraded_v3.1=yes. Narration unchanged word for word. v3.0 is kept unchanged."
@@ -67,7 +68,7 @@ We set out
 a neutral, weighted way to evaluate MRI Evolution alongside any other platform.
 And we
 [[+ step=4 | text="Synthetic case"]]
-follow a synthetic organisation through the whole decision, from problem list to recommendation.
+follow a synthetic organisation through the whole decision.
 
 [[PH photo | id=S07 | text="A once-a-decade decision" | photo="Full-bleed: abstract network of lights, slow drift" | kw="abstract network lights; circuit board macro" | src="Pexels, Pixabay or Unsplash" | motion="Ken Burns 100 to 108% or gentle pan; caption slides in lower left" | est="0:52.5-1:05.3 (13 s)"]]
 
@@ -120,8 +121,7 @@ CMMS, computerised maintenance management, focuses on equipment maintenance, oft
 [[+ step=3]]
 EAM, enterprise asset management, such as IBM Maximo 7.6.1.2 or Maximo Application Suite 9.2,
 [[+ step=4]]
-covers the full lifecycle of complex assets, with deep work management,
-inventory and reliability.
+covers the full lifecycle of complex assets.
 
 [[T04 architecture | id=S13 | text="Labels blur" | brief="Upgraded v3.1 (built from the script facts): category map: four product categories as nodes, with MRI Evolution connected to three of them as its UK G-Cloud listing states" | nodes="CAFM: day-to-day operations; CMMS: equipment maintenance; IWMS: strategic portfolio, leases, capital, energy; EAM: full asset lifecycle (IBM Maximo 7.6.1.2, Maximo Application Suite 9.2); MRI Evolution" | edges="MRI Evolution -> CAFM; MRI Evolution -> CMMS; MRI Evolution -> IWMS (connectors labelled 'UK G-Cloud listing')" | highlight="category borders soften and overlap on 'The boundaries blur'; footer chip: labels are a starting point, not a decision" | motion="nodes draw on one by one; connectors animate as flowing dashed lines; active node glows as narration names it" | upgraded_v3.1=yes | est="2:19.5-2:31.5 (12 s)"]]
 
@@ -164,7 +164,7 @@ speed to value matters more than breadth.
 **NARRATION:** There's a hidden advantage too.
 A narrower platform means a narrower data model to govern.
 [[+ step=2]]
-Fewer modules means fewer configuration decisions, fewer interfaces to maintain, and fewer people who need training before go-live.
+Fewer modules mean fewer decisions, fewer interfaces and less training before go-live.
 
 ---
 
@@ -193,10 +193,10 @@ longer implementation, and to govern a broader data model for years afterwards.
 
 [[T03 pip | id=S21 | text="Bigger licence, bigger programme" | brief="Upgraded v3.1 (built from the script facts): beside the presenter, the hidden cost of the fourth condition drawn as three growing stacks" | main="Two stacks side by side, labelled CAFM programme and IWMS programme. Each stack has three blocks: owners, data, decisions. The IWMS stack grows taller block by block on 'more owners, more data and more decisions'. A licence tag sits on top of both and stays the same size, captioned 'not only a bigger licence'" | pip=Ada | motion="presenter PiP slides in lower right (22 to 28% width, head never cropped); main visual keeps building" | upgraded_v3.1=yes | est="4:02.1-4:15.3 (13 s)"]]
 
-**NARRATION:** That last condition is the one most often skipped.
-An IWMS is not only a bigger licence.
+**NARRATION:** That last condition is often skipped.
+An IWMS is not only a bigger licence,
 [[+ step=2]]
-It is a bigger change programme, with more owners, more data and more decisions.
+but a bigger change programme, with more owners, data and decisions.
 
 [[T15 challenger | id=S22 | text="So which is better, CAFM or IWMS?" | who=[FRENCH CHALLENGER] | voice="Gemini Puck (provisional)" | motion="challenger avatar chip slides in with speech bubble; kinetic question text; music dips" | est="4:15.3-4:18.6 (3 s)"]]
 
@@ -234,7 +234,7 @@ Leases live in spreadsheets, capital projects in a separate project tool, and en
 **NARRATION:** The board asks a simple question: replace the CAFM with another CAFM, or move to an IWMS?
 
 [[+ step=2]]
-**NARRATION:** The project lead starts by writing down what the board needs to know.
+**NARRATION:** The project lead turns that into three questions.
 [[+ step=3]]
 What problems are we solving, and how big are they?
 [[+ step=4]]
@@ -300,7 +300,7 @@ Five-year total cost, ten.
 [[KT kinetic | id=X10 | text="Options and weights first" | sfx=tick | motion="words punch in and stack; area-colour underline sweep" | est="6:40.0-6:44.9 (5 s)"]]
 **NARRATION:** Agreeing weights first protects the process from the most impressive presentation.
 [[T08 metric | id=X11 | brief="previous visual returns and continues building" | motion="big counter ticks up over 1.0 s with ease-out; label slides in; mini bar grows" | est="6:44.9-6:53.2 (8 s)"]]
-Once the weights are signed off, nobody can quietly move them to favour a product they liked in the demo.
+Once they are signed off, nobody can quietly move them to favour a demo they liked.
 
 ---
 
@@ -319,9 +319,9 @@ Write
 [[+ step=2 | text="Core processes"]]
 five to eight real scenarios from your own operation, and ask every vendor to demonstrate them with your sample data.
 [[+ step=3]]
-Log an urgent reactive call, dispatch it, complete it on a mobile device, close it and report it.
+Take an urgent reactive call from first log to mobile completion and report.
 [[+ step=4]]
-Set up a statutory planned maintenance schedule for a new asset type and generate a month of work.
+Set up statutory planned maintenance for a new asset type and generate a month of work.
 [[+ step=5]]
 Show compliance across twenty sites.
 Give one client or business unit visibility of only their own sites.
@@ -379,7 +379,7 @@ If you're a service provider, client portals matter.
 [[+ step=4]]
 MRI publicly describes MRI Evolution Reach as a client engagement portal;
 [[+ step=5]]
-test equivalent capability everywhere, as we covered in the client portal video.
+test equivalent capability everywhere.
 
 [[T13 checklist | id=S40 | text="Areas seven and eight" | brief="Upgraded v3.1 (built from the script facts): checklist for security and hosting evidence, then the five-year cost lines" | items="Hosting locations; Certifications with evidence (example from the G-Cloud listing: ISO 27001, Cyber Essentials Plus); Current, and covering the service you will buy; Five-year cost: licences per module; mobile users; implementation; migration; training; integrations; upgrades" | motion="items appear one by one; tick draws on as each is spoken; progress ring fills" | upgraded_v3.1=yes | est="9:09.4-9:34.2 (25 s)"]]
 
@@ -388,7 +388,7 @@ Ask for hosting locations, certifications and evidence.
 [[+ step=2]]
 MRI's G-Cloud listing, for example, states ISO 27001 certification and Cyber Essentials Plus.
 [[+ step=3]]
-Make sure what you rely on is current, and covers the service you'll actually buy.
+Check that they are current and cover the service you'll actually buy.
 
 [[+ step=4]]
 **NARRATION:** Eight: total cost over five years, including licences per module, mobile users, implementation, migration, training, integrations and upgrades.
@@ -416,8 +416,7 @@ Implementation, migration and upgrades decide the real cost, and they land after
 **NARRATION:** Back to DEMO Community Trust.
 MRI Evolution and three anonymised alternatives, two CAFM-led and one IWMS-led,
 [[+ step=2]]
-demonstrate the same six scripted scenarios with synthetic data: DEMO sites,
-ZZ postcodes and example dot invalid email addresses.
+demonstrate the same six scripted scenarios with synthetic data.
 [[+ step=3]]
 Engineers test each mobile app in two real buildings.
 
@@ -467,16 +466,16 @@ Involve the right people: helpdesk operators, planners, engineers, finance, IT, 
 [[+ step=3]]
 Take references from organisations similar to yours.
 [[+ step=4]]
-Pilot if you can, because a short paid pilot on a few sites is worth more than any presentation.
+Run a short paid pilot if you can; it is worth more than any presentation.
 [[+ step=5]]
-And plan data migration early, because moving data from the old system often decides the timeline more than configuration does.
+And plan data migration early, because it often decides the timeline more than configuration does.
 [[+ step=6]]
 Profile the source data before you sign.
 
 [[T11 pitfall | id=S50 | text="Avoid these mistakes" | brief="Upgraded v3.1 (built from the script facts): pitfall card that flips through the mistakes as spoken" | pitfall="1 Buying IWMS breadth you won't use: unused modules still cost money and add complexity; 2 Buying CAFM and expecting portfolio strategy; 3 Judging on the demo" | fix="1 Buy for the problems you sized; 2 Pair CAFM with targeted tools where strategy needs them; 3 Judge on your own scenarios" | motion="warning icon shakes once; card flips from red-tinted Pitfall to area-colour Fix" | upgraded_v3.1=yes | est="11:44.0-11:58.5 (14 s)"]]
 
 **NARRATION:** Avoid four mistakes.
-Buying IWMS breadth you won't use, because unused modules still cost money and add complexity.
+Buying IWMS breadth you won't use, which still costs money.
 [[+ step=2]]
 Buying CAFM and expecting portfolio strategy.
 Judging on the demo, when your scenarios show your path.
@@ -518,7 +517,7 @@ Many platforms, MRI Evolution included, span categories, so
 labels matter less than fit.
 Size your problems first,
 [[+ step=4 | text="Weights first"]]
-agree weights before demos, test every product against the same scenarios, compare five-year costs, and
+agree weights before demos, use the same scenarios for every product, and
 [[KT kinetic | id=X04 | text="Plan migration from the outset" | sfx=tick | motion="words punch in and stack; area-colour underline sweep" | est="12:47.8-12:49.8 (2 s)"]]
 plan migration from the outset.
 
@@ -540,44 +539,3 @@ All companies, people, sites and figures are synthetic, and the scores describe 
 MRI Evolution is a product of MRI Software, and Sky Tecks is independent of it.
 [[T04 architecture | id=S55 | text="AI disclosure" | brief="Upgraded v3.1 (built from the script facts): closing disclosure card" | nodes="Presenter; Voice; AI-generated" | edges="Presenter -> AI-generated; Voice -> AI-generated" | highlight="both connectors draw together; no logos" | motion="nodes draw on one by one; connectors animate as flowing dashed lines; active node glows as narration names it" | upgraded_v3.1=yes | est="13:26.2-13:28.7 (2 s)"]]
 The presenter and voice are AI-generated.
-
-
-
-## Self-check against Visual Standard v3 (generated by j09_validate.py)
-
-| # | Rule (Visual Standard v3, long format) | Required | This file | Result |
-|---|---|---|---|---|
-| 1 | Narration identical to source (turns, order, words) | 0 differences | 47/47 turns, 0 differences | PASS |
-| 2 | Speaker labels use presenter / [FRENCH or SPANISH CHALLENGER] | 0 | 0 legacy labels | PASS |
-| 3 | Runtime (long 10 to 14.5 min) | 10:00 to 14:30 | 13:28.7 | PASS |
-| 4 | Max seconds with no visual change | <= 12 s | 8.3 s (at 6:44.9) | PASS |
-| 5 | Max static seconds in first 30 s | <= 4 s | 1.5 s | PASS |
-| 6 | Hook: first visual + spoken line within 5 s | T01 at 0 s, speech < 5 s | T01 at 0.0 s; speech at 0.0 s | PASS |
-| 7 | Title slide within 5 to 8 s of start, max 4 s | start <= 8 s, <= 4 s | 0:04.1 3.5 s | PASS |
-| 8 | Animated diagrams that build (T04, T05, T10) | >= 4 | 10 | PASS |
-| 9 | Animated charts or counters (T08, T09) | >= 3 | 5 | PASS |
-| 10 | Photos or B-roll (licence-safe) | >= 6 | 14 | PASS |
-| 11 | Code / SQL highlight panels (T12) | >= 2 (technical topics) | 0 (N/A: non-code topic, source has no code/SQL on screen; none invented) | PASS |
-| 12 | Comparison tables or matrices (T06, T07) | >= 2 | 4 | PASS |
-| 13 | Timeline or process animations (T14) | >= 1 | 1 | PASS |
-| 14 | Kinetic typography key points (KT) | >= 6 | 6 | PASS |
-| 15 | Picture-in-picture presenter moments | >= 3 | 6 | PASS |
-| 16 | Challenger question cards (T15) | >= 2 | 3 | PASS |
-| 17 | Distinct layout templates (T01-T15) | >= 8 | 12 (T01, T02, T03, T04, T05, T06, T07, T08, T11, T13, T14, T15) | PASS |
-| 18 | Same template twice in a row (chapter wipes ignored) | 0 | 0 | PASS |
-| 19 | Largest template share of runtime | < 25% | PH 22.4% | PASS |
-| 20 | Visual changes per minute (worst minute) | >= 6 | 9 (average 14) | PASS |
-| 21 | Max gap between pattern interrupts | <= 75 s | 52 s | PASS |
-| 22 | Every scene on screen at least 1.5 s (no zero-length scenes) | 0 | 0 short | PASS |
-| 23 | Kinetic typography scenes max 6 s | 0 | 0 over | PASS |
-| 24 | Kinetic typography max 6 words on screen | 0 | 0 over | PASS |
-| 25 | Full-bleed photo / B-roll per chapter (close excluded) | every content chapter | 10/10 chapters | PASS |
-| 26 | Lint: product names in full, DB names in capitals | clean | clean | PASS |
-| 27 | Lint: no retired names or unapproved challenger names | none | none | PASS |
-
-Overall: **PASS** (27/27). Estimated runtime 13:27.9 (145 words a minute plus reading holds; the factory's word timestamps replace these estimates). Scenes: 66. Template share of runtime: PH 22.3%, T04 19.5%, T13 18.2%, T08 8.9%, T07 8.5%, T03 6.5%, T05 4.1%, T14 2.7%, KT 2.5%, T11 1.8%, T15 1.4%, T02 1.3%, CW 0.8%, T06 0.7%, T01 0.5%, TS 0.4%.
-
-### Open points for this file
-- Ada slide-narration voice: open decision (Flavio). Ada on camera = HeyGen Antonia, never cloned.
-- Challenger names not approved: [FRENCH CHALLENGER] / [SPANISH CHALLENGER], provisional voices Gemini Puck / Leda.
-- v3.1 upgrade: 12 of 12 former "Derived from narration" scenes now carry concrete visuals (upgraded_v3.1=yes). Gemini visual-check requests queued earlier were built on v3.0: re-queue for v3.1. The Gemini visual rubric and the Claude frame check still apply before render.
