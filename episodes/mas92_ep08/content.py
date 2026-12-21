@@ -1,194 +1,1123 @@
-# Episode 8 content: Sizing Maximo Application Suite 9.2 on Azure.
-# Source of truth: Guide08_Azure_Sizing_Resources_Maximo_MAS92 v1.1 (scaitechs.com, Guides).
-# Narration = captions. Items the guide marks "to be confirmed" are left out or phrased as "confirm with IBM".
-from series_mas92_extra import add_disclaimer, ep_meta, title_sec, end_sec, fits_visual
-
-EP = ep_meta(8, "Guide 08 'Sizing Maximo Application Suite 9.2 on Azure' v1.1 (scaitechs.com, Guides)", version="1.2", narration="1.1")
-EP["sections"] = [
- title_sec(8),
-
- {"id": "01", "chapter": "Hook", "narration":
-  "How big should the cluster be? The tempting answer is to copy the old hardware list. "
-  "That leads to oversized clusters for small estates, and undersized ones where the old servers were already saturated. "
-  "This episode shows a better way for Azure: measure the workload you have, translate it into pods, nodes and storage, then measure again after you move.",
-  "visual": {"kind": "flow", "heading": "Measure, translate, measure again", "nodes": [
-     {"t": "Not the hardware list", "b": "Over-sized or under-sized clusters", "s": "red", "at": "copy the old hardware list"},
-     {"t": "Measure", "b": "The workload you have", "at": "measure the workload you have"},
-     {"t": "Translate", "b": "Pods, nodes and storage", "s": "blue", "at": "translate it into pods"},
-     {"t": "Measure again", "b": "After you move", "s": "green", "at": "measure again after you move"}]}},
-
- {"id": "02", "chapter": "Where This Episode Fits", "bar": "Where it fits", "narration":
-  "Here is where this episode fits. On the left is on-premises Maximo 7.6, whose workload we measure. "
-  "In the middle is the migration path, where resources are sized, tested and right-sized. On the right is Maximo Application Suite 9.2 on Azure. "
-  "This episode covers sizing for Oracle, DB2 and SQL Server estates moving to Azure.",
-  "visual": fits_visual(1, "This episode: sizing on Azure", "Baseline · server bundles · requests and limits · worker nodes · storage · database · right-sizing",
-                        "On the left is on-premises Maximo 7.6", "In the middle is the migration path", "On the right is Maximo Application Suite 9.2", "This episode covers sizing")},
-
- {"id": "03", "chapter": "Starting Point", "narration":
-  "Three facts set the starting point. The source must be Maximo 7.6.0.10, 7.6.1.2 or 7.6.1.3, so an older estate needs an intermediate step, which changes the baseline. "
-  "The database platform cannot change during the upgrade, so the target engine is decided by the source engine. "
-  "And the architecture changes. Maximo 7.6 ran as an EAR on WebSphere, usually split into user interface, cron, integration and report clusters. "
-  "Manage 9.2 runs as server bundles on Red Hat OpenShift, each with its own pod count. "
-  "On top sit components that did not exist before: Suite Core, the licensing service, MongoDB and the operators. They add a fixed overhead.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "The starting point", "end": "And the architecture changes", "cols": 2, "items": [
-       {"t": "Supported source", "b": "7.6.0.10 · 7.6.1.2 · 7.6.1.3, or an intermediate step first", "s": "amber", "at": "The source must be"},
-       {"t": "Same engine", "b": "The source decides the target engine", "s": "red", "at": "the target engine is decided"}]},
-     {"kind": "cards", "heading": "Manage server bundles", "start": "And the architecture changes", "cols": 3, "items": [
-       {"t": "ui", "b": "User interface", "s": "blue", "at": "Manage 9.2 runs as server bundles"},
-       {"t": "cron", "b": "Background jobs and cron tasks", "s": "blue", "at": "Manage 9.2 runs as server bundles"},
-       {"t": "mea", "b": "Integration and web services", "s": "blue", "at": "Manage 9.2 runs as server bundles"},
-       {"t": "report", "b": "Reporting", "s": "blue", "at": "Manage 9.2 runs as server bundles"},
-       {"t": "standalonejms", "b": "JMS servers for integration queues", "at": "Manage 9.2 runs as server bundles"},
-       {"t": "Fixed overhead", "b": "Suite Core · licensing · MongoDB · operators", "s": "amber", "at": "They add a fixed overhead"}]}]}},
-
- {"id": "04", "chapter": "Measure Before You Size", "bar": "Measure first", "narration":
-  "Measure for at least four weeks, and make sure the window includes the business peaks. "
-  "Month-end close, Monday morning start of shift, large preventive maintenance runs, and integration bursts are typical. "
-  "Capture concurrency, not licences. A simple job can count the rows in MAXSESSION every five minutes, and keep the history. "
-  "Count cron tasks and escalations, integration messages per hour, report runs per hour, and the attachment volume and growth. "
-  "On the application servers, capture heap after garbage collection, threads and CPU for each type of JVM. "
-  "On the database, capture the engine's own baseline, the top 20 SQL statements, and 95th percentile I/O and latency.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "Capture window", "end": "Capture concurrency, not licences", "cols": 2, "items": [
-       {"t": "At least four weeks", "b": "Including the peaks", "s": "navy", "at": "Measure for at least four weeks"},
-       {"t": "Typical peaks", "b": "Month-end · Monday morning · PM runs · integration bursts", "s": "amber", "at": "Month-end close"}]},
-     {"kind": "check", "heading": "What to capture", "start": "Capture concurrency, not licences", "items": [
-       {"t": "Concurrent sessions every five minutes", "at": "count the rows in MAXSESSION"},
-       {"t": "Cron, escalations, messages, report runs, attachments", "at": "Count cron tasks"},
-       {"t": "Heap after GC, threads, CPU per JVM type", "at": "capture heap after garbage collection"},
-       {"t": "Database baseline, top 20 SQL, 95th percentile I/O", "at": "capture the engine's own baseline"}]}]}},
-
- {"id": "05", "chapter": "From Workloads to Bundles", "bar": "Workloads to bundles", "narration":
-  "Now map each measured workload to a bundle. User interface JVMs become the ui bundle, sized by peak concurrent users. "
-  "Cron JVMs become the cron bundle, sized by cron tasks, escalations and preventive maintenance runs. "
-  "Integration JVMs become the mea bundle, sized by messages per peak hour. "
-  "Report JVMs become the report bundle, and the old messaging engine becomes the standalonejms bundle. "
-  "IBM's performance guidance is to isolate these workloads on different bundles in production. "
-  "Keep the all-in-one bundle for small or non-production environments. "
-  "Users per ui pod is the most sensitive assumption in the whole exercise. "
-  "IBM's performance team publishes reference figures of roughly 50 to 75 users per Manage user interface pod for a standard workload, and 30 to 40 for heavy work order or scheduling use. Confirm they still hold for 9.2. "
-  "Start from the users per user interface JVM you measured on premises, and validate with a load test.",
-  "visual": {"kind": "window", "title": "Mapping workloads to server bundles", "rows": [
-     {"t": "UI cluster JVMs  →  ui", "b": "Peak concurrent users ÷ users per pod, plus spare", "at": "User interface JVMs become the ui bundle"},
-     {"t": "Cron cluster JVMs  →  cron", "b": "Cron tasks, escalations, PM generation", "at": "Cron JVMs become"},
-     {"t": "Integration JVMs  →  mea", "b": "Messages per peak hour, web service calls", "at": "Integration JVMs become"},
-     {"t": "Report JVMs  →  report;  SIB  →  standalonejms", "b": "Report runs per hour; queue depth and throughput", "at": "Report JVMs become"}],
-     "side": [
-       {"t": "Isolate workloads", "b": "Separate bundles in production; all-in-one for small or test", "s": "green", "at": "isolate these workloads"},
-       {"t": "Users per ui pod", "b": "IBM reference: 50 to 75 standard, 30 to 40 heavy. Start from measured users per UI JVM", "s": "amber", "at": "Users per ui pod is the most sensitive"}],
-     "note": "Mock-up, synthetic"}},
-
- {"id": "06", "chapter": "Requests, Limits and Heap", "bar": "Requests and heap", "narration":
-  "Kubernetes schedules pods by their requests, and constrains them by their limits. "
-  "Requests decide how many pods fit on a node, and therefore how many worker nodes you need. Set them close to measured usage at peak. "
-  "Limits cap what a pod can burst to. Low requests copied from samples overpack nodes and cause starvation at peak. "
-  "On heap, IBM notes that without an explicit maximum, the JVM uses 75 percent of container memory. "
-  "A practical approach: take the peak heap after garbage collection, add 30 to 50 percent, and size the pod memory limit so that 75 percent of it covers that figure. "
-  "Then set the memory request equal to, or close to, the limit. Memory, unlike CPU, cannot be throttled, so an overcommitted node kills pods.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "Requests and limits", "end": "On heap, IBM notes", "cols": 3, "items": [
-       {"t": "Requests", "b": "Decide packing and node count: near measured peak", "s": "blue", "at": "Requests decide how many pods"},
-       {"t": "Limits", "b": "Cap the burst", "at": "Limits cap what a pod"},
-       {"t": "Sample values", "b": "Too low: overpacked nodes", "s": "red", "at": "Low requests copied from samples"}]},
-     {"kind": "flow", "heading": "Sizing the heap and the pod", "start": "On heap, IBM notes", "nodes": [
-       {"t": "Default heap", "b": "75% of container memory without an explicit maximum", "at": "the JVM uses 75 percent"},
-       {"t": "Peak heap after GC", "b": "Measured on premises", "at": "take the peak heap"},
-       {"t": "Add 30 to 50%", "b": "Headroom and nursery", "at": "add 30 to 50 percent"},
-       {"t": "Memory request ≈ limit", "b": "Memory cannot be throttled", "s": "amber", "at": "set the memory request equal"}]}]}},
-
- {"id": "07", "chapter": "Worker Nodes: A Worked Example", "bar": "Worker nodes", "narration":
-  "The guide sizes a synthetic water company at three sizes: 100, 500 and 2,000 peak concurrent users. "
-  "Workers spread across three zones, with at least two per zone, plus one spare node. "
-  "The small case needs six Standard_D16s_v5 workers. It is floor-bound: the minimum of six, not the workload, sets the size. "
-  "The medium case needs nine Standard_D16s_v5 workers, and it is memory-bound. "
-  "The large case needs nine Standard_D32s_v5 workers. Its CPU limits add up to about 1.37 times the allocatable CPU. "
-  "That is acceptable, because not all pods burst at once, but it must be watched in production. "
-  "Use separate machine sets for Manage and in-cluster DB2, so they cannot starve each other.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "cards", "heading": "Worked example: three sizes (synthetic)", "end": "That is acceptable", "items": [
-       {"t": "Small · 100 users", "b": "6 × Standard_D16s_v5 · floor-bound", "at": "The small case"},
-       {"t": "Medium · 500 users", "b": "9 × Standard_D16s_v5 · memory-bound", "at": "The medium case"},
-       {"t": "Large · 2,000 users", "b": "9 × Standard_D32s_v5 · CPU limits ≈ 1.37 × allocatable", "s": "amber", "at": "The large case"}],
-      "note": "Three zones, at least two workers per zone, plus one spare"},
-     {"kind": "cards", "heading": "Rules of thumb", "start": "That is acceptable", "cols": 2, "items": [
-       {"t": "Watch limit overcommit", "b": "Not all pods burst at once", "s": "amber", "at": "That is acceptable"},
-       {"t": "Separate machine sets", "b": "Manage and Db2u cannot starve each other", "s": "green", "at": "Use separate machine sets"}]}]}},
-
- {"id": "08", "chapter": "Storage on Azure", "narration":
-  "Storage needs both types. Single-writer block storage comes from Azure managed disks, usually Premium SSD. "
-  "Shared storage comes from Azure Files Premium over NFS. Do not use Azure Blob storage with CSI drivers, because it lacks hard-link support. "
-  "Plan at least 300 gigabytes of operating system disk per worker. "
-  "Attachments, build archives and DB2 metadata and backups go on shared storage. MongoDB, Kafka and DB2 data and logs go on block storage. "
-  "Azure Files Premium is billed on provisioned capacity, so size the attachment share from the baseline volume plus growth.",
-  "visual": {"kind": "cards", "heading": "Storage classes on Azure", "cols": 3, "items": [
-     {"t": "Block: Premium SSD", "b": "MongoDB · Kafka · DB2 data and logs", "s": "blue", "at": "Single-writer block storage"},
-     {"t": "Shared: Azure Files NFS", "b": "Attachments · build archives · DB2 metadata and backups", "s": "blue", "at": "Shared storage comes from"},
-     {"t": "Avoid Blob CSI", "b": "No hard links", "s": "red", "at": "Do not use Azure Blob"},
-     {"t": "300 GB per worker", "b": "Operating system disk", "at": "300 gigabytes"},
-     {"t": "Provisioned capacity", "b": "Size attachments from baseline plus growth", "s": "amber", "at": "billed on provisioned capacity"}]}},
-
- {"id": "09", "chapter": "Database Sizing per Engine", "bar": "Database sizing", "narration":
-  "The database method is the same for every engine. CPU: peak cores used, divided by a target utilisation such as 60 percent, multiplied by growth. "
-  "Memory: the current cache plus an uplift, with a floor per virtual CPU. "
-  "Storage: current size compounded by growth, plus room for the upgrade itself, because activation upgrades the schema. "
-  "I/O: the 95th percentile peak plus headroom. On Azure, the virtual machine size caps total I/O, however many disks you attach. "
-  "Latency: keep the primary database in the same region, and ideally the same zone, as the Manage pods, with round trips under 10 milliseconds. "
-  "Two engine notes. For Oracle, a constrained virtual CPU size can avoid doubling the licence count. "
-  "And on managed tiers, log write throughput often hits its limit before CPU does.",
-  "visual": {"kind": "multi", "scenes": [
-     {"kind": "flow", "heading": "One method for every engine", "end": "Two engine notes", "nodes": [
-       {"t": "CPU", "b": "Peak cores ÷ 60% target × growth", "at": "CPU: peak cores used"},
-       {"t": "Memory", "b": "Cache plus uplift; floor per vCPU", "at": "Memory: the current cache"},
-       {"t": "Storage", "b": "Growth plus upgrade room", "at": "Storage: current size"},
-       {"t": "I/O", "b": "95th percentile plus headroom; VM caps", "s": "amber", "at": "I/O: the 95th percentile"},
-       {"t": "Latency", "b": "Same region and zone · under 10 ms", "s": "green", "at": "Latency: keep the primary database"}]},
-     {"kind": "cards", "heading": "Engine notes", "start": "Two engine notes", "cols": 2, "items": [
-       {"t": "Oracle licences", "b": "Constrained vCPU sizes", "s": "amber", "at": "For Oracle, a constrained"},
-       {"t": "Managed tiers", "b": "Log write throughput limits first", "s": "amber", "at": "log write throughput"}]}]}},
-
- {"id": "10", "chapter": "Measure After You Move", "bar": "Measure after", "narration":
-  "Sizing is a hypothesis until you measure after the move. Put platform and database monitoring in place before load testing. "
-  "Run load tests at peak, soak tests, and failure tests against agreed service level objectives. A useful target is that a standard transaction completes in two seconds or less. "
-  "Compare the top 20 SQL statements with the baseline, and re-run that list after every engine or schema change. "
-  "Review sizing monthly for the first quarter, and only then buy reservations for the steady state.",
-  "visual": {"kind": "flow", "heading": "Measure after you move", "nodes": [
-     {"t": "Monitoring first", "b": "Platform and database", "at": "Put platform and database monitoring"},
-     {"t": "Load, soak, failure", "b": "Against agreed objectives", "s": "blue", "at": "Run load tests at peak"},
-     {"t": "Top 20 SQL", "b": "Compared with the baseline", "at": "Compare the top 20"},
-     {"t": "Right-size monthly", "b": "Then reserve the steady state", "s": "green", "at": "Review sizing monthly"}]}},
-
- {"id": "11", "chapter": "Top Risks", "narration":
-  "The top risks are worth repeating. Sizing from the hardware inventory instead of the workload. Ignoring an intermediate upgrade step. "
-  "Planning a database platform change inside the upgrade. Low requests copied from samples. "
-  "Virtual machine I/O caps overlooked. Unsupported services, such as Azure SQL Database or Cosmos DB. "
-  "And attachment storage discovered late.",
-  "visual": {"kind": "cards", "heading": "Top risks", "cols": 3, "items": [
-     {"t": "Hardware, not workload", "b": "Measure instead", "s": "red", "at": "Sizing from the hardware inventory"},
-     {"t": "Intermediate step ignored", "b": "Changes baseline and timeline", "s": "amber", "at": "Ignoring an intermediate"},
-     {"t": "Platform change in the upgrade", "b": "Not supported", "s": "red", "at": "Planning a database platform change"},
-     {"t": "Sample requests", "b": "Overpacked nodes", "s": "amber", "at": "Low requests copied"},
-     {"t": "VM I/O caps", "b": "Performance plateaus", "s": "amber", "at": "Virtual machine I/O caps"},
-     {"t": "Unsupported services", "b": "Azure SQL Database, Cosmos DB", "s": "red", "at": "Unsupported services"}]}},
-
- {"id": "12", "chapter": "Checklist", "narration":
-  "Here is a short checklist. Source version confirmed, with any intermediate step planned. Four-week capture window including month-end. "
-  "Concurrency sampler running. IBM sizing calculator run and reconciled with your own model. "
-  "Bundles mapped, with users per pod justified. Node count respecting two workers per zone, plus one spare. "
-  "Database support and licence position confirmed. And a right-sizing review booked for each month of the first quarter.",
-  "visual": {"kind": "check", "heading": "Checklist", "items": [
-     {"t": "Source version and any intermediate step", "at": "Source version confirmed"},
-     {"t": "Four-week capture including month-end", "at": "Four-week capture window"},
-     {"t": "Concurrency sampler running", "at": "Concurrency sampler running"},
-     {"t": "IBM calculator reconciled with own model", "at": "IBM sizing calculator"},
-     {"t": "Bundles mapped; users per pod justified", "at": "Bundles mapped"},
-     {"t": "Two workers per zone, plus one spare", "at": "Node count respecting"},
-     {"t": "Database support and licences confirmed", "at": "Database support and licence"},
-     {"t": "Monthly right-sizing, first quarter", "at": "right-sizing review"}]}},
-
- end_sec("13", 8,
-  "Read the full guide, with the sizing workbook and the worked example, at www.scaitechs.com, in Guides. "
-  "Next in the series, episode nine: sizing Maximo Application Suite 9.2 on AWS. Subscribe to follow the series. Thanks for watching.",
-  title="Sizing Maximo Application Suite 9.2 on Azure"),
-]
-add_disclaimer(EP)
+# Generated by tools/mas92_v3_from_scenecues.py from the final scene plan (remake v3, 21 Dec 2026). Do not hand-edit narration:
+# it is the scene plan's narration word for word, in written caption form; {PRESENTER_NAME} comes from
+# episodes/_series/presenter_solution_architecture.json. Regenerate with tools/mas92_v3_build_all.py.
+import json
+EP = json.loads(r"""{
+ "name": "MAS92_Ep08_v3.1",
+ "narration": "MAS92_Ep08_Narration_v3.1",
+ "version": "3.1",
+ "date": "21 December 2026",
+ "title": "Sizing Maximo Application Suite 9.2 on Azure",
+ "series_line": "Moving to Maximo Application Suite 9.2.",
+ "source": "MAS92_Ep08_SceneCues_v3.1.md (narration word for word from MAS92_Ep08_Script_v2.3.md)",
+ "hold": 20.0,
+ "sources": {
+  "script": "MAS92_Ep08_Script_v2.3.md",
+  "script_drive_id": "1K15FKM7iWjI06-DddQEwcpUDa4XqNd-T",
+  "scene_plan": "MAS92_Ep08_SceneCues_v3.1.md",
+  "scene_plan_drive_id": "1NrlecxpbPRGi9yKOdVi3mKVOqBjnKpDT",
+  "short_reel": "MAS92_Ep08_ShortReel_v1.1.md",
+  "publish_sheet": "MAS92_Ep08_Publish_v1.3.md",
+  "index": "INDEX_PeerReview_Mark_MAS92_v1.0.md (1OchvUx8MG_IP_Cm6XGXUQm06K2X4n1qs)"
+ },
+ "sections": [
+  {
+   "id": "00",
+   "chapter": "Size the workload, not the hardware",
+   "bar": "Size the workload, not the",
+   "narration": "I'm {PRESENTER_NAME}, an AI-generated presenter, and this is Moving to Maximo Application Suite 9.2. The most common sizing mistake is to copy the old servers. Six application servers on four eight-core machines tells you what was bought, but it doesn't tell you what's needed. Size from the workload instead: concurrent users, transactions, integration messages, reports and database input and output, measured for at least four weeks, including month end and your known peaks. And remember the engine is already decided. The upgrade keeps the database platform, so an ORACLE estate goes to ORACLE on Azure, a DB2 estate to DB2, and a SQL SERVER estate to SQL SERVER. Can't we just run IBM's sizing calculator and be done with it? Use it, and cross-check it. A calculator needs good inputs, and the inputs are exactly what this episode is about. Every figure you'll see is from a synthetic medium estate, and the per-pod capacities are planning values to replace with your own load test.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Size the workload, not the hardware",
+      "items": [
+       {
+        "t": "Don't copy the old servers.",
+        "s": "blue"
+       }
+      ],
+      "end": "Moving to Maximo",
+      "start": "start"
+     },
+     {
+      "kind": "title",
+      "kicker": "Moving to Maximo Application Suite 9.2",
+      "title": "Sizing Maximo Application Suite 9.2 on Azure",
+      "subtitle": "SCAITECHS LTD · Data Analytics, Engineering and Solution Architecture",
+      "start": "Moving to Maximo",
+      "end": "The most common"
+     },
+     {
+      "kind": "cards",
+      "heading": "Size the workload, not the hardware",
+      "items": [
+       {
+        "t": "The most common sizing mistake.",
+        "s": "blue"
+       }
+      ],
+      "start": "The most common",
+      "end": "Six application servers"
+     },
+     {
+      "kind": "cards",
+      "heading": "What was bought vs what's needed",
+      "items": [
+       {
+        "t": "6 application servers on 4 eight-core machines / users, transactions, messages, reports, database I/O"
+       },
+       {
+        "t": "Old servers",
+        "at": "you what was"
+       },
+       {
+        "t": "Workload",
+        "at": "but it doesn't"
+       }
+      ],
+      "start": "Six application servers",
+      "end": "Size from the"
+     },
+     {
+      "kind": "check",
+      "heading": "Measure for at least four weeks",
+      "items": [
+       {
+        "t": "Concurrent users"
+       },
+       {
+        "t": "Transactions",
+        "at": "transactions, integration messages"
+       },
+       {
+        "t": "Integration messages",
+        "at": "output, measured for"
+       },
+       {
+        "t": "Reports",
+        "at": "including month end"
+       },
+       {
+        "t": "Database input and output"
+       },
+       {
+        "t": "Month end and known peaks"
+       }
+      ],
+      "start": "Size from the",
+      "end": "And remember the"
+     },
+     {
+      "kind": "flow",
+      "heading": "The engine is fixed",
+      "nodes": [
+       {
+        "t": "ORACLE"
+       },
+       {
+        "t": "DB2",
+        "at": "a DB2 estate"
+       },
+       {
+        "t": "SQL SERVER"
+       },
+       {
+        "t": "ORACLE on Azure",
+        "s": "blue"
+       },
+       {
+        "t": "DB2 on Azure",
+        "s": "blue"
+       },
+       {
+        "t": "SQL SERVER on Azure",
+        "s": "blue"
+       }
+      ],
+      "start": "And remember the",
+      "end": "Can't we just"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Can't we just run IBM's sizing calculator?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Can't we just",
+      "end": "Use it, and"
+     },
+     {
+      "kind": "cards",
+      "heading": "Size the workload, not the hardware",
+      "items": [
+       {
+        "t": "Use it, and cross-check it",
+        "s": "blue"
+       }
+      ],
+      "start": "Use it, and",
+      "end": "Every figure you'll"
+     },
+     {
+      "kind": "cards",
+      "heading": "Size the workload, not the hardware",
+      "items": [
+       {
+        "t": "Synthetic medium estate. Planning values.",
+        "s": "blue"
+       }
+      ],
+      "start": "Every figure you'll",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "01",
+   "chapter": "The inputs table",
+   "bar": "The inputs table",
+   "narration": "Every number in the design should trace back to one row of a single inputs table. That means users by type, how many are logged in at the peak, mobile devices, cron task minutes, integration messages, report runs, and the database figures. Most of it already sits in IBM Maximo 7.6.1.2: login tracking, cron task history, message tracking and the report usage log. Here's the synthetic medium estate. There are forty premium users, nine hundred base users and just over a thousand limited users. Multiply each group by its measured peak share and add them up, and you get five hundred concurrent users. Concurrency is the most sensitive input, so derive it twice. Little's law says concurrent sessions equal logins per hour times average session length. A thousand logins in the peak hour, at half an hour each, gives five hundred again. If the session sampler disagrees, look for sessions ending by timeout, or a peak hour that isn't the real peak.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "One inputs table",
+      "items": [
+       {
+        "t": "Users by type and peak share"
+       },
+       {
+        "t": "Mobile devices",
+        "at": "how many are"
+       },
+       {
+        "t": "Cron task minutes"
+       },
+       {
+        "t": "Integration messages"
+       },
+       {
+        "t": "Report runs"
+       },
+       {
+        "t": "Database figures"
+       },
+       {
+        "t": "Login tracking; cron task history; message tracking; report usage log",
+        "at": "Most of it"
+       }
+      ],
+      "end": "Here's the synthetic",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "The inputs table",
+      "items": [
+       {
+        "t": "Peak concurrent users: 500",
+        "s": "blue"
+       }
+      ],
+      "start": "Here's the synthetic",
+      "end": "Concurrency is the"
+     },
+     {
+      "kind": "cards",
+      "heading": "The inputs table",
+      "items": [
+       {
+        "t": "Derive concurrency twice.",
+        "s": "blue"
+       }
+      ],
+      "start": "Concurrency is the",
+      "end": "Little's law says"
+     },
+     {
+      "kind": "code",
+      "heading": "Little's law",
+      "code": "concurrent sessions = logins per hour x average session length\n                    = 1,000 x 0.5 h\n                    = 500\n",
+      "label": "Synthetic estate: illustrative planning values",
+      "start": "Little's law says",
+      "end": "If the session"
+     },
+     {
+      "kind": "cards",
+      "heading": "The inputs table",
+      "items": [
+       {
+        "t": "Sampler disagrees? Check timeouts and the real peak",
+        "s": "blue"
+       }
+      ],
+      "start": "If the session",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02",
+   "chapter": "From users to pods",
+   "bar": "From users to pods",
+   "narration": "Maximo Manage runs in server bundles, and each bundle scales on its own. That's the most useful property for sizing, because every workload you measured maps to one bundle. Start with mobile, because it is the load most often forgotten. Three hundred devices, eighty per cent syncing at shift start, at a quarter of a browser user's load, give sixty equivalent users. For the user interface bundle, five hundred and sixty users at fifty per pod is eleven point two, so twelve pods, plus one spare for restarts, which makes thirteen. Cron has a hundred and ten busy minutes in the peak hour, so it needs two pods. Integration needs one pod for the messages and one more for resilience. Reports use Little's law again: seven and a half concurrent runs, at four per pod, round up to two pods. Add one stand-alone JMS server, and the total is twenty pods. Why not just add pods whenever an interface gets slow? Because a sequential inbound queue processes one message at a time to keep the order. More integration pods speed up continuous queues and REST traffic, but they don't speed up a sequential queue. That fix belongs in the interface design, not the pod count.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "From users to pods",
+      "items": [
+       {
+        "t": "Each bundle scales on its own",
+        "s": "blue"
+       }
+      ],
+      "end": "Start with mobile",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "300 devices → 60 equivalent users",
+      "items": [
+       {
+        "t": "300",
+        "b": "Mobile devices"
+       },
+       {
+        "t": "80%",
+        "b": "Syncing at shift start",
+        "at": "at a quarter"
+       },
+       {
+        "t": "60",
+        "b": "Equivalent browser users"
+       }
+      ],
+      "start": "Start with mobile",
+      "end": "For the user"
+     },
+     {
+      "kind": "code",
+      "heading": "Pods per bundle, medium estate",
+      "code": "ui      (500 + 60) / 50 = 11.2  -> 12, + 1 spare = 13\ncron    110 busy minutes in the peak hour        =  2\nmea     1 for messages + 1 for resilience        =  2\nreport  7.5 concurrent runs / 4 per pod -> 1.9   =  2\nJMS     stand-alone server                       =  1\ntotal                                              20 pods\n",
+      "label": "Synthetic estate: illustrative planning values",
+      "start": "For the user",
+      "end": "Why not just"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Why not add pods when an interface gets slow?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Why not just",
+      "end": "Because a sequential"
+     },
+     {
+      "kind": "cards",
+      "heading": "More mea pods: what speeds up?",
+      "items": [
+       {
+        "t": "Processing",
+        "b": "Sequential inbound queue: one message at a time, in order · Continuous queues and REST: in parallel"
+       },
+       {
+        "t": "More mea pods help?",
+        "b": "Sequential inbound queue: no · Continuous queues and REST: yes",
+        "at": "More integration pods"
+       }
+      ],
+      "start": "Because a sequential",
+      "end": "That fix belongs"
+     },
+     {
+      "kind": "cards",
+      "heading": "From users to pods",
+      "items": [
+       {
+        "t": "Fix the interface design, not the pod count",
+        "s": "blue"
+       }
+      ],
+      "start": "That fix belongs",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03",
+   "chapter": "From pods to worker nodes",
+   "bar": "From pods to worker nodes",
+   "narration": "Each bundle pod requests two virtual cores and eight gig of memory. Twenty pods means forty cores and a hundred and sixty gig. Then add what IBM Maximo 7.6.1.2 never had: the suite core, the licensing service, the operators and MongoDB, which come to fourteen cores and fifty-six gig. That's fixed overhead, even for a small estate. Add thirty per cent headroom, and you need just over seventy cores and about two hundred and eighty-one gig. A D16s_v5 worker gives about thirteen point six cores and fifty-one gig you can actually allocate. That means six nodes by CPU and six by memory. Add one spare, round up to a multiple of three availability zones, and the medium estate lands on nine workers. Before you settle on the size, check three things. The largest pod must fit with room to spare. Losing one node must be survivable without a long queue of pods waiting to restart. And the size must be supported by Azure Red Hat OpenShift, at install time or as a later change, so confirm for your release and region.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "From pods to resource requests",
+      "items": [
+       {
+        "t": "Bundle pods (20 x 2 cores, 8 GiB)",
+        "b": ""
+       },
+       {
+        "t": "Suite overhead (core, licensing, operators, MongoDB)",
+        "b": "",
+        "at": "which come to"
+       },
+       {
+        "t": "Requests",
+        "b": ""
+       },
+       {
+        "t": "+30% headroom",
+        "b": ""
+       },
+       {
+        "t": "+ suite overhead 14 cores, 56 GiB (fixed, even when small)",
+        "at": "Then add what"
+       }
+      ],
+      "end": "That's fixed overhead",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "From pods to worker nodes",
+      "items": [
+       {
+        "t": "Fixed overhead, even when small.",
+        "s": "blue"
+       }
+      ],
+      "start": "That's fixed overhead",
+      "end": "Add thirty per"
+     },
+     {
+      "kind": "cards",
+      "heading": "From pods to worker nodes",
+      "items": [
+       {
+        "t": "+30% headroom: about 70 cores, 281 GiB",
+        "s": "blue"
+       }
+      ],
+      "start": "Add thirty per",
+      "end": "A D16s_v5 worker"
+     },
+     {
+      "kind": "flow",
+      "heading": "From requests to nine workers",
+      "nodes": [
+       {
+        "t": "D16s_v5 allocatable: 13.6 cores, 51.2 GiB"
+       },
+       {
+        "t": "6 nodes by CPU, 6 by memory",
+        "at": "That means six"
+       },
+       {
+        "t": "+1 spare",
+        "at": "and the medium"
+       },
+       {
+        "t": "Round up to 3 zones: 9 workers"
+       }
+      ],
+      "start": "A D16s_v5 worker",
+      "end": "Before you settle"
+     },
+     {
+      "kind": "check",
+      "heading": "Three checks before you settle",
+      "items": [
+       {
+        "t": "Largest pod fits with room to spare"
+       },
+       {
+        "t": "Losing one node is survivable without a long restart queue",
+        "at": "Losing one node"
+       },
+       {
+        "t": "Size supported by Azure Red Hat OpenShift (confirm release and region)"
+       }
+      ],
+      "start": "Before you settle",
+      "end": "And the size"
+     },
+     {
+      "kind": "cards",
+      "heading": "From pods to worker nodes",
+      "items": [
+       {
+        "t": "Confirm the size for your release and region",
+        "s": "blue"
+       }
+      ],
+      "start": "And the size",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "chapter": "One node or one zone?",
+   "bar": "One node or one zone?",
+   "narration": "Surviving the loss of one node and surviving the loss of a whole zone are different promises. Decide which one you're making, and write it down. If a zone fails, the other two zones must carry the full load. Divide what you need by twice the allocatable capacity of a node, and round up to get the nodes per zone. For the medium estate, seventy point two cores divided by twenty-seven point two is two point five eight, so three per zone, and nine nodes pass. For a synthetic large estate, nine bigger nodes survive one node failing. After losing a zone, though, they can schedule every pod with none of the headroom left, and the CPU sits at about eighty-two per cent of what is allocatable at the peak. Zone tolerance there needs twelve nodes. In one synthetic example, a water company declared nine nodes highly available. In a planned failure test they stopped a whole zone, and at the simulated peak, response times doubled. The business chose to accept degraded service, wrote a runbook to scale down report and cron pods when a zone is lost, and planned the twelve-node option for the next budget.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "One node or one zone?",
+      "items": [
+       {
+        "t": "One node or one zone?",
+        "s": "blue"
+       }
+      ],
+      "end": "Decide which one",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "One node or one zone?",
+      "items": [
+       {
+        "t": "Decide. Write it down.",
+        "s": "blue"
+       }
+      ],
+      "start": "Decide which one",
+      "end": "If a zone"
+     },
+     {
+      "kind": "cards",
+      "heading": "One node or one zone?",
+      "items": [
+       {
+        "t": "Two zones carry the full load",
+        "s": "blue"
+       }
+      ],
+      "start": "If a zone",
+      "end": "Divide what you"
+     },
+     {
+      "kind": "code",
+      "heading": "Nodes per zone, medium estate",
+      "code": "nodes per zone = need / (2 x allocatable per node)\n               = 70.2 cores / 27.2\n               = 2.58  -> 3 per zone\n3 zones x 3 = 9 nodes: pass\n",
+      "label": "Synthetic estate: illustrative planning values",
+      "start": "Divide what you",
+      "end": "For a synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "Large estate after a zone loss: CPU 82%",
+      "items": [
+       {
+        "t": "82",
+        "b": "CPU at peak after zone loss, % of allocatable"
+       },
+       {
+        "t": "12",
+        "b": "Nodes for zone tolerance",
+        "at": "they can schedule"
+       }
+      ],
+      "start": "For a synthetic",
+      "end": "In one synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "One node or one zone?",
+      "items": [
+       {
+        "t": "A water company: nine nodes 'highly available'",
+        "s": "blue"
+       }
+      ],
+      "start": "In one synthetic",
+      "end": "In a planned"
+     },
+     {
+      "kind": "cards",
+      "heading": "Zone stopped: response times doubled",
+      "items": [
+       {
+        "t": "Before zone stop",
+        "b": ""
+       },
+       {
+        "t": "After zone stop",
+        "b": ""
+       }
+      ],
+      "note": "Response time at the simulated peak (illustrative)",
+      "start": "In a planned",
+      "end": "The business chose"
+     },
+     {
+      "kind": "check",
+      "heading": "The decision",
+      "items": [
+       {
+        "t": "Accept degraded service"
+       },
+       {
+        "t": "Runbook: scale down report and cron pods in a zone loss",
+        "at": "and planned the"
+       },
+       {
+        "t": "Plan the 12-node option for the next budget"
+       }
+      ],
+      "start": "The business chose",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05",
+   "chapter": "Sizing DB2 on Azure",
+   "bar": "Sizing DB2 on Azure",
+   "narration": "On the database side, the engine follows the source. Microsoft states that Azure SQL Managed Instance and DB2 are tested and supported with IBM, and that Azure SQL Database isn't. Let's size DB2 on an Azure virtual machine for the medium estate. Start from the cores actually used at the peak, not the size of the old server. Ten cores, at a target of sixty per cent utilisation, with ten per cent growth, gives eighteen point three, so nineteen. DB2 memory is the larger of today's memory plus twenty per cent, or eight gig per core. Today's ninety-six gig plus twenty per cent is about a hundred and fifteen, and nineteen cores at eight gig is a hundred and fifty-two, so the larger figure wins. Keep fifteen per cent for the operating system, and the virtual machine needs almost a hundred and seventy-nine gig. That rules out the E20s_v5, which Microsoft lists in its Esv5 series with twenty cores and a hundred and sixty gig, because it is too small. It picks the E32s_v5, with thirty-two cores and two hundred and fifty-six gig. Notice that memory, not CPU, made the choice.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Tested and supported with IBM (per Microsoft)",
+      "items": [
+       {
+        "t": "Azure SQL Managed Instance"
+       },
+       {
+        "t": "DB2",
+        "at": "IBM, and that"
+       },
+       {
+        "t": "Azure SQL Database"
+       }
+      ],
+      "end": "Start from the",
+      "start": "start"
+     },
+     {
+      "kind": "code",
+      "heading": "DB2 virtual machine, medium estate",
+      "code": "cores   = 10 / 0.6 x 1.1 = 18.3  -> 19\nmemory  = max(96 x 1.2 = 115.2, 19 x 8 = 152) = 152 GiB\nVM      = 152 / 0.85 = 178.8 GiB\n",
+      "label": "Synthetic estate: illustrative planning values",
+      "start": "Start from the",
+      "end": "That rules out"
+     },
+     {
+      "kind": "cards",
+      "heading": "Memory, not CPU, made the choice",
+      "items": [
+       {
+        "t": "vCPU",
+        "b": "E20s_v5: 20 · E32s_v5: 32"
+       },
+       {
+        "t": "Memory (GiB)",
+        "b": "E20s_v5: 160 (too small) · E32s_v5: 256 (chosen)",
+        "at": "because it is"
+       }
+      ],
+      "start": "That rules out",
+      "end": "Notice that memory"
+     },
+     {
+      "kind": "cards",
+      "heading": "Sizing DB2 on Azure",
+      "items": [
+       {
+        "t": "Memory, not CPU, made the choice",
+        "s": "blue"
+       }
+      ],
+      "start": "Notice that memory",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "chapter": "Capacity and the disk cap",
+   "bar": "Capacity and the disk cap",
+   "narration": "Data capacity covers three years of growth plus thirty per cent. Here the rule matters: compute from unrounded values and round up once, at the end. Six hundred gig growing twenty per cent a year reaches one thousand and thirty-six point eight gig in three years. Times one point three is one thousand three hundred and forty-seven point eight four, which rounds up to 1,348 gig. Temporary space is five per cent of that unrounded figure, sixty-seven point four, so 68 gig, with a thousand IOPS. The small estate follows the same rule and lands on 297 gig. Input and output take the ninety-fifth percentile plus thirty per cent. Nine thousand data IOPS becomes eleven thousand seven hundred, and two hundred and fifty megabytes a second becomes three hundred and twenty-five. We'll just put more disks on it if we need more IOPS, won't we? Only up to a point. Every Azure virtual machine size caps total uncached disk input and output, however many disks you attach. So add data, log and temporary IOPS together, and check them against the cap for that size. Here it's fifteen thousand and forty against a cap of about fifty-one thousand, so it passes, but confirm the cap for your region.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Capacity and the disk cap",
+      "items": [
+       {
+        "t": "The capacity rule",
+        "s": "blue"
+       }
+      ],
+      "end": "compute from unrounded",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Capacity and the disk cap",
+      "items": [
+       {
+        "t": "Round up once, at the end.",
+        "s": "blue"
+       }
+      ],
+      "start": "compute from unrounded",
+      "end": "Six hundred gig"
+     },
+     {
+      "kind": "cards",
+      "heading": "Data capacity: 600 → 1,348 GiB",
+      "items": [
+       {
+        "t": "Today",
+        "b": "600"
+       },
+       {
+        "t": "Year 1",
+        "b": "720",
+        "at": "Times one point"
+       },
+       {
+        "t": "Year 2",
+        "b": "864"
+       },
+       {
+        "t": "Year 3",
+        "b": "1036.8"
+       },
+       {
+        "t": "x 1.3, rounded up once",
+        "b": "1348"
+       },
+       {
+        "t": "Temporary space: 5% of unrounded = 67.4 → 68 GiB, 1,000 IOPS",
+        "at": "Temporary space is"
+       },
+       {
+        "t": "Small estate: 297 GiB",
+        "at": "The small estate"
+       }
+      ],
+      "start": "Six hundred gig",
+      "end": "Input and output"
+     },
+     {
+      "kind": "cards",
+      "heading": "P95 + 30%: 11,700 IOPS, 325 MB/s",
+      "items": [
+       {
+        "t": "9000 → 11700",
+        "b": "Data IOPS (P95 + 30%)"
+       },
+       {
+        "t": "250 → 325",
+        "b": "Throughput MB/s (P95 + 30%)",
+        "at": "and two hundred"
+       }
+      ],
+      "start": "Input and output",
+      "end": "We'll just put"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Need more IOPS? Just add more disks?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "We'll just put",
+      "end": "Only up to"
+     },
+     {
+      "kind": "cards",
+      "heading": "Capacity and the disk cap",
+      "items": [
+       {
+        "t": "Every VM size caps uncached disk I/O",
+        "s": "blue"
+       }
+      ],
+      "start": "Only up to",
+      "end": "So add data"
+     },
+     {
+      "kind": "code",
+      "heading": "Cap check",
+      "code": "data 11,700 + log 2,340 + temp 1,000 = 15,040 IOPS\nVM uncached disk cap (E32s_v5)      ~ 51,000 IOPS   -> PASS\n# confirm the cap for your region\n",
+      "label": "Synthetic estate: illustrative planning values",
+      "start": "So add data",
+      "end": "but confirm the"
+     },
+     {
+      "kind": "cards",
+      "heading": "Capacity and the disk cap",
+      "items": [
+       {
+        "t": "Confirm the disk cap for your region",
+        "s": "blue"
+       }
+      ],
+      "start": "but confirm the",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07",
+   "chapter": "Logs, files and non-production",
+   "bar": "Logs, files and non-production",
+   "narration": "The transaction log decides commit time, and commit time is what a planner feels when saving a work order. Give active logs their own disk, at about twice the active log space, which is sixty-four gig for the medium estate. Send archive logs somewhere else, sized for three days, which is about five hundred and six gig here. In a synthetic example, active and archive logs shared one disk. A quarterly preventive maintenance run produced three times the usual log volume, archiving fell behind, and Manage stopped accepting saves at ten past two in the morning. Size the archive from the busiest batch, not the average day, and alert at seventy per cent. Attachments live on a shared file service that every pod can read and write. On Azure Files premium, performance follows the provisioned size: thirteen hundred and ninety gig gives a baseline of four thousand three hundred and ninety IOPS. Non-production often costs as much as production, so size each environment for its purpose. For the medium estate, development, test and acceptance share one cluster of six workers, and the performance environment exists only during test windows.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Where the logs go",
+      "items": [
+       {
+        "t": "Archive logs elsewhere: 3 days, about 506 GiB",
+        "at": "Send archive logs"
+       }
+      ],
+      "end": "In a synthetic",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: active and archive logs on one disk",
+        "s": "red"
+       },
+       {
+        "t": "Fix: size the archive from the busiest batch; alert at 70%",
+        "s": "green",
+        "at": "archiving fell behind"
+       }
+      ],
+      "start": "In a synthetic",
+      "end": "Attachments live on"
+     },
+     {
+      "kind": "cards",
+      "heading": "Azure Files premium: 1,390 GiB → 4,390 baseline IOPS",
+      "items": [
+       {
+        "t": "1390",
+        "b": "Azure Files premium, provisioned"
+       },
+       {
+        "t": "4390",
+        "b": "Baseline IOPS (3,000 + 1 per GiB)",
+        "at": "thirteen hundred and"
+       }
+      ],
+      "start": "Attachments live on",
+      "end": "Non-production often costs"
+     },
+     {
+      "kind": "cards",
+      "heading": "Size each environment for its purpose",
+      "items": [
+       {
+        "t": "Workers: 9 / 6 (one shared cluster) / only during test windows"
+       }
+      ],
+      "start": "Non-production often costs",
+      "end": "and the performance"
+     },
+     {
+      "kind": "cards",
+      "heading": "Logs, files and non-production",
+      "items": [
+       {
+        "t": "Performance environment: test windows only",
+        "s": "blue"
+       }
+      ],
+      "start": "and the performance",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08",
+   "chapter": "Headroom versus growth",
+   "bar": "Headroom versus growth",
+   "narration": "Headroom and growth are different allowances, and they shouldn't be merged. Headroom, thirty per cent in this guide, covers peaks above the measured ninety-fifth percentile, uneven pod load and the unknowns of a new platform. It is there from day one. Growth covers planned change: more users, more sites and more integrations. Worker nodes can be added later, so growth doesn't need to be bought on day one. Database storage, by contrast, is easier to size for the horizon at the start, which is why the data disk already carries three years. Take ten per cent workload growth a year for three years. Concurrency rises to about six hundred and sixty-six, the user interface bundle to sixteen pods, and the total to twenty-five. That still fits nine workers for a single node failure. For a zone failure, it needs four per zone, which means twelve nodes. So the medium design loses zone tolerance as soon as it needs twenty-three pods, because memory after a zone loss runs short, and the year that happens in your forecast is the date to plan the next three nodes.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Headroom vs growth",
+      "items": [
+       {
+        "t": "Covers: peaks above P95, uneven pod load, unknowns / planned change: users, sites, integrations"
+       },
+       {
+        "t": "Size: 30% from day one / add nodes later, disks for the horizon",
+        "at": "covers peaks above"
+       },
+       {
+        "t": "Nodes later; database storage for the horizon",
+        "at": "Worker nodes can"
+       }
+      ],
+      "end": "Take ten per",
+      "start": "start"
+     },
+     {
+      "kind": "flow",
+      "heading": "Plan the growth date",
+      "nodes": [
+       {
+        "t": "Year 0: 500 users, 20 pods, 9 nodes"
+       },
+       {
+        "t": "Year 3: about 666 users, ui 16 pods, 25 pods",
+        "at": "the user interface"
+       },
+       {
+        "t": "Node failure: 9 nodes still fit",
+        "at": "For a zone"
+       },
+       {
+        "t": "Zone failure: 4 per zone = 12 nodes; zone tolerance lost at 23 pods (memory 312 vs 307.2 GiB)"
+       }
+      ],
+      "start": "Take ten per",
+      "end": "So the medium"
+     },
+     {
+      "kind": "cards",
+      "heading": "Headroom versus growth",
+      "items": [
+       {
+        "t": "At 23 pods: plan the next 3 nodes",
+        "s": "blue"
+       }
+      ],
+      "start": "So the medium",
+      "end": "and the year"
+     },
+     {
+      "kind": "cards",
+      "heading": "Headroom versus growth",
+      "items": [
+       {
+        "t": "The date to plan the next three nodes",
+        "s": "blue"
+       }
+      ],
+      "start": "and the year",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09",
+   "chapter": "Prove it with a load test",
+   "bar": "Prove it with a load test",
+   "narration": "Every number so far is a plan, and the load test turns it into evidence. Script the top business transactions, model the peak hour, and step the load from a quarter of the peak to a hundred and twenty-five per cent. Run an eight-hour soak test, then drain a node and fail over the database. In one synthetic utility, the load test at half past seven showed nine-second responses, because mobile load had never been turned into pods. Two more user interface pods and a smaller first download fixed it before go-live. Does this sizing also tell us how many app points we need? It doesn't, and nor should it. Sizing produces the facts IBM needs, while app points are set by IBM and your agreement. Bring the inputs table and ask in writing how each user type counts, how integration accounts and mobile devices count, when a concurrent point is returned after a timeout, and whether non-production consumes any.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "cards",
+      "heading": "Prove it with a load test",
+      "items": [
+       {
+        "t": "Every number so far is a plan",
+        "s": "blue"
+       }
+      ],
+      "end": "and the load",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Prove it with a load test",
+      "items": [
+       {
+        "t": "Load test: plan to evidence.",
+        "s": "blue"
+       }
+      ],
+      "start": "and the load",
+      "end": "Script the top"
+     },
+     {
+      "kind": "cards",
+      "heading": "Step test: 25% to 125% of peak",
+      "items": [
+       {
+        "t": "8-hour soak; drain a node; fail over the database",
+        "at": "Run an eight-hour"
+       }
+      ],
+      "note": "Illustrative values",
+      "start": "Script the top",
+      "end": "In one synthetic"
+     },
+     {
+      "kind": "cards",
+      "heading": "Pitfall and fix",
+      "items": [
+       {
+        "t": "Pitfall: mobile load never turned into pods",
+        "s": "red"
+       },
+       {
+        "t": "Fix: two more ui pods and a smaller first download",
+        "s": "green",
+        "at": "Two more user"
+       }
+      ],
+      "start": "In one synthetic",
+      "end": "Does this sizing"
+     },
+     {
+      "kind": "cards",
+      "heading": "Question",
+      "items": [
+       {
+        "t": "Does sizing tell us how many AppPoints we need?",
+        "b": "Question from the audience",
+        "s": "amber"
+       }
+      ],
+      "start": "Does this sizing",
+      "end": "It doesn't, and"
+     },
+     {
+      "kind": "check",
+      "heading": "Ask IBM in writing, with the inputs table",
+      "items": [
+       {
+        "t": "How each user type counts"
+       },
+       {
+        "t": "How integration accounts and mobile devices count",
+        "at": "Bring the inputs"
+       },
+       {
+        "t": "When a concurrent point returns after a timeout",
+        "at": "when a concurrent"
+       },
+       {
+        "t": "Whether non-production consumes any"
+       }
+      ],
+      "start": "It doesn't, and",
+      "end": "whether non-production consumes"
+     },
+     {
+      "kind": "cards",
+      "heading": "Prove it with a load test",
+      "items": [
+       {
+        "t": "Sizing gives the facts. IBM sets AppPoints.",
+        "s": "blue"
+       }
+      ],
+      "start": "whether non-production consumes",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "10",
+   "chapter": "Close",
+   "bar": "Close",
+   "narration": "To sum up, size the workload and not the hardware. Show every step of the arithmetic, so anyone can check it, and prove it with a load test before go-live. The guide works the small, medium and large estates end to end, and the article on the topic page at scaitechs.com has the full detail. The video on choosing the right platform covers the decision that comes before sizing.",
+   "visual": {
+    "kind": "multi",
+    "scenes": [
+     {
+      "kind": "check",
+      "heading": "Three takeaways",
+      "items": [
+       {
+        "t": "Workload first"
+       },
+       {
+        "t": "Show the arithmetic"
+       },
+       {
+        "t": "Prove it with a load test"
+       },
+       {
+        "t": "Prove it",
+        "at": "and prove it"
+       }
+      ],
+      "end": "The guide works",
+      "start": "start"
+     },
+     {
+      "kind": "cards",
+      "heading": "Close",
+      "items": [
+       {
+        "t": "The guide: small, medium and large estates, end to end",
+        "s": "blue"
+       }
+      ],
+      "start": "The guide works",
+      "end": "end"
+     }
+    ]
+   }
+  },
+  {
+   "id": "11",
+   "chapter": "Next",
+   "narration": "This video is general information only, not professional advice. SCAITECHS LTD accepts no responsibility for errors, calculations, information or advice. All companies, people, sites and figures in the examples are synthetic. Per-pod capacities and disk caps are planning values to confirm for your release. The presenter and the voice are AI-generated.",
+   "visual": {
+    "kind": "end",
+    "title": "Sizing Maximo Application Suite 9.2 on Azure",
+    "subtitle": "Read the full guide at www.scaitechs.com",
+    "next": "Next in this series: Sizing Maximo Application Suite 9.2 on AWS"
+   },
+   "notes": "End card: author block, guide link, next title (no episode number), AI-presenter notice, disclaimer."
+  }
+ ]
+}""")
+FLAGS = json.loads(r"""{}""")
