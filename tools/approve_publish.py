@@ -75,6 +75,15 @@ def listed():
     return out
 
 
+def is_bulk(item):
+    """The item's line ends with '# bulk': approved as part of a batch, not after its own preview was watched."""
+    for line in open(TRIGGER, encoding="utf-8"):
+        body, _, comment = line.partition("#")
+        if body.strip().strip("/") == item:
+            return comment.strip().lower().startswith("bulk")
+    return False
+
+
 def kind(item):
     return item.split("/", 1)[1] if "/" in item else "long"
 
@@ -166,7 +175,8 @@ def run_item(item, work, changes):
         rec.update(state="blocked", reason="unknown item (not an episode folder, short or reel)")
         return rec
     changes["verdicts"][name] = {"verdict": "GREEN", "approved_by": "Flavio", "approved_at": rec["at"], "item": item,
-                                 "note": f"approved by Flavio {rec['at'][:10]} (preview review)"}
+                                 "note": f"approved by Flavio {rec['at'][:10]} "
+                                         + ("(bulk approval)" if is_bulk(item) else "(preview review)")}
     blocked = [msg for pre, msg in BLOCKED.items() if name.upper().startswith(pre)]
     if blocked:
         changes["verdicts"].pop(name)
