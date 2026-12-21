@@ -1,0 +1,182 @@
+{
+ "id": "demo_follow_token",
+ "title": "One work order, every way it can fail",
+ "format": "follow_token",
+ "theme": "maximo",
+ "ground": "paper",
+ "size": "16:9",
+ "speed": 1.2,
+ "audio": [
+  {
+   "mp3": "episodes/a2_int_ep02/audio/INT_Ep02_Narration_v2.1_part5.mp3",
+   "ssml": "episodes/a2_int_ep02/ssml/INT_Ep02_Narration_v2.1_part5.ssml"
+  }
+ ],
+ "stop_on": "Finally duplicates",
+ "token": {
+  "id": "Work order 10482",
+  "key": "Work order",
+  "icon": "wrench",
+  "from": "Partner system",
+  "fields": [
+   [
+    "Site",
+    "NORTH"
+   ],
+   [
+    "Status",
+    "COMP"
+   ],
+   [
+    "Cost code",
+    "7O4-12"
+   ],
+   [
+    "Changed",
+    "09:42"
+   ]
+  ]
+ },
+ "beats": [
+  {
+   "on": "Error handling is a design",
+   "kind": "overview"
+  },
+  {
+   "on": "For each interface",
+   "kind": "gate",
+   "name": "Interface design",
+   "icon": "doc",
+   "checks": [
+    {
+     "text": "Error class",
+     "on": "each class of error"
+    },
+    {
+     "text": "Who is told",
+     "on": "who is told"
+    },
+    {
+     "text": "Who may reprocess",
+     "on": "who may reprocess"
+    }
+   ]
+  },
+  {
+   "on": "For queued traffic",
+   "kind": "branch",
+   "name": "Which route?",
+   "icon": "search",
+   "take": 1,
+   "go_on": "For REST traffic",
+   "options": [
+    {
+     "label": "Queued traffic",
+     "items": [
+      "Message Reprocessing",
+      "Message Tracking"
+     ],
+     "on": "Message Reprocessing"
+    },
+    {
+     "label": "REST traffic",
+     "items": [
+      "No failure queue"
+     ],
+     "on": "For REST traffic"
+    }
+   ]
+  },
+  {
+   "on": "The caller needs its own",
+   "kind": "reject",
+   "name": "Manage",
+   "icon": "server",
+   "code": "400",
+   "reason": "Unknown cost code",
+   "to": "Caller's error store",
+   "items": [
+    {
+     "text": "Payload",
+     "on": "payload"
+    },
+    {
+     "text": "BMXAA code",
+     "on": "BMXAA"
+    },
+    {
+     "text": "HTTP status",
+     "on": "HTTP"
+    },
+    {
+     "text": "Correlation ID",
+     "on": "correlation"
+    }
+   ]
+  },
+  {
+   "on": "And never retry",
+   "kind": "retry",
+   "name": "Resend",
+   "icon": "cross",
+   "tries": [
+    {
+     "result": "400"
+    }
+   ],
+   "stop": "No loop on a 400"
+  },
+  {
+   "on": "Retry time-outs",
+   "kind": "retry",
+   "name": "Back-off",
+   "icon": "clock",
+   "tries": [
+    {
+     "result": "Time-out",
+     "wait": "2 s",
+     "length": 1
+    },
+    {
+     "result": "503",
+     "wait": "8 s",
+     "length": 4
+    },
+    {
+     "result": "Answered"
+    }
+   ]
+  },
+  {
+   "on": "needs a person",
+   "kind": "person",
+   "role": "Data steward",
+   "field": "Cost code",
+   "to": "704-12",
+   "log": "Edit logged",
+   "others": "No edit right",
+   "edit_on": "Named roles only",
+   "log_on": "every edit logged"
+  },
+  {
+   "on": "It's sometimes the fastest",
+   "kind": "inspect",
+   "look": [
+    {
+     "field": "Cost code",
+     "note": "Letter O, now zero"
+    }
+   ]
+  },
+  {
+   "on": "which is exactly why",
+   "kind": "overview",
+   "spots": [
+    {
+     "name": "Data steward",
+     "on": "needs control"
+    }
+   ]
+  }
+ ]
+}

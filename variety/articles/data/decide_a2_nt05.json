@@ -1,0 +1,206 @@
+{
+ "component": "sc-decide",
+ "episode": "a2_nt05",
+ "theme": "java",
+ "title": "Automation script or Java class?",
+ "intro": "Seven questions for a design review. Think of one rule you need to build, and answer for that rule.",
+ "sides": {
+  "left": {
+   "id": "script",
+   "label": "Automation script",
+   "short": "Script"
+  },
+  "right": {
+   "id": "java",
+   "label": "Java"
+  }
+ },
+ "start": "hook",
+ "questions": [
+  {
+   "id": "hook",
+   "short": "Script hook",
+   "ask": "Is there a script hook for this rule?",
+   "help": "Object, attribute, action, condition and integration launch points all count, and so does the script cron task.",
+   "options": [
+    {
+     "text": "Yes, a launch point fits",
+     "lean": "script",
+     "why": "A launch point fires where the rule needs it."
+    },
+    {
+     "text": "No, there is no event to map it to",
+     "lean": "java",
+     "why": "There is no event to attach a script to, which is a genuine reason for Java.",
+     "end": "java"
+    }
+   ]
+  },
+  {
+   "id": "weight",
+   "short": "Processing",
+   "ask": "How heavy is the processing?",
+   "options": [
+    {
+     "text": "A validation or a save check",
+     "lean": "script",
+     "why": "Maximo caches compiled scripts, so the overhead is usually invisible next to the database calls."
+    },
+    {
+     "text": "Slow, and most of the time is SQL",
+     "lean": "none",
+     "why": "The slow part is SQL, and rewriting it in Java changes nothing."
+    },
+    {
+     "text": "Tight loops over very large sets",
+     "lean": "java",
+     "why": "Tight loops and complex in-memory work are where Java really wins on speed."
+    }
+   ]
+  },
+  {
+   "id": "change",
+   "short": "Rate of change",
+   "ask": "How often will the rule change?",
+   "options": [
+    {
+     "text": "Whenever the business asks",
+     "lean": "script",
+     "why": "An administrator can change a script the same afternoon."
+    },
+    {
+     "text": "Hardly ever",
+     "lean": "java",
+     "why": "A stable rule can wait for a release."
+    }
+   ]
+  },
+  {
+   "id": "who",
+   "short": "Maintenance",
+   "ask": "Who will maintain it?",
+   "options": [
+    {
+     "text": "Maximo administrators who can script",
+     "lean": "script",
+     "why": "The people who maintain it work in Maximo, where the script lives."
+    },
+    {
+     "text": "A Java team with a build pipeline",
+     "lean": "java",
+     "why": "The team can compile, rebuild and retest every class."
+    }
+   ]
+  },
+  {
+   "id": "libs",
+   "short": "Libraries",
+   "ask": "Does it need third-party libraries?",
+   "options": [
+    {
+     "text": "No",
+     "lean": "script",
+     "why": "Nothing outside Maximo has to be packaged."
+    },
+    {
+     "text": "Yes, it cannot work without them",
+     "lean": "java",
+     "why": "It genuinely needs external libraries.",
+     "end": "java"
+    }
+   ]
+  },
+  {
+   "id": "ui",
+   "short": "User interface",
+   "ask": "Does it touch user interface classes?",
+   "options": [
+    {
+     "text": "No",
+     "lean": "script",
+     "why": "No user interface bean is involved."
+    },
+    {
+     "text": "Yes, it changes a bean",
+     "lean": "java",
+     "why": "User interface beans belong to the Java side."
+    }
+   ]
+  },
+  {
+   "id": "secret",
+   "short": "Sensitivity",
+   "ask": "How sensitive is the code?",
+   "help": "Anyone who can open the automation scripts application can read a script.",
+   "options": [
+    {
+     "text": "Administrators may read it",
+     "lean": "script",
+     "why": "Restricting the automation scripts application is protection enough."
+    },
+    {
+     "text": "Almost nobody should read it",
+     "lean": "java",
+     "why": "A class is harder to read than a script, although Java is rarely the only answer to a security question."
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "side": "script",
+   "min": 4,
+   "result": "script"
+  },
+  {
+   "side": "java",
+   "min": 4,
+   "result": "java"
+  }
+ ],
+ "otherwise": "both",
+ "results": [
+  {
+   "id": "script",
+   "side": "script",
+   "title": "Write an automation script",
+   "text": "Four or more of your answers point to a script. It is live the moment you save it, and it travels with the database through upgrades.",
+   "only_if": [
+    "The master copy is in version control, and scripts are promoted with migration packages.",
+    "There is a peer review, and a test for every event the script is bound to.",
+    "You keep one script per object and event where you can."
+   ],
+   "changes": [
+    "An event that turns out to have no launch point.",
+    "A measured hot path in the script itself, not in its SQL."
+   ]
+  },
+  {
+   "id": "java",
+   "side": "java",
+   "title": "Write a Java class, and record why",
+   "text": "Java is usually unavoidable here. In Maximo Manage it goes into a customisation archive, and the operator builds new images.",
+   "only_if": [
+    "The customisation register has its owner, test case and upgrade notes.",
+    "The class extends the product class already on that attribute, so product behaviour is kept.",
+    "You accept recompiling and retesting it at every Java runtime change."
+   ],
+   "changes": [
+    "A launch point that fits after all.",
+    "A split: only the heavy part in Java, with a thin script deciding when to call it."
+   ]
+  },
+  {
+   "id": "both",
+   "title": "Split it between the two",
+   "text": "Your answers do not settle on one side. Let thin scripts decide when to act, and keep only the heavy, stable part in Java.",
+   "only_if": [
+    "You have measured first, with the script and SQL loggers, on a test system.",
+    "Both halves are in the customisation register."
+   ],
+   "changes": [
+    "A prototype in script that proves fast enough on its own."
+   ]
+  }
+ ]
+}

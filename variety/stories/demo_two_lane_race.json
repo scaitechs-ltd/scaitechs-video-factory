@@ -1,0 +1,29 @@
+{
+ "id": "demo_two_lane_race", "title": "Java customisation versus automation scripts", "format": "two_lane_race",
+ "theme": "java", "ground": "paper", "size": "16:9", "speed": 1.2, "stop_on": "One more thing",
+ "audio": [{"mp3": "episodes/a2_nt05/audio/NT05_Narration_v1.1_part3.mp3", "ssml": "episodes/a2_nt05/ssml/NT05_Narration_v1.1_part3.ssml"}],
+ "lanes": {"a": {"name": "Java class"}, "b": {"name": "Automation script"}}, "finish": "Live", "icon": "doc", "invented": true,
+ "meters": [{"id": "lines", "label": "Lines of code"}, {"id": "steps", "label": "Steps to live", "auto": "steps"}],
+ "beats": [
+  {"on": "", "kind": "start", "job": "One rule, built both ways", "form": {"if": ["Priority", "1"], "then": ["Justification", "Required"]}},
+  {"on": "In Java", "kind": "step", "lane": "a", "plan": true, "work": "write", "label": "Write a field class", "count": 20, "add": {"lines": 20},
+   "lines": ["class PriorityField", "  PriorityField(value)", "  void action()", "    setFieldFlag(REQUIRED)"]},
+  {"on": "Then you compile", "kind": "step", "lane": "a", "plan": true, "work": "compile", "label": "Compile", "in": "source", "out": "class",
+   "next": {"work": "link", "label": "Register the class", "top": "Your class", "bottom": "Priority attribute"}},
+  {"on": "rebuild and redeploy", "kind": "step", "lane": "a", "plan": true, "work": "build", "label": "Rebuild", "items": 24, "note": "One change, all rebuilt",
+   "next": {"work": "restart", "label": "Redeploy"}},
+  {"on": "In a script", "kind": "step", "lane": "b", "plan": true, "work": "write", "label": "Write three lines", "count": 3, "add": {"lines": 3},
+   "lines": ["flag = MboConstants.REQUIRED", "need = priority == 1", "mbo.setFieldFlag(F,flag,need)"]},
+  {"on": "Save it", "kind": "step", "lane": "b", "work": "save", "label": "Save", "what": "script", "state": "Live", "run": {"b": "finish", "a": "Compile"}},
+  {"on": "There's a catch", "kind": "obstacle", "lane": "a", "work": "slot", "mode": "clash", "label": "One slot, already taken", "base": "Product class", "mine": "Your class"},
+  {"on": "yours must extend", "kind": "spotlight", "lane": "a", "work": "slot", "mode": "choice", "label": "Extend it, or lose it", "base": "Product", "mine": "Yours", "good": "Extend", "bad": "Replace", "run": {"a": "Register the class"}},
+  {"on": "The script simply runs", "kind": "spotlight", "lane": "b", "work": "chain", "label": "No slot to fight over", "items": ["Product logic", "Your script"], "mine": 1},
+  {"on": "But the Java version", "kind": "spotlight", "lane": "a", "work": "gate", "label": "Type-checked", "word": "requird", "outcome": "caught", "result": "Stopped at compile", "run": {"a": "Rebuild"}},
+  {"on": "A typo in the script", "kind": "swap_lead", "lane": "a", "favour": "b", "run": {"b": "Write three lines"},
+   "b": {"work": "gate", "label": "Nothing checks it first", "word": "requird", "outcome": "missed", "result": "A user finds it"}},
+  {"on": "Exactly right", "kind": "spotlight", "lane": "a", "work": "checks", "label": "What the compiler checks", "items": ["Names exist", "Types match", "Arguments fit"], "run": {"a": "finish"}},
+  {"on": "With scripts, you replace it", "kind": "step", "lane": "b", "work": "pass", "label": "Peer review", "from": "Author", "to": "Reviewer", "before": "Save",
+   "next": {"work": "checks", "label": "Test each event", "items": ["Initialise", "Validate", "Run action"], "before": "Save"}, "run": {"b": "finish"}},
+  {"on": "and a test for every", "kind": "verdict", "a": ["No script hook exists", "You need external libraries"], "b": ["The rule changes often", "Reviews and tests exist"], "a_title": "Choose Java when", "b_title": "Choose a script when"}
+ ]
+}

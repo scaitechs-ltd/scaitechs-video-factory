@@ -1,0 +1,230 @@
+{
+ "component": "sc-steps",
+ "episode": "mas92_ep04",
+ "theme": "maximo",
+ "invented": true,
+ "title": "Who scaled it back down?",
+ "intro": "Logins slow down at month-end on Maximo Application Suite 9.2. An administrator adds pods, and twenty minutes later they are gone.",
+ "cols": 2,
+ "clock": "Month-end",
+ "clock_at": [
+  1,
+  1
+ ],
+ "ready": "Two pods, normal logins",
+ "ready_text": "Play the sequence, or take it one step at a time.",
+ "places": [
+  {
+   "id": "users",
+   "label": "Users",
+   "at": [
+    2,
+    1
+   ],
+   "state": "Logins are normal",
+   "tone": "plain"
+  },
+  {
+   "id": "admin",
+   "label": "Administrator",
+   "at": [
+    1,
+    2
+   ],
+   "state": "Watching"
+  },
+  {
+   "id": "ui",
+   "label": "Pods running",
+   "at": [
+    2,
+    2
+   ],
+   "state": "User interface deployment",
+   "count": 2
+  },
+  {
+   "id": "ws",
+   "label": "Workspace configuration",
+   "at": [
+    1,
+    3
+   ],
+   "state": "Replicas declared: 2"
+  },
+  {
+   "id": "op",
+   "label": "Manage operator",
+   "at": [
+    2,
+    3
+   ],
+   "state": "Running matches declared"
+  }
+ ],
+ "links": [
+  [
+   "admin",
+   "ui"
+  ],
+  [
+   "admin",
+   "ws"
+  ],
+  [
+   "ws",
+   "op"
+  ],
+  [
+   "op",
+   "ui"
+  ],
+  [
+   "ui",
+   "users"
+  ]
+ ],
+ "steps": [
+  {
+   "title": "Logins slow down",
+   "text": "Month-end load arrives. Two user interface pods share all of it.",
+   "seconds": 5,
+   "move": {
+    "from": "users",
+    "to": "ui",
+    "label": "Month-end load"
+   },
+   "set": {
+    "users": {
+     "state": "Logins are slow",
+     "tone": "warn"
+    }
+   }
+  },
+  {
+   "title": "The administrator scales the deployment",
+   "text": "They change the deployment directly, from two pods to four. The slowdown eases.",
+   "seconds": 6,
+   "clock": "A few minutes later",
+   "move": {
+    "from": "admin",
+    "to": "ui",
+    "label": "Scale to 4"
+   },
+   "set": {
+    "ui": {
+     "count": 4
+    },
+    "users": {
+     "state": "Logins recover",
+     "tone": "good"
+    },
+    "admin": {
+     "state": "Changed the deployment"
+    },
+    "op": {
+     "state": "Running differs from declared",
+     "tone": "warn"
+    }
+   }
+  },
+  {
+   "title": "The operator reads the declaration",
+   "text": "The operator owns the running state. It compares what is running with what the workspace declares, and the workspace still says two.",
+   "seconds": 6,
+   "move": {
+    "from": "ws",
+    "to": "op",
+    "label": "Declared: 2"
+   },
+   "set": {
+    "op": {
+     "state": "Finds 4, wants 2"
+    }
+   }
+  },
+  {
+   "title": "Back to two pods",
+   "text": "It reconciles the deployment to the declared count. Nothing failed: the operator did its job.",
+   "seconds": 6,
+   "clock": "Twenty minutes later",
+   "move": {
+    "from": "op",
+    "to": "ui",
+    "label": "Back to 2"
+   },
+   "set": {
+    "ui": {
+     "count": 2
+    },
+    "op": {
+     "state": "Running matches declared",
+     "tone": "plain"
+    },
+    "users": {
+     "state": "Logins are slow again",
+     "tone": "warn"
+    }
+   }
+  },
+  {
+   "title": "Change the declaration instead",
+   "text": "The fix is to raise the replica count in the workspace configuration.",
+   "seconds": 5,
+   "clock": "The fix",
+   "move": {
+    "from": "admin",
+    "to": "ws",
+    "label": "Declare 4"
+   },
+   "set": {
+    "ws": {
+     "state": "Replicas declared: 4",
+     "tone": "good"
+    },
+    "admin": {
+     "state": "Changed the workspace"
+    },
+    "op": {
+     "state": "Finds 2, wants 4",
+     "tone": "warn"
+    }
+   }
+  },
+  {
+   "title": "The operator adds the pods",
+   "text": "The same operator now works for you. Four pods run, and they stay.",
+   "seconds": 5,
+   "move": {
+    "from": "op",
+    "to": "ui",
+    "label": "Scale to 4"
+   },
+   "set": {
+    "ui": {
+     "count": 4
+    },
+    "op": {
+     "state": "Running matches declared",
+     "tone": "good"
+    },
+    "users": {
+     "state": "Logins recover",
+     "tone": "good"
+    }
+   }
+  },
+  {
+   "title": "Write it in the runbook",
+   "text": "Scale bundles in the workspace, never on the deployment.",
+   "seconds": 5,
+   "clock": "From now on",
+   "set": {
+    "admin": {
+     "state": "Runbook line added",
+     "tone": "good"
+    }
+   }
+  }
+ ]
+}

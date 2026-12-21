@@ -1,0 +1,112 @@
+name: Refresh check (variety engine)
+
+# Flavio, 22 Dec 2026: every video and article must stay current and look fresh, every 1-2 weeks, outside Claude.
+# Monday and Thursday: variety/freshness.py checks EVERY video against the research sweep and the age of its look, and
+# writes the queue to the branch "variety-status" (never to main). Free. Publishes nothing, uploads nothing.
+# If the repository variable VARIETY_GEMINI_CAP_USD is above 0, it also writes storyboards for the videos of this run and
+# renders previews (artifacts "variety-<episode>"); a person still approves before anything goes to the website.
+on:
+  schedule:
+    - cron: "41 4 * * 1,4"
+  workflow_dispatch:
+    inputs:
+      episodes:
+        description: "Only these episodes, space separated (blank = the queue decides)"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: variety-refresh
+  cancel-in-progress: false
+
+env:
+  CAP: ${{ vars.VARIETY_GEMINI_CAP_USD || '0' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      list: ${{ steps.pick.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+          sparse-checkout: |
+            variety
+            data
+            .github
+      - name: Research findings, if the sweep has run
+        run: git fetch -q --depth 1 origin research-data && git worktree add -q rd FETCH_HEAD || echo "no research branch yet"
+      - run: python3 -m variety.freshness --out /tmp/refresh --research rd/research
+      - name: Publish the queue on variety-status
+        run: |
+          cat /tmp/refresh/QUEUE.md >> "$GITHUB_STEP_SUMMARY"
+          git config --global user.name "scaitechs-video-factory[bot]"
+          git config --global user.email "video-factory@users.noreply.github.com"
+          mkdir /tmp/vs && cd /tmp/vs && git init -q -b variety-status && cp /tmp/refresh/* . && git add -A && git commit -qm "Refresh queue $(date -u +%F)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" variety-status
+      - id: pick
+        env:
+          ONLY: ${{ inputs.episodes }}
+        run: |
+          python3 - <<'P' >> "$GITHUB_OUTPUT"
+          import json, os, re
+          q = json.load(open('/tmp/refresh/QUEUE.json'))['items']; only = os.environ.get('ONLY', '').split()
+          r = [dict(episode=x['episode'], edition=max(1, x['edition'])) for x in q if (x['episode'] in only if only else x['this_run'] and x['action'] == 'LOOK')]
+          print('list=' + json.dumps([x for x in r if re.fullmatch(r'[a-z0-9_]+', x['episode'])] if float(os.environ['CAP']) > 0 else []))
+          P
+
+  preview:
+    needs: check
+    if: needs.check.outputs.list != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 1        # one after the other, so that the cost meter stays true
+      matrix:
+        item: ${{ fromJSON(needs.check.outputs.list) }}
+    env:
+      VARIETY_GEMINI_CAP_USD: ${{ vars.VARIETY_GEMINI_CAP_USD || '0' }}
+      EP: ${{ matrix.item.episode }}
+      ED: ${{ matrix.item.edition }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          filter: blob:none
+      - uses: ./.github/actions/system-packages
+        with:
+          packages: ffmpeg fonts-inter fonts-dejavu-core libcairo2
+          key: variety-tools
+      - run: python3 -m pip install --quiet -r variety/requirements.txt
+      - name: Cost meter so far
+        run: git fetch -q --depth 1 origin variety-meter && git show FETCH_HEAD:storyboard_meter.json > variety/storyboard_meter.json || rm -f variety/storyboard_meter.json
+      - name: Storyboard
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 -m variety.storyboard "$EP" --edition "$ED"
+      - name: Save the cost meter
+        if: always()
+        run: |
+          [ -f variety/storyboard_meter.json ] || exit 0
+          mkdir /tmp/m && cp variety/storyboard_meter.json /tmp/m/ && cd /tmp/m && git init -q -b variety-meter && git add -A
+          git -c user.name="scaitechs-video-factory[bot]" -c user.email="video-factory@users.noreply.github.com" commit -qm "Storyboard cost meter"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" variety-meter
+      - name: Render and check
+        run: |
+          python3 -m variety.render "variety/stories/${EP}_e${ED}.json" --out "out/${EP}_e${ED}.mp4" --jobs 4
+          python3 -m variety.check --story "variety/stories/${EP}_e${ED}.json" --video "out/${EP}_e${ED}.mp4" --remember
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: variety-${{ matrix.item.episode }}
+          path: |
+            out/*.mp4
+            variety/stories/${{ matrix.item.episode }}_e*.json
+            variety/fingerprints.json
+          retention-days: 30

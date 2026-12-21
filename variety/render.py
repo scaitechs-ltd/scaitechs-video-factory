@@ -12,9 +12,10 @@ def build(path):
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument('story'); a.add_argument('--out', required=True); a.add_argument('--scale', type=float, default=1.0)
-    a.add_argument('--from', dest='f', type=float, default=0); a.add_argument('--to', type=float); a.add_argument('--fps', type=int, default=30)
+    a.add_argument('--from', dest='f', type=float); a.add_argument('--to', type=float); a.add_argument('--fps', type=int, default=30)
     a.add_argument('--jobs', type=int, default=os.cpu_count()); a.add_argument('--stills'); a.add_argument('--chunk', action='store_true'); a = a.parse_args()
     s, F = build(a.story); W, H = SIZES[s.get('size', '16:9')]; end = min(a.to or s['total'], s['total'])
+    a.f = getattr(F, 'T0', 0.0) or 0.0 if a.f is None else a.f
     if a.stills:
         import cv2
         ims = []
@@ -42,5 +43,5 @@ def main():
     voice = ''.join(f'[{i + 1}:a]' for i in range(k)) + f"concat=n={k}:v=0:a=1,atempo={s.get('speed', 1.0)},aresample=48000[v]"
     if sfx: cmd += ['-i', sfx]; voice += f';[v][{k + 1}:a]amix=inputs=2:duration=first:normalize=0[m]'
     cmd += ['-filter_complex', voice + f";[{'m' if sfx else 'v'}]atrim={a.f}:{end},asetpts=PTS-STARTPTS,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]", '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', a.out]
-    subprocess.check_call(cmd); [os.remove(c) for c in C + [base + '.txt']]; print(a.out, f'{L:.1f}s')
+    subprocess.check_call(cmd); [os.remove(c) for c in C + [base + '.txt'] + ([sfx] if sfx else [])]; print(a.out, f'{L:.1f}s')
 if __name__ == '__main__': main()

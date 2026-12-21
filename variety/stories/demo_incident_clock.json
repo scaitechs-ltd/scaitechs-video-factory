@@ -1,0 +1,33 @@
+{
+ "id": "demo_incident_clock",
+ "title": "The report that was wrong on its due date",
+ "format": "incident_clock",
+ "theme": "mri",
+ "ground": "paper",
+ "size": "16:9",
+ "speed": 1.2,
+ "audio": [{"mp3": "episodes/sup_ep03/audio/SUP_Ep03_Narration_v3.2_part2.mp3", "ssml": "episodes/sup_ep03/ssml/SUP_Ep03_Narration_v3.2_part2.ssml"}],
+ "stop_on": "What damages trust",
+ "case": "Report due today",
+ "lanes": ["Customer", "Contract mgr", "Level 2", "Level 3"],
+ "owner": "Contract mgr",
+ "trace": {"label": "Tasks done within target", "unit": "%", "normal": [92, 96], "start": 94, "min": 30, "max": 98},
+ "runs": ["With a decision point", "Rushed number"],
+ "beats": [
+  {"on": "", "kind": "metric", "at": "09:05", "value": 41, "label": "Dashboard shows 41%"},
+  {"on": "find the real cause", "kind": "handover", "at": "09:20", "to": "Level 2", "label": "Find the cause", "icon": "search"},
+  {"on": "get a correct report", "kind": "deadline", "at": "09:30", "due": "17:00", "label": "Report due"},
+  {"on": "On the deadline track", "kind": "event", "at": "09:40", "lane": "Contract mgr", "until": "12:45", "label": "Hold the deadline", "icon": "clock"},
+  {"on": "the contract manager sends", "kind": "handover", "at": "09:50", "from": "Contract mgr", "to": "Customer", "keep": true, "label": "Holding message", "icon": "doc", "proof": [{"text": "Checking one figure", "on": "One figure is being"}, {"text": "Report this afternoon", "on": "the report will follow"}, {"text": "Nothing needed from you", "on": "nothing is needed"}]},
+  {"on": "It says nothing about causes", "kind": "event", "at": "10:00", "lane": "Level 2", "label": "Cause still unknown", "tone": "warn"},
+  {"on": "level two and level three", "kind": "event", "at": "10:15", "lane": "Level 3", "until": "12:45", "label": "Check the report model"},
+  {"on": "a decision point is agreed", "kind": "deadline", "at": "10:30", "due": "13:00", "label": "Decision point", "outcome": "met"},
+  {"on": "when the service owner chooses", "kind": "event", "at": "13:00", "lane": "Contract mgr", "label": "Release, or mark under review", "icon": "doc"},
+  {"on": "That decision point prevents", "kind": "rewind", "to": "10:40", "run": "Rushed number"},
+  {"on": "a rushed number at eleven", "kind": "metric", "at": "11:00", "value": 85, "label": "Rushed number sent"},
+  {"on": "corrected again at four", "kind": "metric", "at": "16:00", "value": 94, "label": "Corrected again"},
+  {"on": "Doesn't a holding message", "kind": "rewind", "to": "13:05", "run": "With a decision point"},
+  {"on": "It does the opposite", "kind": "resolve", "at": "15:00", "value": 94, "since": "09:05", "lane": "Customer", "label": "One correct report"},
+  {"on": "before the customer notices", "kind": "compare", "at": "15:00", "from": "10:40", "a": {"run": "With a decision point", "to": "15:00", "text": "1 report sent", "marks": ["15:00"]}, "b": {"run": "Rushed number", "to": "16:00", "text": "2 reports sent", "marks": ["11:00", "16:00"]}}
+ ]
+}

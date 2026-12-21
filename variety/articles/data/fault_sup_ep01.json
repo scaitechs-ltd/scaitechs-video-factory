@@ -1,0 +1,194 @@
+{
+ "component": "sc-fault",
+ "episode": "sup_ep01",
+ "theme": "mri",
+ "invented": true,
+ "title": "Five suspects, one wrong number",
+ "intro": "Run the checks you think matter, in any order. Each result crosses suspects off. Name the cause when you are ready.",
+ "symptom": "The monthly contract report for two regions shows zero completed jobs since Tuesday, and it is due to the customer on Friday.",
+ "causes": [
+  {
+   "id": "report",
+   "text": "The report shows old data"
+  },
+  {
+   "id": "workflow",
+   "text": "A workflow stopped closing jobs"
+  },
+  {
+   "id": "interface",
+   "text": "An interface rejected a batch overnight"
+  },
+  {
+   "id": "load",
+   "text": "A data load duplicated locations"
+  },
+  {
+   "id": "security",
+   "text": "A security change hides records"
+  }
+ ],
+ "checks": [
+  {
+   "id": "job",
+   "text": "Open one finished job in the application"
+  },
+  {
+   "id": "refresh",
+   "text": "Read the report’s refresh history"
+  },
+  {
+   "id": "queue",
+   "text": "Look for failed messages in the interface queue"
+  },
+  {
+   "id": "test",
+   "text": "Close a test job in a recent copy of production"
+  },
+  {
+   "id": "role",
+   "text": "Compare what an administrator sees with what the report’s user sees"
+  },
+  {
+   "id": "count",
+   "text": "Count the locations in both regions"
+  }
+ ],
+ "cases": [
+  {
+   "id": "queue",
+   "cause": "interface",
+   "verdict": "An interface rejected a batch",
+   "fix": "Correct the one rejected message, let the backlog drain in order, and reconcile the totals in both systems. Do not delete the “stuck” message: that throws the data away.",
+   "lesson": "One failed message on a sequential queue holds up everything behind it. Put the queue’s error status on the daily health check.",
+   "results": {
+    "job": {
+     "text": "The engineer’s sheet says finished, but the job is still open here.",
+     "clears": [
+      "report",
+      "security"
+     ]
+    },
+    "refresh": {
+     "text": "It refreshed this morning without errors.",
+     "clears": [
+      "report"
+     ]
+    },
+    "queue": {
+     "text": "One message failed on Tuesday. Every job update behind it is waiting.",
+     "clears": [],
+     "proves": "interface"
+    },
+    "test": {
+     "text": "The test job closes normally.",
+     "clears": [
+      "workflow"
+     ]
+    },
+    "role": {
+     "text": "Both see the same open jobs.",
+     "clears": [
+      "security"
+     ]
+    },
+    "count": {
+     "text": "Each location appears once.",
+     "clears": [
+      "load"
+     ]
+    }
+   }
+  },
+  {
+   "id": "refresh",
+   "cause": "report",
+   "verdict": "The report stopped refreshing",
+   "fix": "Correct what made the refresh fail, switch the schedule back on, and check the totals against the application before the report goes out.",
+   "lesson": "Microsoft Power BI switches off a scheduled refresh after repeated failures and emails the owner. Send that warning to a mailbox somebody reads.",
+   "results": {
+    "job": {
+     "text": "The job is completed here, with the right date.",
+     "clears": [
+      "workflow",
+      "interface"
+     ]
+    },
+    "refresh": {
+     "text": "Switched off on Tuesday after repeated failures. The warning went to a mailbox nobody reads.",
+     "clears": [],
+     "proves": "report"
+    },
+    "queue": {
+     "text": "Nothing has failed and nothing is waiting.",
+     "clears": [
+      "interface"
+     ]
+    },
+    "test": {
+     "text": "The test job closes normally.",
+     "clears": [
+      "workflow"
+     ]
+    },
+    "role": {
+     "text": "Both see the same completed jobs.",
+     "clears": [
+      "security"
+     ]
+    },
+    "count": {
+     "text": "Each location appears once.",
+     "clears": [
+      "load"
+     ]
+    }
+   }
+  },
+  {
+   "id": "access",
+   "cause": "security",
+   "verdict": "A security change hides the records",
+   "fix": "Restore the report user’s access to the two regions, tested outside production first. Then run the report again and compare it with what the administrator sees.",
+   "lesson": "A change to a security group needs a check on every report and interface that runs under it.",
+   "results": {
+    "job": {
+     "text": "You can see the job, and it is completed.",
+     "clears": [
+      "workflow",
+      "interface"
+     ]
+    },
+    "refresh": {
+     "text": "It refreshed this morning, and the query has not changed.",
+     "clears": [
+      "report"
+     ]
+    },
+    "queue": {
+     "text": "Nothing has failed and nothing is waiting.",
+     "clears": [
+      "interface"
+     ]
+    },
+    "test": {
+     "text": "The test job closes normally.",
+     "clears": [
+      "workflow"
+     ]
+    },
+    "role": {
+     "text": "The administrator sees the completed jobs. The report’s user sees none. The group changed on Tuesday.",
+     "clears": [],
+     "proves": "security"
+    },
+    "count": {
+     "text": "Each location appears once.",
+     "clears": [
+      "load"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,294 @@
+{
+ "id": "demo_rules_board",
+ "title": "Design a workflow as a board game",
+ "format": "rules_board",
+ "theme": "maximo",
+ "ground": "tint",
+ "size": "16:9",
+ "speed": 1.2,
+ "board": "Work order approval",
+ "tile_word": "Nodes",
+ "move_word": "Moves",
+ "invented": true,
+ "audio": [
+  {
+   "mp3": "episodes/nt_07/audio/NT07_Narration_v3.1_part4.mp3",
+   "ssml": "episodes/nt_07/ssml/NT07_Narration_v3.1_part4.ssml"
+  }
+ ],
+ "stop_on": "A custom condition script",
+ "beats": [
+  {
+   "on": "",
+   "kind": "lay",
+   "tiles": [
+    {
+     "label": "Start",
+     "type": "start"
+    },
+    {
+     "label": "Over 5,000?",
+     "type": "condition",
+     "id": "c5"
+    },
+    {
+     "label": "Supervisor",
+     "type": "task"
+    }
+   ],
+   "piece": "8,000"
+  },
+  {
+   "on": "Above twenty five thousand",
+   "kind": "lay",
+   "tiles": [
+    {
+     "label": "Over 25,000?",
+     "type": "condition",
+     "id": "c25"
+    },
+    {
+     "label": "Cost-centre manager",
+     "type": "task",
+     "id": "ccm"
+    }
+   ]
+  },
+  {
+   "on": "Emergencies are released",
+   "kind": "lay",
+   "after": "Start",
+   "tiles": [
+    {
+     "label": "Emergency?",
+     "type": "condition"
+    },
+    {
+     "label": "Review after",
+     "type": "task",
+     "from": "Emergency?"
+    },
+    {
+     "label": "Reviewed",
+     "type": "stop",
+     "from": "Review after"
+    }
+   ]
+  },
+  {
+   "on": "Rejections go back",
+   "kind": "lay",
+   "tiles": [
+    {
+     "label": "Planning",
+     "type": "stop",
+     "id": "p1",
+     "line": "no",
+     "from": "Supervisor"
+    },
+    {
+     "label": "Planning",
+     "type": "stop",
+     "id": "p2",
+     "line": "no",
+     "from": "ccm"
+    }
+   ]
+  },
+  {
+   "on": "Start with the status model",
+   "kind": "card",
+   "cards": [
+    {
+     "title": "Status model",
+     "text": "Which status, and who may change it",
+     "verdict": "yes"
+    },
+    {
+     "title": "Org chart",
+     "text": "Not the place to start",
+     "verdict": "no"
+    }
+   ]
+  },
+  {
+   "on": "The workflow then simply",
+   "kind": "move",
+   "piece": "8,000",
+   "to": "Supervisor",
+   "from": "Start"
+  },
+  {
+   "on": "The result is thirteen",
+   "kind": "lay",
+   "tiles": [
+    {
+     "label": "Approved",
+     "type": "stop"
+    },
+    {
+     "label": "Released",
+     "type": "stop",
+     "id": "r1",
+     "from": "c5"
+    },
+    {
+     "label": "Released",
+     "type": "stop",
+     "id": "r2",
+     "from": "c25"
+    }
+   ]
+  },
+  {
+   "on": "Three conditions decide",
+   "kind": "mark",
+   "groups": [
+    {
+     "title": "3 conditions",
+     "text": "decide the route",
+     "tiles": [
+      "Emergency?",
+      "c5",
+      "c25"
+     ]
+    },
+    {
+     "title": "3 tasks",
+     "text": "ask one question each",
+     "tiles": [
+      "Supervisor",
+      "ccm",
+      "Review after"
+     ]
+    }
+   ]
+  },
+  {
+   "on": "Every negative line",
+   "kind": "block",
+   "piece": "31,000",
+   "at": "Approved",
+   "to": "p2",
+   "card": {
+    "title": "Action group",
+    "items": [
+     "Status: planning",
+     "Memo",
+     "Message to planner"
+    ]
+   },
+   "from": "ccm"
+  },
+  {
+   "on": "Every path ends",
+   "kind": "mark",
+   "groups": [
+    {
+     "title": "6 stops",
+     "text": "No path is left open",
+     "tiles": [
+      "Reviewed",
+      "r1",
+      "p1",
+      "r2",
+      "p2",
+      "Approved"
+     ]
+    }
+   ]
+  },
+  {
+   "on": "Our first draft",
+   "kind": "lay",
+   "detour": true,
+   "after": "c5",
+   "tiles": [
+    {
+     "label": "Send email",
+     "type": "plain",
+     "icon": "phone"
+    },
+    {
+     "label": "Set field",
+     "type": "plain",
+     "icon": "gear"
+    },
+    {
+     "label": "Level 1",
+     "type": "condition",
+     "sub": "1,000"
+    },
+    {
+     "label": "Level 2",
+     "type": "condition",
+     "sub": "2,500"
+    },
+    {
+     "label": "Level 3",
+     "type": "condition",
+     "sub": "5,000"
+    },
+    {
+     "label": "Level 4",
+     "type": "condition",
+     "sub": "10,000"
+    },
+    {
+     "label": "Level 5",
+     "type": "condition",
+     "sub": "15,000"
+    },
+    {
+     "label": "Level 6",
+     "type": "condition",
+     "sub": "25,000"
+    },
+    {
+     "label": "Level 7",
+     "type": "condition",
+     "sub": "50,000"
+    }
+   ]
+  },
+  {
+   "on": "Where did the other nine",
+   "kind": "move",
+   "piece": "8,000",
+   "to": "Supervisor",
+   "from": "Start"
+  },
+  {
+   "on": "typed in",
+   "kind": "remove",
+   "tiles": [
+    "Send email",
+    "Set field",
+    "Level 1",
+    "Level 2",
+    "Level 3",
+    "Level 4",
+    "Level 5",
+    "Level 6",
+    "Level 7"
+   ],
+   "into": {
+    "title": "Limits table"
+   },
+   "relabel": {
+    "c5": "Over limit?",
+    "c25": "Next limit?"
+   },
+   "read_by": "c5"
+  },
+  {
+   "on": "and finance can change",
+   "kind": "edit",
+   "row": "Level 3",
+   "value": "6,000",
+   "piece": "8,000",
+   "from": "Start",
+   "to": "Supervisor"
+  }
+ ]
+}

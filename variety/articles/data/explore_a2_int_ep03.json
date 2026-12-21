@@ -1,0 +1,295 @@
+{
+ "component": "sc-explore",
+ "episode": "a2_int_ep03",
+ "theme": "maximo",
+ "title": "How a partner reaches Manage, and what breaks when one part is neglected",
+ "intro": "Every partner call crosses several parts before it reaches Manage. Open one to see what it does, then switch to what happens when it goes wrong.",
+ "invented": true,
+ "cols": 3,
+ "parts": [
+  {
+   "id": "idp",
+   "label": "Identity provider",
+   "at": [
+    1,
+    1
+   ],
+   "what": "Gives the partner a short-lived token. The gateway checks that token before it does anything else.",
+   "inside": [
+    "OAuth tokens for partners that ask for them",
+    "A client certificate is validated at the gateway instead"
+   ]
+  },
+  {
+   "id": "partner",
+   "label": "Partner",
+   "at": [
+    2,
+    1
+   ],
+   "what": "The outside system. It authenticates at the gateway or sends files to the integration layer, and never reaches Manage directly.",
+   "inside": [
+    "One key per partner and purpose, never shared",
+    "A separate SFTP account per partner"
+   ],
+   "fails": {
+    "when": "A fuel card partner used one key that never expired, for four years. Then the partner changed supplier.",
+    "path": [
+     [
+      "partner",
+      "vault",
+      "Nobody can say who still holds the key"
+     ],
+     [
+      "vault",
+      "manage",
+      "Whoever holds it can still act as that user"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "vault",
+   "label": "Key vault",
+   "at": [
+    1,
+    2
+   ],
+   "what": "Stores each secret once and injects it where it is needed. The gateway takes the partner’s Manage key from here, so the key never leaves your control.",
+   "inside": [
+    "An expiry on every key",
+    "A secrets inventory per interface",
+    "Never in Git, email, tickets or spreadsheets"
+   ],
+   "fails": {
+    "when": "The key sits in a configuration file and an old email instead of a vault.",
+    "path": [
+     [
+      "vault",
+      "gateway",
+      "You cannot tell a real caller from a leaked key"
+     ],
+     [
+      "gateway",
+      "manage",
+      "Anyone holding the key acts as that user"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "gateway",
+   "label": "API gateway",
+   "at": [
+    2,
+    2
+   ],
+   "what": "Handles partner authentication, quotas and allow-lists, then calls Manage with that partner’s own key.",
+   "inside": [
+    "Checks the token and the quota",
+    "Lets you revoke one partner without touching the others"
+   ],
+   "fails": {
+    "when": "Several partners share one key and call Manage without a gateway.",
+    "path": [
+     [
+      "gateway",
+      "manage",
+      "Cannot tell the partners apart"
+     ],
+     [
+      "manage",
+      "partner",
+      "Stopping one partner stops all of them"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "layer",
+   "label": "Integration layer",
+   "at": [
+    3,
+    2
+   ],
+   "what": "Handles file transfer, mapping and retries. It moves files between SFTP and the persistent volume that Manage uses for file end points.",
+   "inside": [
+    "Checks a checksum",
+    "Detects duplicates",
+    "Quarantines failures"
+   ],
+   "fails": {
+    "when": "A script retries an authentication failure in a loop.",
+    "path": [
+     [
+      "layer",
+      "manage",
+      "The same refused call arrives again and again"
+     ],
+     [
+      "manage",
+      "logs",
+      "Fill up, and it can look like an attack"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "user",
+   "label": "Integration user",
+   "at": [
+    1,
+    3
+   ],
+   "what": "The account an interface runs as. Its security group grants only the object structures, actions and sites that interface needs.",
+   "inside": [
+    "Two users per partner, so keys rotate without a gap",
+    "A quarterly access review"
+   ],
+   "fails": {
+    "when": "A helpdesk integration user was copied from an administrator to get it working.",
+    "path": [
+     [
+      "user",
+      "manage",
+      "A test call read labour pay rates and created a security group"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "manage",
+   "label": "Maximo Manage",
+   "at": [
+    2,
+    3
+   ],
+   "what": "Sees a small number of well-defined integration users. It publishes object structures built for each interface, with only the fields required.",
+   "inside": [
+    "The Manage API, called with a key in the header",
+    "Object structures per interface",
+    "Message Tracking where a dispute is likely"
+   ],
+   "fails": {
+    "when": "An object structure is copied from a shipped one and given to a partner as it is.",
+    "path": [
+     [
+      "manage",
+      "partner",
+      "Receives names, phone numbers or labour rates it never needed"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "certs",
+   "label": "Trusted certificates",
+   "at": [
+    2,
+    4
+   ],
+   "what": "Let Manage trust the systems it calls. They are imported in pem format through the Manage tile of the workspace configuration.",
+   "inside": [
+    "Intermediate and root, as well as the leaf",
+    "A unique alias that says whose it is and when it expires",
+    "An alert 30 to 60 days ahead"
+   ],
+   "fails": {
+    "when": "A university imported only the leaf. The partner renewed under a new intermediate over a weekend.",
+    "path": [
+     [
+      "certs",
+      "manage",
+      "Stops trusting the partner"
+     ],
+     [
+      "manage",
+      "partner",
+      "Every outbound call fails on Monday morning"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "logs",
+   "label": "Logs in one place",
+   "at": [
+    3,
+    3
+   ],
+   "what": "Every component sends its logs here. A correlation ID on every REST call ties the lines together.",
+   "inside": [
+    "Forwarding set up before go-live",
+    "Payloads masked"
+   ],
+   "fails": {
+    "when": "Pod logs are not forwarded, and a pod restarts.",
+    "path": [
+     [
+      "logs",
+      "manage",
+      "Its logs vanish, so a disputed call cannot be traced"
+     ]
+    ]
+   }
+  }
+ ],
+ "links": [
+  {
+   "from": "idp",
+   "to": "gateway",
+   "label": "the token to check"
+  },
+  {
+   "from": "partner",
+   "to": "gateway",
+   "label": "API calls"
+  },
+  {
+   "from": "partner",
+   "to": "layer",
+   "label": "files over SFTP"
+  },
+  {
+   "from": "vault",
+   "to": "gateway",
+   "label": "the partner’s key"
+  },
+  {
+   "from": "gateway",
+   "to": "manage",
+   "label": "the key in the header"
+  },
+  {
+   "from": "layer",
+   "to": "manage",
+   "label": "files and mapped data"
+  },
+  {
+   "from": "user",
+   "to": "manage",
+   "label": "permissions"
+  },
+  {
+   "from": "certs",
+   "to": "manage",
+   "label": "trust for outbound calls"
+  },
+  {
+   "from": "manage",
+   "to": "logs",
+   "label": "pod logs"
+  },
+  {
+   "from": "layer",
+   "to": "logs",
+   "label": "transfer logs"
+  },
+  {
+   "from": "manage",
+   "to": "partner",
+   "label": "outbound calls",
+   "via": "right"
+  }
+ ]
+}

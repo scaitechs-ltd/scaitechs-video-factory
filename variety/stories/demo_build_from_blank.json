@@ -1,0 +1,289 @@
+{
+ "id": "demo_build_from_blank",
+ "title": "From a glued string to one joined dataset",
+ "format": "build_from_blank",
+ "theme": "powerbi",
+ "ground": "paper",
+ "size": "16:9",
+ "speed": 1.2,
+ "audio": [
+  {
+   "mp3": "episodes/nt_21/audio/NT21_Narration_v3.1_part4.mp3",
+   "ssml": "episodes/nt_21/ssml/NT21_Narration_v3.1_part4.ssml"
+  }
+ ],
+ "stop_on": "Computed columns",
+ "beats": [
+  {
+   "on": "",
+   "kind": "type",
+   "file": "open_work.sql",
+   "lang": "sql",
+   "code": [
+    "-- Report: open work by asset",
+    "-- Class:  ?",
+    "-- Owner:  maintenance planner"
+   ]
+  },
+  {
+   "on": "Agree it before",
+   "kind": "edit",
+   "code": [
+    "-- Report: open work by asset",
+    "-- Class:  paginated report",
+    "-- Owner:  maintenance planner",
+    "-- Agreed: yes, before the query"
+   ]
+  },
+  {
+   "on": "A Burt data set",
+   "kind": "type",
+   "file": "BIRT open script",
+   "side": "right",
+   "lang": "js",
+   "code": [
+    "var sqlText = new String();",
+    "sqlText = \"select wonum, status\"",
+    "  + \" from workorder\"",
+    "maximoDataSet.setQuery(sqlText);"
+   ]
+  },
+  {
+   "on": "and glues on",
+   "kind": "insert",
+   "after": 3,
+   "code": [
+    "  + \" where \" + params[\"where\"];"
+   ]
+  },
+  {
+   "on": "In R D L",
+   "kind": "edit",
+   "rename": "RDL dataset query",
+   "lang": "sql",
+   "code": [
+    "SELECT wonum, status",
+    "FROM   workorder",
+    "WHERE  siteid = @site",
+    "  AND  status = @status"
+   ]
+  },
+  {
+   "on": "They protect against",
+   "kind": "run",
+   "result": {
+    "type": "table",
+    "cols": [
+     "wonum",
+     "status"
+    ],
+    "rows": [],
+    "inputs": [
+     [
+      "@site",
+      "N' OR 'a'='a"
+     ],
+     [
+      "@status",
+      "APPR"
+     ]
+    ],
+    "status": "Quotes stay plain text"
+   },
+   "links": [
+    {
+     "line": 3,
+     "token": "@site",
+     "to": "input:1"
+    }
+   ]
+  },
+  {
+   "on": "let the database",
+   "kind": "output",
+   "view": "both",
+   "result": {
+    "type": "plan",
+    "nodes": [
+     {
+      "op": "Nested Loops",
+      "level": 0
+     },
+     {
+      "op": "Index Seek",
+      "on": "workorder",
+      "level": 1
+     },
+     {
+      "op": "Key Lookup",
+      "on": "workorder",
+      "level": 1
+     }
+    ],
+    "uses": [
+     "Compiled",
+     "Reused",
+     "Reused"
+    ]
+   }
+  },
+  {
+   "on": "For D B two",
+   "kind": "edit",
+   "lines": {
+    "3": "WHERE  siteid = ?",
+    "4": "  AND  status = ?"
+   },
+   "view": "both"
+  },
+  {
+   "on": "positional question marks",
+   "kind": "error",
+   "line": 3,
+   "token": "?",
+   "text": "No rows: site = 'APPR'",
+   "detail": "Values arrived in the wrong order",
+   "inputs": [
+    [
+     "1",
+     "APPR"
+    ],
+    [
+     "2",
+     "NORTH"
+    ]
+   ],
+   "links": [
+    {
+     "line": 3,
+     "token": "?",
+     "to": "input:1"
+    },
+    {
+     "line": 4,
+     "token": "?",
+     "to": "input:2"
+    }
+   ]
+  },
+  {
+   "on": "Test that early",
+   "kind": "fix",
+   "result": {
+    "type": "table",
+    "cols": [
+     "wonum",
+     "status"
+    ],
+    "rows": [
+     [
+      "1001",
+      "APPR"
+     ],
+     [
+      "1002",
+      "APPR"
+     ],
+     [
+      "1003",
+      "APPR"
+     ]
+    ],
+    "inputs": [
+     [
+      "1",
+      "NORTH"
+     ],
+     [
+      "2",
+      "APPR"
+     ]
+    ],
+    "status": "3 rows"
+   }
+  },
+  {
+   "on": "Collapse per-row child",
+   "kind": "edit",
+   "code": [
+    "SELECT a.assetnum, w.wonum, w.status",
+    "FROM   asset a",
+    "LEFT JOIN workorder w",
+    "  ON   w.siteid = a.siteid",
+    "  AND  w.assetnum = a.assetnum",
+    "  AND  w.status = ?",
+    "WHERE  a.siteid = ?"
+   ]
+  },
+  {
+   "on": "then group in",
+   "kind": "run",
+   "view": "both",
+   "result": {
+    "type": "table",
+    "cols": [
+     "assetnum",
+     "wonum",
+     "status"
+    ],
+    "group": "assetnum",
+    "rows": [
+     [
+      "PUMP-01",
+      "1001",
+      "APPR"
+     ],
+     [
+      "PUMP-01",
+      "1002",
+      "APPR"
+     ],
+     [
+      "FAN-07",
+      "1003",
+      "APPR"
+     ]
+    ],
+    "status": "1 dataset"
+   }
+  },
+  {
+   "on": "two hundred small",
+   "kind": "output",
+   "view": "output",
+   "result": {
+    "type": "meter",
+    "items": [
+     {
+      "label": "Queries per report",
+      "from": 200,
+      "to": 1
+     },
+     {
+      "label": "Run time",
+      "from": 14,
+      "to": 0.9,
+      "unit": "min",
+      "to_label": "Under 1 min"
+     }
+    ]
+   }
+  },
+  {
+   "on": "on a reporting replica",
+   "kind": "insert",
+   "after": 0,
+   "view": "both",
+   "code": [
+    "-- Source: reporting replica"
+   ],
+   "links": [
+    {
+     "line": 1,
+     "token": "reporting replica",
+     "to": "item:2"
+    }
+   ]
+  }
+ ]
+}
