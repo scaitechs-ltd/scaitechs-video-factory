@@ -899,8 +899,9 @@ def main():
                         log(item, "takedown", f"YouTube {vid} failed: {type(e).__name__}")
             log(item, "takedown", "done" if a.apply else "would take offline", youtube=item.get("youtube_ids", []),
                 website="hold" if a.apply else "would hold", linkedin=item.get("linkedin_ids", []))
-            sheet_rows.append([item["key"], "Auto-review: HIGH issue", "Taken offline: YouTube unlisted, website notice + noindex, "
-                               "LinkedIn paused", "Fixing automatically"])
+            if not item.get("legacy"):
+                sheet_rows.append([item["key"], "Auto-review: HIGH issue", "Taken offline: YouTube unlisted, website notice + noindex, "
+                                   "LinkedIn paused", "Fixing automatically"])
             summary["offline"] += 1
         # ---- fix (HIGH and MEDIUM; LOW stays logged)
         # uncertain AI fact findings are for a person to verify, never auto-edited
