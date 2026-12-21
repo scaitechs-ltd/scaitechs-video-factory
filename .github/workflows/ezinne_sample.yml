@@ -47,7 +47,9 @@ jobs:
           for p in (1, 2):
               src, out = f"/tmp/ada/part{p}.ssml", f"/tmp/ada/part{p}.mp3"
               chars += len(tts.read_ssml(src))
-              tts.synth_azure(src, out, key, region, voice="en-NG-EzinneNeural")
+              tts.PRESENTER_SPEAKER[0] = "Ada"   # v3 turns: challengers get their own Azure voices (tools/voices.json)
+              tts.synth_azure(src, out, key, region, voice="en-NG-EzinneNeural",
+                              speakers=tts.load_json(tts.VOICES, {})["presenters"]["ADA"].get("azure_speakers"))
               parts.append(out)
           open("/tmp/ada/list.txt", "w").write("".join(f"file '{x}'\n" for x in parts))
           subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "/tmp/ada/list.txt",

@@ -1,0 +1,255 @@
+name: Ada narration on Azure (Ezinne, parallel; previews, nothing published)
+
+# 21 Dec 2026 (Flavio): Ada (presenter ADA, CAFM and EAM) is narrated with Azure AI Speech, voice en-NG-EzinneNeural
+# (Nigerian English), paid Standard S0 tier, hard monthly cap (tools/tts.py AZURE_TTS_HARD_CAP; repository variable
+# AZURE_TTS_HARD_CAP overrides the default 1,500,000 characters). Gemini is not used here (Gemini Kore = backup only).
+#
+#   1. plan      finds Ada's episodes on the listed branches (episode.json "presenter": "ADA", long videos and any
+#                short/reel cuts), works out what each one would record (only parts whose text or voice changed) and
+#                checks the WHOLE batch against the hard cap before anything is sent. Over the cap = nothing starts.
+#   2. narrate   one job per episode, up to 8 at a time: validators (tools/ada_section.py check, where the branch has it),
+#                tools/tts.py --engine azure (main's recorder and voices; the episode branch's scripts), commit of that
+#                episode's audio to its branch, preview render (renderer/render_episode.py, or renderer/reel.py for
+#                short/reel), commit of captions/timings, preview MP4 + SRT kept as a 30-day artifact.
+#   3. meter     adds the characters of every job to status/tts_usage.json on main in ONE write (parallel jobs never
+#                write the shared meter) and keeps a per-episode record in status/ada_azure_narration.json.
+# Nothing is reviewed, uploaded, published or posted, and nothing is pushed to main except the meter/record files.
+#
+# Start: Actions > this workflow > Run workflow (inputs below), or a push to main that changes
+# .github/triggers/ada_azure.txt. In that file, optional lines "branches: <b1> <b2>" and "only: <ep1> <ep2>" pick
+# what to narrate (default: branch remake/ada-v3, all of Ada's episodes on it); other lines are free notes.
+on:
+  workflow_dispatch:
+    inputs:
+      branches:
+        description: "Branches holding Ada's episodes (space-separated). Building Safety: add remake/bsad-v3"
+        default: "remake/ada-v3"
+      only:
+        description: "Only these episode folders (space-separated); empty = all of Ada's episodes on those branches"
+        default: ""
+      plan_only:
+        description: "Plan only: show episodes, characters and the cap check; send nothing"
+        type: boolean
+        default: false
+      rerender:
+        description: "Render previews again even where narration and preview are up to date"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths: [".github/triggers/ada_azure.txt"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ada-azure-narration
+  cancel-in-progress: false
+
+env:
+  AZURE_TTS_HARD_CAP: ${{ vars.AZURE_TTS_HARD_CAP || '1500000' }}
+  AZURE_TTS_CAP: ${{ vars.AZURE_TTS_HARD_CAP || '1500000' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      count: ${{ steps.plan.outputs.count }}
+      chars: ${{ steps.plan.outputs.chars }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout: |
+            tools
+            status
+            .github
+      - name: What to narrate
+        id: sel
+        run: |
+          B="${{ github.event.inputs.branches }}"; O="${{ github.event.inputs.only }}"
+          if [ "${{ github.event_name }}" = "push" ] && [ -f .github/triggers/ada_azure.txt ]; then
+            B=$(sed -n 's/^[[:space:]]*branches:[[:space:]]*//p' .github/triggers/ada_azure.txt | tail -1)
+            O=$(sed -n 's/^[[:space:]]*only:[[:space:]]*//p' .github/triggers/ada_azure.txt | tail -1)
+          fi
+          [ -z "$B" ] && B="remake/ada-v3"
+          echo "branches=$B" >> "$GITHUB_OUTPUT"; echo "only=$O" >> "$GITHUB_OUTPUT"
+          echo "Branches: $B"; echo "Only: ${O:-all of Ada's episodes}"
+      - name: Fetch the episode branches (episodes only)
+        id: src
+        run: |
+          SRC=""
+          for b in ${{ steps.sel.outputs.branches }}; do
+            d="/tmp/src/$(echo "$b" | tr '/' '_')"
+            git clone -q --depth 1 --filter=blob:none --sparse -b "$b" "https://github.com/${{ github.repository }}.git" "$d"
+            git -C "$d" sparse-checkout set episodes
+            SRC="$SRC --src $b=$d"
+          done
+          echo "args=$SRC" >> "$GITHUB_OUTPUT"
+      - name: Plan and hard-cap check (no request is sent here)
+        id: plan
+        run: |
+          python3 tools/ada_azure.py plan ${{ steps.src.outputs.args }} --only "${{ steps.sel.outputs.only }}" \
+            ${{ github.event.inputs.rerender == 'true' && '--rerender' || '' }} --github-output "$GITHUB_OUTPUT" | tee plan.txt
+          { echo '```'; cat plan.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Plan only
+        if: github.event.inputs.plan_only == 'true'
+        run: echo "::notice::Plan only - nothing was sent to Azure."
+
+  narrate:
+    needs: plan
+    if: needs.plan.outputs.count != '0' && needs.plan.outputs.count != '' && github.event.inputs.plan_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: narrate ${{ matrix.item }}
+    steps:
+      - name: Episode branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.branch }}
+          fetch-depth: 1
+      - name: Recorder, voices and meter from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          path: factory
+          sparse-checkout: |
+            tools
+            status
+      - name: Install ffmpeg, fonts and Python packages
+        run: |
+          for i in 1 2 3; do { sudo apt-get -o Acquire::Retries=3 update -qq || true; } && sudo apt-get -o Acquire::Retries=3 install -y -qq ffmpeg fonts-inter fonts-dejavu-core libcairo2 >/dev/null && break; sleep $((i*15)); done
+          python3 -m pip install --quiet -r requirements.txt cairocffi pyyaml
+      - name: Validators (before any character is sent)
+        run: |
+          e="${{ matrix.item }}"
+          if [ -f tools/ada_section.py ] && python3 tools/ada_section.py list | grep -qx "${e%%/*}"; then
+            python3 tools/ada_section.py check "${e%%/*}"
+            git checkout -q -- status 2>/dev/null || true
+          else
+            echo "no section validator for $e on this branch"
+          fi
+      - name: Narrate with Azure (Ezinne)
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: |
+          e="${{ matrix.item }}"
+          before=$(python3 -c "import sys;sys.path.insert(0,'factory/tools');import tts;print(tts.azure_used())")
+          set +e
+          python3 factory/tools/tts.py "episodes/$e" --engine azure --force 2>&1 | tee /tmp/tts.log
+          rc=${PIPESTATUS[0]}
+          set -e
+          after=$(python3 -c "import sys;sys.path.insert(0,'factory/tools');import tts;print(tts.azure_used())")
+          mkdir -p /tmp/usage
+          python3 - "$e" "$((after - before))" "$rc" <<'PY'
+          import json, sys, re
+          from datetime import datetime, timezone
+          item, chars, rc = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+          log = open("/tmp/tts.log", encoding="utf-8", errors="replace").read()
+          json.dump({"item": item, "branch": "${{ matrix.branch }}", "chars": chars, "tts_exit": rc,
+                     "parts_recorded": len(re.findall(r"^ok ", log, flags=re.M)),
+                     "voice": (re.findall(r"^Engine: (\S+)", log, flags=re.M) or [None])[0],
+                     "finished": datetime.now(timezone.utc).isoformat(timespec="seconds"), "rendered": None},
+                    open("/tmp/usage/usage.json", "w"), indent=1)
+          PY
+          echo "Azure characters sent for $e: $((after - before))"
+          exit $rc
+      - name: Commit this episode's audio to its branch
+        if: always()
+        run: |
+          e="${{ matrix.item }}"; B="${{ matrix.branch }}"
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add -A "episodes/$e/audio" 2>/dev/null || true
+          git diff --cached --quiet && { echo "no new audio"; exit 0; }
+          git commit -qm "Ada on Azure (en-NG-EzinneNeural): narration for $e [ada-azure]"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git pull -q --rebase origin "$B" && git push -q origin "HEAD:$B" && exit 0
+            git rebase --abort 2>/dev/null || true; sleep $((i*5 + RANDOM % 7))
+          done
+          echo "::error::could not push the audio of $e to $B"; exit 1
+      - name: Render the preview
+        id: render
+        run: |
+          e="${{ matrix.item }}"; d="episodes/$e"
+          mkdir -p out
+          if [ "${{ matrix.kind }}" = "long" ]; then
+            python3 renderer/render_episode.py "$d" --jobs 4
+            n=$(python3 -c "import json;print(json.load(open('$d/episode.json'))['name'])")
+            [ -f "out/$n.srt" ] && cp "out/$n.srt" "$d/$n.srt"
+          else
+            REEL_SUBDIR="${{ matrix.kind }}" python3 renderer/reel.py "$(dirname "$d")" --ratios 916,169 --out-dir out
+            for f in out/*.srt; do [ -f "$f" ] && cp "$f" "$d/"; done
+          fi
+          python3 factory/tools/ada_azure.py render-mark "$d"
+          python3 -c "import json;p='/tmp/usage/usage.json';r=json.load(open(p));r['rendered']=True;json.dump(r,open(p,'w'),indent=1)"
+      - name: Commit captions, measured timings and the render record
+        if: steps.render.outcome == 'success'
+        run: |
+          e="${{ matrix.item }}"; B="${{ matrix.branch }}"
+          git add "episodes/$e/"*.srt "episodes/$e/timings_measured.json" "episodes/$e/audio/.azure_render.json" 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "Ada on Azure: preview captions and timings for $e [ada-azure]"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git pull -q --rebase origin "$B" && git push -q origin "HEAD:$B" && exit 0
+            git rebase --abort 2>/dev/null || true; sleep $((i*5 + RANDOM % 7))
+          done
+          echo "::warning::could not push the render record of $e (the next run renders it again)"
+      - name: Upload the preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ada-azure-${{ matrix.slug }}-${{ github.run_number }}
+          path: |
+            out/*.mp4
+            out/*.srt
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Upload this job's character count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ada-usage-${{ matrix.slug }}
+          path: /tmp/usage/usage.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+  meter:
+    needs: [plan, narrate]
+    if: always() && needs.plan.outputs.count != '0' && needs.plan.outputs.count != '' && github.event.inputs.plan_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+          sparse-checkout: |
+            tools
+            status
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: ada-usage-*
+          path: /tmp/usage
+      - name: Add the run's characters to the Azure meter on main (one write)
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch -q --depth=1 origin main && git reset -q --hard origin/main
+            python3 tools/ada_azure.py usage-merge /tmp/usage --run "${{ github.run_id }}"
+            git add status/tts_usage.json status/ada_azure_narration.json
+            git diff --cached --quiet && exit 0
+            git commit -qm "Ada on Azure: meter and record, run ${{ github.run_number }} [ada-azure]" && git push -q origin HEAD:main && exit 0
+            sleep $((i*5))
+          done
+          echo "::error::could not update the Azure meter on main"; exit 1
