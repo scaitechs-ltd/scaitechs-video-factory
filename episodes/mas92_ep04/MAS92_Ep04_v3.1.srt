@@ -1,0 +1,912 @@
+1
+00:00:00,000 --> 00:00:03,742
+Moving to Maximo Application Suite 9.2.
+
+2
+00:00:03,742 --> 00:00:06,029
+OpenShift, Azure and DB2,
+
+3
+00:00:06,029 --> 00:00:11,331
+for the people who will run it every day.
+
+4
+00:00:11,331 --> 00:00:15,484
+If you've run Maximo for years, here's the good news.
+
+5
+00:00:15,484 --> 00:00:17,411
+Maximo is still Maximo.
+
+6
+00:00:17,411 --> 00:00:19,414
+Same applications, same security model,
+
+7
+00:00:19,414 --> 00:00:20,674
+same automation scripts,
+
+8
+00:00:20,674 --> 00:00:22,973
+integration framework and BIRT reports.
+
+9
+00:00:22,973 --> 00:00:25,642
+What changes is the platform underneath.
+
+10
+00:00:25,642 --> 00:00:28,683
+Red Hat OpenShift replaces the WebSphere cell.
+
+11
+00:00:28,683 --> 00:00:30,981
+Operators replace the install runbook.
+
+12
+00:00:30,981 --> 00:00:34,837
+The suite has a front door, called Core, for login,
+
+13
+00:00:34,837 --> 00:00:36,469
+licences and administration, and
+
+14
+00:00:36,469 --> 00:00:38,100
+applications such as Manage,
+
+15
+00:00:38,100 --> 00:00:41,214
+which runs as separate bundles for users, cron,
+
+16
+00:00:41,214 --> 00:00:42,771
+integration and reports.
+
+17
+00:00:42,771 --> 00:00:47,295
+Data lives in DB2, plus a small MongoDB for Core settings.
+
+18
+00:00:47,295 --> 00:00:51,076
+So what do I actually need to learn first?
+
+19
+00:00:51,076 --> 00:00:53,079
+Ten concepts, three habits, and
+
+20
+00:00:53,079 --> 00:00:56,119
+one honest conversation about who owns what.
+
+21
+00:00:56,119 --> 00:00:57,676
+That's this episode.
+
+22
+00:00:57,676 --> 00:01:01,070
+A container is one packaged process, built from an image.
+
+23
+00:01:01,070 --> 00:01:03,918
+A pod runs one or more containers together, and
+
+24
+00:01:03,918 --> 00:01:04,888
+it's disposable.
+
+25
+00:01:04,888 --> 00:01:07,979
+A deployment keeps the right number of pods running.
+
+26
+00:01:07,979 --> 00:01:10,767
+A service gives those pods one internal name.
+
+27
+00:01:10,767 --> 00:01:13,252
+A route gives them an outside address.
+
+28
+00:01:13,252 --> 00:01:14,585
+A namespace, or project,
+
+29
+00:01:14,585 --> 00:01:16,464
+keeps one environment's pieces together.
+
+30
+00:01:16,464 --> 00:01:18,403
+An operator reads a custom resource,
+
+31
+00:01:18,403 --> 00:01:20,343
+which describes what you want, and
+
+32
+00:01:20,343 --> 00:01:23,131
+keeps creating deployments until the cluster matches it.
+
+33
+00:01:23,131 --> 00:01:25,979
+A persistent volume claim asks a storage class for
+
+34
+00:01:25,979 --> 00:01:27,555
+disk that survives restarts.
+
+35
+00:01:27,555 --> 00:01:30,343
+Secrets and config maps carry passwords and settings.
+
+36
+00:01:30,343 --> 00:01:33,131
+And nodes, the servers, come from machine sets.
+
+37
+00:01:33,131 --> 00:01:35,313
+Behind all ten sit three habits.
+
+38
+00:01:35,313 --> 00:01:37,252
+The operator owns the running state,
+
+39
+00:01:37,252 --> 00:01:40,040
+so you change the declaration, not the pod.
+
+40
+00:01:40,040 --> 00:01:41,070
+Pods are disposable,
+
+41
+00:01:41,070 --> 00:01:44,161
+so nothing written inside a container survives a restart.
+
+42
+00:01:44,161 --> 00:01:45,798
+And the platform is shared,
+
+43
+00:01:45,798 --> 00:01:48,646
+so some decisions that used to be yours now
+
+44
+00:01:48,646 --> 00:01:50,222
+belong to someone else.
+
+45
+00:01:50,222 --> 00:01:53,072
+Here's the table worth pinning next to your
+
+46
+00:01:53,072 --> 00:01:54,837
+desk for three months.
+
+47
+00:01:54,837 --> 00:01:57,688
+Restarting a misbehaving server becomes a rollout restart,
+
+48
+00:01:57,688 --> 00:02:00,131
+which replaces pods one by one.
+
+49
+00:02:00,131 --> 00:02:02,981
+Adding capacity for month-end means raising the replica
+
+50
+00:02:02,981 --> 00:02:05,085
+count in the Manage workspace.
+
+51
+00:02:05,085 --> 00:02:05,900
+Heap sizes,
+
+52
+00:02:05,900 --> 00:02:08,411
+JDBC details and customisations all move into
+
+53
+00:02:08,411 --> 00:02:09,497
+declared configuration.
+
+54
+00:02:09,497 --> 00:02:13,637
+A fix pack becomes a move to a newer operator catalog.
+
+55
+00:02:13,637 --> 00:02:17,844
+And instead of tailing system out log, you read pod logs, or
+
+56
+00:02:17,844 --> 00:02:20,288
+collect a must-gather for IBM Support.
+
+57
+00:02:20,288 --> 00:02:22,731
+Some things don't change at all.
+
+58
+00:02:22,731 --> 00:02:25,242
+The logging application, cron task setup, and
+
+59
+00:02:25,242 --> 00:02:28,025
+your DB2 backup commands are still there.
+
+60
+00:02:28,025 --> 00:02:31,147
+In one synthetic example, logins slowed at month-end.
+
+61
+00:02:31,147 --> 00:02:33,318
+An administrator scaled the user interface
+
+62
+00:02:33,318 --> 00:02:37,119
+deployment from two pods to four, and the slowdown eased.
+
+63
+00:02:37,119 --> 00:02:40,241
+Twenty minutes later, there were two pods again.
+
+64
+00:02:40,241 --> 00:02:42,345
+Who scaled it back down?
+
+65
+00:02:42,345 --> 00:02:43,770
+The Manage operator.
+
+66
+00:02:43,770 --> 00:02:46,621
+It reconciled the deployment back to the two
+
+67
+00:02:46,621 --> 00:02:48,724
+replicas declared in the workspace.
+
+68
+00:02:48,724 --> 00:02:51,914
+The fix was to raise the count in the
+
+69
+00:02:51,914 --> 00:02:54,425
+workspace configuration, and add a runbook line:
+
+70
+00:02:54,425 --> 00:02:57,208
+scale bundles there, never on the deployment.
+
+71
+00:02:57,208 --> 00:03:00,442
+Azure Red Hat OpenShift is managed, but not hands-off.
+
+72
+00:03:00,442 --> 00:03:03,738
+Microsoft and Red Hat run the control plane and the
+
+73
+00:03:03,738 --> 00:03:04,753
+platform monitoring.
+
+74
+00:03:04,753 --> 00:03:06,782
+You add worker nodes, start upgrades,
+
+75
+00:03:06,782 --> 00:03:09,128
+test your applications on new versions, and
+
+76
+00:03:09,128 --> 00:03:11,093
+back up your own data.
+
+77
+00:03:11,093 --> 00:03:14,327
+In practice, the cluster is kept alive for you.
+
+78
+00:03:14,327 --> 00:03:16,038
+The suite, Manage, DB2, MongoDB,
+
+79
+00:03:16,038 --> 00:03:18,955
+their backups and their monitoring are all yours.
+
+80
+00:03:18,955 --> 00:03:22,822
+Can we switch the cluster off at night to save money?
+
+81
+00:03:22,822 --> 00:03:23,520
+No.
+
+82
+00:03:23,520 --> 00:03:25,549
+Microsoft's support policy says workers must
+
+83
+00:03:25,549 --> 00:03:29,480
+not be scaled to zero, the cluster must not be shut down,
+
+84
+00:03:29,480 --> 00:03:32,143
+and deallocating any virtual machine in the cluster
+
+85
+00:03:32,143 --> 00:03:33,791
+resource group isn't supported.
+
+86
+00:03:33,791 --> 00:03:36,391
+Savings come from right-sizing and reserved capacity.
+
+87
+00:03:36,391 --> 00:03:39,053
+The same policy keeps at least three workers,
+
+88
+00:03:39,053 --> 00:03:40,765
+leaves cluster operators managed, and
+
+89
+00:03:40,765 --> 00:03:42,477
+warns against configuration changes the
+
+90
+00:03:42,477 --> 00:03:43,809
+documentation doesn't support.
+
+91
+00:03:43,809 --> 00:03:45,774
+Upgrades are yours to start.
+
+92
+00:03:45,774 --> 00:03:47,486
+Check IBM's compatibility information first,
+
+93
+00:03:47,486 --> 00:03:50,149
+upgrade non-production, then run the Manage smoke tests:
+
+94
+00:03:50,149 --> 00:03:53,446
+login, one work order end to end, a cron task,
+
+95
+00:03:53,446 --> 00:03:56,362
+an integration message each way, and a report.
+
+96
+00:03:56,362 --> 00:03:58,708
+Nodes are drained one at a time,
+
+97
+00:03:58,708 --> 00:04:01,942
+so bundles with two or more replicas stay available.
+
+98
+00:04:01,942 --> 00:04:03,273
+Single-replica bundles blink.
+
+99
+00:04:03,273 --> 00:04:05,972
+Follow one user opening a work order.
+
+100
+00:04:05,972 --> 00:04:08,341
+The name resolves through Azure DNS.
+
+101
+00:04:08,341 --> 00:04:10,119
+Traffic reaches the load balancer,
+
+102
+00:04:10,119 --> 00:04:11,567
+then the OpenShift router,
+
+103
+00:04:11,567 --> 00:04:14,924
+which matches the host name and handles the certificate.
+
+104
+00:04:14,924 --> 00:04:17,294
+A service balances across ready pods.
+
+105
+00:04:17,294 --> 00:04:19,729
+A user interface pod serves the page,
+
+106
+00:04:19,729 --> 00:04:21,506
+Core handles the login, and
+
+107
+00:04:21,506 --> 00:04:24,205
+Manage queries DB2 over an encrypted connection.
+
+108
+00:04:24,205 --> 00:04:27,891
+When something fails, the hop tells you where to look.
+
+109
+00:04:27,891 --> 00:04:30,656
+A router page saying the application isn't available
+
+110
+00:04:30,656 --> 00:04:33,355
+means no ready pod behind the service.
+
+111
+00:04:33,355 --> 00:04:36,383
+A name resolution error is DNS, not OpenShift.
+
+112
+00:04:36,383 --> 00:04:38,423
+Outbound traffic matters as much.
+
+113
+00:04:38,423 --> 00:04:41,188
+Partners see your firewall or load balancer address,
+
+114
+00:04:41,188 --> 00:04:42,570
+never a pod.
+
+115
+00:04:42,570 --> 00:04:45,927
+Agree which one before you give out an address.
+
+116
+00:04:45,927 --> 00:04:47,375
+In one synthetic case,
+
+117
+00:04:47,375 --> 00:04:49,811
+every outbound purchase order failed at midnight
+
+118
+00:04:49,811 --> 00:04:51,522
+with a handshake error.
+
+119
+00:04:51,522 --> 00:04:54,616
+The supplier had renewed its certificate under a new
+
+120
+00:04:54,616 --> 00:04:56,656
+authority that Manage didn't trust.
+
+121
+00:04:56,656 --> 00:04:58,434
+In the old world, the
+
+122
+00:04:58,434 --> 00:05:00,474
+WebSphere administrator imported the chain.
+
+123
+00:05:00,474 --> 00:05:03,502
+In the new world, nobody owned the task.
+
+124
+00:05:03,502 --> 00:05:04,950
+Keep one certificate register,
+
+125
+00:05:04,950 --> 00:05:07,320
+with an owner for every entry.
+
+126
+00:05:07,320 --> 00:05:08,565
+Now the database.
+
+127
+00:05:08,565 --> 00:05:11,587
+There's no single right answer for where DB2 runs.
+
+128
+00:05:11,587 --> 00:05:13,780
+There's the answer that meets your recovery
+
+129
+00:05:13,780 --> 00:05:15,913
+targets with the team you have.
+
+130
+00:05:15,913 --> 00:05:16,921
+In the cluster,
+
+131
+00:05:16,921 --> 00:05:19,706
+DB2 is installed automatically and upgraded by the operator,
+
+132
+00:05:19,706 --> 00:05:22,728
+but a cluster outage takes the database with it.
+
+133
+00:05:22,728 --> 00:05:24,032
+On Azure virtual machines,
+
+134
+00:05:24,032 --> 00:05:25,928
+your DBAs keep classic administration and
+
+135
+00:05:25,928 --> 00:05:27,528
+mature HADR with Pacemaker, and
+
+136
+00:05:27,528 --> 00:05:29,366
+the database survives cluster rebuilds.
+
+137
+00:05:29,366 --> 00:05:32,151
+A sensible pattern is in-cluster for development and test,
+
+138
+00:05:32,151 --> 00:05:34,047
+and for production whichever option meets
+
+139
+00:05:34,047 --> 00:05:35,292
+your recovery objectives.
+
+140
+00:05:35,292 --> 00:05:37,425
+Check one setting before anything else.
+
+141
+00:05:37,425 --> 00:05:39,855
+The automation's default workload value is analytics.
+
+142
+00:05:39,855 --> 00:05:41,751
+For Manage, set it to Maximo:
+
+143
+00:05:41,751 --> 00:05:43,944
+that's what IBM's own DB2 instance example
+
+144
+00:05:43,944 --> 00:05:45,544
+for the suite uses, and
+
+145
+00:05:45,544 --> 00:05:47,678
+what IBM's Manage performance guidance recommends.
+
+146
+00:05:47,678 --> 00:05:49,574
+Use the DB2 Warehouse instance type,
+
+147
+00:05:49,574 --> 00:05:50,582
+keep row-organised tables,
+
+148
+00:05:50,582 --> 00:05:52,774
+raise the sequence cache to fifty, and
+
+149
+00:05:52,774 --> 00:05:56,093
+set the same time zone for DB2 and the suite.
+
+150
+00:05:56,093 --> 00:05:57,693
+In one synthetic rehearsal, a
+
+151
+00:05:57,693 --> 00:06:00,182
+load of one point eight million historical work
+
+152
+00:06:00,182 --> 00:06:02,908
+orders failed after two hours: transaction log full.
+
+153
+00:06:02,908 --> 00:06:05,101
+DB2 still had the laboratory default of
+
+154
+00:06:05,101 --> 00:06:06,701
+thirty gigabytes for logs, the
+
+155
+00:06:06,701 --> 00:06:08,894
+load committed every fifty thousand rows, and
+
+156
+00:06:08,894 --> 00:06:11,027
+archived logs shared the same volume.
+
+157
+00:06:11,027 --> 00:06:12,568
+What changed after that?
+
+158
+00:06:12,568 --> 00:06:13,872
+Commits every thousand rows,
+
+159
+00:06:13,872 --> 00:06:15,472
+primary and secondary logs reviewed,
+
+160
+00:06:15,472 --> 00:06:17,961
+archived logs moved to their own volume, and
+
+161
+00:06:17,961 --> 00:06:20,687
+a log usage alert at seventy per cent.
+
+162
+00:06:20,687 --> 00:06:22,583
+Laboratory defaults are a starting point,
+
+163
+00:06:22,583 --> 00:06:24,124
+never a production size.
+
+164
+00:06:24,124 --> 00:06:27,242
+Learn to read pod status the way you once
+
+165
+00:06:27,242 --> 00:06:28,967
+read system out log.
+
+166
+00:06:28,967 --> 00:06:33,080
+Pending means the pod can't be placed: no room, a taint, or
+
+167
+00:06:33,080 --> 00:06:35,137
+a storage claim not bound.
+
+168
+00:06:35,137 --> 00:06:38,586
+Running but not ready means Liberty is still starting, or
+
+169
+00:06:38,586 --> 00:06:40,311
+Manage can't reach DB2.
+
+170
+00:06:40,311 --> 00:06:43,098
+Crash loop back-off means it starts and exits,
+
+171
+00:06:43,098 --> 00:06:44,491
+again and again.
+
+172
+00:06:44,491 --> 00:06:47,277
+Out-of-memory killed means the heap was set larger
+
+173
+00:06:47,277 --> 00:06:49,002
+than the container allows.
+
+174
+00:06:49,002 --> 00:06:51,058
+And check the operators daily.
+
+175
+00:06:51,058 --> 00:06:53,513
+A failing operator doesn't stop running pods,
+
+176
+00:06:53,513 --> 00:06:56,233
+but it stops your changes being applied.
+
+177
+00:06:56,233 --> 00:06:58,024
+In one synthetic weekend, a
+
+178
+00:06:58,024 --> 00:07:01,142
+heavy report and a DB2 reorganisation ran on the
+
+179
+00:07:01,142 --> 00:07:03,862
+same node as the only cron pod.
+
+180
+00:07:03,862 --> 00:07:07,975
+The node ran short of memory, the cron pod was evicted, and
+
+181
+00:07:07,975 --> 00:07:10,032
+its replacement couldn't fit anywhere.
+
+182
+00:07:10,032 --> 00:07:11,491
+Nobody noticed until Monday,
+
+183
+00:07:11,491 --> 00:07:14,543
+when planners found no preventive maintenance work orders.
+
+184
+00:07:14,543 --> 00:07:16,931
+But wasn't the cluster monitoring green?
+
+185
+00:07:16,931 --> 00:07:17,993
+It was.
+
+186
+00:07:17,993 --> 00:07:22,040
+A green cluster with stopped cron tasks is still an outage.
+
+187
+00:07:22,040 --> 00:07:25,158
+The fix was a tainted machine set for DB2,
+
+188
+00:07:25,158 --> 00:07:26,617
+realistic requests and limits,
+
+189
+00:07:26,617 --> 00:07:30,399
+an alert for any pod not ready for ten minutes, and
+
+190
+00:07:30,399 --> 00:07:33,782
+a Maximo-level check that key cron tasks have run.
+
+191
+00:07:33,782 --> 00:07:36,907
+The biggest change for a Maximo administrator is the line
+
+192
+00:07:36,907 --> 00:07:39,371
+between your work and the platform team's.
+
+193
+00:07:39,371 --> 00:07:41,895
+You own everything declared in the suite and
+
+194
+00:07:41,895 --> 00:07:44,058
+Manage resources, and everything inside Maximo.
+
+195
+00:07:44,058 --> 00:07:46,882
+The platform team owns the cluster, nodes, storage classes,
+
+196
+00:07:46,882 --> 00:07:48,144
+networking and access.
+
+197
+00:07:48,144 --> 00:07:50,909
+The DBA owns DB2 configuration, backups and restores.
+
+198
+00:07:50,909 --> 00:07:53,072
+Security signs off certificates and identity.
+
+199
+00:07:53,072 --> 00:07:55,295
+Agree that line in writing before go-live,
+
+200
+00:07:55,295 --> 00:07:58,360
+including who may run a rollout restart in production.
+
+201
+00:07:58,360 --> 00:07:59,923
+Then work the checklist.
+
+202
+00:07:59,923 --> 00:08:02,987
+Changes made in the workspace, never on a deployment.
+
+203
+00:08:02,987 --> 00:08:04,850
+Nothing written inside a container.
+
+204
+00:08:04,850 --> 00:08:06,413
+DB2 on tainted nodes.
+
+205
+00:08:06,413 --> 00:08:09,478
+Workload set to Maximo, logs sized for real loads.
+
+206
+00:08:09,478 --> 00:08:10,739
+One certificate register.
+
+207
+00:08:10,739 --> 00:08:12,602
+Egress addresses confirmed with partners.
+
+208
+00:08:12,602 --> 00:08:14,225
+Alerts on pods, volumes, certificates,
+
+209
+00:08:14,225 --> 00:08:15,547
+backups and log usage,
+
+210
+00:08:15,547 --> 00:08:18,612
+plus Maximo checks for cron tasks and integration queues.
+
+211
+00:08:18,612 --> 00:08:20,535
+And a timed disaster recovery rehearsal
+
+212
+00:08:20,535 --> 00:08:21,797
+with Manage connected.
+
+213
+00:08:21,797 --> 00:08:24,261
+If I had to pick one habit?
+
+214
+00:08:24,261 --> 00:08:26,724
+Collect the evidence before you restart anything.
+
+215
+00:08:26,724 --> 00:08:30,090
+A restart wipes the logs that explain what went wrong.
+
+216
+00:08:30,090 --> 00:08:32,614
+Take the previous logs and a must-gather first,
+
+217
+00:08:32,614 --> 00:08:33,575
+then restart.
+
+218
+00:08:33,575 --> 00:08:34,874
+Declare it, don't edit it.
+
+219
+00:08:34,874 --> 00:08:36,800
+Know which hop failed, and who owns it.
+
+220
+00:08:36,800 --> 00:08:39,146
+Size for production, and alert on what the business feels.
+
+221
+00:08:39,146 --> 00:08:41,534
+The full guide, with the oc command sheet and the old-world,
+
+222
+00:08:41,534 --> 00:08:43,251
+new-world table, is on the SCAITECHS website.
+
+223
+00:08:43,251 --> 00:08:46,016
+The rest of the series is on the channel and the website.
+
+224
+00:08:46,016 --> 00:08:47,812
+Thanks for watching.
+
+225
+00:08:47,812 --> 00:08:50,892
+The presenter and voice are AI-generated.
+
+226
+00:08:50,892 --> 00:08:52,346
+Examples are synthetic;
+
+227
+00:08:52,346 --> 00:08:54,655
+always validate with the vendor's
+
+228
+00:08:54,655 --> 00:08:57,307
+documentation and your own testing.
+
