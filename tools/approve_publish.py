@@ -1,5 +1,21 @@
 #!/usr/bin/env python3
-"""Flavio's approval -> website, one item at a time (v1.0, 21 Dec 2026).
+"""Flavio's approval -> website, one item at a time (v1.1, 22 Dec 2026; v1.0 21 Dec 2026).
+
+v1.1 (22 Dec 2026), the v4 remake:
+  * a line may pin the preview Flavio watched and may override a failed render gate:
+        <item> [@<run id>] [force-gate]          e.g.  nt_19 @20412345678
+    With a pin, ONLY that run's preview is published (a newer render he has not seen never is). A later line for the same
+    item with a new pin re-publishes it (lines are never removed; the newest pin wins).
+  * v4 renders: the artifact azure-preview-v4-<item> (mp4 + srt + gate.json) of "Render v4 previews (nothing published)"
+    is looked up first, by artifact name across all runs (any workflow file or branch), newest first or the pinned run.
+    Its gate.json must pass ({"pass": true} / gate|verdict|status PASS|GREEN|OK); a failed or missing gate holds the item
+    unless the line says force-gate. The version name is the MP4's own (gate.json "name" if given), and its episode code
+    must match episodes/<item>/episode.json. For v4 the render gate replaces the old pronunciation gate (the repo audio
+    is the old narration). No v4 artifact -> the v1.0 path below (azure_narrate_all.yml previews), unchanged.
+  * records carry "content": "v4", the MP4 byte size and the SRT copy for the YouTube step (tools/youtube_go_public.py).
+v1.2 (22 Dec 2026, Flavio 02:43 CET): YouTube does not wait for LinkedIn. approve_publish.yml switches the same Unlisted
+preview public right after the website by default (opt-out: variable YT_PUBLIC_ON_APPROVAL = false); LinkedIn is only
+queued (status/linkedin_queue.json, tools/linkedin_queue_v4.py) for a later poster. Nothing here posts to LinkedIn.
 
 Flavio reviews each preview of the Azure narration run (.github/workflows/azure_narrate_all.yml) and replies OK.
 The orchestrator then appends ONE line to .github/triggers/approved.txt: the item exactly as in
@@ -43,6 +59,10 @@ REELS = os.path.join(ROOT, "uploads", "reels_uploaded.json")
 PIPE = os.path.join(ROOT, "status", "pipeline.json")
 LISTEN = os.path.join(ROOT, "status", "listen_check.json")
 WORKFLOW = os.environ.get("PREVIEW_WORKFLOW", "azure_narrate_all.yml")
+V4_PREFIX = "azure-preview-v4-"  # artifacts of "Render v4 previews (nothing published)": mp4 + srt + gate.json
+PINS = {}    # item -> run id of the preview Flavio watched ("nt_19 @20412345678")
+FORCE = set()  # items whose line says force-gate (publish although the v4 render gate failed)
+MEDIA = os.environ.get("APPROVED_MEDIA", "/tmp/approved_media")  # SRT of each published item, for the YouTube step
 # Building Safety (8 Ada videos) is not approved for publishing (Flavio, 21 Dec 2026): never published from here.
 BLOCKED = {"BSAD_": "Building Safety series not approved for publishing (Flavio, 21 Dec 2026)"}
 BASE_URL = f"https://{P.ACCOUNT}.blob.core.windows.net/{P.CONTAINER}"
@@ -64,14 +84,38 @@ def save(p, d):
     json.dump(d, open(p, "w", encoding="utf-8"), indent=1, ensure_ascii=False)  # same layout as the other writers
 
 
+def parse_line(line):
+    """'<item> [@<run id>] [force-gate]' -> (item, pin or None, force). '#' starts a comment."""
+    words = line.split("#", 1)[0].split()
+    if not words:
+        return None, None, False
+    item, pin, force = words[0].strip("/"), None, False
+    for w in words[1:]:
+        if re.fullmatch(r"@\d+", w):
+            pin = int(w[1:])
+        elif w.lower() == "force-gate":
+            force = True
+        else:
+            print(f"::warning::approved.txt: '{w[:40]}' after {item[:40]} is not '@<run id>' or 'force-gate'; ignored", file=sys.stderr)
+    return item, pin, force
+
+
 def listed():
-    """Items in approved.txt, in order, once each ('#' starts a comment)."""
+    """Items in approved.txt, in order, once each. The newest line of an item sets its pin and force-gate."""
     out = []
+    PINS.clear(); FORCE.clear()
     if os.path.exists(TRIGGER):
         for line in open(TRIGGER, encoding="utf-8"):
-            it = line.split("#", 1)[0].strip().strip("/")
-            if it and it not in out:
+            it, pin, force = parse_line(line)
+            if not it:
+                continue
+            if it not in out:
                 out.append(it)
+            PINS.pop(it, None); FORCE.discard(it)
+            if pin:
+                PINS[it] = pin
+            if force:
+                FORCE.add(it)
     return out
 
 
@@ -98,10 +142,31 @@ def pending():
             continue
         n = item_name(it)
         rec = done.get(it, {})
-        if n and rec.get("name") == n and rec.get("state") in ("published", "approved"):
+        pin = PINS.get(it)
+        same_pin = pin is None or str(rec.get("artifact", {}).get("run_id", "")) == str(pin)
+        if rec.get("state") in ("published", "approved") and same_pin and (rec.get("name") == n or rec.get("content") == "v4"):
             continue
-        if rec.get("state") == "blocked" and rec.get("name") == n:
+        if rec.get("state") == "blocked" and (rec.get("name") == n or rec.get("content") == "v4") and same_pin:
             continue  # blocked by a house rule (or unknown): delete its record in status/approvals.json to try again
+        if (rec.get("state") == "held" and str(rec.get("reason", "")).startswith("render gate") and same_pin
+                and pin is not None and it not in FORCE):
+            continue  # the pinned v4 render failed its gate: only a new pin or 'force-gate' changes that
+        out.append(it)
+    return out
+
+
+def pending_long():
+    """Long items still to do whose preview is NOT a v4 render: only these need the old pronunciation gate on the repo
+    narration (a v4 render carries its own gate.json). Without a token every long item is listed (v1.0 behaviour)."""
+    out = []
+    for it in pending():
+        if "/" in it:
+            continue
+        try:
+            if os.environ.get("GITHUB_TOKEN") and find_v4_artifact(it):
+                continue
+        except Exception:
+            pass
         out.append(it)
     return out
 
@@ -126,12 +191,47 @@ def audio_since(item):
         return ""
 
 
+def find_v4_artifact(item):
+    """Newest non-expired azure-preview-v4-<item> artifact (any run, any branch), or the one of the pinned run, or None."""
+    name = V4_PREFIX + item.replace("/", "-")
+    arts = _gh("actions/artifacts", params={"name": name, "per_page": 100}).json().get("artifacts", [])
+    arts = [a for a in arts if a.get("name") == name and not a.get("expired")]
+    if item in PINS:
+        arts = [a for a in arts if str(a.get("workflow_run", {}).get("id")) == str(PINS[item])]
+    if not arts:
+        return None
+    a = max(arts, key=lambda a: a.get("created_at", ""))
+    run_id = a.get("workflow_run", {}).get("id")
+    return {"id": a["id"], "name": a["name"], "run_id": run_id, "created_at": a.get("created_at", ""),
+            "branch": a.get("workflow_run", {}).get("head_branch", ""),
+            "run_url": f"https://github.com/{os.environ.get('GITHUB_REPOSITORY', '')}/actions/runs/{run_id}"}
+
+
+def gate_result(d):
+    """(passed, summary) from the v4 artifact's gate.json; a missing or unreadable file counts as failed."""
+    g = glob.glob(os.path.join(d, "**", "gate.json"), recursive=True)
+    if not g:
+        return False, "no gate.json in the artifact", {}
+    try:
+        j = json.load(open(g[0], encoding="utf-8"))
+    except Exception as e:
+        return False, f"gate.json unreadable ({e})", {}
+    ok = j.get("pass", j.get("ok"))
+    if ok is None:
+        ok = str(j.get("gate") or j.get("verdict") or j.get("status") or "").upper() in ("PASS", "GREEN", "OK")
+    fails = [k for k, v in (j.get("checks") or {}).items() if isinstance(v, dict) and v.get("ok") is False or v is False]
+    summary = "passed" if ok else ("failed" + (": " + ", ".join(fails[:6]) if fails else ""))
+    return bool(ok), summary, j
+
+
 def find_artifact(item):
     """Newest non-expired azure-preview-<id>-<run_number>-<attempt> artifact of the preview workflow made after the
-    item's current narration audio was committed, or None."""
+    item's current narration audio was committed, or None. A pin restricts it to that run."""
     pat = re.compile(r"^azure-preview-%s-(\d+)-(\d+)$" % re.escape(item.replace("/", "-")))
     since = audio_since(item)
     runs = _gh(f"actions/workflows/{WORKFLOW}/runs", params={"per_page": 20}).json().get("workflow_runs", [])
+    if item in PINS:  # only the run Flavio reviewed; a newer render he has not seen is never published
+        runs = [r for r in runs if r["id"] == PINS[item]] or [_gh(f"actions/runs/{PINS[item]}").json()]
     for run in runs:  # newest first
         arts = _gh(f"actions/runs/{run['id']}/artifacts", params={"per_page": 100}).json().get("artifacts", [])
         hits = [a for a in arts if pat.match(a["name"]) and not a.get("expired") and a.get("created_at", "") >= since]
@@ -165,6 +265,12 @@ def run_item(item, work, changes):
     if not name:
         rec.update(state="blocked", reason="unknown item (not an episode folder, short or reel)")
         return rec
+    if item in PINS:
+        rec["pin"] = PINS[item]
+    if kind(item) == "long":
+        art = find_v4_artifact(item)
+        if art:
+            return run_v4(item, name, art, work, changes, rec)
     changes["verdicts"][name] = {"verdict": "GREEN", "approved_by": "Flavio", "approved_at": rec["at"], "item": item,
                                  "note": f"approved by Flavio {rec['at'][:10]} (preview review)"}
     blocked = [msg for pre, msg in BLOCKED.items() if name.upper().startswith(pre)]
@@ -181,7 +287,9 @@ def run_item(item, work, changes):
         return rec
     art = find_artifact(item)
     if not art:
-        rec.update(state="waiting", reason=f"no preview of {WORKFLOW} rendered from the current narration yet")
+        rec.update(state="waiting", reason=(f"run {PINS[item]} has no preview of this item (neither {V4_PREFIX}{item.replace('/', '-')} "
+                                            f"nor a {WORKFLOW} preview); check the @run id") if item in PINS else
+                   f"no v4 render ({V4_PREFIX}{item.replace('/', '-')}) and no preview of {WORKFLOW} rendered from the current narration yet")
         return rec
     rec["artifact"] = art
     d = os.path.join(work, str(art["run_id"]), item.replace("/", "-"))
@@ -192,6 +300,64 @@ def run_item(item, work, changes):
         found = ", ".join(sorted(os.path.basename(f) for f in glob.glob(os.path.join(d, "*.mp4")))) or "none"
         rec.update(state="waiting", reason=f"newest preview ({art['name']}) has no {os.path.basename(mp4)} (found: {found})")
         return rec
+    return upload(item, name, mp4, srt, art, changes, rec)
+
+
+def run_v4(item, name0, art, work, changes, rec):
+    """v4 render: download, check gate.json, take the MP4's own version name, then the same upload as v1.0."""
+    rec.update(content="v4", artifact=art)
+    d = os.path.join(work, "v4-" + str(art["run_id"]), item.replace("/", "-"))
+    download(art, d)
+    ok, summary, gj = gate_result(d)
+    rec["gate"] = summary
+    mp4s = sorted(f for f in glob.glob(os.path.join(d, "**", "*.mp4"), recursive=True) if not f.endswith("_916.mp4"))
+    want = str(gj.get("name") or "")
+    pick = [f for f in mp4s if os.path.splitext(os.path.basename(f))[0] == want] if want else mp4s
+    if len(pick) != 1:
+        rec.update(state="waiting", reason=f"v4 preview {art['name']}: expected one MP4"
+                   + (f" named {want}" if want else "") + f", found {len(mp4s)}")
+        return rec
+    mp4 = pick[0]
+    name = os.path.splitext(os.path.basename(mp4))[0]
+    rec["name"] = name
+    if P._ver(name)[0] != P._ver(name0)[0] or not P._ver(name)[1]:
+        rec.update(state="blocked", reason=f"v4 MP4 {name} is not a version of {P._ver(name0)[0]} (episodes/{item}/episode.json)")
+        return rec
+    blocked = [msg for pre, msg in BLOCKED.items() if name.upper().startswith(pre)]
+    if blocked:
+        rec.update(state="blocked", reason="; ".join(blocked))
+        return rec
+    if not ok and item not in FORCE:
+        rec.update(state="held", reason=f"render gate {summary} (gate.json of run {art['run_id']}); "
+                   f"add 'force-gate' to the line to publish anyway, or approve a newer render with its @run id")
+        return rec
+    if not ok:
+        rec["force_gate"] = True
+    changes["verdicts"][name] = {"verdict": "GREEN", "approved_by": "Flavio", "approved_at": rec["at"], "item": item,
+                                 "content": "v4", "note": f"approved by Flavio {rec['at'][:10]} (v4 preview, run {art['run_id']}"
+                                 + (", render gate overridden" if not ok else "") + ")"}
+    P.APPROVED_EXTRA = set(changes["verdicts"])
+    why = [r for r in P.gate_blocks(name) if not r.startswith("pronunciation gate")]  # v4: gate.json replaces it
+    if why:
+        changes["verdicts"].pop(name, None)
+        rec.update(state="held", reason="; ".join(why))
+        return rec
+    srt = os.path.splitext(mp4)[0] + ".srt"
+    if not os.path.exists(srt):
+        s = glob.glob(os.path.join(d, "**", "*.srt"), recursive=True)
+        srt = s[0] if len(s) == 1 else srt
+    rec["title"] = str(gj.get("title") or "")
+    return upload(item, name, mp4, srt, art, changes, rec)
+
+
+def upload(item, name, mp4, srt, art, changes, rec):
+    """Upload MP4 (+ VTT) to website storage and record it (same rules for v1.0 previews and v4 renders)."""
+    import shutil
+    rec["bytes"] = os.path.getsize(mp4)  # the YouTube step switches a preview public only if it is this exact file
+    if os.path.exists(srt):
+        os.makedirs(MEDIA, exist_ok=True)
+        shutil.copy(srt, os.path.join(MEDIA, f"{name}.srt"))
+    d = os.path.dirname(mp4)
     series = P.series_path(name)
     vtt = None
     if os.path.exists(srt):
@@ -212,6 +378,11 @@ def run_item(item, work, changes):
             up["latest_status"], _ = P.az_put(up["latest_mp4"], mp4, "video/mp4")
             if vtt:
                 P.az_put(f"{series}/{key}.vtt", vtt, "text/vtt")
+        up["folder"] = item.split("/")[0]
+        if rec.get("content"):
+            up["content"] = rec["content"]
+        if rec.get("title"):
+            up["title"] = rec["title"]
         changes["web"][name] = up
         ok = up["mp4_status"] == 201 and (not vtt or up.get("vtt_status") == 201)
     else:
@@ -291,11 +462,15 @@ def do_apply(src):
             if r.get("mp4_status") != 201:
                 continue
             t, folder = episode_title(n)
+            if not t and r.get("folder"):  # v4: the MP4's version is not in episode.json yet; the folder's title is
+                t = load(os.path.join(ROOT, "episodes", r["folder"], "episode.json"), {}).get("title", "")
             e = eps.get(n, {})
-            e.update({"title": t or e.get("title", ""), "folder": folder or e.get("folder", ""), "review": "GREEN (manual)",
-                      "website_storage": r["url"], "youtube": e.get("youtube", ""),
-                      "pronunciation": listen.get(n, {}).get("gate", "not run"),
-                      "next": "on the website (approved by Flavio); YouTube and LinkedIn by hand"})
+            e.update({"title": r.get("title") or t or e.get("title", ""), "folder": folder or r.get("folder") or e.get("folder", ""),
+                      "review": "GREEN (manual)", "website_storage": r["url"], "youtube": e.get("youtube", ""),
+                      "pronunciation": "render gate (v4 gate.json)" if r.get("content") == "v4" else listen.get(n, {}).get("gate", "not run"),
+                      "next": "on the website (approved by Flavio); YouTube public in the same run; LinkedIn later (status/linkedin_queue.json)"})
+            if r.get("content"):
+                e["content"] = r["content"]
             eps[n] = e
             b, v = P._ver(n)
             for o, oe in eps.items():  # the website shows only the newest version of each episode
@@ -326,6 +501,8 @@ def main():
     a = sys.argv[1:]
     if a[:1] == ["--pending"]:
         print("\n".join(pending()))
+    elif a[:1] == ["--pending-long"]:
+        print("\n".join(pending_long()))
     elif a[:1] == ["--run"] and len(a) >= 2:
         do_run(a[1], a[2:])
     elif a[:1] == ["--apply"] and len(a) == 2:

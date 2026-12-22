@@ -1,5 +1,12 @@
 name: Approved by Flavio - publish to website
 
+# v1.1, 22 Dec 2026 (v4 remake): a line of approved.txt is '<item> [@<run id>] [force-gate]'. The v4 render artifact
+# azure-preview-v4-<item> (mp4 + srt + gate.json) is used first; a failed render gate holds the item unless the line
+# says force-gate. v1.2, 22 Dec 2026 (Flavio, 02:43 CET): YouTube does NOT wait for LinkedIn. Publish order: website
+# (this job) -> YouTube public in this same job (the SAME Unlisted preview, final title/description/playlist/captions,
+# older versions Unlisted with "NEW VERSION: <link>", never deleted) -> LinkedIn later: this job only adds the item
+# to status/linkedin_queue.json (tools/linkedin_queue_v4.py) and never posts. Opt-out: repository variable
+# YT_PUBLIC_ON_APPROVAL = false (then youtube_go_public.yml, started by hand, does the YouTube step).
 # v1.0, 21 Dec 2026. Flavio reviews each preview of the Azure narration run (azure_narrate_all.yml) and replies OK; the
 # orchestrator then appends that ONE item to .github/triggers/approved.txt (e.g. mas92_ep05 or nt_19/short) and pushes.
 # This job (tools/approve_publish.py, details in its header), for every listed item not yet published, and nothing else:
@@ -11,8 +18,8 @@ name: Approved by Flavio - publish to website
 #   -> records: uploads/web_uploaded.json or uploads/reels_uploaded.json, status/pipeline.json, status/approvals.json.
 # The website (scaitechs-ltd/scaitechs-website) rebuilds its Videos pages from those records at its hourly check
 # (minute 23); with the optional secret SITE_DISPATCH_TOKEN (fine-grained token, Actions: write on scaitechs-website
-# only) it is started at once. The post-publish auto-review then runs (post_publish_review.yml). YouTube and LinkedIn
-# are not touched. Idempotent: items already published with the same version are skipped.
+# only) it is started at once. The post-publish auto-review then runs (post_publish_review.yml). Nothing is posted
+# to LinkedIn. Idempotent: items already published with the same version are skipped.
 on:
   push:
     branches: [main]
@@ -43,10 +50,13 @@ jobs:
 
       - name: Items approved and not yet published
         id: p
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python -m pip install --quiet requests
           P=$(python3 tools/approve_publish.py --pending | xargs)
-          L=$(python3 tools/approve_publish.py --pending | grep -v / | xargs || true)
+          # long items whose preview is NOT a v4 render (a v4 render carries its own gate.json)
+          L=$(python3 tools/approve_publish.py --pending-long | xargs || true)
           echo "Pending: ${P:-none}"
           echo "items=$P" >> "$GITHUB_OUTPUT"
           echo "long=$L" >> "$GITHUB_OUTPUT"
@@ -75,6 +85,28 @@ jobs:
           ITEMS: ${{ steps.p.outputs.items }}
         run: python3 tools/approve_publish.py --run /tmp/approve_changes.json $ITEMS
 
+      - name: Private preview state (YouTube links stay out of the public repo)
+        if: steps.p.outputs.items != '' && vars.YT_PUBLIC_ON_APPROVAL != 'false'
+        uses: actions/cache/restore@v4
+        with:
+          path: .preview_state
+          key: preview-state-${{ github.run_id }}
+          restore-keys: preview-state-
+
+      - name: YouTube - switch the SAME Unlisted preview to public (default; opt-out YT_PUBLIC_ON_APPROVAL = false)
+        # On by default (Flavio, 22 Dec 2026): YouTube does not wait for LinkedIn; LinkedIn is queued for later.
+        # Only items this run PUBLISHED to the website, and only a preview of the same MP4 (byte size).
+        if: steps.p.outputs.items != '' && vars.YT_PUBLIC_ON_APPROVAL != 'false'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          [ -n "$YT_REFRESH_TOKEN" ] || { echo "No YouTube secrets: skipped"; exit 0; }
+          python3 tools/youtube_go_public.py --run /tmp/yt_changes.json /tmp/approve_changes.json
+
       - name: Commit the records
         if: steps.p.outputs.items != ''
         env:
@@ -82,9 +114,11 @@ jobs:
         run: |
           git config user.name "scaitechs-video-factory[bot]"
           git config user.email "video-factory@users.noreply.github.com"
-          FILES="reviews/manual_verdicts.json uploads/web_uploaded.json uploads/reels_uploaded.json status/pipeline.json status/approvals.json status/listen_check.json"
+          FILES="reviews/manual_verdicts.json uploads/web_uploaded.json uploads/reels_uploaded.json status/pipeline.json status/approvals.json status/listen_check.json uploads/uploaded.json status/linkedin_queue.json"
           record() {
             python3 tools/approve_publish.py --apply /tmp/approve_changes.json
+            if [ -e /tmp/yt_changes.json ]; then python3 tools/youtube_go_public.py --apply /tmp/yt_changes.json; fi
+            python3 tools/linkedin_queue_v4.py   # LinkedIn later: queue only, never posts
             for f in $FILES; do if [ -e "$f" ]; then git add "$f"; fi; done
             git diff --cached --quiet || git commit -qm "Approved by Flavio: ${ITEMS}[approve-publish]"
           }
@@ -97,6 +131,13 @@ jobs:
             sleep $((i * 5 + RANDOM % 8))
           done
           echo "::error::could not push the approval records after 10 tries"; exit 1
+
+      - name: Keep the private preview state
+        if: always() && steps.p.outputs.items != '' && vars.YT_PUBLIC_ON_APPROVAL != 'false' && hashFiles('.preview_state/previews.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .preview_state
+          key: preview-state-${{ github.run_id }}
 
       - name: Start the website build now (optional token)
         if: steps.p.outputs.items != ''

@@ -1,0 +1,78 @@
+name: YouTube - approved previews go public (catch-up, by hand)
+
+# v1.1, 22 Dec 2026 (Flavio, 02:43 CET): YouTube does NOT wait for LinkedIn. The approval job (approve_publish.yml)
+# switches each approved preview public right after the website, by default (opt-out: repository variable
+# YT_PUBLIC_ON_APPROVAL = false). This workflow is the catch-up Flavio starts by hand: for every item of
+# status/approvals.json that is on the website and not yet public on YouTube, the SAME Unlisted preview (same MP4 byte
+# size) gets its final title, description, captions and playlist and is switched to public; older versions ->
+# Unlisted + "NEW VERSION" link. tools/youtube_go_public.py has the details. Never uploads, never deletes.
+# It also refreshes status/linkedin_queue.json (YouTube links for the later LinkedIn posts); it never posts to LinkedIn.
+on:
+  workflow_dispatch:
+    inputs:
+      require_linkedin:
+        description: "true = only items already announced on LinkedIn (old order); false = every approved item on the website"
+        default: "false"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: approve-publish   # same queue as the approval job: their record commits never race
+  cancel-in-progress: false
+
+jobs:
+  go-public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --quiet requests
+      - name: Private preview state (YouTube links stay out of the public repo)
+        uses: actions/cache/restore@v4
+        with:
+          path: .preview_state
+          key: preview-state-${{ github.run_id }}
+          restore-keys: preview-state-
+      - name: Switch the approved previews public
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          AFTER_LINKEDIN: ${{ github.event.inputs.require_linkedin || 'false' }}
+        run: |
+          [ -n "$YT_REFRESH_TOKEN" ] || { echo "::error::YouTube secrets are not set"; exit 1; }
+          python3 tools/youtube_go_public.py --run /tmp/yt_changes.json
+      - name: Record
+        if: always()
+        run: |
+          [ -e /tmp/yt_changes.json ] || exit 0
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          record() {
+            python3 tools/youtube_go_public.py --apply /tmp/yt_changes.json
+            python3 tools/linkedin_queue_v4.py   # LinkedIn later: queue only, never posts
+            git add uploads/uploaded.json status/approvals.json status/linkedin_queue.json
+            git diff --cached --quiet || git commit -qm "YouTube: approved previews public [yt-public]"
+          }
+          record
+          for i in 1 2 3 4 5 6 7 8; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then echo "pushed"; exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            git fetch -q origin main && git reset -q --hard origin/main && record
+            sleep $((i * 5 + RANDOM % 8))
+          done
+          echo "::error::could not push the YouTube records"; exit 1
+      - name: Keep the private preview state
+        if: always() && hashFiles('.preview_state/previews.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .preview_state
+          key: preview-state-${{ github.run_id }}

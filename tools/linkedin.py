@@ -262,6 +262,9 @@ def run_announce(dry):
             post(org, COMPANY_URN, text)
             if to_profile:
                 post(member, person_urn(member), text)
+            # 22 Dec 2026: time of the last announcement, so YouTube goes public only after LinkedIn (youtube_go_public.py)
+            state["announced_at"] = now().isoformat(timespec="seconds")
+            save(STATE, state)
         except TokenExpired:
             ntfy("LinkedIn token expired", "The new-video announcement was not posted: the LinkedIn token has expired. "
                  "Renew it (the private set-up guide, LinkedIn step 3).")
