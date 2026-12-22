@@ -1,0 +1,68 @@
+"""One film in one language: translated storyboard + recorded voice -> pictures. The film builder itself is used unchanged.
+python3 make.py KEY LANG RES ENGINE VOICEWORDS OUT.mp4 [check]   RES = results branch, ENGINE = longform folder. Author: Flavio Negri."""
+import sys,os,json,re,shutil
+key,lang,RES,ENG,WF,OUT=sys.argv[1:7]; CHECK=len(sys.argv)>7
+sys.path.insert(0,ENG); sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); os.environ.setdefault('EPDIR',ENG+'/ep')
+import build,cues
+rd=lambda f:json.load(open(f,encoding='utf8'))
+FIX={'it':{'Illustrative example':'Esempio illustrativo','Good question':'Bella domanda','AI-generated voice':"Voce generata dall'IA",'Watch next':'Da vedere dopo','Director and Chief Architect, SCAITECHS LTD':'Director and Chief Architect, SCAITECHS LTD','The voice in this video is AI-generated.':"La voce in questo video è generata dall'intelligenza artificiale.",'Worked examples are illustrative.':'Gli esempi sono illustrativi.','Check the vendor documentation for your release.':'Verificate la documentazione del produttore per la vostra versione.','General information only, not professional advice.':'Informazioni generali, non una consulenza professionale.','SCAITECHS LTD accepts no responsibility for errors in, or reliance on, this content.':"SCAITECHS LTD declina ogni responsabilità per errori nei contenuti o per l'uso che ne viene fatto.",'Product names are trademarks of their owners.':'I nomi dei prodotti sono marchi dei rispettivi proprietari.'},
+'es':{'Illustrative example':'Ejemplo ilustrativo','Good question':'Buena pregunta','AI-generated voice':'Voz generada por IA','Watch next':'A continuación','The voice in this video is AI-generated.':'La voz de este vídeo está generada por inteligencia artificial.','Worked examples are illustrative.':'Los ejemplos son ilustrativos.','Check the vendor documentation for your release.':'Consulten la documentación del fabricante para su versión.','General information only, not professional advice.':'Información general, no asesoramiento profesional.','SCAITECHS LTD accepts no responsibility for errors in, or reliance on, this content.':'SCAITECHS LTD no se responsabiliza de errores en este contenido ni del uso que se haga de él.','Product names are trademarks of their owners.':'Los nombres de productos son marcas de sus propietarios.'},
+'fr':{'Illustrative example':'Exemple illustratif','Good question':'Bonne question','AI-generated voice':'Voix générée par IA','Watch next':'À voir ensuite','The voice in this video is AI-generated.':'La voix de cette vidéo est générée par intelligence artificielle.','Worked examples are illustrative.':'Les exemples sont illustratifs.','Check the vendor documentation for your release.':'Consultez la documentation de l’éditeur pour votre version.','General information only, not professional advice.':'Informations générales, sans valeur de conseil professionnel.','SCAITECHS LTD accepts no responsibility for errors in, or reliance on, this content.':'SCAITECHS LTD décline toute responsabilité en cas d’erreur ou d’utilisation de ce contenu.','Product names are trademarks of their owners.':'Les noms de produits sont des marques de leurs propriétaires.'}}
+D=rd(f'{RES}/texts/{key}.json'); B=rd(f'{RES}/boards/{key}.json'); W=rd(WF); d=f'{ENG}/ep/{key}'; sb=rd(d+'/sb.json'); EN=rd(d+'/words.json')
+_,T,C=cues.scan(key,sb,EN); titles={}
+for f in os.listdir(RES+'/boards'):
+    try: x=rd(f'{RES}/boards/{f}')['texts']; titles.update({a:b[lang] for a,b in x.items() if len(a)>25})
+    except Exception: pass
+lost=[t for _,t in T if t not in B['texts']]
+if lost: print('texts without translation, storyboard newer than translation:',lost[:5]); sys.exit(3)
+out,miss=cues.apply(sb,D['units'],lang,T,C,[B['texts'][t][lang] for _,t in T],[B['cues'].get(str(i),{}).get(lang) for i in range(len(C))],titles,W)
+print(f'{len(C)} cues, {miss} placed by position')
+S=out['scenes']; st=out.pop('_starts')
+for n,s in enumerate(S): s['start']=-.7 if n==0 else round(W['dur']+.15,2) if s['type']=='end' else st[str(n)]
+for n,s in enumerate(S): s['end']=S[n+1]['start'] if n+1<len(S) else round(s['start']+out.get('end_hold',9),2)
+short=[n+1 for n,s in enumerate(S) if s['end']-s['start']<1.6]
+def clamp(o,a,b):
+    if isinstance(o,dict):
+        for k,v in o.items():
+            if (k=='at' or k.endswith('_at')) and isinstance(v,(int,float)): o[k]=round(min(max(v,a),b),2)
+            else: clamp(v,a,b)
+    elif isinstance(o,list): [clamp(x,a,b) for x in o]
+def order(L):  # items keep the order of the storyboard
+    p=-9
+    for x in L:
+        if isinstance(x,dict) and isinstance(x.get('at'),(int,float)): x['at']=round(max(x['at'],p+.25),2); p=x['at']
+for s in S:
+    if s['type']=='end': continue
+    a=max(0,s['start']); 
+    for f in ('items','lines','nodes','cols','rows','code'):
+        if isinstance(s.get(f),list): order(s[f])
+    clamp(s,a+.25 if s['start']>0 else .1,max(a+.3,s['end']-.45))
+ch=[dict(title=c['title'],start=S[c['scene']-1]['start']) for c in out['chapters']]; ch[0]['start']=-.7
+web=d+'/web'; M=build.media(d,S) if os.path.isdir(ENG+'/lib') else {}
+os.makedirs(web,exist_ok=True)
+if not M: [s.pop('media',None) for s in S]
+for f in os.listdir(ENG+'/r'):
+    p=f'{ENG}/r/{f}'
+    if os.path.isfile(p):
+        if f.endswith('.js'):
+            t=open(p,encoding='utf8').read()
+            for a,b in sorted(FIX[lang].items(),key=lambda x:-len(x[0])): t=t.replace(a,b.replace("'","’"))
+            t=t.replace("'en-GB'",f"'{cues.c.LOC[lang]}'"); open(f'{web}/{f}','w',encoding='utf8').write(t)
+        else: shutil.copy(p,web)
+json.dump(dict(scenes=S,chapters=ch,media=M),open(web+'/sb.json','w'))
+json.dump(dict(key=key,lang=lang,title=out['title'],chapters=[dict(at=round(max(0,c['start']+.7),1),title=c['title']) for c in ch],dur=W['dur'],cues=len(C),by_position=miss,short=short),open(OUT+'.json','w'),ensure_ascii=False,indent=1)
+if CHECK:
+    import cv2,numpy as np; from film import run
+    ts=[];lab=[]
+    for n,s in enumerate(S):
+        L=s['end']-s['start']
+        for f in ((.55,.93) if L>4 else (.85,)): ts.append(max(0,s['start']+.7+L*f)); lab.append(n+1)
+    ims=[];E=[];k=[0]
+    def cb(t,j,au):
+        n=lab[k[0]]; k[0]+=1; E.extend(f'scene {n}: {x}' for x in au); im=cv2.resize(cv2.imdecode(np.frombuffer(j,np.uint8),1),(480,270),interpolation=cv2.INTER_AREA); cv2.putText(im,str(n),(425,21),0,.7,(0,255,255),2); ims.append(im)
+    run(web,ts,cb,audit=True)
+    while len(ims)%6: ims.append(np.zeros_like(ims[0]))
+    for q in range(0,len(ims),36): cv2.imwrite(f'{OUT}_{q//36+1}.jpg',np.vstack([np.hstack(ims[i:i+6]) for i in range(q,min(q+36,len(ims)),6)]),[1,84])
+    E=list(dict.fromkeys(E)); print(len(S),'scenes, too short:',short,'| layout faults:',len(E)); [print('  ',x) for x in E[:40]]; json.dump(E,open(OUT+'.faults.json','w'))
+else:
+    from film import render; render(d,S[-1]['end']+.7,OUT,out,int(os.environ.get('PROCS','4')),audio=False); print('drawn',OUT)

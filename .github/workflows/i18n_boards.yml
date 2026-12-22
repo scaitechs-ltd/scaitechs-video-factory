@@ -1,0 +1,22 @@
+# On-screen text of the films in three languages, free allowance only, nothing published.
+name: Languages, on-screen text (nothing published)
+on:
+  push:
+    branches: [i18n-v1]
+    paths: [i18n/boards_queue.json]
+permissions: { contents: write }
+concurrency: { group: i18n-boards, cancel-in-progress: false }
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res }
+      - uses: actions/checkout@v4
+        with: { ref: long-videos-v5, path: src, sparse-checkout: longform }
+      - run: |
+          git -C res config user.name "scaitechs-video-factory[bot]"; git -C res config user.email "video-factory@users.noreply.github.com"
+          cd i18n && python3 -u boards.py "$GITHUB_WORKSPACE/res" "$GITHUB_WORKSPACE/src"
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
