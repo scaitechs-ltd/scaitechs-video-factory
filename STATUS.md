@@ -2,12 +2,12 @@
 
 68 topics, 136 videos (Building Safety left out). mas92_ep03 is the approved sample pair.
 
-- 96 videos: storyboard and timing ready, to draw and build
-- 40 videos: video finished, waiting for AI review
+- 93 videos: storyboard and timing ready, to draw and build
+- 43 videos: video finished, waiting for AI review
 
 | Topic | Title | Reel | Short |
 |---|---|---|---|
-| a2_evom_ep01 | One Million Work Orders, Eighteen Thousand Move | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
+| a2_evom_ep01 | One Million Work Orders, Eighteen Thousand Move | video finished, waiting for AI review | video finished, waiting for AI review |
 | a2_evom_ep02 | The Status Called "Done" That Wasn't | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | a2_evom_ep03 | Four Plant Rooms, One Building | video finished, waiting for AI review | video finished, waiting for AI review |
 | a2_evom_ep04 | The Lakehouse That Took Longer Than the Migration | video finished, waiting for AI review | video finished, waiting for AI review |
@@ -37,7 +37,7 @@
 | ai92_ep06 | 119 Failure Modes for One Pump | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | ai92_ep07 | 6,500 PMs and Nobody Knows Why 2,000 Exist | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | evo_ep01 | The Week After the MRI Evolution v7 Upgrade | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
-| evo_ep02 | A Location Hierarchy in MRI Evolution That Survives Re-Tender | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
+| evo_ep02 | A Location Hierarchy in MRI Evolution That Survives Re-Tender | video finished, waiting for AI review | video finished, waiting for AI review |
 | evo_ep03 | An Asset Register You Can Prove | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | evo_ep04 | Planned Maintenance in MRI Evolution: Three Layers, One Control Total | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | evo_ep05 | Case Study: A University Moves Its Planned Maintenance Into MRI Evolution | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
@@ -53,7 +53,7 @@
 | mas92_ep02 | Moving BIRT and Cognos Reports to DB2 | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | mas92_ep03 | What Maximo Application Suite 9.2 Really Changes: Java 25, Identity and the Upgrade | approved sample | approved sample |
 | mas92_ep04 | OpenShift for Maximo Administrators: Your Old Job, Translated | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
-| mas92_ep05 | Choosing the Maximo Database on Azure | storyboard and timing ready, to draw and build | video finished, waiting for AI review |
+| mas92_ep05 | Choosing the Maximo Database on Azure | video finished, waiting for AI review | video finished, waiting for AI review |
 | mas92_ep06 | Choosing the Maximo Database on AWS | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | mas92_ep07 | Where Should Maximo Application Suite 9.2 Run? Self-Managed, ARO, ROSA or as a Service | video finished, waiting for AI review | video finished, waiting for AI review |
 | mas92_ep08 | Sizing Maximo Application Suite 9.2: From Users to Nodes | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
@@ -72,7 +72,7 @@
 | nt_23 | From Start Centers to Power BI: What the Backlog Was Last Tuesday | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | nt_24 | The First 90 Days of a CAFM or EAM Contract: Mobilisation and Data Gathering | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | sup_ep01 | What Good Level 1 to Level 3 Support Looks Like for IBM Maximo, Maximo Application Suite and MRI Evolution | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
-| sup_ep02 | Hypercare After a CAFM or EAM Go-Live: Design It Before You Need It | video finished, waiting for AI review | video finished, waiting for AI review |
+| sup_ep02 | Hypercare After a CAFM or EAM Go-Live: Design It Before You Need It | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | sup_ep03 | Worked Example: A Month-End KPI Failure in MRI Evolution and Microsoft Power BI | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | sup_ep04 | Worked Example: Escalating a Data Corruption Issue in IBM Maximo 7.6.1.x | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | sup_ep05 | Worked Example: A Six-Week Hypercare Plan After an MRI Evolution Go-Live | video finished, waiting for AI review | video finished, waiting for AI review |
