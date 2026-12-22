@@ -1,0 +1,3498 @@
+{
+ "title": "Moving IBM Maximo from ORACLE to DB2",
+ "next": "Moving BIRT and Cognos Reports to DB2",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Same release first",
+   "scene": 8
+  },
+  {
+   "title": "The rehearsed runbook",
+   "scene": 26
+  },
+  {
+   "title": "Empty strings and NULL",
+   "scene": 40
+  },
+  {
+   "title": "Dates that lie",
+   "scene": 54
+  },
+  {
+   "title": "Joins, trees and row limits",
+   "scene": 68
+  },
+  {
+   "title": "Locks and statistics",
+   "scene": 85
+  },
+  {
+   "title": "Three settings to catch",
+   "scene": 99
+  },
+  {
+   "title": "The go-live checklist",
+   "scene": 110
+  },
+  {
+   "title": "Three takeaways",
+   "scene": 119
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "Moving Maximo from ORACLE to DB2",
+   "sub": "Zero load errors. 140 engineers missing.",
+   "sub_at": "with zero errors",
+   "kicker": "Database move",
+   "icon": "database",
+   "media": "media/pixabay_2160321.jpg"
+  },
+  {
+   "type": "metric",
+   "from": "The next morning, the workload report",
+   "bg": "coral",
+   "illustrative": true,
+   "items": [
+    {
+     "value": "0",
+     "label": "load errors",
+     "at": "The next morning"
+    },
+    {
+     "value": "140",
+     "label": "engineers missing",
+     "at": "a hundred and forty",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "I'm Mark, an AI-generated presenter",
+   "bg": "teal",
+   "icon": "headphones",
+   "lines": [
+    {
+     "text": "I'm Mark."
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "AI-generated presenter",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Moving Maximo from ORACLE to DB2",
+   "left": {
+    "title": "The data copy",
+    "icon": "database",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Rarely the problem",
+      "at": "rarely defeated",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Everything around it",
+    "icon": "boxes",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Where moves are lost",
+      "at": "everything around it",
+      "state": "bad"
+     }
+    ],
+    "at": "It is defeated"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "flow",
+   "from": "Here is how to move Maximo",
+   "bg": "light",
+   "title": "A move without surprises",
+   "nodes": [
+    {
+     "id": "o",
+     "label": "ORACLE",
+     "icon": "database",
+     "color": "coral",
+     "x": 0,
+     "y": 0,
+     "at": "Here is how"
+    },
+    {
+     "id": "m",
+     "label": "Maximo 7.6.1",
+     "icon": "truck",
+     "color": "navy",
+     "x": 1,
+     "y": 0,
+     "at": "move Maximo"
+    },
+    {
+     "id": "d",
+     "label": "DB2",
+     "icon": "database",
+     "color": "blue",
+     "x": 2,
+     "y": 0,
+     "at": "to DB2",
+     "state": "ok",
+     "state_at": "without those mornings"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "We cover the order of the",
+   "bg": "dark",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "The order",
+     "icon": "route",
+     "at": "the order of"
+    },
+    {
+     "label": "The runbook",
+     "icon": "clipboard-list",
+     "at": "a runbook",
+     "color": "teal"
+    },
+    {
+     "label": "Three rehearsals",
+     "icon": "repeat",
+     "at": "rehearsed three times",
+     "color": "purple"
+    },
+    {
+     "label": "Five SQL traps",
+     "icon": "triangle-alert",
+     "at": "the five SQL",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "locks and statistics, the three settings",
+   "bg": "light",
+   "title": "Then the last mile",
+   "items": [
+    {
+     "label": "Locks",
+     "icon": "lock",
+     "at": "locks and",
+     "color": "coral"
+    },
+    {
+     "label": "Statistics",
+     "icon": "chart-column",
+     "at": "statistics",
+     "color": "blue"
+    },
+    {
+     "label": "Three settings",
+     "icon": "settings",
+     "at": "the three settings",
+     "color": "purple"
+    },
+    {
+     "label": "Go-live checklist",
+     "icon": "clipboard-check",
+     "at": "the checklist we",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "IBM's upgrade to Maximo Manage",
+   "title": "Same release first",
+   "icon": "git-compare",
+   "bg": "blue",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "keeps your database engine",
+   "bg": "light",
+   "title": "The upgrade keeps the engine",
+   "nodes": [
+    {
+     "id": "u",
+     "label": "IBM upgrade",
+     "icon": "arrow-up",
+     "color": "navy",
+     "x": 1,
+     "y": 0,
+     "at": "keeps your database"
+    },
+    {
+     "id": "o",
+     "label": "Maximo",
+     "icon": "database",
+     "color": "coral",
+     "x": 0,
+     "y": 0,
+     "at": "An ORACLE-based Maximo",
+     "sub": "on ORACLE"
+    },
+    {
+     "id": "m",
+     "label": "Manage",
+     "icon": "database",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "at": "an ORACLE-based Manage",
+     "sub": "still on ORACLE"
+    }
+   ],
+   "links": [
+    {
+     "from": "o",
+     "to": "u",
+     "at": "upgrades to"
+    },
+    {
+     "from": "u",
+     "to": "m",
+     "at": "an ORACLE-based Manage"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "So a move to DB2 is",
+   "bg": "purple",
+   "icon": "git-branch",
+   "lines": [
+    {
+     "text": "Moving to DB2:",
+     "at": "So a move"
+    },
+    {
+     "text": "its own project",
+     "at": "its own project",
+     "accent": 1
+    },
+    {
+     "text": "Code manageable?",
+     "at": "when discovery says"
+    },
+    {
+     "text": "Then follow this order",
+     "at": "the cleanest order"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "move to DB2 on the same",
+   "bg": "dark",
+   "title": "The cleanest order",
+   "climb": 1,
+   "items": [
+    {
+     "label": "Move to DB2",
+     "icon": "database",
+     "at": "move to DB2"
+    },
+    {
+     "label": "Stabilise",
+     "icon": "gauge",
+     "at": "stabilise",
+     "color": "yellow"
+    },
+    {
+     "label": "Upgrade",
+     "icon": "rocket",
+     "at": "then upgrade",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "One change at a time",
+   "bg": "yellow",
+   "icon": "target",
+   "lines": [
+    {
+     "text": "One change.",
+     "at": "One change"
+    },
+    {
+     "text": "One cause.",
+     "at": "one obvious cause",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "The precondition everyone underestimates",
+   "bg": "dark",
+   "title": "Identical on both sides",
+   "title_at": "is identical software",
+   "items": [
+    {
+     "label": "Same release",
+     "icon": "layers",
+     "at": "same release"
+    },
+    {
+     "label": "Same fix pack",
+     "icon": "package",
+     "at": "same fix pack"
+    },
+    {
+     "label": "Same interim fixes",
+     "icon": "wrench",
+     "at": "same interim fixes"
+    },
+    {
+     "label": "Same add-ons",
+     "icon": "plug",
+     "at": "same add-ons"
+    },
+    {
+     "label": "Same customisation archive",
+     "icon": "archive",
+     "at": "same customisation archive"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "A target built from a slightly",
+   "bg": "light",
+   "title": "One small difference",
+   "nodes": [
+    {
+     "id": "f",
+     "label": "Newer fix pack",
+     "icon": "package",
+     "color": "navy",
+     "x": 0,
+     "y": 0,
+     "at": "A target built",
+     "sub": "on the target"
+    },
+    {
+     "id": "d",
+     "label": "Different attribute",
+     "icon": "table-2",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "at": "a different attribute"
+    },
+    {
+     "id": "l",
+     "label": "Load fails",
+     "icon": "database",
+     "color": "blue",
+     "x": 2,
+     "y": 0,
+     "at": "the load fails",
+     "sub": "column nobody touched",
+     "state": "bad",
+     "state_at": "a column nobody"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "So prove it",
+   "bg": "blue",
+   "title": "Prove it: compare both databases",
+   "file": "run on ORACLE and on DB2",
+   "code": [
+    {
+     "text": "-- installed product versions",
+     "at": "Compare installed",
+     "dim": 1
+    },
+    {
+     "text": "SELECT * FROM maxobject",
+     "at": "MAXOBJECT"
+    },
+    {
+     "text": "SELECT * FROM maxattribute",
+     "at": "MAXATTRIBUTE"
+    },
+    {
+     "text": "SELECT * FROM maxrelationship",
+     "at": "MAXRELATIONSHIP"
+    },
+    {
+     "text": "-- compare row by row",
+     "at": "row by row",
+     "state": "ok"
+    }
+   ],
+   "note": "Illustrative: test on your release"
+  },
+  {
+   "type": "compare",
+   "from": "Every difference is explained or fixed",
+   "left": {
+    "title": "Before the load",
+    "icon": "search",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Explain it",
+      "at": "explained or",
+      "state": "ok"
+     },
+     {
+      "text": "Or fix it",
+      "at": "fixed before",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "After the load",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Fails late",
+      "at": "fails late",
+      "state": "bad"
+     },
+     {
+      "text": "Costs far more",
+      "at": "expensively",
+      "state": "bad"
+     }
+    ],
+    "at": "because a load"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "columns",
+   "from": "Agree collation, case sensitivity",
+   "cols": [
+    {
+     "title": "Collation",
+     "icon": "book-open",
+     "color": "blue",
+     "sub": "breaks silently",
+     "sub_at": "because those break",
+     "bad": 1,
+     "bad_at": "without a single"
+    },
+    {
+     "title": "Case sensitivity",
+     "icon": "file-text",
+     "color": "purple",
+     "at": "case sensitivity",
+     "sub": "breaks silently",
+     "sub_at": "because those break",
+     "bad": 1,
+     "bad_at": "a single"
+    },
+    {
+     "title": "Time zone",
+     "icon": "clock",
+     "color": "navy",
+     "at": "time zone",
+     "sub": "breaks silently",
+     "sub_at": "because those break",
+     "bad": 1,
+     "bad_at": "error message"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "Maximo supports both databases",
+   "text": "Why not just copy the tables?",
+   "text_at": "Why not just",
+   "bg": "sky"
+  },
+  {
+   "type": "steps",
+   "from": "Because the copy succeeds",
+   "bg": "dark",
+   "title": "What happens next",
+   "items": [
+    {
+     "label": "Copy succeeds",
+     "icon": "check",
+     "at": "the copy succeeds",
+     "color": "teal"
+    },
+    {
+     "label": "Weeks pass",
+     "icon": "calendar",
+     "at": "weeks later",
+     "color": "yellow"
+    },
+    {
+     "label": "Tickets arrive",
+     "icon": "bell",
+     "at": "one ticket",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "The standard application code does",
+   "bg": "light",
+   "title": "Standard code is happy on both",
+   "nodes": [
+    {
+     "id": "s",
+     "label": "Standard code",
+     "icon": "code",
+     "color": "teal",
+     "x": 0,
+     "y": 0,
+     "at": "The standard application"
+    },
+    {
+     "id": "o",
+     "label": "ORACLE",
+     "icon": "database",
+     "color": "coral",
+     "x": 1.4,
+     "y": -0.5,
+     "at": "does not care",
+     "state": "ok",
+     "state_at": "sits underneath"
+    },
+    {
+     "id": "d",
+     "label": "DB2",
+     "icon": "database",
+     "color": "blue",
+     "x": 1.4,
+     "y": 0.5,
+     "at": "which database",
+     "state": "ok",
+     "state_at": "sits underneath"
+    }
+   ],
+   "links": [
+    {
+     "from": "s",
+     "to": "o"
+    },
+    {
+     "from": "s",
+     "to": "d"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "The SQL people wrote by hand",
+   "media": "media/pixabay_5933101.jpg",
+   "lines": [
+    {
+     "text": "Hand-written SQL",
+     "at": "The SQL people"
+    },
+    {
+     "text": "saved in Maximo",
+     "at": "saved inside"
+    },
+    {
+     "text": "cares a great deal",
+     "at": "cares a great",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "Think of an iceberg",
+   "bg": "blue",
+   "title": "The iceberg",
+   "items": [
+    {
+     "label": "SQL stored as data",
+     "icon": "code",
+     "at": "Below it is",
+     "color": "coral",
+     "sub": "hidden below"
+    },
+    {
+     "label": "Waterline",
+     "icon": "droplets",
+     "at": "iceberg",
+     "color": "sky"
+    },
+    {
+     "label": "Tables",
+     "icon": "table",
+     "at": "are the tables",
+     "color": "white",
+     "sub": "copied perfectly"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "relationship where clauses, saved queries",
+   "bg": "dark",
+   "title": "Seven places SQL hides",
+   "items": [
+    {
+     "label": "Relationships",
+     "icon": "git-merge",
+     "at": "relationship where",
+     "color": "blue"
+    },
+    {
+     "label": "Saved queries",
+     "icon": "search",
+     "at": "saved queries",
+     "color": "teal"
+    },
+    {
+     "label": "Conditions",
+     "icon": "filter",
+     "at": "conditions",
+     "color": "purple"
+    },
+    {
+     "label": "Escalations",
+     "icon": "bell",
+     "at": "escalations",
+     "color": "coral"
+    },
+    {
+     "label": "KPIs",
+     "icon": "gauge",
+     "at": "start centre KPIs",
+     "color": "green"
+    },
+    {
+     "label": "Scripts",
+     "icon": "file-code",
+     "at": "automation scripts",
+     "color": "sky"
+    },
+    {
+     "label": "Reports",
+     "icon": "chart-column",
+     "at": "report data sets",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "It all moves as data",
+   "bg": "light",
+   "title": "Moved, but not proven",
+   "nodes": [
+    {
+     "id": "m",
+     "label": "Moves as data",
+     "icon": "truck",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": "It all moves"
+    },
+    {
+     "id": "s",
+     "label": "Move succeeds",
+     "icon": "database",
+     "color": "teal",
+     "x": 1,
+     "y": 0,
+     "at": "the move succeeds",
+     "state": "ok",
+     "state_at": "succeeds"
+    },
+    {
+     "id": "w",
+     "label": "Each piece waits",
+     "icon": "code",
+     "color": "navy",
+     "x": 2,
+     "y": 0,
+     "at": "each piece waits",
+     "state": "wait",
+     "state_at": "waits"
+    },
+    {
+     "id": "u",
+     "label": "Someone uses it",
+     "icon": "user",
+     "color": "coral",
+     "x": 3,
+     "y": 0,
+     "at": "until someone"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Discovery counted it",
+   "bg": "yellow",
+   "icon": "wrench",
+   "lines": [
+    {
+     "text": "Discovery counted it.",
+     "at": "Discovery"
+    },
+    {
+     "text": "Now we fix it.",
+     "at": "This video",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "How do the rows actually move",
+   "title": "The rehearsed runbook",
+   "icon": "clipboard-list",
+   "bg": "teal",
+   "n": 2
+  },
+  {
+   "type": "flow",
+   "from": "With an ETL tool your team",
+   "bg": "light",
+   "title": "How the rows move",
+   "nodes": [
+    {
+     "id": "o",
+     "label": "ORACLE",
+     "icon": "database",
+     "color": "coral",
+     "x": 0,
+     "y": 0,
+     "at": "With an ETL"
+    },
+    {
+     "id": "e",
+     "label": "ETL tool",
+     "icon": "arrow-right-left",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "at": "ETL tool",
+     "sub": "your team trusts it",
+     "state": "ok",
+     "state_at": "already trusts"
+    },
+    {
+     "id": "d",
+     "label": "DB2 schema",
+     "icon": "database",
+     "color": "blue",
+     "x": 2,
+     "y": 0,
+     "at": "into the schema",
+     "sub": "created by Maximo",
+     "state": "ok",
+     "state_at": "Maximo created"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Archive history you no longer need",
+   "media": "media/pixabay_3859388.jpg",
+   "lines": [
+    {
+     "text": "Old history?",
+     "at": "Archive history"
+    },
+    {
+     "text": "Archive it first",
+     "at": "before you move",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "because every year you leave behind",
+   "title": "Every year left behind",
+   "cols": [
+    {
+     "title": "No loading",
+     "icon": "upload",
+     "color": "blue",
+     "ok": 1,
+     "ok_at": "do not load"
+    },
+    {
+     "title": "No reconciling",
+     "icon": "list-checks",
+     "color": "teal",
+     "at": "reconcile",
+     "ok": 1,
+     "ok_at": "or wait"
+    },
+    {
+     "title": "No waiting",
+     "icon": "hourglass",
+     "color": "purple",
+     "at": "wait for",
+     "sub": "cutover weekend",
+     "sub_at": "cutover weekend",
+     "ok": 1,
+     "ok_at": "weekend"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "The runbook has a fixed order",
+   "bg": "dark",
+   "icon": "lock",
+   "lines": [
+    {
+     "text": "Fixed order",
+     "at": "The runbook"
+    },
+    {
+     "text": "1. Freeze configuration",
+     "at": "Freeze configuration",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Let Maximo create the empty DB2",
+   "left": {
+    "title": "Maximo builds it",
+    "icon": "database",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Empty DB2 schema",
+      "at": "DB2 schema itself",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Built by hand",
+    "icon": "pencil",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Translated ORACLE tables",
+      "at": "translating ORACLE",
+      "state": "bad"
+     }
+    ],
+    "at": "never by"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "steps",
+   "from": "Apply identical customisations, compare metadata",
+   "bg": "light",
+   "title": "The runbook so far",
+   "items": [
+    {
+     "label": "Freeze",
+     "icon": "lock",
+     "at": 0,
+     "color": "navy"
+    },
+    {
+     "label": "Empty schema",
+     "icon": "database",
+     "at": 0,
+     "color": "navy"
+    },
+    {
+     "label": "Customise",
+     "icon": "code",
+     "at": "Apply identical",
+     "color": "purple"
+    },
+    {
+     "label": "Compare metadata",
+     "icon": "git-compare",
+     "at": "compare metadata",
+     "color": "blue"
+    },
+    {
+     "label": "Load data",
+     "icon": "upload",
+     "at": "load the data",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Then the steps people forget",
+   "bg": "dark",
+   "title": "The steps people forget",
+   "items": [
+    {
+     "label": "Restore DB2 properties",
+     "icon": "settings",
+     "at": "restore the DB2"
+    },
+    {
+     "label": "Fix the stored SQL",
+     "icon": "code",
+     "at": "fix the stored"
+    },
+    {
+     "label": "Refresh statistics",
+     "icon": "chart-column",
+     "at": "refresh statistics"
+    },
+    {
+     "label": "Reset sequences last",
+     "icon": "repeat",
+     "at": "reset sequences"
+    },
+    {
+     "label": "Integrity Checker clean",
+     "icon": "shield-check",
+     "at": "run the Integrity"
+    }
+   ]
+  },
+  {
+   "type": "cycle",
+   "from": "Then rehearse the whole thing",
+   "bg": "light",
+   "title": "Three rehearsals, three jobs",
+   "center": "Rehearse",
+   "center_icon": "repeat",
+   "items": [
+    {
+     "label": "1: problems",
+     "icon": "bug",
+     "at": "The first rehearsal",
+     "color": "coral"
+    },
+    {
+     "label": "2: fixes",
+     "icon": "wrench",
+     "at": "The second",
+     "color": "blue"
+    },
+    {
+     "label": "3: timing",
+     "icon": "timer",
+     "at": "The third",
+     "color": "teal"
+    },
+    {
+     "label": "Real team",
+     "icon": "users",
+     "at": "with the people",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Skip one, and you learn",
+   "media": "media/pixabay_7683808.jpg",
+   "lines": [
+    {
+     "text": "Skip one?",
+     "at": "Skip one"
+    },
+    {
+     "text": "You learn it live",
+     "at": "on the cutover",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Set go and no-go points",
+   "bg": "light",
+   "title": "Decide before the weekend",
+   "items": [
+    {
+     "label": "Go and no-go points",
+     "icon": "flag",
+     "at": "Set go"
+    },
+    {
+     "label": "Named decision maker",
+     "icon": "user",
+     "at": "named decision maker"
+    },
+    {
+     "label": "ORACLE untouched",
+     "icon": "lock",
+     "at": "keep the ORACLE"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "so going back is always",
+   "left": {
+    "title": "Change connection",
+    "icon": "plug",
+    "color": "teal",
+    "items": [
+     {
+      "text": "The way back",
+      "at": "a connection change",
+      "state": "ok"
+     }
+    ],
+    "at": "going back"
+   },
+   "right": {
+    "title": "Restore",
+    "icon": "archive",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Never needed",
+      "at": "a restore",
+      "state": "bad"
+     }
+    ],
+    "at": "not a restore"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "lines",
+   "from": "And reconcile with business answers",
+   "bg": "yellow",
+   "icon": "scale",
+   "lines": [
+    {
+     "text": "Business answers,",
+     "at": "reconcile with business",
+     "accent": 1
+    },
+    {
+     "text": "not row counts",
+     "at": "not row counts"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Open work orders by site",
+   "cols": [
+    {
+     "title": "Work orders",
+     "icon": "clipboard-list",
+     "color": "blue",
+     "sub": "open, by site",
+     "sub_at": "by site",
+     "ok": 1,
+     "ok_at": "totals the"
+    },
+    {
+     "title": "Labour hours",
+     "icon": "clock",
+     "color": "purple",
+     "at": "labour hours",
+     "sub": "this month",
+     "sub_at": "this month",
+     "ok": 1,
+     "ok_at": "the business"
+    },
+    {
+     "title": "Stock value",
+     "icon": "boxes",
+     "color": "teal",
+     "at": "stock value",
+     "sub": "by storeroom",
+     "sub_at": "by storeroom",
+     "ok": 1,
+     "ok_at": "already trusts"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "First, the question everyone asks",
+   "title": "Empty strings and NULL",
+   "icon": "scan-search",
+   "bg": "purple",
+   "n": 3
+  },
+  {
+   "type": "question",
+   "from": "can DB2 simply pretend",
+   "text": "Can DB2 pretend to be ORACLE?",
+   "bg": "sky"
+  },
+  {
+   "type": "code",
+   "from": "There is a registry setting",
+   "bg": "dark",
+   "title": "The compatibility vector",
+   "file": "terminal",
+   "code": [
+    {
+     "text": "$ db2set DB2_COMPATIBILITY_VECTOR=ORA",
+     "at": "There is a registry"
+    },
+    {
+     "text": "# the ORACLE profile",
+     "at": "with an ORACLE",
+     "dim": 1
+    }
+   ],
+   "note": "Illustrative: test on your release"
+  },
+  {
+   "type": "grid",
+   "from": "But the parts that matter most",
+   "bg": "light",
+   "title": "Set only at creation",
+   "items": [
+    {
+     "label": "Numbers",
+     "icon": "table-2",
+     "at": "ORACLE number",
+     "color": "blue",
+     "state": "wait",
+     "state_at": "only take effect"
+    },
+    {
+     "label": "Strings",
+     "icon": "file-text",
+     "at": "string and",
+     "color": "purple",
+     "state": "wait",
+     "state_at": "when a database"
+    },
+    {
+     "label": "Dates",
+     "icon": "calendar",
+     "at": "date behaviour",
+     "color": "coral",
+     "state": "wait",
+     "state_at": "is created"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "A Maximo database on DB2 is",
+   "left": {
+    "title": "Normal Maximo on DB2",
+    "icon": "database",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Created without them",
+      "at": "created without",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Switched on later",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Every table changes",
+      "at": "how every table",
+      "state": "bad"
+     },
+     {
+      "text": "Dates and empty strings",
+      "at": "treats dates",
+      "state": "bad"
+     }
+    ],
+    "at": "and retrofitting"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "steps",
+   "from": "So the reliable answer is SQL",
+   "bg": "teal",
+   "title": "The reliable answer",
+   "items": [
+    {
+     "label": "Rewrite the SQL",
+     "icon": "pencil",
+     "at": "you rewrite",
+     "color": "blue"
+    },
+    {
+     "label": "Test it yourself",
+     "icon": "circle-check",
+     "at": "test yourself",
+     "color": "purple"
+    },
+    {
+     "label": "Portable where possible",
+     "icon": "arrow-right-left",
+     "at": "portable where possible",
+     "color": "yellow"
+    },
+    {
+     "label": "No compatibility flag",
+     "icon": "x",
+     "at": "not a compatibility",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "Trap one. On ORACLE",
+   "bg": "dark",
+   "title": "Trap 1: text joined to NULL",
+   "file": "ORACLE",
+   "code": [
+    {
+     "text": "''  is stored as  NULL",
+     "at": "an empty string"
+    },
+    {
+     "text": "firstname || ' ' || lastname",
+     "at": "when you concatenate"
+    },
+    {
+     "text": "-- the NULL simply disappears",
+     "at": "a NULL simply",
+     "dim": 1
+    },
+    {
+     "text": "'JOHN' || ' ' || NULL",
+     "at": "A first name"
+    },
+    {
+     "text": "result: 'JOHN '",
+     "at": "still gives you",
+     "state": "ok"
+    }
+   ],
+   "note": "Illustrative: test on your release"
+  },
+  {
+   "type": "flow",
+   "from": "On DB2, anything concatenated",
+   "bg": "light",
+   "title": "Same statement on DB2",
+   "nodes": [
+    {
+     "id": "j",
+     "label": "'JOHN'",
+     "icon": "user",
+     "color": "teal",
+     "x": 0,
+     "y": -0.5,
+     "at": "On DB2"
+    },
+    {
+     "id": "n",
+     "label": "NULL",
+     "icon": "minus",
+     "color": "navy",
+     "x": 0,
+     "y": 0.5,
+     "at": "concatenated with NULL"
+    },
+    {
+     "id": "r",
+     "label": "NULL",
+     "icon": "file-text",
+     "color": "blue",
+     "x": 1.4,
+     "y": 0,
+     "at": "becomes NULL",
+     "sub": "the whole label is gone",
+     "state": "bad",
+     "state_at": "The whole label"
+    }
+   ],
+   "links": [
+    {
+     "from": "j",
+     "to": "r"
+    },
+    {
+     "from": "n",
+     "to": "r"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "That is our opening story",
+   "media": "media/pixabay_v23544.mp4",
+   "illustrative": true,
+   "lines": [
+    {
+     "text": "A port operator",
+     "at": "A synthetic port"
+    },
+    {
+     "text": "First rehearsal",
+     "at": "its first rehearsal",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "and the workload report built",
+   "bg": "dark",
+   "title": "One name, three parts",
+   "nodes": [
+    {
+     "id": "f",
+     "label": "First name",
+     "icon": "user",
+     "color": "blue",
+     "x": 0,
+     "y": -1,
+     "at": "the workload report"
+    },
+    {
+     "id": "m",
+     "label": "Middle name",
+     "icon": "user",
+     "color": "purple",
+     "x": 0,
+     "y": 0,
+     "at": "built each"
+    },
+    {
+     "id": "t",
+     "label": "Team code",
+     "icon": "users",
+     "color": "teal",
+     "x": 0,
+     "y": 1,
+     "at": "engineer's display"
+    },
+    {
+     "id": "d",
+     "label": "Display name",
+     "icon": "file-text",
+     "color": "yellow",
+     "x": 1.4,
+     "y": 0,
+     "at": "display name"
+    }
+   ],
+   "illustrative": true,
+   "links": [
+    {
+     "from": "f",
+     "to": "d"
+    },
+    {
+     "from": "m",
+     "to": "d"
+    },
+    {
+     "from": "t",
+     "to": "d"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Engineers with no middle name",
+   "bg": "light",
+   "title": "No error, just fewer people",
+   "illustrative": true,
+   "items": [
+    {
+     "label": "All parts filled",
+     "icon": "user",
+     "at": "Engineers with",
+     "color": "teal",
+     "state": "ok",
+     "state_at": "no middle name"
+    },
+    {
+     "label": "No middle name",
+     "icon": "user",
+     "at": "no middle name",
+     "color": "navy",
+     "state": "bad",
+     "state_at": "dropped out"
+    },
+    {
+     "label": "No team code",
+     "icon": "user",
+     "at": "no team code",
+     "color": "navy",
+     "state": "bad",
+     "state_at": "dropped out"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "The fix is simple",
+   "bg": "blue",
+   "title": "The fix: COALESCE, then TRIM",
+   "file": "both databases",
+   "code": [
+    {
+     "text": "TRIM(",
+     "at": "The fix"
+    },
+    {
+     "text": "  COALESCE(firstname, '')  || ' ' ||",
+     "at": "wrap each"
+    },
+    {
+     "text": "  COALESCE(middlename, '') || ' ' ||",
+     "at": "nullable part"
+    },
+    {
+     "text": "  COALESCE(lastname, '')",
+     "at": "in COALESCE"
+    },
+    {
+     "text": ")",
+     "at": "trim the result",
+     "state": "ok"
+    }
+   ],
+   "note": "Illustrative: test on your release",
+   "note_at": "The fix"
+  },
+  {
+   "type": "photo",
+   "from": "And search every stored SQL",
+   "media": "media/pixabay_704252.jpg",
+   "lines": [
+    {
+     "text": "Search all stored SQL",
+     "at": "search every stored"
+    },
+    {
+     "text": "for  = ''",
+     "at": "two single quotes",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "On ORACLE those never match",
+   "left": {
+    "title": "ORACLE",
+    "icon": "database",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Never matches",
+      "at": "never match"
+     }
+    ]
+   },
+   "right": {
+    "title": "DB2",
+    "icon": "database",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Suddenly matches",
+      "at": "suddenly do",
+      "state": "bad"
+     }
+    ],
+    "at": "On DB2"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "chapter",
+   "from": "Trap two is dates",
+   "title": "Dates that lie",
+   "icon": "calendar",
+   "bg": "coral",
+   "n": 4
+  },
+  {
+   "type": "lines",
+   "from": "because wrong date logic still",
+   "bg": "dark",
+   "icon": "octagon-alert",
+   "lines": [
+    {
+     "text": "It still returns rows.",
+     "at": "wrong date logic"
+    },
+    {
+     "text": "Just the wrong ones.",
+     "at": "the wrong ones",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "Most translations are mechanical",
+   "bg": "light",
+   "title": "The easy ones",
+   "cols": [
+    "ORACLE",
+    "DB2"
+   ],
+   "rows": [
+    {
+     "label": "Now",
+     "cells": [
+      "SYSDATE",
+      "CURRENT TIMESTAMP"
+     ],
+     "at": "SYSDATE becomes"
+    },
+    {
+     "label": "Today",
+     "cells": [
+      "TRUNC(SYSDATE)",
+      "CURRENT DATE"
+     ],
+     "at": "Truncating it"
+    },
+    {
+     "label": "One day later",
+     "cells": [
+      "+ 1",
+      "+ 1 DAY"
+     ],
+     "at": "becomes plus one"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "One is not. On ORACLE",
+   "left": {
+    "title": "ORACLE",
+    "icon": "database",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Date minus date",
+      "at": "subtracting two dates"
+     },
+     {
+      "text": "A number of days",
+      "at": "number of days",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "DB2",
+    "icon": "database",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Timestamp minus timestamp",
+      "at": "two timestamps"
+     },
+     {
+      "text": "A packed duration",
+      "at": "a packed duration",
+      "state": "bad"
+     }
+    ],
+    "at": "On DB2"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "steps",
+   "from": "years, months, days, hours",
+   "bg": "dark",
+   "title": "Squeezed into one number",
+   "items": [
+    {
+     "label": "Years",
+     "icon": "calendar",
+     "at": "years",
+     "color": "blue"
+    },
+    {
+     "label": "Months",
+     "icon": "calendar",
+     "at": "months",
+     "color": "blue"
+    },
+    {
+     "label": "Days",
+     "icon": "calendar-check",
+     "at": "days",
+     "color": "teal"
+    },
+    {
+     "label": "Hours",
+     "icon": "clock",
+     "at": "hours",
+     "color": "purple"
+    },
+    {
+     "label": "Minutes",
+     "icon": "timer",
+     "at": "minutes",
+     "color": "purple"
+    },
+    {
+     "label": "Seconds",
+     "icon": "timer",
+     "at": "seconds",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "One minute comes back as",
+   "bg": "yellow",
+   "title": "What DB2 gives back",
+   "items": [
+    {
+     "value": "100",
+     "label": "for one minute",
+     "at": "One minute"
+    },
+    {
+     "value": "1,000,000",
+     "label": "for one day",
+     "at": "One day comes",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "So an escalation for work orders",
+   "bg": "dark",
+   "title": "Escalation, translated word for word",
+   "file": "escalation condition",
+   "code": [
+    {
+     "text": "-- open more than 30 days",
+     "at": "So an escalation",
+     "dim": 1
+    },
+    {
+     "text": "(CURRENT TIMESTAMP - reportdate)",
+     "at": "translated word"
+    },
+    {
+     "text": "  > 30",
+     "at": "compares thirty",
+     "state": "bad"
+    },
+    {
+     "text": "-- a packed number, not days",
+     "at": "with those packed",
+     "dim": 1
+    }
+   ],
+   "note": "Illustrative: test on your release"
+  },
+  {
+   "type": "metric",
+   "from": "Anything older than about thirty",
+   "bg": "coral",
+   "items": [
+    {
+     "value": "30",
+     "unit": "seconds",
+     "label": "old, and the escalation fires",
+     "at": "Anything older"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "The safe form moves",
+   "bg": "blue",
+   "title": "The safe form",
+   "file": "escalation condition",
+   "code": [
+    {
+     "text": "reportdate",
+     "at": "report date earlier"
+    },
+    {
+     "text": "  < CURRENT TIMESTAMP - 30 DAYS",
+     "at": "than current timestamp",
+     "state": "ok"
+    },
+    {
+     "text": "-- faster: it can use the index",
+     "at": "It is also faster",
+     "dim": 1
+    }
+   ],
+   "note": "Illustrative: test on your release",
+   "note_at": "The safe form"
+  },
+  {
+   "type": "flow",
+   "from": "For a true count of days",
+   "bg": "light",
+   "title": "A true count of days",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "DAYS(end)",
+     "icon": "calendar",
+     "color": "blue",
+     "x": 0,
+     "y": -0.5,
+     "at": "subtract DAYS"
+    },
+    {
+     "id": "b",
+     "label": "DAYS(start)",
+     "icon": "calendar",
+     "color": "purple",
+     "x": 0,
+     "y": 0.5,
+     "at": "from DAYS"
+    },
+    {
+     "id": "r",
+     "label": "Real days",
+     "icon": "calendar-check",
+     "color": "teal",
+     "x": 1.4,
+     "y": 0,
+     "at": "of the other",
+     "state": "ok",
+     "state_at": "other"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "r"
+    },
+    {
+     "from": "b",
+     "to": "r"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "What about time zones",
+   "text": "And the time zones?",
+   "bg": "sky",
+   "kicker": "Another good question"
+  },
+  {
+   "type": "photo",
+   "from": "sit in different places",
+   "media": "media/pixabay_257911.jpg",
+   "lines": [
+    {
+     "text": "Different places?",
+     "at": "different places"
+    },
+    {
+     "text": "Agree time zones",
+     "at": "Agree them"
+    },
+    {
+     "text": "before you rehearse",
+     "at": "before the first",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "If the old server ran on",
+   "left": {
+    "title": "Old server",
+    "icon": "server",
+    "color": "navy",
+    "items": [
+     {
+      "text": "UK time",
+      "at": "on UK time"
+     }
+    ]
+   },
+   "right": {
+    "title": "New database",
+    "icon": "database",
+    "color": "blue",
+    "items": [
+     {
+      "text": "UTC",
+      "at": "on UTC"
+     },
+     {
+      "text": "One hour apart in summer",
+      "at": "an hour apart",
+      "state": "bad"
+     }
+    ],
+    "at": "and the new"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "metric",
+   "from": "Test a record created at half",
+   "bg": "purple",
+   "title": "One record to test",
+   "items": [
+    {
+     "value": "00:30",
+     "label": "on the night the clocks change",
+     "at": "at half past"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Trap three is joins",
+   "title": "Joins, trees and row limits",
+   "icon": "git-merge",
+   "bg": "blue",
+   "n": 5
+  },
+  {
+   "type": "code",
+   "from": "Older where clauses use the",
+   "bg": "dark",
+   "title": "Old outer joins: the plus sign",
+   "file": "ORACLE style",
+   "code": [
+    {
+     "text": "FROM workorder wo, locations l",
+     "at": "Older where clauses"
+    },
+    {
+     "text": "WHERE wo.location = l.location(+)",
+     "at": "the ORACLE plus"
+    },
+    {
+     "text": "-- DB2 accepts it: nothing fails",
+     "at": "Current DB2",
+     "dim": 1
+    }
+   ],
+   "note": "Illustrative: test on your release"
+  },
+  {
+   "type": "lines",
+   "from": "Rewrite them anyway as LEFT",
+   "bg": "teal",
+   "icon": "pencil",
+   "lines": [
+    {
+     "text": "Rewrite anyway:",
+     "at": "Rewrite them"
+    },
+    {
+     "text": "LEFT OUTER JOIN",
+     "at": "LEFT OUTER JOIN",
+     "accent": 1
+    },
+    {
+     "text": "Everyone understands it",
+     "at": "every reviewer"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "and keep any filter on",
+   "bg": "blue",
+   "title": "Keep the filter inside ON",
+   "file": "every database",
+   "code": [
+    {
+     "text": "FROM workorder wo",
+     "at": "and keep any"
+    },
+    {
+     "text": "LEFT OUTER JOIN locations l",
+     "at": "the optional table"
+    },
+    {
+     "text": "  ON l.location = wo.location",
+     "at": "inside the ON"
+    },
+    {
+     "text": "  AND l.siteid = 'SITE1'",
+     "at": "ON clause",
+     "state": "ok"
+    }
+   ],
+   "note": "Illustrative: test on your release",
+   "note_at": "and keep"
+  },
+  {
+   "type": "compare",
+   "from": "Put it in the WHERE clause",
+   "left": {
+    "title": "Filter in WHERE",
+    "icon": "filter",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Was an outer join",
+      "at": "the outer join"
+     }
+    ]
+   },
+   "right": {
+    "title": "Inner join",
+    "icon": "git-merge",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Rows lost quietly",
+      "at": "an inner one",
+      "state": "bad"
+     }
+    ],
+    "at": "quietly becomes"
+   },
+   "vs": "="
+  },
+  {
+   "type": "flow",
+   "from": "Hierarchies are trap four",
+   "bg": "dark",
+   "title": "Trap 4: walking the tree",
+   "nodes": [
+    {
+     "id": "b",
+     "label": "Building B1",
+     "icon": "building",
+     "color": "yellow",
+     "x": 0,
+     "y": 0,
+     "at": "Hierarchies"
+    },
+    {
+     "id": "f",
+     "label": "Floor 1",
+     "icon": "layers",
+     "color": "blue",
+     "x": 1,
+     "y": -0.5,
+     "at": "CONNECT BY"
+    },
+    {
+     "id": "g",
+     "label": "Floor 2",
+     "icon": "layers",
+     "color": "blue",
+     "x": 1,
+     "y": 0.5,
+     "at": "walks parents"
+    },
+    {
+     "id": "p",
+     "label": "Plant room",
+     "icon": "fan",
+     "color": "teal",
+     "x": 2,
+     "y": -0.5,
+     "at": "and children"
+    },
+    {
+     "id": "q",
+     "label": "Office",
+     "icon": "map-pin",
+     "color": "teal",
+     "x": 2,
+     "y": 0.5,
+     "at": "on ORACLE"
+    }
+   ],
+   "links": [
+    {
+     "from": "b",
+     "to": "f"
+    },
+    {
+     "from": "b",
+     "to": "g"
+    },
+    {
+     "from": "f",
+     "to": "p"
+    },
+    {
+     "from": "g",
+     "to": "q"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "On DB2 you could write",
+   "left": {
+    "title": "Recursive query",
+    "icon": "repeat",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Possible on DB2",
+      "at": "recursive query"
+     }
+    ]
+   },
+   "right": {
+    "title": "Ancestor tables",
+    "icon": "table",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Already in Maximo",
+      "at": "the ancestor tables",
+      "state": "ok"
+     }
+    ],
+    "at": "but Maximo already"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "code",
+   "from": "LOCANCESTOR and ASSETANCESTOR hold every",
+   "bg": "dark",
+   "title": "Everything under building B1",
+   "file": "any database",
+   "code": [
+    {
+     "text": "FROM locations l",
+     "at": "LOCANCESTOR"
+    },
+    {
+     "text": "JOIN locancestor a",
+     "at": "ASSETANCESTOR"
+    },
+    {
+     "text": "  ON a.location = l.location",
+     "at": "every parent"
+    },
+    {
+     "text": " AND a.siteid = l.siteid",
+     "at": "every record"
+    },
+    {
+     "text": "WHERE a.ancestor = 'B1'",
+     "at": "under building B1",
+     "state": "ok"
+    }
+   ],
+   "note": "One join, on any database",
+   "note_at": "becomes one join"
+  },
+  {
+   "type": "compare",
+   "from": "Trap five is row limits",
+   "left": {
+    "title": "ROWNUM",
+    "icon": "list-checks",
+    "color": "coral",
+    "items": [
+     {
+      "text": "The ORACLE way",
+      "at": "becomes",
+      "state": "bad"
+     }
+    ],
+    "at": "Trap five"
+   },
+   "right": {
+    "title": "FETCH FIRST",
+    "icon": "list-checks",
+    "color": "teal",
+    "items": [
+     {
+      "text": "10 ROWS ONLY",
+      "at": "ten ROWS",
+      "state": "ok"
+     },
+     {
+      "text": "After the ORDER BY",
+      "at": "placed after",
+      "state": "ok"
+     }
+    ],
+    "at": "FETCH FIRST"
+   },
+   "vs": "to"
+  },
+  {
+   "type": "flow",
+   "from": "An old ORACLE query that took",
+   "bg": "light",
+   "title": "Different rows, correctly",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "Old: take 10",
+     "icon": "table",
+     "color": "coral",
+     "x": 0,
+     "y": -0.5,
+     "at": "took ten rows"
+    },
+    {
+     "id": "b",
+     "label": "then sort",
+     "icon": "arrow-down",
+     "color": "coral",
+     "x": 1.2,
+     "y": -0.5,
+     "at": "then sorted them"
+    },
+    {
+     "id": "c",
+     "label": "New: sort all",
+     "icon": "arrow-down",
+     "color": "teal",
+     "x": 0,
+     "y": 0.5,
+     "at": "different rows"
+    },
+    {
+     "id": "d",
+     "label": "then take 10",
+     "icon": "table",
+     "color": "teal",
+     "x": 1.2,
+     "y": 0.5,
+     "at": "after conversion",
+     "state": "ok",
+     "state_at": "correctly"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "c",
+     "to": "d"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "When a user says the list",
+   "bg": "yellow",
+   "icon": "message-circle",
+   "lines": [
+    {
+     "text": "\"The list changed\"",
+     "at": "the list changed"
+    },
+    {
+     "text": "Check this first",
+     "at": "check this",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "And DECODE becomes CASE",
+   "bg": "light",
+   "title": "Does NULL match NULL?",
+   "cols": [
+    "NULL = NULL"
+   ],
+   "rows": [
+    {
+     "label": "DECODE",
+     "cells": [
+      "yes"
+     ],
+     "at": "DECODE treats"
+    },
+    {
+     "label": "Simple CASE",
+     "cells": [
+      "no"
+     ],
+     "at": "a simple CASE"
+    },
+    {
+     "label": "Searched CASE",
+     "cells": [
+      "use IS NULL"
+     ],
+     "at": "Use the searched"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "case when status is null",
+   "bg": "blue",
+   "title": "The searched CASE",
+   "file": "both databases",
+   "code": [
+    {
+     "text": "CASE",
+     "at": "case when"
+    },
+    {
+     "text": "  WHEN status IS NULL",
+     "at": "status is null"
+    },
+    {
+     "text": "  THEN 'NONE'",
+     "at": "is null",
+     "state": "ok"
+    },
+    {
+     "text": "  ELSE status END",
+     "at": "test the NULL"
+    }
+   ],
+   "note": "Test the NULL inputs every time",
+   "note_at": "NULL inputs"
+  },
+  {
+   "type": "grid",
+   "from": "And do not be reassured",
+   "bg": "dark",
+   "title": "They run on DB2. Careful.",
+   "items": [
+    {
+     "label": "NVL",
+     "icon": "code",
+     "at": "such as NVL",
+     "color": "blue",
+     "state": "wait",
+     "state_at": "run on"
+    },
+    {
+     "label": "DECODE",
+     "icon": "code",
+     "at": "DECODE",
+     "color": "purple",
+     "state": "wait",
+     "state_at": "on DB2"
+    },
+    {
+     "label": "INSTR",
+     "icon": "code",
+     "at": "INSTR",
+     "color": "teal",
+     "state": "wait",
+     "state_at": "DB2"
+    },
+    {
+     "label": "TO_CHAR",
+     "icon": "code",
+     "at": "TO_CHAR",
+     "color": "coral",
+     "state": "wait",
+     "state_at": "DB2"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Current DB2 accepts them",
+   "cols": [
+    {
+     "title": "Accepted",
+     "icon": "check",
+     "color": "teal",
+     "sub": "by current DB2",
+     "sub_at": "accepts them"
+    },
+    {
+     "title": "Empty strings",
+     "icon": "minus",
+     "color": "navy",
+     "at": "but empty strings",
+     "sub": "the DB2 way",
+     "sub_at": "still behave"
+    },
+    {
+     "title": "Date formats",
+     "icon": "calendar",
+     "color": "coral",
+     "at": "date formats",
+     "sub": "the DB2 way",
+     "sub_at": "the DB2 way"
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "Convert NVL and DECODE to",
+   "bg": "light",
+   "title": "Runs on both databases",
+   "cols": [
+    "Old call",
+    "Use on both"
+   ],
+   "rows": [
+    {
+     "label": "Missing value",
+     "cells": [
+      "NVL",
+      "COALESCE"
+     ],
+     "at": "COALESCE"
+    },
+    {
+     "label": "Choice",
+     "cells": [
+      "DECODE",
+      "CASE"
+     ],
+     "at": "CASE"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "Where DB2 needs its own",
+   "bg": "dark",
+   "title": "Where DB2 needs its own form",
+   "file": "db2_versions.sql",
+   "code": [
+    {
+     "text": "-- ORACLE: INSTR(text, find)",
+     "at": "its own form",
+     "dim": 1
+    },
+    {
+     "text": "LOCATE(find, text)",
+     "at": "LOCATE with"
+    },
+    {
+     "text": "-- ORACLE: TO_CHAR(d, 'YYYY-MM')",
+     "at": "other way round",
+     "dim": 1
+    },
+    {
+     "text": "VARCHAR_FORMAT(d, 'YYYY-MM')",
+     "at": "VARCHAR_FORMAT"
+    },
+    {
+     "text": "-- keep as a separate DB2 version",
+     "at": "prepare it separately",
+     "dim": 1
+    }
+   ],
+   "note": "Test on the DB2 rehearsal database",
+   "note_at": "test it on"
+  },
+  {
+   "type": "chapter",
+   "from": "Now the difference users feel",
+   "title": "Locks and statistics",
+   "icon": "lock",
+   "bg": "teal",
+   "n": 6
+  },
+  {
+   "type": "compare",
+   "from": "On ORACLE, readers never block",
+   "left": {
+    "title": "ORACLE",
+    "icon": "database",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Readers never block writers",
+      "at": "readers never",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "DB2",
+    "icon": "lock",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Ordinary reads: the same",
+      "at": "ordinary reads",
+      "state": "ok"
+     },
+     {
+      "text": "Stricter isolation: real locks",
+      "at": "still takes real",
+      "state": "bad"
+     }
+    ],
+    "at": "DB2 can do"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "photo",
+   "from": "In a synthetic hospital estate",
+   "media": "media/pixabay_5979689.jpg",
+   "illustrative": true,
+   "lines": [
+    {
+     "text": "A hospital estate",
+     "at": "synthetic hospital"
+    },
+    {
+     "text": "Month-end report",
+     "at": "month-end report"
+    },
+    {
+     "text": "09:00, day one",
+     "at": "started at nine",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "The lock list filled",
+   "bg": "dark",
+   "title": "How it froze",
+   "illustrative": true,
+   "items": [
+    {
+     "label": "Lock list fills",
+     "icon": "list-checks",
+     "at": "The lock list",
+     "color": "yellow"
+    },
+    {
+     "label": "Row locks escalate",
+     "icon": "trending-up",
+     "at": "row locks",
+     "color": "coral"
+    },
+    {
+     "label": "Table lock",
+     "icon": "table",
+     "at": "a table lock",
+     "color": "coral"
+    },
+    {
+     "label": "Timeout is -1",
+     "icon": "timer",
+     "at": "the lock timeout",
+     "color": "purple"
+    },
+    {
+     "label": "Wait forever",
+     "icon": "hourglass",
+     "at": "wait forever",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "Twenty minutes later, screens froze",
+   "bg": "coral",
+   "title": "The first morning",
+   "illustrative": true,
+   "items": [
+    {
+     "value": "20",
+     "unit": "min",
+     "label": "later",
+     "at": "Twenty minutes"
+    },
+    {
+     "value": "3",
+     "unit": "sites",
+     "label": "with frozen screens",
+     "at": "across three sites"
+    },
+    {
+     "value": "0",
+     "unit": "errors",
+     "label": "users simply waited",
+     "at": "No error"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Set a finite lock timeout",
+   "bg": "teal",
+   "icon": "timer",
+   "lines": [
+    {
+     "text": "Finite lock timeout",
+     "at": "finite lock timeout",
+     "accent": 1
+    },
+    {
+     "text": "Watch escalations",
+     "at": "Monitor lock"
+    },
+    {
+     "text": "from day one",
+     "at": "from day one"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Move heavy reports to",
+   "bg": "light",
+   "title": "Reports go to the standby",
+   "nodes": [
+    {
+     "id": "r",
+     "label": "Heavy reports",
+     "icon": "chart-column",
+     "color": "purple",
+     "x": 0,
+     "y": 0.5,
+     "at": "Move heavy"
+    },
+    {
+     "id": "s",
+     "label": "Standby",
+     "icon": "server",
+     "color": "navy",
+     "x": 1.4,
+     "y": 0.5,
+     "at": "a read-only standby",
+     "sub": "read-only"
+    },
+    {
+     "id": "p",
+     "label": "DB2 primary",
+     "icon": "database",
+     "color": "blue",
+     "x": 1.4,
+     "y": -0.5,
+     "at": "DB2 HADR"
+    },
+    {
+     "id": "w",
+     "label": "Work orders",
+     "icon": "clipboard-check",
+     "color": "teal",
+     "x": 0,
+     "y": -0.5,
+     "at": "the people closing",
+     "state": "ok",
+     "state_at": "closing work"
+    }
+   ],
+   "links": [
+    {
+     "from": "r",
+     "to": "s"
+    },
+    {
+     "from": "p",
+     "to": "s",
+     "at": "can provide"
+    },
+    {
+     "from": "w",
+     "to": "p",
+     "at": "closing work"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "IBM's Maximo tuning guidance for",
+   "bg": "dark",
+   "title": "Less reader and writer contention",
+   "items": [
+    {
+     "label": "IBM's tuning guidance",
+     "icon": "book-open",
+     "at": "IBM's Maximo"
+    },
+    {
+     "label": "Registry settings",
+     "icon": "settings",
+     "at": "registry settings"
+    },
+    {
+     "label": "Test on your workload",
+     "icon": "gauge",
+     "at": "test them"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Statistics come next",
+   "bg": "light",
+   "title": "A fresh database knows nothing",
+   "nodes": [
+    {
+     "id": "f",
+     "label": "Fresh DB2",
+     "icon": "database",
+     "color": "teal",
+     "x": 0,
+     "y": 0,
+     "at": "Statistics come"
+    },
+    {
+     "id": "n",
+     "label": "No statistics",
+     "icon": "chart-column",
+     "color": "navy",
+     "x": 1,
+     "y": 0,
+     "at": "database has none"
+    },
+    {
+     "id": "g",
+     "label": "Optimiser guesses",
+     "icon": "shuffle",
+     "color": "purple",
+     "x": 2,
+     "y": 0,
+     "at": "the optimiser guesses"
+    },
+    {
+     "id": "s",
+     "label": "Slow screens",
+     "icon": "monitor",
+     "color": "coral",
+     "x": 3,
+     "y": 0,
+     "at": "screens are slow"
+    },
+    {
+     "id": "b",
+     "label": "\"Blame DB2\"",
+     "icon": "message-circle",
+     "color": "blue",
+     "x": 4,
+     "y": 0,
+     "at": "people blame DB2",
+     "state": "bad",
+     "state_at": "blame DB2"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Run RUNSTATS on every table",
+   "bg": "dark",
+   "title": "In this order",
+   "climb": 1,
+   "items": [
+    {
+     "label": "RUNSTATS",
+     "icon": "chart-column",
+     "at": "Run RUNSTATS"
+    },
+    {
+     "label": "Rebind packages",
+     "icon": "package",
+     "at": "rebind the packages",
+     "color": "purple"
+    },
+    {
+     "label": "Test performance",
+     "icon": "gauge",
+     "at": "start performance testing",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "Then compare the slowest screens",
+   "bg": "light",
+   "title": "Numbers, not impressions",
+   "cols": [
+    "ORACLE",
+    "DB2"
+   ],
+   "rows": [
+    {
+     "label": "Slowest screens",
+     "cells": [
+      "timed",
+      "timed"
+     ],
+     "at": "the slowest"
+    },
+    {
+     "label": "Heaviest cron tasks",
+     "cells": [
+      "timed",
+      "timed"
+     ],
+     "at": "the heaviest"
+    },
+    {
+     "label": "The discussion",
+     "cells": [
+      "numbers",
+      "numbers"
+     ],
+     "at": "so the conversation"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "And check row widths",
+   "bg": "purple",
+   "icon": "columns-3",
+   "lines": [
+    {
+     "text": "Check row widths",
+     "at": "check row widths"
+    },
+    {
+     "text": "One row, one page",
+     "at": "inside one page",
+     "accent": 1
+    },
+    {
+     "text": "or it fails, or spills",
+     "at": "either fails"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "so wide, heavily customised tables",
+   "left": {
+    "title": "Wide tables",
+    "icon": "table-2",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Heavily customised",
+      "at": "heavily customised"
+     }
+    ]
+   },
+   "right": {
+    "title": "Larger pages",
+    "icon": "file-text",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Room for the row",
+      "at": "larger pages",
+      "state": "ok"
+     }
+    ],
+    "at": "need larger"
+   },
+   "vs": "to"
+  },
+  {
+   "type": "pitfall",
+   "from": "and adding attributes later can",
+   "wrong": "New attribute, no room left",
+   "right": "Leave headroom",
+   "wrong_at": "adding attributes",
+   "right_at": "near the limit"
+  },
+  {
+   "type": "chapter",
+   "from": "catch experienced teams",
+   "title": "Three settings to catch",
+   "icon": "settings",
+   "bg": "purple",
+   "n": 7
+  },
+  {
+   "type": "flow",
+   "from": "First, sequences. MAXSEQUENCE lists",
+   "bg": "light",
+   "title": "Restart above the highest",
+   "nodes": [
+    {
+     "id": "m",
+     "label": "MAXSEQUENCE",
+     "icon": "list-checks",
+     "color": "navy",
+     "x": 0,
+     "y": 0,
+     "at": "First",
+     "sub": "every sequence"
+    },
+    {
+     "id": "c",
+     "label": "Its column",
+     "icon": "table",
+     "color": "blue",
+     "x": 1,
+     "y": 0,
+     "at": "the column it feeds"
+    },
+    {
+     "id": "h",
+     "label": "Highest value",
+     "icon": "trending-up",
+     "color": "purple",
+     "x": 2,
+     "y": 0,
+     "at": "after the load",
+     "sub": "already used"
+    },
+    {
+     "id": "r",
+     "label": "Restart above it",
+     "icon": "repeat",
+     "color": "teal",
+     "x": 3,
+     "y": 0,
+     "at": "must restart above",
+     "state": "ok",
+     "state_at": "the highest value"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "In a synthetic transport operator",
+   "media": "media/pixabay_v85780.mp4",
+   "illustrative": true,
+   "lines": [
+    {
+     "text": "A transport operator",
+     "at": "synthetic transport"
+    },
+    {
+     "text": "Reset ran too early",
+     "at": "before the final",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "The first service request on",
+   "bg": "dark",
+   "title": "Go-live morning",
+   "illustrative": true,
+   "items": [
+    {
+     "value": "120,400",
+     "label": "next number in the sequence",
+     "at": "The first service"
+    },
+    {
+     "value": "121,050",
+     "label": "highest already in the table",
+     "at": "on go-live"
+    },
+    {
+     "value": "06:02",
+     "label": "duplicate key",
+     "at": "duplicate key",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Reset sequences as the very",
+   "bg": "light",
+   "title": "Reset sequences",
+   "items": [
+    {
+     "label": "Last data step",
+     "icon": "flag",
+     "at": "very last data"
+    },
+    {
+     "label": "Safety margin",
+     "icon": "shield-check",
+     "at": "a safety margin"
+    },
+    {
+     "label": "Evidence kept",
+     "icon": "file-text",
+     "at": "keep the evidence"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Second, database properties",
+   "cols": [
+    {
+     "title": "Database properties",
+     "icon": "settings",
+     "color": "purple",
+     "sub": "kept by Maximo",
+     "sub_at": "Maximo keeps"
+    },
+    {
+     "title": "mxe.db",
+     "icon": "key",
+     "color": "blue",
+     "at": "the mxe dot",
+     "sub": "database-specific",
+     "sub_at": "family"
+    },
+    {
+     "title": "Own tables",
+     "icon": "table",
+     "color": "navy",
+     "at": "in its own",
+     "sub": "inside Maximo",
+     "sub_at": "own tables"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Copy the data, and DB2",
+   "bg": "light",
+   "title": "Settings travel with the data",
+   "nodes": [
+    {
+     "id": "o",
+     "label": "ORACLE",
+     "icon": "database",
+     "color": "coral",
+     "x": 0,
+     "y": 0,
+     "at": "Copy the data",
+     "sub": "ORACLE settings"
+    },
+    {
+     "id": "c",
+     "label": "Data copy",
+     "icon": "truck",
+     "color": "navy",
+     "x": 1,
+     "y": 0,
+     "at": "the data"
+    },
+    {
+     "id": "d",
+     "label": "DB2",
+     "icon": "database",
+     "color": "blue",
+     "x": 2,
+     "y": 0,
+     "at": "DB2 receives",
+     "sub": "ORACLE settings",
+     "state": "bad",
+     "state_at": "ORACLE settings"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Export them from a clean",
+   "bg": "dark",
+   "title": "Protect the DB2 settings",
+   "items": [
+    {
+     "label": "Export from clean DB2",
+     "icon": "download",
+     "at": "Export them"
+    },
+    {
+     "label": "Load the data",
+     "icon": "upload",
+     "at": "before the load",
+     "color": "purple"
+    },
+    {
+     "label": "Restore settings",
+     "icon": "settings",
+     "at": "restore them",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Third, search. Every attribute",
+   "bg": "sky",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "Search type TEXT",
+     "at": "Every attribute"
+    },
+    {
+     "text": "used ORACLE Text",
+     "at": "used ORACLE Text",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "On DB2 it needs text",
+   "left": {
+    "title": "Configure it",
+    "icon": "settings",
+    "color": "blue",
+    "items": [
+     {
+      "text": "DB2 text search",
+      "at": "text search configured",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Switch it",
+    "icon": "search",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Wildcard search",
+      "at": "wildcard search",
+      "state": "ok"
+     }
+    ],
+    "at": "or a switch"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "lines",
+   "from": "Otherwise, the description search fails",
+   "bg": "coral",
+   "icon": "circle-x",
+   "lines": [
+    {
+     "text": "Description search",
+     "at": "the description search"
+    },
+    {
+     "text": "fails on day one",
+     "at": "fails on the",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Bring it together into the checklist",
+   "title": "The go-live checklist",
+   "icon": "clipboard-check",
+   "bg": "blue",
+   "n": 8
+  },
+  {
+   "type": "photo",
+   "from": "we would want signed before",
+   "media": "media/pixabay_2561217.jpg",
+   "lines": [
+    {
+     "text": "Signed first",
+     "at": "want signed"
+    },
+    {
+     "text": "Then switch",
+     "at": "switches the connection",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Identical software. Every stored SQL",
+   "bg": "dark",
+   "title": "Sign-off, part one",
+   "items": [
+    {
+     "label": "Identical software",
+     "icon": "layers",
+     "at": "Identical software"
+    },
+    {
+     "label": "Stored SQL classified",
+     "icon": "search",
+     "at": "Every stored SQL"
+    },
+    {
+     "label": "Text and dates rewritten",
+     "icon": "calendar",
+     "at": "Concatenation and dates"
+    },
+    {
+     "label": "Lock timeout agreed",
+     "icon": "lock",
+     "at": "Lock timeout"
+    },
+    {
+     "label": "Statistics refreshed",
+     "icon": "chart-column",
+     "at": "Statistics refreshed"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Sequences reset after the final",
+   "bg": "light",
+   "title": "Sign-off, part two",
+   "items": [
+    {
+     "label": "Sequences reset",
+     "icon": "repeat",
+     "at": "Sequences reset"
+    },
+    {
+     "label": "Properties restored",
+     "icon": "settings",
+     "at": "Properties restored",
+     "color": "purple"
+    },
+    {
+     "label": "Integrity Checker clean",
+     "icon": "shield-check",
+     "at": "Integrity Checker",
+     "color": "navy"
+    },
+    {
+     "label": "Custom reports",
+     "icon": "file-text",
+     "at": "every custom report",
+     "color": "coral"
+    },
+    {
+     "label": "Totals compared",
+     "icon": "scale",
+     "at": "compared on totals",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "If I could keep only",
+   "text": "Only one habit. Which one?",
+   "bg": "sky"
+  },
+  {
+   "type": "flow",
+   "from": "Ask the old and the",
+   "bg": "light",
+   "title": "Same question, both systems",
+   "nodes": [
+    {
+     "id": "q",
+     "label": "One question",
+     "icon": "message-circle",
+     "color": "yellow",
+     "x": 0,
+     "y": 0,
+     "at": "Ask"
+    },
+    {
+     "id": "o",
+     "label": "Old system",
+     "icon": "database",
+     "color": "navy",
+     "x": 1,
+     "y": -0.5,
+     "at": "the old and"
+    },
+    {
+     "id": "n",
+     "label": "New system",
+     "icon": "database",
+     "color": "blue",
+     "x": 1,
+     "y": 0.5,
+     "at": "the new systems"
+    },
+    {
+     "id": "c",
+     "label": "Compare answers",
+     "icon": "scale",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "compare the answers",
+     "state": "ok",
+     "state_at": "the answers"
+    }
+   ],
+   "links": [
+    {
+     "from": "q",
+     "to": "o"
+    },
+    {
+     "from": "q",
+     "to": "n"
+    },
+    {
+     "from": "o",
+     "to": "c"
+    },
+    {
+     "from": "n",
+     "to": "c"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Most of today's failures",
+   "cols": [
+    {
+     "title": "Most failures",
+     "icon": "eye",
+     "color": "coral",
+     "sub": "raised no error",
+     "sub_at": "no error at"
+    },
+    {
+     "title": "Compare the answers",
+     "icon": "scale",
+     "color": "teal",
+     "at": "Comparing the answers",
+     "sub": "that catches them",
+     "sub_at": "what catches",
+     "ok": 1,
+     "ok_at": "catches those"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "And keep the old system available",
+   "media": "media/pixabay_1587673.jpg",
+   "lines": [
+    {
+     "text": "Keep the old system",
+     "at": "keep the old"
+    },
+    {
+     "text": "read-only",
+     "at": "read-only",
+     "accent": 1
+    },
+    {
+     "text": "for a few weeks",
+     "at": "for a few"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "so that question can still",
+   "bg": "teal",
+   "icon": "message-circle-question-mark",
+   "lines": [
+    {
+     "text": "Ask it again",
+     "at": "so that question"
+    },
+    {
+     "text": "when a number is doubted",
+     "at": "when someone doubts",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Three takeaways",
+   "title": "Three takeaways",
+   "icon": "star",
+   "bg": "yellow",
+   "n": 9
+  },
+  {
+   "type": "columns",
+   "from": "Move the database on the same",
+   "cols": [
+    {
+     "title": "Same release",
+     "icon": "layers",
+     "color": "blue",
+     "sub": "move the database",
+     "sub_at": "same release"
+    },
+    {
+     "title": "Find the SQL",
+     "icon": "search",
+     "color": "coral",
+     "at": "Find the SQL",
+     "sub": "before it finds you",
+     "sub_at": "before it finds"
+    },
+    {
+     "title": "Prove answers",
+     "icon": "scale",
+     "color": "teal",
+     "at": "Prove business",
+     "sub": "not row counts",
+     "sub_at": "not row counts"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "The full guide, with every",
+   "bg": "blue",
+   "icon": "book-open",
+   "lines": [
+    {
+     "text": "The full guide",
+     "at": "The full guide"
+    },
+    {
+     "text": "Side-by-side examples",
+     "at": "every side-by-side"
+    },
+    {
+     "text": "scaitechs.com",
+     "at": "scaitechs.com",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Next, Mei takes the reports",
+   "bg": "light",
+   "title": "Next: the reports",
+   "nodes": [
+    {
+     "id": "r",
+     "label": "Reports",
+     "icon": "chart-column",
+     "color": "purple",
+     "x": 0,
+     "y": 0,
+     "at": "Next",
+     "sub": "BIRT and Cognos"
+    },
+    {
+     "id": "d",
+     "label": "Data sets",
+     "icon": "table",
+     "color": "navy",
+     "x": 1,
+     "y": 0,
+     "at": "every BIRT"
+    },
+    {
+     "id": "s",
+     "label": "SQL in disguise",
+     "icon": "code",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "at": "SQL in disguise"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "and the ones that run",
+   "left": {
+    "title": "Reports that run",
+    "icon": "play",
+    "color": "coral",
+    "items": [
+     {
+      "text": "More dangerous",
+      "at": "more dangerous",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Reports that fail",
+    "icon": "circle-x",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Easier to spot",
+      "at": "that fail"
+     }
+    ],
+    "at": "than the ones"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "lines",
+   "from": "Thanks for watching",
+   "bg": "dark",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "Thanks for watching",
+     "at": "Thanks"
+    },
+    {
+     "text": "Every company is synthetic",
+     "at": "Every company"
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "the presenter"
+    },
+    {
+     "text": "Validate and test",
+     "at": "so validate",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "Moving Maximo from ORACLE to DB2",
+   "next": "Moving BIRT and Cognos Reports to DB2"
+  }
+ ]
+}

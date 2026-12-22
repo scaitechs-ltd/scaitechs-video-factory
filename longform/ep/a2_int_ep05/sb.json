@@ -1,0 +1,2653 @@
+{
+ "title": "What Breaks in Integrations From Maximo 7.6.1.x to Maximo Application Suite 9",
+ "next": "Maximo Application Suite 9 Integration: The Series in Four Minutes",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Search the logs first",
+   "scene": 5
+  },
+  {
+   "title": "The break list",
+   "scene": 14
+  },
+  {
+   "title": "A recompile is not proof",
+   "scene": 24
+  },
+  {
+   "title": "200 is not success",
+   "scene": 28
+  },
+  {
+   "title": "One query, two platforms",
+   "scene": 34
+  },
+  {
+   "title": "Interfaces against breaks",
+   "scene": 42
+  },
+  {
+   "title": "From server to cluster",
+   "scene": 50
+  },
+  {
+   "title": "Plan around partners",
+   "scene": 58
+  },
+  {
+   "title": "Drain to zero",
+   "scene": 64
+  },
+  {
+   "title": "Two weeks of hypercare",
+   "scene": 80
+  },
+  {
+   "title": "Five things to keep",
+   "scene": 87
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "What Breaks in Integrations From Maximo 7.6.1.x to Maximo Application Suite 9",
+   "sub": "11 on the plan, 12 in the logs",
+   "sub_at": "last year's access",
+   "kicker": "Integration",
+   "icon": "triangle-alert",
+   "media": "media/pixabay_4393368.jpg"
+  },
+  {
+   "type": "columns",
+   "from": "The twelfth logged in with",
+   "cols": [
+    {
+     "title": "The twelfth",
+     "icon": "search",
+     "color": "blue",
+     "sub": "password in the web address",
+     "sub_at": "a password in"
+    },
+    {
+     "title": "15 minutes",
+     "icon": "timer",
+     "color": "purple",
+     "at": "every fifteen",
+     "sub": "again and again",
+     "sub_at": "minutes from"
+    },
+    {
+     "title": "A scanner",
+     "icon": "smartphone",
+     "color": "coral",
+     "at": "a handheld scanner",
+     "sub": "nobody mentioned it",
+     "sub_at": "nobody had"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "Today: everything that breaks in",
+   "bg": "dark",
+   "title": "Today",
+   "nodes": [
+    {
+     "id": "o",
+     "label": "Maximo 7.6",
+     "icon": "database",
+     "color": "purple",
+     "x": 0,
+     "y": 0,
+     "at": "seven point six"
+    },
+    {
+     "id": "b",
+     "label": "What breaks",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "x": 1,
+     "y": 0,
+     "at": "everything that breaks"
+    },
+    {
+     "id": "n",
+     "label": "Maximo Application Suite 9",
+     "icon": "layers",
+     "color": "blue",
+     "x": 2,
+     "y": 0,
+     "at": "Maximo Application Suite"
+    },
+    {
+     "id": "t",
+     "label": "A test for each",
+     "icon": "list-checks",
+     "color": "teal",
+     "x": 1,
+     "y": 1,
+     "at": "a test for"
+    },
+    {
+     "id": "p",
+     "label": "A partner plan",
+     "icon": "calendar",
+     "color": "yellow",
+     "x": 2,
+     "y": 1,
+     "at": "the plan that"
+    }
+   ],
+   "links": [
+    {
+     "from": "o",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "n"
+    },
+    {
+     "from": "b",
+     "to": "t"
+    },
+    {
+     "from": "t",
+     "to": "p"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "I'm Mark, an AI-generated presenter",
+   "bg": "teal",
+   "icon": "headphones",
+   "lines": [
+    {
+     "text": "I'm Mark."
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "AI-generated presenter",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Before any design, search a",
+   "title": "Search the logs first",
+   "icon": "search",
+   "bg": "blue",
+   "n": 1
+  },
+  {
+   "type": "photo",
+   "from": "a year of web server",
+   "media": "media/pixabay_4333398.jpg",
+   "lines": [
+    {
+     "text": "A year of access logs"
+    },
+    {
+     "text": "on the old system",
+     "at": "the old system",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "Three searches. Who calls the",
+   "bg": "dark",
+   "title": "Three searches",
+   "file": "illustrative, on copies of the logs",
+   "code": [
+    {
+     "text": "grep \"/maxrest/\" access*.log",
+     "at": "max rest"
+    },
+    {
+     "text": "grep -E \"_lid=|_lpwd=\" access*.log",
+     "at": "user and password"
+    },
+    {
+     "text": "grep -E \"/maximo/(oslc|api)/\" access*.log",
+     "at": "newer JSON"
+    },
+    {
+     "text": "... | sort | uniq -c",
+     "at": "Group each by",
+     "state": "ok"
+    }
+   ],
+   "code_tag": "group by source address, then count",
+   "code_tag_at": "source address",
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "Remember that headers, including the",
+   "bg": "light",
+   "left": {
+    "title": "Access logs",
+    "icon": "file-text",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Usually no headers",
+      "at": "aren't in access",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Ask in writing",
+    "icon": "mail",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Every partner",
+      "at": "every partner",
+      "state": "ok"
+     }
+    ],
+    "at": "pair the search"
+   },
+   "vs": "+"
+  },
+  {
+   "type": "photo",
+   "from": "The twelfth caller was a",
+   "media": "media/pixabay_4480804.jpg",
+   "lines": [
+    {
+     "text": "Handheld scanners"
+    },
+    {
+     "text": "bought years ago",
+     "at": "bought years"
+    },
+    {
+     "text": "and forgotten",
+     "at": "and forgotten",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "It used the legacy path",
+   "bg": "blue",
+   "title": "A login in plain text",
+   "file": "access log, synthetic",
+   "code": [
+    {
+     "text": "10.31.8.77  GET /maxrest/rest/...",
+     "at": 0
+    },
+    {
+     "text": "  ?_lid=SCAN01",
+     "at": "its login"
+    },
+    {
+     "text": "  &_lpwd=Stores2019",
+     "at": "in plain text",
+     "state": "bad"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "steps",
+   "from": "On the new platform it",
+   "bg": "light",
+   "title": "The first morning",
+   "items": [
+    {
+     "label": "Calls refused",
+     "icon": "circle-x",
+     "at": "would have failed",
+     "color": "coral"
+    },
+    {
+     "label": "Full warehouse",
+     "icon": "warehouse",
+     "at": "a warehouse full",
+     "color": "blue"
+    },
+    {
+     "label": "No parts issued",
+     "icon": "package",
+     "at": "unable to issue",
+     "color": "purple"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "Documents tell you what people",
+   "bg": "dark",
+   "left": {
+    "title": "Documents",
+    "icon": "file-text",
+    "color": "blue",
+    "items": [
+     {
+      "text": "What people intended",
+      "at": "people intended"
+     }
+    ]
+   },
+   "right": {
+    "title": "Logs",
+    "icon": "activity",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Who actually calls",
+      "at": "who actually",
+      "state": "ok"
+     }
+    ],
+    "at": "Logs tell"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "steps",
+   "from": "The scanner story ended well",
+   "bg": "yellow",
+   "title": "A good ending",
+   "items": [
+    {
+     "label": "Asked in week 1",
+     "icon": "mail",
+     "at": 0,
+     "color": "blue"
+    },
+    {
+     "label": "Vendor still there",
+     "icon": "building",
+     "at": "vendor still existed",
+     "color": "purple"
+    },
+    {
+     "label": "API keys supported",
+     "icon": "key",
+     "at": "supported A P I",
+     "color": "teal"
+    },
+    {
+     "label": "Upgraded, week 9",
+     "icon": "circle-check",
+     "at": "week nine",
+     "color": "green"
+    }
+   ],
+   "code_tag": "only because someone asked in week one",
+   "code_tag_at": "only because",
+   "illustrative": true
+  },
+  {
+   "type": "chapter",
+   "from": "Here's the break list",
+   "title": "The break list",
+   "icon": "list-checks",
+   "bg": "coral",
+   "n": 2
+  },
+  {
+   "type": "flow",
+   "from": "One: password headers",
+   "bg": "light",
+   "title": "1. Password headers",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "MAXAUTH",
+     "icon": "user",
+     "color": "coral",
+     "x": 0,
+     "y": -0.5,
+     "at": "The max auth",
+     "sub": "refused",
+     "state": "bad",
+     "state_at": "are refused"
+    },
+    {
+     "id": "b",
+     "label": "Basic authentication",
+     "icon": "lock",
+     "color": "coral",
+     "x": 0,
+     "y": 0.5,
+     "at": "basic authentication",
+     "sub": "refused",
+     "state": "bad",
+     "state_at": "are refused"
+    },
+    {
+     "id": "k",
+     "label": "API key",
+     "icon": "key",
+     "color": "blue",
+     "x": 1,
+     "y": 0,
+     "at": "needs an",
+     "sub": "every caller"
+    },
+    {
+     "id": "t",
+     "label": "Test: data returns",
+     "icon": "circle-check",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "the same request",
+     "state": "ok",
+     "state_at": "returns data"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "k"
+    },
+    {
+     "from": "b",
+     "to": "k"
+    },
+    {
+     "from": "k",
+     "to": "t"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Two: the legacy max rest",
+   "bg": "dark",
+   "left": {
+    "title": "2. /maxrest",
+    "icon": "route",
+    "color": "coral",
+    "items": [
+     {
+      "text": "A legacy context",
+      "at": "legacy context",
+      "state": "bad"
+     },
+     {
+      "text": "Reported: no API keys",
+      "at": "Community reports",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "JSON API",
+    "icon": "code",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Rewrite the main query",
+      "at": "main query",
+      "state": "ok"
+     },
+     {
+      "text": "Test: the same rows",
+      "at": "the same rows",
+      "state": "ok"
+     }
+    ],
+    "at": "Move callers"
+   },
+   "vs": "to"
+  },
+  {
+   "type": "flow",
+   "from": "Three: object structure security is",
+   "bg": "light",
+   "title": "3. Object structure security",
+   "nodes": [
+    {
+     "id": "u",
+     "label": "Integration user",
+     "icon": "user-cog",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "a",
+     "label": "Authorisation",
+     "icon": "shield",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": "need an authorisation",
+     "sub": "on by default"
+    },
+    {
+     "id": "o",
+     "label": "Object structure",
+     "icon": "boxes",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "Structures used",
+     "sub": "used for integration"
+    },
+    {
+     "id": "t",
+     "label": "Test: no errors",
+     "icon": "circle-check",
+     "color": "green",
+     "x": 3,
+     "y": 0,
+     "at": "each integration user",
+     "sub": "not-authorised count: 0",
+     "state": "ok",
+     "state_at": "no such errors"
+    }
+   ],
+   "links": [
+    {
+     "from": "u",
+     "to": "a"
+    },
+    {
+     "from": "a",
+     "to": "o"
+    },
+    {
+     "from": "o",
+     "to": "t"
+    }
+   ],
+   "code_tag": "missing: not-authorised error",
+   "code_tag_at": "calls fail"
+  },
+  {
+   "type": "steps",
+   "from": "Four: custom Java, such as",
+   "bg": "dark",
+   "title": "4. Custom Java",
+   "items": [
+    {
+     "label": "Exits, handlers",
+     "icon": "file-code",
+     "at": 0,
+     "color": "blue"
+    },
+    {
+     "label": "Rebuild",
+     "icon": "hammer",
+     "at": "must be rebuilt",
+     "color": "coral"
+    },
+    {
+     "label": "Java 25",
+     "icon": "code",
+     "at": "Java twenty-five",
+     "color": "yellow"
+    },
+    {
+     "label": "Customisation archive",
+     "icon": "archive",
+     "at": "customisation archive",
+     "color": "purple"
+    },
+    {
+     "label": "Test: loads and runs",
+     "icon": "circle-check",
+     "at": "loads and runs",
+     "color": "teal"
+    }
+   ],
+   "code_tag": "Java 25: from the April 2026 release only",
+   "code_tag_at": "only from"
+  },
+  {
+   "type": "flow",
+   "from": "Five: queues",
+   "bg": "light",
+   "title": "5. Queues",
+   "nodes": [
+    {
+     "id": "x",
+     "label": "External JMS",
+     "icon": "mail",
+     "color": "navy",
+     "x": 0,
+     "y": 0,
+     "at": "The external",
+     "sub": "old application server",
+     "state": "bad",
+     "state_at": "is gone"
+    },
+    {
+     "id": "b",
+     "label": "Built-in provider",
+     "icon": "box",
+     "color": "blue",
+     "x": 1,
+     "y": -1,
+     "at": "built-in provider"
+    },
+    {
+     "id": "e",
+     "label": "Register external",
+     "icon": "plug",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "at": "register an external"
+    },
+    {
+     "id": "k",
+     "label": "Kafka",
+     "icon": "shuffle",
+     "color": "yellow",
+     "x": 1,
+     "y": 1,
+     "at": "move to Kafka"
+    },
+    {
+     "id": "t",
+     "label": "Test: in and out",
+     "icon": "circle-check",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "a message goes",
+     "sub": "errors to Message Reprocessing",
+     "state": "ok",
+     "state_at": "Message Reprocessing"
+    }
+   ],
+   "links": [
+    {
+     "from": "x",
+     "to": "b"
+    },
+    {
+     "from": "x",
+     "to": "e"
+    },
+    {
+     "from": "x",
+     "to": "k"
+    },
+    {
+     "from": "b",
+     "to": "t"
+    },
+    {
+     "from": "e",
+     "to": "t"
+    },
+    {
+     "from": "k",
+     "to": "t"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Six: certificates",
+   "bg": "dark",
+   "title": "6. Certificates",
+   "items": [
+    {
+     "label": "Partner chains",
+     "icon": "award",
+     "at": "Partner chains"
+    },
+    {
+     "label": "Manage workspace",
+     "icon": "settings",
+     "at": "the Manage workspace"
+    },
+    {
+     "label": "Test: HTTPS handshake",
+     "icon": "handshake",
+     "at": "completes a handshake"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Seven: outbound addresses",
+   "cols": [
+    {
+     "title": "7. Outbound",
+     "icon": "upload",
+     "color": "blue",
+     "sub": "calls leave from",
+     "sub_at": "Calls now"
+    },
+    {
+     "title": "Egress addresses",
+     "icon": "network",
+     "color": "purple",
+     "at": "the cluster's egress",
+     "sub": "new to partners",
+     "sub_at": "egress addresses"
+    },
+    {
+     "title": "Test: firewall",
+     "icon": "shield-check",
+     "color": "teal",
+     "at": "each partner's firewall",
+     "sub": "accepts them",
+     "sub_at": "accepts them",
+     "ok": 1,
+     "ok_at": "accepts them"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "And eight: files",
+   "bg": "light",
+   "title": "8. Files",
+   "nodes": [
+    {
+     "id": "f",
+     "label": "Server folder",
+     "icon": "files",
+     "color": "navy",
+     "x": 0,
+     "y": 0,
+     "at": "Folders on a"
+    },
+    {
+     "id": "s",
+     "label": "Shared storage",
+     "icon": "hard-drive",
+     "color": "blue",
+     "x": 1,
+     "y": -0.5,
+     "at": "shared storage"
+    },
+    {
+     "id": "o",
+     "label": "Object storage",
+     "icon": "cloud",
+     "color": "purple",
+     "x": 1,
+     "y": 0.5,
+     "at": "object storage"
+    },
+    {
+     "id": "t",
+     "label": "Test: round trip",
+     "icon": "repeat",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "an import and",
+     "sub": "import and export",
+     "state": "ok",
+     "state_at": "new location"
+    }
+   ],
+   "links": [
+    {
+     "from": "f",
+     "to": "s"
+    },
+    {
+     "from": "f",
+     "to": "o"
+    },
+    {
+     "from": "s",
+     "to": "t"
+    },
+    {
+     "from": "o",
+     "to": "t"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "And four more if they",
+   "bg": "dark",
+   "title": "Four more, if they apply",
+   "items": [
+    {
+     "label": "Remote method calls",
+     "icon": "laptop",
+     "at": "aren't supported",
+     "color": "coral",
+     "sub": "replace the clients"
+    },
+    {
+     "label": "Direct database reads",
+     "icon": "database",
+     "at": "reading the database",
+     "color": "blue",
+     "sub": "review"
+    },
+    {
+     "label": "User interfaces, 9.2",
+     "icon": "user-cog",
+     "at": "user-management interfaces",
+     "color": "purple",
+     "sub": "reported removed",
+     "state": "bad",
+     "state_at": "provisioning scripts"
+    },
+    {
+     "label": "Encrypted passwords",
+     "icon": "key",
+     "at": "encrypted endpoint passwords",
+     "color": "yellow",
+     "sub": "carry the keys"
+    }
+   ],
+   "code_tag": "the database now sits behind the cluster",
+   "code_tag_at": "now sits behind"
+  },
+  {
+   "type": "chapter",
+   "from": "A word on Java, because",
+   "title": "A recompile is not proof",
+   "icon": "code",
+   "bg": "purple",
+   "n": 3
+  },
+  {
+   "type": "compare",
+   "from": "A clean recompile",
+   "bg": "light",
+   "left": {
+    "title": "It compiles",
+    "icon": "hammer",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Not proof",
+      "at": "isn't proof",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "It breaks later",
+    "icon": "bug",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Reported at this jump",
+      "at": "usual breaks",
+      "state": "bad"
+     }
+    ],
+    "at": "Practitioners report"
+   },
+   "vs": "but"
+  },
+  {
+   "type": "grid",
+   "from": "packages that moved names, older",
+   "bg": "dark",
+   "title": "The usual breaks",
+   "items": [
+    {
+     "label": "Moved packages",
+     "icon": "package",
+     "at": 0,
+     "color": "blue"
+    },
+    {
+     "label": "Older libraries",
+     "icon": "book-open",
+     "at": "older libraries",
+     "color": "yellow"
+    },
+    {
+     "label": "Stricter secure defaults",
+     "icon": "lock",
+     "at": "stricter defaults",
+     "color": "purple"
+    },
+    {
+     "label": "Removed Java APIs",
+     "icon": "trash-2",
+     "at": "APIs removed",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "So the test for item",
+   "bg": "light",
+   "title": "The real test",
+   "nodes": [
+    {
+     "id": "m",
+     "label": "Real messages",
+     "icon": "mail",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": "real messages",
+     "sub": "as in production"
+    },
+    {
+     "id": "c",
+     "label": "Every custom class",
+     "icon": "file-code",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "at": "every custom class"
+    },
+    {
+     "id": "r",
+     "label": "It runs",
+     "icon": "circle-check",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "not just building",
+     "state": "ok",
+     "state_at": "building it"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "One break doesn't look like",
+   "title": "200 is not success",
+   "icon": "circle-check",
+   "bg": "yellow",
+   "n": 4
+  },
+  {
+   "type": "code",
+   "from": "A partner's test call comes",
+   "bg": "dark",
+   "title": "Looks green, is not data",
+   "file": "illustrative response",
+   "code": [
+    {
+     "text": "GET /maximo/api/os/mxapiinventory",
+     "at": 0
+    },
+    {
+     "text": "HTTP/1.1 200 OK",
+     "at": "two hundred",
+     "state": "ok"
+    },
+    {
+     "text": "Content-Type: text/html",
+     "at": "body isn't data",
+     "state": "bad"
+    },
+    {
+     "text": "<title>Sign in</title>",
+     "at": "login page",
+     "state": "bad"
+    }
+   ],
+   "code_tag": "the single sign-on login page",
+   "code_tag_at": "single sign-on",
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "because the call was sent",
+   "bg": "light",
+   "title": "Why a login page?",
+   "nodes": [
+    {
+     "id": "c",
+     "label": "Partner call",
+     "icon": "building",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "s",
+     "label": "Browser session",
+     "icon": "laptop",
+     "color": "coral",
+     "x": 1,
+     "y": 0,
+     "at": "a browser session",
+     "sub": "not a key",
+     "state": "bad",
+     "state_at": "of a key"
+    },
+    {
+     "id": "i",
+     "label": "Identity provider",
+     "icon": "user",
+     "color": "yellow",
+     "x": 2,
+     "y": 0,
+     "at": "the identity provider"
+    },
+    {
+     "id": "l",
+     "label": "Login page",
+     "icon": "file-text",
+     "color": "purple",
+     "x": 3,
+     "y": 0,
+     "at": "politely redirected",
+     "sub": "redirected"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "steps",
+   "from": "It passed three rounds of",
+   "bg": "coral",
+   "title": "Passed, passed, passed, failed",
+   "items": [
+    {
+     "label": "Round 1",
+     "icon": "check",
+     "at": 0,
+     "color": "teal"
+    },
+    {
+     "label": "Round 2",
+     "icon": "check",
+     "at": "three rounds",
+     "color": "teal"
+    },
+    {
+     "label": "Round 3",
+     "icon": "check",
+     "at": "partner testing",
+     "color": "teal"
+    },
+    {
+     "label": "First real day",
+     "icon": "x",
+     "at": "first real day",
+     "color": "navy"
+    },
+    {
+     "label": "Data needed",
+     "icon": "database",
+     "at": "needed the data",
+     "color": "purple"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "checks",
+   "from": "So every test in the",
+   "bg": "light",
+   "title": "Check three things",
+   "items": [
+    {
+     "label": "Status code",
+     "icon": "circle-check",
+     "at": "the status code"
+    },
+    {
+     "label": "Content type is JSON",
+     "icon": "file-code",
+     "at": "the content type"
+    },
+    {
+     "label": "The body parses",
+     "icon": "code",
+     "at": "the body actually"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "It's the same lesson as",
+   "bg": "purple",
+   "left": {
+    "title": "200 means",
+    "icon": "message-circle",
+    "color": "blue",
+    "items": [
+     {
+      "text": "The conversation happened",
+      "at": "the conversation happened"
+     }
+    ]
+   },
+   "right": {
+    "title": "It does not mean",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "It went well",
+      "at": "it went well",
+      "state": "bad"
+     }
+    ],
+    "at": "not that"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "chapter",
+   "from": "Here's the same query on",
+   "title": "One query, two platforms",
+   "icon": "git-compare",
+   "bg": "teal",
+   "n": 5
+  },
+  {
+   "type": "code",
+   "from": "The old call goes to",
+   "bg": "dark",
+   "title": "The old call",
+   "file": "Maximo 7.6, illustrative",
+   "code": [
+    {
+     "text": "GET http://maxsrv01/",
+     "at": 0
+    },
+    {
+     "text": "  maxrest/rest/...",
+     "at": "the legacy path"
+    },
+    {
+     "text": "MAXAUTH: <user:password>",
+     "at": "password in a",
+     "state": "bad"
+    },
+    {
+     "text": "# or in the address",
+     "at": "in the address",
+     "dim": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "matrix",
+   "from": "The new call goes to",
+   "bg": "light",
+   "title": "The new call",
+   "cols": [
+    "Maximo 7.6",
+    "Now"
+   ],
+   "rows": [
+    {
+     "label": "Address",
+     "cells": [
+      "server name",
+      "Manage route"
+     ],
+     "at": 0
+    },
+    {
+     "label": "Path",
+     "cells": [
+      "legacy",
+      "JSON API"
+     ],
+     "at": "JSON A P I"
+    },
+    {
+     "label": "Login",
+     "cells": [
+      "password",
+      "API key header"
+     ],
+     "at": "with a key"
+    },
+    {
+     "label": "Fields",
+     "cells": [
+      "default set",
+      "the ones named"
+     ],
+     "at": "names the fields"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Four changes in one line",
+   "bg": "yellow",
+   "title": "Two days of work",
+   "items": [
+    {
+     "label": "4 changes",
+     "icon": "pencil",
+     "at": 0,
+     "color": "blue"
+    },
+    {
+     "label": "1 day to change",
+     "icon": "wrench",
+     "at": "in a day",
+     "color": "teal"
+    },
+    {
+     "label": "1 day to test",
+     "icon": "list-checks",
+     "at": "in another",
+     "color": "purple"
+    },
+    {
+     "label": "A calendar slot",
+     "icon": "calendar",
+     "at": "into their calendar",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "Can't we just keep the",
+   "bg": "sky",
+   "kicker": "A tempting shortcut",
+   "text": "Keep the old address and translate behind it?",
+   "text_at": "keep the old"
+  },
+  {
+   "type": "lines",
+   "from": "Sometimes, for a partner who",
+   "bg": "teal",
+   "icon": "handshake",
+   "lines": [
+    {
+     "text": "Sometimes"
+    },
+    {
+     "text": "If they truly can't change",
+     "at": "truly can't",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "A gateway can map an",
+   "bg": "light",
+   "title": "A temporary shim",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Partner",
+     "icon": "building",
+     "color": "navy",
+     "x": 0,
+     "y": 0,
+     "at": 0,
+     "sub": "old path, old login"
+    },
+    {
+     "id": "g",
+     "label": "Gateway",
+     "icon": "shield",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": 0,
+     "sub": "swaps path and login",
+     "state": "bad",
+     "state_at": "insecure pattern"
+    },
+    {
+     "id": "k",
+     "label": "Stored key",
+     "icon": "key",
+     "color": "purple",
+     "x": 2,
+     "y": 0,
+     "at": "a stored key"
+    },
+    {
+     "id": "m",
+     "label": "Manage",
+     "icon": "settings",
+     "color": "blue",
+     "x": 3,
+     "y": 0,
+     "at": "the old login"
+    }
+   ],
+   "code_tag": "keeps an insecure pattern alive",
+   "code_tag_at": "insecure pattern"
+  },
+  {
+   "type": "checks",
+   "from": "so treat it as temporary",
+   "bg": "dark",
+   "title": "Treat it as temporary",
+   "items": [
+    {
+     "label": "An owner",
+     "icon": "user",
+     "at": "an owner"
+    },
+    {
+     "label": "An end date",
+     "icon": "calendar",
+     "at": "an end date"
+    },
+    {
+     "label": "A catalogue row",
+     "icon": "table",
+     "at": "a row in"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now cross the two lists",
+   "title": "Interfaces against breaks",
+   "icon": "table",
+   "bg": "coral",
+   "n": 6
+  },
+  {
+   "type": "matrix",
+   "from": "twelve interfaces down the side",
+   "bg": "light",
+   "title": "12 interfaces × 8 breaks",
+   "cols": [
+    "Login",
+    "Path",
+    "Files"
+   ],
+   "rows": [
+    {
+     "label": "Finance orders",
+     "cells": [
+      "breaks",
+      "fine",
+      "fine"
+     ],
+     "at": "eight break areas"
+    },
+    {
+     "label": "Payroll export",
+     "cells": [
+      "breaks",
+      "fine",
+      "breaks"
+     ],
+     "at": "For each cell"
+    },
+    {
+     "label": "Scanner",
+     "cells": [
+      "breaks",
+      "breaks",
+      "fine"
+     ],
+     "at": "does this break"
+    }
+   ],
+   "code_tag": "extract: 3 of 12 rows, 3 of 8 columns",
+   "code_tag_at": "does this break",
+   "illustrative": true
+  },
+  {
+   "type": "bars",
+   "from": "Most rows have two or",
+   "bg": "dark",
+   "title": "Breaks per interface",
+   "max": 8,
+   "items": [
+    {
+     "label": "Most rows, up to",
+     "value": 3,
+     "at": 0,
+     "color": "blue"
+    },
+    {
+     "label": "The scanner",
+     "value": 6,
+     "at": "The scanner",
+     "color": "coral"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "Then colour each hit by",
+   "media": "media/pixabay_1455911.jpg",
+   "lines": [
+    {
+     "text": "Colour by who works"
+    },
+    {
+     "text": "That is the plan",
+     "at": "is the plan",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "In this synthetic estate, most",
+   "bg": "light",
+   "title": "Person-days of work",
+   "max": 43,
+   "items": [
+    {
+     "label": "Partners",
+     "value": 43,
+     "at": "forty-three person-days",
+     "color": "coral"
+    },
+    {
+     "label": "Your team",
+     "value": 35,
+     "at": "your thirty-five",
+     "color": "blue"
+    }
+   ],
+   "code_tag": "keys, paths, addresses, certificates",
+   "code_tag_at": "keys paths addresses",
+   "illustrative": true
+  },
+  {
+   "type": "grid",
+   "from": "Your own team carried the",
+   "bg": "dark",
+   "title": "Your own team",
+   "items": [
+    {
+     "label": "Java rebuild",
+     "icon": "code",
+     "at": "Java rebuild",
+     "color": "purple"
+    },
+    {
+     "label": "Queues",
+     "icon": "mail",
+     "at": "the queues",
+     "color": "blue"
+    },
+    {
+     "label": "Storage",
+     "icon": "hard-drive",
+     "at": "the storage",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Which means your project's end",
+   "media": "media/pixabay_10045176.jpg",
+   "lines": [
+    {
+     "text": "Your end date"
+    },
+    {
+     "text": "is in others' hands",
+     "at": "other people's hands",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Fix in this order",
+   "bg": "light",
+   "title": "Fix in this order",
+   "items": [
+    {
+     "label": "Business impact",
+     "icon": "zap",
+     "at": "highest business impact",
+     "color": "coral"
+    },
+    {
+     "label": "Partner lead time",
+     "icon": "hourglass",
+     "at": "partner's lead time",
+     "color": "yellow"
+    },
+    {
+     "label": "Everything else",
+     "icon": "list-checks",
+     "at": "then everything else",
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "It helps to see the",
+   "title": "From server to cluster",
+   "icon": "server",
+   "bg": "blue",
+   "n": 7
+  },
+  {
+   "type": "compare",
+   "from": "Partners used to call a",
+   "bg": "light",
+   "left": {
+    "title": "Before",
+    "icon": "server",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Partners call a server",
+      "at": 0
+     }
+    ]
+   },
+   "right": {
+    "title": "Now",
+    "icon": "network",
+    "color": "blue",
+    "items": [
+     {
+      "text": "A route into the cluster",
+      "at": "a route into",
+      "state": "ok"
+     }
+    ],
+    "at": "Now they call"
+   },
+   "vs": "to"
+  },
+  {
+   "type": "flow",
+   "from": "Queues used to live in",
+   "bg": "dark",
+   "title": "Queues",
+   "nodes": [
+    {
+     "id": "q",
+     "label": "Queue manager",
+     "icon": "mail",
+     "color": "purple",
+     "x": 0,
+     "y": 0,
+     "at": 0,
+     "sub": "external"
+    },
+    {
+     "id": "b",
+     "label": "Built-in provider",
+     "icon": "box",
+     "color": "blue",
+     "x": 1,
+     "y": -1,
+     "at": "the built-in provider"
+    },
+    {
+     "id": "e",
+     "label": "External, registered",
+     "icon": "plug",
+     "color": "teal",
+     "x": 1,
+     "y": 0,
+     "at": "an external one"
+    },
+    {
+     "id": "k",
+     "label": "Kafka",
+     "icon": "shuffle",
+     "color": "yellow",
+     "x": 1,
+     "y": 1,
+     "at": "or Kafka"
+    }
+   ],
+   "links": [
+    {
+     "from": "q",
+     "to": "b"
+    },
+    {
+     "from": "q",
+     "to": "e"
+    },
+    {
+     "from": "q",
+     "to": "k"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Files used to sit on",
+   "cols": [
+    {
+     "title": "A server's disk",
+     "icon": "hard-drive",
+     "color": "navy",
+     "sub": "before",
+     "sub_at": "server's disk"
+    },
+    {
+     "title": "Shared storage",
+     "icon": "files",
+     "color": "blue",
+     "at": "on shared storage",
+     "sub": "mounted into Manage",
+     "sub_at": "mounted into"
+    },
+    {
+     "title": "Object storage",
+     "icon": "cloud",
+     "color": "purple",
+     "at": "or object storage",
+     "sub": "mounted into Manage",
+     "sub_at": "mounted into"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "And outbound calls used to",
+   "bg": "light",
+   "title": "Outbound calls",
+   "nodes": [
+    {
+     "id": "s",
+     "label": "One fixed server",
+     "icon": "server",
+     "color": "navy",
+     "x": 0,
+     "y": -0.5,
+     "at": 0,
+     "sub": "before"
+    },
+    {
+     "id": "c",
+     "label": "Cluster",
+     "icon": "boxes",
+     "color": "blue",
+     "x": 0,
+     "y": 0.5,
+     "at": "Now they leave",
+     "sub": "now"
+    },
+    {
+     "id": "e",
+     "label": "Egress addresses",
+     "icon": "network",
+     "color": "teal",
+     "x": 1,
+     "y": 0.5,
+     "at": "egress addresses",
+     "state": "ok",
+     "state_at": "egress addresses"
+    },
+    {
+     "id": "p",
+     "label": "Partner",
+     "icon": "building",
+     "color": "purple",
+     "x": 2,
+     "y": 0,
+     "at": "one fixed server"
+    }
+   ],
+   "links": [
+    {
+     "from": "s",
+     "to": "p"
+    },
+    {
+     "from": "c",
+     "to": "e"
+    },
+    {
+     "from": "e",
+     "to": "p"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Every one of those changes",
+   "media": "media/pixabay_3202747.jpg",
+   "lines": [
+    {
+     "text": "One letter"
+    },
+    {
+     "text": "to each partner",
+     "at": "to each partner",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "The new address. The header",
+   "bg": "light",
+   "title": "What the letter says",
+   "rows": true,
+   "items": [
+    {
+     "label": "The new address",
+     "icon": "map-pin",
+     "at": 0
+    },
+    {
+     "label": "The key: header, safe delivery",
+     "icon": "key",
+     "at": "The header and"
+    },
+    {
+     "label": "Your outbound addresses",
+     "icon": "network",
+     "at": "outbound addresses"
+    },
+    {
+     "label": "Your certificate chain",
+     "icon": "award",
+     "at": "The certificate chain"
+    },
+    {
+     "label": "Test window and deadline",
+     "icon": "calendar",
+     "at": "The test window"
+    },
+    {
+     "label": "A named contact",
+     "icon": "user",
+     "at": "a named contact"
+    }
+   ],
+   "code_tag": "never a key by email in plain text",
+   "code_tag_at": "never by email"
+  },
+  {
+   "type": "lines",
+   "from": "One page. If it takes",
+   "bg": "yellow",
+   "icon": "file-text",
+   "lines": [
+    {
+     "text": "One page"
+    },
+    {
+     "text": "More? Nobody reads it",
+     "at": "partner will read"
+    },
+    {
+     "text": "Sent in week 1",
+     "at": "in week one",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "So build the plan around",
+   "title": "Plan around partners",
+   "icon": "calendar",
+   "bg": "teal",
+   "n": 8
+  },
+  {
+   "type": "grid",
+   "from": "In week one, every partner",
+   "bg": "dark",
+   "title": "Week 1: the letter",
+   "items": [
+    {
+     "label": "What changes",
+     "icon": "pencil",
+     "at": "what changes",
+     "color": "blue"
+    },
+    {
+     "label": "What you need",
+     "icon": "list-checks",
+     "at": "what you need",
+     "color": "teal"
+    },
+    {
+     "label": "By when",
+     "icon": "calendar",
+     "at": "by when",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "By week three, they need",
+   "bg": "light",
+   "title": "From week 3",
+   "nodes": [
+    {
+     "id": "t",
+     "label": "Test environment",
+     "icon": "server",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": "test environment",
+     "sub": "with their own key"
+    },
+    {
+     "id": "w",
+     "label": "Their own window",
+     "icon": "calendar",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": "its own window"
+    },
+    {
+     "id": "p",
+     "label": "Proven",
+     "icon": "circle-check",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "proves it",
+     "sub": "before it closes",
+     "state": "ok",
+     "state_at": "window closes"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "Some take a week",
+   "bg": "dark",
+   "title": "Partner lead time",
+   "max": 8,
+   "items": [
+    {
+     "label": "Some partners",
+     "value": 1,
+     "at": 0,
+     "color": "teal",
+     "unit": " week"
+    },
+    {
+     "label": "Packaged product",
+     "value": 8,
+     "at": "two months",
+     "color": "coral",
+     "unit": " weeks"
+    }
+   ],
+   "code_tag": "and a paid change",
+   "code_tag_at": "a paid change",
+   "illustrative": true
+  },
+  {
+   "type": "steps",
+   "from": "The cutover date falls after",
+   "bg": "light",
+   "title": "Cutover follows the last partner",
+   "items": [
+    {
+     "label": "Week 1: letters",
+     "icon": "mail",
+     "at": 0,
+     "color": "blue"
+    },
+    {
+     "label": "Week 3: test access",
+     "icon": "server",
+     "at": "last partner is",
+     "color": "purple"
+    },
+    {
+     "label": "Week 11: scanner proven",
+     "icon": "smartphone",
+     "at": "the scanner vendor",
+     "color": "yellow"
+    },
+    {
+     "label": "Then cutover",
+     "icon": "flag",
+     "at": "week eleven",
+     "color": "teal"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "pitfall",
+   "from": "If you ask in week",
+   "wrong": "Ask in week 10: next quarter",
+   "right": "Ask in week 1",
+   "wrong_at": "week ten",
+   "right_at": "your Go-Live moves"
+  },
+  {
+   "type": "chapter",
+   "from": "Cutover night has one integration",
+   "title": "Drain to zero",
+   "icon": "droplets",
+   "bg": "purple",
+   "n": 9
+  },
+  {
+   "type": "question",
+   "from": "what's still in the queues",
+   "bg": "yellow",
+   "text": "What's still in the queues?"
+  },
+  {
+   "type": "compare",
+   "from": "Anything left in the old",
+   "bg": "light",
+   "left": {
+    "title": "Left in a queue",
+    "icon": "mail",
+    "color": "navy",
+    "items": [
+     {
+      "text": "When you switch",
+      "at": "when you switch"
+     }
+    ]
+   },
+   "right": {
+    "title": "One of two ends",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Lost",
+      "at": "either lost",
+      "state": "bad"
+     },
+     {
+      "text": "Sent twice",
+      "at": "sent twice",
+      "state": "bad"
+     }
+    ],
+    "at": "either lost"
+   },
+   "vs": "="
+  },
+  {
+   "type": "steps",
+   "from": "So drain them on a",
+   "bg": "dark",
+   "title": "Drain on a timetable",
+   "items": [
+    {
+     "label": "Partners stop",
+     "icon": "octagon-alert",
+     "at": "stop sending",
+     "color": "coral"
+    },
+    {
+     "label": "Inbound to zero",
+     "icon": "download",
+     "at": "inbound queues",
+     "color": "blue"
+    },
+    {
+     "label": "Outbound delivered",
+     "icon": "upload",
+     "at": "outbound queues",
+     "color": "teal"
+    },
+    {
+     "label": "Decide the rest",
+     "icon": "wrench",
+     "at": "Decide every message",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "fix, resubmit or drop",
+   "bg": "light",
+   "title": "Message Reprocessing",
+   "items": [
+    {
+     "label": "Fix",
+     "icon": "wrench",
+     "at": 0,
+     "color": "teal"
+    },
+    {
+     "label": "Resubmit",
+     "icon": "repeat",
+     "at": "resubmit",
+     "color": "blue"
+    },
+    {
+     "label": "Drop",
+     "icon": "trash-2",
+     "at": "or drop",
+     "color": "coral"
+    },
+    {
+     "label": "Write it down",
+     "icon": "pencil",
+     "at": "write the decision",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Count what each side sent",
+   "bg": "yellow",
+   "title": "Count, switch, reopen",
+   "items": [
+    {
+     "label": "Count both sides",
+     "icon": "list-checks",
+     "at": 0,
+     "color": "blue"
+    },
+    {
+     "label": "Switch",
+     "icon": "refresh-cw",
+     "at": "Only then switch",
+     "color": "coral"
+    },
+    {
+     "label": "Reopen one by one",
+     "icon": "users",
+     "at": "one at a",
+     "color": "teal"
+    },
+    {
+     "label": "Most trusted first",
+     "icon": "handshake",
+     "at": "trust most",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Zero, counted, and written down",
+   "bg": "dark",
+   "title": "Ready to switch",
+   "items": [
+    {
+     "label": "Zero",
+     "icon": "droplets",
+     "at": 0
+    },
+    {
+     "label": "Counted",
+     "icon": "list-checks",
+     "at": "counted"
+    },
+    {
+     "label": "Written down",
+     "icon": "pencil",
+     "at": "written down"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "And rehearse it. Run the",
+   "cols": [
+    {
+     "title": "Run it twice",
+     "icon": "repeat",
+     "color": "blue",
+     "sub": "full dress rehearsal",
+     "sub_at": "full dress"
+    },
+    {
+     "title": "Real partners",
+     "icon": "building",
+     "color": "purple",
+     "at": "real partners",
+     "sub": "on their test systems",
+     "sub_at": "test systems"
+    },
+    {
+     "title": "Time every step",
+     "icon": "timer",
+     "color": "teal",
+     "at": "time every"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "The first rehearsal always finds",
+   "bg": "light",
+   "title": "The first one finds things",
+   "items": [
+    {
+     "label": "Cannot pause",
+     "icon": "building",
+     "at": "a partner who",
+     "color": "coral"
+    },
+    {
+     "label": "Hidden queue",
+     "icon": "eye",
+     "at": "a queue nobody",
+     "color": "purple"
+    },
+    {
+     "label": "Counts differ",
+     "icon": "git-compare",
+     "at": "a count that",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "The second proves the fixes",
+   "bg": "teal",
+   "icon": "circle-check",
+   "lines": [
+    {
+     "text": "The second"
+    },
+    {
+     "text": "proves the fixes",
+     "at": "proves the fixes",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "In the synthetic rehearsal, the",
+   "bg": "dark",
+   "title": "Drain time, in minutes",
+   "max": 90,
+   "items": [
+    {
+     "label": "Plan",
+     "value": 50,
+     "at": "a plan of",
+     "color": "blue"
+    },
+    {
+     "label": "First rehearsal",
+     "value": 90,
+     "at": "ninety minutes",
+     "color": "coral"
+    },
+    {
+     "label": "Second rehearsal",
+     "value": 48,
+     "at": "forty-eight",
+     "color": "teal"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "On the night itself, nothing",
+   "media": "media/pixabay_8118382.jpg",
+   "lines": [
+    {
+     "text": "On the night itself"
+    },
+    {
+     "text": "nothing is new",
+     "at": "first time",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "And if a partner can't",
+   "bg": "sky",
+   "text": "What if a partner can't stop sending?",
+   "text_at": "can't stop"
+  },
+  {
+   "type": "flow",
+   "from": "Then hold its messages outside",
+   "bg": "light",
+   "title": "Hold, then replay",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Partner",
+     "icon": "building",
+     "color": "navy",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "h",
+     "label": "Holding queue",
+     "icon": "hourglass",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": "on a gateway",
+     "sub": "or a gateway"
+    },
+    {
+     "id": "n",
+     "label": "New system",
+     "icon": "layers",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "into the new",
+     "sub": "after the switch",
+     "state": "ok",
+     "state_at": "after the switch"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "That only works if the",
+   "bg": "dark",
+   "left": {
+    "title": "Messages with keys",
+    "icon": "key",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Replay is safe",
+      "at": "messages carry keys",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Without keys",
+    "icon": "files",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Duplicates",
+      "at": "create duplicates",
+      "state": "bad"
+     }
+    ],
+    "at": "the replay can't"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "lines",
+   "from": "Which is one more reason",
+   "bg": "purple",
+   "icon": "key",
+   "lines": [
+    {
+     "text": "One more reason"
+    },
+    {
+     "text": "for message keys",
+     "at": "patterns episode",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "For two weeks after cutover",
+   "title": "Two weeks of hypercare",
+   "icon": "eye",
+   "bg": "teal",
+   "n": 10
+  },
+  {
+   "type": "matrix",
+   "from": "Respond to integration alerts in",
+   "bg": "light",
+   "title": "Tighten everything",
+   "cols": [
+    "Normal",
+    "Hypercare"
+   ],
+   "rows": [
+    {
+     "label": "Alert response",
+     "cells": [
+      "30 minutes",
+      "10 minutes"
+     ],
+     "at": 0
+    },
+    {
+     "label": "Message Reprocessing",
+     "cells": [
+      "daily",
+      "every 2 hours"
+     ],
+     "at": "Message Reprocessing"
+    },
+    {
+     "label": "Daily counts",
+     "cells": [
+      "critical only",
+      "all interfaces"
+     ],
+     "at": "daily counts"
+    },
+    {
+     "label": "Partner call",
+     "cells": [
+      "on request",
+      "10 min daily"
+     ],
+     "at": "a ten-minute call"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "Most problems in hypercare aren't",
+   "bg": "purple",
+   "icon": "git-compare",
+   "lines": [
+    {
+     "text": "Not failures",
+     "at": "aren't failures"
+    },
+    {
+     "text": "Differences",
+     "at": "They're differences",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "a field that's now empty",
+   "bg": "dark",
+   "title": "Differences, not failures",
+   "items": [
+    {
+     "label": "An empty field",
+     "icon": "table",
+     "at": 0,
+     "color": "blue"
+    },
+    {
+     "label": "A new time zone",
+     "icon": "clock",
+     "at": "new time zone",
+     "color": "purple"
+    },
+    {
+     "label": "A later status",
+     "icon": "timer",
+     "at": "a status that",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Keep the old system readable",
+   "bg": "light",
+   "left": {
+    "title": "Old system",
+    "icon": "lock",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Readable",
+      "at": "readable",
+      "state": "ok"
+     },
+     {
+      "text": "Not writable",
+      "at": "not writable",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "New system",
+    "icon": "eye",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Compared in seconds",
+      "at": "before and after",
+      "state": "ok"
+     },
+     {
+      "text": "Watched closely",
+      "at": "watched closely",
+      "state": "ok"
+     }
+    ],
+    "at": "for those two"
+   },
+   "vs": "+"
+  },
+  {
+   "type": "checks",
+   "from": "At the end of the",
+   "bg": "dark",
+   "title": "Close hypercare formally",
+   "rows": true,
+   "items": [
+    {
+     "label": "Every difference explained or fixed",
+     "icon": "git-compare",
+     "at": "every difference"
+    },
+    {
+     "label": "Every shim has its end date",
+     "icon": "calendar",
+     "at": "every temporary"
+    },
+    {
+     "label": "Old keys and users revoked",
+     "icon": "key",
+     "at": "every old key"
+    },
+    {
+     "label": "Catalogue updated",
+     "icon": "table",
+     "at": "the catalogue updated"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Then, and only then, switch",
+   "media": "media/pixabay_1587673.jpg",
+   "lines": [
+    {
+     "text": "Only then"
+    },
+    {
+     "text": "switch the old one off",
+     "at": "switch the old",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Five things to keep",
+   "title": "Five things to keep",
+   "icon": "star",
+   "bg": "blue",
+   "n": 11
+  },
+  {
+   "type": "steps",
+   "from": "Search the logs before you",
+   "bg": "light",
+   "title": "Five things to keep",
+   "items": [
+    {
+     "label": "Search the logs",
+     "icon": "search",
+     "at": 0,
+     "color": "blue"
+    },
+    {
+     "label": "Test, check the body",
+     "icon": "list-checks",
+     "at": "Work through",
+     "color": "teal"
+    },
+    {
+     "label": "Score, then colour",
+     "icon": "table",
+     "at": "against every break",
+     "color": "purple"
+    },
+    {
+     "label": "Partner calendars",
+     "icon": "calendar",
+     "at": "partner calendars",
+     "color": "yellow"
+    },
+    {
+     "label": "Drain to zero",
+     "icon": "droplets",
+     "at": "drain every",
+     "color": "coral"
+    }
+   ],
+   "code_tag": "check the body, not just the status code",
+   "code_tag_at": "check the body"
+  },
+  {
+   "type": "columns",
+   "from": "That's the series",
+   "cols": [
+    {
+     "title": "Logs",
+     "icon": "search",
+     "color": "blue"
+    },
+    {
+     "title": "Tests",
+     "icon": "list-checks",
+     "color": "teal",
+     "at": "Tests"
+    },
+    {
+     "title": "Partners",
+     "icon": "handshake",
+     "color": "purple",
+     "at": "partners zero"
+    },
+    {
+     "title": "Zero",
+     "icon": "droplets",
+     "color": "coral",
+     "at": "zero"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "If you're starting now, go",
+   "bg": "dark",
+   "title": "Start this week",
+   "nodes": [
+    {
+     "id": "g",
+     "label": "Series guide",
+     "icon": "book-open",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": "the series guide"
+    },
+    {
+     "id": "i",
+     "label": "Day-one inventory",
+     "icon": "clipboard-list",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": "day-one inventory"
+    },
+    {
+     "id": "a",
+     "label": "One afternoon",
+     "icon": "timer",
+     "color": "purple",
+     "x": 2,
+     "y": 0,
+     "at": "an afternoon"
+    },
+    {
+     "id": "p",
+     "label": "Your plan",
+     "icon": "map",
+     "color": "teal",
+     "x": 3,
+     "y": 0,
+     "at": "the plan depends",
+     "state": "ok",
+     "state_at": "depends on"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Thanks for watching",
+   "bg": "blue",
+   "title": "Thanks for watching",
+   "items": [
+    {
+     "label": "AI-generated voice",
+     "icon": "headphones",
+     "at": "The presenter and",
+     "color": "purple"
+    },
+    {
+     "label": "Synthetic examples",
+     "icon": "lightbulb",
+     "at": "every example",
+     "color": "teal"
+    },
+    {
+     "label": "Test on your release",
+     "icon": "clipboard-check",
+     "at": "Test every change",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "What Breaks in Integrations From Maximo 7.6.1.x to Maximo Application Suite 9",
+   "next": "Maximo Application Suite 9 Integration: The Series in Four Minutes"
+  }
+ ]
+}

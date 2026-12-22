@@ -2339,38 +2339,34 @@
   },
   {
    "type": "code",
-   "from": "The check looks for any",
+   "from": "The check goes through the",
    "bg": "purple",
    "title": "The duplicate check",
    "file": "duplicate_check.sql (illustrative)",
    "code": [
     {
-     "text": "SELECT COALESCE(assetnum, location) AS target,",
-     "at": "any location"
+     "text": "SELECT r.pmnum, r.siteid, r.pm_role, p.status",
+     "at": "The check goes"
     },
     {
-     "text": "       siteid, frequency, frequnit, COUNT(*)",
-     "at": "or asset"
+     "text": "FROM   wave_register r",
+     "at": "the register"
     },
     {
-     "text": "FROM   pm",
-     "at": "in the wave"
+     "text": "LEFT JOIN pm p ON p.pmnum=r.pmnum AND p.siteid=r.siteid",
+     "at": "looks for"
     },
     {
-     "text": "WHERE  status = 'ACTIVE'   -- and your wave rule",
-     "at": "more than one"
+     "text": "WHERE (r.pm_role = 'OLD' AND p.status = 'ACTIVE')",
+     "at": "any old"
     },
     {
-     "text": "GROUP BY COALESCE(assetnum, location), siteid,",
-     "at": "active PM"
+     "text": "   OR (r.pm_role = 'NEW'",
+     "at": "any new"
     },
     {
-     "text": "         frequency, frequnit",
-     "at": "same frequency"
-    },
-    {
-     "text": "HAVING COUNT(*) > 1;",
-     "at": "Every one it"
+     "text": "       AND (p.status IS NULL OR p.status <> 'ACTIVE'));",
+     "at": "that is not"
     },
     {
      "text": "-- each row: explain it or switch it off",
@@ -2421,9 +2417,9 @@
     {
      "label": "Hours",
      "icon": "clock",
-     "at": "booked hours",
+     "at": "planned hours",
      "color": "teal",
-     "sub": "booked against planned"
+     "sub": "planned against booked"
     }
    ]
   },
@@ -3374,13 +3370,13 @@
     },
     {
      "id": "d",
-     "label": "The database",
-     "icon": "database",
+     "label": "Map of the whole route",
+     "icon": "route",
      "color": "coral",
      "x": 3,
      "y": 0,
-     "at": "the database",
-     "sub": "starts here"
+     "at": "four-minute map",
+     "sub": "4 minutes, start here"
     }
    ]
   },

@@ -1,0 +1,3095 @@
+{
+ "title": "Integration patterns that hold up in Maximo Application Suite 9",
+ "next": "Secure data exchange for Maximo Application Suite 9",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Meet the two interfaces",
+   "scene": 5
+  },
+  {
+   "title": "Switch one: partner down",
+   "scene": 11
+  },
+  {
+   "title": "Switch two: a bad message",
+   "scene": 20
+  },
+  {
+   "title": "Switch three: sent twice",
+   "scene": 34
+  },
+  {
+   "title": "Switch four: the order flips",
+   "scene": 44
+  },
+  {
+   "title": "Patterns, in Maximo parts",
+   "scene": 52
+  },
+  {
+   "title": "Kafka: two jobs",
+   "scene": 60
+  },
+  {
+   "title": "Publish without the noise",
+   "scene": 78
+  },
+  {
+   "title": "Run the rig every month",
+   "scene": 91
+  },
+  {
+   "title": "Fixing interface B",
+   "scene": 98
+  },
+  {
+   "title": "Back to the rig",
+   "scene": 105
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "Integration patterns that hold up",
+   "sub": "Same platform, same team, same tools",
+   "sub_at": "Same platform",
+   "kicker": "Maximo Integration",
+   "icon": "git-compare",
+   "media": "media/pixabay_2784907.jpg"
+  },
+  {
+   "type": "compare",
+   "from": "One has been silent for",
+   "bg": "light",
+   "left": {
+    "title": "One interface",
+    "icon": "shield-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Silent for 3 years",
+      "at": "silent for three",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "The other",
+    "icon": "bell",
+    "color": "coral",
+    "items": [
+     {
+      "text": "A ticket every week",
+      "at": "a ticket every",
+      "state": "bad"
+     }
+    ],
+    "at": "The other"
+   },
+   "vs": "vs",
+   "illustrative": true
+  },
+  {
+   "type": "steps",
+   "from": "Today we break both of",
+   "bg": "dark",
+   "title": "Four failures, on purpose",
+   "items": [
+    {
+     "label": "Partner down",
+     "icon": "plug",
+     "at": "Today",
+     "color": "coral"
+    },
+    {
+     "label": "Bad message",
+     "icon": "mail",
+     "at": "both of them",
+     "color": "yellow"
+    },
+    {
+     "label": "Duplicate",
+     "icon": "layers-2",
+     "at": "four ways",
+     "color": "purple"
+    },
+    {
+     "label": "Order flip",
+     "icon": "shuffle",
+     "at": "watch what",
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "I'm Mark, an AI-generated presenter",
+   "bg": "purple",
+   "icon": "headphones",
+   "lines": [
+    {
+     "text": "I'm Mark."
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "AI-generated presenter",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Interface A sends approved",
+   "title": "Meet the two interfaces",
+   "icon": "git-compare",
+   "bg": "blue",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "purchase orders to finance",
+   "bg": "light",
+   "title": "Interface A: orders to finance",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Approved order",
+     "icon": "file-text",
+     "color": "yellow",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "c",
+     "label": "Publish channel",
+     "icon": "upload",
+     "color": "blue",
+     "x": 1,
+     "y": 0,
+     "at": "A publish channel"
+    },
+    {
+     "id": "q",
+     "label": "Queue",
+     "icon": "list-checks",
+     "color": "purple",
+     "x": 2,
+     "y": 0,
+     "at": "on a queue"
+    },
+    {
+     "id": "e",
+     "label": "Endpoint",
+     "icon": "plug",
+     "color": "teal",
+     "x": 3,
+     "y": 0,
+     "at": "an endpoint",
+     "sub": "delivers to finance",
+     "state": "ok",
+     "state_at": "delivers it"
+    }
+   ]
+  },
+  {
+   "type": "cycle",
+   "from": "Interface B feeds a maintenance",
+   "bg": "dark",
+   "title": "Interface B: work to a contractor",
+   "center": "Every minute",
+   "center_icon": "timer",
+   "items": [
+    {
+     "label": "Call the REST API",
+     "icon": "plug",
+     "at": "calls the REST",
+     "color": "blue"
+    },
+    {
+     "label": "Download the full list",
+     "icon": "download",
+     "at": "downloads the full",
+     "color": "coral"
+    },
+    {
+     "label": "Write status back",
+     "icon": "upload",
+     "at": "writes status",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "B was built in a",
+   "bg": "light",
+   "left": {
+    "title": "In testing",
+    "icon": "circle-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Built in a week",
+      "at": "in a week"
+     },
+     {
+      "text": "50 open work orders",
+      "at": "fifty open",
+      "state": "ok"
+     },
+     {
+      "text": "Under a second",
+      "at": "under a second",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "In production",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "4,000 open work orders",
+      "at": "four thousand",
+      "state": "bad"
+     },
+     {
+      "text": "40 seconds a download",
+      "at": "forty seconds",
+      "state": "bad"
+     },
+     {
+      "text": "Every minute",
+      "at": "runs every minute",
+      "state": "bad"
+     }
+    ],
+    "at": "In production"
+   },
+   "vs": "vs",
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "Both use standard, supported tools",
+   "bg": "yellow",
+   "icon": "wrench",
+   "lines": [
+    {
+     "text": "Same standard tools",
+     "at": "standard"
+    },
+    {
+     "text": "Nothing exotic",
+     "at": "Neither is"
+    },
+    {
+     "text": "What if it fails?",
+     "at": "assumes about failure",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "So let's build a rig",
+   "bg": "dark",
+   "title": "The failure rig",
+   "items": [
+    {
+     "label": "Partner offline",
+     "icon": "plug",
+     "at": "Switch one",
+     "color": "coral",
+     "sub": "switch one"
+    },
+    {
+     "label": "Malformed record",
+     "icon": "mail",
+     "at": "Switch two",
+     "color": "yellow",
+     "sub": "switch two"
+    },
+    {
+     "label": "Sent twice",
+     "icon": "layers-2",
+     "at": "Switch three",
+     "color": "purple",
+     "sub": "switch three"
+    },
+    {
+     "label": "Wrong order",
+     "icon": "shuffle",
+     "at": "switch four",
+     "color": "blue",
+     "sub": "switch four"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "The finance system and the",
+   "title": "Switch one: partner down",
+   "icon": "plug",
+   "bg": "coral",
+   "n": 2
+  },
+  {
+   "type": "photo",
+   "from": "both go offline for four",
+   "media": "media/pixabay_2160321.jpg",
+   "lines": [
+    {
+     "text": "Both offline",
+     "at": "both go offline"
+    },
+    {
+     "text": "for four hours",
+     "at": "four hours",
+     "accent": 1
+    },
+    {
+     "text": "Tuesday morning",
+     "at": "Tuesday"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "bars",
+   "from": "Interface A doesn't notice in",
+   "bg": "light",
+   "title": "A: orders safe on the queue",
+   "max": 120,
+   "items": [
+    {
+     "label": "10:00",
+     "value": 30,
+     "at": "Interface A",
+     "color": "blue"
+    },
+    {
+     "label": "11:00",
+     "value": 60,
+     "at": "any way",
+     "color": "blue"
+    },
+    {
+     "label": "12:00",
+     "value": 90,
+     "at": "Orders keep",
+     "color": "blue"
+    },
+    {
+     "label": "13:00",
+     "value": 120,
+     "at": "on the queue",
+     "color": "purple"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "cycle",
+   "from": "The endpoint fails, Manage retries",
+   "bg": "dark",
+   "title": "Patient retries",
+   "center": "Endpoint",
+   "center_icon": "plug",
+   "items": [
+    {
+     "label": "Fails",
+     "icon": "x",
+     "at": "endpoint fails",
+     "color": "coral"
+    },
+    {
+     "label": "Pause",
+     "icon": "hourglass",
+     "at": "with a pause",
+     "color": "yellow"
+    },
+    {
+     "label": "Try again",
+     "icon": "repeat",
+     "at": "between attempts",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "and when finance comes back",
+   "bg": "teal",
+   "title": "Finance is back",
+   "items": [
+    {
+     "value": "120",
+     "label": "orders waiting",
+     "at": "a hundred and"
+    },
+    {
+     "value": "8",
+     "label": "minutes to drain",
+     "at": "eight minutes",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "Interface B's contractor misses four",
+   "bg": "light",
+   "title": "B: two versions of the truth",
+   "nodes": [
+    {
+     "id": "m",
+     "label": "4 hours missed",
+     "icon": "timer",
+     "color": "coral",
+     "x": 0,
+     "y": 0,
+     "at": 0,
+     "sub": "of polls",
+     "state": "bad",
+     "state_at": "hours of"
+    },
+    {
+     "id": "d",
+     "label": "Full list again",
+     "icon": "download",
+     "color": "yellow",
+     "x": 1,
+     "y": -0.6,
+     "at": "it downloads"
+    },
+    {
+     "id": "o",
+     "label": "Offline updates",
+     "icon": "wrench",
+     "color": "purple",
+     "x": 1,
+     "y": 0.6,
+     "at": "made offline",
+     "sub": "contractor's engineers"
+    },
+    {
+     "id": "c",
+     "label": "Collision",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "at": "collide",
+     "sub": "with changes in Manage",
+     "state": "bad",
+     "state_at": "changes made"
+    }
+   ],
+   "links": [
+    {
+     "from": "m",
+     "to": "d"
+    },
+    {
+     "from": "m",
+     "to": "o"
+    },
+    {
+     "from": "d",
+     "to": "c"
+    },
+    {
+     "from": "o",
+     "to": "c"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "Someone spends the afternoon reconciling",
+   "media": "media/pixabay_1044172.jpg",
+   "lines": [
+    {
+     "text": "One afternoon",
+     "at": "the afternoon"
+    },
+    {
+     "text": "reconciling by hand",
+     "at": "reconciling by",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Behind the scenes, A's outbound",
+   "bg": "dark",
+   "title": "Interface A's safety net",
+   "items": [
+    {
+     "label": "Try",
+     "icon": "play",
+     "at": "tried the endpoint",
+     "color": "blue"
+    },
+    {
+     "label": "Wait",
+     "icon": "hourglass",
+     "at": "waited",
+     "color": "yellow"
+    },
+    {
+     "label": "Try again",
+     "icon": "repeat",
+     "at": "tried again",
+     "color": "teal"
+    },
+    {
+     "label": "Retry limit passed",
+     "icon": "octagon-alert",
+     "at": "past the retry",
+     "color": "coral"
+    },
+    {
+     "label": "Message Reprocessing",
+     "icon": "archive",
+     "at": "Message Reprocessing",
+     "color": "purple"
+    },
+    {
+     "label": "One click: resubmit",
+     "icon": "upload",
+     "at": "one click",
+     "color": "green"
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "The pattern that held",
+   "bg": "light",
+   "title": "The pattern that held",
+   "items": [
+    {
+     "label": "A queue holds the message",
+     "icon": "database",
+     "at": "something durable",
+     "color": "blue"
+    },
+    {
+     "label": "Something patient retries",
+     "icon": "repeat",
+     "at": "something patient",
+     "color": "teal"
+    },
+    {
+     "label": "In Manage: endpoint retries",
+     "icon": "plug",
+     "at": "endpoint retries",
+     "color": "green"
+    },
+    {
+     "label": "Alert on depth",
+     "icon": "bell",
+     "at": "an alert on",
+     "color": "yellow"
+    },
+    {
+     "label": "A known event",
+     "icon": "circle-check",
+     "at": "known event",
+     "color": "purple",
+     "sub": "not a surprise"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now the bad record",
+   "title": "Switch two: a bad message",
+   "icon": "mail",
+   "bg": "purple",
+   "n": 3
+  },
+  {
+   "type": "code",
+   "from": "A work order description contains",
+   "bg": "dark",
+   "title": "One odd character",
+   "file": "work order",
+   "code": [
+    {
+     "text": "{\"wonum\": \"WO-48812\",",
+     "at": "A work order"
+    },
+    {
+     "text": " \"description\":",
+     "at": "description contains"
+    },
+    {
+     "text": "   \"Replace door closer\\u0007\"",
+     "at": "a control character",
+     "state": "bad"
+    },
+    {
+     "text": " # pasted from an email",
+     "at": "from an email",
+     "dim": 1
+    }
+   ],
+   "note": "The contractor's parser chokes",
+   "note_at": "Interface B's",
+   "illustrative": true
+  },
+  {
+   "type": "cycle",
+   "from": "Because B downloads the full",
+   "bg": "light",
+   "title": "B breaks on every poll",
+   "center": "Every minute",
+   "center_icon": "timer",
+   "items": [
+    {
+     "label": "Full list",
+     "icon": "download",
+     "at": "the full list",
+     "color": "blue"
+    },
+    {
+     "label": "Same record",
+     "icon": "mail",
+     "at": "the same record",
+     "color": "yellow"
+    },
+    {
+     "label": "Broken poll",
+     "icon": "x",
+     "at": "breaks every",
+     "color": "coral"
+    }
+   ],
+   "code_tag": "until someone edits the text",
+   "code_tag_at": "until someone"
+  },
+  {
+   "type": "lines",
+   "from": "That's the weekly ticket",
+   "bg": "coral",
+   "icon": "bell",
+   "lines": [
+    {
+     "text": "That's the"
+    },
+    {
+     "text": "weekly ticket",
+     "at": "weekly",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Interface A sends finance-relevant fields",
+   "bg": "dark",
+   "left": {
+    "title": "Sent to finance",
+    "icon": "building",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Finance fields only",
+      "at": "fields only",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Stays in Manage",
+    "icon": "lock",
+    "color": "purple",
+    "items": [
+     {
+      "text": "The description",
+      "at": "never leaves Manage",
+      "state": "ok"
+     }
+    ],
+    "at": "the description"
+   },
+   "vs": "/"
+  },
+  {
+   "type": "steps",
+   "from": "And when a genuinely bad",
+   "bg": "light",
+   "title": "The rule is written down",
+   "items": [
+    {
+     "label": "Rule written",
+     "icon": "pencil",
+     "at": "the rule",
+     "color": "blue"
+    },
+    {
+     "label": "Alert within 5 min",
+     "icon": "bell",
+     "at": "the alert fires",
+     "color": "yellow"
+    },
+    {
+     "label": "Moved aside",
+     "icon": "archive",
+     "at": "moves the message",
+     "color": "purple"
+    },
+    {
+     "label": "Queue carries on",
+     "icon": "play",
+     "at": "queue carries on",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "In practice that means opening",
+   "bg": "dark",
+   "title": "Two ways out",
+   "nodes": [
+    {
+     "id": "o",
+     "label": "Open the message",
+     "icon": "mail",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": "opening the failed"
+    },
+    {
+     "id": "r",
+     "label": "Read the error",
+     "icon": "eye",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": "reading the error"
+    },
+    {
+     "id": "c",
+     "label": "Correct, resubmit",
+     "icon": "upload",
+     "color": "teal",
+     "x": 2,
+     "y": -0.6,
+     "at": "correcting the data"
+    },
+    {
+     "id": "x",
+     "label": "Remove, tell partner",
+     "icon": "trash-2",
+     "color": "coral",
+     "x": 2,
+     "y": 0.6,
+     "at": "or removing it"
+    }
+   ],
+   "links": [
+    {
+     "from": "o",
+     "to": "r"
+    },
+    {
+     "from": "r",
+     "to": "c"
+    },
+    {
+     "from": "r",
+     "to": "x"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Five minutes, by someone who's",
+   "bg": "light",
+   "title": "What must be in place",
+   "items": [
+    {
+     "label": "5 minutes",
+     "icon": "timer",
+     "at": "Five minutes"
+    },
+    {
+     "label": "Someone allowed",
+     "icon": "user-cog",
+     "at": "allowed to do"
+    },
+    {
+     "label": "At any hour it matters",
+     "icon": "clock",
+     "at": "at any hour"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Two lessons",
+   "bg": "yellow",
+   "icon": "lightbulb",
+   "lines": [
+    {
+     "text": "Send less",
+     "at": "Send only",
+     "accent": 1
+    },
+    {
+     "text": "Decide who acts",
+     "at": "decide in advance"
+    },
+    {
+     "text": "and how fast",
+     "at": "how fast"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "And for the contractor's side",
+   "bg": "light",
+   "title": "Skip one, not the page",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Page of records",
+     "icon": "table-2",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "b",
+     "label": "One bad record",
+     "icon": "x",
+     "color": "coral",
+     "x": 1,
+     "y": 0,
+     "at": "rejects one record",
+     "state": "bad",
+     "state_at": "record should"
+    },
+    {
+     "id": "s",
+     "label": "Skip and report",
+     "icon": "flag",
+     "color": "yellow",
+     "x": 2,
+     "y": 0,
+     "at": "should skip it"
+    },
+    {
+     "id": "r",
+     "label": "The rest goes on",
+     "icon": "circle-check",
+     "color": "teal",
+     "x": 3,
+     "y": 0,
+     "at": "the whole page",
+     "state": "ok",
+     "state_at": "page"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "Why not just use a",
+   "bg": "sky",
+   "text": "Why not a continuous queue everywhere?",
+   "text_at": "continuous queue"
+  },
+  {
+   "type": "columns",
+   "from": "Because some flows need order",
+   "cols": [
+    {
+     "title": "Order matters",
+     "icon": "list-checks",
+     "color": "blue"
+    },
+    {
+     "title": "Credit note first",
+     "icon": "file-text",
+     "color": "yellow",
+     "at": "A credit note",
+     "sub": "before its order",
+     "sub_at": "before its order"
+    },
+    {
+     "title": "A real error",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "at": "a real error"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Use continuous queues where records",
+   "bg": "dark",
+   "left": {
+    "title": "Continuous",
+    "icon": "arrow-right",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Independent records",
+      "at": "are independent",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Sequential",
+    "icon": "list-checks",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Order is a business rule",
+      "at": "order is a",
+      "state": "ok"
+     }
+    ],
+    "at": "and sequential"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "lines",
+   "from": "Then make the stop short",
+   "bg": "teal",
+   "icon": "timer",
+   "lines": [
+    {
+     "text": "A short stop",
+     "at": "make the stop",
+     "accent": 1
+    },
+    {
+     "text": "not an impossible one",
+     "at": "not impossible"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Duplicates are normal",
+   "title": "Switch three: sent twice",
+   "icon": "layers-2",
+   "bg": "yellow",
+   "n": 4
+  },
+  {
+   "type": "columns",
+   "from": "Networks retry, people press buttons",
+   "cols": [
+    {
+     "title": "Networks retry",
+     "icon": "network",
+     "color": "blue"
+    },
+    {
+     "title": "Pressed twice",
+     "icon": "user",
+     "color": "purple",
+     "at": "people press"
+    },
+    {
+     "title": "Batch resent",
+     "icon": "boxes",
+     "color": "coral",
+     "at": "a recovering system"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "The question is only what",
+   "bg": "sky",
+   "text": "What happens to the second copy?",
+   "text_at": "the receiver"
+  },
+  {
+   "type": "code",
+   "from": "Every message from interface A",
+   "bg": "dark",
+   "title": "A: a key in every message",
+   "file": "message",
+   "code": [
+    {
+     "text": "{\"ponum\": \"PO-10422\",",
+     "at": "the order number"
+    },
+    {
+     "text": " \"revision\": 1, ...}",
+     "at": "its revision"
+    },
+    {
+     "text": "# finance: key seen before?",
+     "at": "Finance checks"
+    },
+    {
+     "text": "# no: post it",
+     "at": "before posting",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "The second copy is acknowledged",
+   "bg": "light",
+   "title": "The second copy",
+   "nodes": [
+    {
+     "id": "c",
+     "label": "Copy two",
+     "icon": "mail",
+     "color": "yellow",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "a",
+     "label": "Acknowledged",
+     "icon": "check",
+     "color": "blue",
+     "x": 1,
+     "y": 0,
+     "at": "acknowledged"
+    },
+    {
+     "id": "i",
+     "label": "Ignored",
+     "icon": "archive",
+     "color": "purple",
+     "x": 2,
+     "y": 0,
+     "at": "ignored"
+    },
+    {
+     "id": "n",
+     "label": "No double payment",
+     "icon": "shield-check",
+     "color": "teal",
+     "x": 3,
+     "y": 0,
+     "at": "No double",
+     "state": "ok",
+     "state_at": "payment"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Interface B has no key",
+   "bg": "dark",
+   "title": "B: no key",
+   "items": [
+    {
+     "label": "No key",
+     "icon": "key",
+     "at": "no key",
+     "color": "coral"
+    },
+    {
+     "label": "Batch resent",
+     "icon": "repeat",
+     "at": "resends a batch",
+     "color": "yellow"
+    },
+    {
+     "label": "After a restart",
+     "icon": "refresh-cw",
+     "at": "after a restart",
+     "color": "purple"
+    },
+    {
+     "label": "Closed job reopened",
+     "icon": "triangle-alert",
+     "at": "reopens a job",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "The receiver did exactly what",
+   "bg": "coral",
+   "icon": "layers-2",
+   "lines": [
+    {
+     "text": "It did as told",
+     "at": "did exactly"
+    },
+    {
+     "text": "Twice",
+     "at": "twice",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "In Maximo terms: inbound",
+   "bg": "light",
+   "left": {
+    "title": "Inbound",
+    "icon": "download",
+    "color": "blue",
+    "items": [
+     {
+      "text": "The caller's reference",
+      "at": "caller's reference",
+      "state": "ok"
+     },
+     {
+      "text": "In a unique field",
+      "at": "must be unique",
+      "state": "ok"
+     }
+    ],
+    "at": "inbound"
+   },
+   "right": {
+    "title": "Outbound",
+    "icon": "upload",
+    "color": "purple",
+    "items": [
+     {
+      "text": "A business key",
+      "at": "a business key",
+      "state": "ok"
+     },
+     {
+      "text": "+ revision or change date",
+      "at": "plus a revision",
+      "state": "ok"
+     },
+     {
+      "text": "A repeat, or a change?",
+      "at": "tell a repeat"
+     }
+    ],
+    "at": "Outbound"
+   },
+   "vs": "+"
+  },
+  {
+   "type": "flow",
+   "from": "The receiver checks before acting",
+   "bg": "dark",
+   "title": "Say yes to the duplicate",
+   "nodes": [
+    {
+     "id": "r",
+     "label": "Receiver checks",
+     "icon": "search",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "a",
+     "label": "Acknowledges",
+     "icon": "check",
+     "color": "teal",
+     "x": 1,
+     "y": 0,
+     "at": "acknowledges a duplicate",
+     "sub": "does not reject"
+    },
+    {
+     "id": "s",
+     "label": "Sender stops",
+     "icon": "circle-check",
+     "color": "purple",
+     "x": 2,
+     "y": 0,
+     "at": "the sender stops",
+     "state": "ok",
+     "state_at": "resending"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Remember that your own recovery",
+   "cols": [
+    {
+     "title": "Your recovery",
+     "icon": "wrench",
+     "color": "purple",
+     "sub": "creates duplicates",
+     "sub_at": "creates duplicates"
+    },
+    {
+     "title": "Batch resubmitted",
+     "icon": "repeat",
+     "color": "blue",
+     "at": "resubmits a batch",
+     "sub": "after a partial success",
+     "sub_at": "partial success"
+    },
+    {
+     "title": "Sent again",
+     "icon": "layers-2",
+     "color": "coral",
+     "at": "is sending some",
+     "sub": "for the second time",
+     "sub_at": "second time"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Last switch",
+   "title": "Switch four: the order flips",
+   "icon": "shuffle",
+   "bg": "blue",
+   "n": 5
+  },
+  {
+   "type": "code",
+   "from": "leave in one order and",
+   "bg": "dark",
+   "title": "Two updates, wrong order",
+   "file": "arrivals",
+   "code": [
+    {
+     "text": "WO-48812",
+     "at": "leave in one"
+    },
+    {
+     "text": "10:02:10  COMP    completed",
+     "at": "completed",
+     "state": "ok"
+    },
+    {
+     "text": "10:02:11  INPRG   in progress",
+     "at": "then in progress",
+     "state": "bad"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "Interface B applies both",
+   "bg": "light",
+   "title": "B applies both",
+   "nodes": [
+    {
+     "id": "c",
+     "label": "Completed",
+     "icon": "circle-check",
+     "color": "teal",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "i",
+     "label": "In progress",
+     "icon": "wrench",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": "in arrival order"
+    },
+    {
+     "id": "b",
+     "label": "Back on the job list",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "at": "a finished job",
+     "state": "bad",
+     "state_at": "engineer's list"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "Interface A carries the change",
+   "bg": "blue",
+   "title": "A: only newer wins",
+   "file": "receiver",
+   "code": [
+    {
+     "text": "stored    COMP   changed 10:02:07",
+     "at": "the change date"
+    },
+    {
+     "text": "incoming  INPRG  changed 10:01:55",
+     "at": "the receiver applies"
+    },
+    {
+     "text": "is it newer?  No",
+     "at": "only if",
+     "state": "bad"
+    },
+    {
+     "text": "keep COMP",
+     "at": "already holds",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "matrix",
+   "from": "There are three ways to",
+   "bg": "light",
+   "title": "Three ways to keep order",
+   "cols": [
+    "Gives you",
+    "Costs"
+   ],
+   "rows": [
+    {
+     "label": "Sequential queue",
+     "cells": [
+      "one at a time",
+      "throughput"
+     ],
+     "at": "A sequential queue"
+    },
+    {
+     "label": "Kafka, key per record",
+     "cells": [
+      "order per record",
+      "design work"
+     ],
+     "at": "Kafka keyed by"
+    },
+    {
+     "label": "Change-date check",
+     "cells": [
+      "stale ones dropped",
+      "one comparison"
+     ],
+     "at": "change-date check"
+    }
+   ],
+   "code_tag": "works on any transport",
+   "code_tag_at": "whatever the transport"
+  },
+  {
+   "type": "lines",
+   "from": "Use the third always",
+   "bg": "yellow",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "Always use the third",
+     "at": "Use the third",
+     "accent": 1
+    },
+    {
+     "text": "as a safety net",
+     "at": "safety net"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "One detail matters",
+   "bg": "dark",
+   "left": {
+    "title": "Manage's clock",
+    "icon": "clock",
+    "color": "teal",
+    "items": [
+     {
+      "text": "One clock for all",
+      "at": "the same clock",
+      "state": "ok"
+     },
+     {
+      "text": "The recorded change date",
+      "at": "Manage records",
+      "state": "ok"
+     }
+    ],
+    "at": "compare dates"
+   },
+   "right": {
+    "title": "The sender's laptop",
+    "icon": "laptop",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Do not trust it",
+      "at": "the sender's laptop",
+      "state": "bad"
+     }
+    ],
+    "at": "not the time"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "columns",
+   "from": "And where two updates can",
+   "cols": [
+    {
+     "title": "Same second",
+     "icon": "timer",
+     "color": "coral",
+     "sub": "a tie",
+     "sub_at": "same second"
+    },
+    {
+     "title": "Revision number",
+     "icon": "plus",
+     "color": "blue",
+     "at": "a revision number"
+    },
+    {
+     "title": "A winner",
+     "icon": "award",
+     "color": "teal",
+     "at": "a winner"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Generic pattern talks stop",
+   "title": "Patterns, in Maximo parts",
+   "icon": "boxes",
+   "bg": "purple",
+   "n": 6
+  },
+  {
+   "type": "lines",
+   "from": "Let's map each pattern to",
+   "bg": "dark",
+   "icon": "map",
+   "lines": [
+    {
+     "text": "Each pattern",
+     "at": "map each"
+    },
+    {
+     "text": "has a part in Manage",
+     "at": "the part",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Tell a partner something happened",
+   "bg": "light",
+   "title": "Tell, or ask for later",
+   "nodes": [
+    {
+     "id": "t",
+     "label": "Something happened",
+     "icon": "bell",
+     "color": "yellow",
+     "x": 0,
+     "y": -0.6,
+     "at": 0
+    },
+    {
+     "id": "p",
+     "label": "Publish channel",
+     "icon": "upload",
+     "color": "blue",
+     "x": 1,
+     "y": -0.6,
+     "at": "a publish channel"
+    },
+    {
+     "id": "f",
+     "label": "Event filter",
+     "icon": "filter",
+     "color": "teal",
+     "x": 2,
+     "y": -0.6,
+     "at": "an event filter"
+    },
+    {
+     "id": "a",
+     "label": "Do this, later",
+     "icon": "hourglass",
+     "color": "yellow",
+     "x": 0,
+     "y": 0.6,
+     "at": "Ask Manage"
+    },
+    {
+     "id": "e",
+     "label": "Enterprise service",
+     "icon": "download",
+     "color": "purple",
+     "x": 1,
+     "y": 0.6,
+     "at": "an enterprise service"
+    },
+    {
+     "id": "q",
+     "label": "Inbound queue",
+     "icon": "list-checks",
+     "color": "teal",
+     "x": 2,
+     "y": 0.6,
+     "at": "an inbound queue"
+    }
+   ],
+   "links": [
+    {
+     "from": "t",
+     "to": "p"
+    },
+    {
+     "from": "p",
+     "to": "f"
+    },
+    {
+     "from": "a",
+     "to": "e"
+    },
+    {
+     "from": "e",
+     "to": "q"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Ask and wait for an",
+   "bg": "dark",
+   "left": {
+    "title": "Inbound",
+    "icon": "download",
+    "color": "blue",
+    "items": [
+     {
+      "text": "REST API",
+      "at": "the REST API",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Outbound",
+    "icon": "upload",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Invocation channel",
+      "at": "an invocation channel",
+      "state": "ok"
+     }
+    ],
+    "at": "an invocation"
+   },
+   "vs": "/"
+  },
+  {
+   "type": "grid",
+   "from": "Move a batch: a file",
+   "bg": "light",
+   "title": "Batches and streams",
+   "items": [
+    {
+     "label": "File import",
+     "icon": "file-spreadsheet",
+     "at": "a file import",
+     "color": "blue"
+    },
+    {
+     "label": "Preview",
+     "icon": "eye",
+     "at": "with preview",
+     "color": "teal"
+    },
+    {
+     "label": "Error file",
+     "icon": "file-text",
+     "at": "an error file",
+     "color": "coral"
+    },
+    {
+     "label": "Kafka stream",
+     "icon": "activity",
+     "at": "stream high volumes",
+     "color": "purple",
+     "sub": "keyed by record"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Interface tables still exist in",
+   "media": "media/pixabay_1834406.jpg",
+   "lines": [
+    {
+     "text": "Interface tables",
+     "at": "Interface tables"
+    },
+    {
+     "text": "still exist",
+     "at": "still exist",
+     "accent": 1
+    },
+    {
+     "text": "for database-only partners",
+     "at": "can only read"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "On Maximo Application Suite 9",
+   "bg": "dark",
+   "title": "The database is behind the cluster",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Partner",
+     "icon": "building",
+     "color": "yellow",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "s",
+     "label": "Security design",
+     "icon": "shield",
+     "color": "coral",
+     "x": 1,
+     "y": 0,
+     "at": "outside access",
+     "state": "wait",
+     "state_at": "security design"
+    },
+    {
+     "id": "c",
+     "label": "Cluster",
+     "icon": "server",
+     "color": "blue",
+     "x": 2,
+     "y": 0,
+     "at": "behind the cluster"
+    },
+    {
+     "id": "d",
+     "label": "Database",
+     "icon": "database",
+     "color": "teal",
+     "x": 3,
+     "y": 0,
+     "at": "the database"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Keep them where they already",
+   "bg": "light",
+   "left": {
+    "title": "Existing ones",
+    "icon": "table-2",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Keep them",
+      "at": "Keep them",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "New ones",
+    "icon": "plus",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Don't start",
+      "at": "start new ones",
+      "state": "bad"
+     }
+    ],
+    "at": "don't start"
+   },
+   "vs": "but"
+  },
+  {
+   "type": "chapter",
+   "from": "Kafka turns up in Maximo",
+   "title": "Kafka: two jobs",
+   "icon": "activity",
+   "bg": "blue",
+   "n": 7
+  },
+  {
+   "type": "lines",
+   "from": "and mixing them causes most",
+   "bg": "coral",
+   "icon": "shuffle",
+   "lines": [
+    {
+     "text": "Two jobs, mixed:",
+     "at": "mixing them"
+    },
+    {
+     "text": "most of the trouble",
+     "at": "most of the",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "In the first job, Kafka",
+   "bg": "light",
+   "title": "Job one: behind the queues",
+   "nodes": [
+    {
+     "id": "m",
+     "label": "Manage's messages",
+     "icon": "mail",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": "integration framework's"
+    },
+    {
+     "id": "k",
+     "label": "Kafka",
+     "icon": "activity",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "at": 0,
+     "sub": "queue provider",
+     "state": "ok",
+     "state_at": "provider behind"
+    },
+    {
+     "id": "c",
+     "label": "Manage's cron tasks",
+     "icon": "clock",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "cron tasks",
+     "state": "ok",
+     "state_at": "tasks"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "In the second, it's a",
+   "title": "Job two: company backbone",
+   "cols": [
+    {
+     "title": "Event backbone",
+     "icon": "network",
+     "color": "purple",
+     "sub": "company-wide",
+     "sub_at": "company-wide"
+    },
+    {
+     "title": "Many publish",
+     "icon": "upload",
+     "color": "blue",
+     "at": "many systems publish"
+    },
+    {
+     "title": "Many subscribe",
+     "icon": "download",
+     "color": "teal",
+     "at": "subscribe"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Give the two jobs separate",
+   "bg": "dark",
+   "title": "Keep the two jobs apart",
+   "items": [
+    {
+     "label": "Topics",
+     "icon": "list-checks",
+     "at": "separate topics"
+    },
+    {
+     "label": "Owners",
+     "icon": "user",
+     "at": "separate owners"
+    },
+    {
+     "label": "Retention",
+     "icon": "hourglass",
+     "at": "separate retention"
+    },
+    {
+     "label": "Sharing a cluster is fine",
+     "icon": "server",
+     "at": "share a cluster"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Now the clock",
+   "media": "media/pixabay_v7549.mp4",
+   "lines": [
+    {
+     "text": "The clock",
+     "at": "the clock"
+    },
+    {
+     "text": "Processed messages stay",
+     "at": "delete Kafka messages",
+     "accent": 1
+    },
+    {
+     "text": "says IBM",
+     "at": "after processing"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "They leave when the topic's",
+   "bg": "purple",
+   "icon": "hourglass",
+   "lines": [
+    {
+     "text": "Retention runs out:",
+     "at": "retention runs"
+    },
+    {
+     "text": "gone, read or not",
+     "at": "read or not",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "So picture a consumer stopped",
+   "bg": "light",
+   "title": "A consumer stops on Friday",
+   "nodes": [
+    {
+     "id": "c",
+     "label": "Consumer stops",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "x": 0,
+     "y": 0,
+     "at": "consumer stopped",
+     "sub": "Friday evening"
+    },
+    {
+     "id": "r",
+     "label": "72-hour retention",
+     "icon": "hourglass",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "at": "seventy-two hour"
+    },
+    {
+     "id": "m",
+     "label": "Monday night",
+     "icon": "clock",
+     "color": "yellow",
+     "x": 2,
+     "y": 0,
+     "at": "By Monday night"
+    },
+    {
+     "id": "g",
+     "label": "Oldest go first",
+     "icon": "trash-2",
+     "color": "coral",
+     "x": 3,
+     "y": 0,
+     "at": "oldest unread messages",
+     "sub": "unread",
+     "state": "bad",
+     "state_at": "to disappear"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "checks",
+   "from": "No error, no dead-letter queue",
+   "bg": "dark",
+   "title": "What you will see",
+   "items": [
+    {
+     "label": "No error",
+     "icon": "triangle-alert",
+     "at": "No error",
+     "state": "bad"
+    },
+    {
+     "label": "No dead-letter queue",
+     "icon": "archive",
+     "at": "no dead-letter",
+     "state": "bad"
+    },
+    {
+     "label": "Nothing to reprocess",
+     "icon": "repeat",
+     "at": "nothing to reprocess",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Kafka doesn't delete your message",
+   "bg": "coral",
+   "icon": "activity",
+   "lines": [
+    {
+     "text": "Not deleted when read",
+     "at": "delete"
+    },
+    {
+     "text": "It forgets",
+     "at": "It forgets",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "Watch the race",
+   "bg": "light",
+   "title": "Lag against a 72-hour clock",
+   "max": 72,
+   "items": [
+    {
+     "label": "Saturday afternoon",
+     "value": 20,
+     "at": "By Saturday",
+     "color": "teal",
+     "unit": " h"
+    },
+    {
+     "label": "Sunday afternoon",
+     "value": 44,
+     "at": "By Sunday",
+     "color": "yellow",
+     "unit": " h"
+    },
+    {
+     "label": "Monday evening",
+     "value": 70,
+     "at": "By Monday",
+     "color": "coral",
+     "unit": " h"
+    },
+    {
+     "label": "Retention",
+     "value": 72,
+     "at": "two hours left",
+     "color": "purple",
+     "unit": " h"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "An alert at half the",
+   "bg": "dark",
+   "title": "Alert at half the retention",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "Alert at 36 hours",
+     "icon": "bell",
+     "color": "yellow",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "s",
+     "label": "Sunday morning",
+     "icon": "clock",
+     "color": "teal",
+     "x": 1,
+     "y": 0,
+     "at": "on Sunday",
+     "state": "ok",
+     "state_at": "morning"
+    },
+    {
+     "id": "d",
+     "label": "1.5 days to act",
+     "icon": "wrench",
+     "color": "blue",
+     "x": 2,
+     "y": 0,
+     "at": "a day and"
+    },
+    {
+     "id": "v",
+     "label": "First message gone",
+     "icon": "trash-2",
+     "color": "coral",
+     "x": 3,
+     "y": 0,
+     "at": "first message",
+     "state": "bad",
+     "state_at": "vanished"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "code",
+   "from": "The Kafka consumer-groups command",
+   "bg": "blue",
+   "title": "Watch the lag",
+   "file": "terminal",
+   "code": [
+    {
+     "text": "$ kafka-consumer-groups.sh",
+     "at": "The Kafka"
+    },
+    {
+     "text": "    --describe --group maximo",
+     "at": "with describe"
+    },
+    {
+     "text": "PARTITION   LAG",
+     "at": "shows the lag"
+    },
+    {
+     "text": "0           1204",
+     "at": "every partition",
+     "state": "bad"
+    },
+    {
+     "text": "1            987",
+     "at": "every partition",
+     "state": "bad"
+    }
+   ],
+   "note": "Also a metric: alert on it",
+   "note_at": "most providers",
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "So set retention longer than",
+   "bg": "light",
+   "title": "Retention with margin",
+   "nodes": [
+    {
+     "id": "o",
+     "label": "Longest outage",
+     "icon": "plug",
+     "color": "coral",
+     "x": 0,
+     "y": 0,
+     "at": "longest credible"
+    },
+    {
+     "id": "m",
+     "label": "+ margin",
+     "icon": "plus",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": "with margin"
+    },
+    {
+     "id": "r",
+     "label": "Retention",
+     "icon": "hourglass",
+     "color": "purple",
+     "x": 2,
+     "y": 0,
+     "at": "set retention"
+    },
+    {
+     "id": "a",
+     "label": "Alert at half",
+     "icon": "bell",
+     "color": "teal",
+     "x": 3,
+     "y": 0,
+     "at": "Alert on lag",
+     "state": "ok",
+     "state_at": "half the"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Match Manage's message size",
+   "bg": "dark",
+   "title": "Settings that must match",
+   "items": [
+    {
+     "label": "Manage's message size",
+     "icon": "mail",
+     "at": "message size"
+    },
+    {
+     "label": "The broker's limit",
+     "icon": "server",
+     "at": "broker's limit"
+    },
+    {
+     "label": "Compatible provider",
+     "icon": "plug",
+     "at": "a provider compatible"
+    },
+    {
+     "label": "Documented client level",
+     "icon": "book-open",
+     "at": "client level"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "And know where the data",
+   "bg": "sky",
+   "kicker": "After a disaster",
+   "text": "Where does the data live?",
+   "text_at": "the data"
+  },
+  {
+   "type": "flow",
+   "from": "Microsoft's guidance for Azure notes",
+   "bg": "light",
+   "title": "Microsoft's guidance for Azure",
+   "nodes": [
+    {
+     "id": "s",
+     "label": "Maximo Application Suite",
+     "icon": "layers",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "k",
+     "label": "Kafka endpoint",
+     "icon": "activity",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "at": "Azure notes"
+    },
+    {
+     "id": "e",
+     "label": "Event Hubs",
+     "icon": "cloud",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "at": "Event Hubs",
+     "sub": "not supported here",
+     "state": "bad",
+     "state_at": "supported"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "and that data in the",
+   "cols": [
+    {
+     "title": "In-cluster Kafka",
+     "icon": "server",
+     "color": "blue",
+     "sub": "the default",
+     "sub_at": "the default"
+    },
+    {
+     "title": "Disaster",
+     "icon": "flame",
+     "color": "yellow",
+     "at": "is likely lost"
+    },
+    {
+     "title": "Data likely lost",
+     "icon": "trash-2",
+     "color": "coral",
+     "at": "lost in a"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "One more pattern",
+   "title": "Publish without the noise",
+   "icon": "filter",
+   "bg": "teal",
+   "n": 8
+  },
+  {
+   "type": "photo",
+   "from": "it turns quiet interfaces into",
+   "media": "media/pixabay_1137648.jpg",
+   "lines": [
+    {
+     "text": "Quiet interfaces",
+     "at": "quiet interfaces"
+    },
+    {
+     "text": "turn noisy",
+     "at": "noisy ones",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "A publish channel fires on",
+   "bg": "light",
+   "title": "Every save",
+   "nodes": [
+    {
+     "id": "s",
+     "label": "Any save",
+     "icon": "pencil",
+     "color": "yellow",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "c",
+     "label": "Publish channel",
+     "icon": "upload",
+     "color": "blue",
+     "x": 1,
+     "y": 0,
+     "at": "every save"
+    },
+    {
+     "id": "m",
+     "label": "A message",
+     "icon": "mail",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "at": "unless you tell"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "In a synthetic estate, a",
+   "bg": "purple",
+   "title": "One work order channel",
+   "items": [
+    {
+     "value": "48000",
+     "label": "messages a day",
+     "at": "forty-eight thousand",
+     "accent": 1
+    }
+   ],
+   "code_tag": "every edit counted as a change",
+   "code_tag_at": "every edit",
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "The partner only needed status",
+   "bg": "dark",
+   "title": "Filter at the source",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "48,000 a day",
+     "icon": "mail",
+     "color": "coral",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "f",
+     "label": "Event filter",
+     "icon": "filter",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": "An event filter",
+     "sub": "status changes only"
+    },
+    {
+     "id": "b",
+     "label": "About 3,000 a day",
+     "icon": "mail",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "three thousand",
+     "sub": "1 in 16",
+     "state": "ok",
+     "state_at": "in sixteen"
+    },
+    {
+     "id": "n",
+     "label": "Backlog gone",
+     "icon": "circle-check",
+     "color": "blue",
+     "x": 3,
+     "y": 0,
+     "at": "overnight backlog"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "code",
+   "from": "Use a processing rule or",
+   "bg": "blue",
+   "title": "Skip what nobody needs",
+   "file": "event filter script",
+   "code": [
+    {
+     "text": "# script on the publish channel",
+     "at": "processing rule"
+    },
+    {
+     "text": "changed = (mbo.isModified(\"STATUS\") or",
+     "at": "automation script"
+    },
+    {
+     "text": "           mbo.isModified(\"SCHEDFINISH\"))",
+     "at": "on the channel"
+    },
+    {
+     "text": "if not changed:",
+     "at": "skips the message"
+    },
+    {
+     "text": "    evalresult = True   # skip",
+     "at": "unless the fields",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "It's cheaper than any amount",
+   "bg": "yellow",
+   "icon": "filter",
+   "lines": [
+    {
+     "text": "Filter first",
+     "at": "cheaper than",
+     "accent": 1
+    },
+    {
+     "text": "Tune downstream last",
+     "at": "tuning downstream"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Trim the payload while you're",
+   "bg": "light",
+   "left": {
+    "title": "Send",
+    "icon": "upload",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Status",
+      "at": "a status",
+      "state": "ok"
+     },
+     {
+      "text": "Finish date",
+      "at": "a finish date",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Leave out",
+    "icon": "trash-2",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Long description",
+      "at": "long description",
+      "state": "bad"
+     },
+     {
+      "text": "Every log entry",
+      "at": "every log entry",
+      "state": "bad"
+     },
+     {
+      "text": "Full task list",
+      "at": "full task list",
+      "state": "bad"
+     }
+    ],
+    "at": "doesn't need"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "columns",
+   "from": "Smaller messages queue faster",
+   "cols": [
+    {
+     "title": "Queue faster",
+     "icon": "zap",
+     "color": "blue"
+    },
+    {
+     "title": "Under the limit",
+     "icon": "gauge",
+     "color": "teal",
+     "at": "they stay under",
+     "sub": "the broker's size limit",
+     "sub_at": "broker's size"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "Wouldn't a nightly full extract",
+   "bg": "sky",
+   "text": "Is a nightly full extract simpler?",
+   "text_at": "nightly full"
+  },
+  {
+   "type": "compare",
+   "from": "For reporting, often yes",
+   "bg": "dark",
+   "left": {
+    "title": "Reporting",
+    "icon": "chart-column",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Often yes",
+      "at": "often yes",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Operations",
+    "icon": "wrench",
+    "color": "coral",
+    "items": [
+     {
+      "text": "No",
+      "at": "operations no",
+      "state": "bad"
+     }
+    ],
+    "at": "For operations"
+   },
+   "vs": "but"
+  },
+  {
+   "type": "flow",
+   "from": "A contractor working from last",
+   "bg": "light",
+   "title": "Yesterday's list",
+   "nodes": [
+    {
+     "id": "l",
+     "label": "Last night's list",
+     "icon": "clipboard-list",
+     "color": "yellow",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "e",
+     "label": "Engineer sent",
+     "icon": "truck",
+     "color": "blue",
+     "x": 1,
+     "y": 0,
+     "at": "dispatches engineers"
+    },
+    {
+     "id": "j",
+     "label": "Job already closed",
+     "icon": "x",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "at": "jobs that closed",
+     "sub": "this morning",
+     "state": "bad",
+     "state_at": "this morning"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Match the pattern to how",
+   "media": "media/pixabay_650753.jpg",
+   "lines": [
+    {
+     "text": "How fresh",
+     "at": "how fresh",
+     "accent": 1
+    },
+    {
+     "text": "must the data be?",
+     "at": "decisions need"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "The rig isn't a metaphor",
+   "title": "Run the rig every month",
+   "icon": "gauge",
+   "bg": "blue",
+   "n": 9
+  },
+  {
+   "type": "lines",
+   "from": "You can run it in",
+   "bg": "yellow",
+   "icon": "timer",
+   "lines": [
+    {
+     "text": "In a test environment",
+     "at": "You can run"
+    },
+    {
+     "text": "One hour",
+     "at": "in one hour",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Point the endpoint at a",
+   "bg": "light",
+   "title": "Partner down",
+   "nodes": [
+    {
+     "id": "c",
+     "label": "Closed port",
+     "icon": "plug",
+     "color": "coral",
+     "x": 0,
+     "y": 0,
+     "at": "a closed port",
+     "sub": "15 minutes"
+    },
+    {
+     "id": "q",
+     "label": "The queue holds",
+     "icon": "list-checks",
+     "color": "blue",
+     "x": 1,
+     "y": 0,
+     "at": "the queue holds",
+     "state": "ok",
+     "state_at": "holds"
+    },
+    {
+     "id": "a",
+     "label": "The alert fires",
+     "icon": "bell",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "depth alert",
+     "state": "ok",
+     "state_at": "fires"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Send one record with a",
+   "title": "Bad message",
+   "cols": [
+    {
+     "title": "Control character",
+     "icon": "code",
+     "color": "coral"
+    },
+    {
+     "title": "Set aside",
+     "icon": "archive",
+     "color": "purple",
+     "at": "set aside"
+    },
+    {
+     "title": "The rest flows",
+     "icon": "arrow-right",
+     "color": "teal",
+     "at": "the rest flow"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Resubmit a message that was",
+   "bg": "dark",
+   "title": "Duplicate",
+   "items": [
+    {
+     "label": "Processed message",
+     "icon": "circle-check",
+     "at": "Resubmit a",
+     "color": "blue"
+    },
+    {
+     "label": "Sent again",
+     "icon": "repeat",
+     "at": "already processed",
+     "color": "yellow"
+    },
+    {
+     "label": "Partner ignores it",
+     "icon": "archive",
+     "at": "partner ignores",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "Send two updates with swapped",
+   "bg": "blue",
+   "title": "Order flip",
+   "file": "test",
+   "code": [
+    {
+     "text": "update 1   changed 10:05",
+     "at": "two updates"
+    },
+    {
+     "text": "update 2   changed 10:01",
+     "at": "swapped change dates"
+    },
+    {
+     "text": "update 2:  older, dropped",
+     "at": "older one is",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "cycle",
+   "from": "Four switches, one hour",
+   "bg": "dark",
+   "title": "Make it a habit",
+   "center": "The rig",
+   "center_icon": "gauge",
+   "items": [
+    {
+     "label": "Four switches",
+     "icon": "settings",
+     "at": "Four switches",
+     "color": "coral"
+    },
+    {
+     "label": "One hour",
+     "icon": "timer",
+     "at": "one hour",
+     "color": "yellow"
+    },
+    {
+     "label": "Every month",
+     "icon": "calendar",
+     "at": "every month",
+     "color": "blue"
+    },
+    {
+     "label": "After every update",
+     "icon": "download",
+     "at": "Manage update",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "So what does interface B",
+   "title": "Fixing interface B",
+   "icon": "wrench",
+   "bg": "teal",
+   "n": 10
+  },
+  {
+   "type": "lines",
+   "from": "Four changes, none of them",
+   "bg": "yellow",
+   "icon": "hammer",
+   "lines": [
+    {
+     "text": "Four changes",
+     "at": "Four changes",
+     "accent": 1
+    },
+    {
+     "text": "None heroic",
+     "at": "none of them"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Manage pushes status changes to",
+   "bg": "light",
+   "title": "Change one: push",
+   "nodes": [
+    {
+     "id": "m",
+     "label": "Manage",
+     "icon": "settings",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "p",
+     "label": "Filtered publish channel",
+     "icon": "filter",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "at": "filtered publish channel"
+    },
+    {
+     "id": "c",
+     "label": "Contractor",
+     "icon": "truck",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "news arrives",
+     "sub": "in seconds",
+     "state": "ok",
+     "state_at": "in seconds"
+    }
+   ],
+   "code_tag": "not on the next poll",
+   "code_tag_at": "next poll"
+  },
+  {
+   "type": "columns",
+   "from": "The contractor still pulls",
+   "title": "Change two: a smaller pull",
+   "cols": [
+    {
+     "title": "Every 15 min",
+     "icon": "timer",
+     "color": "blue",
+     "at": "every fifteen"
+    },
+    {
+     "title": "Only changes",
+     "icon": "git-compare",
+     "color": "purple",
+     "at": "only what changed",
+     "sub": "since the last good run",
+     "sub_at": "last successful"
+    },
+    {
+     "title": "Safety net",
+     "icon": "shield-check",
+     "color": "teal",
+     "at": "a safety net"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Its updates come back through",
+   "bg": "dark",
+   "title": "Change three: a safe way in",
+   "nodes": [
+    {
+     "id": "u",
+     "label": "Updates",
+     "icon": "wrench",
+     "color": "yellow",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "s",
+     "label": "Queued enterprise service",
+     "icon": "list-checks",
+     "color": "blue",
+     "x": 1,
+     "y": 0,
+     "at": "queued enterprise service"
+    },
+    {
+     "id": "k",
+     "label": "Reference + change date",
+     "icon": "key",
+     "color": "purple",
+     "x": 2,
+     "y": 0,
+     "at": "with a reference"
+    },
+    {
+     "id": "d",
+     "label": "Stale ones dropped",
+     "icon": "filter",
+     "color": "teal",
+     "x": 3,
+     "y": 0,
+     "at": "so duplicates",
+     "sub": "and duplicates",
+     "state": "ok",
+     "state_at": "are dropped"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "And the interface gets a",
+   "bg": "light",
+   "left": {
+    "title": "Your owner",
+    "icon": "user",
+    "color": "blue",
+    "items": [
+     {
+      "text": "A name",
+      "at": "a named",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Partner owner",
+    "icon": "user",
+    "color": "purple",
+    "items": [
+     {
+      "text": "A name",
+      "at": "both sides",
+      "state": "ok"
+     }
+    ],
+    "at": "owner on"
+   },
+   "vs": "+"
+  },
+  {
+   "type": "columns",
+   "from": "In the synthetic version of",
+   "title": "Interface B, after the fix",
+   "cols": [
+    {
+     "title": "Weekly ticket",
+     "icon": "bell",
+     "color": "blue",
+     "sub": "stopped",
+     "sub_at": "ticket stopped",
+     "ok": 1,
+     "ok_at": "stopped"
+    },
+    {
+     "title": "40 seconds of load",
+     "icon": "gauge",
+     "color": "teal",
+     "at": "forty seconds",
+     "sub": "every minute: gone",
+     "sub_at": "every minute",
+     "ok": 1,
+     "ok_at": "every day"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "chapter",
+   "from": "Back to the rig",
+   "title": "Back to the rig",
+   "icon": "gauge",
+   "bg": "purple",
+   "n": 11
+  },
+  {
+   "type": "grid",
+   "from": "a queue holds it and",
+   "bg": "light",
+   "title": "What held",
+   "items": [
+    {
+     "label": "Partner down",
+     "icon": "plug",
+     "at": 0,
+     "color": "coral",
+     "sub": "a queue and retries",
+     "state": "ok",
+     "state_at": "patient"
+    },
+    {
+     "label": "Bad message",
+     "icon": "mail",
+     "at": "Bad message",
+     "color": "yellow",
+     "sub": "send less, set aside fast"
+    },
+    {
+     "label": "Duplicate",
+     "icon": "layers-2",
+     "at": "Duplicate",
+     "color": "purple",
+     "sub": "a key, checked",
+     "state": "ok",
+     "state_at": "receiver checks"
+    },
+    {
+     "label": "Order flip",
+     "icon": "shuffle",
+     "at": "Order flip",
+     "color": "blue",
+     "sub": "compare change dates"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "And with Kafka, retention is",
+   "cols": [
+    {
+     "title": "Retention",
+     "icon": "hourglass",
+     "color": "coral",
+     "sub": "is a deadline",
+     "sub_at": "a deadline"
+    },
+    {
+     "title": "Alert on lag",
+     "icon": "bell",
+     "color": "teal",
+     "at": "alert on lag",
+     "sub": "long before it",
+     "sub_at": "long before"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Interface A wasn't lucky",
+   "bg": "dark",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "Not lucky",
+     "at": "wasn't lucky"
+    },
+    {
+     "text": "Designed for the bad day",
+     "at": "It was designed",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Next time: a four-year-old",
+   "media": "media/pixabay_618726.jpg",
+   "lines": [
+    {
+     "text": "A 4-year-old API key",
+     "at": "four-year-old",
+     "accent": 1
+    },
+    {
+     "text": "Still working",
+     "at": "still working"
+    },
+    {
+     "text": "Nobody knows whose",
+     "at": "nobody can say"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Secure data exchange",
+   "bg": "blue",
+   "icon": "lock",
+   "lines": [
+    {
+     "text": "Next: secure exchange",
+     "at": "Secure data",
+     "accent": 1
+    },
+    {
+     "text": "AI presenter and voice",
+     "at": "presenter and voice"
+    },
+    {
+     "text": "Every example is synthetic",
+     "at": "every example"
+    },
+    {
+     "text": "Test it yourself",
+     "at": "every pattern"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "Integration patterns that hold up",
+   "next": "Secure data exchange for Maximo Application Suite 9"
+  }
+ ]
+}

@@ -1,0 +1,3353 @@
+{
+ "title": "Sizing Maximo Application Suite 9.2 on AWS: Storage, IOPS, Quotas and Cost",
+ "next": "Maximo Application Suite 9 Integration",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "The method",
+   "scene": 11
+  },
+  {
+   "title": "Workers on AWS",
+   "scene": 24
+  },
+  {
+   "title": "Storage thresholds",
+   "scene": 39
+  },
+  {
+   "title": "Instance limits",
+   "scene": 60
+  },
+  {
+   "title": "Quotas",
+   "scene": 73
+  },
+  {
+   "title": "The cost dial",
+   "scene": 83
+  },
+  {
+   "title": "Backups and growth",
+   "scene": 95
+  },
+  {
+   "title": "Prove it",
+   "scene": 107
+  },
+  {
+   "title": "Four takeaways",
+   "scene": 114
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "Sizing Maximo Application Suite 9.2 on AWS",
+   "sub": "Storage, IOPS, quotas and cost",
+   "sub_at": "fifty gigabytes",
+   "kicker": "Sizing",
+   "icon": "hard-drive",
+   "media": "media/pixabay_4318169.jpg"
+  },
+  {
+   "type": "metric",
+   "from": "Month-end needed seven thousand",
+   "bg": "dark",
+   "items": [
+    {
+     "value": "7,800",
+     "unit": "IOPS",
+     "label": "needed at month-end",
+     "at": "seven thousand eight"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "The database volume delivered three thousand",
+   "bg": "light",
+   "title": "The volume could not keep up",
+   "nodes": [
+    {
+     "id": "n",
+     "label": "Month-end",
+     "icon": "calendar",
+     "color": "blue",
+     "x": 0.0,
+     "y": 0.0,
+     "at": 0,
+     "sub": "needs 7,800 IOPS"
+    },
+    {
+     "id": "d",
+     "label": "Volume",
+     "icon": "hard-drive",
+     "color": "coral",
+     "x": 1.0,
+     "y": 0.0,
+     "at": "delivered three thousand",
+     "sub": "gives 3,000 IOPS",
+     "state": "bad",
+     "state_at": "three thousand"
+    },
+    {
+     "id": "l",
+     "label": "No way up",
+     "icon": "lock",
+     "color": "navy",
+     "x": 2.0,
+     "y": 0.0,
+     "at": "and it could",
+     "sub": "cannot be raised"
+    }
+   ],
+   "links": [
+    {
+     "from": "n",
+     "to": "d"
+    },
+    {
+     "from": "d",
+     "to": "l"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "I'm Mark, an AI-generated presenter",
+   "bg": "teal",
+   "icon": "headphones",
+   "lines": [
+    {
+     "text": "I'm Mark.",
+     "at": "I'm Mark"
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "AI-generated presenter",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "On AWS, the cores are rarely",
+   "media": "media/pixabay_2476783.jpg",
+   "lines": [
+    {
+     "text": "Cores on AWS:",
+     "at": "On AWS"
+    },
+    {
+     "text": "rarely the hard part",
+     "at": "rarely the hard",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Storage thresholds, account quotas and",
+   "cols": [
+    {
+     "title": "Storage thresholds",
+     "icon": "hard-drive",
+     "color": "blue"
+    },
+    {
+     "title": "Account quotas",
+     "icon": "lock",
+     "color": "purple",
+     "at": "account quotas"
+    },
+    {
+     "title": "Pricing model",
+     "icon": "scale",
+     "color": "coral",
+     "at": "the pricing model"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Storage, IOPS, quotas and cost",
+   "bg": "dark",
+   "title": "Same estate, four questions",
+   "items": [
+    {
+     "label": "Storage",
+     "icon": "database",
+     "color": "blue",
+     "at": "Storage"
+    },
+    {
+     "label": "IOPS",
+     "icon": "gauge",
+     "color": "teal",
+     "at": "IOPS"
+    },
+    {
+     "label": "Quotas",
+     "icon": "lock",
+     "color": "purple",
+     "at": "quotas"
+    },
+    {
+     "label": "Cost",
+     "icon": "scale",
+     "color": "coral",
+     "at": "cost"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "A one-minute recap of the method",
+   "bg": "light",
+   "title": "The route",
+   "items": [
+    {
+     "label": "The method",
+     "icon": "timer",
+     "color": "blue",
+     "at": "one-minute recap"
+    },
+    {
+     "label": "Workers on AWS",
+     "icon": "server",
+     "color": "teal",
+     "at": "then workers"
+    },
+    {
+     "label": "Storage thresholds",
+     "icon": "hard-drive",
+     "color": "coral",
+     "at": "the storage thresholds"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "instance limits, quotas, the cost dial",
+   "cols": [
+    {
+     "title": "Instance limits",
+     "icon": "cpu",
+     "color": "navy"
+    },
+    {
+     "title": "Quotas",
+     "icon": "lock",
+     "color": "purple",
+     "at": "quotas"
+    },
+    {
+     "title": "Cost dial",
+     "icon": "gauge",
+     "color": "yellow",
+     "at": "the cost dial"
+    },
+    {
+     "title": "Backups and growth",
+     "icon": "trending-up",
+     "color": "teal",
+     "at": "backups and growth"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "and the load test that proves",
+   "bg": "coral",
+   "icon": "clipboard-check",
+   "lines": [
+    {
+     "text": "The load test",
+     "at": "load test"
+    },
+    {
+     "text": "proves it",
+     "at": "proves it",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "The method does not change",
+   "title": "The method",
+   "icon": "gauge",
+   "bg": "blue",
+   "n": 1
+  },
+  {
+   "type": "metric",
+   "from": "Measure four weeks including a month-end",
+   "bg": "dark",
+   "title": "What to measure",
+   "items": [
+    {
+     "value": "4",
+     "unit": "weeks",
+     "label": "including a month-end",
+     "at": "four weeks"
+    },
+    {
+     "value": "15",
+     "unit": "minutes",
+     "label": "between samples",
+     "at": "fifteen-minute"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "In this synthetic estate the heat",
+   "media": "media/pixabay_1255953.jpg",
+   "lines": [
+    {
+     "text": "The heat calendar:",
+     "at": "the heat calendar"
+    },
+    {
+     "text": "same story every month",
+     "at": "the same story",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "columns",
+   "from": "warm weekday mornings, and a red",
+   "cols": [
+    {
+     "title": "Weekday mornings",
+     "icon": "thermometer",
+     "color": "yellow",
+     "sub": "warm",
+     "sub_at": "weekday"
+    },
+    {
+     "title": "Last 3 working days",
+     "icon": "flame",
+     "color": "coral",
+     "at": "and a red band",
+     "sub": "red band",
+     "sub_at": "last three working"
+    },
+    {
+     "title": "520 users",
+     "icon": "users",
+     "color": "navy",
+     "at": "peaking at",
+     "sub": "at the same time",
+     "sub_at": "concurrent users"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "Capture the database's own load",
+   "bg": "light",
+   "title": "Capture the database load too",
+   "nodes": [
+    {
+     "id": "d",
+     "label": "Database",
+     "icon": "database",
+     "color": "blue",
+     "x": 0.0,
+     "y": 0.0,
+     "at": "the database's own",
+     "sub": "same four weeks"
+    },
+    {
+     "id": "o",
+     "label": "Operations per second",
+     "icon": "gauge",
+     "color": "teal",
+     "x": 1.0,
+     "y": -0.5,
+     "at": "operations per second"
+    },
+    {
+     "id": "t",
+     "label": "Throughput",
+     "icon": "chart-line",
+     "color": "purple",
+     "x": 1.0,
+     "y": 0.5,
+     "at": "and throughput"
+    }
+   ],
+   "links": [
+    {
+     "from": "d",
+     "to": "o"
+    },
+    {
+     "from": "d",
+     "to": "t"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "from the database's monitoring views",
+   "left": {
+    "title": "Monitoring views",
+    "icon": "monitor",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Inside the database",
+      "at": "monitoring views"
+     }
+    ]
+   },
+   "right": {
+    "title": "Storage layer",
+    "icon": "hard-drive",
+    "color": "teal",
+    "at": "or from the storage",
+    "items": [
+     {
+      "text": "Below the database",
+      "at": "storage layer"
+     }
+    ]
+   },
+   "vs": "or"
+  },
+  {
+   "type": "lines",
+   "from": "at the same fifteen-minute resolution",
+   "bg": "dark",
+   "icon": "chart-line",
+   "lines": [
+    {
+     "text": "Every 15 minutes",
+     "at": "the same fifteen-minute"
+    },
+    {
+     "text": "so the peaks line up",
+     "at": "so compute and storage",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "From the previous video: five hundred",
+   "bg": "light",
+   "title": "The compute answer",
+   "items": [
+    {
+     "label": "520 peak users",
+     "icon": "users",
+     "color": "blue",
+     "at": "five hundred and twenty"
+    },
+    {
+     "label": "19 Manage pods",
+     "icon": "boxes",
+     "color": "teal",
+     "at": "nineteen Manage pods"
+    },
+    {
+     "label": "73 cores",
+     "icon": "cpu",
+     "color": "purple",
+     "at": "seventy-three cores"
+    }
+   ],
+   "climb": true,
+   "illustrative": true
+  },
+  {
+   "type": "metric",
+   "from": "six worker nodes of sixteen cores",
+   "bg": "blue",
+   "title": "Worker nodes",
+   "items": [
+    {
+     "value": "6",
+     "label": "nodes of 16 cores",
+     "at": "six worker nodes"
+    },
+    {
+     "value": "9",
+     "label": "to survive losing a zone",
+     "at": "and nine to survive"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "Now we put that on AWS",
+   "media": "media/pixabay_1044172.jpg",
+   "lines": [
+    {
+     "text": "Now on AWS",
+     "at": "Now we put"
+    },
+    {
+     "text": "Same pods",
+     "at": "same pods"
+    },
+    {
+     "text": "Different bill",
+     "at": "different bill",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "And three AWS-specific details can each",
+   "bg": "coral",
+   "icon": "triangle-alert",
+   "lines": [
+    {
+     "text": "Three AWS details",
+     "at": "three AWS-specific"
+    },
+    {
+     "text": "can break the design",
+     "at": "break the design",
+     "accent": 1
+    },
+    {
+     "text": "if nobody checks",
+     "at": "if nobody checks"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "The storage threshold on the database",
+   "cols": [
+    {
+     "title": "Storage threshold",
+     "icon": "database",
+     "color": "blue",
+     "sub": "on the database",
+     "sub_at": "on the database"
+    },
+    {
+     "title": "Instance limit",
+     "icon": "server",
+     "color": "teal",
+     "at": "The instance's own",
+     "sub": "on storage",
+     "sub_at": "own storage limit"
+    },
+    {
+     "title": "Account quotas",
+     "icon": "lock",
+     "color": "purple",
+     "at": "And your account's"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "We take them in that order",
+   "bg": "dark",
+   "title": "In that order",
+   "items": [
+    {
+     "label": "Storage",
+     "icon": "database",
+     "color": "blue",
+     "at": "We take"
+    },
+    {
+     "label": "Instance",
+     "icon": "server",
+     "color": "teal",
+     "at": "them in"
+    },
+    {
+     "label": "Quotas",
+     "icon": "lock",
+     "color": "purple",
+     "at": "that order"
+    },
+    {
+     "label": "Cost",
+     "icon": "scale",
+     "color": "yellow",
+     "at": "then turn to"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "On AWS the nine workers become",
+   "title": "Workers on AWS",
+   "icon": "server",
+   "bg": "teal",
+   "n": 2
+  },
+  {
+   "type": "metric",
+   "from": "general-purpose instances with sixteen virtual",
+   "bg": "dark",
+   "title": "One worker on AWS",
+   "items": [
+    {
+     "value": "16",
+     "unit": "vCPU",
+     "label": "general-purpose instance",
+     "at": "sixteen virtual"
+    },
+    {
+     "value": "64",
+     "unit": "GB",
+     "label": "memory",
+     "at": "sixty-four gigabytes"
+    },
+    {
+     "value": "3",
+     "label": "workers in each zone",
+     "at": "three per availability"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Each worker gets at least three",
+   "cols": [
+    {
+     "title": "300 GB",
+     "icon": "hard-drive",
+     "color": "blue",
+     "sub": "disk for every worker",
+     "sub_at": "gigabytes of disk"
+    },
+    {
+     "title": "IBM's advice",
+     "icon": "book-open",
+     "color": "navy",
+     "at": "as IBM recommends"
+    },
+    {
+     "title": "Image builds",
+     "icon": "package",
+     "color": "coral",
+     "at": "because the suite",
+     "sub": "happen on the workers",
+     "sub_at": "on the workers"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Use the general-purpose storage type for",
+   "bg": "yellow",
+   "icon": "hard-drive",
+   "lines": [
+    {
+     "text": "Worker disks:",
+     "at": "Use the"
+    },
+    {
+     "text": "general-purpose storage",
+     "at": "general-purpose storage",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "and spread the workers with one",
+   "bg": "light",
+   "title": "One machine set per zone",
+   "nodes": [
+    {
+     "id": "c",
+     "label": "Cluster",
+     "icon": "container",
+     "color": "navy",
+     "x": 0.0,
+     "y": 0.0,
+     "at": "and spread the workers"
+    },
+    {
+     "id": "a",
+     "label": "Zone A",
+     "icon": "server",
+     "color": "blue",
+     "x": 1.0,
+     "y": -1.0,
+     "at": "one machine set",
+     "sub": "3 workers"
+    },
+    {
+     "id": "b",
+     "label": "Zone B",
+     "icon": "server",
+     "color": "blue",
+     "x": 1.0,
+     "y": 0.0,
+     "at": "machine set per",
+     "sub": "3 workers",
+     "state": "bad",
+     "state_at": "failed node"
+    },
+    {
+     "id": "e",
+     "label": "Zone C",
+     "icon": "server",
+     "color": "blue",
+     "x": 1.0,
+     "y": 1.0,
+     "at": "per zone",
+     "sub": "3 workers"
+    },
+    {
+     "id": "n",
+     "label": "New node",
+     "icon": "plus",
+     "color": "teal",
+     "x": 2.0,
+     "y": 0.0,
+     "at": "a machine health",
+     "sub": "by a machine health check",
+     "state": "ok",
+     "state_at": "the same zone"
+    }
+   ],
+   "links": [
+    {
+     "from": "c",
+     "to": "a"
+    },
+    {
+     "from": "c",
+     "to": "b"
+    },
+    {
+     "from": "c",
+     "to": "e"
+    },
+    {
+     "from": "b",
+     "to": "n"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Add infrastructure nodes for logging",
+   "bg": "dark",
+   "title": "Beside the workers",
+   "items": [
+    {
+     "label": "Infrastructure nodes",
+     "icon": "server-cog",
+     "color": "purple",
+     "at": "infrastructure nodes"
+    },
+    {
+     "label": "Logging",
+     "icon": "file-text",
+     "color": "blue",
+     "at": "logging"
+    },
+    {
+     "label": "Monitoring",
+     "icon": "monitor",
+     "color": "teal",
+     "at": "monitoring"
+    }
+   ]
+  },
+  {
+   "type": "pitfall",
+   "from": "Do not trim those disks",
+   "wrong": "Trimming worker disks",
+   "right": "Keep 300 GB on every worker",
+   "wrong_at": "Do not trim",
+   "right_at": "to save a few"
+  },
+  {
+   "type": "steps",
+   "from": "A worker that runs out of",
+   "bg": "dark",
+   "title": "How an update dies",
+   "items": [
+    {
+     "label": "Disk full",
+     "icon": "hard-drive",
+     "color": "yellow",
+     "at": "runs out of disk"
+    },
+    {
+     "label": "Image build stops",
+     "icon": "package",
+     "color": "coral",
+     "at": "during an image build"
+    },
+    {
+     "label": "Update fails",
+     "icon": "circle-x",
+     "color": "coral",
+     "at": "fails the update"
+    },
+    {
+     "label": "In the maintenance window",
+     "icon": "clock",
+     "color": "purple",
+     "at": "in the middle of"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "With the managed OpenShift service",
+   "left": {
+    "title": "Managed service",
+    "icon": "cloud-cog",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Control plane: run for you",
+      "at": "the cluster's control",
+      "state": "ok"
+     },
+     {
+      "text": "You size the workers",
+      "at": "your sizing covers"
+     },
+     {
+      "text": "And infrastructure nodes",
+      "at": "infrastructure nodes"
+     }
+    ]
+   },
+   "right": {
+    "title": "Self-managed on EC2",
+    "icon": "wrench",
+    "color": "navy",
+    "at": "Self-managed on EC2",
+    "items": [
+     {
+      "text": "You size the control plane",
+      "at": "you size and"
+     },
+     {
+      "text": "You pay for it too",
+      "at": "control plane instances"
+     }
+    ]
+   },
+   "vs": "or"
+  },
+  {
+   "type": "lines",
+   "from": "Either way, the Manage arithmetic",
+   "bg": "teal",
+   "icon": "check",
+   "lines": [
+    {
+     "text": "Either way:",
+     "at": "Either way"
+    },
+    {
+     "text": "same Manage arithmetic",
+     "at": "the Manage arithmetic",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "If you use visual inspection",
+   "bg": "light",
+   "title": "GPU nodes: a separate pool",
+   "nodes": [
+    {
+     "id": "v",
+     "label": "Visual inspection",
+     "icon": "eye",
+     "color": "purple",
+     "x": 0.0,
+     "y": 0.0,
+     "at": "visual inspection"
+    },
+    {
+     "id": "g",
+     "label": "GPU nodes",
+     "icon": "cpu",
+     "color": "coral",
+     "x": 1.0,
+     "y": 0.0,
+     "at": "its GPU nodes",
+     "sub": "separate pool"
+    },
+    {
+     "id": "f",
+     "label": "Own instance family",
+     "icon": "server",
+     "color": "blue",
+     "x": 2.0,
+     "y": -0.5,
+     "at": "their own instance"
+    },
+    {
+     "id": "q",
+     "label": "Own quota",
+     "icon": "lock",
+     "color": "navy",
+     "x": 2.0,
+     "y": 0.5,
+     "at": "their own quota",
+     "state": "ok",
+     "state_at": "request them separately"
+    }
+   ],
+   "links": [
+    {
+     "from": "v",
+     "to": "g"
+    },
+    {
+     "from": "g",
+     "to": "f"
+    },
+    {
+     "from": "g",
+     "to": "q"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "One thing often missing from the",
+   "media": "media/pixabay_428338.jpg",
+   "lines": [
+    {
+     "text": "Often missing",
+     "at": "One thing often"
+    },
+    {
+     "text": "from the first budget",
+     "at": "the first budget",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "if you run OpenShift Data Foundation",
+   "bg": "dark",
+   "title": "Storage inside the cluster",
+   "items": [
+    {
+     "label": "OpenShift Data Foundation",
+     "icon": "layers",
+     "color": "blue",
+     "at": "OpenShift Data Foundation"
+    },
+    {
+     "label": "In the cluster",
+     "icon": "container",
+     "color": "navy",
+     "at": "inside the cluster"
+    },
+    {
+     "label": "3 extra nodes",
+     "icon": "server",
+     "color": "coral",
+     "at": "three nodes"
+    },
+    {
+     "label": "16 cores, 64 GB each",
+     "icon": "cpu",
+     "color": "purple",
+     "at": "sixteen cores"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "That is a third more nodes",
+   "bg": "light",
+   "title": "A third more nodes",
+   "max": 12,
+   "items": [
+    {
+     "label": "Workers",
+     "value": 9.0,
+     "color": "blue",
+     "at": 0
+    },
+    {
+     "label": "Storage nodes",
+     "value": 3.0,
+     "color": "purple",
+     "at": "is a third"
+    },
+    {
+     "label": "Total",
+     "value": 12.0,
+     "color": "coral",
+     "at": "third more"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "so decide early whether your storage",
+   "left": {
+    "title": "From the cluster",
+    "icon": "container",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Three more nodes",
+      "at": "comes from the cluster"
+     }
+    ]
+   },
+   "right": {
+    "title": "From AWS services",
+    "icon": "cloud",
+    "color": "teal",
+    "at": "or from AWS",
+    "items": [
+     {
+      "text": "No storage nodes",
+      "at": "AWS services"
+     }
+    ]
+   },
+   "vs": "or"
+  },
+  {
+   "type": "chapter",
+   "from": "Here is the opening explained",
+   "title": "Storage thresholds",
+   "icon": "database",
+   "bg": "blue",
+   "n": 3
+  },
+  {
+   "type": "photo",
+   "from": "On Amazon RDS, the general-purpose storage",
+   "media": "media/pixabay_8118382.jpg",
+   "lines": [
+    {
+     "text": "Amazon RDS",
+     "at": "Amazon RDS"
+    },
+    {
+     "text": "General-purpose storage",
+     "at": "the general-purpose storage"
+    },
+    {
+     "text": "has a threshold",
+     "at": "has a threshold",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "For DB2, below four hundred gibibytes",
+   "left": {
+    "title": "DB2 below 400 GiB",
+    "icon": "database",
+    "color": "coral",
+    "items": [
+     {
+      "text": "3,000 IOPS baseline",
+      "at": "baseline of three thousand",
+      "state": "bad"
+     },
+     {
+      "text": "No way to add more",
+      "at": "cannot provision more",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "400 GiB or more",
+    "icon": "arrow-up",
+    "color": "teal",
+    "at": "At four hundred or",
+    "items": [
+     {
+      "text": "12,000 IOPS baseline",
+      "at": "jumps to twelve",
+      "state": "ok"
+     },
+     {
+      "text": "Add more on top",
+      "at": "you can provision more",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "to"
+  },
+  {
+   "type": "matrix",
+   "from": "For ORACLE the threshold is two",
+   "bg": "dark",
+   "title": "Know your engine's threshold",
+   "cols": [
+    "Threshold",
+    "Below it",
+    "At or above"
+   ],
+   "rows": [
+    {
+     "label": "DB2",
+     "cells": [
+      "400 GiB",
+      "3,000, fixed",
+      "12,000 or more"
+     ],
+     "at": 0
+    },
+    {
+     "label": "ORACLE",
+     "cells": [
+      "200 GiB",
+      "3,000, fixed",
+      "12,000 or more"
+     ],
+     "at": "threshold is two"
+    },
+    {
+     "label": "SQL SERVER",
+     "cells": [
+      "none",
+      "3,000 IOPS",
+      "can add more"
+     ],
+     "at": "SQL SERVER has"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Our database held two hundred and",
+   "bg": "light",
+   "title": "What went wrong",
+   "items": [
+    {
+     "label": "250 GiB of data",
+     "icon": "database",
+     "color": "blue",
+     "at": "two hundred and fifty"
+    },
+    {
+     "label": "300 GiB allocated",
+     "icon": "hard-drive",
+     "color": "purple",
+     "at": "allocated three hundred"
+    },
+    {
+     "label": "Stuck at 3,000 IOPS",
+     "icon": "lock",
+     "color": "coral",
+     "at": "it was stuck"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "metric",
+   "from": "Month-end needed nearly eight thousand",
+   "bg": "coral",
+   "items": [
+    {
+     "value": "7,800",
+     "unit": "IOPS",
+     "label": "month-end demand",
+     "at": "nearly eight thousand"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "bars",
+   "from": "Allocating four hundred, a hundred more",
+   "bg": "dark",
+   "title": "Thousands of IOPS",
+   "max": 12,
+   "items": [
+    {
+     "label": "300 GiB gives",
+     "value": 3.0,
+     "unit": "k",
+     "color": "coral",
+     "at": 0
+    },
+    {
+     "label": "Month-end needs",
+     "value": 7.8,
+     "unit": "k",
+     "color": "yellow",
+     "at": "a hundred more"
+    },
+    {
+     "label": "400 GiB gives",
+     "value": 12.0,
+     "unit": "k",
+     "color": "teal",
+     "at": "quadrupled the baseline"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "The extra storage cost a small",
+   "left": {
+    "title": "Extra 100 GiB",
+    "icon": "hard-drive",
+    "color": "teal",
+    "items": [
+     {
+      "text": "A small fraction",
+      "at": "a small fraction",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "One bad month-end",
+    "icon": "calendar",
+    "color": "coral",
+    "at": "one bad",
+    "items": [
+     {
+      "text": "Far more expensive",
+      "at": "month-end",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "<",
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "Nobody had made a mistake with",
+   "bg": "purple",
+   "icon": "hard-drive",
+   "lines": [
+    {
+     "text": "The gigabytes",
+     "at": "Nobody had made"
+    },
+    {
+     "text": "were right",
+     "at": "with gigabytes",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "The mistake was asking only about",
+   "bg": "light",
+   "title": "The question nobody asked",
+   "items": [
+    {
+     "label": "How many gigabytes?",
+     "icon": "hard-drive",
+     "at": "asking only about"
+    },
+    {
+     "label": "What does the storage table say?",
+     "icon": "table",
+     "at": "nobody on the project",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "So size database storage for operations",
+   "media": "media/pixabay_1249610.jpg",
+   "lines": [
+    {
+     "text": "Size storage",
+     "at": "So size database"
+    },
+    {
+     "text": "for speed: IOPS",
+     "at": "operations per second",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "measured at month-end on today's system",
+   "cols": [
+    {
+     "title": "At month-end",
+     "icon": "calendar",
+     "color": "blue"
+    },
+    {
+     "title": "On today's system",
+     "icon": "monitor",
+     "color": "teal",
+     "at": "on today's system"
+    },
+    {
+     "title": "Not for gigabytes",
+     "icon": "hard-drive",
+     "color": "coral",
+     "at": "not for gigabytes",
+     "bad": 1,
+     "bad_at": "gigabytes"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "Why not just buy provisioned IOPS",
+   "text": "Why not provisioned IOPS from day one?",
+   "text_at": "just buy provisioned",
+   "bg": "sky"
+  },
+  {
+   "type": "steps",
+   "from": "Because for most Maximo databases, crossing",
+   "bg": "dark",
+   "title": "The threshold is usually enough",
+   "items": [
+    {
+     "label": "Most Maximo databases",
+     "icon": "database",
+     "color": "blue",
+     "at": "most Maximo databases"
+    },
+    {
+     "label": "Cross the threshold",
+     "icon": "arrow-up",
+     "color": "purple",
+     "at": "crossing the threshold"
+    },
+    {
+     "label": "4 times the baseline",
+     "icon": "gauge",
+     "color": "teal",
+     "at": "four times"
+    },
+    {
+     "label": "Modest price",
+     "icon": "scale",
+     "color": "yellow",
+     "at": "a modest price"
+    }
+   ],
+   "climb": true
+  },
+  {
+   "type": "lines",
+   "from": "Pay for provisioned performance only when",
+   "bg": "purple",
+   "icon": "gauge",
+   "lines": [
+    {
+     "text": "Provisioned IOPS",
+     "at": "Pay for"
+    },
+    {
+     "text": "only for measured demand",
+     "at": "only when measured",
+     "accent": 1
+    },
+    {
+     "text": "above the baseline",
+     "at": "goes beyond"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "And check throughput as well as",
+   "media": "media/pixabay_2784899.jpg",
+   "lines": [
+    {
+     "text": "Check IOPS",
+     "at": "And check"
+    },
+    {
+     "text": "and throughput",
+     "at": "throughput as well",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "the baseline also rises from about",
+   "bg": "light",
+   "title": "Baseline throughput",
+   "items": [
+    {
+     "value": "125",
+     "unit": "MiB/s",
+     "label": "below the threshold",
+     "at": "a hundred and twenty-five"
+    },
+    {
+     "value": "500",
+     "unit": "MiB/s",
+     "label": "from the threshold",
+     "at": "five hundred mebibytes"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "which matters for backups and big",
+   "cols": [
+    {
+     "title": "Backups",
+     "icon": "archive",
+     "color": "blue"
+    },
+    {
+     "title": "Big reports",
+     "icon": "file-spreadsheet",
+     "color": "purple",
+     "at": "big reports"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "Get that number from today's database",
+   "bg": "dark",
+   "title": "Ask today's database",
+   "file": "what to collect",
+   "code": [
+    {
+     "text": "read operations per second",
+     "at": "read and write"
+    },
+    {
+     "text": "write operations per second",
+     "at": "write operations"
+    },
+    {
+     "text": "interval: 15 minutes",
+     "at": "at fifteen-minute"
+    },
+    {
+     "text": "window: the same 4 weeks",
+     "at": "the same four weeks"
+    },
+    {
+     "text": "use the PEAK",
+     "at": "peak not average",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Add the same headroom you used",
+   "bg": "light",
+   "title": "From peak to volume",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Peak",
+     "icon": "chart-line",
+     "color": "blue",
+     "x": 0.0,
+     "y": 0.0,
+     "at": 0,
+     "sub": "measured IOPS"
+    },
+    {
+     "id": "h",
+     "label": "Headroom",
+     "icon": "plus",
+     "color": "yellow",
+     "x": 1.0,
+     "y": 0.0,
+     "at": "same headroom",
+     "sub": "as for compute"
+    },
+    {
+     "id": "s",
+     "label": "Volume size",
+     "icon": "hard-drive",
+     "color": "teal",
+     "x": 2.0,
+     "y": -0.5,
+     "at": "the volume size"
+    },
+    {
+     "id": "t",
+     "label": "Storage type",
+     "icon": "layers",
+     "color": "purple",
+     "x": 2.0,
+     "y": 0.5,
+     "at": "and storage type",
+     "state": "ok",
+     "state_at": "that clear it"
+    }
+   ],
+   "links": [
+    {
+     "from": "p",
+     "to": "h"
+    },
+    {
+     "from": "h",
+     "to": "s"
+    },
+    {
+     "from": "h",
+     "to": "t"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "For very high demand, the provisioned-IOPS",
+   "cols": [
+    {
+     "title": "Very high demand",
+     "icon": "flame",
+     "color": "coral"
+    },
+    {
+     "title": "Provisioned IOPS",
+     "icon": "rocket",
+     "color": "blue",
+     "at": "the provisioned-IOPS",
+     "sub": "goes much further",
+     "sub_at": "goes much further"
+    },
+    {
+     "title": "Higher price",
+     "icon": "scale",
+     "color": "navy",
+     "at": "at a higher"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "The second detail is the instance",
+   "title": "Instance limits",
+   "icon": "cpu",
+   "bg": "teal",
+   "n": 4
+  },
+  {
+   "type": "grid",
+   "from": "Every instance class has its own",
+   "bg": "dark",
+   "title": "Every instance has its own limits",
+   "items": [
+    {
+     "label": "Instance class",
+     "icon": "server",
+     "color": "navy",
+     "at": "Every instance class"
+    },
+    {
+     "label": "Storage bandwidth",
+     "icon": "arrow-right-left",
+     "color": "blue",
+     "at": "storage bandwidth"
+    },
+    {
+     "label": "Operations per second",
+     "icon": "gauge",
+     "color": "purple",
+     "at": "operations per second"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Attach a fast volume to a",
+   "bg": "light",
+   "title": "Fast volume, slow instance",
+   "nodes": [
+    {
+     "id": "v",
+     "label": "Fast volume",
+     "icon": "rocket",
+     "color": "teal",
+     "x": 0.0,
+     "y": 0.0,
+     "at": "a fast volume"
+    },
+    {
+     "id": "i",
+     "label": "Small instance",
+     "icon": "server",
+     "color": "navy",
+     "x": 1.0,
+     "y": 0.0,
+     "at": "a small instance",
+     "state": "bad",
+     "state_at": "you get"
+    },
+    {
+     "id": "r",
+     "label": "What you get",
+     "icon": "gauge",
+     "color": "coral",
+     "x": 2.0,
+     "y": 0.0,
+     "at": "you get",
+     "sub": "the instance's number"
+    }
+   ],
+   "links": [
+    {
+     "from": "v",
+     "to": "i"
+    },
+    {
+     "from": "i",
+     "to": "r"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "It is the same trap as",
+   "left": {
+    "title": "AWS instance limit",
+    "icon": "server",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Same trap",
+      "at": "the same trap"
+     }
+    ]
+   },
+   "right": {
+    "title": "Azure virtual machine cap",
+    "icon": "cloud",
+    "color": "navy",
+    "at": "the Azure virtual",
+    "items": [
+     {
+      "text": "Different name",
+      "at": "with different names"
+     }
+    ]
+   },
+   "vs": "="
+  },
+  {
+   "type": "steps",
+   "from": "In a synthetic example, a twelve",
+   "bg": "dark",
+   "title": "Hitting the instance's ceiling",
+   "items": [
+    {
+     "label": "12,000 IOPS volume",
+     "icon": "hard-drive",
+     "color": "teal",
+     "at": "twelve thousand IOPS"
+    },
+    {
+     "label": "Lower instance limit",
+     "icon": "server",
+     "color": "purple",
+     "at": "behind an instance class"
+    },
+    {
+     "label": "Month-end test",
+     "icon": "timer",
+     "color": "blue",
+     "at": "the month-end test"
+    },
+    {
+     "label": "Perfectly flat line",
+     "icon": "minus",
+     "color": "coral",
+     "at": "perfectly flat line"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "One size up in the same",
+   "bg": "teal",
+   "icon": "arrow-up",
+   "lines": [
+    {
+     "text": "One size up",
+     "at": "One size up"
+    },
+    {
+     "text": "ceiling gone",
+     "at": "removed it",
+     "accent": 1
+    },
+    {
+     "text": "under a day's consultancy",
+     "at": "for less than"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "And start from the current generation",
+   "media": "media/pixabay_197300.jpg",
+   "lines": [
+    {
+     "text": "Start with",
+     "at": "And start"
+    },
+    {
+     "text": "the current generation",
+     "at": "the current generation",
+     "accent": 1
+    },
+    {
+     "text": "listed for your engine",
+     "at": "lists for your"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "RDS for DB2 offers seventh-generation",
+   "cols": [
+    {
+     "title": "7th generation",
+     "icon": "star",
+     "color": "teal",
+     "sub": "offered for DB2",
+     "sub_at": "seventh-generation classes"
+    },
+    {
+     "title": "6th generation",
+     "icon": "clock",
+     "color": "navy",
+     "at": "beside the older",
+     "sub": "still offered",
+     "sub_at": "older sixth"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "so compare price per core before",
+   "left": {
+    "title": "Price per core",
+    "icon": "scale",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Compare it first",
+      "at": "compare price per",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Old sizing document",
+    "icon": "file-text",
+    "color": "coral",
+    "at": "copying a class",
+    "items": [
+     {
+      "text": "Copied without checking",
+      "at": "from an old",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "not"
+  },
+  {
+   "type": "checks",
+   "from": "So the database instance needs four",
+   "bg": "dark",
+   "title": "Database instance: four checks",
+   "items": [
+    {
+     "label": "IOPS above the peak",
+     "icon": "gauge",
+     "at": "storage operations above"
+    },
+    {
+     "label": "Bandwidth as high as the volume's",
+     "icon": "arrow-right-left",
+     "at": "instance storage bandwidth"
+    },
+    {
+     "label": "Memory for buffer pools",
+     "icon": "memory-stick",
+     "at": "enough memory"
+    },
+    {
+     "label": "Standby, same size",
+     "icon": "layers-2",
+     "at": "and a standby"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "because after a failover, the standby",
+   "bg": "light",
+   "title": "After a failover",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Primary",
+     "icon": "database",
+     "color": "navy",
+     "x": 0.0,
+     "y": 0.0,
+     "at": "because after",
+     "sub": "zone lost",
+     "state": "bad",
+     "state_at": "a failover"
+    },
+    {
+     "id": "s",
+     "label": "Standby",
+     "icon": "database",
+     "color": "teal",
+     "x": 1.0,
+     "y": 0.0,
+     "at": "the standby",
+     "sub": "second zone",
+     "state": "ok",
+     "state_at": "is production"
+    },
+    {
+     "id": "u",
+     "label": "Production",
+     "icon": "users",
+     "color": "blue",
+     "x": 2.0,
+     "y": 0.0,
+     "at": "is production"
+    }
+   ],
+   "links": [
+    {
+     "from": "p",
+     "to": "s"
+    },
+    {
+     "from": "s",
+     "to": "u"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Memory deserves its own line",
+   "left": {
+    "title": "Memory",
+    "icon": "memory-stick",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Buffer pools",
+      "at": "the database's buffer"
+     },
+     {
+      "text": "The hot working set",
+      "at": "the hot working",
+      "state": "ok"
+     },
+     {
+      "text": "Month-end reads",
+      "at": "month-end reads",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Disk",
+    "icon": "hard-drive",
+    "color": "coral",
+    "at": "not from disk",
+    "items": [
+     {
+      "text": "Too slow at the peak",
+      "at": "disk",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "not"
+  },
+  {
+   "type": "columns",
+   "from": "A standby sized smaller to save",
+   "cols": [
+    {
+     "title": "Smaller standby",
+     "icon": "database",
+     "color": "yellow",
+     "sub": "to save money",
+     "sub_at": "to save money"
+    },
+    {
+     "title": "Zone failure",
+     "icon": "zap",
+     "color": "purple",
+     "at": "a zone failure"
+    },
+    {
+     "title": "Slow-motion outage",
+     "icon": "hourglass",
+     "color": "coral",
+     "at": "a slow-motion"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "The third detail is your account's",
+   "title": "Quotas",
+   "icon": "lock",
+   "bg": "purple",
+   "n": 5
+  },
+  {
+   "type": "code",
+   "from": "Count virtual CPUs the way AWS",
+   "bg": "dark",
+   "title": "Count virtual CPUs",
+   "file": "quota count",
+   "illustrative": true,
+   "code": [
+    {
+     "text": "# what AWS counts: vCPUs",
+     "at": "Count virtual CPUs",
+     "dim": 1
+    },
+    {
+     "text": "workers      9 x 16 = 144",
+     "at": "Nine workers at sixteen"
+    },
+    {
+     "text": "infra nodes  3 x  8 =  24",
+     "at": "Three infrastructure nodes"
+    },
+    {
+     "text": "rehearsal    9 x 16 = 144",
+     "at": "A full-size rehearsal"
+    },
+    {
+     "text": "total               = 312",
+     "at": "next to production",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "You are past three hundred virtual",
+   "bg": "blue",
+   "items": [
+    {
+     "value": "312",
+     "unit": "vCPU",
+     "label": "before the database",
+     "at": "past three hundred"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "and default quotas in a new",
+   "bg": "coral",
+   "icon": "lock",
+   "lines": [
+    {
+     "text": "New account?",
+     "at": "and default quotas"
+    },
+    {
+     "text": "Quotas far lower",
+     "at": "are far lower",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Write that number on the quota",
+   "bg": "light",
+   "title": "On the quota request",
+   "items": [
+    {
+     "label": "312 vCPU",
+     "icon": "cpu",
+     "at": "Write that number"
+    },
+    {
+     "label": "The region",
+     "icon": "map-pin",
+     "at": "with the region"
+    },
+    {
+     "label": "The date you need it",
+     "icon": "calendar",
+     "at": "and the date"
+    }
+   ],
+   "rows": true,
+   "illustrative": true
+  },
+  {
+   "type": "question",
+   "from": "Can't we just raise the quotas",
+   "text": "Can't we raise quotas when we hit them?",
+   "bg": "sky"
+  },
+  {
+   "type": "steps",
+   "from": "You can, but approvals can take",
+   "bg": "dark",
+   "title": "What waiting costs",
+   "items": [
+    {
+     "label": "Approval takes days",
+     "icon": "calendar",
+     "color": "yellow",
+     "at": "approvals can take days"
+    },
+    {
+     "label": "Install stops at 70%",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "at": "an installation that stops"
+    },
+    {
+     "label": "Half-built resources",
+     "icon": "boxes",
+     "color": "purple",
+     "at": "half-built resources"
+    },
+    {
+     "label": "Clean up",
+     "icon": "trash-2",
+     "color": "blue",
+     "at": "to clean up"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Request compute, storage, address and load",
+   "bg": "light",
+   "title": "Ask for all four",
+   "items": [
+    {
+     "label": "Compute",
+     "icon": "cpu",
+     "color": "blue",
+     "at": "compute"
+    },
+    {
+     "label": "Storage",
+     "icon": "hard-drive",
+     "color": "teal",
+     "at": "storage"
+    },
+    {
+     "label": "Addresses",
+     "icon": "network",
+     "color": "purple",
+     "at": "address"
+    },
+    {
+     "label": "Load balancers",
+     "icon": "scale",
+     "color": "coral",
+     "at": "load balancer"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "quotas a week before the install",
+   "media": "media/pixabay_273857.jpg",
+   "lines": [
+    {
+     "text": "A week before",
+     "at": "a week before",
+     "accent": 1
+    },
+    {
+     "text": "Every region",
+     "at": "for every region"
+    },
+    {
+     "text": "Keep the approvals",
+     "at": "keep the approvals"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "The service quotas console shows the",
+   "bg": "dark",
+   "title": "Check both regions",
+   "nodes": [
+    {
+     "id": "c",
+     "label": "Quotas console",
+     "icon": "monitor",
+     "color": "blue",
+     "x": 0.0,
+     "y": 0.0,
+     "at": "service quotas console",
+     "sub": "values per region"
+    },
+    {
+     "id": "p",
+     "label": "Primary region",
+     "icon": "map-pin",
+     "color": "navy",
+     "x": 1.0,
+     "y": -0.5,
+     "at": "per region"
+    },
+    {
+     "id": "d",
+     "label": "Disaster recovery",
+     "icon": "shield",
+     "color": "teal",
+     "x": 1.0,
+     "y": 0.5,
+     "at": "the disaster recovery",
+     "sub": "region",
+     "state": "ok",
+     "state_at": "not only"
+    }
+   ],
+   "links": [
+    {
+     "from": "c",
+     "to": "p"
+    },
+    {
+     "from": "c",
+     "to": "d"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Three settings move the bill",
+   "title": "The cost dial",
+   "icon": "scale",
+   "bg": "yellow",
+   "n": 6
+  },
+  {
+   "type": "compare",
+   "from": "How you buy compute: on demand",
+   "left": {
+    "title": "On demand",
+    "icon": "play",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Pay by the hour",
+      "at": "on demand"
+     }
+    ]
+   },
+   "right": {
+    "title": "Committed",
+    "icon": "lock",
+    "color": "blue",
+    "at": "or committed for",
+    "items": [
+     {
+      "text": "1 to 3 years",
+      "at": "one to three"
+     },
+     {
+      "text": "Savings plans, reservations",
+      "at": "through savings plans"
+     },
+     {
+      "text": "For workers that never stop",
+      "at": "which suits workers",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "or"
+  },
+  {
+   "type": "columns",
+   "from": "How you license the database",
+   "cols": [
+    {
+     "title": "How you license",
+     "icon": "key",
+     "color": "navy"
+    },
+    {
+     "title": "Your own licences",
+     "icon": "file-text",
+     "color": "purple",
+     "at": "your own licences"
+    },
+    {
+     "title": "Hourly licences",
+     "icon": "clock",
+     "color": "teal",
+     "at": "or hourly licences",
+     "sub": "through the service",
+     "sub_at": "through the service"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "And how much you pay for",
+   "bg": "blue",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "Storage performance",
+     "at": "storage performance"
+    },
+    {
+     "text": "can be cheap insurance",
+     "at": "can be cheap",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Commit what runs every hour for",
+   "bg": "dark",
+   "title": "Commit for years",
+   "items": [
+    {
+     "label": "Production workers",
+     "icon": "server",
+     "at": "production workers"
+    },
+    {
+     "label": "Production database",
+     "icon": "database",
+     "at": "the production database"
+    },
+    {
+     "label": "Its standby",
+     "icon": "layers-2",
+     "at": "and its standby"
+    },
+    {
+     "label": "Steady non-production",
+     "icon": "repeat",
+     "at": "steady non-production"
+    }
+   ],
+   "rows": true
+  },
+  {
+   "type": "grid",
+   "from": "Keep on demand what you will",
+   "bg": "light",
+   "title": "Keep on demand",
+   "items": [
+    {
+     "label": "Rehearsal environment",
+     "icon": "repeat",
+     "color": "purple",
+     "at": "the rehearsal environment",
+     "sub": "deleted later"
+    },
+    {
+     "label": "Load-test capacity",
+     "icon": "gauge",
+     "color": "coral",
+     "at": "load-test capacity",
+     "sub": "deleted later"
+    },
+    {
+     "label": "Migration tooling",
+     "icon": "truck",
+     "color": "blue",
+     "at": "migration tooling",
+     "sub": "deleted later"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Commit in stages: buy for the",
+   "bg": "dark",
+   "title": "Commit in stages",
+   "nodes": [
+    {
+     "id": "l",
+     "label": "Load test",
+     "icon": "gauge",
+     "color": "blue",
+     "x": 0.0,
+     "y": 0.0,
+     "at": "Commit in stages",
+     "sub": "first"
+    },
+    {
+     "id": "b",
+     "label": "Commit baseline",
+     "icon": "lock",
+     "color": "teal",
+     "x": 1.0,
+     "y": 0.0,
+     "at": "the production baseline",
+     "sub": "production"
+    },
+    {
+     "id": "m",
+     "label": "Two month-ends",
+     "icon": "calendar-check",
+     "color": "purple",
+     "x": 2.0,
+     "y": 0.0,
+     "at": "once the first two",
+     "sub": "real usage"
+    },
+    {
+     "id": "a",
+     "label": "Commit more",
+     "icon": "plus",
+     "color": "yellow",
+     "x": 3.0,
+     "y": 0.0,
+     "at": "have confirmed",
+     "state": "ok",
+     "state_at": "the real usage"
+    }
+   ],
+   "links": [
+    {
+     "from": "l",
+     "to": "b",
+     "at": "after the load"
+    },
+    {
+     "from": "b",
+     "to": "m"
+    },
+    {
+     "from": "m",
+     "to": "a"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "And remember that a Multi-AZ database",
+   "cols": [
+    {
+     "title": "Primary",
+     "icon": "database",
+     "color": "blue",
+     "sub": "on the bill",
+     "sub_at": "on the bill"
+    },
+    {
+     "title": "Standby",
+     "icon": "database",
+     "color": "purple",
+     "at": "is two instances",
+     "sub": "also on the bill",
+     "sub_at": "two instances"
+    },
+    {
+     "title": "Every hour",
+     "icon": "clock",
+     "color": "coral",
+     "at": "every hour",
+     "sub": "you pay for both",
+     "sub_at": "every hour"
+    }
+   ],
+   "title": "Multi-AZ: two instances"
+  },
+  {
+   "type": "compare",
+   "from": "That is the price of recovering",
+   "left": {
+    "title": "Back in a minute",
+    "icon": "zap",
+    "color": "teal",
+    "items": [
+     {
+      "text": "The price of Multi-AZ",
+      "at": "recovering in a minute",
+      "state": "ok"
+     },
+     {
+      "text": "Put it in the business case",
+      "at": "it belongs in"
+     }
+    ]
+   },
+   "right": {
+    "title": "Back in hours",
+    "icon": "hourglass",
+    "color": "coral",
+    "at": "instead of hours",
+    "items": [
+     {
+      "text": "The alternative",
+      "at": "hours",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "not"
+  },
+  {
+   "type": "photo",
+   "from": "Network is the quiet line on",
+   "media": "media/pixabay_2784907.jpg",
+   "lines": [
+    {
+     "text": "Network:",
+     "at": "Network"
+    },
+    {
+     "text": "the quiet line",
+     "at": "the quiet line",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Traffic between availability zones is charged",
+   "bg": "light",
+   "title": "What crosses the zones",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "Workers",
+     "icon": "server",
+     "color": "blue",
+     "x": 0.0,
+     "y": -0.5,
+     "at": 0,
+     "sub": "Zone A"
+    },
+    {
+     "id": "b",
+     "label": "Workers",
+     "icon": "server",
+     "color": "teal",
+     "x": 2.0,
+     "y": -0.5,
+     "at": "availability zones",
+     "sub": "Zone B"
+    },
+    {
+     "id": "c",
+     "label": "Database",
+     "icon": "database",
+     "color": "green",
+     "x": 0.0,
+     "y": 0.5,
+     "at": "a zone-spread cluster",
+     "sub": "primary, Zone A"
+    },
+    {
+     "id": "d",
+     "label": "Standby",
+     "icon": "layers-2",
+     "color": "purple",
+     "x": 2.0,
+     "y": 0.5,
+     "at": "its own standby",
+     "sub": "replication is free"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "b",
+     "at": "is charged"
+    },
+    {
+     "from": "b",
+     "to": "c",
+     "at": "across zones all"
+    },
+    {
+     "from": "c",
+     "to": "d"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "It is usually small next to",
+   "bg": "dark",
+   "title": "The network line",
+   "items": [
+    {
+     "label": "Small next to compute",
+     "icon": "scale",
+     "at": "usually small"
+    },
+    {
+     "label": "Measure in month one",
+     "icon": "calendar-check",
+     "at": "measure it in"
+    },
+    {
+     "label": "Wait for the invoice",
+     "icon": "mail",
+     "at": "discovering it in",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Storage keeps growing after go-live",
+   "title": "Backups and growth",
+   "icon": "trending-up",
+   "bg": "teal",
+   "n": 7
+  },
+  {
+   "type": "grid",
+   "from": "and not only in the database",
+   "bg": "light",
+   "title": "What grows every day",
+   "items": [
+    {
+     "label": "Database",
+     "icon": "database",
+     "color": "blue",
+     "at": "the database"
+    },
+    {
+     "label": "Snapshots",
+     "icon": "layers-2",
+     "color": "teal",
+     "at": "Snapshots"
+    },
+    {
+     "label": "Archive logs",
+     "icon": "file-text",
+     "color": "purple",
+     "at": "archive logs"
+    },
+    {
+     "label": "Attachments",
+     "icon": "files",
+     "color": "coral",
+     "at": "and attachments"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "In many estates attachments overtake the",
+   "left": {
+    "title": "Attachments",
+    "icon": "files",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Bigger within two years",
+      "at": "within two years"
+     }
+    ]
+   },
+   "right": {
+    "title": "Database",
+    "icon": "database",
+    "color": "blue",
+    "at": "the database",
+    "items": [
+     {
+      "text": "Left behind",
+      "at": "within two years"
+     }
+    ]
+   },
+   "vs": ">"
+  },
+  {
+   "type": "columns",
+   "from": "A field workforce that photographs every",
+   "cols": [
+    {
+     "title": "Field workforce",
+     "icon": "hammer",
+     "color": "navy"
+    },
+    {
+     "title": "A photo per job",
+     "icon": "smartphone",
+     "color": "blue",
+     "at": "photographs every completed"
+    },
+    {
+     "title": "1 year of photos",
+     "icon": "trending-up",
+     "color": "coral",
+     "at": "more data in a"
+    },
+    {
+     "title": "Outgrows 10 years",
+     "icon": "table",
+     "color": "purple",
+     "at": "than the work order",
+     "sub": "of work orders",
+     "sub_at": "after a decade"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Lifecycle rules that move older backups",
+   "bg": "dark",
+   "title": "Lifecycle rules",
+   "nodes": [
+    {
+     "id": "b",
+     "label": "Older backups",
+     "icon": "archive",
+     "color": "blue",
+     "x": 0.0,
+     "y": -0.5,
+     "at": "older backups"
+    },
+    {
+     "id": "d",
+     "label": "Older documents",
+     "icon": "files",
+     "color": "purple",
+     "x": 0.0,
+     "y": 0.5,
+     "at": "and documents"
+    },
+    {
+     "id": "c",
+     "label": "Cheaper tier",
+     "icon": "arrow-down",
+     "color": "teal",
+     "x": 1.0,
+     "y": 0.0,
+     "at": "cheaper tiers",
+     "state": "ok",
+     "state_at": "keep that curve"
+    },
+    {
+     "id": "g",
+     "label": "Growth controlled",
+     "icon": "chart-line",
+     "color": "yellow",
+     "x": 2.0,
+     "y": 0.0,
+     "at": "that curve under"
+    }
+   ],
+   "links": [
+    {
+     "from": "b",
+     "to": "c"
+    },
+    {
+     "from": "d",
+     "to": "c"
+    },
+    {
+     "from": "c",
+     "to": "g"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Agree with the business which documents",
+   "media": "media/pixabay_2820951.jpg",
+   "lines": [
+    {
+     "text": "Which documents",
+     "at": "which documents"
+    },
+    {
+     "text": "must stay instant?",
+     "at": "must stay instantly",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "because a drawing needed during a",
+   "left": {
+    "title": "Breakdown",
+    "icon": "wrench",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Drawing needed now",
+      "at": "needed during a breakdown"
+     }
+    ]
+   },
+   "right": {
+    "title": "Archive tier",
+    "icon": "archive",
+    "color": "coral",
+    "at": "cannot wait hours",
+    "items": [
+     {
+      "text": "Hours to come back",
+      "at": "to come back",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "not"
+  },
+  {
+   "type": "lines",
+   "from": "Design the backup flow once",
+   "bg": "purple",
+   "icon": "archive",
+   "lines": [
+    {
+     "text": "Design it once",
+     "at": "Design the backup"
+    },
+    {
+     "text": "Agree retention",
+     "at": "with retention agreed",
+     "accent": 1
+    },
+    {
+     "text": "business and auditors",
+     "at": "the business and"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Automated snapshots and archive logs for",
+   "bg": "light",
+   "title": "The backup flow",
+   "nodes": [
+    {
+     "id": "d",
+     "label": "Database",
+     "icon": "database",
+     "color": "navy",
+     "x": 0.0,
+     "y": 0.0,
+     "at": 0
+    },
+    {
+     "id": "s",
+     "label": "Snapshots",
+     "icon": "layers-2",
+     "color": "blue",
+     "x": 1.0,
+     "y": -0.5,
+     "at": "Automated snapshots"
+    },
+    {
+     "id": "l",
+     "label": "Archive logs",
+     "icon": "file-text",
+     "color": "teal",
+     "x": 1.0,
+     "y": 0.5,
+     "at": "archive logs",
+     "sub": "point in time"
+    },
+    {
+     "id": "a",
+     "label": "Archive tier",
+     "icon": "archive",
+     "color": "purple",
+     "x": 2.0,
+     "y": 0.0,
+     "at": "older copies moved",
+     "sub": "older copies"
+    },
+    {
+     "id": "r",
+     "label": "Region 2",
+     "icon": "map",
+     "color": "coral",
+     "x": 3.0,
+     "y": 0.0,
+     "at": "copies in a second",
+     "sub": "if required",
+     "state": "ok",
+     "state_at": "recovery target"
+    }
+   ],
+   "links": [
+    {
+     "from": "d",
+     "to": "s"
+    },
+    {
+     "from": "d",
+     "to": "l"
+    },
+    {
+     "from": "s",
+     "to": "a"
+    },
+    {
+     "from": "l",
+     "to": "a"
+    },
+    {
+     "from": "a",
+     "to": "r"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Every arrow in that picture is",
+   "media": "media/pixabay_1850170.jpg",
+   "lines": [
+    {
+     "text": "Every arrow is storage",
+     "at": "Every arrow"
+    },
+    {
+     "text": "paid for each month",
+     "at": "you pay for"
+    },
+    {
+     "text": "Retention is a budget",
+     "at": "so the retention",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Add the AWS ceilings to the",
+   "bg": "light",
+   "title": "Add to the ceiling register",
+   "items": [
+    {
+     "label": "Storage threshold and IOPS",
+     "icon": "hard-drive",
+     "at": "the storage threshold"
+    },
+    {
+     "label": "Instance bandwidth",
+     "icon": "server",
+     "at": "instance bandwidth"
+    },
+    {
+     "label": "Quotas per region",
+     "icon": "lock",
+     "at": "account quotas per"
+    },
+    {
+     "label": "Attachment growth",
+     "icon": "files",
+     "at": "attachment growth"
+    },
+    {
+     "label": "Database edition limits",
+     "icon": "cpu",
+     "at": "and the core and"
+    }
+   ],
+   "rows": true
+  },
+  {
+   "type": "lines",
+   "from": "each with the year you expect",
+   "bg": "yellow",
+   "icon": "calendar",
+   "lines": [
+    {
+     "text": "For each ceiling:",
+     "at": "each with"
+    },
+    {
+     "text": "the year you reach it",
+     "at": "the year you expect",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Run the load test on AWS",
+   "title": "Prove it",
+   "icon": "clipboard-check",
+   "bg": "blue",
+   "n": 8
+  },
+  {
+   "type": "columns",
+   "from": "with a production-sized database, and",
+   "cols": [
+    {
+     "title": "Production-sized database",
+     "icon": "database",
+     "color": "navy"
+    },
+    {
+     "title": "Watch storage",
+     "icon": "hard-drive",
+     "color": "coral",
+     "at": "and watch storage"
+    },
+    {
+     "title": "And screens",
+     "icon": "monitor",
+     "color": "teal",
+     "at": "as screens"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "operations per second, queue depth and",
+   "bg": "dark",
+   "title": "Watch the database volume",
+   "items": [
+    {
+     "label": "Operations per second",
+     "icon": "gauge",
+     "color": "blue",
+     "at": "operations per second"
+    },
+    {
+     "label": "Queue depth",
+     "icon": "list-checks",
+     "color": "purple",
+     "at": "queue depth"
+    },
+    {
+     "label": "Latency",
+     "icon": "timer",
+     "color": "coral",
+     "at": "latency"
+    },
+    {
+     "label": "Month-end plus headroom",
+     "icon": "calendar",
+     "color": "teal",
+     "at": "at month-end load"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "In our synthetic test, month-end plus",
+   "bg": "light",
+   "title": "Thousands of IOPS",
+   "max": 12,
+   "items": [
+    {
+     "label": "Measured, with headroom",
+     "value": 8.6,
+     "unit": "k",
+     "color": "blue",
+     "at": "eight thousand six"
+    },
+    {
+     "label": "Planned",
+     "value": 9.75,
+     "unit": "k",
+     "color": "purple",
+     "at": "a plan of nearly"
+    },
+    {
+     "label": "Volume baseline",
+     "value": 12.0,
+     "unit": "k",
+     "color": "teal",
+     "at": "comfortably inside"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "The plan held, and the evidence",
+   "bg": "teal",
+   "icon": "circle-check",
+   "lines": [
+    {
+     "text": "The plan held.",
+     "at": "The plan held"
+    },
+    {
+     "text": "Evidence beside it",
+     "at": "and the evidence now",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Keep the test scripts, and",
+   "cols": [
+    {
+     "title": "Scripts",
+     "icon": "file-code",
+     "color": "blue"
+    },
+    {
+     "title": "Results",
+     "icon": "chart-column",
+     "color": "purple",
+     "at": "and the results"
+    },
+    {
+     "title": "Date",
+     "icon": "calendar",
+     "color": "navy",
+     "at": "with the date"
+    },
+    {
+     "title": "Catalog version",
+     "icon": "book-open",
+     "color": "coral",
+     "at": "the catalog version"
+    }
+   ]
+  },
+  {
+   "type": "cycle",
+   "from": "You will run them again before",
+   "bg": "dark",
+   "title": "Every major update",
+   "center": "Ceilings",
+   "center_icon": "table",
+   "items": [
+    {
+     "label": "Run the tests",
+     "icon": "play",
+     "color": "blue",
+     "at": "run them again"
+    },
+    {
+     "label": "Major update",
+     "icon": "rocket",
+     "color": "teal",
+     "at": "every major update"
+    },
+    {
+     "label": "Still right?",
+     "icon": "search",
+     "color": "coral",
+     "at": "whether the ceiling"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Four takeaways. Size database",
+   "title": "Four takeaways",
+   "icon": "star",
+   "bg": "purple",
+   "n": 9
+  },
+  {
+   "type": "columns",
+   "from": "Size database storage for IOPS, and",
+   "cols": [
+    {
+     "title": "IOPS",
+     "icon": "gauge",
+     "color": "blue",
+     "sub": "know the threshold",
+     "sub_at": "know your engine's"
+    },
+    {
+     "title": "Instances",
+     "icon": "server",
+     "color": "teal",
+     "at": "Check every instance's",
+     "sub": "own storage limit",
+     "sub_at": "own storage limit"
+    },
+    {
+     "title": "Quotas",
+     "icon": "lock",
+     "color": "purple",
+     "at": "Raise quotas",
+     "sub": "a week early",
+     "sub_at": "a week early"
+    },
+    {
+     "title": "Commitments",
+     "icon": "calendar-check",
+     "color": "coral",
+     "at": "And commit only",
+     "sub": "what runs every hour",
+     "sub_at": "what runs every"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "That completes the route, from discovery",
+   "media": "media/pixabay_2588137.jpg",
+   "lines": [
+    {
+     "text": "From discovery",
+     "at": "from discovery"
+    },
+    {
+     "text": "to a sized cluster",
+     "at": "to a sized",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Discovery, the database conversion, the reports",
+   "bg": "light",
+   "title": "The whole route",
+   "items": [
+    {
+     "label": "Discovery",
+     "icon": "search",
+     "color": "blue",
+     "at": "Discovery"
+    },
+    {
+     "label": "Database conversion",
+     "icon": "database",
+     "color": "teal",
+     "at": "the database conversion"
+    },
+    {
+     "label": "Reports",
+     "icon": "file-text",
+     "color": "purple",
+     "at": "the reports"
+    },
+    {
+     "label": "Upgrade",
+     "icon": "arrow-up",
+     "color": "coral",
+     "at": "the upgrade"
+    },
+    {
+     "label": "Platform",
+     "icon": "container",
+     "color": "navy",
+     "at": "the platform"
+    },
+    {
+     "label": "Database choice",
+     "icon": "git-branch",
+     "color": "blue",
+     "at": "the database choice"
+    },
+    {
+     "label": "Sizing",
+     "icon": "gauge",
+     "color": "teal",
+     "at": "and the sizing"
+    }
+   ],
+   "climb": true
+  },
+  {
+   "type": "lines",
+   "from": "Next, our integration series",
+   "bg": "blue",
+   "icon": "cable",
+   "lines": [
+    {
+     "text": "Next:",
+     "at": "Next"
+    },
+    {
+     "text": "our integration series",
+     "at": "our integration series",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "what breaks between Maximo 7.6.1 and",
+   "bg": "dark",
+   "title": "What breaks in between",
+   "nodes": [
+    {
+     "id": "m",
+     "label": "Maximo 7.6.1",
+     "icon": "server",
+     "color": "navy",
+     "x": 0.0,
+     "y": 0.0,
+     "at": 0
+    },
+    {
+     "id": "a",
+     "label": "Authentication",
+     "icon": "key",
+     "color": "purple",
+     "x": 1.0,
+     "y": -0.5,
+     "at": "from authentication",
+     "state": "bad",
+     "state_at": "authentication to"
+    },
+    {
+     "id": "q",
+     "label": "Queues",
+     "icon": "list-checks",
+     "color": "coral",
+     "x": 1.0,
+     "y": 0.5,
+     "at": "to queues",
+     "state": "bad",
+     "state_at": "queues"
+    },
+    {
+     "id": "s",
+     "label": "The suite",
+     "icon": "layers",
+     "color": "blue",
+     "x": 2.0,
+     "y": 0.0,
+     "at": "and the suite"
+    }
+   ],
+   "links": [
+    {
+     "from": "m",
+     "to": "a"
+    },
+    {
+     "from": "m",
+     "to": "q"
+    },
+    {
+     "from": "a",
+     "to": "s",
+     "at": "from authentication"
+    },
+    {
+     "from": "q",
+     "to": "s",
+     "at": "to queues"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "and how to find it before",
+   "bg": "coral",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "Find it first",
+     "at": "how to find"
+    },
+    {
+     "text": "before your partners do",
+     "at": "before your partners",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Thanks for watching",
+   "media": "media/pixabay_v14900.mp4",
+   "lines": [
+    {
+     "text": "Thanks for watching",
+     "at": "Thanks for",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Every figure was a synthetic planning",
+   "bg": "light",
+   "title": "Before you use this",
+   "items": [
+    {
+     "label": "Synthetic planning values",
+     "icon": "chart-column",
+     "at": "a synthetic planning"
+    },
+    {
+     "label": "AI-generated presenter",
+     "icon": "headphones",
+     "at": "AI-generated"
+    },
+    {
+     "label": "Validate: AWS and IBM documents",
+     "icon": "book-open",
+     "at": "validate with AWS"
+    },
+    {
+     "label": "Your own tests",
+     "icon": "clipboard-check",
+     "at": "your own tests"
+    }
+   ],
+   "rows": true
+  },
+  {
+   "type": "end",
+   "title": "Sizing Maximo Application Suite 9.2 on AWS",
+   "next": "Maximo Application Suite 9 Integration"
+  }
+ ]
+}
