@@ -9,7 +9,7 @@ name: Azure narration of all episodes (ADA, MARK, MEI; previews only, nothing pu
 # engines), commit of the audio with rebase-retry, then the same preview render as narration_queue.yml, uploaded as
 # an artifact (MP4 + SRT, 30 days). Nothing is reviewed, uploaded to YouTube, published or posted.
 # Meter: status/tts_usage.json counts the characters sent; each job adds its own count to the latest copy before
-# pushing. Hard stop: AZURE_TTS_HARD_CAP characters this month (6,000,000, about GBP 70); raise only on Flavio's OK.
+# pushing. Hard stop: status/azure_budget.json (4,200,000 in December, then 4,300,000 in total); raise only on Flavio's OK.
 # Start: a push to main that changes .github/triggers/azure_narrate_all.txt, or Run workflow (any branch: commits go
 # to that branch). Parts whose text, engine and voice are unchanged are not sent again, so a re-run costs only what
 # is missing.
@@ -36,8 +36,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AZURE_TTS_CAP: "4500000"
-  AZURE_TTS_HARD_CAP: "6000000"
+  AZURE_TTS_CAP: "4300000"
+  AZURE_TTS_HARD_CAP: "4300000"
 
 jobs:
   plan:
@@ -108,7 +108,7 @@ jobs:
           grep -q "^Engine: azure:" /tmp/tts.log || { echo "::error::$ITEM was not recorded with Azure"; exit 1; }
           # parts already recorded are kept (committed below) even if a later part failed; the characters sent are
           # this job's increase of the local meter over the copy it started from (tts.py adds every part it sends)
-          SENT=$(python3 -c 'import json,subprocess,sys; sys.path.insert(0,"tools"); import tts; h=json.loads(subprocess.run(["git","show","HEAD:status/tts_usage.json"],capture_output=True,text=True).stdout or "{}"); print(max(0, tts.azure_used()-int(h.get(tts.month(),{}).get("azure_chars",0))))')
+          SENT=$(python3 -c 'import json,subprocess,sys; sys.path.insert(0,"tools"); import tts; h=json.loads(subprocess.run(["git","show","HEAD:status/tts_usage.json"],capture_output=True,text=True).stdout or "{}"); print(max(0, tts.azure_used()-int(h.get(tts.azure_period(),{}).get("azure_chars",0))))')
           echo "Azure characters sent for $ITEM: $SENT"
           # audio + hashes are committed alone; the meter is re-applied to the latest copy on every push attempt,
           # so parallel jobs never conflict on status/tts_usage.json

@@ -76,15 +76,15 @@ def check(fn):
 # ---------------------------------------------------------------- the checks
 def check_azure_tts():
     u = json.load(open(os.path.join(ROOT, "status", "tts_usage.json"), encoding="utf-8"))
-    month = NOW.strftime("%Y-%m")
-    m = u.get(month, {})
-    used, limit = int(m.get("azure_chars", 0)), 500000
+    sys.path.insert(0, os.path.join(ROOT, "tools")); import tts
+    m = u.get(tts.azure_period(), {})
+    used, limit = int(m.get("azure_chars", 0)), tts.azure_limit()
     pct = 100 * used / limit
-    detail = f"{used:,} of {limit:,} characters this month (resets on the 1st)"
+    detail = f"{used:,} of {limit:,} English characters ({tts.azure_period()}, limit in status/azure_budget.json)"
     upd = m.get("updated")
     if upd and (NOW - ts(upd)).days >= 2:
         detail += f"; usage file last updated {ts(upd):%d %b}, so the figure may be low"
-    add("Azure TTS allowance", level_for(pct), detail, "Kokoro voice takes over automatically", used, limit)
+    add("Azure TTS allowance", level_for(pct), detail, "recording stops at the limit; raising it needs Flavio's OK", used, limit)
 
 
 def check_youtube_daily():
