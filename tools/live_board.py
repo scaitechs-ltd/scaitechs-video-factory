@@ -222,6 +222,10 @@ def main(out_dir):
     arts = artifacts()
     verdicts = film_verdicts()
     green = {re.split(r"_v\d", x, maxsplit=1)[0] for x, v in verdicts.items() if v[1] == "GREEN"}
+    try:   # films released for publishing after their medium remarks were checked by hand (rule of 22 December 2026)
+        green |= {re.split(r"_v\d", i["name"], maxsplit=1)[0] for i in json.loads(sh("git", "show", "HEAD:.github/triggers/long_v5_publish.json") or "{}").get("items", [])}
+    except (ValueError, KeyError):
+        PROBLEMS.append("list of released films not readable")
 
     def record(f):
         try:
@@ -262,7 +266,7 @@ def main(out_dir):
     gauge("storyboard", "Storyboard ready", "films", n["storyboard"], T, "Topics with a storyboard in the approved look.")
     gauge("picture", "Pictures drawn", "films", n["picture"], T, "Topics whose moving pictures have been drawn at least once; a corrected sentence can require drawing again.")
     gauge("finished", "Finished and reviewed", "films", n["finished"], T, "Films with sound and captions that have been through both reviews, including any sent back for correction.")
-    gauge("film_ok", "Films passed review", "films", sum(bool(codes(k) & (green | film)) for k in keys), T, "Films published, or released by both reviews: the checks without AI with the listening check, and the Gemini review.")
+    gauge("film_ok", "Films passed review", "films", sum(bool(codes(k) & (green | film)) for k in keys), T, "Films published or released for publishing: checks without AI, listening check and Gemini review passed, with no serious remark and every medium remark checked.")
     gauge("film_live", "Films published", "films", n["film_live"], T, "New films in the website's video storage.")
     gauge("short_ok", "Shorts passed review", "shorts", n["short_ok"], T, "Shorts (2 to 3 minutes) released for publishing after both reviews.")
     gauge("short_live", "Shorts published", "shorts", n["short_live"], T, "New shorts in the website's video storage.")
@@ -273,6 +277,15 @@ def main(out_dir):
     for l, label in LANGS.items():
         gauge(f"tr_{l}", f"{label} scripts", "languages", done_tr[l], T, "Spoken scripts translated and saved by the languages job. Recording follows.")
 
+    for l, label in LANGS.items():
+        good = 0
+        for k in keys:
+            if f"voice/{l}/{k}_{l}.json" in tr:
+                try:
+                    good += json.loads(show("i18n-results", f"voice/{l}/{k}_{l}.json")).get("status") == "GREEN"
+                except ValueError:
+                    pass
+        gauge(f"vo_{l}", f"{label} recordings", "languages", good, T, "Voice recordings of the long films that passed their automatic listening check. Recordings still being checked are not counted.")
     active, failed = runs()
     jobs = [{"Kind": "JOB", "Label": k, "Done": a[0], "Total": a[1], "Link": a[2]} for k, a in sorted(active.items(), key=lambda x: (-x[1][0], x[0]))]
     fails = [{"Kind": "FAIL", "Label": r["name"], "Group": r["head_branch"], "Note": r["updated_at"], "Link": r["html_url"]} for r in sorted(failed, key=lambda r: r["updated_at"], reverse=True)]
