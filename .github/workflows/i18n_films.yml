@@ -31,18 +31,26 @@ jobs:
         with: { python-version: "3.12" }
       - uses: ./.github/actions/fast-ffmpeg
       - run: |
-          pip install -q playwright opencv-python-headless numpy && python -m playwright install --with-deps chromium >/dev/null
+          pip install -q playwright opencv-python-headless numpy scipy cryptography && python -m playwright install --with-deps chromium >/dev/null
       - uses: actions/download-artifact@v4
         with: { name: media-library, run-id: "50954200768", github-token: "${{ github.token }}", path: src/longform/lib }
       - run: |
           mkdir -p /tmp/f; cd i18n/film; A="$KEY $LG $GITHUB_WORKSPACE/res $GITHUB_WORKSPACE/src/longform $GITHUB_WORKSPACE/res/voice/$LG/${KEY}_$LG.words.json"
           python -u make.py $A /tmp/f/${KEY}_$LG check
-          python -u make.py $A /tmp/f/${KEY}_$LG.mp4
+          python -u make.py $A /tmp/f/picture.mp4
+      - name: Voice, music, captions and checks
+        run: |
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=voice-$LG-$KEY&per_page=20" --jq '[.artifacts[]|select(.expired|not)]|sort_by(.created_at)|last|.id')
+          mkdir -p /tmp/v; gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > /tmp/v.zip; unzip -qo /tmp/v.zip -d /tmp/v
+          M=-; [ -f res/vault/music.enc ] && python i18n/film/vault.py open res/vault/music.enc /tmp/music.mp3 && M=/tmp/music.mp3
+          python -u i18n/film/finish.py $KEY $LG res/voice/$LG/${KEY}_$LG.words.json /tmp/v /tmp/f/picture.mp4 /tmp/f/picture.mp4.json $M /tmp/out
+          rm -f /tmp/music.mp3 /tmp/f/picture.mp4; mv /tmp/out/* /tmp/f/
+        env: { GH_TOKEN: "${{ github.token }}", VAULT_SEED: "${{ secrets.AZURE_SPEECH_KEY }}" }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "picture-${{ matrix.x.lang }}-${{ matrix.x.key }}", path: /tmp/f, retention-days: 30, compression-level: 0 }
+        with: { name: "film-${{ matrix.x.lang }}-${{ matrix.x.key }}", path: /tmp/f, retention-days: 30, compression-level: 0 }
       - if: always()
         run: |
           cd res; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
-          mkdir -p films/$LG; cp /tmp/f/*.json /tmp/f/*.jpg films/$LG/ 2>/dev/null; git add films; git commit -qm "film pictures $KEY $LG"
+          mkdir -p films/$LG; rm -f /tmp/f/picture.mp4.json; cp /tmp/f/*.json /tmp/f/*.jpg /tmp/f/*.srt films/$LG/ 2>/dev/null; git add films; git commit -qm "film pictures $KEY $LG"
           for i in $(seq 1 15); do git push -q origin HEAD:i18n-results && exit 0; git pull -q --rebase origin i18n-results; sleep $((RANDOM%6+1)); done
