@@ -94,7 +94,7 @@ Every vendor, MRI Evolution included, demonstrates the same scripted scenarios w
 
 Two documents in the same framework use different wording. For every vendor, MRI included, read both, then ask for the current certificates and their scope, covering the exact service you will buy.
 
-Then speak to two current customers of each shortlisted product, of similar size, chosen by you rather than the vendor, and ask what the first year after go-live was really like.
+Then speak to two current customers of each shortlisted product, of similar size, chosen by you rather than the vendor, and ask what the first year after Go-Live was really like.
 
 ### Five-year cost
 
@@ -232,6 +232,35 @@ The method does not end at the board meeting. Keep the scoring sheets, the signe
 - [ ] Migration steps and rehearsals priced; exit terms agreed
 - [ ] Sensitivity tested; one-page board paper; reasons recorded
 
+## Copy-ready: the weighted score and the slider in a spreadsheet
+
+Put the weights in `B2:B8` (as decimals that add up to 1) and each option's scores in the next columns (`C2:C8` for A, `D2:D8` for B, `E2:E8` for C). Then:
+
+```text
+Weighted total for A:   =SUMPRODUCT($B$2:$B$8, C2:C8)
+Weights add up to 1:    =ROUND(SUM($B$2:$B$8),2)=1
+Slider column:          copy B2:B8 to G2:G8, move the points, and use
+                        =SUMPRODUCT($G$2:$G$8, C2:C8)
+```
+
+Keep the signed weights in column B and never edit them. Every "what if" happens in a copy, so the board can always see the signed version next to the test.
+
+## Template you can build in ten minutes: the selection workbook
+
+| Tab | Columns |
+|---|---|
+| Problems | Problem, evidence, number, operational or strategic, impact |
+| Weights | Criterion, weight, signed by, date |
+| Scores | Scorer, vendor, scenario, score 1–5, "what would worry you" comment |
+| Totals and sliders | As above |
+| Five-year cost | Line (licences per module and user, implementation, migration, training, integrations, upgrades, internal time), year 1–5, total |
+| Assurance | Vendor, document, certificate, scope, date checked |
+
+## Related guides in this series
+
+- Before this: *Client Portals With MRI Evolution Reach: Design for Trust*
+- Next: *Moving Data Into MRI Evolution: Load Order Is the Migration*
+
 ## Diagrams for the illustrator
 
 1. **Nested circles.** CMMS inside CAFM inside IWMS inside CPIP, with three example capabilities per ring.
@@ -246,6 +275,8 @@ The method does not end at the board meeting. Keep the scoring sheets, the signe
 - MRI Evolution G-Cloud 15 service definition (January 2026): https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/709203/231765895062207-service-definition-document-2026-01-27-1906.pdf
 - MRI Evolution G-Cloud 15 marketplace listing (service 231765895062207), checked 22 December 2026: https://www.applytosupply.digitalmarketplace.service.gov.uk/g-cloud/services/231765895062207
 - MRI Software, "MRI Evolution v7 – Your key to a connected ecosystem", 31 March 2026: https://www.mrisoftware.com/ae/blog/mri-evolution-v7-your-key-to-a-connected-ecosystem/
+
+- Verdantix press release on the 2025 CPIP/IWMS Green Quadrant (12 vendors, 8 leaders; category introduced May 2022): https://www.verdantix.com/insights/press-release/new-report-reveals-surging-demand-for-connected-portfolio-intelligence-platforms-cpips-in-drive-for-real-estate-optimization
 
 ## Disclaimer
 

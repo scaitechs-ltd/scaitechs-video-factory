@@ -226,6 +226,36 @@ The tempting alternative, a new status called *Awaiting parts*, would have neede
 
 ---
 
+## Copy-ready kit
+
+**Download idea: "Configuration design workbook".** One tab per layer (nine), plus a decisions log and a change log. Columns on every layer tab:
+Code | Name | Meaning (one line) | Why we need it | Agreed by | How we test it | Owner after Go-Live | Used by interface (yes or no, which) | Pauses the clock (statuses only) | Active from | Retired on.
+
+**Service level test sheet (one row per priority and calendar):**
+Priority | Target (hours) | Measured from (logging or acknowledgement) | Measured to (attendance or fix) | Calendar | Pause statuses and reasons | Test job logged at | Expected due time | Due time shown | Screenshot reference | Pass or fail.
+
+**Catch drift in the act.** Export each controlled list monthly to a dated file, load the two latest exports into any database (`list_export` with columns `export_month`, `list_name`, `code`, `name`, `attr1` for the target or flag that matters), and compare:
+
+```sql
+-- values added or changed since last month (DB2 and SQL SERVER use EXCEPT; ORACLE uses MINUS)
+SELECT list_name, code, name, attr1 FROM list_export WHERE export_month = '2026-12'
+EXCEPT
+SELECT list_name, code, name, attr1 FROM list_export WHERE export_month = '2026-11';
+```
+
+Swap the two months to see values removed. Every row must match a line in the change log; any row that doesn't is drift.
+
+**Monthly ten-minute check:**
+
+- [ ] Lists exported and compared, differences matched to the change log.
+- [ ] Jobs-by-status-and-month report run, totals as expected.
+- [ ] One test login per role still exists and still can't do what it mustn't.
+- [ ] Leavers removed on the day they left.
+
+**Read next:** *Workflow Automation in MRI Evolution: Rules, Escalations and Notifications That People Still Read*
+
+---
+
 ## Diagrams for the illustrator
 
 1. **Hero: the drift meter.** A nine-layer cake with a meter beside it that climbs at each administrator handover over five years. Teal layers, drift in red.

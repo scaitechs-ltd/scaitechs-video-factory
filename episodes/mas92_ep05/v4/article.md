@@ -166,8 +166,6 @@ Keep the answers dated. A dated answer from IBM is worth more than any slide.
 
 ---
 
----
-
 ## 10. A recovery design per data store (example for DB2 on VMs)
 
 | Store | Method | Recovery point target | Recovery time target | Test |
@@ -226,11 +224,14 @@ Keep the answers dated. A dated answer from IBM is worth more than any slide.
 
 | Term | Meaning in this guide |
 |---|---|
-| Availability zone | A physically separate data centre group within a cloud region |
-| Standby | A second copy of the database kept in sync, ready to take over |
-| Recovery point target | How much recent data the business accepts losing |
-| Recovery time target | How long the business accepts Maximo being unavailable |
-| Written support position | A dated statement from IBM that a combination is supported for your release |
+| Azure SQL Managed Instance | Microsoft's managed SQL SERVER instance service; tested and supported for the suite on Azure, per Microsoft |
+| Azure SQL Database | Microsoft's single-database service with a near-identical name; not supported for the suite on Azure, per Microsoft |
+| General Purpose / Business Critical | Managed Instance service tiers: remote storage, or local storage with replicas and a readable secondary |
+| Update policy | Whether a Managed Instance tracks a fixed SQL SERVER version or always runs the newest engine; the second is a one-way switch |
+| HADR | DB2 High Availability Disaster Recovery: a primary and a standby kept in step |
+| Zone-redundant storage (ZRS) | Storage replicated across availability zones in one region |
+| VM disk cap | The IOPS and throughput limit of the virtual machine itself, whatever disks are attached |
+| Recovery point / time target | How much recent data may be lost, and how long Maximo may be down |
 
 ---
 
@@ -244,6 +245,29 @@ Keep the answers dated. A dated answer from IBM is worth more than any slide.
 6. Event Hubs is not a supported Kafka endpoint for the suite.
 
 **Where this fits in the series.** Discovery produces the evidence; the ORACLE to DB2 and reports guides convert what you have; the guide on what 9.2 really changes and the OpenShift guide cover the upgrade and the new operating model; the platform, database and sizing guides turn decisions into a design you can build and defend.
+
+---
+
+## Copy-ready checks and the template
+
+Three Azure CLI checks settle the traps in this guide before anyone signs the design. Property names can differ by CLI version; check `--help` if a query returns nothing.
+
+```sh
+# Is the VM size offered in every zone of the region, and not restricted for this subscription?
+az vm list-skus --location <region> --size <size, e.g. Standard_E16ds_v5> --zone --output table
+
+# The VM's own storage cap: the number you actually get, whatever disk you attach
+az vm list-skus --location <region> --size <size> \
+  --query "[0].capabilities[?name=='UncachedDiskIOPS' || name=='UncachedDiskBytesPerSecond']" --output table
+
+# Regional quota headroom for the VM family
+az vm list-usage --location <region> --output table
+
+# Managed Instance: service tier and update policy (the one-way switch)
+az sql mi show --resource-group <rg> --name <instance> --query "{tier:sku.tier, updatePolicy:databaseFormat}"
+```
+
+**Template to copy: the database decision sheet** (suggested file name `maximo-database-azure.xlsx`). Sheet one is the scoring matrix from section 8 with the weights in their own column and the total as `=SUMPRODUCT(weights, scores)/SUM(weights)`, so a steering group can move a weight and watch. Sheet two is the recovery design per data store from section 10. Sheet three holds the four questions for IBM, with columns for the answer, who gave it and the date.
 
 ---
 

@@ -2,7 +2,7 @@
 
 *By Flavio Negri, SCAITECHS LTD*
 
-Six months after go-live, an auditor points at one asset record and asks: where did this come from? One team answers in ten seconds, from four fields stamped on the record. Another spends two days digging through old spreadsheets and emails. The difference is not the tool; it is the method used to move the data.
+Six months after Go-Live, an auditor points at one asset record and asks: where did this come from? One team answers in ten seconds, from four fields stamped on the record. Another spends two days digging through old spreadsheets and emails. The difference is not the tool; it is the method used to move the data.
 
 This guide sets out a source-neutral, eight-step method for moving data into MRI Evolution from spreadsheets, another CAFM system or an EAM system. Filling an import template is the easy part; deciding what to leave behind, loading in dependency order, versioning the mapping rules, stamping provenance and reconciling in three layers is what makes the result defensible. A companion case study applies the method to a 300-site onboarding; the Maximo-specific extraction is covered in a separate series. All figures are synthetic.
 
@@ -12,7 +12,7 @@ Agree three buckets with the business and have both sides sign them:
 
 | Bucket | Typical contents | Destination |
 |---|---|---|
-| Load by go-live | Live sites, maintainable assets, statutory and contractual PPM schedules | MRI Evolution |
+| Load by Go-Live | Live sites, maintainable assets, statutory and contractual PPM schedules | MRI Evolution |
 | Load later | Non-critical assets, historical certificates | MRI Evolution, first 90 days |
 | Leave behind | Closed sites, disposed assets, old job history | Read-only, searchable archive |
 
@@ -97,7 +97,7 @@ With 1,380 distinct descriptions, do not write a rule per value: map the most fr
 
 ## Step 5. Cleanse in the right place
 
-| Fix in the source | Fix in staging | Fix after go-live |
+| Fix in the source | Fix in staging | Fix after Go-Live |
 |---|---|---|
 | Data still used daily (e.g. live site names) | One-off transformations (floor labels, frequencies) | Items only a site visit can settle (unverified non-critical assets) |
 
@@ -134,7 +134,7 @@ Hold these in user-defined fields or in a cross-reference table you control.
 1. **Cleansing takes longer than planned** — teams plan two weeks and need six, because the business must make decisions (which of two addresses is right, whether a unit is still on contract). Start decision workshops in week one and give each list a business owner.
 2. **Reference lists loaded after the records that need them** — whole batches fail.
 3. **An unversioned mapping specification** — rehearsal two does not behave like rehearsal one.
-4. **No owner for post-go-live fixes** — the deferred list quietly becomes permanent.
+4. **No owner for post-Go-Live fixes** — the deferred list quietly becomes permanent.
 
 ## Step 7. Reconcile in three layers
 
@@ -174,7 +174,7 @@ Keep the source read-only for a few weeks afterwards so questions can still be c
 
 ### The final delta
 
-Between the last rehearsal and the cut-over weekend the source keeps moving. Compare the final extract with rehearsal two's by source key. **Synthetic example:** 96 new keys (run through the same rules), 31 keys gone (each needs a reason: disposed, merged or deleted by mistake) and 214 rows with at least one mapped field changed (check for changes that move a record between buckets, such as a status that now excludes it). Then freeze the source for the final 48 hours; anything urgent goes on a short paper form and is keyed in after go-live with its own batch number, so those records carry provenance too.
+Between the last rehearsal and the cut-over weekend the source keeps moving. Compare the final extract with rehearsal two's by source key. **Synthetic example:** 96 new keys (run through the same rules), 31 keys gone (each needs a reason: disposed, merged or deleted by mistake) and 214 rows with at least one mapped field changed (check for changes that move a record between buckets, such as a status that now excludes it). Then freeze the source for the final 48 hours; anything urgent goes on a short paper form and is keyed in after Go-Live with its own batch number, so those records carry provenance too.
 
 ## Roles
 
@@ -210,7 +210,7 @@ One report per rehearsal and one for the live load, with the same layout every t
 | 4–7 | Transformations in staging; reference lists confirmed; provenance design |
 | 8–9 | Rehearsal 1; reconciliation report; rejects grouped; rules updated |
 | 10–11 | Rehearsal 2 on a fresh extract at full volume; timings; cut-over script |
-| 12 | Cut-over weekend; Monday confirmation; post-go-live fix list with owners |
+| 12 | Cut-over weekend; Monday confirmation; post-Go-Live fix list with owners |
 
 ## Reference lists and their owners
 
@@ -229,9 +229,9 @@ Reference lists load first and change rarely, so each needs a business owner who
 
 Load reference lists in a dedicated first batch, reconcile them value by value, and freeze them for the rest of the rehearsal. A change to a reference list after assets are loaded usually means reloading everything that depends on it.
 
-## After go-live
+## After Go-Live
 
-Keep the staging database, the mapping specification and the provenance fields for at least the first year. They answer disputes, support audits and make the next migration (there is always a next one) far cheaper. Hand the post-go-live fix list to a named business-as-usual owner, with a monthly review until it is empty.
+Keep the staging database, the mapping specification and the provenance fields for at least the first year. They answer disputes, support audits and make the next migration (there is always a next one) far cheaper. Hand the post-Go-Live fix list to a named business-as-usual owner, with a monthly review until it is empty.
 
 ## Migration checklist
 
@@ -245,6 +245,26 @@ Keep the staging database, the mapping specification and the provenance fields f
 - [ ] Load order fixed; stages timed; provenance stamped
 - [ ] Three-layer reconciliation per rehearsal; rejects grouped by reason
 - [ ] Two rehearsals; hour-by-hour cut-over with fall-back deadline
+
+## Template you can build in ten minutes: the mapping specification and reconciliation report
+
+| Tab | Columns |
+|---|---|
+| Buckets | Rule, bucket (by Go-Live / within 90 days / archive), approved by, date |
+| Target dictionary | Entity, field, mandatory, controlled list, depends on |
+| Mapping rules | Rule ID (M-014), condition, result, approver, version introduced, version retired |
+| Batch log | Batch, stage, rehearsal, rows in, loaded, rejected, start, end, duration |
+| Reconciliation | Extracted, excluded by rule, loaded, rejected, check `=B2-C2-D2-E2` (must be 0) |
+| Rejects | Reason, count, fix (rule / source / site visit), owner |
+| Final delta | Source key, new / gone / changed, reviewed by, action |
+
+The check cell is the whole method in one formula: if it is not zero, a row is missing from the story.
+
+## Related guides in this series
+
+- Before this: *CAFM or IWMS? A Decision You Make Once a Decade*
+- Next: *Case Study: 300 Sites Into MRI Evolution in Twelve Weeks*
+- See also: *A Location Hierarchy in MRI Evolution That Survives Re-Tender*
 
 ## Diagrams for the illustrator
 

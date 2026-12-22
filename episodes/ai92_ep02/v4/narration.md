@@ -236,7 +236,7 @@ Keep an inventory of agents and keys, each with an owner, reviewed every quarter
 
 And human-agent trust exploitation: people approving whatever the agent proposes, because it's usually right.
 
-Watch the time people take per approval. When it falls from forty seconds to three, they've stopped reviewing.
+Watch the time people take per approval. When it falls from forty seconds to four, they've stopped reviewing.
 
 That's a design signal, and the next video shows how one team fixed it.
 

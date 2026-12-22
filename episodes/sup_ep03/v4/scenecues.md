@@ -36,7 +36,7 @@ And every screen in the system is working.
 [[T02 presenter | id=S03 | slot=[ADA ON SCREEN] | layout=Ada PiP over a real photo plate (store back office, laptop glow, night); the cracked KPI tile on the right | lower_third="Ada, AI-generated presenter, SCAITECHS Academy" | text="AI-generated presenter" | motion="gentle push-in" | beats=0.5;4.0 | family=photo | query="store back office laptop night" | fallback="drawn v3 line illustration of the same subject (store back office laptop night), slow parallax; caption: AI-generated presenter"]]
 **ADA:** I'm Ada, an AI-generated presenter. This is a synthetic worked example, start to finish: the first call, the cause, the arithmetic that proves it, and the changes that stop it happening again.
 [[T14 timeline | id=S04 | text="One day, one KPI" | steps="Protect the deadline; Level one; The missing target; Read-only proof; Why 94 became 41; Reconcile, then release; Root cause; Three months later" | motion="roadmap line draws as a working-day clock from 08:40 to 15:00; eight milestones pop" | beats=0.5;1.0;1.5;2.0;2.5;3.0;3.5;4.0 | family=slide | slide_style="v1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale"]]
-We'll protect the deadline, follow level one, find the missing target, prove it with read-only queries, check the arithmetic, release a reconciled figure, and fix the root cause.
+We'll protect the deadline, follow level one, find the missing target, prove it with read-only queries, check the arithmetic, release a reconciled figure, and fix the root cause. There are two causes, and the second is one most teams would miss.
 
 ## 1. Protect the deadline
 

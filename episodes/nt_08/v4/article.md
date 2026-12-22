@@ -252,6 +252,37 @@ What shouldn't travel are the habits. A rule that only existed because of an old
 
 ---
 
+## Copy-ready kit
+
+**Download idea: "Control layer workbook".** Four tabs that travel to any release:
+
+1. **Threshold ladder:** band from | band to | control | approver role | deputy role | sample rate | owner | last reviewed.
+2. **Status rights matrix:** status | who may set it (helpdesk, supplier, engineer, client) | evidence required | pauses the clock (yes or no) | contract clause.
+3. **Pause reasons:** reason | pauses response, fix or both | evidence | who approves.
+4. **Quote against invoice:** job | authorised quote | invoice | variance % | within tolerance (10% or £200, whichever is lower) | variation authorised by.
+
+**Variance check (any database, on your own extract):**
+
+```sql
+-- jobs invoiced above tolerance: 10% or £200, whichever is lower
+SELECT supplier,
+       COUNT(*) AS jobs,
+       SUM(CASE WHEN invoice_amount - quote_amount >
+                     CASE WHEN quote_amount * 0.10 < 200
+                          THEN quote_amount * 0.10 ELSE 200 END
+                THEN 1 ELSE 0 END) AS over_tolerance
+FROM authorisation_extract
+WHERE invoice_amount IS NOT NULL
+GROUP BY supplier
+ORDER BY over_tolerance DESC;
+```
+
+Every job counted in `over_tolerance` needs its variation authorised before the invoice is paid.
+
+**Read next:** *Workflow Automation in MRI Evolution: Rules, Escalations and Notifications That People Still Read*
+
+---
+
 ## Diagrams for the illustrator
 
 1. **Hero: two clocks.** An "awaiting authorisation" stopwatch overtakes a "repair" stopwatch over a loading bay silhouette.

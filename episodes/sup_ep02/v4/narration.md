@@ -1,11 +1,11 @@
 # Hypercare After a CAFM or EAM Go-Live: Design It Before You Need It - narration
 
 Presenter: Ada (AI-generated presenter). Challenger lines use the placeholder voice 'Challenger' (no voice chosen).
-Words: 1828. Estimated runtime at 150 wpm incl. 20 s end card: 12:36.
+Words: 1833. Estimated runtime at 150 wpm incl. 20 s end card: 12:38.
 Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two', SCAITECHS as 'Sky Tecks', CAFM as 'CAF-M').
 
 
-## Part 1  (297 words, about 2.0 min)
+## Part 1  (307 words, about 2.0 min)
 
 ### 0. Hook
 **Ada:** Week seven after Go-Live. The budget's gone. The build team's gone. Three P2s are still open.
@@ -13,7 +13,7 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 
 ### 0B. Roadmap
 **Ada:** I'm Ada, an AI-generated presenter. Nobody can answer because nobody wrote down what "out" means. Today, how to design hypercare before Go-Live, so that question has an answer.
-**Ada:** What hypercare is for. Exit criteria you can actually score. Baselines. The morning check, with one tolerance. Who decides what. People and vendors. And five questions to ask before you sign.
+**Ada:** What hypercare is for. Exit criteria you can actually score. Baselines. The morning check, with one tolerance. Who decides what. People and vendors. And five questions to ask before you sign. By the end, that week-seven meeting will take five minutes.
 
 ### 1. What hypercare is for
 **Ada:** Testing proves a system can work. The first weeks of live running prove whether it does, under real load, real calendars and real people.
@@ -39,7 +39,7 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 **Ada:** Plan a date, by all means, and resource to it. But exit on evidence. Panorama Consulting lists hypercare that drags on as a real risk: costs rise and nobody is clearly accountable. Criteria fix both.
 
 
-## Part 3  (464 words, about 3.1 min)
+## Part 3  (459 words, about 3.1 min)
 
 ### 3. Baselines
 **Ada:** Without baselines, nobody can prove whether the data has drifted.
@@ -55,7 +55,7 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 **Ada:** Name where each person looks. In Maximo and Maximo Application Suite, that's the integration framework's message reprocessing application. In MRI Evolution, it's the import and export logs your release provides. Same check, different screen.
 **Challenger:** So if it's amber, it can wait?
 **Ada:** Not always. A synthetic logistics company saw zero point four per cent errors on its parts interface on day three. Amber. But every error came from one depot, where new bin codes didn't match. So add one rule: amber with a pattern is a ticket.
-**Ada:** Reports need the same attention. Microsoft Power BI switches off a scheduled refresh after four failures in a row and emails the owner. It also pauses refresh on a model nobody has visited for two months. So, at cutover, move ownership to a monitored service account.
+**Ada:** Reports need the same attention. Microsoft Power BI pauses scheduled refresh on a model nobody has visited for two months, and switches it off after repeated failures, telling only the owner. So, at cutover, move ownership to a monitored service account.
 **Ada:** The check feeds a fifteen-minute stand-up focused on decisions, not status. Then a daily note, at the same time every day: what was checked, what turned red, what's fixed, what's open, and when the next update is.
 **Ada:** And watch trends, not single days. Open P1 and P2 tickets. The share of "how do I" questions. Level one resolution. The reopen rate. And the interface error rate against that same half per cent line. If open issues aren't falling by the end of week two, something structural is wrong, and it goes to the steering group.
 

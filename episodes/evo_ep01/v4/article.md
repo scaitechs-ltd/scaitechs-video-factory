@@ -27,7 +27,7 @@ Just as useful is what the announcement does not cover: hosting, architecture, m
 
 ### Where version 7 can bite you
 
-The in-app "What's New" notices are good for users, but they tell you something about the product: screens can change between releases. Training material captured during the test phase may not match what users see at go-live. Capture screenshots for training from the release you will actually run, in the week you train, and keep a short "what moved" sheet for the helpdesk.
+The in-app "What's New" notices are good for users, but they tell you something about the product: screens can change between releases. Training material captured during the test phase may not match what users see at Go-Live. Capture screenshots for training from the release you will actually run, in the week you train, and keep a short "what moved" sheet for the helpdesk.
 
 The three expanded modules each touch someone outside the CAFM team. Reach Dashboard is what your clients see. Time Sheets feed payroll or cost allocation. Customer Satisfaction scores end up in contract reviews. Give each one a business owner before it is switched on.
 
@@ -247,6 +247,27 @@ Before the upgrade date is fixed:
 - [ ] Heavy users trained hands-on on the release they will use
 - [ ] Floor walkers, surprise log and day-10 review scheduled
 
+## Template you can build in ten minutes: the upgrade readiness workbook
+
+One workbook, six tabs, used from the inventory to the day-ten review. (We plan to publish a ready-made version on scaitechs.com; until then, these columns are enough.)
+
+| Tab | Columns |
+|---|---|
+| Inventory | Item, type (report, filter, notification, workflow, integration, security, mobile, portal), owner, runs in last 12 months, status (keep / retire / rebuild / test only), test ID |
+| Journeys | Journey ID, steps, expected result, test site (ZZ prefix), cycle 1 / 2 / 3 result, defect ref |
+| Counts | Count name, Friday value, Sunday value, difference `=C2-B2`, reason, owner, explained by 16:00 (Y/N) |
+| No-go triggers | Trigger, threshold, who calls it, status at 18:00 |
+| Surprise log | Date, found by, description, owner, closed or accepted (date) |
+| Twenty questions | Question, grid answer, dashboard answer, assistant answer, agree (Y/N), cause (filter / definition), fix |
+
+Add one cell that matters more than the rest: `=COUNTIFS(Counts!G:G,"N")` on the cover sheet. If it is not zero at four o'clock on Sunday, the go/no-go discussion starts there.
+
+## Related guides in this series
+
+- Next: *A Location Hierarchy in MRI Evolution That Survives Re-Tender*
+- See also: *Helpdesk, Reactive Jobs and SLAs in MRI Evolution: Define the Clock*
+- See also: *A Power BI Technician Dashboard for MRI Evolution*
+
 ## Diagrams for the illustrator
 
 1. **Ecosystem hub.** MRI Evolution in the centre; five spokes to Energy Management, Footfall Analytics, IoT Hub, Agora Insights and Agora Assistant; a small "starter pack" tag on the first three. Teal accent on navy.
@@ -261,7 +282,7 @@ Before the upgrade date is fixed:
 - MRI Software, "MRI Evolution v7 – Your key to a connected ecosystem", blog, 31 March 2026: https://www.mrisoftware.com/ae/blog/mri-evolution-v7-your-key-to-a-connected-ecosystem/
 - MRI Software, MRI Evolution v7 on-demand webinar page: https://www.mrisoftware.com/ae/resources/mri-evolution-v7/
 - MRI Evolution G-Cloud 15 service definition (January 2026), Digital Marketplace: https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/709203/231765895062207-service-definition-document-2026-01-27-1906.pdf
-- Apple App Store, "MRI Evo GO": https://apps.apple.com/gb/app/fsi-go/id619735661
+- Apple App Store, "MRI Evo GO": https://apps.apple.com/gb/app/mri-evo-go/id619735661
 - Microsoft Learn, SQL Server Reporting Services execution log (ExecutionLog3 view): https://learn.microsoft.com/en-us/sql/reporting-services/report-server/report-server-executionlog-and-the-executionlog3-view
 
 ## Disclaimer

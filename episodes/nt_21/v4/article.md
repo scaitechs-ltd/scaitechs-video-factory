@@ -235,6 +235,27 @@ Effort: about two days, most of it on the view and the personas. Run time at mon
 
 ---
 
+## Copy-ready kit
+
+**Only active users in the mapping.** Add `WHERE mu.status = 'ACTIVE'` (check your status values and synonyms) to both halves of the mapping query in section 5, so a blocked or inactive login never keeps a row.
+
+**Download idea: "BIRT inventory sheet",** filled mostly by a script that reads the `.rptdesign` XML:
+Report file | Title | Launching application | Data sets (count) | Scripted data sets (yes or no) | Child query per row (yes or no) | Database-specific SQL (yes or no) | Parameters | Runs in 12 months | Last run | Destination (retire, keep in BIRT, paginated, interactive) | Effort (cheap, medium, expensive) | Business owner | Comparison signed on.
+
+**Cutover checklist per report:**
+
+- [ ] Old and new run with the same parameters, same day, same copy of the data.
+- [ ] Totals and row lists compared record by record.
+- [ ] Tested as a narrow user and a wide user, signed in for real.
+- [ ] Readers are Viewers or app users, not workspace members.
+- [ ] Security filters on the signed-in user, never on a parameter.
+- [ ] As-of time printed on every page.
+- [ ] Business owner has signed the comparison. BIRT original archived.
+
+**Read next:** *From Start Centers to Power BI: What the Backlog Was Last Tuesday*
+
+---
+
 ## Diagrams for the illustrator
 
 1. **Hero: the security bridge.** Maximo users, groups and site authorisations flow into a login–site table, which filters a Power BI model (RLS) and a paginated report (user filter).

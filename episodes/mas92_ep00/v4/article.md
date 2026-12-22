@@ -15,7 +15,7 @@ Three dates frame every Maximo 7.6.1 estate in 2027 planning rounds.
 | Date | What happened | What it means for you |
 |---|---|---|
 | 2022 | Last fix pack for Maximo 7.6.1 | Defects found today will not be fixed in the product |
-| 30 September 2025 | End of base support for Maximo 7.6.1 | IBM offered one year of paid Extended Support (to 30 September 2026), with conditions: current subscription, 7.6.1.3 or later, and an upgrade roadmap |
+| 30 September 2025 | End of base support for Maximo 7.6.1 | IBM offered one year of paid Extended Support (to 30 September 2026) and up to five years of paid Sustained Support, with conditions listed for both: current subscription, 7.6.1.3 or later, and an upgrade roadmap |
 | 30 September 2026 | One-year Extended Support period ends | Only paid Sustained Support remains: help with known issues, no new fixes. IBM's lifecycle page lists 30 September 2030 as the last date of any support |
 | 25 June 2026 | Maximo Application Suite 9.2 announced | The current long-term target, with Java 25, AI features and a native MCP server for agent integration |
 
@@ -155,8 +155,6 @@ The answer is a written decision with evidence and a date, not an opinion.
 
 ---
 
----
-
 ## 10. What each stop gives you to take away
 
 | Stop | Video | Written guide gives you |
@@ -206,6 +204,12 @@ Two observations from real programmes, generalised:
 **How long will it take?** It depends almost entirely on customisation and integration volume, which is why discovery comes first and produces the estimate.
 
 **What is the single biggest risk?** Treating a successful data load as success. Every silent failure in this series passed the load without an error.
+
+---
+
+## Template to copy: the route tracker
+
+One sheet that follows the programme from discovery to sizing, suggested file name `maximo-route-tracker.xlsx`. One row per stop of the route; columns for the owner (role), the evidence that closes the stop (for example "read-only pack run and backlog agreed", "rehearsal three timed", "IBM's written support answer filed"), the date it closed, and the decision it fed. A sponsor can read the whole programme on one screen, and every "done" points to evidence rather than to an opinion.
 
 ---
 

@@ -296,6 +296,16 @@ The one real defect came from a KPI on a Start Center that joined two strings wi
 - [ ] Production stable on ORACLE through a month end
 - [ ] Step two: Integrity Checker clean, archive rebuilt for Java 25, keys stored
 
+## Take-away template: the SQL SERVER to ORACLE inventory workbook
+
+Suggested structure (we plan to publish a blank copy on our website):
+
+- **Empty strings tab:** output of the profile script: table, column, empty-string count, NULL count, required flag, decision (convert to NULL, default, fix interface), owner.
+- **Stored SQL tab:** one row per hit (table, record key, pattern found such as `ISNULL` or `+`), translated clause, result count on SQL SERVER, result count on ORACLE, status.
+- **Type map tab:** every SQL SERVER type with its ORACLE type, frozen after rehearsal one.
+- **Connections tab:** every login seen in a month of database login records, with system, owner, driver and test date.
+- **Reconciliation tab:** the six layers from section 7, with a check that NULLs after the load equal empty strings plus NULLs before.
+
 ## Disclaimer
 
 General information only, not professional, licensing or security advice. Examples, organisations and numbers are synthetic. SQL is illustrative: test it on a copy and confirm table and column names for your release. SCAITECHS LTD accepts no responsibility for errors in calculations, information or advice in this article, or for decisions based on it.

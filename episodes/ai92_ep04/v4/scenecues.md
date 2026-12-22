@@ -20,6 +20,8 @@ identity: "motif=engine room with gauges; title_sequence=odometer roll; chapter_
 
 [[T01 hook_burst | id=S01 | layout=hook_odometer | text="1,000,000,000 tokens = 10 AppPoints" | broll="Drawn plate: an old mechanical odometer in a dark engine room, digits rolling" | motion="odometer rolls up to one billion; a gauge needle swings to 10; 'IBM licensing document' chip" | beats=0.6;1.8;3.0;4.2 | sfx=whoosh | family=drawn]]
 **NARRATION:** One billion tokens a month, ten AppPoints. That's IBM's own exchange rate for Maximo AI.
+[[+ step=2 | motion="a test-system icon plugs into the gauge with a production-coloured cable; the needle twitches"]]
+And one routine test-system refresh can quietly put your test traffic on production's meter.
 [[PH photo | id=S02 | pip=Ada | layout=photo_pip_intro | lower_third="Ada, AI-generated presenter, SCAITECHS Academy" | text="AI-generated presenter" | photo="Engine room with analogue gauges, warm light" | kw="engine room gauges" | src="Pexels or Pixabay" | motion="Ken Burns 100 to 105%; Ada name card and AI label slide in over the photo" | family=photo | fallback="Drawn illustration in episode style: AI-generated presenter"]]
 **ADA:** I'm Ada, an AI-generated presenter.
 [[TS title_slide | id=S03 | layout=title_odometer | text="What the Maximo AI Service runs, costs, and still calls a preview" | series="Maximo Application Suite 9.2 and AI" | motion="title letters roll in like odometer digits" | beats=0.5;1.5;2.5 | family=drawn]]
@@ -139,7 +141,7 @@ Or accept the gap and document it, so nobody reads a calm summary as a calm asse
 [[T04 architecture | id=S23 | layout=arch_iso | text="Customer-managed prerequisites" | steps="watsonx.ai instance; OpenShift 4.16 or later; 3 primary + 6 secondary nodes; Object storage: MinIO or S3; DB2, licence service, data reporter" | motion="isometric cluster builds: nodes snap in as counted; storage and DB2 blocks dock last" | beats=0.8;1.8;2.8;3.8;4.8 | family=drawn]]
 **ADA:** On software as a service, IBM runs this for you. Customer-managed, the deployment guide lists real prerequisites. A watsonx dot A I instance, on premises or as a service.
 [[+ step=2 | motion="OpenShift layer"]]
-OpenShift four point one six or later.
+OpenShift four point one six or later for the A I service, though the suite release itself may need newer.
 [[+ step=3 | motion="nine nodes snap in"]]
 A minimum of three primary nodes, each with eight virtual CPUs and thirty-two gigabytes, and six secondary nodes with four CPUs and thirty-two gigabytes. That's for a single tenant.
 [[+ step=4 | motion="storage docks"]]
@@ -167,7 +169,7 @@ AppPoints apply only when both use the same deployment model.
 [[+ step=4 | motion="three property names type: mxe.int.aibrokerapiurl, apikey, tenantid"]]
 And Manage connects through three system properties, for the address, the key and the tenant. They still carry the old name, A I broker.
 [[T11 pitfall | id=S26 | layout=pitfall_shake | text="Pitfall: test refreshed from production" | fix="Fix: reset the three properties after every refresh" | motion="test system icon with a production-coloured cable shakes; cable re-routes" | family=slide]]
-One trap catches almost everyone. Refresh a test system from production, and it quietly keeps production's tenant and key.
+Here's the trap from the opening, and it catches almost everyone. Refresh a test system from production, and it quietly keeps production's tenant and key.
 [[+ step=2 | motion="usage chart shows a test spike in production colours"]]
 Now test traffic lands in production usage, and both become harder to trust.
 [[+ step=3 | motion="runbook card: three properties added"]]

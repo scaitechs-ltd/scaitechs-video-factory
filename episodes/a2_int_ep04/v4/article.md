@@ -98,7 +98,7 @@ route: publish channel -> sequential queue -> HTTPS endpoint
 manage_parts: [ACM_FIN_PO_OS, ACM_FIN_PO_PC, ACM_FIN_EP]
 integration_user: INT_FIN_A          # rotation pair INT_FIN_B
 auth: API key, expires 2027-03-31
-partner_cert_expiry: 2027-01-14
+partner_cert_expiry: 2027-01-14   # inside 60 days: on the next board's expiry list
 uses_removed_or_deprecated_apis: no
 alert: queue depth > 0 for 15 min, or any Message Reprocessing entry -> AP lead + integration on-call
 impact: 5 (invoices)
@@ -106,7 +106,9 @@ test: regression collection INT-007, last run 2026-12-18
 open_conditions: []
 ```
 
-**The eighty-column trap.** The common failure is a catalogue with eighty columns, a third of them filled. A field nobody fills is worse than no field: it suggests the answer is known.
+**The eighty-column trap.** The common failure is a catalogue with eighty columns, a third of them filled. A field nobody fills is worse than no field: it suggests the answer is known. The synthetic organisation's first draft had 62 columns; a month later only 9 were filled for every row, and nobody trusted the rest. They cut it to the fifteen above and filled every one.
+
+**Copy-ready check that the catalogue matches reality.** Once a month, re-run the configuration queries from section 1.1 and the log grouping from section 1.2 and compare them with the catalogue's IDs. Anything in configuration or traffic without a row is a new unregistered interface; any live row with no traffic for a month is a retirement candidate.
 
 ## 5. When a word changes meaning
 
@@ -190,7 +192,7 @@ Add a **silence** alert: an interface that normally sends 300 messages by 07:00 
 | Security group | `INT_<system>` | `INT_FIN` |
 | Kafka business topic | `<domain>.<entity>.<event>.v<major>` | `maint.workorder.statuschanged.v2` |
 
-Rules: never use the product's own prefixes (such as `MX`); check name length limits in your configuration before fixing the convention; endpoint values (URLs, credentials) differ per environment, names do not; no key or integration user is shared between test and production.
+Rules: never use the product's own prefixes (such as `MX`); check name length limits in your configuration before fixing the convention; endpoint values (URLs, credentials) differ per environment, names do not; no key or integration user is shared between test and production. (In the synthetic case, test and production once shared an integration user, and a tester's 500 dummy orders reached the real finance system on a Tuesday morning.)
 
 **Environments.** Partners often have fewer environments than you. Agree early which of theirs pairs with which of yours, and keep a mock service for the gaps; one that accepts a message and logs it covers most of your side of the testing.
 
@@ -218,7 +220,11 @@ Nobody audits the catalogue separately. Updating the row is part of finishing th
 | 3 | Name business and reprocessing owners for the top ten; add their alerts | Owned top ten |
 | 4 | Hold the first 30-minute board | Board running, conditions on rows |
 
-## 12. Checklist
+## 12. Template to download
+
+**Idea for a downloadable template: "Integration catalogue starter" (spreadsheet).** The fifteen fields of section 4 as columns, with drop-downs for status, route, authentication method and impact; date columns for key and certificate expiry with 60- and 30-day highlighting; a triage sheet that plots impact against health as the heat map in section 2; a board sheet that filters the next 60 days' expiries and the open conditions automatically; and the RACI from section 6 on its own tab.
+
+## 13. Checklist
 
 - [ ] Discovery used configuration, traffic and people, and covered a month-end.
 - [ ] Every interface has an impact and health score and a decision.

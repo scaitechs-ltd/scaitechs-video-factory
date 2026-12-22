@@ -102,6 +102,33 @@ Without baselines, nobody can prove whether data has drifted. At cutover, captur
 
 Store the queries with the baseline, and run them again on day one, so the queries themselves are proven before anyone relies on them.
 
+### Copy-ready baseline queries (IBM Maximo and Maximo Application Suite, SQL SERVER)
+
+Run read-only, ideally on a reporting replica, at cutover and again on day one. Status values depend on your synonym domains: check them against your own system before relying on the filters.
+
+```sql
+-- Assets by site and status
+SELECT siteid, status, COUNT(*) AS assets FROM asset GROUP BY siteid, status;
+
+-- Active PMs, and those falling due in the next 30 days
+SELECT siteid, COUNT(*) AS active_pms,
+       SUM(CASE WHEN nextdate < DATEADD(day, 30, GETDATE()) THEN 1 ELSE 0 END) AS due_30_days
+FROM   pm WHERE status = 'ACTIVE' GROUP BY siteid;
+
+-- Open work orders by site and status (excluding history and task rows)
+SELECT siteid, status, COUNT(*) AS open_wos
+FROM   workorder WHERE historyflag = 0 AND istask = 0 GROUP BY siteid, status;
+
+-- Active people
+SELECT COUNT(*) AS active_people FROM person WHERE status = 'ACTIVE';
+
+-- Open purchase orders and value
+SELECT siteid, COUNT(*) AS open_pos, SUM(totalcost) AS open_value
+FROM   po WHERE historyflag = 0 GROUP BY siteid;
+```
+
+On ORACLE use `nextdate < SYSDATE + 30`; on DB2 use `nextdate < CURRENT TIMESTAMP + 30 DAYS`. For MRI Evolution, build the same counts from the reporting views or extracts your release provides; the objects are the same, only the table names differ. Save every result with the date, time and the exact query text.
+
 ### Worked example: baseline variance
 
 Assets at cutover: 18,950. Assets on day 4: 18,890. Sixty fewer. Users logged 48 disposals, which explains 48. The other 12 are unexplained, so they become a ticket that day, while the trail is fresh. The rule is simple: **any movement nobody can explain is a ticket.** No percentage tolerance is needed for counts; a small unexplained change is often the first sign of a large problem.
@@ -186,7 +213,7 @@ The people who built the configuration and migrated the data must stay at least 
 ### Vendor terms to check in writing
 
 - **MRI Evolution.** MRI's G-Cloud 15 service definition (January 2026) offers new clients early life support for a defined period before handover to the wider support team; agree the length in your contract. End-user training is excluded from standard scope unless added by change control, and the approach is train-the-trainer. If nobody plans end-user training, week one fills with "how do I" tickets. The cheapest answer is a trained super user on every site or shift with a direct line to the hypercare team.
-- **Leaving IBM Maximo 7.6.1.x.** IBM's regular base support ended on 30 September 2025; paid Extended and Sustained Support require 7.6.1.3 or later. Plan hypercare on the new platform, the old system going read-only, and the end of the old support contract as one timeline, so you are not paying for, or relying on, support that no longer matches the system in use.
+- **Leaving IBM Maximo 7.6.1.x.** IBM's regular base support ended on 30 September 2025, and the one-year paid Extended Support that followed ended in September 2026. Only paid Sustained Support remains (7.6.1.3 or later), and it brings no new defect or security fixes. Plan hypercare on the new platform, the old system going read-only, and the end of the old support contract as one timeline, so you are not paying for, or relying on, support that no longer matches the system in use.
 
 ## 7. Pitfalls and five questions
 
@@ -210,6 +237,10 @@ Before you sign the plan, ask:
 
 If any answer is "we'll work it out later", the plan is not ready.
 
+## Downloadable template idea
+
+**Hypercare design workbook:** tab 1, the exit scorecard (four criteria, evidence source, and a daily log that counts consecutive days in tolerance and resets on a red day automatically); tab 2, the health-check sheet with green, amber and red thresholds and an owner per line; tab 3, the baseline capture (object, query, cutover count, day-one count, difference, explained by); tab 4, the decision-rights table; tab 5, the known-issues register (impact, workaround, owner, review date); tab 6, the five questions to answer before signing.
+
 ## Diagrams for the illustrator
 
 1. **The exit gate (hero).** Two gate posts with four lamps, one per exit criterion, each with its evidence source; the gate opens only when all four are green.
@@ -224,6 +255,7 @@ If any answer is "we'll work it out later", the plan is not ready.
 - MRI Software, MRI Evolution G-Cloud 15 service definition (January 2026): https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/709203/231765895062207-service-definition-document-2026-01-27-1906.pdf
 - Microsoft Learn, "Configure scheduled refresh" and "Data refresh in Power BI": https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-scheduled-refresh and https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data
 - IBM, "End of support for Maximo Asset Management 7.6.1.x": https://www.ibm.com/support/pages/node/6570953
+- IBM, comparison of Extended and Sustained Support: https://www.ibm.com/support/pages/node/7008619
 
 All web sources accessed 20 to 22 December 2026.
 

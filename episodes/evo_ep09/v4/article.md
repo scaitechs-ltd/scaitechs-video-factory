@@ -210,6 +210,45 @@ Keep the answers with the portal's design notes; they define what the portal can
 - [ ] One written definition per measure, printed under every number
 - [ ] Baseline measured; launch in waves; owner named; feedback survey defined
 
+## Copy-ready: the silent-gap and access-review queries
+
+Illustrative SQL SERVER query shapes for a reporting copy; table and column names vary by release and configuration.
+
+```sql
+-- Silent gap: open urgent jobs with no client-visible update for six hours
+SELECT j.job_ref, j.site_code, j.priority, MAX(n.created_at) AS last_update
+FROM   jobs j
+LEFT JOIN job_notes n
+       ON n.job_id = j.job_id AND n.client_visible = 1
+WHERE  j.is_open = 1
+  AND  j.priority IN ('P1', 'P2')
+GROUP BY j.job_ref, j.site_code, j.priority, j.logged_at
+HAVING COALESCE(MAX(n.created_at), j.logged_at) < DATEADD(hour, -6, SYSDATETIME());
+
+-- Quarterly access review: portal accounts not used for 90 days
+SELECT u.client_code, u.user_name, u.last_login
+FROM   portal_users u
+WHERE  u.is_active = 1
+  AND  (u.last_login IS NULL OR u.last_login < DATEADD(day, -90, SYSDATETIME()))
+ORDER BY u.client_code, u.last_login;
+```
+
+## Template you can build in ten minutes: the portal launch pack
+
+| Tab | Columns |
+|---|---|
+| Client questions | Audience, question, answered by (screen / report / phone), version |
+| Plain choices | Plain-language choice, internal problem type, default priority, emergency (phone only) Y/N |
+| Document naming | Site code, asset code, document type, inspection date, filed by, superseded by |
+| Access review | Client, user, last login, client's answer (confirm / change / remove), date actioned |
+| Monthly measures | Status calls, document emails, share of requests via portal, share logged as "other", silent gaps flagged |
+
+## Related guides in this series
+
+- Before this: *A Power BI Technician Dashboard for MRI Evolution*
+- Next: *CAFM or IWMS? A Decision You Make Once a Decade*
+- See also: *Helpdesk, Reactive Jobs and SLAs in MRI Evolution: Define the Clock*
+
 ## Diagrams for the illustrator
 
 1. **The 16:10 call.** Desk phone with a lit line and a "3rd call this week" counter.

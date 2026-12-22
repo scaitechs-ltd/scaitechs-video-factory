@@ -64,7 +64,7 @@ On the software-as-a-service offering, IBM runs the AI Service. For customer-man
 | Prerequisite | Requirement |
 |---|---|
 | watsonx.ai | An instance, on premises or as a service (subject to the mixing rule below) |
-| Red Hat OpenShift | **4.16 or later** |
+| Red Hat OpenShift | **4.16 or later** for the AI Service. The suite release you install may need a newer OpenShift: check IBM's compatibility matrix for your 9.2 patch level, and size the platform to the higher of the two |
 | Nodes (single user and tenant minimum) | **3 primary** nodes, each 8 vCPU / 32 GB; **6 secondary** nodes, each 4 vCPU / 32 GB |
 | Object storage | MinIO in the same cluster, or Amazon S3 |
 | Database | IBM DB2 (existing, or installed with the deployment) |
@@ -143,9 +143,9 @@ The sources conflict. IBM's AI Service page says AI Service AppPoint usage **can
 | Date | Release (IBM Support unless noted) |
 |---|---|
 | 25 Jun 2026 | AI Service 9.2.0, with the suite |
-| 5 Oct 2026 | IBM security bulletin: code-injection flaw in the AI Service (CVSS 9.8) plus bundled-library CVEs; fix level 9.2.3 or later, no workaround |
+| 5 Oct 2026 | IBM security bulletin: 23 CVEs, including a code-injection flaw in the AI Service's own code (CVE-2026-90920, CVSS 9.8) and several third-party library flaws also rated 9.8; fix level 9.2.3 or later, no workaround |
 | 29 Oct 2026 | AI Service 9.2.4 |
-| 7 Dec 2026 | AI Service 9.2.6 |
+| 7 Dec 2026 | AI Service 9.2.6 (bundled in suite patch 9.2.11 on 9 Dec 2026; still the newest level we found on 22 Dec 2026) |
 
 That is about one release a month, with security fixes in the same stream. Make "latest fix level, evaluation passed" a release criterion.
 
@@ -206,6 +206,10 @@ ai_service_record:
 - [ ] Evaluation set of 20 assets with expected answers
 - [ ] Rejection reasons captured
 - [ ] Latest fix level and security bulletins checked
+
+## Template to download
+
+**AI Service cost and evaluation worksheet (spreadsheet).** Tab 1, the token sum: users, questions per day, working days, tokens per question, plus one row per recommendation feature, converting to AppPoints at 1 billion tokens = 10, with a "peak month" column. Tab 2, the decision record from this guide (fix level, model per template, channel, tenant per environment). Tab 3, the twenty-asset evaluation: expected answer, answer after each update, difference explained (yes/no). Tab 4, rejection reasons by owner (stale data, wrong strategy, unclear wording), counted monthly.
 
 ## Diagrams for the illustrator
 

@@ -37,7 +37,7 @@ Configured isn't the same as safe. A screen built in Application Designer, or a 
 | Java | Java 8 typically | Java 25 only, from the April 2026 feature release |
 | Identity | Maximo users and groups, often LDAP-synchronised | Suite-level users; practitioners report 9.2 removed some user-management APIs and the old user sync |
 | Integrations | Basic or native authentication common | API keys; new endpoints |
-| Reports | BIRT engine of the 7.6.1 era | Newer BIRT engine (4.16 from Manage 9.1, per IBM) |
+| Reports | BIRT engine of the 7.6.1 era | BIRT 4.21 with the Java 25 move in 9.2, per IBM; IBM expects no functional impact but asks you to test existing reports |
 | Product scope | As of your fix pack | Years of new features that may replace what you built |
 
 Two discovery items catch teams out:
@@ -255,6 +255,15 @@ What they'd change: start the usage logging before the business case, because th
 - [ ] Workflows, escalations, cron tasks and security conditions re-proven
 - [ ] Log alerting for class and script load failures
 - [ ] Register owner named for life after Go-Live
+
+## Take-away template: the customisation register
+
+Suggested structure (we plan to publish a blank copy on our website):
+
+- **Register tab:** one row per item, with a column for each of the twelve types, source (metadata query or disk comparison), objects and events, owner, 30-day usage hits, verdict (retire, replace, convert, keep), negative test ID, canary yes/no, Java 25 rebuild status.
+- **Disk diff tab:** every file that differs from a clean installation of the same release and fix pack, with an owner.
+- **Tests tab:** each negative test written as given / when / then, linked to its register row.
+- **Loop metrics tab:** the three numbers per suite update (days from IBM release to production, customisations that failed a test, items that left the register), charted quarter by quarter for the sponsor.
 
 ## Disclaimer
 

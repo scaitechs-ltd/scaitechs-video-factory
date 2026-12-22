@@ -58,9 +58,9 @@ The engineer on site writes "plant room two, on the roof". The system needs a lo
 **NARRATION:** Six data templates carry the asset register and everything that hangs off it. Sites and locations, in a hierarchy: site, building, floor, room. Assets, with a classification, a condition, a criticality and the attributes their class needs. The planned maintenance schedule: which task, how often, by which trade. The statutory register: what the law requires, the last inspection, the certificate, the next due date. Suppliers and subcontractors. And people and resources: trades, skills, rates. Each has a cover tab, a capture tab, a load tab and a checks tab, in the same order, so anyone who has used one can use them all.
 [[T11 pitfall | id=S12 | text="Pitfall: the asset sheet with 90 columns" | fix="Fix: core fields for all; class attributes on their own tab" | motion="a sheet scrolls endlessly right; flips to a short core sheet plus class tabs" | beats=4;8;12;16 | family=slide | style="version-1 slide, animated: multi-box diagram, boxes enter one by one, the highlight moves to the box being spoken, boxes slide or scale; house colours"]]
 The classic mistake is one asset sheet with ninety columns, because a chiller, a fire door and a lift all need different details. Keep the core fields for every asset on one sheet, and put the class-specific attributes, like refrigerant type and charge for a chiller, on their own tabs.
-[[T08 metric | id=S13 | text="Context: State of FM 2026" | motion="counters: 15% fully accurate registers; 50% partly in spreadsheets; source line 'SFG20, reported April 2026'" | sfx=tick | beats=4.8;9.6;14.4 | family=drawn]]
-Why so much care? SFG20's State of Facilities Management survey for twenty twenty-six, reported in April, found only fifteen percent of respondents had a fully accurate asset register, and half kept at least part of it in spreadsheets. Your templates are where that number gets better, or doesn't.
-[[KT kinetic | id=S13b | text="Templates decide the fifteen percent." | motion="the 15% counter grows as template tiles stack beneath it" | sfx=tick | family=photo | photo_kw="facilities engineer plant room tablet" | layout_hint="text or presenter over a full-bleed real photo, Ken Burns 100 to 106%" | fallback="drawn v3 plate illustrating the same subject if no licence-safe photo is found"]]
+[[T08 metric | id=S13 | text="Context: State of FM 2026" | motion="counters: software ~70% accurate vs spreadsheets ~60%; 50% partly in spreadsheets; source line 'SFG20, reported April 2026'" | sfx=tick | beats=4.8;9.6;14.4 | family=drawn]]
+Why so much care? SFG20's State of Facilities Management survey for twenty twenty-six, reported in April, found that registers kept in dedicated software averaged about seventy percent accuracy, against about sixty for spreadsheets and paper, and half kept at least part of it in spreadsheets. Your templates are where that gap closes, or doesn't.
+[[KT kinetic | id=S13b | text="Templates close the ten-point gap." | motion="a 60% counter climbs to 70% as template tiles stack beneath it" | sfx=tick | family=photo | photo_kw="facilities engineer plant room tablet" | layout_hint="text or presenter over a full-bleed real photo, Ken Burns 100 to 106%" | fallback="drawn v3 plate illustrating the same subject if no licence-safe photo is found"]]
 A mobilisation is the one moment when the whole register gets looked at, asset by asset.
 
 ---
@@ -189,7 +189,7 @@ data:
       - ["Yearly, plus gas check", "2 PM lines"]
   S13:
     counters:
-      - {label: "Fully accurate asset registers", value: "15%"}
+      - {label: "Accuracy, software vs spreadsheets", value: "70% vs 60%"}
       - {label: "Register partly in spreadsheets", value: "50%"}
     source: "SFG20 State of FM 2026, Electrical Times, 21 Apr 2026"
   S16:

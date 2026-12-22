@@ -142,6 +142,21 @@ oc logs <pod> -n mas-<instance>-manage --previous
 oc get events -n mas-<instance>-manage --sort-by=.lastTimestamp
 ```
 
+**Command sheet: the old routine, translated.** Deployment and resource names differ by instance and workspace, so list them first and substitute.
+
+```sh
+NS=mas-<instance>-manage
+oc get deployments -n $NS                                  # find the bundle deployment names
+oc rollout restart deployment/<bundle-deployment> -n $NS   # the old "restart a server", one pod at a time
+oc rollout status  deployment/<bundle-deployment> -n $NS   # wait until every replacement pod is ready
+oc get manageworkspace -n $NS                              # the declaration you change instead of the pods
+oc apply -f manageworkspace.yaml                           # replica or memory change, from version control
+oc adm top pods -n $NS                                     # who is using CPU and memory right now
+oc get pods -n $NS -o jsonpath='{range .items[*]}{.metadata.name}{"\t"}{.status.containerStatuses[*].lastState.terminated.reason}{"\n"}{end}' | grep OOMKilled
+```
+
+Do not use `oc scale` on a Manage deployment: the operator sets the replica count back to the declared value, which is the opening story in a different form.
+
 **Requests and limits.** A request is what the scheduler reserves on a node (a reserved parking bay); a limit is the most a pod may use. IBM's performance guidance suggests keeping limit overcommit on a node below 300%.
 
 **Green is not healthy.** Every pod can be green while users cannot log in, because a certificate, an integration or the identity provider is broken. Add a synthetic probe that logs in and opens a work order every few minutes.
@@ -209,8 +224,6 @@ Give the team a non-production cluster they are allowed to break. Practise the f
 
 ---
 
----
-
 ## 10. A first month on the new platform (checklist)
 
 **Week 1**
@@ -272,15 +285,10 @@ The steps mirror the old routine (check the server, read SystemOut, look at the 
 
 ---
 
-## Glossary
 
-| Term | Meaning in this guide |
-|---|---|
-| Availability zone | A physically separate data centre group within a cloud region |
-| Standby | A second copy of the database kept in sync, ready to take over |
-| Recovery point target | How much recent data the business accepts losing |
-| Recovery time target | How long the business accepts Maximo being unavailable |
-| Written support position | A dated statement from IBM that a combination is supported for your release |
+## Template to copy: the desk card
+
+Print sections 3 and 6 as a two-sided desk card for every administrator: the translation table on the front, pod states and the command sheet on the back, with your own namespace and deployment names filled in. Suggested file name: `openshift-desk-card-maximo.pdf`. Review it after every catalog update, because resource names and fields can change between releases.
 
 ---
 

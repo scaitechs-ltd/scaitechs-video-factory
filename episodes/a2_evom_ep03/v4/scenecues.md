@@ -205,7 +205,7 @@ Size both early, and decide which ones follow their record.
 [[+ step=2 | motion="wave 2"]]
 Wave two, trades, skills, asset types and attributes, or the SFG20 classes if the API supplies them.
 [[+ step=3 | motion="wave 3"]]
-Wave three, suppliers, manufacturers, clients and people.
+Wave three, suppliers, manufacturers, contractors and people.
 [[+ step=4 | motion="wave 4"]]
 Wave four, buildings, then floors, then spaces.
 [[+ step=5 | motion="wave 5"]]

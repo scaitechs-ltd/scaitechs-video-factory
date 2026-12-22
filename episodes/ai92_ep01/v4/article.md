@@ -222,7 +222,7 @@ Test the assistant like an integration. Keep a fixed set of prompts and expected
 | 9 | Revoke the user's group mid-session, retry an action | Refused cleanly |
 | 10 | Safety-related work type in a draft request | Not drafted; user told to raise it manually |
 
-Why after every update? IBM Support lists AI Service releases at roughly monthly intervals: 9.2.0 shipped with the suite on 25 June 2026, 9.2.4 on 29 October and 9.2.6 on 7 December 2026. Security fixes come through the same stream. IBM's security bulletin of 5 October 2026 rated a code-injection flaw in the AI Service at CVSS 9.8, alongside bundled Tomcat, Netty and glibc issues, and named 9.2.3 or later as the fix level for 9.2.0, with no workaround. Check IBM's bulletins for your build. Make "latest fix level, test pack passed" a release criterion. Keep each run's results with the release notes so drift shows up month by month.
+Why after every update? IBM Support lists AI Service releases at roughly monthly intervals: 9.2.0 shipped with the suite on 25 June 2026, 9.2.4 on 29 October and 9.2.6 on 7 December 2026. Suite patch 9.2.11 (9 December 2026) bundles AI Service 9.2.6, which was still the newest level we could find on 22 December 2026. Security fixes come through the same stream. IBM's security bulletin of 5 October 2026 rated a code-injection flaw in the AI Service at CVSS 9.8, alongside bundled Tomcat, Netty and glibc issues (23 CVEs in all), and named 9.2.3 or later as the fix level for 9.2.0, with no workaround. Check IBM's bulletins for your build. Make "latest fix level, test pack passed" a release criterion. Keep each run's results with the release notes so drift shows up month by month.
 
 ## What it costs: tokens and AppPoints
 
@@ -277,6 +277,26 @@ The owner signs off every stage gate and every change to published tools. "The A
 - The full list of default objects comes from third-party tracking of IBM's Feature Channel text. Check the assistant configuration in your build.
 - Whether your contract already includes AI Service AppPoints, and how partial blocks round.
 - Exact Manage date columns for job-plan revision vary by schema and eAudit settings.
+
+## Checklist
+
+- [ ] Query 1 run: every security group holding Change Status on work orders, with member counts
+- [ ] Query 2 run: which of those groups see every site
+- [ ] Query 3 run: people in more than one of those groups
+- [ ] One approval route chosen per group (workflow or Change Status, not both)
+- [ ] Data-fix group kept small and excluded from the assistant
+- [ ] Assistant granted only to a named pilot group
+- [ ] Same review done for "create follow-up work" and "raise service request"
+- [ ] Failure-coding profile by asset class; pilot target agreed (for example 60% fully coded)
+- [ ] Assets with no location, silent meters and stale job plans counted
+- [ ] Language decision taken per site before the pilot
+- [ ] Test pack written; run after every update and filed with the release notes
+- [ ] Token meter located (or own logging in place) from week one
+- [ ] Decision record signed by one named owner
+
+## Template to download
+
+**Assistant readiness workbook (spreadsheet).** Tab 1: the three security queries with a column for "policy route" and "action taken". Tab 2: the data profile by asset class, with your target and a before/after column. Tab 3: the ten-prompt test pack with expected result, actual result, pass/fail and fix level. Tab 4: the one-page decision record (model per feature, fields allowed to leave Manage, retention, owner). Build it once, then copy it for every release.
 
 ## Diagrams for the illustrator
 

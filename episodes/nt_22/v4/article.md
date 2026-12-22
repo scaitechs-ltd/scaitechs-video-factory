@@ -184,7 +184,7 @@ Report compliance **by colour**, with red on its own line and a named owner. Syn
 
 The overall figure tells a board very little. Green at 78% is a budget choice. Red below 100% is a legal exposure.
 
-**Golden thread.** For higher-risk residential buildings, the Building Safety Act's golden thread requires building information, including how the building is maintained, to be accurate, accessible and usable. A red task linked to a real asset, with completed evidence attached and retained, is exactly the kind of record the thread is built from. SFG20 now positions its content around the golden thread (publisher article, 8 July 2026). Our *Building Safety and Asset Data* series covers the data model.
+**Golden thread.** For higher-risk residential buildings, the Building Safety Act's golden thread requires building information, including how the building is maintained, to be accurate, accessible and usable. A red task linked to a real asset, with completed evidence attached and retained, is exactly the kind of record the thread is built from. SFG20 now positions its content around the golden thread (publisher article, 8 July 2026). Our guide *An Asset Register You Can Prove* covers the asset records the thread depends on.
 
 ---
 
@@ -237,6 +237,31 @@ The second round's core prices fell within 10% of each other, and the green opti
 | Auto-applying updates | Overloaded engineers | Owner per discipline, assess, brief, apply |
 | Local edits inside integrated templates | Overwritten at the next update | Local content kept separate |
 | Criticality typed by hand | Wrong colours in reports | Map through the integration and test 10 per colour |
+
+---
+
+## Copy-ready kit
+
+**Download idea: "Tender return table".** One row per schedule and building, the same for every bidder:
+Building | Schedule reference | Schedule version | Criticality colour | Assets in scope (count) | Visits a year | Hours per visit | Annual hours | Rate | Annual price | Exclusions.
+Pivot it by colour per bidder. A red line priced well below the others is a misread scope, not a saving.
+
+**Tender checklist:**
+
+- [ ] Tailored regime attached: schedules per building, version and colours in scope.
+- [ ] Return table issued as a locked template.
+- [ ] Licence holder named (client or contractor), and what happens to loaded content at contract end.
+- [ ] Red work priced on its own line, never as a discount target.
+
+**Monthly update routine:**
+
+- [ ] New updates listed by discipline, each with a named owner.
+- [ ] Impact assessed (frequency, hours, compulsory steps, colour changes).
+- [ ] Approved, supervisors briefed, then applied.
+- [ ] Decision log updated: update reference, decision, date, approver.
+- [ ] Ten templates per colour spot-checked after the integration runs.
+
+**Read next:** *Contract Mobilisation and Data Gathering for CAFM and EAM: The First 90 Days*
 
 ---
 

@@ -8,9 +8,9 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 ### Cold open
 
-**ADA:** Most organisations choose their facilities platform about once a decade. By the next time, the person who chose last time has usually left.
+**ADA:** Ten years ago, someone chose your facilities platform. They've since left, and nobody wrote down why.
 
-**ADA:** So the decision gets made with little practice, big money, and a lot of persuasive demos. And the platform you pick will shape how your engineers, helpdesk and clients work for the next ten years.
+**ADA:** Now it's your turn, with little practice, big money and a lot of persuasive demos. And before this episode ends, you'll watch ten points of weight flip the winner.
 
 **ADA:** I'm Ada, an AI-generated presenter.
 

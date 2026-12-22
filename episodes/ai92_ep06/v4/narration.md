@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Pronunciation: SCAITECHS = "Sky Tecks" (written as spoken below); DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server") by the TTS lexicon. Read at about 150 words a minute. Text is identical to the spoken lines in scenecues.md (generated from it).
 
-Spoken words: 1820. Estimated runtime at 150 wpm: 12:08 plus a 20 s end card.
+Spoken words: 1828. Estimated runtime at 150 wpm: 12:11 plus a 20 s end card.
 
 ## Part 1 (105 words, about 0.7 min)
 
@@ -136,7 +136,7 @@ Put a reliability engineer, an experienced technician for that plant, and the pe
 
 The technician knows which failures actually happen. The engineer scores them. The budget owner hears the trade-offs first-hand, so nobody re-opens them later.
 
-## Part 4 (181 words, about 1.2 min)
+## Part 4 (189 words, about 1.3 min)
 
 ### Duty and standby
 
@@ -146,7 +146,7 @@ One master PM gives every pump the same interval.
 
 Monthly is right for the duty pumps.
 
-For the standby, it's roughly ten times too often by running hours. Across a station with a dozen standby pumps, that's a lot of visits to machines that barely ran.
+For the standby, it's roughly ten times too often by running hours. Across a dozen standby pumps, monthly visits add up to about a hundred and forty a year. The library's interval would need fewer than a dozen.
 
 The library itself suggests one to two years for that standby duty.
 

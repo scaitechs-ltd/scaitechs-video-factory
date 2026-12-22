@@ -27,7 +27,7 @@ I'm Mark, an AI-generated presenter. In this video: what Maximo Application Suit
 [[TS title_slide | id=U03 | family=slide | text="What Maximo Application Suite 9.2 Really Changes" | series="Moving to Maximo Application Suite 9.2" | subtitle="Java 25, identity, and a one-way upgrade" | motion="title climbs a ladder of three rungs as it builds" | beats=0.6;1.6]]
 Java 25, identity, and an upgrade step that only goes one way.
 [[T14 timeline | id=U04 | family=slide | text="What you will get" | steps="What is new in 9.2; Supported routes; The upgrade ladder; The keys you must keep; Java 25 in practice; Identity and integrations; DB2 inside the upgrade; Rehearsing a one-way door" | motion="roadmap line draws; eight milestones pop as named" | beats=0.8;3.1;5.5;7.8;10.2;12.5;14.9;17.2]]
-We cover what is genuinely new, which routes IBM supports, the upgrade ladder rung by rung, the two keys you must never lose, Java 25 in practice, the identity changes, DB2 inside the upgrade, and how to rehearse a door that only opens one way.
+We cover what is genuinely new and which routes IBM supports, then the upgrade ladder rung by rung, and the two keys whose loss made every integration fail in one team's second rehearsal. After that: Java 25 in practice, identity, DB2 inside the upgrade, and how to rehearse a door that only opens one way.
 
 ---
 

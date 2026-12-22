@@ -10,7 +10,7 @@ This guide sets out a mobilisation toolkit of Excel and Word templates for facil
 
 ## 1. Why templates decide register quality
 
-SFG20's *State of Facilities Management 2026* survey (nearly 200 respondents, reported in April 2026) found only 15% of respondents said their asset register was fully accurate, nearly 1 in 10 had none, and 50% kept at least part of it in spreadsheets. A mobilisation is the one moment when a whole register is examined asset by asset. Good templates are how that moment improves the number instead of copying the problems.
+SFG20's *State of Facilities Management 2026* survey (nearly 200 respondents, reported in April 2026) found that registers held in dedicated software averaged about 70% accuracy, against about 60% for spreadsheets and paper, and that 50% of respondents kept at least part of their register in spreadsheets. A mobilisation is the one moment when a whole register is examined asset by asset. Good templates are how that moment closes the ten-point gap instead of copying the problems.
 
 ## 2. Six design rules
 
@@ -82,9 +82,11 @@ Everything else belongs on the class-attribute tabs.
 
 ```
 Blank required field:   =COUNTIFS(Assets[Location],"")
-Code not in reference:  =SUMPRODUCT(--ISNA(MATCH(Assets[Class],Ref[ClassCode],0)))
-Orphan location:        =SUMPRODUCT(--ISNA(MATCH(Assets[Location],Locations[Code],0)))
+Code not in reference:  =SUMPRODUCT((Assets[Class]<>"")*ISNA(MATCH(Assets[Class],Ref[ClassCode],0)))
+Orphan location:        =SUMPRODUCT((Assets[Location]<>"")*ISNA(MATCH(Assets[Location],Locations[Code],0)))
 ```
+
+The `<>""` test keeps blank cells out of the second and third counts, so a blank location is counted once, as a blank, and not again as an orphan.
 
 Put the dashboard on screen at the start of every mobilisation meeting. Public numbers tend to improve before the next meeting without chasing.
 
@@ -269,6 +271,18 @@ At handover, the asset capture sheets and survey photos become the evidence behi
 - [ ] Two rehearsal loads; counts reconciled with the dashboard
 - [ ] Blocking items on the readiness checklist all closed
 - [ ] Handover: evidence filed, RAID items assigned, lessons learned written
+
+## Take-away template: the download pack
+
+If you build this toolkit for your own team, package it as one folder so every mobilisation starts from the same version:
+
+- `00_Read_me.docx`: what each file is for, who fills it in, what "done" means.
+- `10_Reference_data.xlsx`, then `11_Sites_Locations.xlsx` to `16_People_Resources.xlsx`: the six data templates, each with cover, capture, load and checks tabs.
+- `20_Mobilisation_tracker.xlsx`, `21_RAID_log.xlsx`, `22_SLA_priority_matrix.xlsx`, `23_DQ_dashboard.xlsx`: the control templates (the reference workbook is file 10).
+- `30_Strategy.docx` to `35_Lessons_learned.docx`: the six documents.
+- `99_Change_log.xlsx`: version, date, change, owner.
+
+Number the files in load order and the folder doubles as the load sequence. We plan to publish a blank version of this pack on our website.
 
 ## Disclaimer
 

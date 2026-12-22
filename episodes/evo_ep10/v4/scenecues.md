@@ -19,9 +19,9 @@ runtime_cap: "15:00 hard cap including end card; target 12:30-13:30"
 
 #### Part 1
 [[T01 hook_burst | id=S01 | text="Last decided: ten years ago" | broll="Archive shelf with box files, one pulled half out, dust in a light beam, no labels legible" | kw="archive box files shelf light; old office files dust" | src="Pexels or Pixabay" | motion="push-in; a file slides out; a tag 'decision owner: left the company' flips over at 2.4 s" | beats=0.8;1.6;2.4;3.2 | sfx=whoosh | fallback="drawn line-art illustration of: Last decided: ten years ago" | family=photo]]
-**ADA:** Most organisations choose their facilities platform about once a decade. By the next time, the person who chose last time has usually left.
+**ADA:** Ten years ago, someone chose your facilities platform. They've since left, and nobody wrote down why.
 [[T08 metric | id=S02 | text="10 years · 1 decision · little practice" | motion="three counters tick up together; a demo spotlight swings across them" | beats=1.0;2.5;4.0 | sfx=tick | family=drawn]]
-So the decision gets made with little practice, big money, and a lot of persuasive demos. And the platform you pick will shape how your engineers, helpdesk and clients work for the next ten years.
+Now it's your turn, with little practice, big money and a lot of persuasive demos. And before this episode ends, you'll watch ten points of weight flip the winner.
 [[T02 presenter | id=S03 | slot=[ADA ON SCREEN] | lower_third="Ada · AI-generated presenter · SCAITECHS Academy" | text="Ada · AI-generated presenter" | motion="presenter card left; nested circles faintly behind" | beats=1.5;3.0 | kw="shortlist scoring workshop whiteboard" | src="Pexels, Pixabay or Unsplash (no faces, no logos)" | layout_hint="presenter PiP over the photo backdrop, Ken Burns 100 to 106%" | fallback="drawn line-art illustration of: Ada · AI-generated presenter" | family=photo]]
 I'm Ada, an AI-generated presenter.
 [[T11 pitfall | id=S04 | text="Best demo wins" | fix="Fix: weighted scenarios, signed before any demo" | motion="a glossy demo card shakes; flips to a signed scoring sheet" | beats=2.0;4.0 | family=drawn]]

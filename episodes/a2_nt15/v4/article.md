@@ -101,7 +101,7 @@ Who decides, who pays, who does the work, who gets blamed if it fails, and **who
 
 ## 5. Stage 4: data and system sampling (weeks 2–3)
 
-Context: SFG20's *State of Facilities Management 2026* survey (nearly 200 respondents, reported in April 2026) found that only 15% said their asset register was fully accurate, nearly 1 in 10 had no register, and 50% kept at least part of it in spreadsheets. Expect problems; measure how big.
+Context: SFG20's *State of Facilities Management 2026* survey (nearly 200 respondents, reported in April 2026) found that only 13% of respondents now update their asset register every month, down from 22% a year earlier, while 38% don't update it or don't know how often it is updated. Assume what you inherit is stale; measure how stale.
 
 ### Four profile checks
 
@@ -133,6 +133,17 @@ SELECT siteid, location, description, COUNT(*) AS n
  GROUP BY siteid, location, description
 HAVING COUNT(*) > 1
  ORDER BY n DESC;
+
+-- validity: dates in the future (DB2 shown; ORACLE uses SYSDATE, SQL SERVER uses GETDATE())
+SELECT COUNT(*) AS future_install_dates
+  FROM asset
+ WHERE installdate > CURRENT TIMESTAMP;
+
+-- validity: meter readings that go backwards (continuous meters)
+SELECT r.assetnum, r.metername, r.readingdate, r.reading
+  FROM meterreading r
+ WHERE r.delta < 0
+ ORDER BY r.readingdate DESC;
 ```
 
 No database access yet? Ask for flat exports and run the same checks in a spreadsheet or a local database.
@@ -307,6 +318,16 @@ Decision: replace, but over ten months instead of six, with a 12-week field surv
 - [ ] Three options plus "do nothing" scored
 - [ ] Specific conclusions; red flags reviewed
 - [ ] Decision recorded; RAID log and evidence handed over
+
+## Take-away template: the four-week feasibility kit
+
+Suggested contents (we plan to publish blank copies on our website):
+
+- **Claims board (Excel or a wall):** claim, who made it, test, owner, due date, result (proved, disproved, partly).
+- **Data request letter (Word):** tables, columns, date range, deadline, secure route, pseudonymisation rule.
+- **Profile results sheet:** the four checks with the number, the date measured and the one-sentence finding ("check, number, date, meaning").
+- **Scoring sheet:** five dimensions, weights, two independent scorers side by side, an automatic flag where they differ by more than one point, a weighted total, and a radar chart with the options overlaid.
+- **Decision record:** option chosen, conditions, sponsor, data owner, and the risks on weak axes with owners and dates.
 
 ## Disclaimer
 

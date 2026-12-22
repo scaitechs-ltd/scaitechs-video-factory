@@ -239,6 +239,10 @@ Ask the Maximo Assistant what's due at a site next week. Before the programme, t
 - [ ] Switch-over runbook and duplicate check rehearsed in test
 - [ ] Wave plan sized to real engineering capacity; 90-day review gate
 
+## Template to download
+
+**PM programme register (spreadsheet).** The register described in this guide, ready to fill: PM, site, asset or location, class, statutory (yes/no and the rule used), decision (keep, replace, retire), reason, replacing PM, owner, wave, compliance sign-off, date done. Add a summary tab that recalculates the waterfall (PMs in, kept, replaced, retired, PMs out) and the planned-to-booked hours ratio per wave, plus a one-page switch-over runbook with the duplicate-check result recorded as a number.
+
 ## Diagrams for the illustrator
 
 1. **Hero: PM waterfall.** 3,120 → keep 1,090 → replace (1,560 collapsing to 690) → retire −470 → about 1,780.

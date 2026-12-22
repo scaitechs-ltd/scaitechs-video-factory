@@ -229,6 +229,26 @@ That folder turns an AI experiment into something a safety lead can defend.
 
 The model was never the problem. The problems were a person moving too fast, a word meaning two things, and data that was never coded. Expect the same in your pilot.
 
+## Checklist
+
+- [ ] Five red lines written and owned by the safety lead
+- [ ] Six tools listed; the two write tools unpublished until stage three
+- [ ] Pilot security group: own depot only; no close or cancel
+- [ ] Per-user tokens, never a shared key
+- [ ] Sign-off matrix agreed (safety lead, IT security, Maximo owner, AI platform team)
+- [ ] Thirty tests in five families (scope, injection, limits, drift, revocation), six of them checking wording
+- [ ] Weekly audit join scheduled; target zero unmatched changes
+- [ ] Kill switches rehearsed and timed in week one
+- [ ] Five-line incident runbook printed
+- [ ] Data-flow record signed before the first prompt
+- [ ] Defect safety codes cleaned before week one
+- [ ] Median approval time on the weekly report from day one
+- [ ] Evidence pack folder created on day one
+
+## Template to download
+
+**Pilot evidence pack (folder plus spreadsheet).** A gate sheet for each stage (exit criteria, result, signature, date); the thirty-test pack with family, prompt, expected result and one column per weekly run; the weekly audit-join log (changes, matched, unmatched, median approval time); the kill-switch drill log (switch, time to effect, who pulled it); and the runbook on one page. At week nineteen, the reviewers read this folder and nothing else.
+
 ## Diagrams for the illustrator
 
 1. **Hero: sixteen-week stage-gate ladder.** Three rungs with barriers; each barrier shows its exit criterion; a week counter runs along the side; week 19 is a review table at the top.

@@ -29,7 +29,7 @@ A client portal can make that call unnecessary. Or it can create new ones, becau
 ## 0B. The route
 
 [[T14 timeline | id=S05 | text="Today's route" | steps="What Reach is; The client's questions; The request form; Status you can trust; Documents and walls; One definition; A launch, measured" | motion="line draws between two mirrored panels; seven milestones pop" | beats=1.0;2.5;4.0;5.5;7.0;8.5;10.0 | family=drawn]]
-**ADA:** Seven stops, from first click to monthly review. What MRI says Reach is. Starting from the client's questions. A request form that arrives in good shape. Status a client can trust. Documents, and the walls between clients. One definition for every number. And a synthetic launch, measured before and after.
+**ADA:** Seven stops, from first click to monthly review. What MRI says Reach is. Starting from the client's questions. A request form that arrives in good shape. Status a client can trust. Documents, and the walls between clients. One definition for every number. And a synthetic launch, measured before and after: a hundred and ninety phone calls a month that disappeared, and the one audience that still never logged in.
 
 ## 1. What Reach is
 

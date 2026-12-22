@@ -83,7 +83,7 @@ Spoken script. Presenter: Mei (AI-generated presenter). Challenger lines are rea
 
 **CHALLENGER:** We're in the UK. Do time zones even matter?
 
-**MEI:** More than you'd expect. The Power BI service evaluates today and now in U T C. During British Summer Time, someone opening the report at twenty-five to one in the morning is still in yesterday, as far as the measures are concerned. Our synthetic year showed it: the management report said ninety point three three per cent, the first version of the dashboard ninety point two four. The gap was forty-two jobs with targets in the last hour of summer evenings.
+**MEI:** More than you'd expect. The Power BI service evaluates today and now in U T C. During British Summer Time, someone opening the report at twenty-five to one in the morning is still in yesterday, as far as the measures are concerned. Our synthetic year showed it: the management report said ninety point three per cent, the first version of the dashboard ninety point two. The gap was forty-two jobs with targets in the last hour of summer evenings.
 
 **MEI:** Convert every timestamp once, in staging, and test both clock-change weekends.
 

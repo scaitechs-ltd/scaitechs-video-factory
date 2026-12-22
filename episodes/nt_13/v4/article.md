@@ -271,6 +271,31 @@ The redesign took about an hour. Applied across 420 PPMs, it removed the phantom
 
 ---
 
+## Copy-ready kit
+
+**Download idea: "Instruction set library register".** One row per set:
+Code (discipline-assettype-frequency-variant) | Description | Use for (planned or reactive) | Master instruction (yes or no) | Version | Version date | Compulsory steps (count) | Estimate (staff × hours) | Median actual (hours) | Variance % | Contract assigned (yes or no) | PPMs using it | Source (own, manufacturer, SFG20) | Owner.
+
+**Estimate check (on your own extract of completed tasks):**
+
+```sql
+-- sets whose estimate is more than 25% away from recorded actuals (any database)
+SELECT s.set_code, s.est_staff * s.est_hours AS est_person_hours,
+       AVG(t.actual_person_hours)           AS avg_actual_person_hours,
+       COUNT(*)                             AS tasks
+FROM set_extract s
+JOIN task_extract t ON t.set_code = s.set_code
+GROUP BY s.set_code, s.est_staff, s.est_hours
+HAVING ABS(s.est_staff * s.est_hours - AVG(t.actual_person_hours))
+       > 0.25 * AVG(t.actual_person_hours);
+```
+
+Section 4 recommends the *median*; the average is used here because every database computes it the same way. Where your database supports `PERCENTILE_CONT(0.5)` (ORACLE, SQL SERVER, DB2 11.1 and later), use the median instead, because one forgotten timer on a tablet skews an average.
+
+**Read next:** *Planned Preventive Maintenance in MRI Evolution: Calendar, Shiftable and the Late Legal Test*
+
+---
+
 ## Diagrams for the illustrator
 
 1. **Hero: the fan-out.** One instruction set at the root, 420 PPM leaves. A field flips from 1 to 2 and a red ripple runs to every leaf, while an hours counter climbs to 2,520.

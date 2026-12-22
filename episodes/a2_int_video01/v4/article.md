@@ -72,6 +72,14 @@ IBM's REST documentation is explicit about the behaviour: the overall response i
 
 You will still see 4xx or 5xx codes, but only when the whole request fails: a missing or revoked key, malformed JSON, or Manage unavailable.
 
+**Count failures in one line** (illustrative; `response.json` is the saved bulk response):
+
+```bash
+jq '[.[] | select(._responsedata.Error)] | length' response.json          # number of failed items
+jq -c 'to_entries[] | select(.value._responsedata.Error)
+       | {position: .key, reason: .value._responsedata.Error.reasonCode}' response.json
+```
+
 **What to do.** Loop through every item. For each failure, log the item's position, its business key and the reason code, write it to a retry list, and alert when the list is not empty. Those three fields let a support analyst fix the record without reading the original request.
 
 **All or nothing.** By default each item commits on its own and failures are reported alongside successes. With the header `allornothing: 1`, any failure cancels the whole request. Use it when a batch must land together (for example, a header record and its lines). Use the default for independent records, and retry only the failures.
@@ -210,7 +218,11 @@ It works on Maximo Application Suite 9 when three things are right:
 
 Add a seventh if you use MxLoader: load with a fresh key, revoke it, and confirm the next load is refused.
 
-## 12. Checklist
+## 12. Template to download
+
+**Idea for a downloadable template: "Route decision sheet" (spreadsheet).** One row per interface with the four questions as columns (who waits, volume and window, order, who fixes a failure), a calculated suggested route, the chosen route and the reason when they differ, and tick boxes for the six traps (bulk response read per item, idempotency reference, `patchtype: MERGE`, named fields and paging, file preview and asynchronous load, MxLoader on an integration user). A second sheet holds the six tests with the date each was last run against the current Manage release.
+
+## 13. Checklist
 
 - [ ] Every interface has answers to the four questions, written in its specification.
 - [ ] Bulk callers loop through items and log position, key and reason code.

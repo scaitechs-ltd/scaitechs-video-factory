@@ -34,6 +34,7 @@ These dates set your pace. They are taken from IBM support pages (see sources) a
 |---|---|
 | 12 April 2022 | IBM announces end of support for Maximo Asset Management 7.6.1.x |
 | 30 September 2025 | Regular base support ends |
+| September 2026 | The one paid year of extended support, bought from the end of base support, runs out; only sustained support (no new fixes) can remain |
 | 25 June 2026 | Maximo Application Suite 9.2 announced and available |
 | April 2026 release onwards | Maximo Manage runs on Java 25 only |
 | 30 April 2027 | Dual support for 7.6.1.x under the suite licence ends |
@@ -42,11 +43,11 @@ These dates set your pace. They are taken from IBM support pages (see sources) a
 
 ### The extended-support trap
 
-When IBM announced the end of support, it offered one year of extended support and up to five years of sustained support, for purchase. The eligibility conditions included being current on subscription and support, being on **7.6.1.3 or later**, and showing that an upgrade roadmap to the suite was being prepared.
+When IBM announced the end of support, it offered one year of extended support and up to five years of sustained support, for purchase. Counted from the end of base support, that one year of extended support ran out in September 2026. What can remain today is sustained support, which covers help with known problems and existing fixes, not new ones; IBM's lifecycle page gives 30 September 2030 as the last date of any support, so confirm your terms. The eligibility conditions included being current on subscription and support, being on **7.6.1.3 or later**, and showing that an upgrade roadmap to the suite was being prepared.
 
 Two practical consequences:
 
-1. **A system on 7.6.1.2 does not meet the stated fix pack condition.** Don't build a plan that assumes you can stay on extended support while the programme runs. Get any arrangement confirmed by IBM in writing, for your contract.
+1. **A system on 7.6.1.2 does not meet the stated fix pack condition.** Don't build a plan that assumes vendor support of any kind while the programme runs. Get any arrangement confirmed by IBM in writing, for your contract.
 2. **The fix pack becomes a real decision.** Applying 7.6.1.3 adds a production change and a regression cycle. Skipping it may leave you without any support option. That is gate G1.
 
 If your suite licence came through a trade-up from 7.6, read its terms for a migration deadline. That date belongs on the first slide of the plan.
@@ -308,15 +309,27 @@ Where two people could claim the final word on a Go-Live, decide in writing whic
 **Close**
 - [ ] ORACLE archive and retirement evidence signed (G7)
 
+## Take-away template: the two-move gate pack
+
+A workbook we suggest building (or downloading from our website when published) before the first steering meeting:
+
+- **Gates tab:** G1 to G7, one row each: question, evidence required, evidence link, owner, decision (GO / HOLD / AMBER), date, signature.
+- **Discovery tab:** the results of Queries 1–3 pasted in, with one row per PL/SQL object, scheduler job and database link, and columns for owner and verdict (rewrite, replace, retire).
+- **Reconciliation tab:** the four layers from section 6 as a grid, ORACLE value, DB2 value, difference, explanation.
+- **Timeline tab:** the 46-week plan as a bar chart, with a red line for 30 April 2027 and today's date, so the calendar problem is visible on one screen.
+- **Cutover tab:** the weekend timetable with exit criteria and a go/no-go sign-off box.
+
 ## Disclaimer
 
 General information only, not professional, licensing or security advice. Examples, organisations and numbers are synthetic. SQL is illustrative: test it on a copy and confirm it for your release and database level. SCAITECHS LTD accepts no responsibility for errors in calculations, information or advice in this article, or for decisions based on it. Confirm support terms, upgrade source levels and supported database levels with IBM for your contract.
 
 ## Sources (public pages, checked 22 December 2026)
 
-1. IBM Support, "End of Support Announcement (EOS) for Maximo 7.6.1" (modified 4 June 2024): https://www.ibm.com/support/pages/node/6570953
+1. IBM Support, "End of Support Announcement (EOS) for Maximo 7.6.1" (modified 4 June 2024; one year of extended and up to five years of sustained support, conditions): https://www.ibm.com/support/pages/node/6570953
 2. IBM Support, Maximo Asset Management 7.6.1.x end of base support and dual support note: https://www.ibm.com/support/pages/node/7116771
-3. IBM Support, dual support under the suite licence ending 30 April 2027 (modified 8 July 2026): https://www.ibm.com/support/pages/node/7274656
-4. IBM Support, "IBM Maximo Manage transition to Java 25 from Maximo Application Suite 9.2" (modified 29 April 2026): https://www.ibm.com/support/pages/node/7270573
-5. IBM, "Introducing Maximo Application Suite 9.2" (25 June 2026): https://www.ibm.com/new/announcements/introducing-maximo-application-suite-9-2
-6. IBM DB2 documentation, "DB2_COMPATIBILITY_VECTOR registry variable": https://www.ibm.com/docs/en/db2/11.5?topic=variables-db2-compatibility-vector
+3. IBM Support, Maximo Asset Management 7.6.1.x lifecycle entry (last date for Extended or Sustained Support 30 September 2030): https://www.ibm.com/support/pages/node/6573081
+   IBM Support, "IBM Sustained Support" (existing patches and fixes; no new defect or security fixes): https://www.ibm.com/support/pages/node/7008619
+4. IBM Support, dual support under the suite licence ending 30 April 2027 (modified 8 July 2026): https://www.ibm.com/support/pages/node/7274656
+5. IBM Support, "IBM Maximo Manage transition to Java 25 from Maximo Application Suite 9.2" (modified 29 April 2026): https://www.ibm.com/support/pages/node/7270573
+6. IBM, "Introducing Maximo Application Suite 9.2" (25 June 2026): https://www.ibm.com/new/announcements/introducing-maximo-application-suite-9-2
+7. IBM DB2 documentation, "DB2_COMPATIBILITY_VECTOR registry variable": https://www.ibm.com/docs/en/db2/11.5?topic=variables-db2-compatibility-vector

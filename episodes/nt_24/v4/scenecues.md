@@ -7,7 +7,7 @@ presenter: Ada (AI-generated presenter, labelled as AI on screen)
 method: "Written from the compact source with tools/build.py; est times at 150 wpm; checked with the pre-gate in this folder's review.md. Engine gate tools/gate_v3.py runs only after narration is recorded and rendered."
 ---
 
-# The First 90 Days of a CAFM or EAM Contract: Mobilisation and Data Gathering
+# Contract Mobilisation and Data Gathering for CAFM and EAM: The First 90 Days
 
 **Series:** CAFM and EAM operations. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
 **Accent colour:** SCAITECHS navy #1B2A41, gate green #2E7D32, risk red #C62828. **Episode identity (must differ from siblings):** "gated 90-day Gantt with four gates lighting A to D; hero diagram = the data gate where a file is held in staging until it passes". **Opening:** "cold open as a mini-story: B-roll of an office at night, the portal login greys out at midnight; then a 15 / 85 counter"
@@ -187,8 +187,8 @@ By day ninety: every statutory inspection done on time, more than nine in ten ca
 [[T14 timeline | id=S58 | family=slide | text="Recap on the 90-day Gantt" | motion="the gated Gantt returns full screen; four gate markers light A to D as each line is said" | beats=1.0;2.0;3.0;4.0 | est="11:39.2-12:01.2 (22 s)"]]
 **ADA:** If the ninety days had a cheat sheet, it would say four things. Plan ninety days as four phases with four gates. Statutory evidence first, before any other data. Profile every file in staging, and never relax the statutory line. And go live with the minimum, then verify on site before you widen the plan.
 [[T02 presenter | id=S59 | family=drawn | slot=[ADA ON SCREEN] | text="Article: data request list, profiling queries, week-by-week plan" | motion="gentle push-in; AI-presenter label in the corner" | beats=1.0;2.5;4.0 | est="12:01.2-12:17.2 (16 s)"]]
-The article on the Sky Tecks website has the full data request list, the profiling queries and a week-by-week plan. Next, one question a regulator might ask about one fire door, and how long your data takes to answer it.
-[[EC end_card | id=S60 | family=drawn | text="Flavio Negri, Director and Chief Architect, SCAITECHS LTD" | motion="end card elements slide in staggered; music rises after the last word" | beats=1.5;3.5 | disclaimer="General information only. Examples and figures are synthetic. Not legal advice. SCAITECHS LTD accepts no responsibility for errors in calculations, information or advice." | ai_notice="Ada is an AI-generated presenter. The voice is synthetic." | next="The golden thread and CAFM data: answering one fire door question in minutes" | style="end card in this episode's motif: gate barrier" | est="12:17.2-12:23.6 (6 s)"]]
+The article on the Sky Tecks website has the full data request list, the profiling queries and a week-by-week plan. Next, what happens after day one: how to design hypercare after a CAFM or EAM Go-Live, before you need it.
+[[EC end_card | id=S60 | family=drawn | text="Flavio Negri, Director and Chief Architect, SCAITECHS LTD" | motion="end card elements slide in staggered; music rises after the last word" | beats=1.5;3.5 | disclaimer="General information only. Examples and figures are synthetic. Not legal advice. SCAITECHS LTD accepts no responsibility for errors in calculations, information or advice." | ai_notice="Ada is an AI-generated presenter. The voice is synthetic." | next="Hypercare After a CAFM or EAM Go-Live: Design It Before You Need It" | style="end card in this episode's motif: gate barrier" | est="12:17.2-12:23.6 (6 s)"]]
 **NARRATION:** Thanks for watching. The presenter and voice are AI-generated. Adjust every number to your own contract.
 
 ---

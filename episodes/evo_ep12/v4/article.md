@@ -4,7 +4,7 @@
 
 Three hundred and twelve sites. Forty-one thousand spreadsheet rows. About 2,700 different ways of describing equipment. Twelve weeks until the contract starts, and on day one planned maintenance has to be running.
 
-A synthetic facilities provider has won a maintenance contract from a synthetic retailer with stores, two distribution centres and a head office. MRI Evolution is already live and configured, so the platform is not the problem; the inherited data is. This case study applies the eight-step migration method from the companion guide under a deadline, week by week: what arrives, scope, the site list, mapping the head and surveying the tail, tiered surveys, two rehearsals, a test of the workload against the contract, go-live and the first ninety days. Every organisation and figure is synthetic.
+A synthetic facilities provider has won a maintenance contract from a synthetic retailer with stores, two distribution centres and a head office. MRI Evolution is already live and configured, so the platform is not the problem; the inherited data is. This case study applies the eight-step migration method from the companion guide under a deadline, week by week: what arrives, scope, the site list, mapping the head and surveying the tail, tiered surveys, two rehearsals, a test of the workload against the contract, Go-Live and the first ninety days. Every organisation and figure is synthetic.
 
 ## Weeks 1–2: what arrives, and the scope
 
@@ -88,7 +88,7 @@ Book the surveyors in week three, give each a block of barcode labels and a fixe
 
 Per 100 listed rows, about 88 assets exist. If those 88 are 92% of what is really on site, the true count is 88 ÷ 0.92 ≈ **96**. The register is roughly the right size, but about one asset in eight is the wrong one.
 
-Tell the client in week five, in writing, with the plan to close the gap by day 90. Heard after go-live from an engineer standing in front of an unlisted unit, it sounds like your mistake.
+Tell the client in week five, in writing, with the plan to close the gap by day 90. Heard after Go-Live from an engineer standing in front of an unlisted unit, it sounds like your mistake.
 
 ## Weeks 8–11: two rehearsals
 
@@ -115,7 +115,7 @@ Each rehearsal ends by generating the contract's first month of planned work and
 
 Loaded data can be correct and still produce the wrong workload.
 
-## Week 12: go-live
+## Week 12: Go-Live
 
 The final load runs over a weekend against a written cut-over plan, in the rehearsed order (reference lists, sites, assets, task content, schedules), with counts checked after every stage and a fall-back deadline. The go decision is taken on Sunday afternoon from the final reconciliation.
 
@@ -147,7 +147,7 @@ Three tracks run in parallel:
 | 6 | Staging transformations | Tier 1 surveys complete | — |
 | 7 | Survey results merged; tail resolved | Re-visits for queries | Progress review |
 | 8–9 | Rehearsal 1; reconciliation; contract PPM test | — | Rehearsal results shared |
-| 10–11 | Rehearsal 2 at full volume; timings; cut-over script | — | Go-live readiness review |
+| 10–11 | Rehearsal 2 at full volume; timings; cut-over script | — | Go-Live readiness review |
 | 12 | Cut-over weekend | Monday site checks; first jobs on phones | Day-one confirmation |
 
 ## Roles
@@ -171,19 +171,19 @@ One page, every Friday, from week three to day 90:
 3. Latest rehearsal counts and rejects by reason.
 4. Contract PPM test result: lines matched, lines open.
 5. Top five risks with owners.
-6. After go-live: fully verified sites, open exceptions, certificates attached.
+6. After Go-Live: fully verified sites, open exceptions, certificates attached.
 
-A client who has seen the same page for nine weeks rarely gets surprised at go-live.
+A client who has seen the same page for nine weeks rarely gets surprised at Go-Live.
 
 ## Risk register (top five)
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| Statutory kit missing from the register at go-live | Medium | High | Tier 1 survey at every site; Monday regional checks |
+| Statutory kit missing from the register at Go-Live | Medium | High | Tier 1 survey at every site; Monday regional checks |
 | Configuration differs between test and live | Medium | High | Configuration snapshot compared before each rehearsal and before cut-over |
 | Quarterly work bunched in week one | High (found in rehearsal) | Medium | Start dates spread by region and trade; generation test each rehearsal |
 | Survey access refused at some stores | Medium | Medium | Store manager letters from the client; tier 3 verification on first visit |
-| Inherited accuracy disputed after go-live | Medium | High | Written accuracy estimate in week five; weekly report |
+| Inherited accuracy disputed after Go-Live | Medium | High | Written accuracy estimate in week five; weekly report |
 
 ## What we would do differently
 
@@ -207,7 +207,7 @@ At day 90 the project closes and the register becomes an operational responsibil
 
 ## How the numbers moved, week by week
 
-The weekly report made progress visible to the client: mapped rows rose from zero to about 94% by week six; tier 1 surveys finished in week six; rehearsal rejects fell from 250 to 28 between weeks nine and eleven; and after go-live, fully verified sites climbed by roughly twenty a week until day 90.
+The weekly report made progress visible to the client: mapped rows rose from zero to about 94% by week six; tier 1 surveys finished in week six; rehearsal rejects fell from 250 to 28 between weeks nine and eleven; and after Go-Live, fully verified sites climbed by roughly fourteen a week, from 30 on day one to 210 by day 90.
 
 ## Six lessons that travel
 
@@ -217,6 +217,67 @@ The weekly report made progress visible to the client: mapped rows rose from zer
 4. **Rehearse twice** — the first rehearsal always finds configuration gaps; the second proves fixes and timings.
 5. **Test the workload against the contract** — correct data can still produce the wrong month.
 6. **Share accuracy early** — agree with the client what "accurate enough" means for an inherited register.
+
+## Copy-ready: the two profiling queries that set the plan
+
+Illustrative SQL SERVER query shapes on a staging copy of the inherited sheets.
+
+```sql
+-- Head and tail: how many distinct descriptions cover 85% of rows?
+WITH d AS (
+    SELECT description, COUNT(*) AS n
+    FROM   stg_assets
+    GROUP BY description
+)
+SELECT description, n,
+       ROW_NUMBER() OVER (ORDER BY n DESC)                                   AS rank_no,
+       SUM(n) OVER (ORDER BY n DESC ROWS UNBOUNDED PRECEDING) * 1.0
+         / SUM(n) OVER ()                                                    AS cumulative_share
+FROM   d
+ORDER BY n DESC;
+
+-- Site names the lookup table does not resolve yet
+SELECT a.site_name_raw, COUNT(*) AS rows_affected
+FROM   stg_assets a
+LEFT JOIN site_name_lookup l ON l.site_name_raw = a.site_name_raw
+WHERE  l.site_code IS NULL
+GROUP BY a.site_name_raw
+ORDER BY rows_affected DESC;
+```
+
+Run both after every new extract. The first tells you where the workshops stop and the surveys start; the second should shrink to zero before rehearsal one.
+
+## Migration-under-deadline checklist
+
+- [ ] Scope buckets signed by both parties by the end of week two
+- [ ] Survey firms booked in week three; team sized from hours, not from the first plan
+- [ ] Site list reduced to live sites, each with one code and a checked postcode
+- [ ] Site-name lookup resolves every row before rehearsal one
+- [ ] Head mapped in trade workshops; keyword rules sample-checked; tail sent to survey
+- [ ] Accuracy estimate from the sample shared with the client in writing
+- [ ] Two rehearsals, each with a reconciliation that balances to the row
+- [ ] First month of planned work generated and compared with the contract schedule, line by line
+- [ ] Quarterly start dates staggered by region and trade
+- [ ] Cut-over plan with stage timings from rehearsal two and a fall-back deadline
+- [ ] Monday checks by every regional manager; weekly exception report with owners for ninety days
+
+## Template you can build in ten minutes: the twelve-week tracker
+
+| Tab | Columns |
+|---|---|
+| Plan | Week, data work, field work, client touchpoint, status |
+| Survey sizing | Tier, sites, hours a site, total hours `=B2*C2`, surveyor-days `=D2/7.5`, window days, surveyors needed `=ROUNDUP(E2/F2,0)` |
+| Weekly client report | The six lines from the weekly report above, week by week |
+| Exceptions | Exception type, site, asset, owner, week due, closed |
+| Certificates | Store number, certificate type, month and year, attached to asset (Y/N) |
+
+With the worked figures (750 hours, 7.5 hours a day, plus 30 full-survey days, in a 20-day window), the sizing tab returns 6.5, so seven surveyors, with the reserve shown in days.
+
+## Related guides in this series
+
+- Before this: *Moving Data Into MRI Evolution: Load Order Is the Migration*
+- Next: *What Good Level 1 to Level 3 Support Looks Like for IBM Maximo, Maximo Application Suite and MRI Evolution* (Support and Hypercare series)
+- See also: *Case Study: A University Moves Its Planned Maintenance Into MRI Evolution*
 
 ## Diagrams for the illustrator
 

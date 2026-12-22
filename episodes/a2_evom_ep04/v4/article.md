@@ -2,7 +2,7 @@
 
 *Maximo to MRI Evolution migration series · Flavio Negri, SCAITECHS LTD*
 
-A marina group decided its migration from Maximo to MRI Evolution was the perfect moment to build a modern data platform. The reasoning sounded good: the platform would run the migration, then hold the archive, then feed analytics for years. Nine weeks later the platform was still in security review. Identity integration, network rules, a workspace design, a cost model for consumption, a data-protection assessment: every one of them was sensible, and none of them moved a single work order. The migration logic itself, written in plain SQL on a laptop while everyone waited, took six weeks. Dual running on Maximo grew by two months. Those two months of a second system, its licence, its support and its people, cost more than the platform saved in its first year.
+A marina group decided its migration from Maximo to MRI Evolution was the perfect moment to build a modern data platform. The reasoning sounded good: the platform would run the migration, then hold the archive, then feed analytics for years. Nine weeks later the platform was still in security review. Identity integration, network rules, a workspace design, a cost model for consumption, a data-protection assessment: every one of them was sensible, and none of them moved a single work order. The migration logic itself, written in plain SQL on an ordinary database server while everyone waited, took six weeks. Dual running on Maximo grew by two months. Those two months of a second system, its licence, its support and its people, cost more than the platform saved in its first year.
 
 The marina group did not choose a bad tool. It chose a tool for the *next* problem and put it on the critical path of *this* one. This article sets out a reference architecture for a Maximo 7.6.1.x to MRI Evolution migration, a way to choose tools that resists that mistake, the load routes into a hosted CAFM, a driver-based cost model, the environment-parity check that saves a cut-over, and the security position of a staging database full of personal data.
 
@@ -131,6 +131,15 @@ A sound compromise: run the migration on the mixed approach, and build the archi
 
 MRI Evolution runs on SQL SERVER and is hosted, with separate production and test subscriptions. Design for **files in, exports out**: your pipeline generates template files per wave, and reads the target back through saved, manifested exports for reconciliation.
 
+Questions to put to MRI in the first discovery session:
+
+- [ ] Which template covers each object, and which fields are mandatory?
+- [ ] What comes back when a row fails? A per-row error file carrying the legacy reference is worth more than any throughput figure: it feeds the load-exception register directly.
+- [ ] Batch sizes, and how many template loads can run in a day?
+- [ ] Who presses the button? If the provider runs every load, each dry run is booked like a meeting, and four dry runs become a calendar problem.
+- [ ] Which exports (saved list views or reports) can be repeated identically for reconciliation?
+- [ ] Is the test environment refreshed from production, and when?
+
 ## 5. Environment parity: the check that saves a cut-over
 
 The migration is rehearsed in a test environment and executed in production. If the two environments' configuration differs, the rehearsal proves nothing. Before every dry run and before cut-over, export the reference lists from both environments and compare:
@@ -166,7 +175,16 @@ No prices here: they depend on contracts and change. Drivers are what matter.
 
 Present a range, not a point: in the same synthetic programme, low to high is 155 to 256 person-days. A sponsor who hears "188.5" remembers 188.5; a sponsor who hears "155 to 256, most likely about 190" plans contingency. What pushes it high: custom objects found in profiling, rules written per site instead of parameterised, owners unavailable for value maps, a fifth dry run because the ledger does not close.
 
-**Dual running** is usually the largest hidden line: every month of running Maximo and MRI Evolution side by side carries licence, support, infrastructure and people for two systems, plus the effort of keeping them in step. Model it as a monthly rate times months, and show the sponsor what a one-month slip costs.
+**Dual running** is usually the largest hidden line: every month of running Maximo and MRI Evolution side by side carries licence, support, infrastructure and people for two systems, plus the effort of keeping them in step. Model it as a monthly rate times months, and show the sponsor what a one-month slip costs:
+
+```text
+dual_running_cost = months × (source licence and support per month
+                              + source infrastructure per month
+                              + people keeping both in step per month)
+slip_cost_per_month = the bracket above + migration team run rate per month
+```
+
+Put `slip_cost_per_month` on the first page of the business case. A sponsor who sees it on day one protects the cut-over date; a sponsor who sees it in month nine asks why nobody said so.
 
 | Dual-running question | Why it changes cost |
 |---|---|
@@ -209,6 +227,11 @@ MRI's G-Cloud 15 service definition describes encryption at rest and annual pene
 - [ ] Cost presented as a range; dual running modelled per month.
 - [ ] IBM support position for the source confirmed.
 - [ ] Personal-data controls and retention dates set for every copy.
+- [ ] Risk register with a named owner per risk, reviewed every fortnight.
+
+## 10. Template to download: the decision workbook
+
+Three tabs that turn this article into a sponsor pack: a tool scorecard with the weights locked on a separate tab before any option is scored (the formulas reproduce the 405 / 390 / 340 example and its re-weighting); a driver-based effort model (objects, rules, value maps, dry runs, cut-over, archive) giving low, likely and high person-days; and a dual-running calculator using the formula above, with a "one-month slip" cell highlighted.
 
 ## Sources (public pages)
 

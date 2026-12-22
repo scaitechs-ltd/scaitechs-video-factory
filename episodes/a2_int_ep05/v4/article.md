@@ -58,7 +58,17 @@ Content-Type: text/html
 <!DOCTYPE html><html><head><title>Sign in</title> ...
 ```
 
-Every test in the break list therefore checks three things: the status code, that the content type is `application/json`, and that the body parses into the expected structure.
+Every test in the break list therefore checks three things: the status code, that the content type is `application/json`, and that the body parses into the expected structure. A copy-ready check (illustrative; needs `curl` and `jq`):
+
+```bash
+URL='https://<manage route>/maximo/api/os/mxapiinventory?lean=1&oslc.select=itemnum,curbal&oslc.pageSize=5'
+CODE_TYPE=$(curl -s -o body.json -w '%{http_code} %{content_type}' -H "apikey: $APIKEY" "$URL")
+echo "$CODE_TYPE"                                    # expect: 200 application/json...
+case "$CODE_TYPE" in 200\ application/json*) ;; *) echo "FAIL: status or content type"; exit 1;; esac
+jq -e '.member | type == "array"' body.json >/dev/null && echo PASS || { echo "FAIL: body is not the expected JSON"; exit 1; }
+```
+
+Run it with the partner's real key, from the partner's network, not from your administration host.
 
 ## 4. Before and after: one query
 
@@ -98,17 +108,17 @@ Cross the lists: interfaces down the side, the eight break areas across the top.
 
 | Break area | Partner | Your team |
 |---|---|---|
-| Authentication | 12 | 3 |
-| Legacy path | 9 | 2 |
+| Authentication | 16 | 3 |
+| Legacy path | 12 | 2 |
 | Object structure authorisation | 0 | 4 |
 | Custom Java | 0 | 10 |
 | Queues | 2 | 8 |
-| Certificates | 4 | 2 |
-| Egress addresses | 6 | 1 |
+| Certificates | 5 | 2 |
+| Egress addresses | 7 | 1 |
 | Files | 1 | 5 |
-| **Total** | **34** | **35** |
+| **Total** | **43** | **35** |
 
-Half the work sits with partners, so half the end date is in other people's hands. Fix in this order: highest business impact first, then longest partner lead time, then the rest. Most interfaces had two or three marks; the scanner had six.
+Most of the work (43 of 78 person-days) sits with partners: keys, paths, addresses and certificates. Your own team carries the Java rebuild, the queues and the storage. So most of your end date is in other people's hands, and partner work cannot be sped up by adding people on your side. Fix in this order: highest business impact first, then longest partner lead time, then the rest. Most interfaces had two or three marks; the scanner had six.
 
 ## 7. The partner calendar is the critical path
 
@@ -141,8 +151,8 @@ Anything left in the old system's queues at the switch is lost or sent twice. Dr
 
 | Time (synthetic) | Step | Evidence |
 |---|---|---|
-| T–00:15 | Partners stop sending at the agreed minute | Partner confirmations logged |
-| T+00:00 | Inbound queues drain to zero | Queue depth 214 → 0 |
+| T+00:00 | Partners stop sending at the agreed minute | Partner confirmations logged |
+| T+00:15 | Inbound queues drained to zero | Queue depth 214 → 0 |
 | T+00:20 | Outbound queues deliver everything | Queue depth 96 → 0 |
 | T+00:35 | Every Message Reprocessing entry decided: fix, resubmit or drop, decision written down | 3 → 0, decision log |
 | T+00:47 | Counts compared on both sides per interface | Count sheet signed |
@@ -151,7 +161,9 @@ Anything left in the old system's queues at the switch is lost or sent twice. Dr
 
 **If a partner cannot stop sending:** hold its messages outside both systems (a gateway or holding queue) and replay them into the new system after the switch. This only works if messages carry idempotency keys, so the replay cannot create duplicates.
 
-**Rehearse twice.** Run the drain in two full dress rehearsals with real partners on their test systems, timing every step. The first finds problems (a partner who cannot pause, a queue nobody can see, counts that do not match); the second proves the fixes. On the night, nothing should happen for the first time.
+Each row is a gate: do not start the next step until the evidence for the current one is written down. "Drained" means a count of zero read from the queue, not an estimate.
+
+**Rehearse twice.** Run the drain in two full dress rehearsals with real partners on their test systems, timing every step. The first finds problems (a partner who cannot pause, a queue nobody can see, counts that do not match); the second proves the fixes. In the synthetic case, the first rehearsal took 90 minutes against a 50-minute plan, because one partner could not pause and one outbound queue was invisible to the operations team; the second took 48 minutes. On the night, nothing should happen for the first time.
 
 ## 9. Hypercare: the first two weeks
 
@@ -171,7 +183,7 @@ Most hypercare issues are differences, not failures: a field that is now empty, 
 | Week | What happened |
 |---|---|
 | 1 | Log search finds about 35,000 calls a year to `/maxrest` with credentials in the URL from one address. The stores manager confirms handheld scanners. The vendor is identified from the purchase records and receives the partner letter. |
-| 2 | Impact scored 5 (parts cannot be issued without it). Break areas hit: authentication, legacy path, object structure authorisation, certificates, egress addresses and the stored URL format: six of eight. |
+| 2 | Impact scored 5 (parts cannot be issued without it). Break areas hit, six of eight: authentication and the legacy path (the handhelds' calls); object structure authorisation (the new integration user); certificates (the handhelds called over plain HTTP and must now trust the HTTPS route's chain); and, for the nightly item and bin list that a publish channel pushes to the vendor's server, egress addresses and files (the list was also dropped as a file in a server folder). |
 | 3 | Vendor confirms a newer release supports API keys and the JSON API. Integration users `INT_STORES_A/B` created; a narrow group with read access to inventory and write access to issues and returns only. |
 | 4–8 | Vendor builds and tests against your test environment with its own test key. First test passes with HTTP 200 but returns the login page (wrong configuration on the handheld); caught because the test checks content type and body. |
 | 9 | Handhelds upgraded in the stores over two evenings; old release kept on two spare devices as fallback. |
@@ -180,7 +192,11 @@ Most hypercare issues are differences, not failures: a field that is now empty, 
 
 Without the log search, this interface would have been found by the first storekeeper on the first morning.
 
-## 11. Checklist for the plan
+## 11. Template to download
+
+**Idea for a downloadable template: "Break matrix and partner plan" (spreadsheet).** Sheet 1: interfaces down the side, the eight break areas plus the four extras across the top, each cell a drop-down (n/a, partner, own team, both) with person-days, and totals that colour the critical partners. Sheet 2: the partner letter as a mail-merge with the eight headings in section 7. Sheet 3: the drain plan from section 8 with a column for planned time, actual time per rehearsal, and the evidence link. Sheet 4: hypercare log (difference, interface, explained or fixed, owner, date closed).
+
+## 12. Checklist for the plan
 
 - [ ] A year of access logs searched for `/maxrest`, credentials in URLs and JSON API callers; partners asked in writing how they authenticate.
 - [ ] Every interface scored against the eight break areas, plus RMI, direct database access, provisioning APIs and encrypted passwords.

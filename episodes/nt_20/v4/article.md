@@ -225,6 +225,23 @@ Decision: standardise on Power BI, rebuild the eleven surviving Cognos reports (
 
 ---
 
+## Copy-ready kit
+
+**Download idea: "Platform scorecard".** Score each platform 1–5 on the five questions in section 1, weight them (distribution weighs more when over a third of your reports are PDFs), and keep the five-year cost sheet above on the second tab, so the score and the money sit side by side in the decision paper.
+
+**Before the decision meeting:**
+
+- [ ] Count of report authors and of readers, split into office staff and frontline.
+- [ ] Share of current reports that are PDFs to a distribution list.
+- [ ] A written capacity quote, divided by 14 (per-user list price) to get the break-even reader count.
+- [ ] Written confirmation of what the included Cognos covers for your entitlement.
+- [ ] Gateway or network route agreed with the security team.
+- [ ] Metric definitions signed before either build.
+
+**Read next:** *Migrating BIRT Reports to Power BI and SQL Server Reporting Services: The Security You Lose Without Noticing*
+
+---
+
 ## Diagrams for the illustrator
 
 1. **Hero: five-year cost bar.** A stacked bar that grows as each cost line is named, with a dashed capacity line crossing it at the break-even.

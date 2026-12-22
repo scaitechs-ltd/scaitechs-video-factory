@@ -293,6 +293,21 @@ The conversion ran over three monthly releases, 11 or 12 classes at a time, each
 - [ ] Regression test per script and per class
 - [ ] Customisation register maintained
 
+## Take-away template: the script-or-Java decision register
+
+Suggested structure for one Excel sheet (we plan to publish a blank copy on our website):
+
+| Column | Content |
+|---|---|
+| ID, name | Customisation name, following your naming convention |
+| Q1–Q7 | The seven design-review questions as drop-downs (launch point? frequency? heavy library? framework override? changes often? maintainer? survives runtime change?) |
+| Suggested verdict | Formula: Java only when Q1 is "no", or Q3 or Q4 is "yes"; otherwise script; "configuration" when a domain or conditional expression does the job |
+| Written reason | Required for every Java verdict |
+| Java 25 rebuild | Yes/no, with test case ID |
+| Owner, last review | Named person, date |
+
+Pre-fill it from the class inventory query in section 8, and the review meeting becomes a filter on a table.
+
 ## Disclaimer
 
 General information only, not professional advice. Code is illustrative and simplified: confirm class names, events and APIs for your release, and test on a non-production system. Examples and numbers are synthetic. SCAITECHS LTD accepts no responsibility for errors in calculations, information or advice in this article, or for decisions based on it.

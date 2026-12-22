@@ -167,9 +167,9 @@ By the end, forty templates had become seven role pages, the Monday morning data
 [[CW chapter_wipe | id=S46 | chapter=8 | text="Close" | hold=0.6 | sfx=whoosh | motion="0.6 s chapter card, this episode's own design: tile flip: a dashboard tile flips over to show the chapter number; chapter bar updates"]]
 [[PH photo | id=S47 | family=photo | text="Recap: four moves" | photo="Full-bleed real stock photo, slow Ken Burns; four recap lines stack over it lower left" | kw="operations room screens night; office desk morning" | src="Pexels or Pixabay" | motion="Ken Burns 100 to 106%; lines type in one by one" | beats=1.5;3.5 | stock="operations room screens night" | fallback="v3 drawn illustration of the same subject in line art, accent colour, slow push-in" | est="11:37.6-11:56.4 (19 s)"]]
 **MEI:** Four moves, in this order. Sort every portlet: act, watch or analyse. Act and watch move to work queues and dashboard cards. Analysis moves to Power BI, with a nightly snapshot so history exists. And never DirectQuery production. That's the Start Center problem with a new face.
-[[T02 presenter | id=S48 | family=drawn | slot=[MEI ON SCREEN] | text="Article: portlet sorting sheet, snapshot SQL, reconciliation steps" | motion="gentle push-in; AI-presenter label in the corner" | beats=1.0;2.5;4.0 | est="11:56.4-12:11.2 (15 s)"]]
-The article on the Sky Tecks website has the portlet sorting sheet, the snapshot query and the reconciliation steps. Next, we leave reporting for building safety: the golden thread, and what your CAFM data has to prove.
-[[EC end_card | id=S49 | family=drawn | text="Flavio Negri, Director and Chief Architect, SCAITECHS LTD" | motion="end card elements slide in staggered; music rises after the last word" | beats=1.5;3.5 | disclaimer="General information only. Examples are synthetic. Check dashboard features on your release with IBM. SCAITECHS LTD accepts no responsibility for errors in calculations, information or advice." | ai_notice="Mei is an AI-generated presenter. The voice is synthetic." | next="Building Safety and Asset Data: the golden thread in CAFM data" | style="end card in this episode's motif: tile flip" | est="12:11.2-12:19.6 (8 s)"]]
+[[T02 presenter | id=S48 | family=drawn | slot=[MEI ON SCREEN] | text="Article: portlet sorting sheet, snapshot SQL, reconciliation steps" | motion="gentle push-in; AI-presenter label in the corner" | beats=1.0;2.5;4.0 | est="11:56.4-12:13.2 (17 s)"]]
+The article on the Sky Tecks website has the portlet sorting sheet, the snapshot query and the reconciliation steps. Next, a worked example: a month-end KPI in Power BI that fell from ninety-four to forty-one per cent, and how support traced it.
+[[EC end_card | id=S49 | family=drawn | text="Flavio Negri, Director and Chief Architect, SCAITECHS LTD" | motion="end card elements slide in staggered; music rises after the last word" | beats=1.5;3.5 | disclaimer="General information only. Examples are synthetic. Check dashboard features on your release with IBM. SCAITECHS LTD accepts no responsibility for errors in calculations, information or advice." | ai_notice="Mei is an AI-generated presenter. The voice is synthetic." | next="Worked Example: A Month-End KPI Failure in MRI Evolution and Microsoft Power BI" | style="end card in this episode's motif: tile flip" | est="12:13.2-12:21.6 (8 s)"]]
 **NARRATION:** Thanks for watching. The presenter and voice are AI-generated. Keep the history, and you'll never have to guess last Tuesday again.
 
 ---
@@ -203,7 +203,7 @@ data:
 
 | Rule | Need | This file | Result |
 |---|---|---|---|
-| Runtime incl. wipes and 20 s end card | 12:00-14:30 (cap 15:00) | 12:39.6 | PASS |
+| Runtime incl. wipes and 20 s end card | 12:00-14:30 (cap 15:00) | 12:41.6 | PASS |
 | Hook scene first, speech in 5 s | hook_burst first | hook_burst | PASS |
 | Title slide in intro | >= 1 | 1 | PASS |
 | Roadmap (timeline in chapter 0/0B) | True | True | PASS |

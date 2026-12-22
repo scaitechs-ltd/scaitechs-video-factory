@@ -217,9 +217,33 @@ Microsoft documents that Power BI notifies the semantic model owner of refresh f
 
 Green means the headline is probably right. Red means nobody sends the pack until someone has looked. By the 15th of the month, the first tile would have read 1,140 and rising: two weeks before the deadline instead of the morning of it.
 
+**Copy-ready panel query (SQL SERVER, same illustrative extract as above).** Run it after every refresh, or build the same counts as measures in the model:
+
+```sql
+DECLARE @from date = DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1);
+DECLARE @to   date = DATEADD(month, 1, @from);
+SELECT
+  SUM(CASE WHEN g.category_code IS NULL THEN 1 ELSE 0 END)           AS no_target,
+  SUM(CASE WHEN s.store_code   IS NULL THEN 1 ELSE 0 END)            AS unknown_store,
+  SUM(CASE WHEN t.is_approved = 0 THEN 1 ELSE 0 END)                 AS awaiting_approval,
+  SUM(CASE WHEN t.hours_taken < 0 THEN 1 ELSE 0 END)                 AS negative_duration,
+  COUNT(*)                                                           AS rows_this_month
+FROM   rpt.task_fact t
+LEFT JOIN rpt.category_target g ON g.category_code = t.category_code
+LEFT JOIN rpt.store_dim       s ON s.store_code    = t.store_code
+WHERE  t.completed_at >= @from AND t.completed_at < @to;
+```
+
+Compare `rows_this_month` with the same day last month, not with last month's total, or every early-month run will look red.
+
 ### The lookup register
 
 Where a hand-kept lookup cannot yet be removed, register it: the report that uses it, where the true values live, the event that must trigger an update, its owner, and when it was last checked.
+
+| Lookup | Used by | True values live in | Update triggered by | Owner | Last checked |
+|---|---|---|---|---|---|
+| Category target hours | Property performance pack, KPI page | Service level agreement schedule | New or changed task category | Reporting lead | 25th of each month |
+| Store to region | Regional pages | Operations structure list | Store opened, closed or moved | Head of property operations | 25th of each month |
 
 ## 8. Three months later
 
@@ -269,6 +293,10 @@ Here, question 4 found it. Without an order, people usually start at question 6 
 - Written authority before changing a lookup behind a board measure.
 - Checks A, B and C before release; a plain correction note.
 - Health panel on page one; lookup register; month-end runbook; refresh alerts to a group mailbox.
+
+## Downloadable template idea
+
+**Month-end reporting control pack:** the lookup register above as a spreadsheet; the month-end runbook with tick boxes and owners per working day; the eight-question diagnosis card for any wrong number; the holding message and the five-sentence correction note as fill-in-the-blanks text; and a reconciliation sheet for checks A, B and C that turns red when the direct count and the report differ.
 
 ## Diagrams for the illustrator
 

@@ -286,7 +286,7 @@ The thread through all of it is the same: the AI is only as good as the records 
 [[+ step=2 | motion="thread brightens"]]
 and the upgrade is the best chance you'll get to put them right.
 [[+ step=3 | motion="companion series tile: Moving to Maximo Application Suite 9.2"]]
-And if the platform move itself is still ahead of you, our companion series on moving to Maximo Application Suite nine point two begins with the database.
+And if the platform move itself is still ahead of you, our companion series on moving to Maximo Application Suite nine point two starts with a four-minute map of the whole route.
 [[+ step=4 | motion="website card"]]
 The full guide for this video, with the queries and the runbook, is on the Sky Tecks website.
 

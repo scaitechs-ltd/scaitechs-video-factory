@@ -46,7 +46,7 @@ Evolution also offers location types, space functions and group locations for ro
 
 ### Where Evolution can bite you: the contract association
 
-In the Evolution builds we have worked with, a building must be associated with a contract before work can be logged against it. Load a new building, forget the association, and on Monday the helpdesk cannot find it. Check this behaviour on your own release and put "every building associated with its contract" on the go-live checklist.
+In the Evolution builds we have worked with, a building must be associated with a contract before work can be logged against it. Load a new building, forget the association, and on Monday the helpdesk cannot find it. Check this behaviour on your own release and put "every building associated with its contract" on the Go-Live checklist.
 
 ## 2. Three tests for every level
 
@@ -259,6 +259,25 @@ WHERE  t.created >= DATEADD(month, -1, GETDATE())
 - [ ] Contracts held as associations, never as tree levels
 - [ ] Rules written for acquisition, disposal, closure, refurbishment and splits
 - [ ] Change log running; six monthly checks scheduled with owners
+
+## Template you can build in ten minutes: the location coding workbook
+
+| Tab | Columns |
+|---|---|
+| Floor codes | Code (00, 01–09, B1–B3, M1, RF, external, whole building, whole site), meaning, sort order |
+| Location types | Type code, description, bookable (Y/N), selectable for which work |
+| Coding rules | Rule, example, owner (the CAFM administrator) |
+| Old-label map | Old floor label, building, standard floor code, mapped by, date |
+| Monthly checks | Month, the six counts, trend vs last month, actions |
+| Change log | Change, reason, date, requested by, approved by, required fields complete (Y/N) |
+
+Two formulas earn their place. In the old-label map, `=COUNTIF('Floor codes'!A:A,C2)=0` flags any target code that is not on the list. In the monthly checks, `=IF(B3>B2,"rising","falling or flat")` beside each count keeps attention on the trend rather than the number.
+
+## Related guides in this series
+
+- Before this: *The Week After the MRI Evolution v7 Upgrade*
+- Next: *An Asset Register You Can Prove*
+- See also: *Moving Data Into MRI Evolution: Load Order Is the Migration*
 
 ## Diagrams for the illustrator
 

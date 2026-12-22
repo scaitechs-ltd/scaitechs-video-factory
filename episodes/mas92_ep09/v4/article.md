@@ -161,8 +161,6 @@ Keep the scripts and results with the date and catalog version; rerun them befor
 
 ---
 
----
-
 ## 10. Pre-installation checklist for AWS
 
 - [ ] Workers, infrastructure and GPU node counts final, per zone
@@ -230,6 +228,36 @@ You cannot size storage for a number you have not measured. Capture, at 15-minut
 
 Record **reads and writes separately**, **peak not average**, and **throughput** (MB/s) alongside IOPS: backups and large reports are throughput-bound, screens are IOPS-bound.
 
+**Copy-ready capture.** Sample cumulative counters every 15 minutes and subtract consecutive samples; divide by 900 seconds for per-second rates.
+
+```sql
+-- SQL SERVER: cumulative reads, writes and bytes for the Maximo database
+SELECT SYSDATETIME() AS sampled_at,
+       SUM(num_of_reads) AS reads, SUM(num_of_writes) AS writes,
+       SUM(num_of_bytes_read) AS bytes_read, SUM(num_of_bytes_written) AS bytes_written
+FROM   sys.dm_io_virtual_file_stats(DB_ID('<maximo-db>'), NULL);
+
+-- ORACLE: current per-second rates (sample every 15 minutes; the DBA_HIST views need the Diagnostics Pack licence)
+SELECT SYSDATE AS sampled_at, metric_name, ROUND(value) AS per_second
+FROM   v$sysmetric
+WHERE  metric_name IN ('Physical Read Total IO Requests Per Sec',
+                       'Physical Write Total IO Requests Per Sec',
+                       'Physical Read Total Bytes Per Sec',
+                       'Physical Write Total Bytes Per Sec')
+AND    group_id = 2;
+```
+
+For DB2 on Linux or UNIX, the operating system gives the cleanest number: `iostat -dxk 900 >> db_iostat.log` on the database server records reads and writes per second and kilobytes per second for each disk, averaged over each 15 minutes. On Windows, Performance Monitor's Disk Reads/sec and Disk Writes/sec do the same.
+
+After go-live on RDS, the same numbers come from CloudWatch:
+
+```sh
+aws cloudwatch get-metric-statistics --namespace AWS/RDS --metric-name WriteIOPS \
+  --dimensions Name=DBInstanceIdentifier,Value=<id> --statistics Maximum --period 900 \
+  --start-time <ISO start> --end-time <ISO end> --region <region>
+# repeat for ReadIOPS, ReadThroughput, WriteThroughput, DiskQueueDepth
+```
+
 ### From measurement to volume
 
 1. Month-end peak IOPS (e.g. 7,800) × 1.25 headroom = 9,750.
@@ -271,6 +299,24 @@ The method is the same; the ceilings have different names.
 6. Put storage growth, especially attachments, into the ceiling register.
 
 **Where this fits in the series.** Discovery produces the evidence; the ORACLE to DB2 and reports guides convert what you have; the guide on what 9.2 really changes and the OpenShift guide cover the upgrade and the new operating model; the platform, database and sizing guides turn decisions into a design you can build and defend.
+
+---
+
+## Copy-ready quota check and the template
+
+The vCPU quota for standard on-demand instances has its own code; check it, then request the arithmetic from section 5 (312 vCPUs before databases in the example) plus margin:
+
+```sh
+aws service-quotas get-service-quota --service-code ec2 --quota-code L-1216C47A --region <region>
+aws service-quotas request-service-quota-increase --service-code ec2 --quota-code L-1216C47A \
+  --desired-value <vcpus> --region <region>
+aws service-quotas list-service-quotas --service-code ebs --region <region> \
+  --query "Quotas[].[QuotaName,Value]" --output table
+```
+
+Repeat for the disaster recovery region and every account that hosts an environment.
+
+**Template to copy: the AWS sizing workbook** (suggested file name `maximo-sizing-aws.xlsx`). Start from the sizing workbook of the previous guide and add four sheets: database IOPS capture (15-minute samples, peak, × 1.25), the storage threshold check per engine (400 GiB for DB2, 200 GiB for ORACLE, none for SQL SERVER), the quota request (each quota, current value, needed value, request date, approval date), and the cost dial (committed versus on-demand per line, with the Multi-AZ standby as its own line).
 
 ---
 

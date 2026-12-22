@@ -1,4 +1,4 @@
-# The First 90 Days of a CAFM or EAM Contract: Mobilisation and Data Gathering: narration
+# Contract Mobilisation and Data Gathering for CAFM and EAM: The First 90 Days: narration
 
 Presenter: Ada (AI-generated presenter). Challenger: placeholder `[CHALLENGER]` voice. Read at about 150 words a minute.
 Pronunciation: CAFM = "CAF-M"; SCAITECHS = "Sky Tecks"; DB2 = "D B two"; SQL SERVER = "sequel server"; PPM = "P P M"; BIRT = "birt".
@@ -64,7 +64,7 @@ Speakable numbers only; the same words appear in scenecues.md. Parts follow the 
 
 ### 8. Close
 
-**ADA:** If the ninety days had a cheat sheet, it would say four things. Plan ninety days as four phases with four gates. Statutory evidence first, before any other data. Profile every file in staging, and never relax the statutory line. And go live with the minimum, then verify on site before you widen the plan. The article on the Sky Tecks website has the full data request list, the profiling queries and a week-by-week plan. Next, one question a regulator might ask about one fire door, and how long your data takes to answer it.
+**ADA:** If the ninety days had a cheat sheet, it would say four things. Plan ninety days as four phases with four gates. Statutory evidence first, before any other data. Profile every file in staging, and never relax the statutory line. And go live with the minimum, then verify on site before you widen the plan. The article on the Sky Tecks website has the full data request list, the profiling queries and a week-by-week plan. Next, what happens after day one: how to design hypercare after a CAFM or EAM Go-Live, before you need it.
 
 **ADA:** Thanks for watching. The presenter and voice are AI-generated. Adjust every number to your own contract.
 

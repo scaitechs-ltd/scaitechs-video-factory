@@ -30,7 +30,7 @@ Response times, fix times, compliance percentages: in the end, each one is a mom
 ## 0B. The route
 
 [[T14 timeline | id=S05 | text="Today's route" | steps="What the app is; Offline and the two clocks; Photos and bandwidth; Measure sync; The field budget; Real time or fiction; Evidence" | motion="line draws along a signal-strength strip; seven milestones pop" | beats=1.0;2.5;4.0;5.5;7.0;8.5;10.0 | family=drawn]]
-**ADA:** Here's what we'll test. What the app actually is, today. Offline working and the two clocks. Photos and bandwidth. Measuring sync properly. The field budget. A test for real-time status. And readings and evidence that stand up to an audit.
+**ADA:** Here's what we'll test. What the app actually is, today. Offline working and the two clocks. Photos and bandwidth. Measuring sync properly. The field budget. A test for real-time status. And readings and evidence that stand up to an audit. Along the way, a hospital building whose response figures fell twenty-five points in a month, while nobody worked any slower.
 
 ## 1. What the app is
 

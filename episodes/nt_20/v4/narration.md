@@ -20,7 +20,7 @@ Speakable numbers only; the same words appear in scenecues.md. Parts follow the 
 
 **[CHALLENGER]:** So which one wins?
 
-**MEI:** That depends on numbers you can collect this month.
+**MEI:** That depends on numbers you can collect this month. And by the end, you'll have a one-line test that tells you at how many readers a capacity licence beats paying per person.
 
 ## Part 2 (2:04.8 start, about 385 words, 154 s)
 

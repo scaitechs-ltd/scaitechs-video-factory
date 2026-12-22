@@ -60,7 +60,7 @@ The desk asked the user again and passed it to the application team, who found n
 [[+ step=4 | text="Vendor ticket: 'your interface is broken'"]]
 Someone raised a vendor ticket.
 [[+ step=5 | text="Day 9: integration specialist"]]
-And on day nine, an integration specialist finally looked at the finance interface.
+And on day nine, an integration specialist finally looked at the finance interface. The answer had been sitting on one screen all along. We'll get to which one.
 [[T08 metric | id=S09 | text="What each handling costs" | source="MetricNet benchmark via Giva (updated 2026); US IT support, not CAFM-specific" | motion="five counters tick up in a row: $22, $69, $104, $221, $599; a caption 'ratio matters, not the dollar' types in" | beats=0.8;1.6;2.4;3.2;4.0 | sfx=tick | family=slide | slide_style="v1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale"]]
 Industry benchmarks from MetricNet put rough prices on each stop, and the costs add up: an escalated ticket pays for every level it touched. About twenty-two dollars a ticket at the service desk, sixty-nine at desktop or level two, a hundred and four at level three, two hundred and twenty for field support, and about six hundred when a vendor handles it.
 [[T07 comparison | id=S10 | text="Same cause. Two routes." | left="Bounced: 6 handlings, 9 days, about $885" | right="Routed: 2 handlings, same day, about $126" | tag="Illustrative, from benchmark costs" | motion="split screen; left meter runs to 885 with red return arrows; right meter stops at 126; a '7x' badge pops between them" | beats=1.0;3.5;6.0;8.5 | family=slide | slide_style="v1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale"]]
@@ -173,8 +173,8 @@ Then the vendor line: what your vendor promises, and what it doesn't.
 MRI's published service definition for Evolution lists response targets: a live call for critical cases, three hours for serious and six hours for normal. It says plainly that these are response times, not resolution goals. Your own priorities and promises have to allow for that.
 [[+ step=2 | text="Helpdesk, team leader, director, account manager"]]
 Know the vendor's escalation route before you need it, too. MRI's runs from the helpdesk to a team leader, then a support director, then your account manager.
-[[T14 timeline | id=S47 | text="Maximo 7.6.1.x support" | steps="Base support ends 30 Sep 2025; Extended: 1 year, paid; Sustained: up to 5 years, paid; Needs 7.6.1.3 or later" | motion="timeline draws; milestones pop; a padlock icon on releases before 7.6.1.3" | beats=1.0;2.0;3.0;4.0 | family=drawn]]
-For Maximo seven point six point one, IBM's regular base support ended on the thirtieth of September twenty twenty-five. Paid extended and sustained support exist, but only from release seven point six point one point three. Below that, more of level three lands on your own team.
+[[T14 timeline | id=S47 | text="Maximo 7.6.1.x support" | steps="Base support ended 30 Sep 2025; Extended year ended Sep 2026; Sustained: up to 5 years, no new fixes; Needs 7.6.1.3 or later" | motion="timeline draws; milestones pop; a padlock icon on releases before 7.6.1.3" | beats=1.0;2.0;3.0;4.0 | family=drawn]]
+For Maximo seven point six point one, IBM's regular base support ended on the thirtieth of September twenty twenty-five. The one paid extension year ended in September twenty twenty-six. What remains is sustained support, from release seven point six point one point three, and it brings no new fixes. So more of level three lands on your own team.
 
 ## 6. Measuring support that works
 

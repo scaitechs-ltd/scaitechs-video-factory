@@ -18,7 +18,7 @@ This article follows the ticket from Level 1 to Level 3: the routing decision, t
 
 Location matters a great deal here: engineers drive to wherever the register says, and at a heritage property that can be an hour down a country lane.
 
-**Why the release matters.** IBM ended regular base support for Maximo Asset Management 7.6.1.x on 30 September 2025. Paid Extended Support (one year) and Sustained Support (up to five years) are available only to customers on 7.6.1.3 or later, current on subscription, with an upgrade roadmap. A site below 7.6.1.3 cannot lean on IBM for a problem like this. Its own support team is the last line.
+**Why the release matters.** IBM ended regular base support for Maximo Asset Management 7.6.1.x on 30 September 2025, and the one-year paid Extended Support that followed ended in September 2026. Paid Sustained Support (up to five years) is available only to customers on 7.6.1.3 or later, current on subscription, with an upgrade roadmap, and IBM lists it as giving access to existing fixes and how-to help, but no new defect or security fixes. A site below 7.6.1.3 cannot buy even that. Either way, nobody at IBM will write a fix for a problem like this one: the site's own support team is the last line.
 
 ## 1. Level 1: route, don't fix
 
@@ -94,7 +94,7 @@ An exact extent turns the correction from guesswork into a controlled change. Le
 1. **Electronic audit.** The trust had enabled Maximo's electronic audit on the asset's LOCATION attribute, so each change was written to the audit table A_ASSET with the user (EAUDITUSERNAME) and time (EAUDITTIMESTAMP). Bruno Portaluri's Maximo blog has a clear walk-through of setting up electronic audit. Check the audit columns and behaviour in your own release.
 2. **The previous night's backup**, restored to a non-production database (called MAXBAK below), which shows every asset's location before the load.
 
-Audit shows what changed. The restored copy independently shows what was true before. Do not rely on asset move history alone: whether a direct location update writes it depends on how the change was made and on your release.
+Audit shows what changed. The restored copy independently shows what was true before. Note that the two come from different points in time: the audit rows are read from a current read-only copy or reporting replica of production (they were written by the load), and the "before" locations from the restored pre-load backup. Never run the queries on live production. Do not rely on asset move history alone: whether a direct location update writes it depends on how the change was made and on your release.
 
 ### Query 1: the extent list (SQL SERVER, read-only, on the copy)
 
@@ -231,6 +231,20 @@ The root cause sits in the process, not in the data.
 | Audit kept on every field the load changes | Maximo administrator |
 | Knowledge-base article: "odd location changes: who or what changed it?" | Support lead |
 
+### Copy-ready threshold check
+
+Most loads write to a staging table before they touch Maximo. Run this before the apply step, and stop the run if it returns a row (SQL SERVER, illustrative staging names):
+
+```sql
+SELECT COUNT(*) AS location_changes
+FROM   stage.survey_asset s
+JOIN   dbo.asset a ON a.assetnum = s.assetnum AND a.siteid = s.siteid
+WHERE  COALESCE(s.location, '#') <> COALESCE(a.location, '#')
+HAVING COUNT(*) > 20;      -- the agreed threshold; normal nights are under 10
+```
+
+Log the count every night, even when it passes: the history is what tells you whether 20 is still the right threshold.
+
 ### The root cause note
 
 Five lines in the knowledge base: symptom (five assets in the wrong property); cause (a dropped leading zero exposed a partial match); extent (612 assets, 38 properties, 147 work orders, none started); fix (application route, regenerated work, reconciled 140 of 140); recommendations with owners.
@@ -256,6 +270,10 @@ Every one starts as a small, odd-looking ticket, and the first question is alway
 - Loads redesigned to fail safely: exact matching, exception files, volume thresholds, owned fields, dedicated users.
 - Root cause note in the knowledge base.
 
+## Downloadable template idea
+
+**Data incident and load review pack:** a one-page escalation record (who or what made the change, scale, priority with reason, containment decision log); the correction package checklist (extent list, data-owner confirmation, method, test evidence, pre-change export, approvals, reconciliation, spot checks); a four-sentence planner notice to fill in; and a load design review sheet that scores every inbound load against the seven "fails safely" rows above.
+
 ## Diagrams for the illustrator
 
 1. **Estate map (hero).** 38 property pins light up: 21 red (lost assets), 17 amber (gained); 612 arrows between them; 147 work-order icons ride the arrows.
@@ -266,6 +284,7 @@ Every one starts as a small, odd-looking ticket, and the first question is alway
 ## Sources
 
 - IBM, "End of support for Maximo Asset Management 7.6.1.x" (support page node 6570953): https://www.ibm.com/support/pages/node/6570953
+- IBM, comparison of Extended and Sustained Support: https://www.ibm.com/support/pages/node/7008619
 - IBM Documentation, Maximo Asset Management 7.6.1.2, "Exporting and importing data with the REST API" (read-only extraction options): https://www.ibm.com/docs/SSWT9A_7.6.1.2/com.ibm.mif.doc/gp_intfrmwk/rest_api/c_export_impo_data.html
 - IBM Community discussion "WO Record Management" (practitioner advice on working through application logic): https://community.ibm.com/community/user/discussion/wo-record-management
 - Bruno Portaluri, MaximoDev blog (electronic audit; MxLoader): https://maximodev.blogspot.com/

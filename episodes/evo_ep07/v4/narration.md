@@ -19,7 +19,7 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 ### The route
 
-**ADA:** Here's what we'll test. What the app actually is, today. Offline working and the two clocks. Photos and bandwidth. Measuring sync properly. The field budget. A test for real-time status. And readings and evidence that stand up to an audit.
+**ADA:** Here's what we'll test. What the app actually is, today. Offline working and the two clocks. Photos and bandwidth. Measuring sync properly. The field budget. A test for real-time status. And readings and evidence that stand up to an audit. Along the way, a hospital building whose response figures fell twenty-five points in a month, while nobody worked any slower.
 
 
 ### What the app is

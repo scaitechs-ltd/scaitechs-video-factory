@@ -35,7 +35,7 @@ Spoken words: 1903 → about 12.7 minutes at 150 wpm, plus 20 s end card (cap 15
 
 ## Part 7 — Seven waves  (~216 words, 86 s)
 
-**MARK:** Now the load order. Wave one, reference values: statuses, priorities, units, cost codes, fault codes. Wave two, trades, skills, asset types and attributes, or the SFG20 classes if the API supplies them. Wave three, suppliers, manufacturers, clients and people. Wave four, buildings, then floors, then spaces. Wave five, assets with their attributes, meters and latest readings. Wave six, parts and stock, then maintenance instructions and schedules. And wave seven, the open transactions: calls, tasks, purchase orders, invoices. Never start a wave until the previous wave's check passes. In one dry run, wave five failed on two hundred and fourteen assets, because their building had been rejected in wave four over an address format.
+**MARK:** Now the load order. Wave one, reference values: statuses, priorities, units, cost codes, fault codes. Wave two, trades, skills, asset types and attributes, or the SFG20 classes if the API supplies them. Wave three, suppliers, manufacturers, contractors and people. Wave four, buildings, then floors, then spaces. Wave five, assets with their attributes, meters and latest readings. Wave six, parts and stock, then maintenance instructions and schedules. And wave seven, the open transactions: calls, tasks, purchase orders, invoices. Never start a wave until the previous wave's check passes. In one dry run, wave five failed on two hundred and fourteen assets, because their building had been rejected in wave four over an address format.
 
 **CHALLENGER:** Couldn't you just carry on with wave six and fix those two hundred later?
 

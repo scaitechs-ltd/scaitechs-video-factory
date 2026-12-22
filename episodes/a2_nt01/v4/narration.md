@@ -1,29 +1,29 @@
 # Two Moves, Not One: Maximo 7.6.1.x on ORACLE to DB2, Then Maximo Application Suite 9.2: narration
 
 Presenter: Mark (AI-generated presenter; the AI-disclosure line follows the hook). Read at about 150 words a minute.
-Spoken words: 1826. Estimated runtime with chapter wipes, holds and the 20-second end card: 12:41.
+Spoken words: 1872. Estimated runtime with chapter wipes, holds and the 20-second end card: 12:59.
 Generated from scenecues.md (single source of truth: the narration there is word for word the same). Speaker labels: MARK = on camera or picture-in-picture; NARRATION = Mark's voice-over; CHALLENGER = viewer-question voice (placeholder name).
 Written house style (DB2, ORACLE, SQL SERVER) is spoken through the engine's SSML substitutions.
 
-## Part 1 (300 words, about 2.0 min)
+## Part 1 (314 words, about 2.1 min)
 
 ### 0. Hook
 
-**NARRATION:** Monday morning. Open work orders: eighteen thousand four hundred and twelve on Friday, eighteen thousand three hundred and seventy-seven today. Over the weekend you changed the database and upgraded Maximo. So which of the two moves lost thirty-five work orders? You can't tell. That's the whole argument of this video.
+**NARRATION:** Monday morning. On Friday, just over eighteen thousand four hundred open work orders. Today, thirty-five fewer. Over the weekend you changed the database and upgraded Maximo. So which of the two moves lost them? You can't tell. That's the whole argument of this video.
 
 ### 0B. Roadmap
 
-**MARK:** I'm Mark, an AI-generated presenter. In the next thirteen minutes you'll get a route you can defend in front of a steering board: why the database move and the upgrade must be two separate projects, the support clock you're racing, seven gates with the evidence each one needs, the three queries to run this week, how to prove step one before you start step two, what changes when you upgrade on DB2, and a worked timeline you can steal.
+**MARK:** I'm Mark, an AI-generated presenter. In the next thirteen minutes you'll get a route you can defend in front of a steering board: why the database move and the upgrade must be two separate projects, the support clock you're racing, seven gates with the evidence each one needs, the three queries to run this week, how to prove step one before you start step two, what changes when you upgrade on DB2, and a worked timeline you can steal. Stay for that timeline: for many teams watching this, it no longer fits the calendar, and you'll see exactly why.
 
 ### 1. Why two moves
 
 **NARRATION:** Every engineer knows the rule from school chemistry: change one variable at a time, or you learn nothing from the result. Migrations are experiments with a deadline. If the database engine and the application release both change on the same weekend, every defect on Monday has two possible parents, and your test team has to prove the innocence of both. Step one moves the same Maximo release from ORACLE to DB2. Nothing else changes: same fix pack, same customisations, same reports. You prove it in production, through at least one month end. Step two upgrades that proven DB2 system to Maximo Application Suite 9.2, on the same database engine. And this isn't just good manners. IBM's upgrade path keeps the database family fixed. You can't take an ORACLE 7.6 database and come out of the upgrade on DB2. The engine change is a migration of its own, before or after the upgrade. Before is almost always better, because then step two is a plain upgrade that the vendor documents and supports.
 
-## Part 2 (448 words, about 3.0 min)
+## Part 2 (480 words, about 3.2 min)
 
 ### 2. The support clock
 
-**NARRATION:** Now the clock. IBM announced the end of support for Maximo 7.6.1 in April twenty twenty-two. Base support ended on the thirtieth of September twenty twenty-five. Maximo Application Suite 9.2 has been available since June twenty twenty-six. And the dual-support arrangement, which lets suite licence holders keep running 7.6.1 while they migrate, ends on the thirtieth of April twenty twenty-seven. Here's the trap. Teams assume they can buy extended support and relax. When IBM announced the end of support, the conditions for extended and sustained support included being on 7.6.1.3 or later, current on subscription, and with an upgrade roadmap in preparation. A system on 7.6.1.2 doesn't meet the first condition. So the fix pack becomes your first real decision. More on that at the first gate. If you're still on 7.6.1.2 today, you're running without vendor fixes for the application or its middleware. That's a security conversation as much as a functional one, and it belongs in the business case, written down, with a date. And if your suite licence came through a trade-up, read its terms for the migration deadline: that date belongs on the first slide of the plan, not the last.
+**NARRATION:** Now the clock. IBM announced the end of support for Maximo 7.6.1 in April twenty twenty-two. Base support ended on the thirtieth of September twenty twenty-five. Maximo Application Suite 9.2 has been available since June twenty twenty-six. And the dual-support arrangement, which lets suite licence holders keep running 7.6.1 while they migrate, ends on the thirtieth of April twenty twenty-seven. Here's the trap. Teams assume they can buy more support and relax. But the one paid year of extended support ran out in September twenty twenty-six. What can remain is sustained support: help with known problems and existing fixes, but no new ones. And when IBM announced the end of support, the conditions for extended and sustained support included being on 7.6.1.3 or later, current on subscription, and with an upgrade roadmap in preparation. A system on 7.6.1.2 doesn't meet the first condition. So the fix pack becomes your first real decision. More on that at the first gate. If you're still on 7.6.1.2 today, you're running without vendor fixes for the application or its middleware. That's a security conversation as much as a functional one, and it belongs in the business case, written down, with a date. And if your suite licence came through a trade-up, read its terms for the migration deadline: that date belongs on the first slide of the plan, not the last.
 
 ### 3. Seven gates
 

@@ -55,7 +55,7 @@ Data reaches Manage through five doors. Each suits a different kind of work.
 | File import (REST `importfile`, flat or XML, optionally asynchronous) | Periodic loads and spreadsheets | Preview before you load; the error file holds only the failed rows |
 | Model context protocol (MCP) server (new in 9.2) | AI agents reading and acting in Manage | An agent with a key is an integration user: it needs an owner, limits and an audit trail |
 
-The fifth door is the one most teams have not yet put on their list. In 9.2, IBM ships a native server that exposes Manage to AI agents, authenticated with an API key or an access token, according to an IBM Community write-up on 9.1 and 9.2 integration changes. Treat it exactly as you would a new partner: its own integration user, its own key, least-privilege object structure access, and logging you can read.
+The fifth door is the one most teams have not yet put on their list. IBM's announcement of Maximo Application Suite 9.2 (25 June 2026) lists an MCP server for agent integration, and an IBM Community write-up on 9.1 and 9.2 integration changes describes agents authenticating with an API key or an access token. Treat it exactly as you would a new partner: its own integration user, its own key, least-privilege object structure access, and logging you can read.
 
 > **Diagram for the illustrator (hero image of the series):** Manage as a circle in the centre. Five doors around it, each a different colour: REST (blue), MIF queues (amber), Kafka (green), files (slate), MCP (violet). Each door has one small moving packet in the animation. Beside each door, a single-line label of what it is for.
 
@@ -163,7 +163,11 @@ Plan each partner as a small migration of its own, with four dates: old route do
 
 Watch them in order. Each builds on the inventory from section 4.
 
-## 9. Starter checklist
+## 9. Template to download
+
+**Idea for a downloadable template: "Day-one inventory workbook" (spreadsheet).** Sheet 1 pastes the output of the five queries in section 4.1. Sheet 2 pastes the three log searches in section 4.2 (source address, path, call count). Sheet 3 reconciles both into one list, with a "found by" column (configuration, logs, people) and the five answers from section 6 as columns: route and reason, owner and deputy, data alert, key expiry, regression test. Blank cells are highlighted, so the gap is visible on the first day. The same workbook becomes the catalogue that the governance episode builds on.
+
+## 10. Starter checklist
 
 - [ ] Run the inventory queries in section 4.1 and save the output with a date.
 - [ ] Search access logs for `/maxrest/`, `_lid=`, `_lpwd=` and the JSON API; list every source address.
@@ -177,6 +181,7 @@ Watch them in order. Each builds on the inventory from section 4.
 ## Sources
 
 - IBM, Maximo REST API documentation, bulk operations: https://ibm-maximo-dev.github.io/maximo-restapi-documentation/crud/bulk
+- IBM, "Introducing Maximo Application Suite 9.2" (announcement, 25 June 2026; MCP server for agent integration): https://www.ibm.com/new/announcements/introducing-maximo-application-suite-9-2
 - IBM Docs, Integration by using Apache Kafka (Manage): https://www.ibm.com/docs/SSLPL8_latest/com.ibm.mif.doc/kafka/c_kafka_overview.html
 - IBM Support, Maximo Manage outbound continuous queue support (modified 24 June 2026): https://ibm.com/support/pages/maximo-manage-outbound-continuous-queue-support
 - IBM Support, IBM Maximo Manage transition to Java 25, Maximo Application Suite 9.2 support announcement (April 2026): https://www.ibm.com/support/pages/ibm-maximo-manage-transition-java-25-maximo-application-suite-92-support-announcement

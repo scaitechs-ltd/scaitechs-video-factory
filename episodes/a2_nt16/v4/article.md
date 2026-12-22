@@ -357,6 +357,23 @@ Present the findings as decisions for the system owner, not as criticism of whoe
 - [ ] Master data snapshot and hierarchy checks
 - [ ] Workbook complete; findings walked through with the system owner
 
+## Take-away template: the gathering workbook
+
+Suggested structure (we plan to publish a blank copy on our website):
+
+| Tab | Content |
+|---|---|
+| Cover | System, release and fix pack, database, date, who ran which query, read-only account used |
+| 1 Objects | MAXOBJECT summary and user-defined list with catalogue row estimates and statistics date |
+| 2 Attributes | Custom fields per object, fill rates, data-quality signals |
+| 3 Relationships | Custom and modified where clauses, with database-specific functions flagged |
+| 4 Queries | Public queries by application, owner status (active or left), default queries |
+| 5 Actions | Each action, what calls it, what it changes, custom classes flagged |
+| Master data | Counts, active counts, newest record date, the ratio checks |
+| Findings | Numbered finding, evidence, owner, decision, due date |
+
+Paste each query from this article into the tab it feeds, with the date it was run.
+
 ## Disclaimer
 
 General information only, not professional advice. SQL is illustrative and read-only: confirm table and column names and status values for your release, and run it on a copy where you can. Examples and numbers are synthetic. SCAITECHS LTD accepts no responsibility for errors in calculations, information or advice in this article, or for decisions based on it.

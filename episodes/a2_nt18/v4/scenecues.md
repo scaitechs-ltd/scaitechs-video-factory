@@ -165,8 +165,10 @@ Six hundred and fifty-seven locations, four thousand assets, eleven thousand two
 ## 10. Close
 
 [[CW chapter_wipe | id=S45 | chapter=10 | text="Close" | hold=0.6 | sfx=whoosh]]
+[[T08 metric | id=S45a | family=slide | text="MxLoader: free, by Bruno Portaluri" | motion="credit card: the MxLoader workbook icon; a counter ticks to 4,000 rows; caption 'free tool by Bruno Portaluri'" | beats=1.0;3.0 | sfx=tick]]
+**MARK:** First, a word of thanks. MxLoader exists because Bruno Portaluri builds it and gives it away.
 [[KT kinetic | id=S45b | text="Thank you, Bruno." | motion="a simple thank-you card flips in" | sfx=tick | family=photo | photo_kw="server room lights" | layout_hint="text or presenter over a full-bleed real photo, Ken Burns 100 to 106%" | fallback="drawn v3 plate illustrating the same subject if no licence-safe photo is found"]]
-**MARK:** And a word of thanks.
+Thank you, Bruno.
 [[T03 pip | id=S46 | pip=Mark | main="the live sheet returns; the counter sits at 4,000; every result cell green" | text="Recap: key, sheet, order, side effects, reconcile" | motion="Mark picture-in-picture; cells glow" | beats=1.0;2.0;3.0;4.0 | family=drawn]]
 So. A dedicated integration user and an expiring API key on the REST service. Query first to get the layout. Load parents before children. Batches of one for dirty data, an error column, and reruns of only the failures. Pause the side effects in writing. Reconcile three ways. And thank Bruno Portaluri, whose free tool makes Friday possible.
 [[T02 presenter | id=S47 | slot=[MARK ON SCREEN] | layout=full frame, Mark at desk | text="Next: the first 90 days" | motion="push-in; next card slides in" | beats=3.9;7.8;11.7 | family=drawn]]

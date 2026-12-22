@@ -85,15 +85,30 @@ Both tables have a USERDEFINED column, so always qualify it with the alias (`a.u
 Maximo keeps hand-written SQL as data: relationship where clauses (MAXRELATIONSHIP), saved queries (QUERY), conditions (CONDITION), escalations (ESCALATION), start centre KPIs (KPIMAIN) and automation scripts (AUTOSCRIPT). Search them for ORACLE-dialect constructs. Some (`ROWNUM`, `CONNECT BY`, `SYSDATE` arithmetic) fail on a standard DB2 Maximo database; others (`NVL`, `DECODE`, `(+)`) are accepted by current DB2 releases but can behave differently with empty strings and dates. Both kinds go in the grid.
 
 ```sql
-SELECT 'MAXRELATIONSHIP' AS src, name AS item, whereclause AS sqltext FROM maxrelationship
-UNION ALL SELECT 'QUERY', name, clause FROM query
-UNION ALL SELECT 'CONDITION', conditionnum, expression FROM condition
-UNION ALL SELECT 'ESCALATION', escalation, condition FROM escalation
--- then count hits per construct:
--- NVL( | DECODE( | SYSDATE | ROWNUM | (+) | CONNECT BY | TRUNC( | TO_CHAR(
+-- ORACLE source, read-only. TO_CLOB keeps the UNION ALL valid whether a column is text or CLOB.
+WITH stored_sql AS (
+  SELECT 'RELATIONSHIP' AS src, TO_CLOB(UPPER(whereclause)) AS t FROM maxrelationship
+  UNION ALL SELECT 'QUERY',      TO_CLOB(UPPER(clause))     FROM query
+  UNION ALL SELECT 'CONDITION',  TO_CLOB(UPPER(expression)) FROM condition
+  UNION ALL SELECT 'ESCALATION', TO_CLOB(UPPER(condition))  FROM escalation
+  UNION ALL SELECT 'AUTOSCRIPT', TO_CLOB(UPPER(source))     FROM autoscript
+)
+SELECT src,
+       COUNT(*)                                                     AS fragments,
+       SUM(CASE WHEN t LIKE '%NVL(%'        THEN 1 ELSE 0 END)      AS nvl,
+       SUM(CASE WHEN t LIKE '%DECODE(%'     THEN 1 ELSE 0 END)      AS decode_fn,
+       SUM(CASE WHEN t LIKE '%SYSDATE%'     THEN 1 ELSE 0 END)      AS sysdate_kw,
+       SUM(CASE WHEN t LIKE '%ROWNUM%'      THEN 1 ELSE 0 END)      AS rownum_kw,
+       SUM(CASE WHEN t LIKE '%(+)%'         THEN 1 ELSE 0 END)      AS plus_join,
+       SUM(CASE WHEN t LIKE '%CONNECT BY%'  THEN 1 ELSE 0 END)      AS connect_by,
+       SUM(CASE WHEN t LIKE '%TRUNC(%'      THEN 1 ELSE 0 END)      AS trunc_fn,
+       SUM(CASE WHEN t LIKE '%TO_CHAR(%'    THEN 1 ELSE 0 END)      AS to_char_fn
+FROM   stored_sql
+GROUP  BY src
+ORDER  BY src;
 ```
 
-Wrap the union in a query that counts rows matching each construct with `INSTR(UPPER(sqltext), 'NVL(') > 0` and so on, grouped by source table. Store the result as a grid (source × construct).
+Start centre KPIs (KPIMAIN) hold SQL too: check which of its columns carry clauses on your release and add them to the list. Automation scripts are counted here only for SQL text they contain; a script hit is a pointer to read the script, not a defect. Store the result as a grid (source × construct).
 
 **Diagram for the illustrator (heat map):** rows are the six storage places, columns are the eight constructs, cells shaded by count. A legend from pale amber (few) to deep red (many).
 
@@ -270,8 +285,6 @@ AI tools can classify reports, summarise long packages and draft SQL rewrites. T
 
 ---
 
----
-
 ## 9. Reading the results: thresholds that change the plan (synthetic guidance)
 
 | Finding | Small | Plan-changing |
@@ -310,6 +323,27 @@ These are rules of thumb, not standards. Their purpose is to start the right con
 | Green (housekeeping) | Unused reports; archived history; inactive users; stale cron tasks; unused domains | Query F, interviews |
 
 Every item links to the guide that fixes it: the SQL items to the ORACLE to DB2 guide, the report items to the reports guide, and the Java, identity and API items to the guide on what 9.2 really changes.
+
+---
+
+## Template to copy: the migration backlog
+
+Build the backlog as a spreadsheet from day one, one row per item, so it can be filtered by owner and decision. Suggested file name: `discovery-backlog.xlsx`.
+
+| Column | Example (synthetic) |
+|---|---|
+| ID | DB-014 |
+| Item | Nightly database job writing stock levels to a file |
+| Found by | Query C (database code) and the DBA interview |
+| Category | Integration / database code / report / custom object / stored SQL / Java |
+| Decision | Keep as is / rewrite / replace with a supported interface / retire |
+| Effort (days) | 6 |
+| Risk if missed | High: warehouse stops receiving stock levels on night one |
+| Owner | Integration owner (role, not name) |
+| Evidence | Query output file name and interview date |
+| Status | Open / agreed / done / verified on target |
+
+Sort by risk, then by effort. Retired rows stay in the sheet with their evidence: they are the proof that something was removed on purpose.
 
 ---
 

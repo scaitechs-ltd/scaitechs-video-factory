@@ -57,7 +57,7 @@ Twelve years of small decisions, made by people who have since moved on.
 [[T05 migration_path | id=A11 | family=drawn | text="The metro line" | steps="Discovery; ORACLE to DB2; Reports" | motion="metro line draws; first three stations light in turn as named; a train token moves station to station" | beats=0.8;2.0;3.2 | est="0:58-1:06"]]
 The first three stops find and convert what you already have.
 [[BR broll | id=A12 | family=photo | text="Pre-Migration Discovery" | broll="Slow push past rows of archive boxes on shelves, warm light, no labels readable" | kw="archive boxes shelves; storage boxes warehouse slow" | src="Pexels video" | motion="push-in; station card 'Pre-Migration Discovery' slides in lower left" | est="1:06-1:12" | query="archive boxes shelves" | fallback="drawn illustration: Pre-Migration Discovery (engine plate, same caption)" | beats=0.8;5.2]]
-Discovery comes first: a read-only look at everything twelve years of small decisions left behind.
+Discovery comes first: a read-only look at everything those years left behind.
 [[T13 checklist | id=A13 | family=slide | text="Read-only, five weeks" | items="Database code; Stored SQL; Integrations; Reports that really run" | motion="padlock 'read-only' badge; items tick as spoken; progress ring fills" | sfx=tick | est="1:12-1:22" | beats=0.8;4.0;7.2]]
 Database code nobody mentioned, ORACLE SQL saved inside Maximo, outside systems reading your tables, and which reports anyone still opens.
 [[T12 code | id=A14 | family=slide | text="ORACLE SQL stored as data" | lang=sql | motion="editor types a saved query; NVL, SYSDATE and the plus-sign join glow amber one after another" | beats=1.0;4.9;8.8 | label="Illustrative" | est="1:22-1:31"]]

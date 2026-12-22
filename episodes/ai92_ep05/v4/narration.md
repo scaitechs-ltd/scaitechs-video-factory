@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Pronunciation: SCAITECHS = "Sky Tecks" (written as spoken below); DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server") by the TTS lexicon. Read at about 150 words a minute. Text is identical to the spoken lines in scenecues.md (generated from it).
 
-Spoken words: 1844. Estimated runtime at 150 wpm: 12:17 plus a 20 s end card.
+Spoken words: 1853. Estimated runtime at 150 wpm: 12:21 plus a 20 s end card.
 
 ## Part 1 (110 words, about 0.7 min)
 
@@ -160,7 +160,7 @@ For failure mode studies, list every spreadsheet that exists, who owns it, and m
 
 Don't load anything yet. Just know what you have, so the strategy work after Go-Live starts from your engineers' knowledge, not from a blank page.
 
-## Part 6 (204 words, about 1.4 min)
+## Part 6 (213 words, about 1.4 min)
 
 ### Score, then choose
 
@@ -170,7 +170,7 @@ So the team builds a readiness grid, and fixes the weights and the pass marks be
 
 Current continuous meters and full failure reporting carry a quarter each. Gauge readings and hierarchy fifteen percent each. Units and structured inspections ten each.
 
-Demo North lands on amber overall, with two green cells: eighty-one percent of pumps with a current meter, and forty-nine percent fully coded.
+Demo North lands on amber overall, with two green cells: eighty-one percent of pumps with a current meter, and steady gauge readings. But only forty-nine percent of its repairs are fully coded.
 
 Demo South shows red in four of the six columns,
 
@@ -206,7 +206,7 @@ and records what the engineer did with each recommendation: accepted it, changed
 
 Measure acceptance, not usage. A rejected recommendation with a reason, like "meter stale", points straight back at the data work you still owe.
 
-In our illustrative result, the share of critical pumps with an up-to-date run-hour reading climbs from sixty-one to ninety-two percent.
+In our illustrative result, the share of critical pumps with an up-to-date run-hour reading climbs from eighty-one to ninety-six percent.
 
 Fully coded corrective work rises from forty-nine to eighty-three percent.
 

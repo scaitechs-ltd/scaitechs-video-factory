@@ -152,7 +152,7 @@ Trace a bad record back to the process that created it, measure how far the dama
 
 ### Reporting
 
-A wrong figure may come from the query, a relationship, a parameter, a lookup or a refresh. Ask in order: did it refresh; is the row count plausible; does a direct count from the source match? Microsoft documents that Power BI deactivates a scheduled refresh after four consecutive failures and emails the semantic model owner, and that you can add other recipients. Send those emails to a group mailbox someone reads; otherwise the report quietly shows old data.
+A wrong figure may come from the query, a relationship, a parameter, a lookup or a refresh. Ask in order: did it refresh; is the row count plausible; does a direct count from the source match? Microsoft documents that Power BI deactivates a scheduled refresh after four consecutive failures (or at once for errors such as expired credentials) and emails the semantic model owner, and that you can add other recipients. Send those emails to a group mailbox someone reads; otherwise the report quietly shows old data.
 
 ### Two outputs, always
 
@@ -174,7 +174,7 @@ Two rules. A priority may change as the impact becomes clear, with the reason wr
 ### What the vendor promises, and what it does not
 
 - **MRI Evolution.** MRI's G-Cloud 15 service definition (January 2026) lists response targets of a live call for critical cases, 3 hours for serious and 6 hours for normal, and states that response time is not a resolution goal. Phone support runs 08:30 to 18:00 on weekdays, with cases logged at any time through the myMRI portal. Escalation runs from the helpdesk to a team leader, a support director and then the account manager. Build your own priorities and service levels around response, not fix, from the vendor.
-- **IBM Maximo 7.6.1.x.** IBM ended regular base support on 30 September 2025. Paid Extended Support (one year) and Sustained Support (up to five years) are offered only to customers on 7.6.1.3 or later, current on subscription and support, with an upgrade roadmap. Below 7.6.1.3, assume no new vendor fixes: more Level 3 work lands on your own team, and the root cause note becomes your main defence against repeats.
+- **IBM Maximo 7.6.1.x.** IBM ended regular base support on 30 September 2025. The one-year paid Extended Support that followed ended in September 2026. What remains is paid Sustained Support (up to five years from the end of base support), offered only to customers on 7.6.1.3 or later, current on subscription and support, with an upgrade roadmap. IBM's comparison of support levels shows that Sustained Support covers how-to questions, troubleshooting and access to existing fixes, but no new defect fixes and no new security fixes. So, on any 7.6.1.x release, assume no new vendor fixes: more Level 3 work lands on your own team, and the root cause note becomes your main defence against repeats. Confirm your own terms with IBM.
 
 ## 6. Measuring support that works
 
@@ -199,6 +199,39 @@ Say Levels 2 and 3 resolve 1,000 tickets a month, and 18 per cent of them (the b
 
 Bringing that 18 per cent down to the top-quartile 10 per cent would save 80 tickets × $47 = $3,760 a month. The mechanism is the knowledge loop: every root cause note becomes a knowledge article, the desk uses it, and the next ticket like it stops at Level 1.
 
+### Copy-ready ticket templates
+
+Paste these into your service desk tool as ticket templates, so the right habits are the easy ones.
+
+**First line of every ticket (impact statement):**
+
+```
+[WHO] is affected: <users / sites / role>
+[WHAT] they cannot do: <process or deliverable that is failing>
+[BY WHEN] it matters: <date, time, event such as board pack or payroll>
+[CHANGED] recently: <new sites, closed cost centres, new categories, releases, security changes, or "none known">
+```
+
+**Five-line handover summary (at every change of hands):**
+
+```
+Symptom:  <what the user sees, with record numbers>
+Impact:   <who, what, by when; priority and the reason for it>
+Evidence: <exact error text, time, site, role; attachments listed>
+Tried:    <what has been checked or changed, by whom, with result>
+Asking:   <the one thing the next level is asked to do>
+```
+
+**Data-fix control form (the five controls):**
+
+```
+1 Problem and correct values confirmed by: <name, role, date>
+2 Script or load: <reference>  Tested on: <copy, date>  Peer reviewer: <name>  Expected rows: <n>
+3 Approved by service owner: <name, date>
+4 Backup of affected rows: <location, row count>
+5 Reconciliation after the fix: <query or report, result, checked by>
+```
+
 ### A test you can run this week
 
 Pull the last ten tickets that reached Level 3. For each one, ask: could Level 1 have resolved it with the right article, or routed it correctly first time with the right evidence? The count is your baseline.
@@ -214,8 +247,12 @@ Pull the last ten tickets that reached Level 3. For each one, ask: could Level 1
 - Interface error lists and report refresh status on the daily health check.
 - Five controls on every production data fix.
 - A root cause note at the end of every Level 3 ticket, feeding the knowledge base.
-- Vendor response targets and support status (including IBM Maximo 7.6.1.x support end) known and written into your own service levels.
+- Vendor response targets and support status (including IBM Maximo 7.6.1.x: base and Extended Support both over; Sustained Support brings no new fixes) known and written into your own service levels.
 - Four measures reported monthly.
+
+## Downloadable template idea
+
+**Support model starter kit (one workbook):** a ticket-type routing sheet (question, incident, data problem, change request, each with its route), the escalation-trigger card, the priority table with your own examples, the five-control data-fix form above, and a monthly tab that calculates the four measures and the shift-left value from ticket counts (tickets resolved above Level 1 × share that Level 1 could have resolved × cost difference).
 
 ## Diagrams for the illustrator
 
@@ -230,6 +267,7 @@ Pull the last ten tickets that reached Level 3. For each one, ask: could Level 1
 - HDI SupportWorld, Jeff Rumburg, "Metric of the Month: Percent Resolved Level 1 Capable" (February 2018, updated December 2018): https://www.thinkhdi.com/library/supportworld/2018/metric-of-month-percent-resolved-level-1-capable
 - MRI Software, MRI Evolution G-Cloud 15 service definition (January 2026): https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/709203/231765895062207-service-definition-document-2026-01-27-1906.pdf
 - IBM, "End of support for Maximo Asset Management 7.6.1.x" (support page node 6570953): https://www.ibm.com/support/pages/node/6570953
+- IBM, comparison of Extended and Sustained Support (what each level includes): https://www.ibm.com/support/pages/node/7008619
 - Microsoft Learn, "Configure scheduled refresh" and "Data refresh in Power BI": https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-scheduled-refresh and https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data
 - Bruno Portaluri, MaximoDev blog (electronic audit walk-through): https://maximodev.blogspot.com/
 

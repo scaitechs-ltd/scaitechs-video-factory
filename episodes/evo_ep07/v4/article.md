@@ -139,8 +139,8 @@ SELECT e.engineer_id, e.event_time, e.status,
        (SELECT COUNT(*)
         FROM   task_status_history x
         WHERE  x.engineer_id = e.engineer_id
-          AND  x.event_time BETWEEN DATEADD(minute, -5, e.event_time)
-                                AND DATEADD(minute,  5, e.event_time)) AS events_near
+          AND  x.event_time BETWEEN DATEADD(second, -150, e.event_time)
+                                AND DATEADD(second,  150, e.event_time)) AS events_near  -- a five-minute window
 FROM   task_status_history e;
 -- flag events with events_near >= 3 as batched
 ```
@@ -198,6 +198,24 @@ Two rules keep the scorecard honest. Change a definition only from the first day
 - [ ] Readings with valid ranges and action thresholds; remedials linked
 - [ ] Asset verification by scan during normal visits
 
+## Template you can build in ten minutes: the monthly mobile scorecard
+
+| Tab | Columns |
+|---|---|
+| Sync sample | Job, priority, assigned at, received on phone at, gap seconds `=(D2-C2)*86400`, engineer, site |
+| Summary | Median `=MEDIAN(Sync!E:E)`, 90th percentile `=PERCENTILE.INC(Sync!E:E,0.9)`, slowest three with reasons |
+| Real-time rate | Team, status changes, changes in a cluster, rate `=1-C2/B2`, below floor (80%) flag |
+| Field budget | Screen, field, shown or asked, owner, added on, replaces which field |
+| Release log | App version, date, ring (5 phones / wave 1 / wave 2), sync median and P90 before and after, notes |
+
+Keep the twenty-job method identical every month. A change in the number should mean a change in the system, never a change in how you measured it.
+
+## Related guides in this series
+
+- Before this: *Helpdesk, Reactive Jobs and SLAs in MRI Evolution: Define the Clock*
+- Next: *A Power BI Technician Dashboard for MRI Evolution*
+- See also: *An Asset Register You Can Prove*
+
 ## Diagrams for the illustrator
 
 1. **The lunchtime queue.** A phone in a van with an upload bar at 14% and a red P1 card waiting behind it.
@@ -209,7 +227,7 @@ Two rules keep the scorecard honest. Change a definition only from the first day
 
 ## Sources
 
-- Apple App Store, "MRI Evo GO" (FSI (FM Solutions) Ltd), version history: https://apps.apple.com/gb/app/fsi-go/id619735661
+- Apple App Store, "MRI Evo GO" (FSI (FM Solutions) Ltd), version history: https://apps.apple.com/gb/app/mri-evo-go/id619735661
 - MRI Software, Evolution digital workforce: https://www.mrisoftware.com/products/evolution/digital-workforce/
 - MRI Evolution G-Cloud 15 service definition (January 2026): https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/709203/231765895062207-service-definition-document-2026-01-27-1906.pdf
 - HSE, HSG274 Part 2: The control of legionella bacteria in hot and cold water systems: https://www.hse.gov.uk/pubns/books/hsg274.htm

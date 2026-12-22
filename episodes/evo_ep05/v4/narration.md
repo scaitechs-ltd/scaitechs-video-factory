@@ -128,7 +128,7 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 **ADA:** Finding a fault isn't the same as fixing it.
 
-**ADA:** By month six: six hundred and forty statutory tasks due, six hundred and eight on time, ninety-five per cent. But the overdue figure at month end is twenty-two, not the fourteen missed this month, because eight are still open from before. Put that on the slide in words, or someone will subtract and get it wrong. The pack itself was built in Power BI on a read-only feed, which is our next-but-one story.
+**ADA:** By month six: six hundred and forty statutory tasks due, six hundred and eight on time, ninety-five per cent. But the overdue figure at month end is twenty-two, not the fourteen missed this month, because eight are still open from before. Put that on the slide in words, or someone will subtract and get it wrong. The pack itself was built in Power BI on a read-only feed, and that build gets its own episode later in this series.
 
 **ADA:** The committee now sees on-time compliance, overdue with its carry-over, and remedials, side by side, every month, from one set of definitions.
 

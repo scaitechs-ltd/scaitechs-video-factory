@@ -240,6 +240,25 @@ Each test takes minutes; together they prevent the questions that undermine trus
 - [ ] Phone layout built for every page
 - [ ] Pilot success measures agreed before launch and re-checked after eight weeks
 
+## Template you can build in ten minutes: the measure dictionary and pencil test
+
+| Tab | Columns |
+|---|---|
+| Measure dictionary | Measure, plain-English meaning, inclusion and exclusion rules, source column, DAX measure name, owner, same as board pack (Y/N) |
+| Pencil test set | The eleven synthetic jobs: engineer, asset, priority, logged, targets, attended, closed, follow-on, repeat within 14 days |
+| Expected results | Measure, value worked by hand, value in report, agree (Y/N) |
+| Refresh plan | Refresh times, count a day, licence limit (8 or 48), last-refresh banner text |
+| Release check | Date, change, pencil test passed, two-login test passed, today page time (s), published by |
+
+Rerun the expected-results tab after every release. It takes minutes, and it is the only proof that a change did not move a number by accident.
+
+## Related guides in this series
+
+- Before this: *Mobile Working With MRI Evo GO: The Field Basics*
+- Next: *Client Portals With MRI Evolution Reach: Design for Trust*
+- See also: *Helpdesk, Reactive Jobs and SLAs in MRI Evolution: Define the Clock*
+- See also: *The Week After the MRI Evolution v7 Upgrade*
+
 ## Diagrams for the illustrator
 
 1. **The question.** An engineer's phone with one job card and a speech bubble "what's overdue on my list?", twelve ghosted cards behind.

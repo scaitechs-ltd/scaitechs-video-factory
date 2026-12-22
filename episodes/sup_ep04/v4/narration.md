@@ -1,7 +1,7 @@
 # Worked Example: Escalating a Data Corruption Issue in IBM Maximo 7.6.1.x - narration
 
 Presenter: Ada (AI-generated presenter). Challenger lines use the placeholder voice 'Challenger' (no voice chosen).
-Words: 1817. Estimated runtime at 150 wpm incl. 20 s end card: 12:31.
+Words: 1819. Estimated runtime at 150 wpm incl. 20 s end card: 12:32.
 Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two', SCAITECHS as 'Sky Tecks', CAFM as 'CAF-M').
 
 
@@ -79,7 +79,7 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 **Ada:** Everything went into one correction package on the change record: the description and the six-hundred-and-twelve-row list, the survey team's confirmation, the method and the load file, test evidence from the copy, the export taken before the change, the approvals, and the reconciliation, with twenty assets spot-checked in the application.
 
 
-## Part 6  (471 words, about 3.1 min)
+## Part 6  (473 words, about 3.2 min)
 
 ### 7. Loads that fail safely
 **Ada:** The five whys put the root cause in the process, not the data. The partial match was never reviewed after Go-Live. The load had no volume threshold and no exception route. And nobody had agreed with the survey system's owner to announce format changes. That's now a written agreement: format changes are announced, with sample files, before they go live.
@@ -92,7 +92,7 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 
 ### 8. Close
 **Ada:** So: five wrong records is a symptom. Ask who or what made the change, and route it if it wasn't a person. Re-prioritise as the impact becomes clear, and write the reason down. Pause what's still causing damage. Measure the extent from audit and a backup, read-only, and confirm real changes with the data owner. Correct through the application, reconcile, then redesign the load so it stops and asks.
-**Ada:** On Maximo seven point six point one, it matters even more. IBM's base support ended in September twenty twenty-five, and paid extended support starts at seven point six point one point three. Below that, your own team is the last line. The same pattern applies on Maximo Application Suite and MRI Evolution, and on SQL SERVER, ORACLE or DB2. One thing to try this week: list every automated load that can change a location, and check that each one has a threshold and an exception file.
+**Ada:** On Maximo seven point six point one, it matters even more. IBM's base support ended in September twenty twenty-five, and the paid extension year ended in September twenty twenty-six. Sustained support brings no new fixes, so your own team is the last line. The same pattern applies on Maximo Application Suite and MRI Evolution, and on SQL SERVER, ORACLE or DB2. One thing to try this week: list every automated load that can change a location, and check that each one has a threshold and an exception file.
 **Ada:** Next: a six-week hypercare plan, week by week.
 **Ada:** Thanks for watching. Ada and her voice are AI-generated, and every example is synthetic. SCAITECHS is independent and not affiliated with IBM or MRI Software.
 

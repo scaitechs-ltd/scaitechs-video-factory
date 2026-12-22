@@ -246,6 +246,26 @@ The minutes go in the rule register as a dated entry. Over a year, those entries
 
 ---
 
+## Copy-ready kit
+
+**Download idea: "Rule register".** One row per rule:
+Rule ID | Five-part card (trigger, condition, action, recipient, exit) | Process owner | Built by | Test case | Test mailbox used | Date last fired | Date last reviewed | Replaces rule | Status (live, paused, retired).
+
+**Monthly measures sheet:** time to assign (median minutes) | override rate by trade | escalation rate per rung | quote approval time | notifications per recipient (against the agreed limit) | rules silent for 12 months.
+
+**Before any new rule goes live:**
+
+- [ ] The rule card is written and signed by the process owner.
+- [ ] Every test recipient points at a test mailbox.
+- [ ] The rule has been tested at night, at the weekend and across both clock-change Sundays.
+- [ ] Assignment runs once, at logging, and never after a manual override.
+- [ ] The rule reads rotas or tables, not named people.
+- [ ] The register row and the process drawing are updated with the rule ID.
+
+**Read next:** *Instruction Sets in MRI Evolution: One Typo, Four Hundred PPMs*
+
+---
+
 ## Diagrams for the illustrator
 
 1. **Hero: the rule card.** A five-line index card filling line by line (trigger, condition, action, recipient, exit).

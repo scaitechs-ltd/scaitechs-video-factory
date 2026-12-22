@@ -161,8 +161,6 @@ Keep the answers, dated, with a one-page decision record: constraints and who co
 
 ---
 
----
-
 ## 9. The one-page decision record (template)
 
 | Section | Content |
@@ -208,11 +206,14 @@ Keep the answers, dated, with a one-page decision record: constraints and who co
 
 | Term | Meaning in this guide |
 |---|---|
-| Availability zone | A physically separate data centre group within a cloud region |
-| Standby | A second copy of the database kept in sync, ready to take over |
-| Recovery point target | How much recent data the business accepts losing |
-| Recovery time target | How long the business accepts Maximo being unavailable |
-| Written support position | A dated statement from IBM that a combination is supported for your release |
+| ARO | Azure Red Hat OpenShift: a managed OpenShift service run jointly by Microsoft and Red Hat |
+| ROSA | Red Hat OpenShift Service on AWS: the AWS equivalent |
+| As a Service | Maximo Application Suite run by IBM; you configure and use it, IBM operates it |
+| Responsibility line | The layer at which the provider's duties end and yours begin |
+| Constraint | A pass-or-fail condition applied before scoring |
+| Criterion and weight | What is scored, and how much it counts; agreed before scoring |
+| Sensitivity test | Moving one weight to see whether the winner changes |
+| Extended Update Support (EUS) | The longer support window Red Hat gives even-numbered OpenShift releases |
 
 ---
 
@@ -226,6 +227,33 @@ Keep the answers, dated, with a one-page decision record: constraints and who co
 6. File IBM's and the provider's answers, dated, with a one-page decision record.
 
 **Where this fits in the series.** Discovery produces the evidence; the ORACLE to DB2 and reports guides convert what you have; the guide on what 9.2 really changes and the OpenShift guide cover the upgrade and the new operating model; the platform, database and sizing guides turn decisions into a design you can build and defend.
+
+---
+
+## Copy-ready test and the template
+
+**Latency test for the network constraint.** From a temporary test pod inside the candidate cluster, time the connection to each on-premises interface, twenty samples each, at a busy hour:
+
+```sh
+for i in $(seq 20); do
+  curl -s -o /dev/null -w "%{time_connect} %{time_total}\n" https://<interface-host>:<port>/<health-path>
+done
+```
+
+Record the median and the worst sample per interface in the constraint table. A chatty interface that makes fifty calls per transaction multiplies whatever you measure here by fifty.
+
+**Template to copy: the platform scoring sheet** (suggested file name `maximo-platform-scoring.xlsx`).
+
+| Cell | Content |
+|---|---|
+| A2:A6 | The five criteria |
+| B2:B6 | Weights, agreed in the workshop; B7 `=SUM(B2:B6)` must show 100 |
+| C2:E6 | Scores 1 to 5 for each surviving option |
+| C7:E7 | `=SUMPRODUCT($B$2:$B$6,C2:C6)/$B$7`, copied across |
+| Sheet 2 | A copy with one weight moved, for the sensitivity test |
+| Sheet 3 | The one-page decision record from section 9 and the dated written answers |
+
+Lock the weight cells once the workshop has agreed them, so later edits are visible.
 
 ---
 

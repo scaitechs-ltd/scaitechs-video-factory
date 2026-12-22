@@ -62,13 +62,13 @@ Speakable numbers only; the same words appear in scenecues.md. Parts follow the 
 
 **MEI:** The technology is the easy part. The hard part is that people have looked at the same Start Center every morning for years, and they know exactly where their numbers are. So roll out one role at a time. Start with a role that has a strong opinion and a manageable size, such as maintenance supervisors, because if they're happy, everyone else hears about it. Build their new landing page and their Power BI pages. Run both side by side for two weeks, and ask a simple question every few days: what did you look for and couldn't find? Fix those gaps, switch that role, and move on. Leave the old Start Center template in place, hidden, for a month after each switch, so anyone who panics can still find yesterday's view while they get used to the new one. That one question finds almost every gap. In our synthetic rollout, the supervisors' list had eleven items after the first week. Nine were things they had on the old Start Center and couldn't find, usually because a card was on a second tab. Two were genuinely new needs, and both turned into Power BI pages. After two weeks, nobody asked to go back. By the end, forty templates had become seven role pages, the Monday morning database spike had dropped by about seventy percent, and the maintenance manager could answer last Tuesday's question in two clicks.
 
-## Part 8 (11:32.8 start, about 105 words, 42 s)
+## Part 8 (11:32.8 start, about 110 words, 44 s)
 
 ### 8. Close
 
-**MEI:** Four moves, in this order. Sort every portlet: act, watch or analyse. Act and watch move to work queues and dashboard cards. Analysis moves to Power BI, with a nightly snapshot so history exists. And never DirectQuery production. That's the Start Center problem with a new face. The article on the Sky Tecks website has the portlet sorting sheet, the snapshot query and the reconciliation steps. Next, we leave reporting for building safety: the golden thread, and what your CAFM data has to prove.
+**MEI:** Four moves, in this order. Sort every portlet: act, watch or analyse. Act and watch move to work queues and dashboard cards. Analysis moves to Power BI, with a nightly snapshot so history exists. And never DirectQuery production. That's the Start Center problem with a new face. The article on the Sky Tecks website has the portlet sorting sheet, the snapshot query and the reconciliation steps. Next, a worked example: a month-end KPI in Power BI that fell from ninety-four to forty-one per cent, and how support traced it.
 
 **MEI:** Thanks for watching. The presenter and voice are AI-generated. Keep the history, and you'll never have to guess last Tuesday again.
 
 
-**Total:** 1837 spoken words, about 12:14.8 of speech, 12:39.6 with chapter wipes and the 20 s end card (cap 15:00).
+**Total:** 1842 spoken words, about 12:16.8 of speech, 12:41.6 with chapter wipes and the 20 s end card (cap 15:00).

@@ -23,6 +23,23 @@ All figures below are **synthetic planning values**. Replace them with your meas
 - If users span time zones, measure per region; peaks can stack.
 - Prefer the plateau that lasts all month-end week over a single Monday spike.
 
+**Copy-ready: sessions from login tracking.** This read-only query turns Maximo's login tracking into one row per session: each login, ended by the same user's next tracked event. Check the result values on your system first with `SELECT attemptresult, COUNT(*) FROM logintracking GROUP BY attemptresult`.
+
+```sql
+SELECT userid, login_at, end_at
+FROM (
+  SELECT userid, attemptresult, attemptdate AS login_at,
+         LEAD(attemptdate) OVER (PARTITION BY userid ORDER BY attemptdate) AS end_at
+  FROM   logintracking
+  WHERE  attemptresult IN ('LOGIN', 'LOGOUT', 'TIMEOUT')
+  AND    attemptdate >= CURRENT DATE - 35 DAYS          -- ORACLE: SYSDATE - 35; SQL SERVER: DATEADD(day, -35, GETDATE())
+) s
+WHERE  attemptresult = 'LOGIN'
+ORDER  BY login_at;
+```
+
+Export the rows to the sizing workbook and count, for each 15-minute slot, the sessions with `login_at` before the slot ends and `end_at` after it starts (or still open): `=COUNTIFS(login_col,"<"&slot_end, end_col,">"&slot_start) + COUNTIFS(login_col,"<"&slot_end, end_col,"")`. The highest slot is your peak concurrent users. Sessions that end without a tracked logout run until the user's next login, so the result errs slightly high, which is the safe side.
+
 A licence usage report counts people, not simultaneous sessions. Use it as a cross-check, never as the input.
 
 **Diagram for the illustrator:** a four-week line of concurrent sessions with weekday humps; a red marker on the month-end peak (520); an hourly-average overlay flattening it to 410.
@@ -185,8 +202,6 @@ Adjust the plan to the measurements, in both directions.
 
 ---
 
----
-
 ## 10. Inputs worksheet (fill in for your estate)
 
 | Input | Source | Your value |
@@ -277,6 +292,24 @@ Apply the same headroom (25%) and the same zone policy: the standby is sized lik
 6. Keep headroom and growth separate, and prove everything with a load test.
 
 **Where this fits in the series.** Discovery produces the evidence; the ORACLE to DB2 and reports guides convert what you have; the guide on what 9.2 really changes and the OpenShift guide cover the upgrade and the new operating model; the platform, database and sizing guides turn decisions into a design you can build and defend.
+
+---
+
+## Template to copy: the sizing workbook
+
+Suggested file name `maximo-sizing-workbook.xlsx`, one sheet per step, each step a formula on the one before, so a changed input flows through:
+
+| Sheet | Content |
+|---|---|
+| 1 Inputs | The worksheet in section 10 |
+| 2 Sessions | Login tracking export and the 15-minute slot counts above |
+| 3 Pods | Users per pod (typical and heavy), +1 spare, bundles from measured load |
+| 4 Cores | Pods × per-pod plan, + foundation, × headroom |
+| 5 Nodes | Usable cores and memory per node; `=MAX(ROUNDUP(cores/usable_cores,0), ROUNDUP(memory/usable_memory,0))` |
+| 6 Zones | Nodes needed to survive one zone: `=ROUNDUP(nodes/(zones-1),0)*zones` |
+| 7 Ceilings | The ceiling register, one row per limit, with the year it is reached |
+
+For the example estate, sheet 6 gives `ROUNDUP(6/2,0)*3 = 9`, the same answer as section 5.
 
 ---
 

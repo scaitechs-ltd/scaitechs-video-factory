@@ -72,7 +72,7 @@ Two updates for the same work order leave in one order and arrive in the other: 
 | Method | What it does | Cost | Use when |
 |---|---|---|---|
 | Sequential queue | Processes one message at a time, in order | Throughput; stops on error | Few, order-critical flows |
-| Kafka with a partition key per record | Keeps order per key (for example per work order or per asset) | Design effort; key choice matters | High volume |
+| Kafka keyed by record (the record's key as the message key) | Keeps order per key (for example per work order or per asset) | Design effort; key choice matters | High volume |
 | Change-date check at the receiver | Drops stale updates | One comparison | Always, as a safety net |
 
 Two details make the check reliable. Compare dates from the same clock: use the change date Manage records, not the sender's local time. And where two updates can share a second, carry a revision number too, so ties have a winner.
@@ -102,7 +102,9 @@ Give the two jobs separate topics, separate owners and separate retention settin
 
 The consequence: a consumer that stops for longer than the retention period loses unread messages, with no error and nothing to reprocess.
 
-**Worked example (synthetic).** Retention is 72 hours. A consumer stops at 20:00 on Friday after a failed certificate renewal. Lag reaches 20 hours on Saturday afternoon, 44 hours on Sunday and 70 hours by Monday evening. From about 20:00 on Monday, the oldest unread messages expire. An alert at half the retention (36 hours) would have fired on Sunday morning.
+**Worked example (synthetic).** Retention is 72 hours. A consumer stops at 20:00 on Friday after a failed certificate renewal. Lag reaches 20 hours on Saturday afternoon, 44 hours on Sunday and 70 hours by Monday evening. From about 20:00 on Monday, the oldest unread messages expire. An alert at half the retention (36 hours) would have fired at about 08:00 on Sunday, a day and a half before the first message expired.
+
+Two refinements. Kafka removes data in whole log segments, so a message may survive somewhat past its retention time; never rely on that grace period. And measure lag in time, not only in messages: 50,000 messages of lag means hours on a quiet topic and minutes on a busy one. Most providers expose a time-based lag metric; if yours does not, compare the timestamp of the last consumed message with the clock.
 
 Check lag and retention:
 
@@ -128,14 +130,19 @@ kafka-configs.sh --bootstrap-server <broker:port> --command-config client.proper
 
 A publish channel fires on every save of the record unless you filter it. In a synthetic estate, a work order channel produced about 48,000 messages a day, because every description edit or work log entry counted as a change. The partner needed status changes only. An event filter reduced the volume to about 3,100 a day.
 
-Filter at source, with a processing rule or a small automation script on the channel's event filter (illustrative; check the variables and launch point for your release):
+Filter at source, with a processing rule or a small automation script on the channel's event filter. IBM's automation-script documentation for publish channels uses the `evalresult` variable: `False` publishes the event, `True` filters it out. Set it explicitly in both branches (illustrative; test on your release):
 
 ```python
 # Publish channel event filter (automation script), illustrative
-# Skip the event unless status or scheduled finish changed
-if not (mbo.isModified("STATUS") or mbo.isModified("SCHEDFINISH")):
-    evalresult = True    # True = filter out (do not publish)
+# Publish only when status or scheduled finish changed
+wo = service.getMbo()
+if wo.isModified("STATUS") or wo.isModified("SCHEDFINISH"):
+    evalresult = False   # publish
+else:
+    evalresult = True    # filter out (do not publish)
 ```
+
+Before and after, count what the channel actually sends per day (message tracking, or the partner's received count) so you can prove the drop: 48,000 to 3,100 in the synthetic case.
 
 Trim the payload while you are there. A partner that needs a status and a finish date does not need the long description, every log entry and the full task list in every message. Smaller messages move faster and stay within the broker's size limit.
 
@@ -166,7 +173,11 @@ Run this in a test environment every month and after every Manage update.
 
 For Kafka-backed flows, add a fifth test: stop a consumer and confirm the lag alert fires well before retention would expire.
 
-## 11. Pattern checklist
+## 11. Template to download
+
+**Idea for a downloadable template: "Failure drill sheet" (spreadsheet).** One row per interface; columns for each of the four switches (plus the Kafka lag test), with the injection method, the expected result, pass/fail, the date run and the Manage release it ran on. A second sheet holds the idempotency design per interface (inbound reference field and its unique index; outbound business key and revision; how the receiver acknowledges a duplicate). Conditional formatting turns a row red when any test is older than 35 days or older than the last Manage update.
+
+## 12. Pattern checklist
 
 - [ ] Every interface records whether order matters, and why.
 - [ ] Every outbound message carries a business key plus revision or change date.
@@ -181,6 +192,7 @@ For Kafka-backed flows, add a fifth test: stop a consumer and confirm the lag al
 
 ## Sources
 
+- IBM, Maximo automation scripts documentation, publish channel scripting (event filter, `evalresult`): https://ibm-maximo-dev.github.io/maximo-autoscript-documentation/integration/publishevents
 - IBM Docs, Integration by using Apache Kafka (Manage): https://www.ibm.com/docs/SSLPL8_latest/com.ibm.mif.doc/kafka/c_kafka_overview.html
 - IBM Support, Maximo Manage outbound continuous queue support (modified 24 June 2026): https://ibm.com/support/pages/maximo-manage-outbound-continuous-queue-support
 - IBM, Maximo REST API documentation, bulk operations: https://ibm-maximo-dev.github.io/maximo-restapi-documentation/crud/bulk

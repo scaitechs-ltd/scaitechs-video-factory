@@ -76,7 +76,11 @@ HAVING MAX(wl.createdate) IS NULL OR MAX(wl.createdate) < DATEADD(day, -60, GETD
 
 **What it predicts.** Calls "open" for months with no activity are usually finished work nobody closed. Migrate them with their original dates (as you must, for honest service-level reporting) and they appear on day one as breached, on dashboards and portals that managers and customers can see.
 
+Ninety and sixty days are starting points, not rules. Tune them to your service levels: an estate with planned project work may have legitimate calls open for months. The query produces a list for a person to review; it never closes anything by itself.
+
 **What to do.** Before the freeze, the help-desk lead runs a close-out campaign on the list: close what is done, re-prioritise what is real. What remains migrates with its true dates and a line in the Go-Live briefing, so nobody is surprised by the breach count.
+
+In the leisure-centre chain the zombie list held about 600 calls: 450 were finished work, closed in two afternoons; 90 were real and were re-prioritised; 60 duplicated other calls. Without the campaign all 600 would have opened on Monday as breaches. A close-out campaign often shrinks the open-call migration by a third or more, and every call you do not migrate is one fewer chance of a wrong date, priority or building.
 
 ## 4. Query 3: probable duplicate buildings
 
@@ -96,7 +100,23 @@ Maximo has no built-in "building" type; buildings are identified by your locatio
 
 **What it predicts.** Two records for one real building, often from two teams or an acquisition. In the target half the assets sit under one and half under the other; the help desk logs a call against whichever comes first in the search list, and the engineer goes to the wrong plant room.
 
-**What to do.** The estates owner merges them in the role and mapping tables, choosing a surviving code; the other becomes an alias recorded against the survivor's legacy reference.
+**What to do.** The order matters:
+
+1. The estates owner chooses the surviving code.
+2. The other code is recorded as an alias against the survivor's legacy reference, so anyone searching for the old code still finds the building.
+3. Every asset, schedule and open call that pointed at the old code is re-pointed in the mapping tables **before** the load, never patched in the target afterwards.
+
+```sql
+-- Records still pointing at a code that has been merged away (expected after step 3: no rows)
+SELECT 'ASSET' AS object_name, a.siteid, a.assetnum AS record, m.old_location
+FROM asset a JOIN map.building_merge m ON m.siteid = a.siteid AND m.old_location = a.location
+UNION ALL
+SELECT 'OPEN CALL', t.siteid, t.ticketid, m.old_location
+FROM ticket t JOIN map.building_merge m ON m.siteid = t.siteid AND m.old_location = t.location
+WHERE t.class = 'SR' AND t.historyflag = 0;
+```
+
+`map.building_merge` (site, old location, surviving location, decided by, date) is the table the estates owner signs. Add PMs and in-scope work orders to the union the same way. If assets sit in rooms below the merged building, the nearest-building query from the mapping episode re-files them automatically once the role table changes.
 
 ## 5. Query 4: characters that won't survive a round trip
 
@@ -114,7 +134,7 @@ WHERE w.description LIKE '%[^ -~]%' COLLATE Latin1_General_BIN
 
 **What it predicts.** Accented names, £ and € signs, curly quotes pasted from email, tabs and line breaks. Valid in the source; broken when a template file is saved in the wrong encoding, when a CSV parser meets an unexpected line break, or when a tab shifts every column to the right.
 
-**What to do.** Agree one file encoding (UTF-8 is usual; confirm what the target's import accepts), quote every text field, replace tabs, decide per field whether line breaks are kept or flattened. Then round-trip a sample of these exact records through a dry run and compare fingerprints.
+**What to do.** Agree one file encoding (UTF-8 is usual; confirm what the target's import accepts), quote every text field, replace tabs, decide per field whether line breaks are kept or flattened. Then round-trip these exact records through a dry run and compare fingerprints. They are your best test cases because they are the most likely to break: put twenty of them into every dry run on purpose, and check them by eye in the target as well as by hash.
 
 ## 6. Query 5: codes a spreadsheet will damage
 
@@ -151,7 +171,9 @@ WHERE LEN(ld.ldtext) > 255
 GROUP BY ld.ldownertable;
 ```
 
-Repeat for job plans and job tasks: task instructions are where long text matters most.
+Repeat for job plans and job tasks: task instructions are where long text matters most. Two cautions. Maximo 7.6 long descriptions are usually stored as rich text, so `LEN` counts HTML markup as well as words; strip tags (or compare plain-text exports) before deciding what is over the limit. And if `LDTEXT` is a legacy `NTEXT` column on your installation, cast it to `NVARCHAR(MAX)` before using `LEN`.
+
+The quickest way to learn the real limit is empirical: load one test record with a deliberately long text into the target's test environment, export it back, and measure what survived. Ten minutes, and it beats any assumption.
 
 **What it predicts.** If the target field is shorter than the source text, an import rejects the row or truncates silently. Silent truncation of a safety instruction ("isolate at panel B before…") is the worst outcome in this list.
 
@@ -213,7 +235,11 @@ The rehearsal takes half a day. It is the only test in the programme that looks 
 - [ ] Target field lengths confirmed; long text handled.
 - [ ] Day one rehearsed in test: PPM generation, help-desk views, mobile, portal.
 
-## 11. Questions we hear
+## 11. Template to download: the day-one readiness sheet
+
+A one-workbook kit: one tab per query (EM-01 to EM-06) with the SQL, the result count per site, the owner who decides and the decision (reset, catch-up, retire; close, re-prioritise, migrate; merge; fix encoding; re-type; move text); the day-one rehearsal script from section 8.2 with a column for the number observed and the name of the person who will see it first on Monday; and a triage log (blocking, major, minor) with owner and target date. Start it six weeks before cut-over.
+
+## 12. Questions we hear
 
 **Do these queries replace the reconciliation checks?** No. Reconciliation proves the data arrived intact; these queries predict how the live system will behave with it. You need both.
 

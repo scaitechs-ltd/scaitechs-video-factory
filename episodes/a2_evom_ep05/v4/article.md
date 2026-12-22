@@ -187,7 +187,8 @@ OUTER APPLY (SELECT TOP 1 s.maxvalue
                AND (s.orgid  = p.orgid  OR s.orgid  IS NULL)
                AND (s.siteid = p.siteid OR s.siteid IS NULL)
              ORDER BY CASE WHEN s.siteid IS NOT NULL THEN 0
-                           WHEN s.orgid  IS NOT NULL THEN 1 ELSE 2 END) st
+                           WHEN s.orgid  IS NOT NULL THEN 1 ELSE 2 END,
+                      s.synonymdomainid) st
 JOIN dbo.poline pl
   ON pl.ponum = p.ponum AND pl.siteid = p.siteid AND pl.revisionnum = p.revisionnum
 WHERE p.historyflag = 0
@@ -251,10 +252,10 @@ A generic data-migration checklist misses the objects a facilities team actually
 | FM-02 | **Cost codes** | Open value by `GLACCOUNT` (or cost centre segment) | Open value by target cost code | Equal per cost code; no value on a default code |
 | FM-03 | **SFG20 schedule coverage** | Active PMs by schedule reference, frequency and unit | PPM schedules by SFG20 reference | Same count and frequency per reference; statutory (red) schedules 100% |
 | FM-04 | **Fault codes** on open work | Failure class and problem code on open work orders | Fault or problem code on open tasks | Coverage equal; nothing on a catch-all code unless agreed |
-| EV-09 | Orphans and placeholders | — | Tasks attached to a stand-in building, supplier or trade | Zero |
-| EV-10 | Duplicates | — | Legacy key used twice | Zero |
-| EV-11 | Users can work | — | Scripted tests for help desk, engineers, planners | All passed |
-| EV-12 | Reports agree | Agreed management reports | Same reports in the target | Same totals, same period |
+| EV-07 | Orphans and placeholders | — | Tasks attached to a stand-in building, supplier or trade | Zero |
+| EV-08 | Duplicates | — | Legacy key used twice | Zero |
+| EV-09 | Users can work | — | Scripted tests for help desk, engineers, planners | All passed |
+| EV-10 | Reports agree | Agreed management reports | Same reports in the target | Same totals, same period |
 
 Two of these deserve a sentence each.
 
@@ -271,7 +272,7 @@ MRI Evolution is normally delivered as a hosted service, and its G-Cloud 15 serv
 | Export ID | TGT-EXP-0117 |
 | Screen, list view or report | Saved task list for the migration check (its definition kept) |
 | Filters | North campus only, records created before cut-over |
-| Columns | The eight fields fingerprinted in section 5, plus task reference and legacy key |
+| Columns | The seven mapped fields fingerprinted in section 5, plus task reference and legacy key |
 | Exported by, when | Named analyst, UTC timestamp |
 | File and SHA-256 checksum | tgt_task_north_dr02.csv, checksum recorded |
 | Rows in file | 2,192 |
@@ -309,7 +310,7 @@ If the outcome is a new rule, the rule must exist and run in the following dry r
 | Go/no-go | Data owners per object, finance, help-desk lead | EV and FM checks passed; open exceptions accepted in writing |
 | Retirement | Records owner and auditor | E5 closed against the archive |
 
-On cut-over weekend run the fast, decisive checks first: EV-01, gates A and B, EV-03, EV-09, EV-10 and FM-01. Together they run in minutes, and they are the ones that settle the go/no-go call.
+On cut-over weekend run the fast, decisive checks first: EV-01, gates A and B, EV-03, EV-07, EV-08 and FM-01. Together they run in minutes, and they are the ones that settle the go/no-go call.
 
 ## 11. Checklist
 
@@ -325,6 +326,10 @@ On cut-over weekend run the fast, decisive checks first: EV-01, gates A and B, E
 - [ ] SFG20 schedule coverage checked, statutory schedules at 100%.
 - [ ] Every target export has a manifest row and checksum.
 - [ ] Load failures logged with a root cause and a closing outcome.
+
+## 12. Template to download: the reconciliation evidence pack
+
+A workbook and folder layout that an auditor can open without SQL: a ledger tab per object (one row per run, scope unit, stage and bucket, with the E1 to E4 checks as formulas that turn red when an equation fails and an evidence-reference column); a check catalogue (EV-01 to EV-10, FM-01 to FM-04) with pass marks and the result per dry run; an export-manifest tab (section 7 fields, including the SHA-256 checksum); and the load-exception register (section 9) with a root-cause pivot so the trend between dry runs is visible on one page.
 
 ## Sources (public pages)
 

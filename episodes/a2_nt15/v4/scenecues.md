@@ -99,8 +99,8 @@ The best workshop I know takes one real job and walks it end to end on a wall of
 ## 5. Data sampling
 
 [[CW chapter_wipe | id=S21 | chapter=5 | text="Data sampling" | hold=0.6 | sfx=whoosh]]
-[[T08 metric | id=S22 | text="Industry context: State of FM 2026" | motion="counters: 15% fully accurate asset registers; nearly 1 in 10 with no register; 50% partly in spreadsheets; source line 'SFG20, reported April 2026'" | sfx=tick | beats=4.6;9.3;13.9;18.6 | family=drawn]]
-**NARRATION:** Now the data. For context: SFG20's State of Facilities Management survey for twenty twenty-six, reported in April, found that only fifteen percent of respondents said their asset register was fully accurate, nearly one in ten had no register at all, and half kept at least part of it in spreadsheets. So expect problems. The question is how big.
+[[T08 metric | id=S22 | text="Industry context: State of FM 2026" | motion="counters: monthly register updates 22% falling to 13%; 38% don't update or don't know; source line 'SFG20, reported April 2026'" | sfx=tick | beats=4.6;9.3;13.9;18.6 | family=drawn]]
+**NARRATION:** Now the data. For context: SFG20's State of Facilities Management survey for twenty twenty-six, reported in April, found that only thirteen percent of respondents now update their asset register every month, down from twenty-two percent a year earlier. Nearly four in ten don't update it, or don't know how often. So expect problems. The question is how big.
 [[T12 code | id=S23 | text="Four profile checks" | lang=sql | motion="query types; four result tiles fill: completeness, duplicates, orphans, validity" | label="Illustrative, confirm for your release" | beats=4.7;9.4;14.1;18.8;23.5;28.2;32.9 | family=slide | style="version-1 slide, animated: multi-box diagram, boxes enter one by one, the highlight moves to the box being spoken, boxes slide or scale; house colours"]]
 Four checks tell you most of it. Completeness: how many assets lack a location, a classification, a criticality? Duplicates: how many share a description and location on the same site? Orphans: work orders on decommissioned assets, assets in locations that no longer exist. Validity: dates in the future, meter readings that go backwards. If you can't get database access in week two, ask for flat exports of the asset, location and work order tables and run the same checks in a spreadsheet or a local database. Slower, but the numbers are just as real.
 [[T09 chart | id=S24 | text="Profile results (synthetic)" | motion="horizontal bars: assets without location 31%; without classification 44%; possible duplicates 6%; work orders on decommissioned assets 2,140; statutory assets without last inspection 18%" | illustrative=true | beats=1.0;2.0;3.0;4.0;5.0 | family=drawn]]
@@ -198,7 +198,7 @@ data:
       - {name: "Relative cost (illustrative)", values: [1, 5, 20, 50]}
   S22:
     counters:
-      - {label: "Fully accurate asset registers", value: "15%"}
+      - {label: "Registers updated monthly", value: "13%"}
       - {label: "No asset register", value: "nearly 1 in 10"}
       - {label: "Register partly in spreadsheets", value: "50%"}
     source: "SFG20 State of FM 2026, reported by Electrical Times, 21 Apr 2026"

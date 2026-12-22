@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Pronunciation: SCAITECHS = "Sky Tecks" (written as spoken below); DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server") by the TTS lexicon. Read at about 150 words a minute. Text is identical to the spoken lines in scenecues.md (generated from it).
 
-Spoken words: 1851. Estimated runtime at 150 wpm: 12:20 plus a 20 s end card.
+Spoken words: 1856. Estimated runtime at 150 wpm: 12:22 plus a 20 s end card.
 
 ## Part 1 (101 words, about 0.7 min)
 
@@ -178,7 +178,7 @@ After ninety days comes the first quarterly review: coverage, the trend in corre
 
 A gap is worse still. So: one day, one session, and the duplicate check before anyone leaves.
 
-## Part 7 (572 words, about 3.8 min)
+## Part 7 (577 words, about 3.8 min)
 
 ### Waves two and three
 
@@ -244,7 +244,7 @@ The thread through all of it is the same: the AI is only as good as the records 
 
 and the upgrade is the best chance you'll get to put them right.
 
-And if the platform move itself is still ahead of you, our companion series on moving to Maximo Application Suite nine point two begins with the database.
+And if the platform move itself is still ahead of you, our companion series on moving to Maximo Application Suite nine point two starts with a four-minute map of the whole route.
 
 The full guide for this video, with the queries and the runbook, is on the Sky Tecks website.
 

@@ -195,14 +195,14 @@ Don't load anything yet. Just know what you have, so the strategy work after Go-
 ## 7. Score, then choose
 
 [[CW chapter_wipe | id=S28 | chapter=7 | part=6 | text="Score, then choose" | hold=0.6 | sfx=whoosh]]
-[[T10 risk_heatmap | id=S29 | layout=heatmap_grid | text="Readiness by site" | motion="3 x 6 grid fills cell by cell from query results; North mostly green, South mostly red, East amber" | beats=1.0;2.0;3.0;4.0 | family=drawn]]
+[[T10 risk_heatmap | id=S29 | layout=heatmap_grid | text="Readiness by site" | motion="3 x 6 grid fills cell by cell from query results; North two greens and four ambers, South mostly red, East amber" | beats=1.0;2.0;3.0;4.0 | family=drawn]]
 **ADA:** Numbers help only if they lead to a decision.
 [[+ step=1 | motion="grid outline draws"]]
 So the team builds a readiness grid, and fixes the weights and the pass marks before a single result is on the table.
 [[+ step=2 | motion="weights row: 25, 25, 15, 15, 10, 10"]]
 Current continuous meters and full failure reporting carry a quarter each. Gauge readings and hierarchy fifteen percent each. Units and structured inspections ten each.
 [[+ step=3 | motion="North row: two greens, four ambers"]]
-Demo North lands on amber overall, with two green cells: eighty-one percent of pumps with a current meter, and forty-nine percent fully coded.
+Demo North lands on amber overall, with two green cells: eighty-one percent of pumps with a current meter, and steady gauge readings. But only forty-nine percent of its repairs are fully coded.
 [[+ step=4 | motion="South row: four reds"]]
 Demo South shows red in four of the six columns,
 [[+ step=5 | motion="South values pop: 38%, 21%"]]
@@ -241,8 +241,8 @@ Once the upgrade is live, the pilot team repeats its five questions weekly,
 and records what the engineer did with each recommendation: accepted it, changed it, or turned it down, and why.
 [[+ step=3 | motion="three response chips stack into a weekly bar"]]
 Measure acceptance, not usage. A rejected recommendation with a reason, like "meter stale", points straight back at the data work you still owe.
-[[T09 chart | id=S37 | layout=chart_stack | text="Illustrative outcome, critical pumps at Demo North" | motion="paired bars: current run-hour meter 61% to 92%; fully coded 49% to 83%; pumps with no station 87 to 0" | illustrative=true | beats=1.0;2.0;3.0 | family=drawn]]
-In our illustrative result, the share of critical pumps with an up-to-date run-hour reading climbs from sixty-one to ninety-two percent.
+[[T09 chart | id=S37 | layout=chart_stack | text="Illustrative outcome, critical pumps at Demo North" | motion="paired bars: current run-hour meter 81% to 96%; fully coded 49% to 83%; pumps with no station 87 to 0" | illustrative=true | beats=1.0;2.0;3.0 | family=drawn]]
+In our illustrative result, the share of critical pumps with an up-to-date run-hour reading climbs from eighty-one to ninety-six percent.
 [[+ step=2 | motion="bar 2"]]
 Fully coded corrective work rises from forty-nine to eighty-three percent.
 [[+ step=3 | motion="bar 3"]]
@@ -344,6 +344,6 @@ data:
   S32:
     counters: [{label: "assets", value: 40000}, {label: "operating pumps", value: 3912}, {label: "critical pumps, pilot site", value: 860}]
   S37:
-    pairs: [{label: "Current run-hour meter %", before: 61, after: 92}, {label: "Fully coded CM %", before: 49, after: 83}, {label: "Pumps with no station", before: 87, after: 0}]
+    pairs: [{label: "Current run-hour meter %", before: 81, after: 96}, {label: "Fully coded CM %", before: 49, after: 83}, {label: "Pumps with no station", before: 87, after: 0}]
     illustrative: true
 ```

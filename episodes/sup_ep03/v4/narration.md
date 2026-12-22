@@ -1,11 +1,11 @@
 # Worked Example: A Month-End KPI Failure in MRI Evolution and Microsoft Power BI - narration
 
 Presenter: Ada (AI-generated presenter). Challenger lines use the placeholder voice 'Challenger' (no voice chosen).
-Words: 1811. Estimated runtime at 150 wpm incl. 20 s end card: 12:29.
+Words: 1824. Estimated runtime at 150 wpm incl. 20 s end card: 12:35.
 Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two', SCAITECHS as 'Sky Tecks', CAFM as 'CAF-M').
 
 
-## Part 1  (382 words, about 2.5 min)
+## Part 1  (395 words, about 2.6 min)
 
 ### 0. Hook
 **Ada:** Forty-one per cent. Last month it was ninety-four. The board meets at ten tomorrow morning.
@@ -13,7 +13,7 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 
 ### 0B. Roadmap
 **Ada:** I'm Ada, an AI-generated presenter. This is a synthetic worked example, start to finish: the first call, the cause, the arithmetic that proves it, and the changes that stop it happening again.
-**Ada:** We'll protect the deadline, follow level one, find the missing target, prove it with read-only queries, check the arithmetic, release a reconciled figure, and fix the root cause.
+**Ada:** We'll protect the deadline, follow level one, find the missing target, prove it with read-only queries, check the arithmetic, release a reconciled figure, and fix the root cause. There are two causes, and the second is one most teams would miss.
 
 ### 1. Protect the deadline
 **Ada:** Our synthetic setting is the in-house property team of a retail group with a hundred and eighty stores. Repairs and planned checks run in MRI Evolution.

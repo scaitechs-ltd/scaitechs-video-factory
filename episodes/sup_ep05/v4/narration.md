@@ -1,7 +1,7 @@
 # Worked Example: A Six-Week Hypercare Plan After an MRI Evolution Go-Live - narration
 
 Presenter: Ada (AI-generated presenter). Challenger lines use the placeholder voice 'Challenger' (no voice chosen).
-Words: 1853. Estimated runtime at 150 wpm incl. 20 s end card: 12:46.
+Words: 1876. Estimated runtime at 150 wpm incl. 20 s end card: 12:55.
 Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two', SCAITECHS as 'Sky Tecks', CAFM as 'CAF-M').
 
 
@@ -27,10 +27,10 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 **Ada:** Because migrated-data questions arrive fastest in the first fortnight, and only the person who wrote the mappings can answer them in minutes instead of days. Keep them until the curve flattens.
 
 
-## Part 2  (455 words, about 3.0 min)
+## Part 2  (478 words, about 3.2 min)
 
 ### 2. Two checks a day
-**Ada:** Every morning at half past seven, before day staff arrive, the team runs six checks, each with a written green and a written red. Interface errors against the half per cent line. Scheduled jobs, including maintenance generation. Counts against the cutover baseline. The Power BI refresh. New tickets against the forecast. And the contractor portal sync. Written thresholds mean nobody makes a judgement call alone at half past seven. The cutover baseline counts were captured the weekend before, with the same queries the check now runs.
+**Ada:** Every morning at half past seven, before day staff arrive, the team runs six checks, each with a written green and a written red. Interface errors against the half per cent line. Scheduled jobs, including maintenance generation. Counts against the cutover baseline. The Power BI refresh. New tickets against the forecast. And the contractor portal sync. Written thresholds mean nobody makes a judgement call alone at half past seven. The cutover baseline counts were captured the weekend before, with the same queries the check now runs. Hold on to that list. None of these six checks caught the problem from our opening, and in week two you'll see why.
 **Ada:** Every red becomes a ticket.
 **Ada:** Hospitals don't stop at five, so there's a short second check at half past seven in the evening: interfaces, jobs, and anything urgent waiting for the night shift.
 **Ada:** The refresh check has a story. Power BI switches off a scheduled refresh after four failures in a row and emails the owner. Here the owner was a project account nobody read. So the team checked refresh history directly each morning, and moving ownership to a monitored service account went on the handover list.

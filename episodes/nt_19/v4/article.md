@@ -109,7 +109,7 @@ SELECT siteid,
 FROM workorder
 WHERE pmnum IS NOT NULL
   AND status <> 'CAN'          -- if your definition excludes cancelled work
-  AND <where>
+  AND <where>                  -- BIRT replaces this with the user's list filter and site restrictions
 GROUP BY siteid, YEAR(targcompdate), MONTH(targcompdate);
 
 -- ORACLE: EXTRACT(YEAR FROM targcompdate), EXTRACT(MONTH FROM targcompdate)
@@ -230,6 +230,34 @@ Five decisions, one meeting, and the department's upgrade testing fell from 46 r
 | Definitions buried in SQL | "On time" means three things | Signed definition list |
 | Bursts with personal data and no owner | Data travels further than intended | Burst register reviewed by the DPO |
 | Database-specific SQL left untested after a database move | Silent wrong numbers | Test every surviving report on the target database |
+
+---
+
+## Copy-ready kit
+
+**Usage query in the other two databases.** The query in section 7 is DB2. Only the date filter changes:
+
+| Database | Twelve-month filter |
+|---|---|
+| DB2 | `u.enddate > CURRENT TIMESTAMP - 12 MONTHS` |
+| ORACLE | `u.enddate > ADD_MONTHS(SYSDATE, -12)` |
+| SQL SERVER | `u.enddate > DATEADD(month, -12, GETDATE())` |
+
+The same table gives average run time per report (`AVG` of `enddate - startdate`, converted with the date arithmetic of your database), which is how you find the three slowest reports before anyone raises the concurrency cap. Runs started through REST may not be logged in every release, so check before you trust a zero.
+
+**Download idea: "Report sorting sheet".** One row per registered report:
+Report name | Application | Runs in 12 months | Last run | Business owner | Q1 document tied to a record or list? | Q2 single number or short trend? | Q3 analysis across months, sites or systems? | Q4 scheduled burst? | Destination (retire, BIRT, dashboard card, BI platform, burst) | Contains personal data | Test effort (S, M, L) | Decision date.
+
+**Before the upgrade test cycle:**
+
+- [ ] Zero-run list sent to owners, with a deadline. Unclaimed reports archived, not deleted.
+- [ ] Every surviving report has a named owner and a destination.
+- [ ] Count and trend reports checked against the delivered dashboard KPIs before anything is rebuilt.
+- [ ] Cognos entitlement (authors, data scope, hardware) confirmed in writing.
+- [ ] Every scheduled burst is in the burst register.
+- [ ] Metric definitions signed before any build.
+
+**Read next:** *Cognos or Power BI for Maximo and CAFM: The Five-Year Decision*
 
 ---
 

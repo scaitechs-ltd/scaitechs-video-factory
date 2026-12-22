@@ -62,11 +62,11 @@ Two stories, one lesson. Retiring a system means keeping its data, and keeping t
 [[SL01 slide | id=S11 | layout=v1_timeline | slide_style="version-1 timeline slide: four boxes on a line slide in from the left; a highlight bar moves along; a 'Today' marker drops after the third box" | text="Support for Maximo 7.6.1.x" | boxes="Base support ended 30 September 2025; Extended (7.6.1.3+ only) ended 30 September 2026; Sustained, no new fixes: up to September 2030; Today" | family=slide]]
 **MARK:** First, why switching off matters. IBM ended base support for Maximo seven point six point one on the thirtieth of September twenty twenty-five.
 [[+ step=2 | motion="highlight bar moves to the next box; the box just named scales up slightly"]]
-The one extra year of extended support, open only to seven point six point one point three or later, ended in September twenty twenty-six.
+The one paid year of extended support ended in September twenty twenty-six.
 [[+ step=3 | motion="'Today' marker drops after the Extended box; the Sustained box dims"]]
-What can remain is sustained support, for up to five years, which public trackers date to September twenty thirty at the latest.
+What can remain is sustained support, for up to five years, and only from seven point six point one point three. IBM's last date for any support is September twenty thirty.
 [[+ step=4 | motion="highlight bar moves to the next box; the box just named scales up slightly"]]
-Sustained means help with known problems and existing fixes, not new ones. IBM's own page gives no calendar date, so confirm your terms with IBM.
+Sustained means help with known problems and existing fixes, not new ones, so confirm your terms with IBM.
 [[+ step=5 | motion="highlight bar moves to the next box; the box just named scales up slightly"]]
 Either way, the clock only runs one way.
 [[PH03 photo | id=S12 | layout=photo_band | text="'Just in case' is a running server" | photo="Band: old server in a dim rack with a single amber light, no brand" | kw="old server rack amber light dim" | src="Pexels or Pixabay" | motion="slow pan" | family=photo | fallback="drawn illustration in house style: lone server with an amber light, gentle parallax"]]
@@ -114,7 +114,7 @@ The numbers are yours to set. The principle is that every bar has a reason writt
 
 [[CW chapter_wipe | id=S18 | chapter=4 | text="Eight steps" | hold=0.6 | sfx=whoosh | family=transition]]
 [[T01 timeline | id=S19 | layout=step_ladder | text="Building the archive" | steps="Freeze; Inventory; Land raw with checksums; Conform with bucket tags; Business views; Attachments; Close E5; Retention and access" | motion="eight steps climb diagonally; each lights as named" | beats=1.0;2.0;3.0;4.0;5.0;6.0;7.0;8.0 | family=drawn]]
-**MARK:** Eight steps. One: freeze Maximo. Remove update rights from everyone except a small break-glass group, disable integrations, and record the freeze time.
+**MARK:** Eight steps. Watch steps four and seven: that's where archives usually fail, and step four holds the detail that answered the insurer. One: freeze Maximo. Remove update rights from everyone except a small break-glass group, disable integrations, and record the freeze time.
 [[+ step=2 | motion="highlight moves to the element just named; next label slides in"]]
 Then prove nothing changed, by capturing the latest change date per object at the freeze and again at sign-off.
 [[+ step=3 | motion="step 2"]]

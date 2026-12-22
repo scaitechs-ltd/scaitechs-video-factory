@@ -2,13 +2,15 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Pronunciation: SCAITECHS = "Sky Tecks" (written as spoken below); DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server") by the TTS lexicon. Read at about 150 words a minute. Text is identical to the spoken lines in scenecues.md (generated from it).
 
-Spoken words: 1815. Estimated runtime at 150 wpm: 12:06 plus a 20 s end card.
+Spoken words: 1848. Estimated runtime at 150 wpm: 12:19 plus a 20 s end card.
 
-## Part 1 (95 words, about 0.6 min)
+## Part 1 (109 words, about 0.7 min)
 
 ### Hook
 
 **NARRATION:** One billion tokens a month, ten AppPoints. That's IBM's own exchange rate for Maximo AI.
+
+And one routine test-system refresh can quietly put your test traffic on production's meter.
 
 **ADA:** I'm Ada, an AI-generated presenter.
 
@@ -108,13 +110,13 @@ Exclude those sites from the pilot, which narrows coverage.
 
 Or accept the gap and document it, so nobody reads a calm summary as a calm asset.
 
-## Part 4 (446 words, about 3.0 min)
+## Part 4 (465 words, about 3.1 min)
 
 ### What you need to run it
 
 **ADA:** On software as a service, IBM runs this for you. Customer-managed, the deployment guide lists real prerequisites. A watsonx dot A I instance, on premises or as a service.
 
-OpenShift four point one six or later.
+OpenShift four point one six or later for the A I service, though the suite release itself may need newer.
 
 A minimum of three primary nodes, each with eight virtual CPUs and thirty-two gigabytes, and six secondary nodes with four CPUs and thirty-two gigabytes. That's for a single tenant.
 
@@ -142,7 +144,7 @@ AppPoints apply only when both use the same deployment model.
 
 And Manage connects through three system properties, for the address, the key and the tenant. They still carry the old name, A I broker.
 
-One trap catches almost everyone. Refresh a test system from production, and it quietly keeps production's tenant and key.
+Here's the trap from the opening, and it catches almost everyone. Refresh a test system from production, and it quietly keeps production's tenant and key.
 
 Now test traffic lands in production usage, and both become harder to trust.
 

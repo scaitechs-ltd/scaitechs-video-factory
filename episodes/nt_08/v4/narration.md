@@ -4,7 +4,7 @@ Presenter: Ada (AI-generated presenter). Challenger: placeholder `[CHALLENGER]` 
 Pronunciation: CAFM = "CAF-M"; SCAITECHS = "Sky Tecks"; DB2 = "D B two"; SQL SERVER = "sequel server"; PPM = "P P M"; BIRT = "birt".
 Speakable numbers only; the same words appear in scenecues.md. Parts follow the old SSML split (about 2 minutes each).
 
-## Part 1 (0:00.0 start, about 290 words, 116 s)
+## Part 1 (0:00.0 start, about 298 words, 119 s)
 
 ### 0. Hook
 
@@ -16,9 +16,9 @@ Speakable numbers only; the same words appear in scenecues.md. Parts follow the 
 
 ### 1. Which Concept are you on?
 
-**ADA:** Many facilities teams still call their system Concept. The product family came from FSI, a UK facilities software company. MRI Software acquired FSI in August twenty twenty-one, and in June twenty twenty-two Concept Evolution became MRI Evolution. So if your team says Concept, you're on an older release of the same product line, or on the renamed product with an old habit. That matters for one reason. Screens and options differ by release. Public material describes the capabilities: a helpdesk, business rules, a service level matrix with escalations, task authorisation, permits, portals and mobile apps, all configured without programming. It doesn't publish screen names or table structures. So this episode is about design, which carries across releases, and about measuring behaviour from the outside. One practical step before anything else: ask your account team which release you're on. And ask for its release notes. Half the arguments in a design workshop end when someone can show what the screen actually offers.
+**ADA:** We'll get to the three changes that cut those approvals by three quarters. First, one question that settles half the arguments in a design workshop. Many facilities teams still call their system Concept. The product family came from FSI, a UK facilities software company. MRI Software acquired FSI in August twenty twenty-one, and in June twenty twenty-two Concept Evolution became MRI Evolution. So if your team says Concept, you're on an older release of the same product line, or on the renamed product with an old habit. That matters for one reason. Screens and options differ by release. Public material describes the capabilities: a helpdesk, business rules, a service level matrix with escalations, task authorisation, permits, portals and mobile apps, all configured without programming. It doesn't publish screen names or table structures. So this episode is about design, which carries across releases, and about measuring behaviour from the outside. One practical step before anything else: ask your account team which release you're on. And ask for its release notes.
 
-## Part 2 (1:56.0 start, about 264 words, 106 s)
+## Part 2 (1:59.2 start, about 264 words, 106 s)
 
 ### 2. Every authorisation is a cost
 
@@ -28,19 +28,19 @@ Speakable numbers only; the same words appear in scenecues.md. Parts follow the 
 
 **ADA:** It's a click that waits, on average, three days. And the approver who clicks two hundred times a week stops reading what they approve. There's a contract side too. Does waiting for a client's authorisation pause the service level clock? Some contracts say yes for quotes and no for everything else. Agree the pause reasons, and how each one is evidenced, before the first monthly report, not after the first dispute. Then configure exactly that, and nothing more generous.
 
-## Part 3 (3:41.6 start, about 320 words, 128 s)
+## Part 3 (3:44.8 start, about 320 words, 128 s)
 
 ### 3. Worked example: the logistics park
 
 **ADA:** Now the logistics park from the opening. Every reactive job above two hundred and fifty pounds went to the park manager for authorisation. About twelve hundred jobs a year. Most of them were dock doors, lighting and small plumbing, and the park manager was rarely on site. The status history showed where the time went. Three point one days, on average, waiting for authorisation. One point four days for the repair itself. Three changes fixed it. The threshold rose from two hundred and fifty to one thousand. The warehouse supervisor, who actually knew whether a dock door mattered today, became the first approver. And one in ten lower-value jobs went into a monthly verification sample, so spend below the threshold was still checked. Requests fell from about twelve hundred a year to about three hundred, a drop of three quarters. The authorisation wait fell to just over half a day. The park manager now sees about six requests a week instead of twenty-three, and reads every one of them. One trap. A verification sample only works if somebody owns it and records what they found. Without that, raising the threshold just means less control. In the synthetic example, the first month's sample found two jobs priced above the agreed rates. Both suppliers were told, and the third month's sample found none. That's the sample doing its job. One more control belongs here, because a threshold only governs the first number. Record the authorised quote on the job, and compare it with the invoice at completion. In the synthetic park, one quarter's check found eight percent of authorised jobs invoiced more than ten percent above their quote, and almost all came from two suppliers. Set a tolerance, for example ten percent or two hundred pounds, whichever is lower. Above it, the variation needs its own authorisation before the invoice is paid. Without that rule, you authorise one price and pay another.
 
-## Part 4 (5:49.6 start, about 231 words, 92 s)
+## Part 4 (5:52.8 start, about 231 words, 92 s)
 
 ### 4. Permits and the defects that leak
 
 **ADA:** Two more parts of the control layer. First, permits. Treat a permit as a gate, not as a document. For high-risk categories, such as hot works, confined spaces or work at height, the job shouldn't move to in progress without a valid permit reference. If your release can't enforce that directly, make the permit field mandatory for those categories, and run a daily exception report of jobs in progress with no permit. Keep the list of permit categories short and owned by the safety lead, so the gate protects the dangerous work and doesn't slow down every light bulb. Second, the leak from planned maintenance. An engineer on a planned visit finds a worn belt and writes it in the notes. That note never gets a priority or a service level, and nobody reads it until the belt snaps. Make the follow-on job a rule, not a habit: a failed check raises a linked reactive job, so it joins the queue and the clock. Three more rules for planned work. A missed visit gets its own status and a reason, never a quiet close. A statutory certificate is attached to both the task and the asset, so it can be found from either side. And a locked plant room is recorded as no access, not as complete, because a complete task that never happened is the worst record you can have.
 
-## Part 5 (7:22.0 start, about 203 words, 81 s)
+## Part 5 (7:25.2 start, about 203 words, 81 s)
 
 ### 5. Suppliers on the clock
 
@@ -50,7 +50,7 @@ Speakable numbers only; the same words appear in scenecues.md. Parts follow the 
 
 **ADA:** Then their clock isn't honest. It's worth saying so in the contract review. Report response times for portal users and phone updates separately. The gap usually ends the discussion. A simple monthly scorecard per supplier does the rest: accepted within target, attended within target, and completed at the first visit. In a synthetic example, the one supplier still updating by phone showed the lowest attendance figure, but nobody could tell whether that was slow engineers or slow phone calls. Six weeks on the portal answered it.
 
-## Part 6 (8:43.2 start, about 286 words, 114 s)
+## Part 6 (8:46.4 start, about 286 words, 114 s)
 
 ### 6. Measure it from the outside
 
@@ -60,7 +60,7 @@ Speakable numbers only; the same words appear in scenecues.md. Parts follow the 
 
 **ADA:** You design your own extract and keep it stable: one row per job, one row per status change, one row per authorisation. Take it from the reports or exports your release provides, and load it into any database you have. Then one window function answers the first big question. For each status change, the next change tells you when it ended. Sum the hours by status, and you can see exactly where a job's life goes. On the logistics park, this one query produced the chart you saw earlier, and it took an afternoon to build. Nobody had to guess where the three days went, and nobody had to argue about it in the next contract meeting. Then read the patterns. Long time in assigned usually means suppliers aren't accepting. Long time awaiting authorisation means the threshold or the approver is wrong. Breaches clustered on Mondays point to the working calendar, not to the engineers. The authorisation table answers the second question. Group the time from request to decision by approver role and threshold level, and count the requests still open. A role with a long average and a long open list usually needs a lower first threshold, or a deputy. And because changes are easy to make, treat configuration like code. Log every change. Test it with the same small set of synthetic jobs every time. The workflow module can export to XML, so keep the before and after exports. And because the public listing says there's no API sandbox, plan interface tests in a non-production tenant.
 
-## Part 7 (10:37.6 start, about 244 words, 98 s)
+## Part 7 (10:40.8 start, about 244 words, 98 s)
 
 ### 7. Carrying it into MRI Evolution
 
@@ -73,4 +73,4 @@ Speakable numbers only; the same words appear in scenecues.md. Parts follow the 
 **ADA:** Thanks for watching. The presenter and voice are AI-generated. Always check behaviour on your own release.
 
 
-**Total:** 1838 spoken words, about 12:15.2 of speech, 12:40.0 with chapter wipes and the 20 s end card (cap 15:00).
+**Total:** 1846 spoken words, about 12:18.4 of speech, 12:43.2 with chapter wipes and the 20 s end card (cap 15:00).

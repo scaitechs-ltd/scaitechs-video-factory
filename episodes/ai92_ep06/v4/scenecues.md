@@ -176,8 +176,8 @@ The technician knows which failures actually happen. The engineer scores them. T
 One master PM gives every pump the same interval.
 [[+ step=2 | motion="duty lanes green"]]
 Monthly is right for the duty pumps.
-[[+ step=3 | motion="standby lane crowded, amber"]]
-For the standby, it's roughly ten times too often by running hours. Across a station with a dozen standby pumps, that's a lot of visits to machines that barely ran.
+[[+ step=3 | motion="standby lane crowded, amber; counter 144 visits a year vs 6 to 12"]]
+For the standby, it's roughly ten times too often by running hours. Across a dozen standby pumps, monthly visits add up to about a hundred and forty a year. The library's interval would need fewer than a dozen.
 [[+ step=4 | motion="standby lane thins: 1-2 years"]]
 The library itself suggests one to two years for that standby duty.
 [[KT kinetic | id=S24 | layout=kt_plate | text="Same pump. Different duty." | motion="two pump icons; one label changes" | family=drawn]]

@@ -267,6 +267,28 @@ Points to settle before an agent touches a workflow:
 
 ---
 
+## Copy-ready kit
+
+**Download idea: "Workflow review workbook".** One sheet per process, one row per node, with these columns:
+Process | Revision | Node title | Node type (task, condition, wait, interaction, subprocess) | Role | Fallback role | Time limit (hours) | Escalation action | Active instances today | Average age (days) | Owner | Decision (keep, retire, make escalation, make script) | Reason.
+Paste the results of queries 1 to 4 into a second sheet, dated, and repeat the run a month later on a third sheet.
+
+**Threshold table (finance owns it).** Columns: limit code (for example SUPERVISOR, CC_MANAGER) | amount | currency | valid from | approved by | change reference. In Maximo, create it through Database Configuration (or use a numeric domain), never by direct DDL, so it survives the upgrade.
+
+**Fifteen-minute design review:**
+
+- [ ] Every task node assigns to a role, and every role has a fallback.
+- [ ] Every task and wait node has a time limit and an exit.
+- [ ] No threshold amount is typed inside a condition.
+- [ ] Every positive line sets the status. Nobody sets it by hand afterwards.
+- [ ] Rejections go through one interaction that captures the reason.
+- [ ] Custom Java classes in roles, actions or conditions are listed, with an automation-script replacement planned before the upgrade.
+- [ ] Any agent user has its own login, key and security group, and calls non-interactive workflows only.
+
+**Read next:** *Workflows Don't Migrate: Moving From IBM Maximo 7.6.1.x to MRI Evolution by Intent*
+
+---
+
 ## Diagrams for the illustrator
 
 1. **Hero: the stuck node.** A 13-node approval graph. Record cards pile up beside the supervisor task node, a stopwatch reads 6 d 12 h, then the pile drains to a deputy node after the fix. Maximo blue lines, amber pile.

@@ -232,8 +232,6 @@ SELECT * FROM result_new EXCEPT SELECT * FROM result_old;   -- extra on DB2
 
 ---
 
----
-
 ## 10. A report conversion record
 
 Keep one record per report; it doubles as audit evidence.
@@ -278,6 +276,25 @@ Export the designs from the REPORTDESIGN table (or your source control) first. S
 **How do we handle reports that legitimately change output (the ROWNUM case)?** Document the change, get the owner's agreement before the diff, and record it as an expected difference in the conversion record.
 
 **How long per report?** Synthetic planning values: green 0.25 day, amber 0.5 day, red 1–2 days, including diff and sign-off. Measure your first batch and re-plan.
+
+---
+
+## Template to copy: the report register
+
+Suggested file name `report-conversion-register.xlsx`, generated from the REPORT table and the usage log, then extended by hand:
+
+| Column | Content |
+|---|---|
+| Report and application | From the REPORT table |
+| Runs in 12 months, last run | From the usage log |
+| Owner | Named role who signs the diff |
+| Colour | Green (portable), amber (mechanical rewrite), red (logic change) |
+| Decision | Convert, retire, rebuild elsewhere |
+| Constructs found | From the library search in section 11 |
+| Diff result | Rows on source, rows on DB2, EXCEPT both ways |
+| Signed off | Owner and date |
+
+The four weekly measures of section 8 are pivot tables on this one sheet.
 
 ---
 

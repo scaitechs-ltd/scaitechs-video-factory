@@ -260,6 +260,25 @@ The supervisor's page loads faster, every number has a target and a refresh time
 
 ---
 
+## Copy-ready kit
+
+**Download idea: "Portlet sorting sheet".** One row per portlet per Start Center template:
+Template | Role | Portlet type (inbox, result set, KPI, favourites, bulletin) | Query or KPI name | Lane (act, watch, analyse) | Duplicate of | Users who open it weekly | Destination (work queue, KPI card, Power BI page, retire) | Definition signed (yes or no) | Refresh schedule | Owner.
+Sort by query text to find duplicates, as with the 147 in the synthetic estate.
+
+**Go-live checklist per role:**
+
+- [ ] Action lists rebuilt as work queues, with person-group visibility tested.
+- [ ] KPI cards scheduled with the KPI cron task, last refresh time visible.
+- [ ] Snapshot job rerunnable, definition version stored, alert on missing rows.
+- [ ] No DirectQuery against production.
+- [ ] Two-week side-by-side run, with "what couldn't you find?" asked every few days.
+- [ ] Old template hidden, not deleted, for a month.
+
+**Read next:** *Worked Example: A Month-End KPI Failure in MRI Evolution and Microsoft Power BI*
+
+---
+
 ## Diagrams for the illustrator
 
 1. **Hero: three-lane sorter.** Portlet cards fly into act, watch and analyse lanes.

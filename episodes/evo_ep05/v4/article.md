@@ -22,7 +22,7 @@ A campus adds a constraint most estates do not have. Laboratories are busy in te
 
 ### Training: plan your own cascade
 
-MRI's public service definition (G-Cloud 15) describes train-the-trainer as the default: key staff become super users, administrators are trained where appropriate, and end-user training is delivered by the customer unless added through change control. DEMO University planned its own cascade from the start (section 6). Without it, the helpdesk spends go-live answering "how do I…".
+MRI's public service definition (G-Cloud 15) describes train-the-trainer as the default: key staff become super users, administrators are trained where appropriate, and end-user training is delivered by the customer unless added through change control. DEMO University planned its own cascade from the start (section 6). Without it, the helpdesk spends Go-Live answering "how do I…".
 
 ## 2. Profile before you plan
 
@@ -194,7 +194,7 @@ Every week, Evolution generated the coming period's tasks and the team compared 
 | One pool plant item deliberately split into three | +2 | Agreed change |
 | **Total** | **+4** | |
 
-The numbers did not need to match; they needed to be explained. The pilot also found fourteen schedules on removed assets and monthly emergency lighting tests falling on the same day in every building. All were fixed before go-live.
+The numbers did not need to match; they needed to be explained. The pilot also found fourteen schedules on removed assets and monthly emergency lighting tests falling on the same day in every building. All were fixed before Go-Live.
 
 ### Three waves in the summer vacation
 
@@ -239,6 +239,44 @@ Put the carry-over on the slide in words, or someone will read 22 as this month'
 - [ ] Pilot runs reconciled, every difference explained; waves reconciled
 - [ ] Remedials linked to inspections and reported beside compliance
 - [ ] Measures defined before they are reported; carry-over shown
+
+## Copy-ready: the stagger, in a few lines
+
+The stagger rule from section 5 (largest buildings first, each into the week with the lowest running total, a building's jobs kept together) fits in a short script:
+
+```python
+# Illustrative: jobs per building for one quarter; fixed weeks are pre-loaded first
+jobs = {"LAB-01": 96, "TEACH-04": 88, "RES-02": 57}        # ... every building
+weeks = [0] * 12
+weeks[3] += 57          # e.g. residence jobs fixed to the Easter vacation week
+jobs.pop("RES-02")
+plan = {}
+for building, n in sorted(jobs.items(), key=lambda kv: -kv[1]):
+    w = min(range(12), key=lambda i: weeks[i])
+    weeks[w] += n
+    plan[building] = w + 1                                   # start week 1-12
+print(plan, weeks)
+```
+
+Check the result against the calendar before you load it: vacations, exams and shutdowns override the arithmetic.
+
+## Template you can build in ten minutes: the register bridge and frequency table
+
+| Tab | Columns |
+|---|---|
+| Bridge | Step (start, duplicates, task-only rows, removed, found by survey, folded), rows, running total `=C1+B2`, evidence file |
+| Frequency translation | Value as written, trade, meaning confirmed with (name), allowed value, period, frequency |
+| Hidden meaning | Sheet, column or colour, meaning, owner, converted to column (Y/N) |
+| Pilot reconciliation | Building, old-sheet count, Evolution count, difference, explanation, which regime was wrong |
+| Insurer and landlord inspections | Asset type, inspector, interval, evidence held by, task created (Y/N) |
+
+The bridge must end on the register count. A last cell `=IF(C7=4950,"balanced","check")` (with your own total) stops a bridge being presented that does not add up.
+
+## Related guides in this series
+
+- Before this: *Planned Maintenance in MRI Evolution: Three Layers, One Control Total*
+- Next: *Helpdesk, Reactive Jobs and SLAs in MRI Evolution: Define the Clock*
+- See also: *A Power BI Technician Dashboard for MRI Evolution*
 
 ## Diagrams for the illustrator
 

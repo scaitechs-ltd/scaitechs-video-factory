@@ -65,7 +65,7 @@ aws rds modify-db-parameter-group --db-parameter-group-name maximo-db2 \
 
 ### Recovery
 
-RDS for DB2 offers a Multi-AZ standby in another zone with synchronous replication; AWS describes failover in as little as 60 seconds with no data loss (RDS for Db2 FAQs). Test it with Maximo connected, at a busy hour, in a rehearsal environment: watch screens, cron tasks and integration queues recover, not just the login page.
+RDS for DB2 offers a Multi-AZ standby in another zone with synchronous replication; AWS describes failover in as little as 60 seconds with no data loss (AWS RDS for DB2 FAQs). Test it with Maximo connected, at a busy hour, in a rehearsal environment: watch screens, cron tasks and integration queues recover, not just the login page.
 
 ### Licensing
 
@@ -167,8 +167,6 @@ And one for your own records: if we leave this service, how do we take the datab
 
 ---
 
----
-
 ## 10. A recovery design per data store (example for RDS for ORACLE)
 
 | Store | Method | Recovery point target | Recovery time target | Test |
@@ -225,11 +223,13 @@ And one for your own records: if we leave this service, how do we take the datab
 
 | Term | Meaning in this guide |
 |---|---|
-| Availability zone | A physically separate data centre group within a cloud region |
-| Standby | A second copy of the database kept in sync, ready to take over |
-| Recovery point target | How much recent data the business accepts losing |
-| Recovery time target | How long the business accepts Maximo being unavailable |
-| Written support position | A dated statement from IBM that a combination is supported for your release |
+| Amazon RDS | AWS's managed relational database service; for Maximo Manage the relevant engines are DB2, ORACLE and SQL SERVER |
+| Multi-AZ | An RDS standby in a second availability zone, kept in step synchronously and promoted on failure |
+| Parameter group | The only route to database settings on RDS; it exposes some settings, not all |
+| Standard / Advanced Edition | RDS for DB2 editions; Standard is capped at smaller instance classes |
+| Bring your own licence / hourly licence | Using IBM licences you already own, or paying per core per hour through AWS Marketplace |
+| AWS DMS | Database Migration Service; loads DB2 targets only from DB2 sources |
+| Recovery point / time target | How much recent data may be lost, and how long Maximo may be down |
 
 ---
 
@@ -243,6 +243,28 @@ And one for your own records: if we leave this service, how do we take the datab
 6. Get IBM's support position in writing, dated.
 
 **Where this fits in the series.** Discovery produces the evidence; the ORACLE to DB2 and reports guides convert what you have; the guide on what 9.2 really changes and the OpenShift guide cover the upgrade and the new operating model; the platform, database and sizing guides turn decisions into a design you can build and defend.
+
+---
+
+## Copy-ready checks and the template
+
+Before the design is signed, confirm on the AWS side what the service really offers in your region (the engine names for RDS for DB2 are `db2-se` and `db2-ae`):
+
+```sh
+# Engine versions on offer, to compare with IBM's compatibility reports for your release
+aws rds describe-db-engine-versions --engine db2-ae --region <region> \
+  --query "DBEngineVersions[].EngineVersion" --output text
+
+# Instance classes on offer for that engine and edition (check the edition cap here)
+aws rds describe-orderable-db-instance-options --engine db2-ae --engine-version <version> --region <region> \
+  --query "OrderableDBInstanceOptions[].DBInstanceClass" --output text
+
+# On an existing instance: is automatic minor upgrade where you decided it should be?
+aws rds describe-db-instances --db-instance-identifier <id> --region <region> \
+  --query "DBInstances[0].[DBInstanceClass,MultiAZ,AutoMinorVersionUpgrade]"
+```
+
+**Template to copy: the database decision sheet** (suggested file name `maximo-database-aws.xlsx`). Sheet one is the scoring matrix from section 8 with weights in their own column and totals as `=SUMPRODUCT(weights, scores)/SUM(weights)`; copy it once for the licence-renewal sensitivity. Sheet two lists every database setting IBM's Maximo guidance asks for, with a column "reachable in the parameter group: yes / no". Sheet three holds the questions for IBM and the exit question, each with answer, source and date.
 
 ---
 

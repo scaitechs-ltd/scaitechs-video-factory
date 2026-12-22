@@ -191,11 +191,11 @@ A sponsor who sees the range plans contingency.
 [[PF01 slide | layout=v1_pitfall | slide_style="multi-box slide in the version-1 house style (boxes, arrows, highlight bar), animated: boxes enter one by one on the spoken word, highlight moves to the item being named, boxes slide or scale" | id=S27 | text="Dual running: the hidden line" | motion="card shakes; a month counter ticks; flips to 'monthly rate × months, shown up front'" | sfx=tick | family=slide]]
 Then the hidden line: dual running. Every month of Maximo and MRI Evolution side by side carries two systems' licence, support, infrastructure and people.
 [[+ step=2 | motion="highlight bar moves to the next box; the box just named scales up slightly"]]
-Model it as a monthly rate, and show the sponsor what a one-month slip costs. And check the support position.
+Model it as a monthly rate, and show the sponsor what a one-month slip costs.
 [[+ step=3 | motion="highlight bar moves to the next box; the box just named scales up slightly"]]
-IBM ended base support for Maximo seven point six point one on the thirtieth of September twenty twenty-five, and the one-year extended support, open only to seven point six point one point three or later, ended in September twenty twenty-six.
+And remember the support clock from the first episode.
 [[+ step=4 | motion="highlight bar moves to the next box; the box just named scales up slightly"]]
-What can remain is sustained support: help with known problems, no new fixes.
+The old system gets no new fixes.
 [[K06 kinetic | id=S27b | layout=kt_center | text="No new fixes." | motion="words punch in; a month counter beside them keeps ticking" | sfx=tick | family=drawn]]
 So price each month of dual running twice: once for the second system, and once for the risk of running the first one with nobody to fix it.
 [[+ step=2 | motion="key phrase of the sentence punches in, replacing the previous words"]]

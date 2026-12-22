@@ -1,8 +1,8 @@
-# The First 90 Days of a CAFM or EAM Contract: Mobilisation and Data Gathering
+# Contract Mobilisation and Data Gathering for CAFM and EAM: The First 90 Days
 
 *By Flavio Negri, Director and Chief Architect, SCAITECHS LTD*
 
-At midnight on the last day of the old contract, the outgoing provider's portal closes. Every certificate you haven't downloaded becomes a phone call, a favour or a gap. The asset register you inherit is probably not accurate either. In SFG20's *State of FM 2026* survey, only **15%** of facilities professionals said their asset register was fully accurate, and nearly one in ten had no register at all.
+At midnight on the last day of the old contract, the outgoing provider's portal closes. Every certificate you haven't downloaded becomes a phone call, a favour or a gap. The asset register you inherit is probably not accurate either. In SFG20's *State of FM 2026* survey (nearly 200 respondents, reported in April 2026), only **15%** of facilities professionals said their asset register was fully accurate, and nearly one in ten had no register at all.
 
 This guide is a 90-day plan for mobilising a maintenance and facilities contract, with data gathering at its centre. It covers four phases with four gates, the roles and data terms, a fourteen-area data request, profiling every file in staging, the minimum configuration for service start, the open-work handover, site verification, and a full synthetic mobilisation with its numbers. It's generic. No real contract, organisation or date is described, so adjust every number to your own contract.
 
@@ -244,6 +244,44 @@ An invented provider mobilises an invented portfolio of **38 buildings**, with s
 | Full PPM switched on at Day 30 | Week-one flood of wrong tasks | Statutory minimum first, full PPM after survey |
 | Every PPM starting on one Monday | 600-task weeks | Staggered start weeks |
 | Certificates left on the outgoing portal | Gaps you can't close after the last day | Statutory register requested first and downloaded before exit |
+
+---
+
+## Copy-ready kit
+
+**Download idea: "Asset register template v2" (the 18 columns in the data request).** A starting set; rename to your own standard, but keep one meaning per column:
+
+| # | Column | # | Column |
+|---|---|---|---|
+| 1 | Asset reference (unique) | 10 | Install date |
+| 2 | Description | 11 | Condition (agreed scale) |
+| 3 | Asset class (agreed list) | 12 | Criticality |
+| 4 | Site | 13 | Quantity (for grouped assets) |
+| 5 | Building | 14 | Statutory item (yes or no) |
+| 6 | Floor | 15 | Statutory regime |
+| 7 | Space or location reference | 16 | Last service date |
+| 8 | Manufacturer | 17 | Evidence reference (certificate) |
+| 9 | Model and serial number | 18 | Status (in use, out of service, removed) |
+
+**The fourth profiling question (values outside the agreed lists):**
+
+```sql
+SELECT a.asset_class, COUNT(*) AS rows_affected
+FROM stg_asset a
+WHERE NOT EXISTS (SELECT 1 FROM ref_asset_class r
+                  WHERE r.asset_class = a.asset_class)
+GROUP BY a.asset_class
+ORDER BY rows_affected DESC;
+```
+
+**Gate checklist (print it for each gate meeting):**
+
+- [ ] Gate A (week 1): roles named, data terms signed, every data request issued with owner, format, due date and definition of complete.
+- [ ] Gate B (before day 30): helpdesk can log against every building; every statutory item due in 90 days loaded with evidence; every engineer can receive work; competences loaded with expiry dates; open work reconciled.
+- [ ] Gate C (day 60): survey delta loaded through staging; baseline register signed.
+- [ ] Gate D (day 90): risk log, data quality history, baseline register and open workarounds handed over, with the client's signature.
+
+**Read next:** *Hypercare After a CAFM or EAM Go-Live: Design It Before You Need It*
 
 ---
 

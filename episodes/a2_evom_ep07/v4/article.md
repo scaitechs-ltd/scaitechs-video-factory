@@ -24,7 +24,7 @@ Until E5 closes, Maximo cannot be switched off.
 
 ### 1.1 The support clock
 
-IBM ended base support for Maximo Asset Management 7.6.1.x on 30 September 2025. The one-year Extended Support, open only to systems on **7.6.1.3 or later** with a current subscription and an upgrade roadmap, ended on 30 September 2026 according to IBM's community notice. What can remain is Sustained Support, up to five years, which public trackers date to **30 September 2030** at the latest; as usually described it offers usage help and existing fixes, not new ones. IBM's own page gives no calendar end date, so confirm your terms with IBM. For retirement planning the point is simple: an old Maximo kept running "just in case" is an unsupported application stack, and a read-only copy is not an archive strategy.
+IBM ended base support for Maximo Asset Management 7.6.1.x on 30 September 2025. The one paid year of Extended Support ended on 30 September 2026. What can remain is paid Sustained Support, up to five years; IBM's lifecycle page gives **30 September 2030** as the last date of any support. IBM's announcement lists the same eligibility conditions for both options: **7.6.1.3 or later**, a current subscription and an upgrade roadmap. Sustained Support offers usage help and existing fixes, with no new defect or security fixes. Confirm your own terms with IBM. For retirement planning the point is simple: an old Maximo kept running "just in case" is an unsupported application stack, and a read-only copy is not an archive strategy.
 
 ## 2. What goes into the archive
 
@@ -45,6 +45,16 @@ IBM ended base support for Maximo Asset Management 7.6.1.x on 30 September 2025.
 Start from the database catalogue, not from this list: installations hold custom objects. And include the **metadata**: an archived status code without its synonym-domain row is a number nobody can read in five years.
 
 **Personal data.** Labour transactions, person records and free text contain personal data. Under UK GDPR's storage-limitation principle, keep it no longer than necessary; agree retention per object family with your records manager, and minimise or pseudonymise where history does not need names.
+
+A retention schedule written that way looks like this (synthetic; the periods are yours to set with your records manager and legal advice):
+
+| Object family | Relative retention | Reason written next to it |
+|---|---|---|
+| Statutory inspection evidence (fire, water hygiene, lifting, pressure) | Longest | Insurers and regulators ask years later |
+| Purchasing and finance | At least the period finance and auditors require | Financial audit trail |
+| Asset and location history | Life of the asset plus a margin | Disposal, warranty and life-cycle decisions |
+| Help-desk history | A few years | Service-level disputes and complaints |
+| Labour records with names | Shortest; pseudonymise after | Storage limitation; history rarely needs the name |
 
 ## 3. Platform options
 
@@ -84,6 +94,21 @@ SELECT 'CRON TASKS' AS result_set, c.crontaskname, c.instancename, c.schedule, c
 FROM crontaskinstance c
 WHERE c.active = 1;
 ```
+
+The escalations that matter most are the ones that tell a person something. List them with their notification templates and recipients:
+
+```sql
+SELECT 'NOTIFYING ESCALATIONS' AS result_set, e.escalation, e.objectname, e.condition,
+       n.escpointnum, n.templateid, ct.description AS template, st.type AS send_to_type, st.sendtovalue
+FROM escalation e
+JOIN escnotification n ON n.escalation = e.escalation
+LEFT JOIN commtemplate ct ON ct.templateid = n.templateid
+LEFT JOIN commtmpltsendto st ON st.templateid = n.templateid
+WHERE e.active = 1
+ORDER BY e.objectname, e.escalation;
+```
+
+Confirm the notification and recipient table names on your release; escalations can also act through actions and automation scripts, so read the escalation points of any row whose purpose is unclear.
 
 The certificate-expiry email in the opening story would have been on the first list. Every escalation that notified a person needs a replacement in MRI Evolution or a documented decision to drop it, signed by the person it used to notify.
 
@@ -156,7 +181,8 @@ OUTER APPLY (SELECT TOP 1 sd.description, sd.maxvalue
                AND (sd.siteid = w.siteid OR sd.siteid IS NULL)
                AND (sd.orgid  = w.orgid  OR sd.orgid  IS NULL)
              ORDER BY CASE WHEN sd.siteid IS NOT NULL THEN 0
-                           WHEN sd.orgid  IS NOT NULL THEN 1 ELSE 2 END) st
+                           WHEN sd.orgid  IS NOT NULL THEN 1 ELSE 2 END,
+                      sd.synonymdomainid) st      -- deterministic tie-break, as in reconciliation
 WHERE w.istask = 0;
 ```
 
@@ -268,12 +294,18 @@ If users need the old screens for a few months after Go-Live, a read-only Maximo
 - [ ] E5 closed and signed.
 - [ ] Retention, legal hold and access rules live; keys in the vault; restore tested.
 - [ ] Licence ended; servers decommissioned after the hold period.
+- [ ] Read-only bridge (if any) has an end date in the runbook.
+
+## 9. Template to download: the retirement pack
+
+A workbook that becomes the evidence pack on switch-off day: a freeze tab (latest change date per object at freeze and at sign-off, side by side); the escalation and cron-task list with "what did this do for a person?", replacement in MRI Evolution and signature columns; the landing manifest and E5 result per object family; the retention schedule above with a reason per row; and the decommissioning runbook from section 6 with owner, date and evidence link per row. When every row has a name and a date, the switch-off decision can be signed.
 
 ## Sources (public pages)
 
-- IBM Support, end of support for Maximo Asset Management 7.6.1.x (extended and sustained options; extended support required 7.6.1.3 or later): https://www.ibm.com/support/pages/node/6570953
+- IBM Support, end of support for Maximo Asset Management 7.6.1.x (extended and sustained options; eligibility conditions, including 7.6.1.3 or later): https://www.ibm.com/support/pages/node/6570953
 - IBM Community, notice of Maximo 7.6.x base and extended support end dates: https://community.ibm.com/community/user/discussion/important-update-for-ibm-maximo-users
-- endoflife.ai, IBM Maximo Asset Management 7.6.1 support status: https://endoflife.ai/ibm-maximo-asset-management/7.6.1
+- IBM Support, Maximo Asset Management 7.6.1.x lifecycle entry (last date for Extended or Sustained Support 30 September 2030): https://www.ibm.com/support/pages/node/6573081
+- IBM Support, "IBM Sustained Support" (existing fixes; no new defect or security fixes): https://www.ibm.com/support/pages/node/7008619
 - IBM Community, practitioners on work-order record management and archiving: https://community.ibm.com/community/user/discussion/wo-record-management
 - IBM Documentation, Maximo 7.6.1 REST data import and export: https://www.ibm.com/docs/SSWT9A_7.6.1.2/com.ibm.mif.doc/gp_intfrmwk/rest_api/c_export_impo_data.html
 - ICO, UK GDPR principle (e): storage limitation: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/storage-limitation/

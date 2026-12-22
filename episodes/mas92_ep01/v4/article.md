@@ -241,8 +241,6 @@ SELECT objectname, attributename FROM maxattribute WHERE searchtype = 'TEXT';
 
 ---
 
----
-
 ## 10. A cutover weekend, hour by hour (synthetic, from rehearsal three)
 
 | Time | Step | Owner |
@@ -293,6 +291,23 @@ Run each on both databases at the same snapshot point and compare. Replace the d
 **What about SQL SERVER sources?** The same method applies. The traps differ: `ISNULL`, `TOP`, `GETDATE`, `+` concatenation and case-insensitive collations are the usual suspects.
 
 **How much stored SQL is typical?** It varies enormously. Discovery's Query B grid is the only reliable estimate for your estate.
+
+---
+
+## Template to copy: the cutover runbook
+
+Suggested file name `oracle-to-db2-runbook.xlsx`, one row per step in the order of section 3:
+
+| Column | Content |
+|---|---|
+| Step | For example "Reset sequences above MAX + margin" |
+| Owner | Role, not name |
+| Rehearsal 1 / 2 / 3 duration | Measured, in minutes |
+| Planned start on the night | From rehearsal three |
+| Evidence | Query output or screenshot file name |
+| Go/no-go point | Yes on the steps after which going back costs more than a connection change |
+
+Add a second sheet with the reconciliation queries of section 11 and two result columns, ORACLE and DB2, with a difference column that must read zero before sign-off.
 
 ---
 

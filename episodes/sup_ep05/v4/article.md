@@ -44,7 +44,7 @@ Deferred enhancements were out of scope, on a separate backlog with its own owne
 | Steady-state support lead | 5 | 5 | 10 | 20 |
 | **Total** | **70** | **70** | **35** | **175** |
 
-An illustrative budget, not a quote or benchmark. The shape matters more than the total: the reporting lead peaks around month-end; the build team ramps down after it; the steady-state lead is there from day one at half time and full time for the last fortnight. The data migration lead stayed for the first fortnight because migrated-data questions arrive fastest then, and only the person who wrote the mappings can answer them in minutes.
+An illustrative budget, not a quote or benchmark. The shape matters more than the total: the reporting lead peaks in weeks three and four, when the rehearsal and the second dry run do the heavy work, so the real month-end in week five needs only part of their time; the build team ramps down after it; the steady-state lead is there from day one at half time and full time for the last fortnight. The data migration lead stayed for the first fortnight because migrated-data questions arrive fastest then, and only the person who wrote the mappings can answer them in minutes.
 
 ## Two checks a day
 
@@ -54,7 +54,7 @@ Hospitals do not stop at five, so the plan had two checks.
 
 | Check | Green | Red |
 |---|---|---|
-| Interface error rate, per interface | At or under 0.5% | Over 0.5%, or any error on a sequential queue |
+| Interface error rate, per interface | At or under 0.5% (under 0.1% green, 0.1% to 0.5% amber, as in the design article; amber with a pattern is still a ticket) | Over 0.5%, or any error on a sequential queue |
 | Scheduled jobs, including maintenance generation | All ran | Any failed or did not run |
 | Counts against the cutover baseline | All movement explained | Any unexplained movement |
 | Power BI scheduled refresh | Succeeded | Failed or disabled |
@@ -241,7 +241,7 @@ Know your organisation's own clock and make the plan follow it:
 - **24/7 estates (as here):** two checks a day, and a night-shift contact on the rota.
 - **Schools and colleges:** treat the first week of term, not the Go-Live date, as week one.
 - **Leisure and visitor sites:** run the morning check before opening, for example at 06:00, so inspections have synced before the gates open.
-- **Moving from IBM Maximo 7.6.1.x:** IBM's base support ended on 30 September 2025, so plan the old system's read-only period and support end as part of the same timeline.
+- **Moving from IBM Maximo 7.6.1.x:** IBM's base support ended on 30 September 2025 and the one-year paid Extended Support ended in September 2026; Sustained Support brings no new fixes. Plan the old system's read-only period and the end of its support contract as part of the same timeline.
 
 ## Checklist
 
@@ -254,6 +254,10 @@ Know your organisation's own clock and make the plan follow it:
 - Behaviour checks on migrated data before and after Go-Live.
 - Month-end rehearsal in week three; three-way reconciliation rehearsed.
 - Exit on evidence, with an evidence pack and owned known issues.
+
+## Downloadable template idea
+
+**Six-week hypercare workbook:** the effort budget by role and fortnight (totals calculate); a weekly metrics tab with the five series from "Six weeks in numbers" that draws the trend charts and marks the 0.5% line; the day-in-week-one timetable; the behaviour-check query with a results tab that flags differences over seven days; the known-issues register; and the exit evidence pack as a checklist with a link column for each item.
 
 ## Diagrams for the illustrator
 
@@ -269,6 +273,7 @@ Know your organisation's own clock and make the plan follow it:
 - Microsoft Learn, Dynamics 365 Implementation Guide, "Transition to support operations" (exit criteria examples): https://learn.microsoft.com/en-za/Dynamics365/guidance/implementation-guide/transition-to-support-operations
 - Panorama Consulting Group, "ERP Hypercare Checklist" (2026): https://www.panorama-consulting.com/erp-hypercare-checklist/
 - IBM, "End of support for Maximo Asset Management 7.6.1.x": https://www.ibm.com/support/pages/node/6570953
+- IBM, comparison of Extended and Sustained Support: https://www.ibm.com/support/pages/node/7008619
 
 All web sources accessed 20 to 22 December 2026.
 

@@ -1,11 +1,11 @@
 # What Good Level 1 to Level 3 Support Looks Like - narration
 
 Presenter: Ada (AI-generated presenter). Challenger lines use the placeholder voice 'Challenger' (no voice chosen).
-Words: 1864. Estimated runtime at 150 wpm incl. 20 s end card: 12:49.
+Words: 1891. Estimated runtime at 150 wpm incl. 20 s end card: 13:00.
 Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two', SCAITECHS as 'Sky Tecks', CAFM as 'CAF-M').
 
 
-## Part 1  (362 words, about 2.4 min)
+## Part 1  (377 words, about 2.5 min)
 
 ### 0. Hook
 **Ada:** This ticket cost twenty-two dollars to log.
@@ -23,7 +23,7 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 **Ada:** The reporting team checked the report, found nothing wrong with it, and sent it back.
 **Ada:** The desk asked the user again and passed it to the application team, who found nothing wrong with the screens.
 **Ada:** Someone raised a vendor ticket.
-**Ada:** And on day nine, an integration specialist finally looked at the finance interface.
+**Ada:** And on day nine, an integration specialist finally looked at the finance interface. The answer had been sitting on one screen all along. We'll get to which one.
 **Ada:** Industry benchmarks from MetricNet put rough prices on each stop, and the costs add up: an escalated ticket pays for every level it touched. About twenty-two dollars a ticket at the service desk, sixty-nine at desktop or level two, a hundred and four at level three, two hundred and twenty for field support, and about six hundred when a vendor handles it.
 **Ada:** These are general IT figures, not prices for your service. But the ratio is the point. Six handlings cost about eight hundred and eighty-five dollars. The right route, desk to specialist, costs about a hundred and twenty-five. Seven times less, and more than a week sooner.
 **Challenger:** So the answer is to send everything straight to level three?
@@ -83,7 +83,7 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 **Ada:** The recommendation was a closure check, and the queue's error count on the daily health check. That note is what turns support from a cost into an improvement.
 
 
-## Part 5  (374 words, about 2.5 min)
+## Part 5  (386 words, about 2.6 min)
 
 ### 5. Priorities and the vendor line
 **Ada:** Priorities should mean something, with examples everyone recognises. P1: production down, or no work reaching engineers. P2: a key deliverable failing on its due date. P3: limited impact, with a workaround. P4: cosmetic faults and questions.
@@ -92,7 +92,7 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 **Ada:** Then the vendor line: what your vendor promises, and what it doesn't.
 **Ada:** MRI's published service definition for Evolution lists response targets: a live call for critical cases, three hours for serious and six hours for normal. It says plainly that these are response times, not resolution goals. Your own priorities and promises have to allow for that.
 **Ada:** Know the vendor's escalation route before you need it, too. MRI's runs from the helpdesk to a team leader, then a support director, then your account manager.
-**Ada:** For Maximo seven point six point one, IBM's regular base support ended on the thirtieth of September twenty twenty-five. Paid extended and sustained support exist, but only from release seven point six point one point three. Below that, more of level three lands on your own team.
+**Ada:** For Maximo seven point six point one, IBM's regular base support ended on the thirtieth of September twenty twenty-five. The one paid extension year ended in September twenty twenty-six. What remains is sustained support, from release seven point six point one point three, and it brings no new fixes. So more of level three lands on your own team.
 
 ### 6. Measuring support that works
 **Ada:** Ticket counts alone say very little. Measure these four instead.

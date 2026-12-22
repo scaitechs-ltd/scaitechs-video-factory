@@ -253,6 +253,15 @@ Users don't need a tour of the new configuration. They need three things per pro
 - [ ] In-flight strategy per process; step mapping table; drain list sent two weeks ahead
 - [ ] In-flight reconciliation to zero, kept as evidence
 
+## Take-away template: the intent card pack
+
+Suggested contents (we plan to publish blank copies on our website):
+
+- **Intent card (one page, Word):** process name, trigger, decision, who decides (with thresholds), by when (with escalation), evidence and retention, process owner signature and date. No product words allowed.
+- **Discovery sheet (Excel):** the outputs of queries 2.1 to 2.6, with columns for traffic last year, unused nodes and roles that resolve to absent people.
+- **Status mapping sheet:** Maximo internal value, site synonyms, observed transitions, target status, notes for statuses that mean two things.
+- **Step mapping and in-flight sheet:** each node where records wait, target step, and the reconciliation totals (drained, mapped, restarted, unaccounted), which must end at zero unaccounted.
+
 ## Disclaimer
 
 General information only, not professional advice. Examples and numbers are synthetic. SQL is illustrative: confirm table and column names for your Maximo release and test on a copy. MRI Evolution capabilities vary by release and licence; check with the vendor. SCAITECHS LTD is not affiliated with MRI Software or IBM, and accepts no responsibility for errors in calculations, information or advice in this article, or for decisions based on it.

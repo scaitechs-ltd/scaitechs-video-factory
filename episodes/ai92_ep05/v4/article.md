@@ -260,7 +260,7 @@ Every fix goes through Maximo's own applications. **Never direct database update
 
 The pilot asks its five questions weekly and logs each recommendation with the engineer's response: **accept, adjust or reject, with a reason** ("meter stale", "wrong failure mode", "unclear"). Measure acceptance, not usage. A rejection with a reason points straight back at the data work still owed.
 
-**Illustrative outcome, critical pumps at Demo North:** current run-hour meter 61% → 92%; fully coded corrective work 49% → 83%; pumps with no station 87 → 0.
+**Illustrative outcome, critical pumps at Demo North:** current run-hour meter 81% → 96%; fully coded corrective work 49% → 83%; pumps with no station 87 → 0.
 
 ## Run it in a week
 
@@ -273,6 +273,25 @@ The pilot asks its five questions weekly and logs each recommendation with the e
 | Friday | Scorecard; pilot site agreed |
 
 One analyst and a reporting replica are enough. The expensive part is the meeting where a site manager first sees a red row. Book it early, and bring the list of named pumps, not just the colour.
+
+## Checklist
+
+- [ ] Five business questions agreed before any query
+- [ ] Scope query (Query 1) shared with everyone who will read the results
+- [ ] Both meter paths profiled: METERREADING and MEASUREMENT
+- [ ] DB2 date arithmetic kept on one side (no timestamp subtraction)
+- [ ] Holes longer than 30 days listed, sorted by station
+- [ ] Meters with two feeds found; one source agreed per meter
+- [ ] Failure coding measured with catch-all codes removed
+- [ ] Pumps with no station above them listed by name
+- [ ] Ten free-text checks identified for inspection forms
+- [ ] Failure mode spreadsheets listed, with owners and column mapping
+- [ ] Scorecard weights and pass marks fixed before results are shown
+- [ ] Clean-up scoped by criticality, done through Maximo applications only
+
+## Template to download
+
+**Pump readiness scorecard (spreadsheet).** The six dimensions with weights and green/amber/red thresholds already filled in from this guide; one row per site; cells that colour themselves from the query results you paste in; and a tab per query with the DB2, ORACLE and SQL SERVER forms side by side. Add a "named exceptions" tab (for example the pumps with no station) so the site-manager meeting starts from a list, not a colour.
 
 ## Diagrams for the illustrator
 

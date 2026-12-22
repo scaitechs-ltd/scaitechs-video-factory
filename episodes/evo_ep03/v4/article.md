@@ -238,6 +238,24 @@ Currency moved most, simply because closing a job now asked the question.
 - [ ] Replacement at the point of work configured and tested
 - [ ] Five monthly checks running; trust score published
 
+## Template you can build in ten minutes: the register trust scorecard
+
+| Tab | Columns |
+|---|---|
+| Attribute matrix | Class, criticality colour, mandatory fields (classification, location, description, status, barcode, serial, install date, condition + date, replacement cost, life, quantity) as Y/N |
+| Barcode blocks | Team, first number, last number, issued on, returned unused |
+| Sample walk | Date, asset code, found as recorded / not found / found but not listed, note |
+| Trust numbers | Month, completeness %, accuracy %, consistency %, currency %, sample size |
+
+The margin on the sample walk is one formula. With the accuracy in `B2` (for example 0.85) and the sample size in `C2` (for example 40): `=1.96*SQRT(B2*(1-B2)/C2)` gives 0.11, so you quote 85% ± 11 points. Put it next to every accuracy figure you publish.
+
+## Related guides in this series
+
+- Before this: *A Location Hierarchy in MRI Evolution That Survives Re-Tender*
+- Next: *Planned Maintenance in MRI Evolution: Three Layers, One Control Total*
+- See also: *Mobile Working With MRI Evo GO: The Field Basics*
+- See also: *Case Study: 300 Sites Into MRI Evolution in Twelve Weeks*
+
 ## Diagrams for the illustrator
 
 1. **Ghost plinth.** An empty concrete plinth with bolt holes, a job card "Service AHU-07" and a red stamp "removed 2 years ago".
@@ -251,6 +269,8 @@ Currency moved most, simply because closing a job now asked the question.
 
 - SFG20 State of FM 2026 report, as reported by Government Business: https://governmentbusiness.co.uk/node/30944
 - SFG20, "What is SFG20": https://www.sfg20.co.uk/what-is-sfg20
+- SFG20 home page (1,500+ schedules; 200+ schedule updates a year), checked 22 December 2026: https://sfg20.co.uk/
+- FM Business Daily, SFG20 State of FM 2026 survey findings (15% fully accurate; 38% no schedule or unknown; about 70% vs 60% accuracy), April 2026: https://news.fmbusinessdaily.com/2026/04/less-than-2-in-5-fm-professionals-have-100-accurate-asset-registers-reveals-new-survey/
 - SFG20 x MRI webinar, "Driving Smarter Maintenance Through MRI and SFG20 Integration": https://www.sfg20.co.uk/dpp/webinar/mri
 - GOV.UK, Facilities Management Standard 002: Asset Data (GovS 004): https://www.gov.uk/government/publications/facilities-management-standards-for-govs-004-property/facilities-management-standard-002-asset-data
 - MRI Software, "MRI Evolution v7 – Your key to a connected ecosystem", 31 March 2026: https://www.mrisoftware.com/ae/blog/mri-evolution-v7-your-key-to-a-connected-ecosystem/

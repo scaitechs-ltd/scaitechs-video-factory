@@ -266,7 +266,7 @@ Keep an inventory of agents and keys, each with an owner, reviewed every quarter
 [[KT kinetic | id=S38 | layout=kt_block | text="Over-trust is a risk too." | motion="words punch" | family=drawn]]
 And human-agent trust exploitation: people approving whatever the agent proposes, because it's usually right.
 [[T08 metric | id=S38b | layout=metric_cards | text="Approval time per draft" | motion="counter drops from 40 s to 3 s over two weeks; amber warning chip 'review or reflex?'" | illustrative=true | beats=1.0;2.5 | sfx=tick | family=drawn]]
-Watch the time people take per approval. When it falls from forty seconds to three, they've stopped reviewing.
+Watch the time people take per approval. When it falls from forty seconds to four, they've stopped reviewing.
 [[+ step=2 | motion="warning chip pulses"]]
 That's a design signal, and the next video shows how one team fixed it.
 [[PH photo | id=P05 | layout=photo_band | text="Start before the upgrade" | photo="Old server cabinet in a small comms room, cables neat, no logos" | kw="comms room server cabinet" | src="Pexels, Pixabay or Unsplash" | motion="Ken Burns 100 to 107%, slow drift" | family=photo | fallback="Drawn illustration in episode style: Start before the upgrade"]]

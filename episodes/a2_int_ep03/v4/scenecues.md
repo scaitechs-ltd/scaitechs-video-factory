@@ -180,7 +180,7 @@ Files need the same care. Move them with secure file transfer and key-based logi
 [[T09 chart | id=S29d | family=drawn | layout=chart_stack | text="Keys by last use (weekly report)" | motion="stacked bars by key age band; a 'not used in 90 days' segment glows amber; a revoke icon drops on it" | illustrative=true | tag="Synthetic example" | beats=1.0;2.5;4.0]]
 Finally, make the audit trail answer one question in minutes: who did what, with which key? Every change made through an integration is stamped with the integration user, which is another reason never to share one. Add message tracking on the interfaces that matter, keep gateway logs for as long as your policy requires, and run a weekly report of keys by last use.
 [[V1 slide | id=V06 | family=slide | layout=v1_boxes | text="Ninety days unused: revoke" | boxes="22 used this week; 6 used 8 to 30 days ago; 3 used 31 to 90 days ago; 4 unused over 90 days: revoke" | highlight="4 unused over 90 days: revoke" | motion="four boxes slide in as a row of bins; the last box turns amber and a revoke stamp drops on it" | beats=0.5;1.3;2.1;2.9]]
-A key unused for ninety days is a key to revoke.
+A key unused for ninety days is a key to revoke. In the synthetic estate, the first report showed twenty-two keys used that week, and four untouched for more than ninety days. All four were revoked after a call to their owners. Nothing broke.
 [[KT kinetic | id=S29e | family=drawn | layout=kt_center | text="Who did what, with which key?" | motion="three words punch in, the question mark lingers violet"]]
 If you can't answer that in minutes, the audit will answer it for you.
 

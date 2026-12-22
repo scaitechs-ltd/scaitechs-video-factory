@@ -25,7 +25,7 @@ All organisations and numbers are synthetic. MRI Software is not affiliated with
 
 ### 1.1 The support position
 
-IBM ended regular base support for Maximo Asset Management 7.6.1.x on 30 September 2025. It offered one year of Extended Support and up to five years of Sustained Support. Extended Support was open only to customers on **7.6.1.3 or later**, current on subscription and support, with an upgrade roadmap, and IBM's community notice gives its end as 30 September 2026: that year is now over. What remains is Sustained Support, which public end-of-life trackers date to 30 September 2030 at the latest and which, as usually described, covers usage questions and existing fixes rather than new ones. IBM's own page gives no calendar end date, so confirm your terms with IBM. For planning, assume a source system that will receive no new fixes during dual running, and keep dual running short.
+IBM ended regular base support for Maximo Asset Management 7.6.1.x on 30 September 2025. It offered, for purchase, one year of Extended Support (to 30 September 2026, a year that is now over) and up to five years of Sustained Support. IBM's announcement lists the eligibility conditions for these options together: current on subscription and support, on **7.6.1.3 or later**, and preparing an upgrade roadmap. IBM's lifecycle page gives 30 September 2030 as the last date of any support. Sustained Support covers usage questions and existing fixes, with no new defect or security fixes. Confirm your own terms with IBM. For planning, assume a source system that will receive no new fixes during dual running, and keep dual running short.
 
 IBM's recommended path is Maximo Application Suite, not a CAFM product. Moving to MRI Evolution is therefore a strategic choice, usually made because the organisation's work is facilities work: buildings, help-desk calls, planned maintenance contracts and service levels, rather than heavy engineering asset management. That choice is legitimate. It also means nobody will hand you an upgrade script.
 
@@ -166,7 +166,9 @@ FROM poline pl JOIN po p ON p.ponum = pl.ponum AND p.siteid = pl.siteid AND p.re
 WHERE p.historyflag = 0 AND pl.gldebitacct IS NOT NULL GROUP BY pl.gldebitacct;
 ```
 
-The GL list is usually far shorter than the chart of accounts. Map what is used, not what exists.
+The GL list is usually far shorter than the chart of accounts. In the synthetic estate, 4,000 accounts sat in the chart, but open work and open order lines used just 310: three hundred decisions for finance, not four thousand, and two afternoons with the right person instead of a month of mapping. Map what is used, not what exists.
+
+The fault-coding count is just as telling. If most open work has no failure class, fault-code mapping is a design job, not a data job, and the new system's reactive-work reports start from zero.
 
 ### 5.4 The forgotten objects
 
@@ -181,6 +183,36 @@ FROM doclinks GROUP BY ownertable;
 ```
 
 `DOCLINKS` counts links, not files or gigabytes. Measure the file store separately and count broken links now; they are cheaper to find before the load than during it.
+
+### 5.5 Source health: records that will be rejected anyway
+
+Every row these queries return is a record that will fail at load. Finding it in week two costs minutes; finding it in dry run three costs a night.
+
+```sql
+-- Locations whose parent does not exist in the same site and system
+SELECT 'ORPHAN LOCATION' AS finding, h.siteid, h.systemid, h.location, h.parent
+FROM lochierarchy h
+WHERE h.parent IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM locations p WHERE p.location = h.parent AND p.siteid = h.siteid);
+
+-- Assets pointing at a location that no longer exists
+SELECT 'ASSET ON MISSING LOCATION' AS finding, a.siteid, a.assetnum, a.location
+FROM asset a
+WHERE a.location IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM locations l WHERE l.location = a.location AND l.siteid = a.siteid);
+
+-- Open work on inactive sites
+SELECT 'OPEN WORK ON INACTIVE SITE' AS finding, w.siteid, COUNT(*) AS open_work_orders
+FROM workorder w JOIN site s ON s.siteid = w.siteid
+WHERE w.historyflag = 0 AND w.istask = 0 AND s.active = 0
+GROUP BY w.siteid;
+```
+
+Hand each list to the owner of the object. Then put names against the data: a data owner per object (finance and the help desk included), a records manager for the archive and a migration lead who owns the ledger. Without owners, every query in this section is just an interesting spreadsheet.
+
+### 5.6 Template to download: the profiling workbook
+
+A one-workbook starting kit that turns these queries into a first workshop pack: one tab per query (5.1 to 5.5) with the SQL, a paste area for results and a "finding / owner / decision" column; a location-role tab (one row per location: proposed role, estates owner's decision, date); and a support-position tab (fix-pack level, support option, end date confirmed with IBM, dual-running months). Fill it on a read-only copy in one afternoon and bring it to the first mapping workshop.
 
 ## 6. The shape of the programme
 
@@ -219,7 +251,7 @@ FROM doclinks GROUP BY ownertable;
 - [ ] Strategic decision recorded: replacement, not upgrade, and why.
 - [ ] IBM support position for the dual-running period confirmed (fix-pack level checked).
 - [ ] Data owners named per object, including finance and help desk.
-- [ ] Profiling queries run on a read-only copy; results shared.
+- [ ] Profiling queries (5.1 to 5.5) run on a read-only copy; results shared with an owner per finding.
 - [ ] Location target-role rule agreed (building, floor, space, asset group, reference, schedule).
 - [ ] Target discovery work package opened: templates, mandatory fields, validation, exports.
 - [ ] SFG20 licence and integration route confirmed.
@@ -229,7 +261,8 @@ FROM doclinks GROUP BY ownertable;
 
 - IBM Support, end of support for Maximo Asset Management 7.6.1.x: https://www.ibm.com/support/pages/node/6570953
 - IBM Community, notice of Maximo 7.6.x base and extended support end dates: https://community.ibm.com/community/user/discussion/important-update-for-ibm-maximo-users
-- endoflife.ai, IBM Maximo Asset Management 7.6.1 support status (Sustained Support to 30 September 2030): https://endoflife.ai/ibm-maximo-asset-management/7.6.1
+- IBM Support, Maximo Asset Management 7.6.1.x lifecycle entry (end of support 30 September 2025; last date for Extended or Sustained Support 30 September 2030): https://www.ibm.com/support/pages/node/6573081
+- IBM Support, "IBM Sustained Support" (existing fixes; no new defect or security fixes): https://www.ibm.com/support/pages/node/7008619
 - MRI Software, "MRI Evolution v7 – Your key to a connected ecosystem" (31 March 2026): https://www.mrisoftware.com/ae/blog/mri-evolution-v7-your-key-to-a-connected-ecosystem/
 - MRI Evolution, G-Cloud 15 service definition (January 2026): https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/709203/231765895062207-service-definition-document-2026-01-27-1906.pdf
 - SFG20 and MRI, "Driving Smarter Maintenance Through MRI and SFG20 Integration": https://www.sfg20.co.uk/dpp/webinar/mri

@@ -26,7 +26,7 @@ Reliability Strategies starts from an IBM library of asset types. Each has failu
 
 ## What 9.2 added
 
-IBM released Reliability Strategies 9.2 on 25 June 2026, alongside the suite. IBM's 9.2 product overview, as summarised in our earlier research and confirmed in part by the lab, lists:
+IBM released Reliability Strategies 9.2 on 25 June 2026, alongside the suite. IBM's "New in Maximo 9.2" brochure for Reliability Strategies lists:
 
 1. **Strategies on locations**, with implementation tracked against them.
 2. **Job plans, PMs and master PMs** created, managed and linked directly from mitigation activities.
@@ -148,7 +148,7 @@ In the lab's station, duty pumps run about 20 hours a day and the standby about 
 | Duty B | 20 | Monthly | Right |
 | Standby | 2 | Monthly | ~10× too often by running hours |
 
-The library itself suggests one to two years for the standby duty. Give standby units their own PM or strategy, and keep duty and standby roles visible in the location hierarchy so the next engineer can see why. Across a few hundred stations, that is a large number of wasted visits.
+The library itself suggests one to two years for the standby duty. Give standby units their own PM or strategy, and keep duty and standby roles visible in the location hierarchy so the next engineer can see why. The arithmetic is simple: a dozen standby pumps on a monthly PM means about 144 visits a year, where a one-to-two-year interval needs 6 to 12. Across a few hundred stations, that is a large number of wasted visits.
 
 **Meter-based PMs** on run hours would solve it automatically, but only if the run-hour meter is read reliably. A meter-based PM on a silent meter never fires. Check the meter (staleness and gaps) before trusting the trigger.
 
@@ -225,6 +225,10 @@ Evidence of protection is a completed work order with a reading in range, not a 
 - [ ] Security groups and cross-site access designed
 - [ ] "Coverage" defined for the implementation dashboard
 
+## Template to download
+
+**Failure-mode cut sheet (spreadsheet).** One row per library failure mode: component, mechanism, influence, applies (yes/no), reason if removed, severity, occurrence, detectability, RPN (calculated), band, a "severity 9 or 10" flag that overrides the band, mitigation activity, final RPN, and the evidence for the occurrence score (failure-coded work orders found). A second tab is the duty/standby interval check: run hours per day, PM interval, run hours between visits. Auditors ask "why was this mode removed?"; this sheet answers it.
+
 ## Diagrams for the illustrator
 
 1. **Hero: exploded pump.** A blueprint pump explodes into 119 tiles, which fall into three RPN bands; four tiles (oil, bearings, seal, impeller) stay lit.
@@ -236,6 +240,7 @@ Evidence of protection is a completed work order with a reading in range, not a 
 ## Sources
 
 - IBM Support, Reliability Strategies component GA release 9.2 (25 Jun 2026): https://www.ibm.com/support/pages/node/7277894
+- IBM, "New in Maximo 9.2" brochure, Reliability Strategies (locations, job plans and PMs from mitigation activities, implementation dashboard): https://www.ibm.com/downloads/documents/us-en/10a99803c82fdae0
 - M. Chihaoui, "Maximo Reliability Strategies end to end", IBM Community (5 Nov 2026, updated 14 Dec 2026; practitioner lab): https://community.ibm.com/community/user/blogs/mohamed-chihaoui/2026/11/04/maximo-reliability-strategies-end-to-end
 - IBM Docs, Maximo AI Service (fmea template, models): https://www.ibm.com/docs/SSRHPA_cd/appsuite/admin/c_ctr_ai_integrattion_manage.html
 - IBM, "Introducing Maximo Application Suite 9.2" (25 Jun 2026): https://www.ibm.com/new/announcements/introducing-maximo-application-suite-9-2

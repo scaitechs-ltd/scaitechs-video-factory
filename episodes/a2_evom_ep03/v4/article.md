@@ -2,9 +2,11 @@
 
 *Maximo to MRI Evolution migration series · Flavio Negri, SCAITECHS LTD*
 
-A hotel group ran four city hotels on one Maximo system, one site per hotel. Each site had, sensibly, a location called `PLANT-01` for its main plant room. The first mapping draft used the location code as the legacy reference in MRI Evolution. When the second wave loaded, the four plant rooms collapsed into one, under whichever hotel loaded first. Boilers from four cities now sat in a single room. Planned maintenance for all four followed them. A technician in one city was about to be sent, on paper, to service a chiller three hundred miles away.
+A hotel group ran four city hotels on one Maximo system, one site per hotel. Each site had, sensibly, a location called `PLANT-01` for its main plant room. The first mapping draft used the location code as the legacy reference in MRI Evolution. When the wave that loads buildings and spaces ran, the four plant rooms collapsed into one, under whichever hotel loaded first. Boilers from four cities now sat in a single room. Planned maintenance for all four followed them. A technician in one city was about to be sent, on paper, to service a chiller three hundred miles away.
 
 Nothing was wrong with the data. The **key** was wrong. Maximo locations are unique within a site, not across sites, and the mapping had forgotten that.
+
+It was not a technician who found it. It was a dull check run after the wave: locations per building, source against target. Three hotels were each one plant room short and one hotel had four. A ten-minute fix in a dry run instead of a Go-Live incident.
 
 This article covers the two layers of mapping, keys and traceability, the object-by-object matrix including the UK FM objects (help-desk calls, cost codes, fault codes, SFG20 schedules, meter readings), reshaping a Maximo location hierarchy into buildings, and the load order that stops a record arriving before the record it points to.
 
@@ -84,7 +86,7 @@ ORDER BY sites_using_code DESC;
 | Assets, `ASSETSPEC` | Assets and attributes | Pivot specification rows to attribute columns |
 | Classifications | Asset types, categories, attributes | Most debated list; SFG20 may supply it (section 6) |
 | Crafts, skills, labour, persons | Trades, engineers, resources | Leavers only if referenced by open work |
-| Companies | Suppliers, manufacturers, clients | De-duplicate across organisations |
+| Companies | Suppliers, manufacturers, contractors | De-duplicate across organisations |
 | `GLACCOUNT`, GL components | Cost codes, cost centres | Value map owned by finance; only accounts in use |
 | `FAILURECODE`, `FAILURELIST` | Fault and problem codes | Hierarchy flattening (section 7) |
 | `TICKET` class `SR` | Help-desk calls | Original logged dates and targets preserved |
@@ -119,6 +121,24 @@ FROM anc WHERE rn = 1;
 
 Then produce the exception list the estates owner reviews: locations with no building ancestor, locations under more than one building in different systems, and buildings with no floors. Do not fix these in code; fix them in the role table, with the owner's name against each decision.
 
+Expect the list to be long the first time. In a synthetic estate of 2,000 locations, the first run flagged 160 with no building above them: rooftop plant, car parks, external lighting. Most became assets or spaces under the nearest real building; a handful became new buildings.
+
+```sql
+-- Exception list 1: in-scope locations with no building ancestor
+SELECT l.siteid, l.location, l.description, r.role
+FROM stg.location_in_scope l
+LEFT JOIN map.location_role r ON r.siteid = l.siteid AND r.location = l.location
+WHERE COALESCE(r.role, '') <> 'BUILDING'
+  AND NOT EXISTS (SELECT 1
+                  FROM src.locancestor a
+                  JOIN map.location_role b ON b.siteid = a.siteid AND b.location = a.ancestor
+                                          AND b.role = 'BUILDING'
+                  WHERE a.siteid = l.siteid AND a.location = l.location
+                    AND a.systemid = @primary_system);
+```
+
+Once a record carries its legacy reference in MRI Evolution, lock that field. After Go-Live it is the only thread back to Maximo and to the archive.
+
 ## 5. Classifications and attributes
 
 Maximo stores specification values as rows in `ASSETSPEC` (one row per asset and attribute). Target templates usually want columns. Pivot only the attributes in the approved attribute map:
@@ -133,7 +153,30 @@ JOIN stg.asset_in_scope a ON a.siteid = s.siteid AND a.assetnum = s.assetnum
 GROUP BY s.siteid, s.assetnum;
 ```
 
-Bring coverage numbers to the classification workshop: for each Maximo class, how many in-scope assets use it and how many of its attributes are actually populated. Forty classes with three assets each are a sign to merge; an attribute filled on 4% of assets is a sign to drop.
+Bring coverage numbers to the classification workshop: for each Maximo class, how many in-scope assets use it and how many of its attributes are actually populated. In a synthetic estate, forty classes held fewer than five assets each while twelve classes held 80% of all assets, and one attribute was filled on 4% of assets. Forty tiny classes are a sign to merge; an attribute nobody fills is a sign to drop.
+
+```sql
+-- Coverage per class and attribute, in-scope assets only
+SELECT c.classificationid, s.assetattrid,
+       COUNT(DISTINCT a.assetnum + '|' + a.siteid) AS assets_in_class,
+       SUM(CASE WHEN s.numvalue IS NOT NULL OR NULLIF(LTRIM(s.alnvalue), '') IS NOT NULL
+                THEN 1 ELSE 0 END) AS values_filled
+FROM stg.asset_in_scope a
+JOIN src.classstructure c ON c.classstructureid = a.classstructureid
+LEFT JOIN src.assetspec s ON s.siteid = a.siteid AND s.assetnum = a.assetnum
+GROUP BY c.classificationid, s.assetattrid
+ORDER BY assets_in_class, c.classificationid;
+
+-- Numeric attributes held as text (e.g. '15 kW'): these fail a numeric template column
+SELECT s.assetattrid, s.alnvalue, COUNT(*) AS rows_affected
+FROM src.assetspec s
+JOIN src.assetattribute aa ON aa.assetattrid = s.assetattrid AND aa.orgid = s.orgid
+WHERE aa.datatype = 'NUMERIC' AND s.numvalue IS NULL
+  AND s.alnvalue IS NOT NULL AND TRY_CAST(s.alnvalue AS decimal(18,4)) IS NULL
+GROUP BY s.assetattrid, s.alnvalue;
+```
+
+`ASSETATTRIBUTE` is defined per organisation in a standard installation; confirm its key columns on your release before running the second query.
 
 ## 6. SFG20 and the load order
 
@@ -179,7 +222,16 @@ ORDER BY open_wos DESC;
 
 **Cost codes.** Map only GL accounts used by in-scope records (open work, open PO lines, open invoices, stock). Finance owns the map. Closed or invalid accounts on open records are a conflict for the scope register, not something to default.
 
-**Meters.** Migrate active meters on migrated assets and the latest reading per meter, with its date. Reading history goes to the archive. Usage-based PPM in the target needs the latest reading to schedule correctly.
+**Meters.** Migrate active meters on migrated assets and the latest reading per meter, with its date. Reading history goes to the archive. Usage-based PPM in the target needs the latest reading to schedule correctly, or it schedules from zero.
+
+```sql
+SELECT am.siteid, am.assetnum, am.metername, m.metertype,
+       am.lastreading, am.lastreadingdate
+FROM src.assetmeter am
+JOIN src.meter m ON m.metername = am.metername
+JOIN stg.asset_in_scope a ON a.siteid = am.siteid AND a.assetnum = am.assetnum
+WHERE am.active = 1;
+```
 
 **Open help-desk calls.** Map calls with their original reported date, target dates and priority. Load them last, after the buildings, assets, trades and fault codes they reference.
 
@@ -189,13 +241,15 @@ ORDER BY open_wos DESC;
 |---|---|---|---|
 | 1 | Reference values: statuses, priorities, units, cost codes, fault codes | — | Every value map target exists in the environment |
 | 2 | Trades, skills, asset types and attributes (or SFG20 classifications via API) | 1 | Every mapped asset type exists |
-| 3 | Suppliers, manufacturers, clients, people | 1 | No duplicate supplier legacy keys |
+| 3 | Suppliers, manufacturers, contractors, people | 1 | No duplicate supplier legacy keys |
 | 4 | Buildings, then floors, then spaces | 1, 3 | Counts per building and level equal to plan |
 | 5 | Assets, attributes, meters, latest readings | 2, 4 | Every asset placed; no placeholder building |
 | 6 | Parts and stock; PPM instructions and schedules | 2, 3, 5 | Schedule count and frequency per SFG20 reference |
 | 7 | Open calls, open tasks, purchase orders, invoices | All | Ledger closes; no orphan references |
 
 Never start a wave until the previous wave's check passes. In a synthetic dry run, wave 5 failed on 214 assets whose building had been rejected in wave 4 for an address format error. Starting wave 6 anyway would have produced 1,100 schedules on missing assets. Stopping cost an afternoon.
+
+Time every wave on every dry run. In the same programme, reference data took about twenty minutes, buildings an hour, assets four hours and open transactions most of a night. Those timings become the cut-over plan, and the slowest wave tells you where tuning pays.
 
 *Illustrator: a Gantt chart of seven waves. Wave 5 turns red with "214 assets: building rejected in wave 4"; an arrow loops back to wave 4; waves 6 and 7 slide right by half a day; the end date barely moves.*
 
@@ -217,7 +271,12 @@ Never start a wave until the previous wave's check passes. In a synthetic dry ru
 - [ ] Attribute coverage measured per class before the workshop.
 - [ ] SFG20 route decided per list; no double loading.
 - [ ] Fault-code, cost-code, meter and open-call mappings signed.
-- [ ] Seven-wave plan with a check between waves.
+- [ ] Seven-wave plan with a check between waves; wave timings recorded per dry run.
+- [ ] Legacy-reference field locked against editing after Go-Live.
+
+## 11. Template to download: the mapping workbook
+
+One workbook per programme: a key tab (object, uniqueness level, legacy-reference format, duplicate-check result); a structural-mapping tab (one row per target field: source object and field, transformation, mandatory yes/no); one value-map tab per list (source value, target value, version, approved by, date), exported straight into `map.value_map`; a location-role tab; and a wave plan (wave, objects, check, owner, timing per dry run).
 
 ## Sources (public pages)
 

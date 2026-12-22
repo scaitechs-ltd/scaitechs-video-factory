@@ -66,6 +66,8 @@ On one side, IBM's own suite, where Cognos is the reporting platform that comes 
 **[CHALLENGER]:** So which one wins?
 [[KT kinetic | id=S12 | family=photo | text="It depends. Measurably." | motion="words punch in on the spoken word; accent underline draws" | sfx=tick | stock="It depends. Measurably." | fallback="v3 drawn illustration of the same subject in line art, accent colour, slow push-in" | layout_hint="kt_plate: words over a real stock photo plate, slow Ken Burns" | est="2:01.8-2:05.4 (4 s)"]]
 **MEI:** That depends on numbers you can collect this month.
+[[T03 pip | id=S12b | family=slide | pip=Mei | text="One line decides it" | main="version-1-style slide: one line of arithmetic, capacity quote divided by fourteen equals the break-even number of readers, with a question mark over the reader count" | motion="presenter picture-in-picture lower right; main panel animates" | beats=1.0;2.0;3.0;4.0 | est="2:05.4-2:14.6 (9 s)"]]
+And by the end, you'll have a one-line test that tells you at how many readers a capacity licence beats paying per person.
 
 ---
 

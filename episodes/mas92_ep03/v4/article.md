@@ -67,6 +67,39 @@ IBM's command-line tool runs the installation as a pipeline inside the cluster (
 
 **Diagram for the illustrator (ladder):** a vertical ladder of seven rungs, lit from the bottom. Rung 6, "Activate Manage", is red with a "point of no return" flag.
 
+### Copy-ready checks for the restored copy
+
+Run these read-only checks on each restored copy before activation. They work on DB2 and ORACLE (column names from Maximo 7.6.1; confirm them on your system).
+
+```sql
+-- 1. Version marker: IBM's CLI migration example reads it to confirm a version 7 database
+SELECT varname, varvalue FROM maxvars WHERE varname = 'MAXUPG';
+
+-- 2. Pending database configuration: every query should return zero rows
+SELECT objectname, changed FROM maxobjectcfg WHERE changed <> 'N';
+SELECT objectname, attributename, changed FROM maxattributecfg WHERE changed <> 'N';
+SELECT name, changed FROM maxsysindexes WHERE changed <> 'N';
+
+-- 3. Custom Java classes to rebuild and test on Java 25
+SELECT 'OBJECT' AS kind, objectname AS item, classname FROM maxobject
+ WHERE classname IS NOT NULL AND classname NOT LIKE 'psdi.%' AND classname NOT LIKE 'com.ibm.%'
+UNION ALL
+SELECT 'ATTRIBUTE', objectname || '.' || attributename, classname FROM maxattribute
+ WHERE classname IS NOT NULL AND classname NOT LIKE 'psdi.%' AND classname NOT LIKE 'com.ibm.%'
+UNION ALL
+SELECT 'CRONTASK', crontaskname, classname FROM crontaskdef
+ WHERE classname NOT LIKE 'psdi.%' AND classname NOT LIKE 'com.ibm.%';
+
+-- 4. Automation scripts by language (each family gets its own test pass)
+SELECT scriptlanguage, COUNT(*) AS scripts FROM autoscript GROUP BY scriptlanguage;
+
+-- 5. Custom triggers to review before the upgrade scripts run
+-- DB2:    SELECT trigname, tabname, valid FROM syscat.triggers WHERE trigschema = CURRENT SCHEMA;
+-- ORACLE: SELECT trigger_name, table_name, status FROM user_triggers;
+```
+
+Save the output of every check with the rehearsal number. Integration processing classes and user exits sit in the integration framework tables and in the customisation archive; list those from the archive's source tree.
+
 ### Validate like a user
 
 | Operator view (necessary) | User view (sufficient) |
@@ -194,8 +227,6 @@ Staff the plan accordingly: one platform engineer can build the cluster; the cus
 
 ---
 
----
-
 ## 9. A rehearsal log template
 
 | Field | Rehearsal 1 | Rehearsal 2 | Rehearsal 3 |
@@ -239,6 +270,12 @@ The log turns three rehearsals into evidence a steering group can read.
 | Encryption keys regenerated and lost | Set keys explicitly before the first activation |
 | User provisioning broken after upgrade | Find callers of removed APIs in discovery |
 | Attached documents missing for two of three pods | ReadWriteMany storage or object storage, decided in design |
+
+---
+
+## Template to copy: rehearsal pack
+
+Keep one workbook per programme, suggested name `upgrade-rehearsal-pack.xlsx`, with three sheets: the rehearsal log from section 9, the pre-activation check results (one column per rehearsal, one row per check above), and the go-live night timetable from section 8 with measured durations. By rehearsal three, the timetable column is filled with real numbers rather than estimates, and the go/no-go decision maker signs the sheet.
 
 ---
 

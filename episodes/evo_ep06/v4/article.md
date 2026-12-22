@@ -220,6 +220,25 @@ All three share a cure: write the rule down, review it monthly, and talk it thro
 - [ ] Twenty-job hand check before every monthly report
 - [ ] Agora Assistant suggestions (if used) sampled weekly
 
+## Template you can build in ten minutes: the one-page clock and the twenty-job check
+
+| Section | Content |
+|---|---|
+| Per priority | Attend target, fix target, clock (24/7 or office hours, with times), calendar name |
+| Calendars | Nation (England and Wales, Scotland, Northern Ireland), holiday dates for the next two years, owner who updates them |
+| Pauses | Allowed reasons (no access, parts, client decision), who requests, who approves, approval deadline (1 hour) |
+| Basis | Target basis or closure basis; duplicates excluded by closure code |
+| Change rule | Two signatures; effective from the first of a month; new calls only |
+| Twenty-job check | Job, logged, fixed, approved pause minutes, hand-calculated clock minutes, system flag, agree (Y/N) |
+
+For the hand check, Excel's `NETWORKDAYS.INTL` with a holiday range does the day counting; add the part-days at each end by hand for the first few jobs, so the team understands the clock before it trusts a formula.
+
+## Related guides in this series
+
+- Before this: *Case Study: A University Moves Its Planned Maintenance Into MRI Evolution*
+- Next: *Mobile Working With MRI Evo GO: The Field Basics*
+- See also: *Client Portals With MRI Evolution Reach: Design for Trust*
+
 ## Diagrams for the illustrator
 
 1. **The leak timeline.** Friday 22:40 to Sunday 07:10 with a stopwatch that greys out during the 27-hour pause; counters for elapsed (32:30), paused (27:00) and clock (5:30).

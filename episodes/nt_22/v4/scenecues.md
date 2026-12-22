@@ -174,19 +174,19 @@ Report compliance by colour. Red on its own line, with a named owner, and never 
 Red never gets averaged away.
 [[T04 architecture | id=S54 | family=drawn | text="From schedule to golden thread" | motion="chain builds: SFG20 red task, work order, completed evidence, asset record, building record; a thread line draws through all of them" | beats=1.0;2.0;3.0;4.0;5.0 | est="11:02.6-11:31.0 (28 s)"]]
 And there's a reason this matters more each year. For higher-risk residential buildings, the Building Safety Act's golden thread expects information about the building, including how it's maintained, to be kept accurate, accessible and usable. A red task that points at a real asset, with completed evidence attached and kept, is exactly the kind of record that thread is made of. SFG20 itself now positions its content around the golden thread.
-[[T09 chart | id=S55 | family=drawn | text="Tracker: Reporting by colour, and the golden thread" | motion="running device: the four-colour band returns as a thin bar; the segment for this chapter fills" | beats=0.5;1.5;2.5 | est="11:31.0-11:36.6 (6 s)"]]
-Our Building Safety and Asset Data series goes deeper into what that record needs.
+[[T09 chart | id=S55 | family=drawn | text="Tracker: Reporting by colour, and the golden thread" | motion="running device: the four-colour band returns as a thin bar; the segment for this chapter fills" | beats=0.5;1.5;2.5 | est="11:31.0-11:38.6 (8 s)"]]
+Our guide to an asset register you can prove shows how to build the records that thread depends on.
 
 ---
 
 ## 8. Close
 
 [[CW chapter_wipe | id=S56 | chapter=8 | text="Close" | hold=0.6 | sfx=whoosh | motion="0.6 s chapter card, this episode's own design: colour sweep: a band sweeps red to green and stops on the chapter number; chapter bar updates"]]
-[[T03 pip | id=S57 | family=slide | pip=Ada | text="Recap" | main="version-1-style recap slide: four boxes enter one by one, the highlight moves down as each is spoken" | motion="presenter picture-in-picture lower right; main panel animates" | beats=1.0;2.0;3.0;4.0 | est="11:37.2-11:53.2 (16 s)"]]
+[[T03 pip | id=S57 | family=slide | pip=Ada | text="Recap" | main="version-1-style recap slide: four boxes enter one by one, the highlight moves down as each is spoken" | motion="presenter picture-in-picture lower right; main panel animates" | beats=1.0;2.0;3.0;4.0 | est="11:39.2-11:55.2 (16 s)"]]
 **ADA:** Four things to take away. SFG20 is the specification, and your system is the proof. Report and budget by colour. Tender with the tailored regime attached, not just the name. And give every update an owner and a log entry.
-[[T02 presenter | id=S58 | family=drawn | slot=[ADA ON SCREEN] | text="Article: mapping tables, tender checklist, update governance" | motion="gentle push-in; AI-presenter label in the corner" | beats=1.0;2.5;4.0 | est="11:53.2-12:09.6 (16 s)"]]
+[[T02 presenter | id=S58 | family=drawn | slot=[ADA ON SCREEN] | text="Article: mapping tables, tender checklist, update governance" | motion="gentle push-in; AI-presenter label in the corner" | beats=1.0;2.5;4.0 | est="11:55.2-12:11.6 (16 s)"]]
 The article on the Sky Tecks website has the mapping tables, the tender checklist and the update routine. Next, the first ninety days of a new contract, when all of this has to be loaded, checked and trusted before day one.
-[[EC end_card | id=S59 | family=drawn | text="Flavio Negri, Director and Chief Architect, SCAITECHS LTD" | motion="end card elements slide in staggered; music rises after the last word" | beats=1.5;3.5 | disclaimer="General information only. Examples are synthetic. SCAITECHS LTD is not affiliated with SFG20, BESA or MRI Software. A competent person confirms statutory duties. SCAITECHS LTD accepts no responsibility for errors in calculations, information or advice." | ai_notice="Ada is an AI-generated presenter. The voice is synthetic." | next="The first 90 days of a CAFM or EAM contract: mobilisation and data gathering" | style="end card in this episode's motif: colour sweep" | est="12:09.6-12:17.6 (8 s)"]]
+[[EC end_card | id=S59 | family=drawn | text="Flavio Negri, Director and Chief Architect, SCAITECHS LTD" | motion="end card elements slide in staggered; music rises after the last word" | beats=1.5;3.5 | disclaimer="General information only. Examples are synthetic. SCAITECHS LTD is not affiliated with SFG20, BESA or MRI Software. A competent person confirms statutory duties. SCAITECHS LTD accepts no responsibility for errors in calculations, information or advice." | ai_notice="Ada is an AI-generated presenter. The voice is synthetic." | next="Contract Mobilisation and Data Gathering for CAFM and EAM: The First 90 Days" | style="end card in this episode's motif: colour sweep" | est="12:11.6-12:19.6 (8 s)"]]
 **NARRATION:** Thanks for watching. The presenter and voice are AI-generated. Always validate with the publisher, your vendor and your own testing.
 
 ---
@@ -223,7 +223,7 @@ data:
 
 | Rule | Need | This file | Result |
 |---|---|---|---|
-| Runtime incl. wipes and 20 s end card | 12:00-14:30 (cap 15:00) | 12:37.6 | PASS |
+| Runtime incl. wipes and 20 s end card | 12:00-14:30 (cap 15:00) | 12:39.6 | PASS |
 | Hook scene first, speech in 5 s | hook_burst first | hook_burst | PASS |
 | Title slide in intro | >= 1 | 1 | PASS |
 | Roadmap (timeline in chapter 0/0B) | True | True | PASS |

@@ -135,7 +135,7 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 **ADA:** So: scope signed in week two, and the site list fixed before anything else. Three hundred descriptions mapped in workshops, the tail left to surveys. Survey statutory kit everywhere and a sample everywhere else, and share what the sample says. Reconcile every row, twice. And generate the first month of work before you trust any of it.
 
-**ADA:** That's the end of this series, and of the register's journey from first spreadsheet to verified estate. Next, the Support and Hypercare series begins: what good first, second and third line support looks like after go-live, starting with a finance report that comes in eighteen per cent under forecast with no error anywhere.
+**ADA:** That's the end of this series, and of the register's journey from first spreadsheet to verified estate. Next, the Support and Hypercare series begins: what good level one to level three support looks like after go-live, starting with a finance report eighteen per cent below the platform's own figures, and no error on any screen.
 
 **ADA:** MRI Evolution is a product of MRI Software. Sky Tecks is independent and not affiliated with MRI Software.
 

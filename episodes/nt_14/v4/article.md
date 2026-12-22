@@ -21,7 +21,7 @@ SCAITECHS LTD is independent and not affiliated with MRI Software. Behaviour des
 | Dormant records | Future occurrences | Generated ahead to the contract's horizon |
 | Issued task | The engineer's work | On the device, with evidence |
 
-**Fix the register first.** In SFG20's *State of FM 2026* survey (reported 21 April 2026), 38% of respondents didn't update their asset register or didn't know how often it was updated, and only 13% updated it monthly. A plan built on a stale register is wrong from day one.
+**Fix the register first.** In SFG20's *State of FM 2026* survey (nearly 200 respondents, reported 21 April 2026), 38% of respondents didn't update their asset register or didn't know how often it was updated, and only 13% updated it monthly. A plan built on a stale register is wrong from day one.
 
 ---
 
@@ -225,6 +225,37 @@ The review took two days with a reporting copy. It avoided a first week with 96 
 | "No access" closed as complete | Hidden risk | Separate status and reason |
 | Deleting PPMs during refurbishment | Checks silently leave the compliance base | Suspend, record why, review at 60 days |
 | Wrong last completed dates at migration | Day-one flood of overdue tasks | Reconcile next due, asset by asset |
+
+---
+
+## Copy-ready kit
+
+**Download idea: "Class decision table".** One row per regime:
+Regime | Legal or manufacturer basis | Rule type (maximum interval, fixed window, early window) | Class chosen (calendar, shiftable, shiftable family) | Reason | Early visit tested (date) | Late visit tested (date) | Owner.
+
+**Compliance split (on your own extract of tasks due in the month):**
+
+```sql
+SELECT criticality,                         -- statutory, mandatory, optimal, discretionary
+       COUNT(*)                                             AS due,
+       SUM(CASE WHEN completed_on <= due_on THEN 1 ELSE 0 END) AS on_time,
+       SUM(CASE WHEN completed_on IS NOT NULL
+                 AND evidence_complete = 1 THEN 1 ELSE 0 END)  AS complete_with_evidence
+FROM ppm_task_extract
+WHERE due_on >= :month_start AND due_on < :next_month_start
+  AND suspended = 0
+GROUP BY criticality;
+
+-- what the headline leaves out
+SELECT ppm_ref, asset_ref, suspended_since, suspend_reason, owner
+FROM ppm_extract
+WHERE suspended = 1
+ORDER BY suspended_since;
+```
+
+Put the second result directly under the headline in the monthly pack, and flag every suspension older than 60 days.
+
+**Read next:** *SFG20 in CAFM and EAM Systems: Five Bids, One Standard, Forty Percent Apart*
 
 ---
 

@@ -243,6 +243,22 @@ Write the answer into the monthly generation record. Over a year, the pattern of
 - [ ] Monthly generation check (count, compare, explain, issue) running
 - [ ] Monthly load under the planning ceiling; statutory windows respected
 
+## Template you can build in ten minutes: the control total and load calculator
+
+| Tab | Columns |
+|---|---|
+| Control total | Building, asset type, quantity, visits a year per asset, tasks a year `=C2*D2`, dormant horizon (years), expected dormant `=E2*F2`, counted, gap `=H2-G2`, gap ÷ tasks a year (which line is it?) |
+| Monthly check | Site, trade, due this month, last month, same month last year, change % `=(C2-D2)/D2`, reason if over 10% |
+| Load plan | Month, planned hours before, moved out, moved in, after, ceiling, under ceiling `=E2<=F2` |
+| Estimate calibration | Instruction set, estimate (min), median actual (min), difference % `=(C2-B2)/B2`, corrected (Y/N) |
+
+In the control-total tab, the ratio of the gap to each line's yearly tasks points straight at the suspect: in the worked example, 48 ÷ 24 = 2 years of one quarterly schedule.
+
+## Related guides in this series
+
+- Before this: *An Asset Register You Can Prove*
+- Next: *Case Study: A University Moves Its Planned Maintenance Into MRI Evolution*
+
 ## Diagrams for the illustrator
 
 1. **The 33-day gap.** Two calendar months with green ticks on 13 January and 15 February and a red bracket "33 days".
@@ -255,6 +271,7 @@ Write the answer into the monthly generation record. Over a year, the pattern of
 
 - MRI Software, MRI Evolution product pages and G-Cloud 15 service definition (January 2026), including PPM planner and locking descriptions: https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/709203/231765895062207-service-definition-document-2026-01-27-1906.pdf
 - SFG20, "What is SFG20" (update process, statutory and non-statutory tasks): https://www.sfg20.co.uk/what-is-sfg20
+- SFG20 home page (200+ schedule updates a year), checked 22 December 2026: https://sfg20.co.uk/
 - GOV.UK, Facilities Management Standard 002: Asset Data (criticality and maintenance data): https://www.gov.uk/government/publications/facilities-management-standards-for-govs-004-property/facilities-management-standard-002-asset-data
 
 ## Disclaimer

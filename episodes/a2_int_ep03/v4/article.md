@@ -65,7 +65,13 @@ apikey: <integration user key>
 | 3 | Revoke A's key | B |
 | Next cycle | Reverse the direction | A |
 
-**Prove the revocation.** After revoking, send one request with the old key. You want HTTP 401 in the response and an entry in the logs. If it still works, something is caching it, or the wrong key was revoked.
+**Prove the revocation.** After revoking, send one request with the old key. You want HTTP 401 in the response and an entry in the logs. If it still works, something is caching it, or the wrong key was revoked. A copy-ready check (illustrative):
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -H "apikey: $OLD_KEY" \
+  'https://<manage route>/maximo/api/os/mxapiasset?lean=1&oslc.select=assetnum&oslc.pageSize=1'
+# expect 401; keep the output and timestamp as evidence in the key register
+```
 
 ## 4. Outbound trust: why certificates fail on Monday
 
@@ -153,7 +159,7 @@ A gateway is not required. Without one, the same principles apply through narrow
 
 ## 11. The new door: AI agents through the MCP server
 
-Maximo Application Suite 9.2 adds a native model context protocol (MCP) server so AI agents can read from and act in Manage, authenticated with an API key or an access token (IBM Community write-up on 9.1 and 9.2 integration changes). Treat every agent exactly like a partner:
+Maximo Application Suite 9.2 adds a model context protocol (MCP) server so AI agents can read from and act in Manage (IBM's 9.2 announcement, 25 June 2026), authenticated with an API key or an access token (IBM Community write-up on 9.1 and 9.2 integration changes; confirm the options for your build). Treat every agent exactly like a partner:
 
 - its own integration user and its own key, with an expiry;
 - the narrowest object structures that do the job, read-only until there is a reason to write;
@@ -189,7 +195,11 @@ Synthetic weekly report: 22 keys used this week, 6 used 8–30 days ago, 3 used 
 
 **Effort.** About two days of your team's time and one partner change window. **Risk removed.** An administrator-level, never-expiring credential on a third-party server.
 
-## 14. Security review checklist
+## 14. Template to download
+
+**Idea for a downloadable template: "Integration key and certificate register" (spreadsheet).** One row per key: partner, integration user (A or B of the rotation pair), owner on both sides, purpose, object structures, created, expires, last used, bound certificate and its expiry, the earlier of the two expiries (calculated), and the date the revocation test returned 401. Conditional formatting flags any key with no expiry, any expiry within 60 and 30 days, and any key unused for 90 days. A second sheet holds the 48-hour response plan from section 1 as a tick list.
+
+## 15. Security review checklist
 
 - [ ] No integration uses MAXAUTH, basic authentication or credentials in URLs.
 - [ ] Every key has an owner, purpose and expiry date; none is set to never expire.
@@ -209,6 +219,7 @@ Synthetic weekly report: 22 keys used this week, 6 used 8–30 days ago, 3 used 
 ## Sources
 
 - IBM, Maximo REST API documentation (authentication, API keys): https://ibm-maximo-dev.github.io/maximo-restapi-documentation/
+- IBM, "Introducing Maximo Application Suite 9.2" (announcement, 25 June 2026): https://www.ibm.com/new/announcements/introducing-maximo-application-suite-9-2
 - IBM Docs, What's new in Maximo Manage 9.1: https://www.ibm.com/docs/SSLPL8_cd/com.ibm.mam.doc/overview/c_wn_manage_91.html
 - IBM Community, discussion "Alternatives for using MAXAUTH in API calls in MAS9": https://community.ibm.com/community/user/discussion/alternatives-for-using-maxauth-in-api-calls-in-mas9
 - IBM Community, question "How to generate Maximo Manage API key programmatically in MAS 9.1 using API": https://community.ibm.com/community/user/question/how-to-generate-maximo-manage-api-key-programmatically-in-mas-91-using-api

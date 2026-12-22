@@ -19,7 +19,7 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 ### The route
 
-**ADA:** Seven stops, from first click to monthly review. What MRI says Reach is. Starting from the client's questions. A request form that arrives in good shape. Status a client can trust. Documents, and the walls between clients. One definition for every number. And a synthetic launch, measured before and after.
+**ADA:** Seven stops, from first click to monthly review. What MRI says Reach is. Starting from the client's questions. A request form that arrives in good shape. Status a client can trust. Documents, and the walls between clients. One definition for every number. And a synthetic launch, measured before and after: a hundred and ninety phone calls a month that disappeared, and the one audience that still never logged in.
 
 
 ### What Reach is

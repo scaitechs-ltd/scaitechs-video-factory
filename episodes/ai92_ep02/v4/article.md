@@ -27,7 +27,11 @@ The specification revision dated **28 July 2026** was a large change from the No
 - removes the initialise handshake. Every request now carries its protocol version and client capabilities;
 - adds a `server/discover` call that servers must implement to advertise versions and capabilities;
 - deprecates OAuth Dynamic Client Registration in favour of Client ID Metadata Documents;
-- requires clients to key stored credentials by the issuing authorisation server.
+- requires clients to key stored credentials by the issuing authorisation server;
+- adds cache hints (`ttlMs`) to list results and a single `subscriptions/listen` stream for "tool list changed" notifications, and asks servers to return tools in a stable order;
+- deprecates the Roots, Sampling and Logging features.
+
+As of 22 December 2026 this is still the current revision on modelcontextprotocol.io. The cache and notification changes matter for Maximo: ask whether IBM's server announces tool-list changes, or whether your host only sees them after the server's own refresh interval (about ten minutes by default, according to the partner walkthrough below).
 
 **What to do with this:** ask IBM which revision the Maximo MCP server supports in your build, and check which revision your host speaks. A mismatch shows up as a clean version error at best and a half-working connection at worst. Record both in the architecture document.
 
@@ -164,7 +168,7 @@ OWASP published the **Top 10 for Agentic Applications** in December 2025. It giv
 
 > **Composite example: twelve minutes.** A facilities company built an agent that raised follow-up work for open defects. A prompt error made it read its own new work orders as defects: 340 duplicates in twelve minutes, every one a valid record. The fix sat outside Maximo: a cap of ten writes per conversation, an edge rate limit, and an alert on creation rate.
 
-**Watch approval time.** If the median time people take per approval falls from about forty seconds to three, they have stopped reviewing. Treat it as a design signal: change what the draft shows. Don't send a reminder email.
+**Watch approval time.** If the median time people take per approval falls from about forty seconds to four, they have stopped reviewing. Treat it as a design signal: change what the draft shows. Don't send a reminder email.
 
 ## Test it like an integration
 
@@ -224,6 +228,10 @@ All four pay back in the upgrade, whatever you decide about agents.
 - [ ] Weekly audit join running
 - [ ] Agent and key inventory, each with an owner
 - [ ] Test pack passing on the current build
+
+## Template to download
+
+**MCP connection register (spreadsheet).** One row per published tool: tool name, type (AI Service model, object-structure operation, automation script, workflow, API route), description text as published, read-only and destructive hints, what the host actually does with each hint (tested, with date), fields returned, side effects, safe to run twice (yes/no), owner. A second tab lists every key and token: holder, host, scope, rotation date, owner. A third tab holds the seven-zone data-flow record: field, zone it reaches, processing region, retention in days, signed by. Review it every quarter, and every time a tool is published.
 
 ## Diagrams for the illustrator
 

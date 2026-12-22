@@ -41,7 +41,9 @@ WHERE NOT EXISTS (SELECT 1 FROM src.synonymdomain s
 GROUP BY w.status;
 ```
 
-Run both before writing a single rule. In the retail chain, the first query would have shown DONE → `INPRG`; the second usually finds a handful of legacy values nobody remembers.
+Run both before writing a single rule. In the retail chain, the first query would have shown DONE → `INPRG` on day one; the second usually finds a handful of legacy values nobody remembers. Then run your draft rule twice, once on the displayed status and once on the internal value, and compare the counts per site. In the retail chain the difference was 900 records, and every one of them was live work.
+
+Look hard at the completion-type statuses organisations add themselves: *waiting for invoice*, *waiting for parts*, *works complete pending certificate*. Each one is a synonym of some internal value, and that internal value decides whether the record moves.
 
 *Illustrator: a status badge reading "DONE" flips over like a card to reveal "INPRG" on the back. Behind it, a row of 900 small job tiles stays lit.*
 
@@ -64,6 +66,8 @@ Two decisions always need an explicit owner:
 
 - **`COMP` (completed, not closed).** Some organisations still invoice or quality-check completed work; others treat it as history. The retail chain's DONE problem is a variant of this: work physically complete but commercially open.
 - **`RESOLVED` help-desk calls.** A resolved call that the requester has not yet confirmed may still count against a service level. If your contracts measure to closure, resolved calls move.
+
+**Write every predicate in the same direction.** Every row in the table above describes what *stays behind*. Keep it that way. A register that mixes "keep" rules with "leave" rules is how a record ends up caught by neither, and nobody notices because no rule fired. The only "include" rules allowed are numbered tie-breaks (section 5), and they are labelled `INC-` so they stand out.
 
 ### 2.1 A status-resolution view that cannot lose records
 
@@ -256,6 +260,11 @@ If the move is phased, make the phase a **parameter**, not a copy of the rules. 
 - [ ] Conflict report after every dry run; tie-breaks written as rules.
 - [ ] Open-call dates preserved; freeze-period calls planned.
 - [ ] Phasing implemented as parameters, with a deferred bucket.
+- [ ] Freeze-period calls have an owner and their own ledger bucket.
+
+## 10. Template to download: the exclusion register workbook
+
+A workbook that mirrors `rec.exclusion_rule` so data owners can review and sign rules without reading SQL. Columns: rule ID and version, object, business statement, predicate (read-only), predicate hash, cascade, owner, approval reference and date, archive destination, and one count column per dry run. A second tab holds the conflict report (C1 to C5) with the tie-break rule that resolves each class, and a third the five gates with pass or fail per run. The workbook is a review copy: the pipeline always executes the predicate from the database table, never from the spreadsheet.
 
 ## Sources (public pages)
 
