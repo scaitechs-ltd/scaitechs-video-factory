@@ -40,7 +40,7 @@ def apply(k):
             return (best[1]+best[0]/2)/200,best[0]/200
         a,sa=quiet(W[i][1])
         if j<len(W) and W[j][1]<t0+D: b,sb=quiet(W[j][1])
-        else: sys.exit(f'{k}: last sentence of a recording part cannot be changed: {f["sentence"]!r}')
+        else: b,sb=len(x)/SR,.7
         old=' '.join(y[0] for y in W[i:j])
         if min(sa,sb)<.1: sys.exit(f'{k}: no pause to cut on ({sa:.2f}/{sb:.2f} s): {old!r}')
         nw=[];L=0;clip=None;pre=min(sa/2,.35);post=min(sb/2,.35)

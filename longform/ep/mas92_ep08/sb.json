@@ -1,0 +1,3476 @@
+{
+ "title": "Sizing Maximo Application Suite 9.2: From Users to Nodes",
+ "next": "Sizing Maximo Application Suite 9.2 on AWS: Storage, IOPS, Quotas and Cost",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Start with the right number",
+   "scene": 9
+  },
+  {
+   "title": "Users to pods",
+   "scene": 29
+  },
+  {
+   "title": "The foundation nobody counts",
+   "scene": 43
+  },
+  {
+   "title": "Pods to nodes",
+   "scene": 54
+  },
+  {
+   "title": "Lose a zone",
+   "scene": 67
+  },
+  {
+   "title": "Headroom is not growth",
+   "scene": 82
+  },
+  {
+   "title": "Network and storage",
+   "scene": 92
+  },
+  {
+   "title": "Prove it",
+   "scene": 100
+  },
+  {
+   "title": "The whole waterfall",
+   "scene": 107
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "Sizing Maximo Application Suite 9.2: From Users to Nodes",
+   "sub": "Every multiplication on screen",
+   "sub_at": "eight cores each",
+   "kicker": "Sizing on Azure",
+   "icon": "scale",
+   "media": "media/pixabay_1587673.jpg"
+  },
+  {
+   "type": "compare",
+   "from": "It tells you nothing about",
+   "left": {
+    "title": "6 × 8 cores",
+    "icon": "server",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Bought years ago",
+      "at": "tells you nothing"
+     }
+    ]
+   },
+   "right": {
+    "title": "What it needs now",
+    "icon": "circle-check",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Still unknown",
+      "at": "needs now",
+      "state": "bad"
+     }
+    ],
+    "at": "what Maximo needs"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "lines",
+   "from": "I'm Mark, an AI-generated presenter",
+   "bg": "teal",
+   "icon": "headphones",
+   "lines": [
+    {
+     "text": "I'm Mark."
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "AI-generated presenter",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "In this video we size",
+   "bg": "light",
+   "title": "Sizing from evidence",
+   "nodes": [
+    {
+     "id": "m",
+     "label": "Real measurements",
+     "icon": "activity",
+     "color": "teal",
+     "x": 0,
+     "y": 0,
+     "at": "real measurements",
+     "state": "ok",
+     "state_at": "measurements"
+    },
+    {
+     "id": "s",
+     "label": "Your size",
+     "icon": "scale",
+     "color": "blue",
+     "x": 1,
+     "y": 0,
+     "at": "we size"
+    },
+    {
+     "id": "u",
+     "label": "Maximo Application Suite 9.2",
+     "icon": "layers",
+     "color": "navy",
+     "x": 2,
+     "y": 0,
+     "at": "Maximo Application Suite"
+    }
+   ],
+   "links": [
+    {
+     "from": "s",
+     "to": "u",
+     "at": "Suite 9.2"
+    },
+    {
+     "from": "m",
+     "to": "s",
+     "at": "measurements"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "and every multiplication goes on",
+   "bg": "dark",
+   "title": "Every multiplication on screen",
+   "file": "calculator",
+   "code": [
+    {
+     "text": "6 servers",
+     "at": "every multiplication"
+    },
+    {
+     "text": "× 8 cores",
+     "at": "goes on screen"
+    },
+    {
+     "text": "= 48 cores",
+     "at": "so you can",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "steps",
+   "from": "Measure, convert, place, and survive",
+   "bg": "light",
+   "title": "Four moves",
+   "items": [
+    {
+     "label": "Measure",
+     "icon": "activity",
+     "at": "Measure"
+    },
+    {
+     "label": "Convert",
+     "icon": "arrow-right-left",
+     "at": "convert",
+     "color": "teal"
+    },
+    {
+     "label": "Place",
+     "icon": "boxes",
+     "at": "place",
+     "color": "purple"
+    },
+    {
+     "label": "Survive a zone",
+     "icon": "shield-check",
+     "at": "survive the loss",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "We measure the right thing",
+   "bg": "dark",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "The right number",
+     "icon": "target",
+     "at": "measure the right",
+     "color": "blue"
+    },
+    {
+     "label": "Users to pods",
+     "icon": "users",
+     "at": "turn users into",
+     "color": "teal"
+    },
+    {
+     "label": "The foundation",
+     "icon": "layers",
+     "at": "the foundation nobody",
+     "color": "purple"
+    },
+    {
+     "label": "Pods to nodes",
+     "icon": "server",
+     "at": "place pods on",
+     "color": "green"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "lose a zone on purpose",
+   "cols": [
+    {
+     "title": "Lose a zone",
+     "icon": "zap",
+     "color": "coral"
+    },
+    {
+     "title": "Headroom or growth",
+     "icon": "trending-up",
+     "color": "blue",
+     "at": "separate headroom"
+    },
+    {
+     "title": "Network, storage",
+     "icon": "network",
+     "color": "navy",
+     "at": "check network"
+    },
+    {
+     "title": "Prove it",
+     "icon": "gauge",
+     "color": "teal",
+     "at": "prove it",
+     "sub": "with a load test",
+     "sub_at": "load test"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Start with the right number",
+   "title": "Start with the right number",
+   "icon": "target",
+   "bg": "blue",
+   "n": 1
+  },
+  {
+   "type": "columns",
+   "from": "Our synthetic estate has two",
+   "cols": [
+    {
+     "title": "2,000",
+     "icon": "users",
+     "color": "navy",
+     "sub": "named users",
+     "sub_at": "named users"
+    },
+    {
+     "title": "Licensing",
+     "icon": "file-text",
+     "color": "purple",
+     "at": "That is a",
+     "sub": "not sizing",
+     "sub_at": "licensing number"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "What sizing needs is peak",
+   "bg": "light",
+   "title": "Peak concurrent users",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "Planner",
+     "icon": "calendar",
+     "color": "blue",
+     "x": 0,
+     "y": -1,
+     "at": "What sizing needs"
+    },
+    {
+     "id": "b",
+     "label": "Technician",
+     "icon": "wrench",
+     "color": "teal",
+     "x": 0,
+     "y": 0,
+     "at": "peak concurrent"
+    },
+    {
+     "id": "c",
+     "label": "Approver",
+     "icon": "user",
+     "color": "purple",
+     "x": 0,
+     "y": 1,
+     "at": "the most people"
+    },
+    {
+     "id": "m",
+     "label": "Same moment",
+     "icon": "timer",
+     "color": "yellow",
+     "x": 1.5,
+     "y": 0,
+     "at": "logged in",
+     "sub": "all logged in",
+     "state": "ok",
+     "state_at": "same moment"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "m"
+    },
+    {
+     "from": "b",
+     "to": "m"
+    },
+    {
+     "from": "c",
+     "to": "m"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "Here it is five hundred",
+   "bg": "yellow",
+   "items": [
+    {
+     "value": "520",
+     "label": "users at the same moment",
+     "at": "five hundred"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "checks",
+   "from": "Measure for at least four",
+   "bg": "dark",
+   "title": "How to measure",
+   "items": [
+    {
+     "label": "4 weeks or more",
+     "icon": "calendar",
+     "at": "four weeks"
+    },
+    {
+     "label": "A month-end inside",
+     "icon": "calendar-check",
+     "at": "including a month-end"
+    },
+    {
+     "label": "Every 15 minutes",
+     "icon": "timer",
+     "at": "fifteen-minute intervals"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "Hourly averages lie",
+   "bg": "light",
+   "title": "Hourly averages lie",
+   "max": 600,
+   "items": [
+    {
+     "label": "Hourly average",
+     "value": 410,
+     "at": "the hourly average",
+     "color": "coral"
+    },
+    {
+     "label": "Real peak, 15 minutes",
+     "value": 520,
+     "at": "the real peak",
+     "color": "blue"
+    },
+    {
+     "label": "Users you miss",
+     "value": 110,
+     "at": "peak is five",
+     "color": "yellow"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "pitfall",
+   "from": "Size on the average and",
+   "wrong": "Size on the average",
+   "right": "Size on the 15-minute peak",
+   "wrong_at": "Size on the",
+   "right_at": "month-end will"
+  },
+  {
+   "type": "compare",
+   "from": "Look at the shape too",
+   "left": {
+    "title": "A sharp spike",
+    "icon": "zap",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Monday, 9 o'clock",
+      "at": "nine on Monday"
+     }
+    ],
+    "at": "Look at the"
+   },
+   "right": {
+    "title": "A plateau",
+    "icon": "chart-area",
+    "color": "blue",
+    "items": [
+     {
+      "text": "All month-end week",
+      "at": "all of month-end"
+     },
+     {
+      "text": "Decides capacity",
+      "at": "decides capacity",
+      "state": "ok"
+     }
+    ],
+    "at": "a plateau"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "question",
+   "from": "Where does the number come",
+   "bg": "yellow",
+   "kicker": "The source",
+   "text": "Where does the number come from?"
+  },
+  {
+   "type": "flow",
+   "from": "Maximo records logins, so a",
+   "bg": "dark",
+   "title": "From logins to a curve",
+   "nodes": [
+    {
+     "id": "l",
+     "label": "Logins",
+     "icon": "key",
+     "color": "navy",
+     "x": 0,
+     "y": 0,
+     "at": "Maximo records"
+    },
+    {
+     "id": "q",
+     "label": "Query",
+     "icon": "search",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "at": "a query",
+     "sub": "counts sessions"
+    },
+    {
+     "id": "s",
+     "label": "15-minute slots",
+     "icon": "timer",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "fifteen-minute slot"
+    },
+    {
+     "id": "c",
+     "label": "The curve",
+     "icon": "chart-line",
+     "color": "blue",
+     "x": 3,
+     "y": 0,
+     "at": "gives you the",
+     "state": "ok",
+     "state_at": "curve"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "If login tracking was never",
+   "bg": "coral",
+   "icon": "activity",
+   "lines": [
+    {
+     "text": "No login tracking?",
+     "at": "login tracking"
+    },
+    {
+     "text": "Switch it on now",
+     "at": "switch it on now",
+     "accent": 1
+    },
+    {
+     "text": "4 weeks of real data",
+     "at": "four weeks of"
+    },
+    {
+     "text": "beats a rule of thumb",
+     "at": "rule of thumb"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Keep the fifteen-minute view all",
+   "left": {
+    "title": "15-minute view",
+    "icon": "timer",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Keep it to the end",
+      "at": "all the way",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Every average",
+    "icon": "trending-down",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Hides the peak",
+      "at": "hides the peak",
+      "state": "bad"
+     }
+    ],
+    "at": "Every average"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "flow",
+   "from": "Then split the peak by",
+   "bg": "light",
+   "title": "Split the peak by work",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "The peak",
+     "icon": "users",
+     "color": "navy",
+     "x": 0,
+     "y": 0,
+     "at": "split the peak"
+    },
+    {
+     "id": "h",
+     "label": "Heavy use",
+     "icon": "flame",
+     "color": "coral",
+     "x": 1,
+     "y": -0.5,
+     "at": "Planners and schedulers"
+    },
+    {
+     "id": "l",
+     "label": "Large order lists",
+     "icon": "list-checks",
+     "color": "coral",
+     "x": 2,
+     "y": -1,
+     "at": "large work order"
+    },
+    {
+     "id": "s",
+     "label": "Scheduling tools",
+     "icon": "chart-gantt",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "at": "the scheduling tools"
+    },
+    {
+     "id": "t",
+     "label": "Typical use",
+     "icon": "user",
+     "color": "teal",
+     "x": 1,
+     "y": 1,
+     "at": "more than someone"
+    },
+    {
+     "id": "a",
+     "label": "Approve a requisition",
+     "icon": "check",
+     "color": "teal",
+     "x": 2,
+     "y": 1,
+     "at": "approving a purchase"
+    }
+   ],
+   "links": [
+    {
+     "from": "p",
+     "to": "h"
+    },
+    {
+     "from": "h",
+     "to": "l"
+    },
+    {
+     "from": "h",
+     "to": "s"
+    },
+    {
+     "from": "p",
+     "to": "t"
+    },
+    {
+     "from": "t",
+     "to": "a"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "In our estate, one hundred",
+   "bg": "dark",
+   "title": "520 users at peak",
+   "max": 520,
+   "items": [
+    {
+     "label": "Everyone at peak",
+     "value": 520,
+     "at": "In our estate",
+     "color": "blue"
+    },
+    {
+     "label": "Heavy users",
+     "value": 120,
+     "at": "one hundred and twenty",
+     "color": "coral"
+    },
+    {
+     "label": "Typical users",
+     "value": 400,
+     "at": "are heavy users",
+     "color": "teal"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "If your users span time",
+   "bg": "teal",
+   "icon": "map",
+   "lines": [
+    {
+     "text": "Several time zones?",
+     "at": "span time zones"
+    },
+    {
+     "text": "Measure per region",
+     "at": "measure per region",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "A morning peak in one",
+   "bg": "light",
+   "title": "Peaks add up",
+   "nodes": [
+    {
+     "id": "m",
+     "label": "Morning",
+     "icon": "arrow-up",
+     "color": "yellow",
+     "x": 0,
+     "y": -0.5,
+     "at": "morning peak",
+     "sub": "one country"
+    },
+    {
+     "id": "n",
+     "label": "Afternoon",
+     "icon": "clock",
+     "color": "purple",
+     "x": 0,
+     "y": 0.5,
+     "at": "an afternoon peak",
+     "sub": "another country"
+    },
+    {
+     "id": "c",
+     "label": "Combined curve",
+     "icon": "chart-area",
+     "color": "coral",
+     "x": 1,
+     "y": 0,
+     "at": "the combined curve"
+    },
+    {
+     "id": "k",
+     "label": "Cluster",
+     "icon": "server",
+     "color": "blue",
+     "x": 2,
+     "y": 0,
+     "at": "the cluster sees"
+    }
+   ],
+   "links": [
+    {
+     "from": "m",
+     "to": "c"
+    },
+    {
+     "from": "n",
+     "to": "c"
+    },
+    {
+     "from": "c",
+     "to": "k"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "We already have a licence",
+   "media": "media/pixabay_1433427.jpg",
+   "lines": [
+    {
+     "text": "We already have",
+     "at": "We already"
+    },
+    {
+     "text": "a licence report",
+     "at": "licence usage report",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "Can't we size from that",
+   "bg": "sky",
+   "text": "Can't we size from that?"
+  },
+  {
+   "type": "compare",
+   "from": "It is a useful cross-check",
+   "left": {
+    "title": "A cross-check",
+    "icon": "git-compare",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Useful",
+      "at": "cross-check",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "An input",
+    "icon": "download",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Never",
+      "at": "an input",
+      "state": "bad"
+     }
+    ],
+    "at": "not an input"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "columns",
+   "from": "Licences count people",
+   "cols": [
+    {
+     "title": "Licences",
+     "icon": "file-text",
+     "color": "navy",
+     "sub": "count people",
+     "sub_at": "count people"
+    },
+    {
+     "title": "Sizing",
+     "icon": "activity",
+     "color": "blue",
+     "at": "Sizing counts",
+     "sub": "counts sessions",
+     "sub_at": "same moment"
+    },
+    {
+     "title": "Your own logs",
+     "icon": "database",
+     "color": "teal",
+     "at": "only your own",
+     "sub": "the only proof",
+     "sub_at": "logs show that",
+     "ok": 1,
+     "ok_at": "logs show that"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "IBM's published performance guidance",
+   "title": "Users to pods",
+   "icon": "users",
+   "bg": "teal",
+   "n": 2
+  },
+  {
+   "type": "columns",
+   "from": "fifty to seventy-five users per",
+   "title": "Users per Manage UI pod",
+   "cols": [
+    {
+     "title": "50 to 75",
+     "icon": "user",
+     "color": "blue",
+     "sub": "typical work",
+     "sub_at": "typical work"
+    },
+    {
+     "title": "30 to 40",
+     "icon": "flame",
+     "color": "coral",
+     "at": "thirty to forty",
+     "sub": "heavy work orders, scheduling",
+     "sub_at": "heavy work order"
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "Plan at the low end",
+   "bg": "light",
+   "title": "Plan at the low end",
+   "cols": [
+    "IBM range",
+    "Plan with"
+   ],
+   "rows": [
+    {
+     "label": "Typical users",
+     "cells": [
+      "50 to 75",
+      "50"
+     ],
+     "at": "Plan at the"
+    },
+    {
+     "label": "Heavy users",
+     "cells": [
+      "30 to 40",
+      "30"
+     ],
+     "at": "each range"
+    },
+    {
+     "label": "After your load test",
+     "cells": [
+      "your result",
+      "your number"
+     ],
+     "at": "your own load"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Your customisations matter here",
+   "bg": "dark",
+   "title": "What pushes the number down",
+   "nodes": [
+    {
+     "id": "s",
+     "label": "Scripts on save",
+     "icon": "code",
+     "color": "purple",
+     "x": 0,
+     "y": -1,
+     "at": "automation scripts"
+    },
+    {
+     "id": "l",
+     "label": "Large custom lists",
+     "icon": "list-checks",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": "large custom lists"
+    },
+    {
+     "id": "c",
+     "label": "Complex start centres",
+     "icon": "columns-3",
+     "color": "teal",
+     "x": 0,
+     "y": 1,
+     "at": "complex start centres"
+    },
+    {
+     "id": "u",
+     "label": "Users per pod",
+     "icon": "trending-down",
+     "color": "coral",
+     "x": 1.5,
+     "y": 0,
+     "at": "push the real",
+     "sub": "goes down",
+     "state": "bad",
+     "state_at": "number down"
+    }
+   ],
+   "links": [
+    {
+     "from": "s",
+     "to": "u"
+    },
+    {
+     "from": "l",
+     "to": "u"
+    },
+    {
+     "from": "c",
+     "to": "u"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "which is one more reason",
+   "bg": "yellow",
+   "icon": "gauge",
+   "lines": [
+    {
+     "text": "The load test",
+     "at": "one more reason"
+    },
+    {
+     "text": "has the final word",
+     "at": "the final word",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "So: four hundred typical users",
+   "bg": "blue",
+   "title": "Users divided by pods",
+   "file": "calculator",
+   "code": [
+    {
+     "text": "400 typical users",
+     "at": "four hundred typical"
+    },
+    {
+     "text": "÷ 50 per pod  = 8 pods",
+     "at": "divided by fifty",
+     "state": "ok"
+    },
+    {
+     "text": "120 heavy users",
+     "at": "One hundred and twenty"
+    },
+    {
+     "text": "÷ 30 per pod  = 4 pods",
+     "at": "divided by thirty",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "Twelve UI pods carry the",
+   "bg": "light",
+   "title": "One spare, so nobody notices",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "12 UI pods",
+     "icon": "boxes",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": "Twelve UI pods",
+     "sub": "carry the peak"
+    },
+    {
+     "id": "o",
+     "label": "1 more",
+     "icon": "plus",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": "Add one more"
+    },
+    {
+     "id": "r",
+     "label": "Pod restart",
+     "icon": "refresh-cw",
+     "color": "teal",
+     "x": 2,
+     "y": -0.5,
+     "at": "can restart"
+    },
+    {
+     "id": "d",
+     "label": "Node drain",
+     "icon": "droplets",
+     "color": "purple",
+     "x": 2,
+     "y": 0.5,
+     "at": "can drain"
+    },
+    {
+     "id": "t",
+     "label": "13 UI pods",
+     "icon": "circle-check",
+     "color": "green",
+     "x": 3,
+     "y": 0,
+     "at": "and you have",
+     "state": "ok",
+     "state_at": "thirteen"
+    }
+   ],
+   "links": [
+    {
+     "from": "p",
+     "to": "o"
+    },
+    {
+     "from": "o",
+     "to": "r"
+    },
+    {
+     "from": "o",
+     "to": "d"
+    },
+    {
+     "from": "r",
+     "to": "t"
+    },
+    {
+     "from": "d",
+     "to": "t"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "size each bundle from its",
+   "left": {
+    "title": "Each bundle",
+    "icon": "boxes",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Its own baseline",
+      "at": "its own baseline",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "One blended number",
+    "icon": "shuffle",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Never",
+      "at": "blended number",
+      "state": "bad"
+     }
+    ],
+    "at": "never from"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "columns",
+   "from": "The cron bundle runs scheduled",
+   "cols": [
+    {
+     "title": "Cron",
+     "icon": "clock",
+     "color": "blue",
+     "sub": "scheduled work",
+     "sub_at": "scheduled work"
+    },
+    {
+     "title": "Integration",
+     "icon": "plug",
+     "color": "purple",
+     "at": "the integration bundle",
+     "sub": "queues, web services",
+     "sub_at": "queues and web"
+    },
+    {
+     "title": "Report",
+     "icon": "chart-column",
+     "color": "teal",
+     "at": "the report bundle",
+     "sub": "BIRT off data-entry pods",
+     "sub_at": "BIRT off"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "In this estate that is",
+   "bg": "dark",
+   "title": "From measured load, not a guess",
+   "items": [
+    {
+     "value": "2",
+     "label": "cron pods",
+     "at": "In this estate"
+    },
+    {
+     "value": "2",
+     "label": "integration pods",
+     "at": "two pods"
+    },
+    {
+     "value": "2",
+     "label": "report pods",
+     "at": "old servers"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "The integration bundle follows message",
+   "bg": "light",
+   "title": "What each bundle follows",
+   "nodes": [
+    {
+     "id": "i",
+     "label": "Integration",
+     "icon": "plug",
+     "color": "purple",
+     "x": 1,
+     "y": -0.5,
+     "at": "integration bundle"
+    },
+    {
+     "id": "m",
+     "label": "Messages",
+     "icon": "mail",
+     "color": "blue",
+     "x": 0,
+     "y": -0.5,
+     "at": "message volumes",
+     "sub": "busiest hour"
+    },
+    {
+     "id": "u",
+     "label": "User counts",
+     "icon": "users",
+     "color": "navy",
+     "x": 2,
+     "y": -0.5,
+     "at": "not user counts",
+     "state": "bad",
+     "state_at": "user counts"
+    },
+    {
+     "id": "r",
+     "label": "Report",
+     "icon": "chart-column",
+     "color": "teal",
+     "x": 1,
+     "y": 0.5,
+     "at": "the report bundle"
+    },
+    {
+     "id": "h",
+     "label": "Heavy reports",
+     "icon": "file-text",
+     "color": "coral",
+     "x": 0,
+     "y": 0.5,
+     "at": "many heavy reports",
+     "sub": "at the same time"
+    },
+    {
+     "id": "g",
+     "label": "Report usage log",
+     "icon": "book-open",
+     "color": "green",
+     "x": 2,
+     "y": 0.5,
+     "at": "the report usage",
+     "state": "ok",
+     "state_at": "already records"
+    }
+   ],
+   "links": [
+    {
+     "from": "m",
+     "to": "i",
+     "at": "message volumes"
+    },
+    {
+     "from": "u",
+     "to": "i",
+     "at": "not user counts",
+     "state": "bad",
+     "state_at": "user counts"
+    },
+    {
+     "from": "h",
+     "to": "r",
+     "at": "many heavy reports"
+    },
+    {
+     "from": "g",
+     "to": "r",
+     "at": "report usage log"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "Nineteen Manage pods in total",
+   "bg": "yellow",
+   "items": [
+    {
+     "value": "19",
+     "label": "Manage pods: 13 + 2 + 2 + 2",
+     "at": "Nineteen Manage"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "columns",
+   "from": "Our planning assumption is two",
+   "title": "Per pod, at peak",
+   "cols": [
+    {
+     "title": "2 cores",
+     "icon": "cpu",
+     "color": "blue",
+     "sub": "planning assumption",
+     "sub_at": "two cores"
+    },
+    {
+     "title": "8 GB",
+     "icon": "memory-stick",
+     "color": "purple",
+     "at": "eight gigabytes",
+     "sub": "of memory",
+     "sub_at": "per pod"
+    },
+    {
+     "title": "Confirm it",
+     "icon": "gauge",
+     "color": "coral",
+     "at": "which a load",
+     "sub": "with a load test",
+     "sub_at": "must confirm"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "code",
+   "from": "That gives thirty-eight cores and",
+   "bg": "dark",
+   "title": "Manage alone",
+   "file": "calculator",
+   "code": [
+    {
+     "text": "19 pods × 2 cores =  38 cores",
+     "at": "thirty-eight cores",
+     "state": "ok"
+    },
+    {
+     "text": "19 pods × 8 GB    = 152 GB",
+     "at": "one hundred and fifty",
+     "state": "ok"
+    },
+    {
+     "text": "# Manage only, nothing else yet",
+     "at": "for Manage alone",
+     "dim": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "chapter",
+   "from": "Now the part most first",
+   "title": "The foundation nobody counts",
+   "icon": "layers",
+   "bg": "purple",
+   "n": 3
+  },
+  {
+   "type": "photo",
+   "from": "the suite's own foundation",
+   "media": "media/pixabay_2660502.jpg",
+   "lines": [
+    {
+     "text": "The foundation runs",
+     "at": "own foundation"
+    },
+    {
+     "text": "before the first user",
+     "at": "before the first",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "The suite core, its identity",
+   "bg": "dark",
+   "title": "Before anyone logs in",
+   "items": [
+    {
+     "label": "Suite core",
+     "icon": "layers",
+     "at": "The suite core",
+     "color": "blue"
+    },
+    {
+     "label": "Identity and licences",
+     "icon": "key",
+     "at": "its identity",
+     "color": "teal"
+    },
+    {
+     "label": "MongoDB",
+     "icon": "leaf",
+     "at": "MongoDB",
+     "color": "green"
+    },
+    {
+     "label": "Operators",
+     "icon": "cog",
+     "at": "the operators",
+     "color": "purple"
+    },
+    {
+     "label": "Monitoring and logging",
+     "icon": "monitor",
+     "at": "monitoring and",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Microsoft's guidance puts the suite",
+   "cols": [
+    {
+     "title": "Suite core",
+     "icon": "layers",
+     "color": "navy",
+     "sub": "Microsoft's guidance",
+     "sub_at": "suite core alone"
+    },
+    {
+     "title": "13",
+     "icon": "cpu",
+     "color": "blue",
+     "at": "about thirteen",
+     "sub": "virtual CPUs",
+     "sub_at": "virtual CPUs"
+    },
+    {
+     "title": "Base install",
+     "icon": "package",
+     "color": "purple",
+     "at": "standard base",
+     "sub": "standard size",
+     "sub_at": "base install"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Add the dependencies and our",
+   "bg": "light",
+   "title": "Foundation: planning figure",
+   "nodes": [
+    {
+     "id": "c",
+     "label": "Suite core",
+     "icon": "layers",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": "Add the",
+     "sub": "about 13 virtual CPUs"
+    },
+    {
+     "id": "d",
+     "label": "Dependencies",
+     "icon": "package",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "at": "dependencies",
+     "sub": "added on top"
+    },
+    {
+     "id": "f",
+     "label": "20 cores",
+     "icon": "cpu",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "twenty cores",
+     "sub": "foundation"
+    },
+    {
+     "id": "g",
+     "label": "64 GB",
+     "icon": "memory-stick",
+     "color": "green",
+     "x": 3,
+     "y": 0,
+     "at": "sixty-four gigabytes",
+     "sub": "foundation"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "matrix",
+   "from": "With Manage, that is fifty-eight",
+   "bg": "purple",
+   "title": "The work so far",
+   "cols": [
+    "Cores",
+    "Memory"
+   ],
+   "rows": [
+    {
+     "label": "Foundation",
+     "cells": [
+      "20",
+      "64 GB"
+     ],
+     "at": 0
+    },
+    {
+     "label": "Manage",
+     "cells": [
+      "38",
+      "152 GB"
+     ],
+     "at": "With Manage"
+    },
+    {
+     "label": "Together",
+     "cells": [
+      "58",
+      "216 GB"
+     ],
+     "at": "fifty-eight cores"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "IBM also publishes a sizing",
+   "media": "media/pixabay_1238598.jpg",
+   "lines": [
+    {
+     "text": "IBM's sizing calculator",
+     "at": "sizing calculator"
+    },
+    {
+     "text": "A cross-check",
+     "at": "a cross-check",
+     "accent": 1
+    },
+    {
+     "text": "for your arithmetic",
+     "at": "own arithmetic"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "when the two disagree by",
+   "bg": "light",
+   "title": "When the two disagree",
+   "nodes": [
+    {
+     "id": "i",
+     "label": "IBM calculator",
+     "icon": "table-2",
+     "color": "blue",
+     "x": 0,
+     "y": -0.5,
+     "at": "the two disagree"
+    },
+    {
+     "id": "y",
+     "label": "Your arithmetic",
+     "icon": "pencil",
+     "color": "teal",
+     "x": 0,
+     "y": 0.5,
+     "at": "disagree by"
+    },
+    {
+     "id": "w",
+     "label": "Wrong input",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "x": 1,
+     "y": 0,
+     "at": "one of the inputs",
+     "state": "bad",
+     "state_at": "is wrong"
+    },
+    {
+     "id": "f",
+     "label": "Find it",
+     "icon": "search",
+     "color": "green",
+     "x": 2,
+     "y": 0,
+     "at": "finding which one",
+     "sub": "the most useful hour",
+     "state": "ok",
+     "state_at": "most useful hour"
+    }
+   ],
+   "links": [
+    {
+     "from": "i",
+     "to": "w"
+    },
+    {
+     "from": "y",
+     "to": "w"
+    },
+    {
+     "from": "w",
+     "to": "f"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "The database is deliberately outside",
+   "left": {
+    "title": "Cluster budget",
+    "icon": "server",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Suite and Manage",
+      "at": "database is deliberately"
+     }
+    ]
+   },
+   "right": {
+    "title": "Database",
+    "icon": "database",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Own virtual machines",
+      "at": "own virtual machines"
+     },
+     {
+      "text": "Or a managed service",
+      "at": "a managed service"
+     },
+     {
+      "text": "Sized separately",
+      "at": "size it separately",
+      "state": "ok"
+     }
+    ],
+    "at": "outside this budget"
+   },
+   "vs": "+"
+  },
+  {
+   "type": "columns",
+   "from": "If DB2 Warehouse runs inside",
+   "cols": [
+    {
+     "title": "DB2 Warehouse",
+     "icon": "database",
+     "color": "navy",
+     "sub": "inside the cluster",
+     "sub_at": "inside the cluster"
+    },
+    {
+     "title": "6 cores",
+     "icon": "cpu",
+     "color": "blue",
+     "at": "six cores",
+     "sub": "at least",
+     "sub_at": "cores and"
+    },
+    {
+     "title": "18 GB",
+     "icon": "memory-stick",
+     "color": "purple",
+     "at": "eighteen gigabytes",
+     "sub": "at least",
+     "sub_at": "gigabytes"
+    },
+    {
+     "title": "Add it",
+     "icon": "plus",
+     "color": "teal",
+     "at": "so add it",
+     "sub": "to the node budget",
+     "sub_at": "node budget"
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "Add a quarter for headroom",
+   "bg": "light",
+   "title": "Add a quarter for headroom",
+   "items": [
+    {
+     "label": "Foundation",
+     "icon": "layers",
+     "at": 0,
+     "color": "navy",
+     "sub": "20 cores, 64 GB"
+    },
+    {
+     "label": "Manage",
+     "icon": "settings",
+     "at": "Add a quarter",
+     "color": "blue",
+     "sub": "38 cores, 152 GB"
+    },
+    {
+     "label": "Headroom 25%",
+     "icon": "trending-up",
+     "at": "the spikes inside",
+     "color": "yellow",
+     "sub": "15 cores, 54 GB"
+    },
+    {
+     "label": "73 cores",
+     "icon": "target",
+     "at": "seventy-three cores",
+     "color": "teal",
+     "sub": "and 270 GB"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "chapter",
+   "from": "Pick one worker size and",
+   "title": "Pods to nodes",
+   "icon": "server",
+   "bg": "blue",
+   "n": 4
+  },
+  {
+   "type": "lines",
+   "from": "Microsoft recommends current-generation general-purpose",
+   "bg": "dark",
+   "icon": "cpu",
+   "lines": [
+    {
+     "text": "Current generation",
+     "at": "current-generation"
+    },
+    {
+     "text": "General purpose",
+     "at": "general-purpose"
+    },
+    {
+     "text": "D series, version 6",
+     "at": "version six",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Check that the size you",
+   "bg": "light",
+   "title": "Check before you sign",
+   "items": [
+    {
+     "label": "Offered in all 3 zones",
+     "icon": "map-pin",
+     "at": "all three zones"
+    },
+    {
+     "label": "Quota covers it",
+     "icon": "circle-check",
+     "at": "subscription quota"
+    },
+    {
+     "label": "Before the design is signed",
+     "icon": "pencil",
+     "at": "before the design"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Take a sixteen-core, sixty-four-gigabyte node",
+   "left": {
+    "title": "On the label",
+    "icon": "server",
+    "color": "navy",
+    "items": [
+     {
+      "text": "16 cores",
+      "at": "sixteen-core"
+     },
+     {
+      "text": "64 GB",
+      "at": "sixty-four-gigabyte"
+     }
+    ]
+   },
+   "right": {
+    "title": "Usable",
+    "icon": "circle-check",
+    "color": "blue",
+    "items": [
+     {
+      "text": "14 cores",
+      "at": "fourteen cores",
+      "state": "ok"
+     },
+     {
+      "text": "56 GB",
+      "at": "fifty-six gigabytes",
+      "state": "ok"
+     },
+     {
+      "text": "System reservations out",
+      "at": "system's own"
+     }
+    ],
+    "at": "plan on about"
+   },
+   "vs": "to",
+   "illustrative": true
+  },
+  {
+   "type": "code",
+   "from": "Seventy-three cores need six nodes",
+   "bg": "blue",
+   "title": "Check it both ways",
+   "file": "calculator",
+   "code": [
+    {
+     "text": "73 cores ÷ 14 = 5.2   6 nodes",
+     "at": "Seventy-three cores"
+    },
+    {
+     "text": "270 GB  ÷ 56 = 4.8   5 nodes",
+     "at": "Two hundred and seventy"
+    },
+    {
+     "text": "larger answer wins:  6 nodes",
+     "at": "The larger answer",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "question",
+   "from": "Why not three very large",
+   "bg": "sky",
+   "text": "Why not three very large nodes?"
+  },
+  {
+   "type": "photo",
+   "from": "Because a node is also",
+   "media": "media/pixabay_8118382.jpg",
+   "lines": [
+    {
+     "text": "A node is also",
+     "at": "a node is"
+    },
+    {
+     "text": "the unit you lose",
+     "at": "the unit you",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Bigger nodes mean each failure",
+   "left": {
+    "title": "Bigger nodes",
+    "icon": "server",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Each failure or drain",
+      "at": "each failure"
+     },
+     {
+      "text": "More pods move at once",
+      "at": "more pods at once",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Medium nodes",
+    "icon": "boxes",
+    "color": "teal",
+    "items": [
+     {
+      "text": "More of them",
+      "at": "more of them",
+      "state": "ok"
+     },
+     {
+      "text": "Failure is kinder",
+      "at": "failure kinder",
+      "state": "ok"
+     }
+    ],
+    "at": "Medium nodes"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "grid",
+   "from": "Some teams also separate node",
+   "bg": "dark",
+   "title": "Separate node pools",
+   "items": [
+    {
+     "label": "Manage",
+     "icon": "settings",
+     "at": "one for Manage",
+     "color": "blue",
+     "sub": "user-facing pods",
+     "state": "ok",
+     "state_at": "cannot starve"
+    },
+    {
+     "label": "Foundation",
+     "icon": "layers",
+     "at": "suite's foundation",
+     "color": "purple",
+     "sub": "suite services"
+    },
+    {
+     "label": "Infrastructure",
+     "icon": "monitor",
+     "at": "infrastructure nodes",
+     "color": "coral",
+     "sub": "logging, monitoring"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "One more check from IBM's",
+   "bg": "light",
+   "title": "Requests and limits",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Pod",
+     "icon": "box",
+     "color": "navy",
+     "x": 0,
+     "y": 0,
+     "at": "One more check"
+    },
+    {
+     "id": "r",
+     "label": "Request",
+     "icon": "calendar-check",
+     "color": "blue",
+     "x": 1,
+     "y": 0,
+     "at": "pods are scheduled",
+     "sub": "decides the node",
+     "state": "ok",
+     "state_at": "their requests"
+    },
+    {
+     "id": "b",
+     "label": "Burst",
+     "icon": "flame",
+     "color": "yellow",
+     "x": 2,
+     "y": 0,
+     "at": "can burst"
+    },
+    {
+     "id": "l",
+     "label": "Limit",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "x": 3,
+     "y": 0,
+     "at": "their limits",
+     "sub": "the most it can use"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Keep the sum of limits",
+   "left": {
+    "title": "Below 3× capacity",
+    "icon": "shield-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Sum of limits on a node",
+      "at": "sum of limits"
+     },
+     {
+      "text": "The safe side",
+      "at": "three times",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Above 3×",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Memory kills",
+      "at": "memory kills",
+      "state": "bad"
+     }
+    ],
+    "at": "month-end turns"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "matrix",
+   "from": "For reference, IBM lists each",
+   "bg": "light",
+   "title": "Each additional Manage pod",
+   "cols": [
+    "Cores",
+    "Memory"
+   ],
+   "rows": [
+    {
+     "label": "Request",
+     "cells": [
+      "1",
+      "2 GB"
+     ],
+     "at": "a request of"
+    },
+    {
+     "label": "Limit",
+     "cells": [
+      "6",
+      "10 GB"
+     ],
+     "at": "a limit of"
+    },
+    {
+     "label": "The gap",
+     "cells": [
+      "6 times",
+      "5 times"
+     ],
+     "at": "The gap between"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "is exactly why limits need",
+   "bg": "coral",
+   "icon": "eye",
+   "lines": [
+    {
+     "text": "Limits",
+     "at": "exactly why limits"
+    },
+    {
+     "text": "need watching",
+     "at": "need watching",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now break it on purpose",
+   "title": "Lose a zone",
+   "icon": "zap",
+   "bg": "purple",
+   "n": 5
+  },
+  {
+   "type": "columns",
+   "from": "Six nodes spread across three",
+   "title": "Six nodes, three zones",
+   "cols": [
+    {
+     "title": "Zone 1",
+     "icon": "map-pin",
+     "color": "blue",
+     "sub": "2 nodes",
+     "sub_at": "two per zone"
+    },
+    {
+     "title": "Zone 2",
+     "icon": "map-pin",
+     "color": "teal",
+     "at": "nodes spread",
+     "sub": "2 nodes",
+     "sub_at": "two per zone"
+    },
+    {
+     "title": "Zone 3",
+     "icon": "map-pin",
+     "color": "navy",
+     "at": "three availability",
+     "sub": "2 nodes",
+     "sub_at": "two per zone"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "Lose one zone and four",
+   "bg": "light",
+   "title": "Lose one zone",
+   "nodes": [
+    {
+     "id": "n00",
+     "label": "Zone 1",
+     "icon": "server",
+     "color": "blue",
+     "x": 0,
+     "y": -0.5,
+     "at": 0,
+     "sub": "node 1"
+    },
+    {
+     "id": "n01",
+     "label": "Zone 2",
+     "icon": "server",
+     "color": "teal",
+     "x": 1,
+     "y": -0.5,
+     "at": 0,
+     "sub": "node 1"
+    },
+    {
+     "id": "n02",
+     "label": "Zone 3",
+     "icon": "server",
+     "color": "navy",
+     "x": 2,
+     "y": -0.5,
+     "at": 0,
+     "sub": "node 1",
+     "state": "bad",
+     "state_at": "one zone"
+    },
+    {
+     "id": "n10",
+     "label": "Zone 1",
+     "icon": "server",
+     "color": "blue",
+     "x": 0,
+     "y": 0.5,
+     "at": 0,
+     "sub": "node 2"
+    },
+    {
+     "id": "n11",
+     "label": "Zone 2",
+     "icon": "server",
+     "color": "teal",
+     "x": 1,
+     "y": 0.5,
+     "at": 0,
+     "sub": "node 2"
+    },
+    {
+     "id": "n12",
+     "label": "Zone 3",
+     "icon": "server",
+     "color": "navy",
+     "x": 2,
+     "y": 0.5,
+     "at": 0,
+     "sub": "node 2",
+     "state": "bad",
+     "state_at": "one zone"
+    }
+   ],
+   "links": [],
+   "code_tag": "4 of 6 nodes = two thirds",
+   "code_tag_at": "two thirds",
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "At month-end, that is an",
+   "media": "media/pixabay_1255953.jpg",
+   "lines": [
+    {
+     "text": "At month-end:",
+     "at": "At month-end"
+    },
+    {
+     "text": "an outage",
+     "at": "an outage",
+     "accent": 1
+    },
+    {
+     "text": "with extra steps",
+     "at": "with extra steps"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "The fix is simple arithmetic",
+   "bg": "dark",
+   "title": "The fix is arithmetic",
+   "file": "calculator",
+   "code": [
+    {
+     "text": "6 nodes must fit in 2 zones",
+     "at": "six nodes must"
+    },
+    {
+     "text": "6 ÷ 2 = 3 nodes per zone",
+     "at": "each zone needs"
+    },
+    {
+     "text": "3 zones × 3 = 9 nodes",
+     "at": "Three zones times",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "Replay the failure: every pod",
+   "bg": "light",
+   "title": "Nine nodes: replay the failure",
+   "nodes": [
+    {
+     "id": "n00",
+     "label": "Zone 1",
+     "icon": "server",
+     "color": "blue",
+     "x": 0,
+     "y": -1.0,
+     "at": 0,
+     "sub": "node 1",
+     "state": "ok",
+     "state_at": "pod finds room"
+    },
+    {
+     "id": "n01",
+     "label": "Zone 2",
+     "icon": "server",
+     "color": "teal",
+     "x": 1,
+     "y": -1.0,
+     "at": 0,
+     "sub": "node 1",
+     "state": "ok",
+     "state_at": "pod finds room"
+    },
+    {
+     "id": "n02",
+     "label": "Zone 3",
+     "icon": "server",
+     "color": "navy",
+     "x": 2,
+     "y": -1.0,
+     "at": 0,
+     "sub": "node 1",
+     "state": "bad",
+     "state_at": "the failure"
+    },
+    {
+     "id": "n10",
+     "label": "Zone 1",
+     "icon": "server",
+     "color": "blue",
+     "x": 0,
+     "y": 0.0,
+     "at": 0,
+     "sub": "node 2",
+     "state": "ok",
+     "state_at": "pod finds room"
+    },
+    {
+     "id": "n11",
+     "label": "Zone 2",
+     "icon": "server",
+     "color": "teal",
+     "x": 1,
+     "y": 0.0,
+     "at": 0,
+     "sub": "node 2",
+     "state": "ok",
+     "state_at": "pod finds room"
+    },
+    {
+     "id": "n12",
+     "label": "Zone 3",
+     "icon": "server",
+     "color": "navy",
+     "x": 2,
+     "y": 0.0,
+     "at": 0,
+     "sub": "node 2",
+     "state": "bad",
+     "state_at": "the failure"
+    },
+    {
+     "id": "n20",
+     "label": "Zone 1",
+     "icon": "server",
+     "color": "blue",
+     "x": 0,
+     "y": 1.0,
+     "at": 0,
+     "sub": "node 3",
+     "state": "ok",
+     "state_at": "pod finds room"
+    },
+    {
+     "id": "n21",
+     "label": "Zone 2",
+     "icon": "server",
+     "color": "teal",
+     "x": 1,
+     "y": 1.0,
+     "at": 0,
+     "sub": "node 3",
+     "state": "ok",
+     "state_at": "pod finds room"
+    },
+    {
+     "id": "n22",
+     "label": "Zone 3",
+     "icon": "server",
+     "color": "navy",
+     "x": 2,
+     "y": 1.0,
+     "at": 0,
+     "sub": "node 3",
+     "state": "bad",
+     "state_at": "the failure"
+    }
+   ],
+   "links": [],
+   "code_tag": "Microsoft's minimum: 2 workers per zone",
+   "code_tag_at": "Microsoft's minimum",
+   "illustrative": true
+  },
+  {
+   "type": "cycle",
+   "from": "The same spare capacity pays",
+   "bg": "blue",
+   "title": "Upgrades use the same spare room",
+   "center": "One by one",
+   "center_icon": "server-cog",
+   "items": [
+    {
+     "label": "Drain",
+     "icon": "droplets",
+     "at": "planned work",
+     "color": "coral"
+    },
+    {
+     "label": "Upgrade",
+     "icon": "arrow-up",
+     "at": "Every cluster upgrade",
+     "color": "purple"
+    },
+    {
+     "label": "Return",
+     "icon": "repeat",
+     "at": "drains nodes",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "and a design that survives",
+   "bg": "dark",
+   "title": "One design, two wins",
+   "items": [
+    {
+     "label": "Zone loss",
+     "icon": "zap",
+     "at": "survives a zone"
+    },
+    {
+     "label": "Rolling upgrade",
+     "icon": "refresh-cw",
+     "at": "a rolling upgrade"
+    },
+    {
+     "label": "Nobody notices",
+     "icon": "users",
+     "at": "without anyone"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "Nine nodes for a load",
+   "bg": "sky",
+   "text": "Nine nodes for a load that fits on six?"
+  },
+  {
+   "type": "bars",
+   "from": "That is half again on",
+   "bg": "light",
+   "title": "Half again on the bill",
+   "max": 9,
+   "items": [
+    {
+     "label": "Fits the load",
+     "value": 6,
+     "at": "That is half",
+     "color": "blue",
+     "unit": " nodes"
+    },
+    {
+     "label": "Extra",
+     "value": 3,
+     "at": "half again",
+     "color": "yellow",
+     "unit": " nodes"
+    },
+    {
+     "label": "Survives a zone",
+     "value": 9,
+     "at": "on the bill",
+     "color": "coral",
+     "unit": " nodes"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "It is, and it is",
+   "bg": "purple",
+   "icon": "handshake",
+   "lines": [
+    {
+     "text": "It is.",
+     "at": "It is"
+    },
+    {
+     "text": "A business decision,",
+     "at": "a business decision",
+     "accent": 1
+    },
+    {
+     "text": "not a technical one",
+     "at": "not a technical"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Nine nodes keep month-end running",
+   "left": {
+    "title": "9 nodes",
+    "icon": "shield-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Month-end keeps running",
+      "at": "month-end running",
+      "state": "ok"
+     },
+     {
+      "text": "Even without a zone",
+      "at": "zone failure",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "6 nodes",
+    "icon": "server",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Cheaper",
+      "at": "are cheaper",
+      "state": "ok"
+     },
+     {
+      "text": "Degraded until it returns",
+      "at": "degraded service",
+      "state": "bad"
+     }
+    ],
+    "at": "Six nodes"
+   },
+   "vs": "or",
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "Write down which one the",
+   "media": "media/pixabay_428338.jpg",
+   "lines": [
+    {
+     "text": "Write down the choice",
+     "at": "Write down"
+    },
+    {
+     "text": "and the cost of each",
+     "at": "with the cost",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Put both numbers in front",
+   "bg": "light",
+   "title": "Two numbers for the sponsor",
+   "nodes": [
+    {
+     "id": "s",
+     "label": "Sponsor",
+     "icon": "user",
+     "color": "navy",
+     "x": 1.5,
+     "y": 0,
+     "at": "in front of",
+     "sub": "decides"
+    },
+    {
+     "id": "n",
+     "label": "3 more nodes",
+     "icon": "server",
+     "color": "blue",
+     "x": 0,
+     "y": -0.5,
+     "at": "extra monthly cost",
+     "sub": "extra monthly cost"
+    },
+    {
+     "id": "d",
+     "label": "Degraded month-end",
+     "icon": "trending-down",
+     "color": "coral",
+     "x": 0,
+     "y": 0.5,
+     "at": "cost of a degraded"
+    }
+   ],
+   "links": [
+    {
+     "from": "n",
+     "to": "s",
+     "at": "of three nodes"
+    },
+    {
+     "from": "d",
+     "to": "s",
+     "at": "degraded month-end"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Most sponsors choose quickly once",
+   "bg": "dark",
+   "title": "Then the argument ends",
+   "items": [
+    {
+     "label": "Quick choice",
+     "icon": "timer",
+     "at": "choose quickly",
+     "color": "blue"
+    },
+    {
+     "label": "Side by side",
+     "icon": "columns-3",
+     "at": "side by side",
+     "color": "teal"
+    },
+    {
+     "label": "A decision",
+     "icon": "circle-check",
+     "at": "the decision stops",
+     "color": "green"
+    },
+    {
+     "label": "No argument",
+     "icon": "handshake",
+     "at": "argument between",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Headroom covers peaks inside a",
+   "title": "Headroom is not growth",
+   "icon": "trending-up",
+   "bg": "teal",
+   "n": 6
+  },
+  {
+   "type": "columns",
+   "from": "Growth is different: more users",
+   "cols": [
+    {
+     "title": "Growth",
+     "icon": "trending-up",
+     "color": "navy",
+     "sub": "not headroom",
+     "sub_at": "Keep them separate"
+    },
+    {
+     "title": "More users",
+     "icon": "users",
+     "color": "blue",
+     "at": "more users"
+    },
+    {
+     "title": "More sites",
+     "icon": "building",
+     "color": "purple",
+     "at": "more sites"
+    },
+    {
+     "title": "More data",
+     "icon": "database",
+     "color": "coral",
+     "at": "more data"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "If peak users grow by",
+   "bg": "light",
+   "title": "Peak users, about 10% more a year",
+   "climb": true,
+   "items": [
+    {
+     "label": "Today: 520",
+     "icon": "users",
+     "at": "peak users",
+     "color": "teal"
+    },
+    {
+     "label": "Year 1: 572",
+     "icon": "trending-up",
+     "at": "about ten per",
+     "color": "blue"
+    },
+    {
+     "label": "Year 2: 629",
+     "icon": "trending-up",
+     "at": "this estate",
+     "color": "purple"
+    },
+    {
+     "label": "Year 3: 692",
+     "icon": "flag",
+     "at": "six hundred and eighty",
+     "color": "coral"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "and needs about five more",
+   "bg": "dark",
+   "title": "UI pods by year three",
+   "nodes": [
+    {
+     "id": "t",
+     "label": "Today: 13",
+     "icon": "boxes",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": "and needs"
+    },
+    {
+     "id": "p",
+     "label": "5 more",
+     "icon": "plus",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": "five more"
+    },
+    {
+     "id": "y",
+     "label": "Year 3: 18",
+     "icon": "trending-up",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "UI pods",
+     "sub": "heavy users grow too"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "So keep a ceiling register",
+   "bg": "yellow",
+   "icon": "clipboard-list",
+   "lines": [
+    {
+     "text": "Ceiling register",
+     "at": "ceiling register",
+     "accent": 1
+    },
+    {
+     "text": "Every limit you will hit",
+     "at": "every limit"
+    },
+    {
+     "text": "and the year you hit it",
+     "at": "with the year"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Database edition limits on cores",
+   "bg": "light",
+   "title": "The ceiling register",
+   "rows": true,
+   "items": [
+    {
+     "label": "Database edition: cores and memory",
+     "icon": "database",
+     "at": "Database edition"
+    },
+    {
+     "label": "Subnet size",
+     "icon": "network",
+     "at": "subnet size"
+    },
+    {
+     "label": "Storage performance per volume",
+     "icon": "hard-drive",
+     "at": "storage performance"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "A ceiling you know about",
+   "left": {
+    "title": "You know it",
+    "icon": "eye",
+    "color": "teal",
+    "items": [
+     {
+      "text": "A budget line",
+      "at": "a budget line",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "You discover it",
+    "icon": "bell",
+    "color": "coral",
+    "items": [
+     {
+      "text": "An incident",
+      "at": "an incident",
+      "state": "bad"
+     }
+    ],
+    "at": "A ceiling you discover"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "grid",
+   "from": "And size non-production on purpose",
+   "bg": "dark",
+   "title": "Non-production needs clusters too",
+   "items": [
+    {
+     "label": "Test",
+     "icon": "list-checks",
+     "at": "Test",
+     "color": "blue"
+    },
+    {
+     "label": "Training",
+     "icon": "graduation-cap",
+     "at": "training",
+     "color": "teal"
+    },
+    {
+     "label": "Development",
+     "icon": "code",
+     "at": "development",
+     "color": "purple"
+    },
+    {
+     "label": "Upgrade rehearsal",
+     "icon": "repeat",
+     "at": "the rehearsal environments",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "and rehearsals need a production-sized",
+   "bg": "light",
+   "title": "Honest rehearsals",
+   "nodes": [
+    {
+     "id": "r",
+     "label": "Rehearsal",
+     "icon": "repeat",
+     "color": "coral",
+     "x": 0,
+     "y": 0,
+     "at": "rehearsals need"
+    },
+    {
+     "id": "d",
+     "label": "Production-sized database",
+     "icon": "database",
+     "color": "blue",
+     "x": 1,
+     "y": 0,
+     "at": "production-sized database"
+    },
+    {
+     "id": "t",
+     "label": "Honest timings",
+     "icon": "timer",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "honest timings",
+     "state": "ok",
+     "state_at": "timings"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "A common pattern is one",
+   "bg": "blue",
+   "title": "A common pattern",
+   "max": 100,
+   "items": [
+    {
+     "label": "Production",
+     "value": 100,
+     "at": "common pattern",
+     "color": "navy",
+     "unit": "%"
+    },
+    {
+     "label": "Shared non-production",
+     "value": 50,
+     "at": "half of production",
+     "color": "teal",
+     "unit": "%"
+    },
+    {
+     "label": "Temporary rehearsal",
+     "value": 100,
+     "at": "temporary full-size",
+     "color": "yellow",
+     "unit": "%"
+    }
+   ],
+   "code_tag": "after go-live: delete the rehearsal",
+   "code_tag_at": "delete after"
+  },
+  {
+   "type": "chapter",
+   "from": "Two things run out before",
+   "title": "Network and storage",
+   "icon": "network",
+   "bg": "purple",
+   "n": 7
+  },
+  {
+   "type": "columns",
+   "from": "The first is addresses",
+   "cols": [
+    {
+     "title": "First: addresses",
+     "icon": "network",
+     "color": "navy"
+    },
+    {
+     "title": "The suite",
+     "icon": "layers",
+     "color": "blue",
+     "at": "The suite with",
+     "sub": "standard applications",
+     "sub_at": "standard applications"
+    },
+    {
+     "title": "800+ pods",
+     "icon": "boxes",
+     "color": "coral",
+     "at": "more than eight",
+     "sub": "more than 800",
+     "sub_at": "hundred pods"
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "Microsoft suggests a large virtual",
+   "bg": "light",
+   "title": "Address ranges to reserve",
+   "cols": [
+    "Range",
+    "Addresses"
+   ],
+   "rows": [
+    {
+     "label": "Virtual network",
+     "cells": [
+      "Large",
+      "where possible"
+     ],
+     "at": "large virtual network"
+    },
+    {
+     "label": "Workers",
+     "cells": [
+      "/24 at least",
+      "256"
+     ],
+     "at": "for workers"
+    },
+    {
+     "label": "Control plane",
+     "cells": [
+      "/24 at least",
+      "256"
+     ],
+     "at": "the control plane"
+    },
+    {
+     "label": "Alternate plug-in",
+     "cells": [
+      "about /21",
+      "2,048"
+     ],
+     "at": "slash twenty-one"
+    }
+   ],
+   "code_tag": "pods take addresses from your range",
+   "code_tag_at": "gives pods addresses"
+  },
+  {
+   "type": "photo",
+   "from": "Tell the network team early",
+   "media": "media/pixabay_v14900.mp4",
+   "lines": [
+    {
+     "text": "Tell the network team",
+     "at": "Tell the"
+    },
+    {
+     "text": "early",
+     "at": "team early",
+     "accent": 1
+    },
+    {
+     "text": "Hard to change later",
+     "at": "hardest things"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "The second is storage",
+   "cols": [
+    {
+     "title": "Second: storage",
+     "icon": "hard-drive",
+     "color": "navy",
+     "sub": "IBM recommends",
+     "sub_at": "IBM recommends"
+    },
+    {
+     "title": "300 GB",
+     "icon": "database",
+     "color": "teal",
+     "at": "three hundred",
+     "sub": "at least",
+     "sub_at": "gigabytes of"
+    },
+    {
+     "title": "Every worker",
+     "icon": "server",
+     "color": "purple",
+     "at": "per worker node",
+     "sub": "on each node",
+     "sub_at": "worker node"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "because the suite builds application",
+   "bg": "dark",
+   "title": "Why workers need disk",
+   "nodes": [
+    {
+     "id": "s",
+     "label": "Suite",
+     "icon": "layers",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "at": "the suite"
+    },
+    {
+     "id": "i",
+     "label": "Builds images",
+     "icon": "package",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "at": "builds application"
+    },
+    {
+     "id": "w",
+     "label": "On the workers",
+     "icon": "hard-drive",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "at": "on the workers"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Size the database storage from",
+   "left": {
+    "title": "Operations per second",
+    "icon": "activity",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Measured at month-end",
+      "at": "at month-end",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Gigabytes",
+    "icon": "hard-drive",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Capacity is not speed",
+      "at": "gigabytes",
+      "state": "bad"
+     }
+    ],
+    "at": "not from gigabytes"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "photo",
+   "from": "and remember the virtual machine",
+   "media": "media/pixabay_4318169.jpg",
+   "lines": [
+    {
+     "text": "Remember the cap",
+     "at": "remember the"
+    },
+    {
+     "text": "set by the virtual machine",
+     "at": "machine cap",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Every number so far is",
+   "title": "Prove it",
+   "icon": "gauge",
+   "bg": "blue",
+   "n": 8
+  },
+  {
+   "type": "flow",
+   "from": "A load test turns it",
+   "bg": "light",
+   "title": "From plan to evidence",
+   "nodes": [
+    {
+     "id": "p",
+     "label": "Plan",
+     "icon": "clipboard-list",
+     "color": "navy",
+     "x": 0,
+     "y": 0,
+     "at": 0
+    },
+    {
+     "id": "l",
+     "label": "Load test",
+     "icon": "gauge",
+     "color": "coral",
+     "x": 1,
+     "y": 0,
+     "at": "load test"
+    },
+    {
+     "id": "e",
+     "label": "Evidence",
+     "icon": "circle-check",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "into evidence",
+     "state": "ok",
+     "state_at": "evidence"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Script the real month-end journeys",
+   "bg": "dark",
+   "title": "Real month-end journeys",
+   "items": [
+    {
+     "label": "Planners",
+     "icon": "list-checks",
+     "at": "planners on",
+     "color": "blue",
+     "sub": "large lists"
+    },
+    {
+     "label": "Technicians",
+     "icon": "wrench",
+     "at": "technicians closing",
+     "color": "teal",
+     "sub": "closing work orders"
+    },
+    {
+     "label": "Reports",
+     "icon": "chart-column",
+     "at": "reports running",
+     "color": "purple",
+     "sub": "running"
+    },
+    {
+     "label": "Integrations",
+     "icon": "plug",
+     "at": "integrations flowing",
+     "color": "coral",
+     "sub": "flowing"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Run them at the measured",
+   "bg": "light",
+   "title": "Run them for real",
+   "items": [
+    {
+     "label": "Measured peak plus headroom",
+     "icon": "trending-up",
+     "at": "measured peak"
+    },
+    {
+     "label": "On the target",
+     "icon": "target",
+     "at": "on the target"
+    },
+    {
+     "label": "Production-sized database",
+     "icon": "database",
+     "at": "production-sized database"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Ramp the load in steps",
+   "bg": "dark",
+   "title": "Climb, hold, record",
+   "climb": true,
+   "items": [
+    {
+     "label": "Ramp",
+     "icon": "trending-up",
+     "at": "Ramp the load",
+     "color": "blue"
+    },
+    {
+     "label": "Hold",
+     "icon": "timer",
+     "at": "hold each step",
+     "color": "teal"
+    },
+    {
+     "label": "Memory settles",
+     "icon": "memory-stick",
+     "at": "memory settle",
+     "color": "green"
+    },
+    {
+     "label": "Think time",
+     "icon": "hourglass",
+     "at": "realistic think time",
+     "color": "purple"
+    },
+    {
+     "label": "Time each journey",
+     "icon": "clock",
+     "at": "record response times",
+     "color": "yellow"
+    },
+    {
+     "label": "No single average",
+     "icon": "x",
+     "at": "not one average",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "cycle",
+   "from": "Then adjust the plan to",
+   "bg": "yellow",
+   "title": "Adjust in both directions",
+   "center": "The plan",
+   "center_icon": "clipboard-list",
+   "center_color": "navy",
+   "items": [
+    {
+     "label": "Measure",
+     "icon": "gauge",
+     "at": "what you measured",
+     "color": "blue"
+    },
+    {
+     "label": "Adjust",
+     "icon": "settings",
+     "at": "adjust the plan",
+     "color": "teal"
+    },
+    {
+     "label": "Up or down",
+     "icon": "arrow-right-left",
+     "at": "both directions",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "If pods carry more users",
+   "left": {
+    "title": "More users per pod",
+    "icon": "trending-up",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Keep it for growth",
+      "at": "spare capacity",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Fewer users per pod",
+    "icon": "trending-down",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Fix it now",
+      "at": "fix it now",
+      "state": "ok"
+     },
+     {
+      "text": "Not at month-end",
+      "at": "first month-end",
+      "state": "bad"
+     }
+    ],
+    "at": "If fewer"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "chapter",
+   "from": "Here is the whole waterfall",
+   "title": "The whole waterfall",
+   "icon": "chart-column",
+   "bg": "teal",
+   "n": 9
+  },
+  {
+   "type": "steps",
+   "from": "Two thousand named users",
+   "bg": "dark",
+   "title": "From users to nodes",
+   "items": [
+    {
+     "label": "2,000 named",
+     "icon": "users",
+     "at": "Two thousand",
+     "color": "navy"
+    },
+    {
+     "label": "520 at peak",
+     "icon": "activity",
+     "at": "five hundred and",
+     "color": "blue"
+    },
+    {
+     "label": "19 pods",
+     "icon": "boxes",
+     "at": "nineteen pods",
+     "color": "teal"
+    },
+    {
+     "label": "73 cores",
+     "icon": "cpu",
+     "at": "seventy-three cores",
+     "color": "purple"
+    },
+    {
+     "label": "6 nodes",
+     "icon": "server",
+     "at": "six nodes",
+     "color": "yellow"
+    },
+    {
+     "label": "9 to survive",
+     "icon": "shield-check",
+     "at": "nine to survive",
+     "color": "coral"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "Every step is a multiplication",
+   "media": "media/pixabay_1680905.jpg",
+   "lines": [
+    {
+     "text": "Arithmetic you can check",
+     "at": "a multiplication"
+    },
+    {
+     "text": "Assumptions written down",
+     "at": "every assumption",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Measure peaks, size per bundle",
+   "bg": "light",
+   "title": "Four things to keep",
+   "items": [
+    {
+     "label": "Measure peaks",
+     "icon": "activity",
+     "at": "Measure peaks"
+    },
+    {
+     "label": "Size per bundle",
+     "icon": "boxes",
+     "at": "size per bundle"
+    },
+    {
+     "label": "Count the foundation",
+     "icon": "layers",
+     "at": "count the foundation"
+    },
+    {
+     "label": "Survive a zone",
+     "icon": "shield-check",
+     "at": "survive a zone"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "The sizing workbook is on",
+   "bg": "blue",
+   "icon": "file-spreadsheet",
+   "lines": [
+    {
+     "text": "Sizing workbook",
+     "at": "sizing workbook"
+    },
+    {
+     "text": "scaitechs.com",
+     "at": "scaitechs.com",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Next, the same estate on",
+   "cols": [
+    {
+     "title": "Next: AWS",
+     "icon": "cloud",
+     "color": "navy",
+     "sub": "the same estate",
+     "sub_at": "same estate"
+    },
+    {
+     "title": "Storage thresholds",
+     "icon": "hard-drive",
+     "color": "blue",
+     "at": "storage thresholds"
+    },
+    {
+     "title": "Account quotas",
+     "icon": "gauge",
+     "color": "purple",
+     "at": "account quotas"
+    },
+    {
+     "title": "Pricing model",
+     "icon": "scale",
+     "color": "coral",
+     "at": "the pricing model"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Thanks for watching",
+   "bg": "dark",
+   "title": "Thanks for watching",
+   "items": [
+    {
+     "label": "Synthetic figures",
+     "icon": "chart-column",
+     "at": "Every figure",
+     "color": "blue"
+    },
+    {
+     "label": "AI-generated voice",
+     "icon": "headphones",
+     "at": "AI-generated",
+     "color": "purple"
+    },
+    {
+     "label": "IBM's guidance",
+     "icon": "book-open",
+     "at": "validate with",
+     "color": "teal",
+     "sub": "validate"
+    },
+    {
+     "label": "Your own load tests",
+     "icon": "gauge",
+     "at": "own load tests",
+     "color": "coral",
+     "sub": "validate"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "Sizing Maximo Application Suite 9.2: From Users to Nodes",
+   "next": "Sizing Maximo Application Suite 9.2 on AWS: Storage, IOPS, Quotas and Cost"
+  }
+ ]
+}
