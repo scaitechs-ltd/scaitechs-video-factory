@@ -6,6 +6,10 @@ name: Media fill (v4 stock library)
 #   media-contact-sheets  one contact sheet JPG per series (thumbnail, cue id, query, AI verdict badge, reuse badge)
 # Queries: data/media_queries_override.json (episode/cue -> 'q1; q2') first, then query=, kw=, photo_kw=, stock=.
 # Each candidate is tag-filtered (people/brands), then checked by Gemini vision (face, logo, relevance >= 0.5).
+# qc_only mode (workflow_dispatch input qc_only, or a push that changes data/media_qc_request.json): downloads the
+# media-library artifact of source_run (default: latest successful run of this workflow), AI-checks ONLY the matched rows
+# marked unchecked (429/503 retried with exponential back-off, 5 tries; 60 min; <= 300 calls), replaces rejects with the
+# next candidate (checked too), keeps everything else, and publishes new media-library + media-contact-sheets artifacts.
 on:
   push:
     branches: [content-v4]
@@ -15,13 +19,24 @@ on:
       - "tools/media_vision_qc.py"
       - "data/media_queries_override.json"
       - ".github/workflows/media_fill.yml"
+      - "data/media_qc_request.json"
   workflow_dispatch:
+    inputs:
+      qc_only:
+        description: "Only AI-check the unchecked rows of a previous media-library artifact"
+        type: boolean
+        default: false
+      source_run:
+        description: "qc_only: run id whose media-library to check (empty = data/media_qc_request.json, else latest success)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: media-fill-${{ github.ref }}
+  group: media-fill-${{ github.ref }}-${{ ((github.event_name == 'workflow_dispatch' && inputs.qc_only) || contains(toJSON(github.event.commits), 'data/media_qc_request.json')) && 'qc' || 'full' }}
   cancel-in-progress: true
 
 jobs:
@@ -48,7 +63,47 @@ jobs:
           key: pixabay-api-${{ github.run_id }}
           restore-keys: pixabay-api-
 
+      - name: Mode (full fill or qc_only)
+        id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IN_QC: ${{ inputs.qc_only }}
+          IN_RUN: ${{ inputs.source_run }}
+        run: |
+          qc=false
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$IN_QC" = "true" ]; then qc=true; fi
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && jq -r '.commits[]? | ((.added // []) + (.modified // []))[]' "$GITHUB_EVENT_PATH" | grep -qx 'data/media_qc_request.json'; then qc=true; fi
+          echo "qc=$qc" >> "$GITHUB_OUTPUT"
+          [ "$qc" = "true" ] || exit 0
+          run="$IN_RUN"
+          if [ -z "$run" ] && [ -f data/media_qc_request.json ]; then run=$(jq -r '.source_run // empty' data/media_qc_request.json); fi
+          if [ -z "$run" ]; then
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/media_fill.yml/runs?branch=content-v4&status=success&per_page=1" --jq '.workflow_runs[0].id')
+          fi
+          echo "qc_only: source run $run"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+          gh run download "$run" -R "$GITHUB_REPOSITORY" -n media-library -D media_library
+          test -f media_library/manifest.csv
+          du -sh media_library
+
+      - name: AI check of the unchecked rows only (qc_only)
+        if: steps.mode.outputs.qc == 'true'
+        timeout-minutes: 75
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MAX_CALLS: "300"
+          GEMINI_BATCH: "12"
+          GEMINI_WORKERS: "4"
+          GEMINI_BUDGET_S: "3600"
+          GEMINI_TRIES: "5"
+          GEMINI_BACKOFF: "exp"
+          MIN_RELEVANCE: "0.5"
+          QC_SOURCE_RUN: ${{ steps.mode.outputs.run }}
+        run: python tools/media_fill.py --qc-only --out media_library --sheets media_contact_sheets --cache .media_cache
+
       - name: Fetch media (Pixabay; Pexels skipped while its API issuance is paused)
+        if: steps.mode.outputs.qc != 'true'
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}

@@ -218,10 +218,172 @@ def contact_sheets(rows, out_dir, sheet_dir):
     return made
 
 
+def qc_only(a, cues, px, vq, MIN_REL):
+    """Finish the AI image check on a previous media-library (already extracted into --out): check only matched rows with
+    ai_checked=no, replace rejects (face / logo / relevance < MIN_REL) with the next candidate in the usual order
+    (checked too), keep every other row and file as they are, then rewrite manifest, summary and contact sheets."""
+    from media_vision_qc import passes
+    man = os.path.join(a.out, "manifest.csv")
+    rows = list(csv.DictReader(open(man, encoding="utf-8")))
+    prev_summary = {}
+    try: prev_summary = json.load(open(os.path.join(a.out, "summary.json"), encoding="utf-8"))
+    except Exception: pass
+    cue_ix = {(c["episode"], c["cue"]): i for i, c in enumerate(cues)}
+    pools, cand = {}, {}
+
+    def pool(q, kind):
+        k = (q.lower(), kind)
+        if k not in pools: pools[k] = hits_for(px, q, kind)
+        return pools[k]
+
+    def attempts_of(c):
+        out = []
+        for q in c["queries"]:
+            short = " ".join(q.split()[:3])
+            for kind in (["video", "photo"] if c["want"] == "video" else ["photo"]):
+                out.append((q, kind))
+                if short.lower() != q.lower(): out.append((short, kind))
+        return out
+
+    def candidates(ci, n):
+        c = cues[ci]
+        st = cand.setdefault(ci, {"list": [], "ids": set(), "att": attempts_of(c), "pos": 0})
+        while len(st["list"]) < n and st["pos"] < len(st["att"]):
+            q, kind = st["att"][st["pos"]]; st["pos"] += 1
+            for h in pool(q, kind):
+                if h["id"] not in st["ids"]: st["ids"].add(h["id"]); st["list"].append((h, q))
+        return st["list"][:n]
+
+    def rid(r): return os.path.splitext(os.path.basename(r["file"]))[0]
+
+    # 1) AI-check the unchecked matched rows (thumbnail URL from the cached Pixabay answer, else the downloaded file)
+    todo = [r for r in rows if r["status"] == "matched" and r.get("ai_checked") != "yes"]
+    items = []
+    for r in todo:
+        thumb = ""
+        ci = cue_ix.get((r["episode"], r["cue"]))
+        if ci is not None:
+            for h, q in candidates(ci, 24):
+                if h["id"] == rid(r): thumb = h["thumb"]; break
+        items.append({"id": rid(r), "thumb": thumb, "path": os.path.join(a.out, r["file"]), "query": r["query"]})
+    left = vq.check(items)
+    print(f"qc_only: {len(todo)} unchecked matched rows; {vq.calls} Gemini calls, {left} still unchecked", flush=True)
+    rej, rejected_rows, checked_now = collections.Counter(), [], 0
+    for r in todo:
+        v = vq.get(rid(r), r["query"])
+        if not v: continue
+        checked_now += 1
+        r.update({"face": v["face"], "logo": v["logo"], "relevance": v["relevance"], "ai_checked": "yes"})
+        if not passes(v, MIN_REL):
+            rej["face" if v["face"] else "logo" if v["logo"] else "relevance"] += 1
+            rejected_rows.append(r)
+    print(f"qc_only: {checked_now} checked, rejected {dict(rej)}", flush=True)
+
+    # 2) replace rejects: next candidate never used in the same episode, unused anywhere preferred, AI-checked passes first
+    ep_used, glob_used = collections.defaultdict(set), collections.Counter()
+    for r in rows:
+        if r["status"] == "matched" and id(r) not in {id(x) for x in rejected_rows}:
+            ep_used[r["episode"]].add(rid(r)); glob_used[rid(r)] += 1
+    bad_ids = {rid(r) for r in rejected_rows}
+    failed, dl_errors, repl_rej, replaced, fell_back = set(), [], collections.Counter(), 0, 0
+    pending = []
+    for r in rejected_rows:
+        ci = cue_ix.get((r["episode"], r["cue"]))
+        old = {k: r[k] for k in ("file", "source_url", "tags", "author", "face", "logo", "relevance")}
+        r.update({"file": "", "source_url": "", "licence": "", "tags": "", "author": "", "status": "fallback_drawn",
+                  "face": "", "logo": "", "relevance": "", "ai_checked": "", "reuse_global": "",
+                  "note": f"AI check rejected {old['file']} (face={old['face']} logo={old['logo']} rel={old['relevance']}); "
+                          "no accepted replacement"})
+        if ci is not None: pending.append((ci, r))
+    for lo, hi in [(0, 4), (4, 12), (12, 24)]:
+        if not pending: break
+        vq.check([{"id": h["id"], "thumb": h["thumb"], "query": q} for ci, r in pending for h, q in candidates(ci, hi)[lo:hi]
+                  if h["id"] not in bad_ids])
+        still = []
+        for ci, r in pending:
+            lst = [(h, q) for h, q in candidates(ci, hi) if h["id"] not in failed and h["id"] not in bad_ids
+                   and h["id"] not in ep_used[r["episode"]] and (not vq.get(h["id"], q) or passes(vq.get(h["id"], q), MIN_REL))]
+            checked = [x for x in lst if vq.get(x[0]["id"], x[1])]
+            last_round = hi == 24
+            pool_ = checked or (lst if last_round else [])
+            best = None
+            for h, q in pool_:
+                if best is None or glob_used[h["id"]] < glob_used[best[0]["id"]]: best = (h, q)
+                if glob_used[h["id"]] == 0: break
+            if best is None or (glob_used[best[0]["id"]] > 0 and not last_round):
+                still.append((ci, r)); continue
+            h, q = best
+            rel = f"media/{h['id']}.{h['ext']}"
+            if not os.path.exists(os.path.join(a.out, rel)):
+                try:
+                    open(os.path.join(a.out, rel), "wb").write(fetch(h["dl"]))
+                except Exception as e:
+                    dl_errors.append(f"{h['page']}: {e}"); failed.add(h["id"]); still.append((ci, r)); continue
+            v = vq.get(h["id"], q); c = cues[ci]
+            r.update({"file": rel, "source_url": h["page"], "licence": LICENCE, "tags": h["tags"], "kind": h["kind"],
+                      "author": h["author"], "status": "matched", "query": q, "reuse_global": glob_used[h["id"]],
+                      "face": v["face"] if v else "", "logo": v["logo"] if v else "", "relevance": v["relevance"] if v else "",
+                      "ai_checked": "yes" if v else "no",
+                      "note": "replaced after AI check" +
+                              ("; video wanted, photo used" if c["want"] == "video" and h["kind"] == "photo" else "")})
+            ep_used[r["episode"]].add(h["id"]); glob_used[h["id"]] += 1; replaced += 1
+        pending = still
+    fell_back = sum(1 for r in rejected_rows if r["status"] != "matched")
+    for ci, r in [(cue_ix.get((r["episode"], r["cue"])), r) for r in rejected_rows]:
+        for h, q in cand.get(ci, {}).get("list", []) if ci is not None else []:
+            v = vq.get(h["id"], q)
+            if v and not passes(v, MIN_REL) and h["id"] not in bad_ids:
+                repl_rej["face" if v["face"] else "logo" if v["logo"] else "relevance"] += 1
+    # drop files no row uses any more (rejected pictures)
+    used = {r["file"] for r in rows if r["status"] == "matched"}
+    removed = 0
+    for f in glob.glob(os.path.join(a.out, "media", "*")):
+        rel = "media/" + os.path.basename(f)
+        if rel not in used and not f.endswith(".thumb.jpg"): os.remove(f); removed += 1
+
+    with open(man, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, FIELDS, extrasaction="ignore"); w.writeheader(); w.writerows(rows)
+    sheets = contact_sheets(rows, a.out, a.sheets)
+    m = sum(r["status"] == "matched" for r in rows)
+    files_used = collections.Counter(r["file"] for r in rows if r["status"] == "matched")
+    summ = dict(prev_summary)
+    summ.update({"cues": len(rows), "matched": m, "fallback_drawn": len(rows) - m,
+                 "matched_video": sum(r["status"] == "matched" and r["kind"] == "video" for r in rows),
+                 "files": len(used), "unique_files_used": len(files_used),
+                 "cross_cue_reuses": sum(n - 1 for n in files_used.values()),
+                 "same_episode_duplicates": sum(n - 1 for n in collections.Counter((r["episode"], r["file"]) for r in rows
+                                                                                 if r["status"] == "matched").values() if n > 1),
+                 "matched_ai_checked": sum(r["status"] == "matched" and r["ai_checked"] == "yes" for r in rows),
+                 "matched_unchecked": sum(r["status"] == "matched" and r["ai_checked"] != "yes" for r in rows),
+                 "per_series": {s: {"cues": sum(r["series"] == s for r in rows),
+                                    "matched": sum(r["series"] == s and r["status"] == "matched" for r in rows)}
+                                for s in sorted({r["series"] for r in rows})},
+                 "contact_sheets": [os.path.basename(p) for p in sheets],
+                 "qc_only": {"source_run": os.environ.get("QC_SOURCE_RUN", ""), "previously_unchecked": len(todo),
+                             "checked_now": checked_now, "still_unchecked": len(todo) - checked_now,
+                             "rejected": dict(rej), "replaced": replaced, "fell_back_to_drawn": fell_back,
+                             "replacement_candidates_rejected": dict(repl_rej), "files_removed": removed,
+                             "gemini_calls": vq.calls, "gemini_failed_calls": vq.failed_calls, "gemini_model": vq.model,
+                             "gemini_errors": vq.errors[:10], "download_errors": dl_errors[:20]}})
+    json.dump(summ, open(os.path.join(a.out, "summary.json"), "w"), indent=2)
+    print(json.dumps(summ["qc_only"], indent=2)); print(f"matched {m}, matched_unchecked {summ['matched_unchecked']}")
+    sp = os.environ.get("GITHUB_STEP_SUMMARY")
+    if sp:
+        q = summ["qc_only"]
+        with open(sp, "a") as f:
+            f.write(f"## Media AI check (qc_only, source run {q['source_run']})\n\n{q['previously_unchecked']} unchecked rows: "
+                    f"**{q['checked_now']} checked**, rejected {q['rejected']}, {q['replaced']} replaced, "
+                    f"{q['fell_back_to_drawn']} fall back to drawn, **{summ['matched_unchecked']} matched rows still unchecked**. "
+                    f"{q['gemini_calls']} Gemini calls ({q['gemini_model']}), {q['gemini_failed_calls']} failed.\n")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="media_library"); ap.add_argument("--sheets", default="media_contact_sheets")
     ap.add_argument("--cache", default=".media_cache"); ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--qc-only", action="store_true",
+                    help="--out already holds a previous media-library artifact: AI-check only its 'unchecked' rows, replace rejects")
     a = ap.parse_args()
     cues = collect_cues()
     key = os.environ.get("PIXABAY_API_KEY", "").strip()
@@ -239,10 +401,14 @@ def main():
         from media_vision_qc import VisionQC, passes
         vq = VisionQC(gkey, os.path.join(a.cache, "vision"), max_calls=int(os.environ.get("GEMINI_MAX_CALLS", "600")),
                       batch=int(os.environ.get("GEMINI_BATCH", "12")), workers=int(os.environ.get("GEMINI_WORKERS", "4")),
-                      budget_s=int(os.environ.get("GEMINI_BUDGET_S", "1800")))
+                      budget_s=int(os.environ.get("GEMINI_BUDGET_S", "1800")),
+                      tries=int(os.environ.get("GEMINI_TRIES", "4")), backoff=os.environ.get("GEMINI_BACKOFF", "linear"))
     else:
         print("::warning::GEMINI_API_KEY not set: AI image check skipped (tag filter only)")
     MIN_REL = float(os.environ.get("MIN_RELEVANCE", "0.5"))
+    if a.qc_only:
+        if not vq: print("::error::qc_only needs GEMINI_API_KEY"); return 1
+        return qc_only(a, cues, px, vq, MIN_REL)
     pools, downloaded, rows, dl_errors = {}, {}, [], []
 
     def pool(q, kind):

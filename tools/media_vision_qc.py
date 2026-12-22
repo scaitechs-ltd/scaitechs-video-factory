@@ -9,7 +9,7 @@ Several candidates go into one request (batch) to keep the call count low; calls
 (GEMINI_MAX_CALLS, default 600) and cached on disk by (image id, query). Uses the cheapest capable
 vision model (gemini-flash-lite-latest, then gemini-2.5-flash-lite, then gemini-flash-latest).
 """
-import base64, concurrent.futures as cf, hashlib, io, json, os, re, threading, time, urllib.error, urllib.request
+import base64, concurrent.futures as cf, hashlib, io, json, os, random, re, subprocess, tempfile, threading, time, urllib.error, urllib.request
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent?key={k}"
 MODELS = [m for m in os.environ.get("GEMINI_VISION_MODELS", "gemini-flash-lite-latest,gemini-2.5-flash-lite,gemini-flash-latest").split(",") if m]
@@ -24,8 +24,10 @@ Return ONLY a JSON array, one object per image: [{"i": <number>, "face": bool, "
 
 
 class VisionQC:
-    def __init__(self, key, cache_dir, max_calls=600, batch=8, workers=4, budget_s=2400):
+    def __init__(self, key, cache_dir, max_calls=600, batch=8, workers=4, budget_s=2400, tries=4, backoff="linear"):
+        # backoff="exp" (qc_only mode): 429/500/503 retried up to `tries` times, waiting 4, 8, 16, 32 s (+ Retry-After)
         self.key, self.max_calls, self.batch, self.workers = key, max_calls, batch, workers
+        self.tries, self.backoff = tries, backoff
         self.deadline = time.time() + budget_s
         self.calls = self.failed_calls = 0
         self.model = None
@@ -47,10 +49,18 @@ class VisionQC:
         with self.lock:
             json.dump(self.cache, open(self.cache_path, "w", encoding="utf-8"))
 
-    def _thumb(self, url):
+    def _thumb(self, url, path=None):
         from PIL import Image
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30) as r:
-            data = r.read()
+        if url:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=30) as r:
+                data = r.read()
+        elif path and path.lower().endswith((".mp4", ".mov", ".webm")):   # local video: frame at 1 s
+            with tempfile.TemporaryDirectory() as td:
+                fr = os.path.join(td, "f.jpg")
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", "1", "-i", path, "-frames:v", "1", fr], check=False)
+                data = open(fr, "rb").read()
+        else:
+            data = open(path, "rb").read()
         im = Image.open(io.BytesIO(data)).convert("RGB"); im.thumbnail((384, 384))
         b = io.BytesIO(); im.save(b, "JPEG", quality=80)
         return base64.b64encode(b.getvalue()).decode()
@@ -67,7 +77,7 @@ class VisionQC:
         models = [self.model] if self.model else MODELS
         last = None
         for m in models:
-            for attempt in range(4):
+            for attempt in range(self.tries):
                 try:
                     req = urllib.request.Request(API.format(m=m, k=self.key), data=json.dumps(body).encode(),
                                                  headers={"Content-Type": "application/json", "User-Agent": UA})
@@ -79,7 +89,15 @@ class VisionQC:
                     return json.loads(txt)
                 except urllib.error.HTTPError as e:
                     last = f"{m}: HTTP {e.code}"
-                    if e.code in (429, 500, 503): time.sleep(8 * (attempt + 1)); continue
+                    if e.code in (429, 500, 503):
+                        if attempt + 1 >= self.tries: break
+                        if self.backoff == "exp":
+                            try: ra = float(e.headers.get("Retry-After") or 0)
+                            except Exception: ra = 0
+                            time.sleep(min(90, max(ra, 4 * 2 ** attempt)) + random.random())
+                        else:
+                            time.sleep(8 * (attempt + 1))
+                        continue
                     if e.code == 400 and "mediaResolution" in body["generationConfig"]:
                         body["generationConfig"].pop("mediaResolution"); continue
                     break  # 404 etc: next model
@@ -91,7 +109,11 @@ class VisionQC:
         parts, idx = [{"text": PROMPT}], []
         for it in items:
             try:
-                b64 = self._thumb(it["thumb"])
+                try:
+                    b64 = self._thumb(it.get("thumb"), it.get("path"))
+                except Exception:
+                    if not (it.get("thumb") and it.get("path")): raise
+                    b64 = self._thumb(None, it["path"])   # thumbnail URL gone: use the downloaded file
             except Exception as e:
                 continue
             n = len(idx) + 1
@@ -120,7 +142,7 @@ class VisionQC:
         todo, seen = [], set()
         for it in items:
             k = self.ck(it["id"], it["query"])
-            if k in self.cache or k in seen or not it.get("thumb"): continue
+            if k in self.cache or k in seen or not (it.get("thumb") or it.get("path")): continue
             seen.add(k); todo.append(it)
         batches = [todo[i:i + self.batch] for i in range(0, len(todo), self.batch)]
         with cf.ThreadPoolExecutor(self.workers) as ex:
