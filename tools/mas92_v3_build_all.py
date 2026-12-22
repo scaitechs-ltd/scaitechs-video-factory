@@ -31,7 +31,8 @@ FINAL = {  # INDEX_PeerReview_Mark_MAS92_v1.0 (Drive 1OchvUx8MG_IP_Cm6XGXUQm06K2
         "MAS92_Ep05_ShortReel_v1.md", "MAS92_Ep05_Publish_v1.2.md", "Choosing the Maximo Database on Azure"),
     6: ("MAS92_Ep06_Script_v2.1.md", "10HPTxXR1GsEXLy06nyPqqO-b4kRtTD_Y", "MAS92_Ep06_SceneCues_v3.1.md", "1j-JGP_oaw5Bg9s87hXVr071DPyc6wC6Q",
         "MAS92_Ep06_ShortReel_v1.md", "MAS92_Ep06_Publish_v1.2.md", "Choosing the Maximo Database on AWS"),
-    7: ("MAS92_Ep07_Script_v2.2.md", "1oNuw4vQrZx3CvgOr3S3bpXhvjPk8e4R4", "MAS92_Ep07_SceneCues_v3.1.md", "1GAhIb9pR9U7MYCmfhGX8Mq9x4Nh4d3y-",
+    # Ep07 v2.3 / v3.2 (21 Dec 2026): trimmed in the repo for the 15:00 cap; not yet in Drive (v2.2 / v3.1 Drive ids kept in source/_deprecated)
+    7: ("MAS92_Ep07_Script_v2.3.md", "repo only (supersedes Drive 1oNuw4vQrZx3CvgOr3S3bpXhvjPk8e4R4)", "MAS92_Ep07_SceneCues_v3.2.md", "repo only (supersedes Drive 1GAhIb9pR9U7MYCmfhGX8Mq9x4Nh4d3y-)",
         "MAS92_Ep07_ShortReel_v1.1.md", "MAS92_Ep07_Publish_v1.3.md", "Choosing the Right Platform for Maximo Application Suite 9.2"),
     8: ("MAS92_Ep08_Script_v2.3.md", "1K15FKM7iWjI06-DddQEwcpUDa4XqNd-T", "MAS92_Ep08_SceneCues_v3.1.md", "1NrlecxpbPRGi9yKOdVi3mKVOqBjnKpDT",
         "MAS92_Ep08_ShortReel_v1.1.md", "MAS92_Ep08_Publish_v1.3.md", "Sizing Maximo Application Suite 9.2 on Azure"),
@@ -48,6 +49,12 @@ FLAGS = {3: {"pilot": True, "status": "approved",
 
 # End-screen hold (s): 8 s instead of 20 s where the estimate is over 888 s (arbiter, 21 Dec 2026: Ep01 step A; Ep07 at 896 s)
 HOLD = {1: 8.0, 7: 8.0}
+# Build version per episode (default 3.1). Ep07 3.2: trimmed under the 15:00 cap (v3.1 measured 15:01 with Azure).
+VERSION = {7: "3.2"}
+# episode.json fields that the v3 builder resets to Gemini values but that must keep their Azure-era values
+# (21 Dec 2026: narration moved to Azure AI Speech, .github/workflows/azure_narrate_all.yml)
+KEEP_AFTER_BUILD = {7: {"engine": "azure", "drop": ["gemini_strict", "narration_locked"],
+                        "narration_note": "21 Dec 2026 (Flavio): narrated with Azure AI Speech (en-GB-OllieMultilingualNeural) by .github/workflows/azure_narrate_all.yml; Gemini voices retired."}}
 
 
 def title(n):
@@ -131,7 +138,7 @@ def check_episode(epdir, name):
 
 
 PUBLIC_BAD = [r"\bEpisode \d", r"\bepisode (one|two|three|four|five|six|seven|eight|nine|ten)\b", r"\bEp ?\d\d\b", r"\bGuide \d\d\b",
-              r"\bMark\b", r"\bAda\b", r"\bof 9\b"]
+              r"\bAda\b", r"\bFlavio\b(?! Negri)", r"\bof 9\b"]  # 21 Dec 2026 23:40 CET: presenter is Mark; never Flavio
 
 
 def public_check(epdir):
@@ -163,7 +170,7 @@ def main():
             sources = {"script": f[0], "script_drive_id": f[1], "scene_plan": f[2], "scene_plan_drive_id": f[3],
                        "short_reel": f[4], "publish_sheet": f[5], "index": "INDEX_PeerReview_Mark_MAS92_v1.0.md (1OchvUx8MG_IP_Cm6XGXUQm06K2X4n1qs)"}
             subprocess.run([sys.executable, os.path.join(ROOT, "tools", "mas92_v3_from_scenecues.py"), os.path.join(srcdir, f[2]), epdir,
-                            "--n", str(n), "--title", title(n), "--next", next_title(n), "--version", "3.1",
+                            "--n", str(n), "--title", title(n), "--next", next_title(n), "--version", VERSION.get(n, "3.1"),
                             "--sources", json.dumps(sources), "--flags", json.dumps({**FLAGS.get(n, {}), **({"hold": HOLD[n]} if n in HOLD else {})})], check=True)
             for old in glob.glob(os.path.join(epdir, "ssml", "*.ssml")):
                 os.remove(old)
@@ -171,6 +178,12 @@ def main():
             print(r.stdout.strip(), r.stderr.strip()[-2000:])
             if r.returncode:
                 report["episodes"][ep] = {"build": "FAIL", "error": r.stderr[-1500:]}; continue
+            if n in KEEP_AFTER_BUILD:
+                ej = os.path.join(epdir, "episode.json"); e = json.load(open(ej, encoding="utf-8")); keep = dict(KEEP_AFTER_BUILD[n])
+                for k in keep.pop("drop", []):
+                    e.pop(k, None)
+                e.update(keep)
+                json.dump(e, open(ej, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
         res = check_episode(epdir, cfg["PRESENTER_NAME"])
         pub = public_check(epdir)
         e = json.load(open(os.path.join(epdir, "episode.json"), encoding="utf-8"))
