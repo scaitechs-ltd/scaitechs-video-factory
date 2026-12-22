@@ -17,7 +17,8 @@ Hard rules checked by `build` (the build FAILS for the episode, nothing is writt
   - every part builds as well-formed XML, under Azure's 50 voice elements and ~10 minutes of audio per request.
 
 usage:
-  python3 tools/v4_narration.py build [keys...]      write SSML + narration_parts.json (all episodes by default)
+  python3 tools/v4_narration.py build [keys...]      auto-fix any "Flavio" in narration.md (logged in docs/rewrite_v4/flavio_fixes.md),
+                                                     then write SSML + narration_parts.json (all episodes by default)
   python3 tools/v4_narration.py check [keys...]      validate only (no writes)
   python3 tools/v4_narration.py chars [keys...]      JSON {key: characters} of the committed SSML (what Azure is sent)
   python3 tools/v4_narration.py synth <key> <outdir> [--budget N]   post each part to Azure (AZURE_SPEECH_KEY/REGION)
@@ -238,7 +239,60 @@ def build_episode(key):
     return (info, docs), errors, warnings
 
 
+# ---------------------------------------------------------------- Flavio auto-fix (22 Dec 2026 02:34 CET, Flavio)
+def fix_flavio(key):
+    """Rewrite every "Flavio" in episodes/<key>/v4/narration.md: spoken lines get the episode's presenter
+    ("I'm Flavio, ..." -> "I'm Mark, ..."), note lines say "the owner". Returns [(line_no, before, after)]."""
+    path = os.path.join(ROOT, "episodes", key, "v4", "narration.md")
+    md = open(path, encoding="utf-8").read()
+    if not re.search(r"flavio", md, re.I):
+        return []
+    meta, presenter, parts = parse(md)
+    named = [b[0] for p in parts for b in p["blocks"] if b[0] in PRESENTERS]
+    presenter = (presenter or (max(set(named), key=named.count) if named else "ADA")).title()
+    lines, fixes, in_parts = md.split("\n"), [], False
+    for i, line in enumerate(lines):
+        if PART.match(line.strip()):
+            in_parts = True
+        if not re.search(r"flavio", line, re.I):
+            continue
+        new = line
+        if in_parts and not line.strip().startswith("#"):
+            new = re.sub(r"\b(I'm|I am|I’m|my name is|this is)\s+Flavio(\s+Negri)?\b", rf"\1 {presenter}", new, flags=re.I)
+            new = re.sub(r"\bFlavio(\s+Negri)?\b", presenter, new, flags=re.I)
+        else:
+            new = re.sub(r"\b(?:confirmed|approved|chosen|picked) by Flavio\b",
+                         lambda m: m.group(0).rsplit(" ", 1)[0] + " the owner", new, flags=re.I)
+            new = re.sub(r"\bFlavio(\s+Negri)?\b", "the owner", new, flags=re.I)
+        if new != line:
+            fixes.append((i + 1, line, new)); lines[i] = new
+    open(path, "w", encoding="utf-8").write("\n".join(lines))
+    return fixes
+
+
+def log_fixes(all_fixes):
+    if not all_fixes:
+        return
+    d = os.path.join(ROOT, "docs", "rewrite_v4"); os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, "flavio_fixes.md")
+    head = "" if os.path.exists(p) else ("# Flavio fixes in v4 narration\n\nHard rule (22 Dec 2026): the name Flavio is never "
+                                         "spoken or shown as presenter; presenters are Ada, Mark and Mei. Each fix below was made by "
+                                         "tools/v4_narration.py (spoken lines -> the episode's presenter; notes -> \"the owner\"), "
+                                         "then the SSML was rebuilt; an episode is re-narrated only when its spoken text changed (note-only fixes change no audio).\n")
+    from datetime import datetime, timezone
+    with open(p, "a", encoding="utf-8") as f:
+        f.write(head + f"\n## {datetime.now(timezone.utc).strftime('%Y-%m-%d %H-%M')} UTC\n\n")
+        for key, fx in all_fixes.items():
+            for n, a, b in fx:
+                f.write(f"- `episodes/{key}/v4/narration.md` line {n}\n  - before: {a.strip()}\n  - after: {b.strip()}\n")
+
+
 def cmd_build(keys, write):
+    if write:
+        fixed = {k: f for k in keys for f in [fix_flavio(k)] if f}
+        log_fixes(fixed)
+        for k, f in fixed.items():
+            print(f"FIXED {k}: {len(f)} Flavio line(s) rewritten (see docs/rewrite_v4/flavio_fixes.md)")
     bad, tot_w, tot_c = 0, 0, 0
     for k in keys:
         try:
