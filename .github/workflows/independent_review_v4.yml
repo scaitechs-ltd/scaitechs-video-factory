@@ -1,0 +1,32 @@
+name: Independent review v4 (nothing published)
+on:
+  push:
+    branches: [independent-review-v4]
+permissions:
+  contents: read
+concurrency:
+  group: independent-review-v4
+  cancel-in-progress: true
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: content-v4
+          path: src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --quiet requests
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python tools/independent_review_v4.py src out $(cat .github/triggers/independent_review_v4.txt 2>/dev/null || true)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: independent-review-v4
+          path: out/
+          retention-days: 30
