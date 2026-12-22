@@ -1,0 +1,167 @@
+name: Narrate v4 (previews only, nothing published)
+
+# 22 Dec 2026 02:26 CET (Flavio): narrate all rewritten English v4 videos overnight, current speed, voices as chosen
+# (Ada en-GB-OliviaNeural, Mark en-GB-OllieMultilingualNeural, Mei en-GB-BellaNeural from tools/voices.json, each with
+# its configured azure_rate; challenger lines en-GB-ThomasNeural). The SSML is built and checked by
+# tools/v4_narration.py (Flavio never spoken, "I'm <presenter>" intro, parts parse) and committed under
+# episodes/<key>/v4/ssml/. This workflow only posts those documents to Azure and uploads the MP3s as artifacts
+# v4-audio-<key>. It writes NOTHING to the repository and nothing is reviewed, uploaded or published.
+# Caps: the plan job refuses to start if this month's meter (the higher of main's and this branch's
+# status/tts_usage.json) plus every character this run would send passes AZURE_TTS_CAP; each job is also limited to
+# its own planned characters. Caps are never raised here. The characters actually sent are in artifact
+# v4-azure-usage-<run> (to be added to the meter on main by hand).
+# Start: a push to content-v4 that changes episodes/**/v4/ssml/** (only the episodes whose SSML changed), or Run
+# workflow with an optional list of keys.
+
+on:
+  push:
+    branches: [content-v4]
+    paths: ["episodes/**/v4/ssml/**"]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Optional: space-separated episode keys (e.g. mas92_ep00 evo_ep01); empty = every episode with v4 SSML"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: narrate-v4-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  AZURE_TTS_CAP: "4500000"
+  AZURE_TTS_HARD_CAP: "6000000"
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      count: ${{ steps.m.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Episodes, characters, cap and voice check
+        id: m
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          ONLY: ${{ github.event.inputs.only }}
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -e
+          if [ -n "$ONLY" ]; then
+            KEYS="$ONLY"
+          elif [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -q '^0*$' && git cat-file -e "$BEFORE" 2>/dev/null; then
+            KEYS=$(git diff --name-only "$BEFORE" HEAD -- 'episodes/*/v4/ssml/*' | cut -d/ -f2 | sort -u | tr '\n' ' ')
+          else
+            KEYS=$(ls -d episodes/*/v4/ssml 2>/dev/null | cut -d/ -f2 | sort -u | tr '\n' ' ')
+          fi
+          KEYS=$(for k in $KEYS; do [ -f "episodes/$k/v4/narration_parts.json" ] && ls episodes/$k/v4/ssml/*.ssml >/dev/null 2>&1 && echo $k; done | tr '\n' ' ')
+          echo "episodes: $KEYS"
+          # the SSML must still pass every check (Flavio never spoken, presenter intro, parts parse)
+          if grep -il flavio episodes/*/v4/ssml/*.ssml; then echo "::error::Flavio appears in v4 SSML, nothing sent"; exit 1; fi
+          [ -z "$KEYS" ] || python3 tools/v4_narration.py check $KEYS
+          git fetch -q --depth 1 origin main || true
+          python3 - $KEYS <<'PY'
+          import json, os, subprocess, sys
+          sys.path.insert(0, "tools"); import tts, v4_narration as v
+          keys = sys.argv[1:]
+          m = tts.month()
+          def meter(ref):
+              try:
+                  raw = subprocess.run(["git", "show", f"{ref}:status/tts_usage.json"], capture_output=True, text=True).stdout
+                  return int(json.loads(raw or "{}").get(m, {}).get("azure_chars", 0))
+              except Exception:
+                  return 0
+          used = max(meter("origin/main"), meter("HEAD"))
+          need = {k: v.committed_chars(k) for k in keys}
+          total = sum(need.values())
+          cap = int(os.environ["AZURE_TTS_CAP"]); hard = int(os.environ["AZURE_TTS_HARD_CAP"])
+          print(f"Azure meter {m}: {used:,} used; this run: {len(keys)} episodes, {total:,} characters; cap {cap:,} (hard {hard:,})")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as s:
+              s.write(f"Azure meter {m}: {used:,} used; this run {len(keys)} episodes, {total:,} characters; cap {cap:,}\n")
+          if used + total > min(cap, hard):
+              sys.exit(f"::error::cap would be exceeded ({used:,} + {total:,} > {cap:,}); nothing sent. Raising the cap needs Flavio's OK.")
+          key, region = os.environ.get("AZURE_SPEECH_KEY"), os.environ.get("AZURE_SPEECH_REGION")
+          if keys:
+              if not key or not region:
+                  sys.exit("::error::AZURE_SPEECH_KEY / AZURE_SPEECH_REGION secrets are not set")
+              voices = set()
+              for k in keys:
+                  info = json.load(open(f"episodes/{k}/v4/narration_parts.json"))
+                  for p in info["parts"]:
+                      voices.update(p["voices"])
+              missing = tts.azure_check_voices(key, region, voices)
+              print("voices:", ", ".join(sorted(voices)))
+              if missing:
+                  sys.exit(f"::error::region {region} does not offer: {', '.join(missing)}")
+          mx = [{"key": k, "budget": need[k]} for k in keys]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as o:
+              o.write(f"matrix={json.dumps(mx)}\ncount={len(mx)}\n")
+          PY
+
+  narrate:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Narrate ${{ matrix.key }} (Azure, previews only)
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: python3 tools/v4_narration.py synth "${{ matrix.key }}" "out/${{ matrix.key }}" --budget "${{ matrix.budget }}"
+      - name: Upload v4-audio-${{ matrix.key }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v4-audio-${{ matrix.key }}
+          path: out/${{ matrix.key }}/
+          if-no-files-found: ignore
+          retention-days: 30
+          overwrite: true
+
+  usage:
+    needs: [plan, narrate]
+    if: always() && needs.plan.outputs.count != '0' && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: v4-audio-*
+          path: audio
+      - name: Characters sent and episodes complete
+        run: |
+          python3 - <<'PY'
+          import glob, json, os
+          rows = [json.load(open(f)) for f in sorted(glob.glob("audio/*/azure_usage.json"))]
+          sent = sum(r["characters_sent"] for r in rows)
+          done = [r["key"] for r in rows if r["parts_ok"] == r["parts"]]
+          part = [f'{r["key"]} {r["parts_ok"]}/{r["parts"]}' for r in rows if r["parts_ok"] != r["parts"]]
+          mp3 = len(glob.glob("audio/*/*.mp3"))
+          txt = (f"Azure characters sent this run: {sent:,}\nEpisodes complete: {len(done)}\nIncomplete: {', '.join(part) or 'none'}\n"
+                 f"MP3 parts: {mp3}\n")
+          print(txt)
+          open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(txt.replace("\n", "  \n"))
+          json.dump({"characters_sent": sent, "complete": done, "incomplete": part, "mp3_parts": mp3}, open("v4_azure_usage.json", "w"), indent=1)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v4-azure-usage-${{ github.run_number }}-${{ github.run_attempt }}
+          path: v4_azure_usage.json
