@@ -91,11 +91,12 @@ def recording(item, cfg, cast, tracked):
 
 
 def presenter(item, cfg, cast):
-    """Flavio presents the MAS92 series (episode.json) and all of area 2 (episodes/_series/presenter_area2.json)."""
+    """Mark presents the MAS92 series (episode.json) and all of area 2 (episodes/_series/presenter_area2.json).
+    21 Dec 2026 23:40 CET: never the name Flavio for a presenter."""
     if cfg.get("presenter_name"):
         return cfg["presenter_name"]
     if item.startswith("a2_"):
-        return "Flavio"
+        return "Mark"
     code = tts.resolve_presenter(cfg.get("presenter"), cast)
     return code.title() if code in ("ADA", "MARK", "MEI") else "Ada"  # Building Safety files still name old test voices
 
@@ -103,6 +104,8 @@ def presenter(item, cfg, cast):
 def holds(item, cfg, text, who):
     """Known faults (audit requests R22, R25, R26 of 21 Dec 2026), found in the text that is spoken or shown."""
     out, t = [], re.sub(r"\s+", " ", text)
+    if re.search(r"\bFlavio\b(?! Negri)", t):
+        out.append("uses the name Flavio for the presenter (must be Mark)")
     if who == "Flavio":
         if re.search(r"I'?.?m Flavio, an A\.?\s?I\.?.generated presenter", t, re.I):
             out.append("introduces Flavio as an AI-generated presenter")

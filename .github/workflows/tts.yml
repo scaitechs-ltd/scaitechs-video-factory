@@ -47,7 +47,12 @@ jobs:
           KEEP=""
           for e in $EPS; do
             if python3 tools/narration_queue.py --owns "$e" 2>/dev/null; then
-              echo "skip $e: narrated by narration_queue.yml (Gemini only)"; else KEEP="$KEEP $e"; fi
+              echo "skip $e: narrated by narration_queue.yml (Gemini only)"; continue; fi
+            # 21 Dec 2026: Azure presenters (ADA, MARK, MEI: tools/voices.json "azure_voice") are narrated only by
+            # azure_narrate_all.yml (paid S0 cap); this free-tier workflow would stop at AZURE_TTS_CAP and fail.
+            if python3 -c 'import json,sys; sys.path.insert(0,"tools"); import tts; c=json.load(open("tools/voices.json")); e=json.load(open(f"episodes/{sys.argv[1]}/episode.json")); p=c["presenters"].get(tts.resolve_presenter(e.get("presenter"), c), {}); sys.exit(0 if p.get("azure_voice") and p.get("engine") == "azure" else 1)' "$e" 2>/dev/null; then
+              echo "skip $e: Azure presenter, narrated by azure_narrate_all.yml"; continue; fi
+            KEEP="$KEEP $e"
           done
           EPS=$(echo $KEEP)
           for e in $EPS; do
