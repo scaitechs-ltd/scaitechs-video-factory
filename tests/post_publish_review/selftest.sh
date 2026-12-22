@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Self-test of the post-publish auto-review (no keys, no network, nothing written to the repository):
-# deterministic checks + transcript check + mocked Gemma passes on the Ep03 pilot (Flavio/Charon) and a Mei episode.
+# deterministic checks + transcript check + mocked Gemma passes on the Ep03 pilot (Mark, formerly Gemini Charon) and a Mei episode.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 out=$(mktemp -d)
