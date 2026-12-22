@@ -77,23 +77,31 @@
    ],
    "title": "On a copy of Maximo",
    "lines": [
-    "-- active schedules only",
     "SELECT siteid, COUNT(*)",
     "FROM pm",
     "WHERE nextdate <",
-    "DATEADD(day, -30, GETDATE())",
+    "  DATEADD(day, -30, GETDATE())",
+    "AND status IN (SELECT value",
+    "  FROM synonymdomain",
+    "  WHERE domainid = 'PMSTATUS'",
+    "  AND maxvalue = 'ACTIVE')",
     "GROUP BY siteid"
    ],
    "at": "every",
-   "cps": 26,
+   "cps": 38,
    "hi": [
     {
      "text": "-30",
      "at": 0,
      "tone": "warn"
+    },
+    {
+     "text": "'ACTIVE'",
+     "at": 0,
+     "tone": "good"
     }
    ],
-   "stack": true,
+   "stack": false,
    "verdicts": [
     {
      "text": "No next date at all",
@@ -664,7 +672,9 @@
     "text": "Never cut instructions",
     "at": "nothing",
     "tone": "bad",
-    "icon": "octagon-alert"
+    "icon": "octagon-alert",
+    "y": 1447,
+    "flat": true
    }
   },
   {

@@ -111,6 +111,14 @@ def compile_(name):
         if c['type'] in ('counter','quote') and 't' not in c: c['t']=round(start+.35,2)
         for l in c.get('links',[]): l.setdefault('t',round(max([n['t'] for n in c['nodes'] if n['id'] in (l['a'],l['b'])]+[start])+.2,2))
         scenes.append(c)
+    for si,s in enumerate(scenes):           # headlines: never half finished for long, never hidden by the next one
+        hh=s.get('heads') or []
+        for j,h in enumerate(hh):
+            nx=hh[j+1]['t'] if j+1<len(hh) else s['e']
+            if nx-h['t']<1.1: prob.append(f'scene {si+1}: headline "{h["l1"]}" is hidden after {nx-h["t"]:.1f} s by the next one. The next cue word is spoken earlier too: use "word#2"')
+            if h.get('t2') is not None:
+                if h['t2']-h['t']>3.6: h['t2']=round(h['t']+2.6,2)
+                if h['t2']>nx-1: h['t2']=round(max(h['t']+.3,nx-1.4),2)
     gap=2.4 if kind=='reel' else 3.2
     for s in scenes:
         if s['type']=='validate':
