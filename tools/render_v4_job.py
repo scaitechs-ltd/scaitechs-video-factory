@@ -343,18 +343,50 @@ def engine_shim(argv):
 
     def setup(self):
         rows = self.p.get("rows") if isinstance(self.p, dict) else None
-        if rows and any(isinstance(r, (list, tuple)) for r in rows):
+        if rows and any(not isinstance(r, dict) for r in rows):
             cols = [str(c) for c in (self.p.get("columns") or [])]
             fixed = []
             for r in rows:
                 if isinstance(r, dict): fixed.append(r); continue
+                if not isinstance(r, (list, tuple)): fixed.append({"row": str(r)}); continue
                 r = [str(x) for x in r]
                 cc = cols[1:] if len(cols) == len(r) else cols[:max(0, len(r) - 1)]
                 d = {"row": r[0] if r else ""}; d.update(dict(zip(cc, r[1:]))); fixed.append(d)
             self.p = dict(self.p, rows=fixed)
-            if len(cols) == len(rows[0] if isinstance(rows[0], (list, tuple)) else []): self.p["columns"] = cols[1:]
+            r0 = next((r for r in rows if isinstance(r, (list, tuple))), None)
+            if r0 is not None and len(cols) == len(r0): self.p["columns"] = cols[1:]
         return orig(self)
     S.Matrix.setup = setup
+    # zero-size marks (first frame of a pop-in) divide by zero in gfx.check_mark / cross_mark: skip them
+    from renderer.v3 import gfx as G, slides as SL, kit as KT
+    for fn in ("check_mark", "cross_mark"):
+        f0 = getattr(G, fn, None)
+        if not f0: continue
+        def guard(cr, cx, cy, s_, *aa, _f=f0, **kk):
+            if not s_ or s_ <= 0.01: return None
+            return _f(cr, cx, cy, s_, *aa, **kk)
+        for mod in (G, S, SL, KT):
+            if getattr(mod, fn, None) is f0: setattr(mod, fn, guard)
+    # any other drawing error on one frame: log it, show the frame without that scene's drawing, keep rendering
+    orig_draw = E.Film.draw_scene
+    seen = set()
+
+    def draw_scene(self, cr, o, t):
+        try:
+            cr.save(); orig_draw(self, cr, o, t); cr.restore()
+        except Exception as e:  # noqa: BLE001
+            try: cr.restore()
+            except Exception: pass
+            k = (getattr(o, "id", "?"), type(e).__name__)
+            if k not in seen:
+                seen.add(k); msg = f"draw error in scene {o.sc.get('id')} ({type(o).__name__}) at {t:.2f}s: {type(e).__name__}: {e}"
+                print("V4-DRAW-ERROR " + msg, flush=True)
+                if os.environ.get("V4_DRAW_ERRORS"): open(os.environ["V4_DRAW_ERRORS"], "a").write(msg + "\n")
+            gfx_bg = getattr(o, "bg", None)
+            try:
+                if gfx_bg: gfx_bg(cr, t)
+            except Exception: pass
+    E.Film.draw_scene = draw_scene
     sys.argv = ["renderer.v3.engine"] + argv
     E.main()
 
@@ -458,7 +490,12 @@ def main():
         cmd = [sys.executable, os.path.abspath(__file__), "--engine", "--plan", plan, "--out", mp4, "--jobs", str(a.jobs),
                "--height", str(a.height), "--shots", shots, "--work", os.path.join(work, "render")]
         if a.to: cmd += ["--to", str(a.to)]
-        sh(cmd, cwd=ROOT)
+        errf = os.path.join(work, "draw_errors.txt")
+        if os.path.exists(errf): os.remove(errf)
+        sh(cmd, cwd=ROOT, env=dict(os.environ, V4_DRAW_ERRORS=errf))
+        if os.path.exists(errf):
+            errs = sorted(set(open(errf).read().splitlines()))
+            gate["draw_errors"] = errs[:30]; gate["problems"].append(f"{len(errs)} scene drawing error(s), frames kept without that drawing")
     finally:
         restore_media(backup)
     length = dur(mp4); full = P["duration"] + 3.0
