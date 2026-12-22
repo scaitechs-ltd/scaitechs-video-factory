@@ -1,0 +1,20 @@
+name: Languages, public key of the music vault
+on:
+  push:
+    branches: [i18n-v1]
+    paths: [i18n/film/vault.py]
+permissions: { contents: write }
+jobs:
+  k:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: i18n }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, sparse-checkout: vault }
+      - run: |
+          pip install -q cryptography; mkdir -p res/vault; python3 i18n/film/vault.py pub > res/vault/pub.txt; cd res
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"; git add vault; git commit -qm "Vault public key"
+          for i in $(seq 1 12); do git push -q origin HEAD:i18n-results && exit 0; git pull -q --rebase origin i18n-results; sleep $((RANDOM%5+1)); done; exit 1
+        env: { VAULT_SEED: "${{ secrets.AZURE_SPEECH_KEY }}" }

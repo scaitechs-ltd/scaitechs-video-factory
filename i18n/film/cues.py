@@ -55,6 +55,23 @@ def scan(key,sb,words):
         walk(s,['scenes',n])
     texts.append((['title'],sb['title'])); [texts.append((['chapters',i,'title'],x['title'])) for i,x in enumerate(sb['chapters'])]
     return U,texts,cues
+def sents(W):
+    """start and end fraction of every sentence of a word list"""
+    L=[len(w)+2 for w in W]; T=sum(L) or 1; out=[]; st=0; acc=0
+    for w,l in zip(W,L):
+        acc+=l
+        if re.search(r'[.?!:…]["»”)’]*$',w): out.append((st/T,acc/T)); st=acc
+    if st<acc: out.append((st/T,acc/T))
+    return out
+def place(en,tr,fr):
+    A,B=sents(en.split()),sents(tr)
+    if not A or not B: return fr
+    i=next((k for k,(x,y) in enumerate(A) if fr<y-1e-9),len(A)-1); inner=(fr-A[i][0])/max(1e-9,A[i][1]-A[i][0])
+    if len(A)==len(B): j=i
+    else:   # sentences were joined or split: the one that starts nearest
+        j=min(range(len(B)),key=lambda k:abs(B[k][0]-A[i][0]))
+        if abs(B[j][0]-A[i][0])>.08: return fr
+    return B[j][0]+inner*(B[j][1]-B[j][0])
 def put(o,p,v):
     for k in p[:-1]: o=o[k]
     o[p[-1]]=v
@@ -64,7 +81,7 @@ def apply(sb,units,lang,texts,cues,T,C,titles,words):
     for u in units:
         n=len(u['t'][lang].split()); pos[u['id']]=(i,i+n); i+=n
     if i!=len(W): raise SystemExit(f'{i} words in the text, {len(W)} in the recording')
-    miss=0; sec=[]
+    miss=0; near=0; sec=[]
     for k,(p,ph,pid,fr) in enumerate(cues):
         a,b=pos[pid]; L=[len(x[0])+2 for x in W[a:b]]; tot=sum(L); q=nz(C[k]) if C and C[k] else []; idx=None; flat=[(x,j) for j in range(a,b) for x in nz(W[j][0])]; f=[x for x,_ in flat]
         if q:
@@ -74,10 +91,16 @@ def apply(sb,units,lang,texts,cues,T,C,titles,words):
                 idx=min(hits,key=lambda j:abs(frac(j)-fr))
                 if abs(frac(idx)-fr)>.55: idx=None
         if idx is None:
-            miss+=1; acc=0; idx=a
-            for j in range(a,b):
-                if acc/tot>=fr-.02: idx=j; break
-                acc+=L[j-a]
+            # 1) a name or number said in both languages; 2) the same sentence, same place inside it
+            en=by[pid]['en']; tr=[x[0] for x in W[a:b]]; cum=[0]
+            for x in L: cum.append(cum[-1]+x/tot)
+            keys=[w for w in re.findall(r"[A-Za-z0-9.]+",str(ph)) if re.search(r'[A-Z].*[A-Z]|\d',w) or w in c.TERMS]
+            exp=place(en,tr,fr)
+            hit=[j for j,w in enumerate(tr) if any(re.sub(r'\W','',w).lower()==re.sub(r'\W','',k).lower() for k in keys)]
+            hit=[j for j in hit if abs(cum[j]-exp)<.12]
+            if hit: idx=a+min(hit,key=lambda j:abs(cum[j]-exp)); near+=1
+            else:
+                idx=a+max(j for j in range(len(tr)) if cum[j]<=exp+.004); miss+=1
         sec.append((p,idx))
     fr={p[1]:i for p,i in sec if p[-1]=='from'}; last=0
     for n in sorted(fr):   # scene starts strictly in order
