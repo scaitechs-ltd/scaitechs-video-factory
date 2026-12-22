@@ -36,6 +36,11 @@ jobs:
         run: |
           mkdir -p /tmp/films; cd /tmp/films
           for i in $ITEMS; do k=${i%%:*}; r=${i##*:}; gh run download "$r" -R "$GITHUB_REPOSITORY" -n "film-$k" -D "film-$k" || echo "::warning::film-$k not found in run $r"; done
+          # reviews made in a separate run replace the result file inside the film folder
+          for rr in $(jq -r '[.items[]|.review_run//empty]|unique|.[]' "$GITHUB_WORKSPACE/.github/triggers/long_v5_publish.json"); do
+            for l in 0 1; do gh run download "$rr" -R "$GITHUB_REPOSITORY" -n "reviews-$l" -D "/tmp/rv/$rr" 2>/dev/null || true; done
+            for k in $(jq -r --argjson r "$rr" '.items[]|select(.review_run==$r)|.key' "$GITHUB_WORKSPACE/.github/triggers/long_v5_publish.json"); do
+              if [ -d "film-$k" ] && [ -f "/tmp/rv/$rr/$k/result.json" ]; then cp "/tmp/rv/$rr/$k/result.json" "film-$k/result.json"; fi; done; done
           df -h /tmp | tail -1
       - uses: azure/login@v2
         if: steps.p.outputs.items != ''
