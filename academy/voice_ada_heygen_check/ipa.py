@@ -13,5 +13,5 @@ for f in sorted(glob.glob(os.path.dirname(os.path.abspath(__file__))+"/seg*.wav"
         if i!=p and not V[i].startswith("<"):o.append(f"{V[i]}@{k*.02:.2f}")
         p=i
     print("RES",os.path.basename(f),"IPA"," ".join(o))
-    for l in("en","it"):
+    for l in(("es",) if "es" in f.split("seg_")[1] else ("en","it")):
         s,_=w.transcribe(a,language=l);print("RES",os.path.basename(f),l," ".join(x.text for x in s))
