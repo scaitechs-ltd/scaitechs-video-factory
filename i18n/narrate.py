@@ -6,17 +6,49 @@ import os,sys,json,re,time,unicodedata,subprocess,argparse,urllib.request,urllib
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np,soundfile as sf
 import say
-a=argparse.ArgumentParser(); a.add_argument('text'); a.add_argument('out'); a.add_argument('--budget',type=int,required=True); a.add_argument('--lang',required=True); a=a.parse_args()
+a=argparse.ArgumentParser(); a.add_argument('text'); a.add_argument('out'); a.add_argument('--budget',type=int,required=True); a.add_argument('--lang',required=True); a.add_argument('--azure',action='store_true'); a=a.parse_args()
 D=json.load(open(a.text)); L=a.lang
 for u in D['units']: u['tr']=u['t'][L]; u['faults']=[f for i,l,f in D.get('faults',[]) if i==u['id'] and l==L]
 C=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/cast.json'))[L]; os.makedirs(a.out+'/p',exist_ok=True)
 K,G=os.environ['AZURE_SPEECH_KEY'],os.environ['AZURE_SPEECH_REGION']; SR=48000; sent=0
 bill=lambda b:len(re.sub(r'</?(?:speak|voice)[^>]*>','',b.decode()))   # what Azure charges: everything except the speak and voice tags
 if any(u.get('faults') for u in D['units']): print('WARNING text faults still open:',[u['id'] for u in D['units'] if u.get('faults')])
+SIG=__import__('hashlib').sha1('|'.join(u['tr'] for u in D['units']).encode()).hexdigest()[:12]
 bad=[u for u in D['units'] if re.search('flavio',u['tr'],re.I)]
 if bad: sys.exit('the name Flavio is in the text: nothing recorded')
+GEM=D['presenter']=='Mei' and os.environ.get('GEMINI_API_KEY') and not a.azure
+GV=['gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-3.8-flash-lite-tts','gemini-2.5-flash-preview-tts']; gone=set()
+NAME={'it':'Italian as spoken in Italy','es':'Spanish as spoken in Spain','fr':'French as spoken in France'}[L]
+def gem(u,n):
+    import base64
+    q=f'''Voice: a young woman of about 29 who lives in London and speaks beautiful, native-level {NAME} to professional clients. Bright, warm, clear, clever and friendly.
+Director's notes: calm unhurried pace, about 135 words a minute, clear pauses at commas and full stops, a longer pause between paragraphs. Maximum expressiveness: curiosity, small emphasis on the key words, a playful touch on contrasts. Entertaining and very easy to follow. Never rushed, never flat, never like reading.
+English product and IT names are said exactly as a native British speaker says them, letters included: CAFM = caff-em, EAM = ee-ay-em, IBM = eye-bee-em, Maximo = MAX-ih-moh, MRI = em-ar-eye, DB2 = dee-bee-two, SQL = sequel, BIRT = burt, Power BI = power bee-eye, SCAITECHS = SKY-teks. Then straight back to perfect {NAME}.
+Keep one identical voice, distance and energy from start to end. Read aloud only this text:
+
+{u['tr']}'''
+    for m in GV:
+        if m in gone: continue
+        for t in range(3):
+            try:
+                d=json.load(urllib.request.urlopen(urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent',data=json.dumps({'contents':[{'parts':[{'text':q}]}],'generationConfig':{'responseModalities':['AUDIO'],'speechConfig':{'voiceConfig':{'prebuiltVoiceConfig':{'voiceName':'Aoede'}}}}}).encode(),headers={'Content-Type':'application/json','x-goog-api-key':os.environ['GEMINI_API_KEY']}),timeout=400)); f=f"{a.out}/p/{u['id']}_{n}"; open(f+'.pcm','wb').write(base64.b64decode(d['candidates'][0]['content']['parts'][0]['inlineData']['data']))
+                subprocess.run(['ffmpeg','-y','-v','error','-f','s16le','-ar','24000','-ac','1','-i',f+'.pcm','-ar','48000',f+'.wav'],check=True); x,_=sf.read(f+'.wav',dtype='float32'); return x,m
+            except urllib.error.HTTPError as e:
+                b=e.read().decode()
+                if e.code==429 and 'PerDay' in b or e.code==404: gone.add(m); print(m,'allowance used up',flush=True); break
+                time.sleep(35)
+            except Exception as e: print('voice',m,repr(e)[:120]); time.sleep(10)
+    return None
+if GEM:
+    J=[]
+    for u in D['units']:
+        p=J[-1] if J else None
+        if p and p['part']==u['part'] and p['spk']==u['spk']=='P' and len(p['tr'])+len(u['tr'])<3000: p['tr']+='\n\n'+u['tr']; p['ids'].append(u['id'])
+        else: J.append({**u,'ids':[u['id']]})
+    D['units']=J; print(len(J),'recordings for',D['key'])
 def take(u,n):
     global sent
+    if GEM and u['spk']=='P': return gem(u,n) if n<2 else None
     v=C[D['presenter']] if u['spk']=='P' else C['challenger'+('_f' if D['presenter']=='Mark' else '_m')]; modes=v['modes']; m=modes[n%len(modes)]; rate=['-4%','-4%','-8%','-2%'][n] if v.get('rate') is None else v['rate']
     b=say.doc(u['tr'],L,v['voice'],m,rate).encode()
     if sent+bill(b)>a.budget: return None
@@ -49,7 +81,7 @@ def score(u,x):
     f=[]
     if r<.9 and len(A)>4 or r<.6: f.append(f'words heard {r:.2f}')
     if dur>3 and not 3.0<rate<8.6: f.append(f'pace {rate:.1f} syllables/s')
-    if gap>160: f.append(f'gap {gap/100:.1f}s')
+    if gap>(260 if GEM else 160): f.append(f'gap {gap/100:.1f}s')
     if np.abs(x).max()>.995: f.append('clipping')
     return round(r,3),f,h.strip(),round(rate,2),HW,(max(0,on[0]*480-1440),min(len(x),on[-1]*480+3840)) if len(on) else (0,len(x))
 def times(t,hw,cut):
@@ -73,7 +105,7 @@ def times(t,hw,cut):
 U=D['units']; best={}; todo=list(U)
 for n in range(4):
     if not todo: break
-    with ThreadPoolExecutor(5) as ex: X=list(ex.map(lambda u:take(u,n),todo))
+    with ThreadPoolExecutor(1 if GEM else 5) as ex: X=list(ex.map(lambda u:take(u,n),todo))
     nxt=[]
     for u,z in zip(todo,X):
         if z is None: nxt.append(u); continue
@@ -84,12 +116,12 @@ for n in range(4):
 miss=[u['id'] for u in U if u['id'] not in best]
 if miss: print('not recorded',miss)
 lvl=lambda x:float(np.sqrt(np.mean(x[np.abs(x)>.01]**2))) if (np.abs(x)>.01).any() else 1.
-ref=np.median([lvl(b['x']) for b in best.values()]); T=[]; now=0.; parts={}; tl=[]
+ref=np.median([lvl(b['x']) for b in best.values()]); parts={}; tl=[]; prev=''
 for u in U:
     if u['id'] in miss: continue
     b=best[u['id']]; x=b['x']*(ref/lvl(b['x'])); k=48*12; x[:k]*=np.linspace(0,1,k); x[-k:]*=np.linspace(1,0,k)
-    pre=.4 if not parts.get(u['part']) else (1.0 if u['sect'] else .42); q=parts.setdefault(u['part'],[]); q.append(np.zeros(int(pre*SR),np.float32)); st=sum(map(len,q))/SR; q.append(x.astype(np.float32))
-    tl.append(dict(id=u['id'],part=u['part'],start=round(st,3),dur=round(len(x)/SR,3),heard=b['r'],faults=b['f'],take=b['take'],mode=b['mode'],rate=b['rate'],w=b['w'],**({'transcript':b['h']} if b['f'] else {})))
+    pre=.4 if not parts.get(u['part']) else (.14 if prev and prev[-1] not in '.?!:…»"”)' else 1.0 if u['sect'] else .42); q=parts.setdefault(u['part'],[]); q.append(np.zeros(int(pre*SR),np.float32)); st=sum(map(len,q))/SR; q.append(x.astype(np.float32))
+    tl.append(dict(id=u['id'],part=u['part'],start=round(st,3),dur=round(len(x)/SR,3),heard=b['r'],faults=b['f'],take=b['take'],mode=b['mode'],rate=b['rate'],w=b['w'],**({'transcript':b['h']} if b['f'] else {}))); prev=u['tr']
 t0=0; P=[]
 for p,q in parts.items():
     q.append(np.zeros(int(.6*SR),np.float32)); y=np.concatenate(q); w=f'{a.out}/x.wav'; sf.write(w,np.clip(y,-1,1),SR,subtype='PCM_16'); f=f"{D['key']}_{L}_part{p}.mp3"
@@ -99,5 +131,5 @@ pt={p['part']:p['t0'] for p in P}; tr={u['id']:u['tr'] for u in U}; WL=[]
 for x in tl:
     for w,t in zip(tr[x['id']].split(),x.pop('w')): WL.append([w,round(pt[x['part']]+x['start']+t,2),2 if re.search(r'[.?!:…]["»”)]*$',w) else 1 if w[-1] in ',;)' else 0])
 json.dump(dict(words=WL,parts=[[p['file'],p['t0'],p['dur']] for p in P],dur=round(t0,2)),open(f"{a.out}/{D['key']}_{L}.words.json",'w'),ensure_ascii=False)
-R=dict(key=D['key'],lang=L,sig=__import__('hashlib').sha1('|'.join(u['tr'] for u in U).encode()).hexdigest()[:12],presenter=D['presenter'],voice=C[D['presenter']]['voice'],characters=sent,minutes=round(t0/60,2),parts=P,paragraphs=tl,missing=miss,open=[x['id'] for x in tl if x['faults']],status='GREEN' if not miss and not any(x['faults'] for x in tl) and not any(u.get('faults') for u in U) else 'CHECK')
+R=dict(key=D['key'],lang=L,sig=SIG,presenter=D['presenter'],voice=C[D['presenter']]['voice'],characters=sent,minutes=round(t0/60,2),parts=P,paragraphs=tl,missing=miss,open=[x['id'] for x in tl if x['faults']],status='GREEN' if not miss and not any(x['faults'] for x in tl) and not any(u.get('faults') for u in U) else 'CHECK')
 json.dump(R,open(f'{a.out}/{D["key"]}_{L}.json','w'),ensure_ascii=False,indent=1); print(R['status'],R['minutes'],'min',sent,'characters, open:',R['open'],miss)
