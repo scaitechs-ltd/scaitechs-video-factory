@@ -2,8 +2,8 @@
 
 68 topics, 136 videos (Building Safety left out). mas92_ep03 is the approved sample pair.
 
-- 103 videos: video finished, waiting for AI review
-- 33 videos: storyboard and timing ready, to draw and build
+- 104 videos: video finished, waiting for AI review
+- 32 videos: storyboard and timing ready, to draw and build
 
 | Topic | Title | Reel | Short |
 |---|---|---|---|
@@ -38,7 +38,7 @@
 | ai92_ep07 | 6,500 PMs and Nobody Knows Why 2,000 Exist | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | evo_ep01 | The Week After the MRI Evolution v7 Upgrade | video finished, waiting for AI review | video finished, waiting for AI review |
 | evo_ep02 | A Location Hierarchy in MRI Evolution That Survives Re-Tender | video finished, waiting for AI review | video finished, waiting for AI review |
-| evo_ep03 | An Asset Register You Can Prove | video finished, waiting for AI review | video finished, waiting for AI review |
+| evo_ep03 | An Asset Register You Can Prove | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | evo_ep04 | Planned Maintenance in MRI Evolution: Three Layers, One Control Total | video finished, waiting for AI review | video finished, waiting for AI review |
 | evo_ep05 | Case Study: A University Moves Its Planned Maintenance Into MRI Evolution | storyboard and timing ready, to draw and build | video finished, waiting for AI review |
 | evo_ep06 | Helpdesk, Reactive Jobs and SLAs in MRI Evolution: Define the Clock | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
@@ -64,15 +64,15 @@
 | nt_10 | MRI Evolution Configuration: Stop the Drift Before It Starts | video finished, waiting for AI review | video finished, waiting for AI review |
 | nt_11 | Workflow Automation in MRI Evolution | video finished, waiting for AI review | video finished, waiting for AI review |
 | nt_13 | Instruction Sets in MRI Evolution: One Typo, Four Hundred PPMs | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
-| nt_14 | Planned Preventive Maintenance in MRI Evolution | video finished, waiting for AI review | video finished, waiting for AI review |
+| nt_14 | Planned Preventive Maintenance in MRI Evolution | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | nt_19 | BIRT, Cognos or the Operational Dashboard: Which Maximo Report Belongs Where | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | nt_20 | Cognos or Power BI for Maximo and CAFM: The Five-Year Decision | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | nt_21 | Migrating BIRT Reports to Power BI and SQL Server Reporting Services | video finished, waiting for AI review | video finished, waiting for AI review |
 | nt_22 | SFG20 in CAFM and EAM Systems: Five Bids, One Standard, Forty Percent Apart | video finished, waiting for AI review | video finished, waiting for AI review |
 | nt_23 | From Start Centers to Power BI: What the Backlog Was Last Tuesday | storyboard and timing ready, to draw and build | video finished, waiting for AI review |
 | nt_24 | The First 90 Days of a CAFM or EAM Contract: Mobilisation and Data Gathering | storyboard and timing ready, to draw and build | video finished, waiting for AI review |
-| sup_ep01 | What Good Level 1 to Level 3 Support Looks Like for IBM Maximo, Maximo Application Suite and MRI Evolution | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
+| sup_ep01 | What Good Level 1 to Level 3 Support Looks Like for IBM Maximo, Maximo Application Suite and MRI Evolution | video finished, waiting for AI review | video finished, waiting for AI review |
 | sup_ep02 | Hypercare After a CAFM or EAM Go-Live: Design It Before You Need It | video finished, waiting for AI review | video finished, waiting for AI review |
-| sup_ep03 | Worked Example: A Month-End KPI Failure in MRI Evolution and Microsoft Power BI | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
-| sup_ep04 | Worked Example: Escalating a Data Corruption Issue in IBM Maximo 7.6.1.x | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
+| sup_ep03 | Worked Example: A Month-End KPI Failure in MRI Evolution and Microsoft Power BI | video finished, waiting for AI review | video finished, waiting for AI review |
+| sup_ep04 | Worked Example: Escalating a Data Corruption Issue in IBM Maximo 7.6.1.x | video finished, waiting for AI review | video finished, waiting for AI review |
 | sup_ep05 | Worked Example: A Six-Week Hypercare Plan After an MRI Evolution Go-Live | video finished, waiting for AI review | video finished, waiting for AI review |
