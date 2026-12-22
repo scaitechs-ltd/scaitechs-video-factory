@@ -7,8 +7,8 @@ for l in Q['langs']:
         d=json.load(open(f))
         if not [r for r in d.get('reviews',[]) if 'lite' not in r['model'] and 'gemma' not in r['model']] or any(x[1]==l for x in d['faults']): print(k,l,'text not approved',file=sys.stderr); continue
         if os.path.exists(v) and not Q.get('again'): continue
-        n=int(sum(len(u['t'][l]) for u in d['units'])*1.35)
-        b=int(n*1.8)
+        n=int(sum(len(u['t'][l]) for u in d['units'])*1.45)
+        b=int(n*1.7)
         if used+tot+b>cap: print(k,l,'would pass the agreed ceiling: not recorded',file=sys.stderr); continue
         tot+=n; J.append(dict(key=k,lang=l,budget=b))
 J=J[:250]; print('m='+json.dumps(J)); print('n=%d'%len(J)); print(len(J),'recordings planned, about',tot,'characters; used so far',used,'of',cap,file=sys.stderr)

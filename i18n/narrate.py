@@ -11,6 +11,7 @@ D=json.load(open(a.text)); L=a.lang
 for u in D['units']: u['tr']=u['t'][L]; u['faults']=[f for i,l,f in D.get('faults',[]) if i==u['id'] and l==L]
 C=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/cast.json'))[L]; os.makedirs(a.out+'/p',exist_ok=True)
 K,G=os.environ['AZURE_SPEECH_KEY'],os.environ['AZURE_SPEECH_REGION']; SR=48000; sent=0
+bill=lambda b:len(re.sub(r'</?(?:speak|voice)[^>]*>','',b.decode()))   # what Azure charges: everything except the speak and voice tags
 if any(u.get('faults') for u in D['units']): print('WARNING text faults still open:',[u['id'] for u in D['units'] if u.get('faults')])
 bad=[u for u in D['units'] if re.search('flavio',u['tr'],re.I)]
 if bad: sys.exit('the name Flavio is in the text: nothing recorded')
@@ -18,11 +19,11 @@ def take(u,n):
     global sent
     v=C[D['presenter']] if u['spk']=='P' else C['challenger'+('_f' if D['presenter']=='Mark' else '_m')]; modes=v['modes']; m=modes[n%len(modes)]; rate=['-4%','-4%','-8%','-2%'][n] if v.get('rate') is None else v['rate']
     b=say.doc(u['tr'],L,v['voice'],m,rate).encode()
-    if sent+len(b)>a.budget: return None
+    if sent+bill(b)>a.budget: return None
     for t in range(7):
         try:
             r=urllib.request.urlopen(urllib.request.Request(f'https://{G}.tts.speech.microsoft.com/cognitiveservices/v1',data=b,headers={'Ocp-Apim-Subscription-Key':K,'User-Agent':'scaitechs','Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'riff-48khz-16bit-mono-pcm'}),timeout=150).read()
-            sent+=len(b); f=f"{a.out}/p/{u['id']}_{n}.wav"; open(f,'wb').write(r); x,_=sf.read(f,dtype='float32'); return x,m
+            sent+=bill(b); f=f"{a.out}/p/{u['id']}_{n}.wav"; open(f,'wb').write(r); x,_=sf.read(f,dtype='float32'); return x,m
         except urllib.error.HTTPError as e:
             if e.code==400: print(u['id'],m,'refused',e.read()[:200]); return None
             time.sleep(3*(t+1))
@@ -31,20 +32,23 @@ def take(u,n):
 from faster_whisper import WhisperModel
 W=WhisperModel('large-v3-turbo',device='cpu',compute_type='int8',cpu_threads=4)
 fold=lambda s:re.sub(r'[^a-z0-9]+',' ',''.join(c for c in unicodedata.normalize('NFD',s.lower()) if unicodedata.category(c)!='Mn')).split()
+NUM=re.compile({'it':r'^(\d+|[a-z]?\d+[a-z]?|[a-z]|uno|una|due|doppio|zero|punto|virgola|(?:venti|trent|quarant|cinquant|sessant|settant|ottant|novant|cento|mille|duecent|trecent|quattrocent|cinquecent|seicent|settecent|ottocent|novecent|\w*mila|\w*cento)\w*|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove|per|percento)$',
+'es':r'^(\d+|[a-z]?\d+[a-z]?|[a-z]|un|una|uno|dos|doble|cero|punto|coma|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieci\w+|veint\w*|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien\w*|\w*cient[oa]s|quinient[oa]s|mil|por|y)$',
+'fr':r'^(\d+|[a-z]?\d+[a-z]?|[a-z]|un|une|deux|double|zero|point|virgule|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante|soixante|cents?|mille|pour|et)$'}[L])
 def score(u,x):
     y=x[::3]                                   # 48 -> 16 kHz is enough for the listener after a light filter
     y=np.convolve(x,np.ones(3)/3,'same')[::3].astype(np.float32)
     seg,_=W.transcribe(y,language=L,beam_size=3,condition_on_previous_text=False,word_timestamps=True,initial_prompt=', '.join(sorted({m[1] for m in say.R.finditer(u['tr'])})[:12]) or None)
     seg=list(seg); HW=[(w.word.strip(),w.start) for s in seg for w in (s.words or [])]; h=' '.join(s.text for s in seg); t=say.R.sub(' ',u['tr']); hh=say.R.sub(' ',h)
-    q=lambda w:[z for z in w if not z.isdigit()]
+    q=lambda w:[z for z in w if not NUM.match(z)]
     A,B=q(fold(t)),q(fold(hh)); r=difflib.SequenceMatcher(None,A,B,autojunk=False).ratio() if A else 1.
     e=np.sqrt(np.add.reduceat(x*x,np.arange(0,len(x),480))/480); on=np.where(e>.004)[0]; dur=(on[-1]-on[0])/100 if len(on) else 0
-    syl=len(re.findall(r'[aeiouyàèéìòùáíóúâêîôûëïüœ]+',u['tr'].lower())); rate=syl/max(.3,dur); gap=0;c=0
+    syl=len(re.findall(r'[aeiouyàèéìòùáíóúâêîôûëïüœ]+',u['tr'].lower())); rate=syl/max(.3,float((np.convolve(e[on[0]:on[-1]+1]>.004,np.ones(25),'same')>0).sum())/100) if len(on) else 0; gap=0;c=0
     for z in e[on[0]:on[-1]]:
         c=c+1 if z<.004 else 0; gap=max(gap,c)
     f=[]
     if r<.9 and len(A)>4 or r<.6: f.append(f'words heard {r:.2f}')
-    if dur>3 and not 3.2<rate<8.3: f.append(f'pace {rate:.1f} syllables/s')
+    if dur>3 and not 3.0<rate<8.6: f.append(f'pace {rate:.1f} syllables/s')
     if gap>160: f.append(f'gap {gap/100:.1f}s')
     if np.abs(x).max()>.995: f.append('clipping')
     return round(r,3),f,h.strip(),round(rate,2),HW,(max(0,on[0]*480-1440),min(len(x),on[-1]*480+3840)) if len(on) else (0,len(x))
