@@ -1,0 +1,145 @@
+{
+ "key": "a2_evom_ep02",
+ "presenter": "Mark",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "Nine hundred live jobs, about to be left behind by one word. The word was \"Done\". And it didn't mean done. I'm Mark, an AI-generated presenter. MRI Software isn't affiliated with SCAITECHS; we name MRI Evolution only as the target of a migration. Today is about scope: deciding which records move from Maximo to MRI Evolution, and writing that down so firmly that nobody can apply it wrongly. The story of the word Done. Why status text lies. How to turn a business statement into a rule you can prove. The exclusion register. Conflicts between rules. And the help-desk calls that carry a clock.",
+   "h": "4de91ed7de",
+   "t": {
+    "it": "Novecento lavori ancora aperti, sul punto di restare indietro per colpa di una parola. La parola era \"Done\". Fatto. E non voleva dire fatto. Sono Mark, un presentatore creato con l'intelligenza artificiale. MRI Software non è affiliata a SCAITECHS: citiamo MRI Evolution solo come destinazione di una migrazione. Oggi parliamo di perimetro: decidere quali record passano da Maximo a MRI Evolution, e scriverlo in modo così solido che nessuno possa applicarlo male. La storia della parola Done. Perché il testo di uno stato mente. Come trasformare una frase dell'azienda in una regola dimostrabile. Il registro delle esclusioni. I conflitti tra regole. E le chiamate all'helpdesk, con il loro cronometro."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "A retail chain, a hundred and forty stores, three weeks before its first dry run. The migration team circulates the scope rule for work orders. Exclude anything with status Done, Closed or Cancelled. It looks obvious. Everyone signs. But years earlier, the stores team had created Done as a synonym of Maximo's internal status for in progress. In that business, Done meant the engineer had finished on site. The job was still waiting for the contractor's invoice, and for the store manager to sign off the quality. The money was open. The check was open. Nine hundred live jobs across the estate would have vanished from the new system on Go-Live morning. And the first anyone would have heard was a contractor chasing payment for work the new system had never seen. Think about what that does to finance. Nine hundred contractor invoices arrive for jobs that don't exist in the new system. Accounts payable can't match them. Store managers can't sign off work they can't see. And the old system, the only place those jobs still live, is the one everybody has just been told to stop using. It was caught because one analyst ran the rule twice: once on the displayed status, once on the internal value. The counts differed by nine hundred. That afternoon is the reason for everything in this episode. Not because the team was careless. Because the rule was written in the language people speak, and executed in a language the database speaks.",
+   "h": "17e49ff961",
+   "t": {
+    "it": "Una catena di negozi, centoquaranta punti vendita, tre settimane prima della prima prova generale. Il gruppo di migrazione fa circolare la regola di perimetro per gli ordini di lavoro. Escludere tutto ciò che ha stato Done, Closed o Cancelled. Sembra ovvia. Firmano tutti. Ma anni prima, chi gestiva i negozi aveva creato Done come sinonimo dello stato interno di Maximo per i lavori in corso. In quell'azienda, Done voleva dire che il tecnico aveva finito sul posto. Il lavoro aspettava ancora la fattura dell'appaltatore, e il responsabile del negozio che ne approvasse la qualità. I soldi erano aperti. La verifica era aperta. Novecento lavori aperti, in tutta la catena, sarebbero spariti dal nuovo sistema la mattina del go-live. E il primo segnale sarebbe stato un appaltatore che chiede di essere pagato per un lavoro che il nuovo sistema non ha mai visto. Pensate all'effetto sulla contabilità. Arrivano novecento fatture di appaltatori, per lavori che nel nuovo sistema non esistono. La contabilità fornitori non può abbinarle. I responsabili dei negozi non possono approvare un lavoro che non vedono. E il vecchio sistema, l'unico dove quei lavori esistono ancora, è proprio quello che a tutti è stato appena detto di non usare più. Se ne sono accorti perché un'analista ha eseguito la regola due volte: una sullo stato visualizzato, una sul valore interno. I conteggi differivano di novecento. Da quel pomeriggio nasce tutto questo episodio. Non perché il gruppo fosse distratto. Perché la regola era scritta nella lingua che parlano le persone, ed eseguita in quella che parla il database."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Here's the mechanism. Maximo lets every organisation rename statuses. The synonym domain table holds, for each status domain, the value people see, and the internal value it stands for, called max value. Maximo's own logic runs on the internal value. Synonyms can be defined globally, per organisation, or per site. So the same text can mean different things in different places. And a status can exist on records with no synonym behind it at all: an old integration, a bulk load, a synonym retired years ago. So, three rules. Write every scope rule on the internal value, never the displayed text. Resolve the most specific synonym for each record, site before organisation before global. And never let a lookup drop a record. Before you write a single rule, run two queries. First: which displayed values have more than one internal meaning, and where are they defined? In the retail chain, that would have shown Done pointing at in progress on day one. Second: which status values are used on records but have no synonym row at all? There's almost always a handful nobody remembers. And look at the completed statuses in particular. Many organisations add their own: waiting for invoice, waiting for sign-off, works complete pending certificate. Each one is a synonym of something, and the something decides whether nine hundred jobs move or stay. And when you resolve statuses for the real rules, use an outer join, with an \"unmapped\" bucket that must be empty before you accept an extract. An inner join quietly drops every record it can't match, and that is exactly how records disappear without trace. We'll see the full damage of that in the reconciliation episode.",
+   "h": "c723e742e0",
+   "t": {
+    "it": "Ecco il meccanismo. Maximo permette a ogni organizzazione di rinominare gli stati. La tabella dei domini di sinonimi contiene, per ogni dominio di stato, il valore che le persone vedono e il valore interno che rappresenta, chiamato max value. La logica di Maximo lavora sul valore interno. I sinonimi si possono definire a livello globale, per organizzazione o per sito. Quindi lo stesso testo può voler dire cose diverse in posti diversi. E sui record può esserci uno stato che non ha dietro nessun sinonimo: una vecchia integrazione, un caricamento massivo, un sinonimo ritirato anni fa. Quindi, tre regole. Scrivete ogni regola di perimetro sul valore interno, mai sul testo visualizzato. Per ogni record, risolvete il sinonimo più specifico: prima il sito, poi l'organizzazione, poi il globale. E non lasciate mai che una ricerca di corrispondenza faccia cadere un record. Prima di scrivere anche una sola regola, eseguite due query. La prima: quali valori visualizzati hanno più di un significato interno, e dove sono definiti? Nella catena di negozi, avrebbe mostrato Done che puntava a \"in corso\" fin dal primo giorno. La seconda: quali valori di stato compaiono sui record, ma non hanno nessuna riga di sinonimo? Ce n'è quasi sempre una manciata che nessuno ricorda. E guardate soprattutto gli stati di completamento. Molte organizzazioni aggiungono i propri: in attesa di fattura, in attesa di approvazione, lavori completati in attesa di certificato. Ognuno è sinonimo di qualcosa, ed è quel qualcosa a decidere se novecento lavori passano o restano. E quando risolvete gli stati per le regole vere, usate un outer join, con un gruppo \"non mappati\" che deve essere vuoto prima di accettare un'estrazione. Un inner join lascia cadere in silenzio ogni record che non trova corrispondenza, ed è esattamente così che i record spariscono senza traccia. Il danno completo lo vedremo nell'episodio sulla riconciliazione."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Every scope rule has two halves that must never drift apart. A business statement a data owner can sign. \"Finished, closed, cancelled or historic work orders stay behind.\" And a technical predicate that implements it, written on internal values, with a number and a version. Then a third link: a hash of the predicate text, stored when the owner approves it. Why? Because rules change between dry runs. Somebody \"just fixes a typo\" the night before cut-over. Change one character, cancel spelled with an extra letter, and the hash changes completely. At run time, the pipeline compares the hash of what's about to run with the hash that was approved. If they differ, the run stops, and the change goes back to the owner as version two. One detail makes this honest: the pipeline must execute the predicate straight from the register table, never from a copy pasted into a script. Otherwise you're proving that the register wasn't edited, not that the approved rule is the one that ran. Version one isn't deleted. It stays in the register with its own counts, so you can always show which version ran on which dry run, and what changed between them. When the steering group asks why dry run three excluded four hundred fewer purchase orders than dry run two, the answer is a version number and a signed statement, not an archaeology project.",
+   "h": "cc1a7e9134",
+   "t": {
+    "it": "Ogni regola di perimetro ha due metà che non devono mai allontanarsi. Una frase in linguaggio comune, che il responsabile dei dati può firmare. \"Gli ordini di lavoro finiti, chiusi, annullati o storici restano indietro.\" E un predicato tecnico che la realizza, scritto sui valori interni, con un numero e una versione. Poi un terzo anello: un hash del testo del predicato, salvato quando il responsabile lo approva. Perché? Perché le regole cambiano tra una prova generale e l'altra. Qualcuno \"corregge solo un refuso\" la sera prima del cutover. Cambiate un carattere, basta una lettera di troppo in \"annullato\", e l'hash cambia completamente. Al momento dell'esecuzione, la procedura confronta l'hash di ciò che sta per partire con l'hash approvato. Se sono diversi, tutto si ferma, e la modifica torna al responsabile come versione due. C'è un dettaglio che rende onesto il meccanismo: la procedura deve eseguire il predicato direttamente dalla tabella del registro, mai da una copia incollata in uno script. Altrimenti dimostrate che il registro non è stato toccato, non che è partita la regola approvata. La versione uno non si cancella. Resta nel registro con i suoi conteggi, così potete sempre mostrare quale versione è girata in quale prova generale, e che cosa è cambiato tra l'una e l'altra. Quando il comitato guida chiede perché la terza prova ha escluso quattrocento ordini di acquisto in meno della seconda, la risposta è un numero di versione e una frase firmata. Non uno scavo archeologico."
+   }
+  },
+  {
+   "id": "p4_02",
+   "part": 4,
+   "spk": "C",
+   "sect": false,
+   "en": "Isn't hashing a where clause a bit much? It's one line of SQL.",
+   "h": "80908f2230",
+   "t": {
+    "it": "Fare l'hash di una clausola where non è un po' esagerato? È una riga di SQL."
+   }
+  },
+  {
+   "id": "p4_03",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "One line of SQL decided the fate of nine hundred jobs in the retail chain. The hash costs nothing, it runs in milliseconds, and it's the difference between \"we think we applied the approved rule\" and \"here is proof we did\". Auditors like proof. Two decisions always need an explicit owner. Completed-but-not-closed work: some organisations still invoice or quality-check it, others call it history. The Done story was a variant of exactly this. And resolved help-desk calls. If your contracts measure service levels to closure, a resolved call that the requester hasn't confirmed still counts. It moves. Superseded purchase-order revisions and obsolete items with stock on the shelf need the same treatment. A decision, an owner, a rule. And watch the direction of every predicate. Write them all the same way, as what stays behind, so the register reads as one list of exclusions. A mix of keep rules and leave rules is how a record ends up caught by neither.",
+   "h": "725dbea09b",
+   "t": {
+    "it": "Una riga di SQL ha deciso il destino di novecento lavori nella catena di negozi. L'hash non costa nulla, gira in millisecondi, ed è la differenza tra \"crediamo di aver applicato la regola approvata\" ed \"ecco la prova che l'abbiamo fatto\". Ai revisori le prove piacciono. Due decisioni hanno sempre bisogno di un responsabile esplicito. La prima, i lavori completati ma non chiusi: alcune organizzazioni devono ancora fatturarli o verificarne la qualità, altre li considerano storia. La vicenda di Done era una variante proprio di questo. La seconda, le chiamate all'helpdesk risolte. Se i vostri contratti misurano i livelli di servizio fino alla chiusura, una chiamata risolta che il richiedente non ha confermato conta ancora. Quindi passa. Le revisioni superate degli ordini di acquisto e gli articoli obsoleti con scorte ancora a scaffale vogliono lo stesso trattamento. Una decisione, un responsabile, una regola. E attenzione al verso di ogni predicato. Scriveteli tutti allo stesso modo, come ciò che resta indietro, così il registro si legge come un unico elenco di esclusioni. Mescolate regole che tengono e regole che lasciano, e prima o poi un record sfuggirà a entrambe."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The exclusion register is where rules live. One row per rule version: the statement, the predicate, its hash, the owner, the approval, what it cascades to, and where the excluded records go in the archive. And then, for every run, the keys each rule excluded. In a synthetic programme, after the second dry run: nearly a million work orders excluded by the first rule. Four hundred thousand tasks following their parents. Almost three million logs and actuals cascading with them. Eighteen thousand decommissioned assets. And thirty-seven assets re-included by a tie-break, which we'll come to. The keys are the point. Counts tell the steering board how much. Keys tell an auditor exactly which, and they let you prove later that every excluded record reached the archive. Which turns the auditor's question into one query. Give it a work order, get back the rule, the version, the business statement, who approved it, and where it is in the archive. Five seconds. Notice the cascade, too. Tasks follow their parent work order, and they're never judged on their own status. Work logs, labour and material actuals follow their work order. Specifications and meters follow their asset. If a child is judged alone, you'll eventually find a task in the new system whose parent stayed behind.",
+   "h": "c26f1e14a6",
+   "t": {
+    "it": "Il registro delle esclusioni è la casa delle regole. Una riga per ogni versione di regola: la frase, il predicato, il suo hash, il responsabile, l'approvazione, a che cosa si estende a cascata, e dove finiscono nell'archivio i record esclusi. E poi, per ogni esecuzione, le chiavi escluse da ciascuna regola. In un programma di fantasia, dopo la seconda prova generale: quasi un milione di ordini di lavoro esclusi dalla prima regola. Quattrocentomila attività che seguono i loro ordini padre. Quasi tre milioni di note e consuntivi, a cascata con loro. Diciottomila asset dismessi. E trentasette asset riammessi da una regola di spareggio, a cui arriviamo tra poco. Il punto sono le chiavi. I conteggi dicono al comitato guida quanti. Le chiavi dicono a un revisore esattamente quali, e vi permettono di dimostrare in seguito che ogni record escluso è arrivato in archivio. Così la domanda del revisore diventa una sola query. Le date un ordine di lavoro, e vi restituisce la regola, la versione, la frase in linguaggio comune, chi l'ha approvata, e dove si trova in archivio. Cinque secondi. Notate anche la cascata. Le attività seguono l'ordine di lavoro padre, e non si giudicano mai in base al loro stato. Le note di lavoro e i consuntivi di manodopera e materiali seguono il loro ordine di lavoro. Le specifiche e i contatori seguono il loro asset. Se un figlio viene giudicato da solo, prima o poi troverete nel nuovo sistema un'attività il cui padre è rimasto indietro."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Rules written per object collide across objects. Run a conflict report after every dry run. The classic one: an asset decommissioned, so excluded, but an open work order or an open help-desk call still points at it. An open purchase-order line for an item that's obsolete. An active maintenance schedule on an excluded asset. An open call whose work order is already completed. And an open order line charged to a general-ledger account that finance has since closed. Each conflict gets a tie-break, and here's the important part: every tie-break is written as a numbered rule, with an owner and a count, like any other. Re-include the asset and flag it for review. Re-include the item as inactive. Exclude the schedule, with the planner's agreement. Move the call and link it to the archived work by reference. Map the order line to a live cost code before load. A tie-break that lives in someone's head will be applied differently at three in the morning on cut-over weekend. In that same programme, that first tie-break brought back thirty-seven decommissioned assets, because open work still pointed at them. Thirty-seven is small, small enough that somebody would key a rejected job back in by hand and leave the asset blank. But without the rule, thirty-seven open jobs would have been rejected at load, and thirty-seven engineers would have turned up to a job with no asset on it.",
+   "h": "5a12e5a92e",
+   "t": {
+    "it": "Le regole scritte oggetto per oggetto si scontrano tra un oggetto e l'altro. Dopo ogni prova generale, lanciate un report dei conflitti. Il classico: un asset dismesso, quindi escluso, ma con un ordine di lavoro o una chiamata all'helpdesk ancora aperti che puntano a lui. Una riga di ordine di acquisto aperta, per un articolo obsoleto. Una pianificazione di manutenzione attiva, su un asset escluso. Una chiamata aperta, con il suo ordine di lavoro già completato. E una riga d'ordine aperta, addebitata su un conto di contabilità generale che nel frattempo è stato chiuso. Ogni conflitto ha il suo spareggio, e qui sta la parte importante: ogni spareggio si scrive come regola numerata, con un responsabile e un conteggio, come tutte le altre. Riammettere l'asset e segnalarlo per una revisione. Riammettere l'articolo come inattivo. Escludere la pianificazione, d'accordo con il pianificatore. Far passare la chiamata, e collegarla con un riferimento al lavoro archiviato. Associare la riga d'ordine a un codice di costo valido, prima del caricamento. Uno spareggio che vive nella testa di qualcuno verrà applicato in modo diverso alle tre di notte, nel fine settimana del cutover. In quello stesso programma, il primo spareggio ha riportato dentro trentasette asset dismessi, perché dei lavori aperti puntavano ancora a loro. Trentasette sono pochi, così pochi che qualcuno reinserirebbe a mano un lavoro scartato, lasciando vuoto l'asset. Ma senza la regola, trentasette lavori aperti sarebbero stati scartati al caricamento, e trentasette tecnici si sarebbero presentati a un lavoro senza nessun asset indicato."
+   }
+  },
+  {
+   "id": "p7_01",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "In a facilities migration, open help-desk calls are the records people notice first, because each one carries a service-level clock. Three scope decisions matter. Which calls move: usually anything not resolved or closed at the freeze, plus resolved calls your contract still counts. Which dates move with them: the reported date and the response and fix targets must come across as data. If the load re-stamps them, every call restarts its clock, and your first service-level report flatters you.",
+   "h": "3253eede02",
+   "t": {
+    "it": "In una migrazione di facility management, le chiamate aperte all'helpdesk sono i primi record che la gente nota, perché ognuna porta con sé il cronometro del livello di servizio. Le decisioni di perimetro che contano sono tre. Quali chiamate passano: di solito tutto ciò che al momento del blocco non è risolto o chiuso, più le chiamate risolte che il vostro contratto conta ancora. Quali date passano con loro: la data di segnalazione e gli obiettivi di risposta e di risoluzione devono arrivare come dati. Se il caricamento le riscrive, ogni chiamata fa ripartire il cronometro, e il vostro primo report sui livelli di servizio vi fa più belli di quel che siete."
+   }
+  },
+  {
+   "id": "p7_02",
+   "part": 7,
+   "spk": "C",
+   "sect": false,
+   "en": "And the calls that come in during the freeze, between the last extract and Go-Live?",
+   "h": "2d58d5d2ca",
+   "t": {
+    "it": "E le chiamate che arrivano durante il blocco, tra l'ultima estrazione e il go-live?"
+   }
+  },
+  {
+   "id": "p7_03",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Log them on a simple temporary list, key them into MRI Evolution after Go-Live with their original times, and give them their own bucket in the ledger, so they're counted and owned rather than remembered. Last, phasing. If the move is phased, make the phase a parameter, not a copy of the rules. A science-park landlord moved offices first, then laboratories, then shared plant. The rules never changed; only the parameter did. Records belonging to later phases were tagged as deferred, not excluded, so nobody could archive them and forget them by accident. And before any load, five gates. No unmapped statuses. Every predicate hash matching its approved version. Every conflict class resolved by a numbered rule. Every in-scope record with its references in scope: asset, location, cost code. And every excluded record with a key in the register. Five checks, each a single query, each with a pass mark of zero.",
+   "h": "8fe2f6eb0d",
+   "t": {
+    "it": "Annotatele in un semplice elenco temporaneo, inseritele in MRI Evolution dopo il go-live con gli orari originali, e date loro una voce propria nel registro dei conteggi, così sono contate e affidate a qualcuno, non alla memoria. Infine, le fasi. Se il passaggio è a fasi, fate della fase un parametro, non una copia delle regole. Il proprietario di un parco scientifico ha spostato prima gli uffici, poi i laboratori, poi gli impianti condivisi. Le regole non sono mai cambiate. È cambiato solo il parametro. I record delle fasi successive erano marcati come rinviati, non come esclusi, così nessuno poteva archiviarli e dimenticarli per sbaglio. E prima di ogni caricamento, cinque barriere. Nessuno stato non mappato. Ogni hash di predicato uguale alla sua versione approvata. Ogni tipo di conflitto risolto da una regola numerata. Ogni record nel perimetro con i suoi riferimenti nel perimetro: asset, ubicazione, codice di costo. E ogni record escluso con una chiave nel registro. Cinque controlli, ciascuno una sola query, ciascuno con un solo voto per passare: zero."
+   }
+  },
+  {
+   "id": "p8_01",
+   "part": 8,
+   "spk": "P",
+   "sect": false,
+   "en": "So. Write rules on internal values, and run every rule twice the first time, displayed and internal, to see the difference. Resolve statuses with outer joins and keep the unmapped bucket at zero. Give every rule a statement, a predicate and a hash. Store keys, not just counts. Write tie-breaks as rules. And let open calls keep their original clock. If you only do one thing this week, run your scope rule twice, once on displayed status and once on internal value, and look hard at the difference. Next time: mapping and load order. A hotel group whose four plant rooms collapsed into one, with boilers from four different cities in it, and the load sequence that makes sure nothing arrives before the thing it points to. The full article, with every query, is on the SCAITECHS website. Thanks for watching.",
+   "h": "4f69dd8437",
+   "t": {
+    "it": "Quindi. Scrivete le regole sui valori interni, e la prima volta eseguite ogni regola due volte, sul valore visualizzato e su quello interno, per vedere la differenza. Risolvete gli stati con outer join, e tenete a zero il gruppo dei non mappati. Date a ogni regola una frase, un predicato e un hash. Conservate le chiavi, non solo i conteggi. Scrivete gli spareggi come regole. E lasciate alle chiamate aperte il loro cronometro originale. Se questa settimana fate una cosa sola, eseguite la vostra regola di perimetro due volte, una sullo stato visualizzato e una sul valore interno, e guardate bene la differenza. La prossima volta: mappatura e ordine di caricamento. Un gruppo alberghiero con quattro locali tecnici fusi in uno solo, con dentro caldaie di quattro città diverse, e la sequenza di caricamento che garantisce che nulla arrivi prima della cosa a cui punta. L'articolo completo, con tutte le query, è sul sito di SCAITECHS. Grazie per averci seguito."
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "model": "independent editor"
+  }
+ ],
+ "remarks": [],
+ "faults": []
+}

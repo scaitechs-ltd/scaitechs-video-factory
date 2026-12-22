@@ -1,0 +1,156 @@
+{
+ "key": "a2_int_ep02",
+ "presenter": "Mark",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "Two interfaces. Same platform, same team, same tools. One has been silent for three years. The other raises a ticket every week. Today we break both of them on purpose, four ways, and watch what each one does.",
+   "h": "a0d59591d8",
+   "t": {
+    "it": "Due interfacce. Stessa piattaforma, stesso team, stessi strumenti. Una non si fa sentire da tre anni. L'altra apre un ticket ogni settimana. Oggi le rompiamo tutte e due apposta, in quattro modi, e guardiamo come reagisce ciascuna."
+   }
+  },
+  {
+   "id": "p1_02",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "I'm Mark, an AI-generated presenter. Interface A sends approved purchase orders to finance. A publish channel puts each order on a queue, and an endpoint delivers it. Interface B feeds a maintenance contractor. Their system calls the REST API every minute and downloads the full list of open work orders, then writes status updates back. B was built in a week, and in testing it was fine: fifty open work orders, a download in under a second. In production there are four thousand, each download takes forty seconds, and it runs every minute. Both use standard, supported tools. Neither is exotic. The difference is what each one assumes about failure. So let's build a rig. Switch one takes the partner offline. Switch two injects one malformed record. Switch three sends the same thing twice. And switch four delivers two updates in the wrong order.",
+   "h": "1043b6340a",
+   "t": {
+    "it": "Sono Mark, un presentatore creato con l'intelligenza artificiale. L'interfaccia A manda alla contabilità gli ordini di acquisto approvati. Un publish channel mette ogni ordine in una coda, e un endpoint lo consegna. L'interfaccia B alimenta un appaltatore della manutenzione. Il suo sistema chiama la REST API ogni minuto, scarica l'elenco completo degli ordini di lavoro aperti, poi riscrive indietro gli aggiornamenti di stato. B è stata costruita in una settimana, e nei test andava bene: cinquanta ordini di lavoro aperti, scaricati in meno di un secondo. In produzione sono quattromila, ogni download richiede quaranta secondi, e gira ogni minuto. Entrambe usano strumenti standard e supportati. Nessuna delle due è esotica. La differenza sta in quello che ciascuna dà per scontato sui guasti. Costruiamo allora un banco di prova. L'interruttore uno manda offline il partner. L'interruttore due inserisce un record malformato. L'interruttore tre manda la stessa cosa due volte. E l'interruttore quattro consegna due aggiornamenti nell'ordine sbagliato."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "The finance system and the contractor's system both go offline for four hours on a Tuesday morning. Interface A doesn't notice in any way that matters. Orders keep arriving on the queue. The endpoint fails, Manage retries with a pause between attempts, and when finance comes back, a hundred and twenty orders drain in eight minutes. Interface B's contractor misses four hours of polls. When it returns, it downloads the full list again, but status updates made offline by its own engineers collide with changes made in Manage. Someone spends the afternoon reconciling by hand. Behind the scenes, A's outbound queue tried the endpoint, waited, and tried again. Had the outage lasted past the retry limit, the orders would have moved to Message Reprocessing, still safe, waiting for one click to resubmit. The pattern that held: something durable holds the message, and something patient retries it. In Manage, that's a queue plus endpoint retries, with an alert on depth so a long outage is a known event, not a surprise. Now the bad record. A work order description contains a control character pasted from an email. Interface B's contractor parser chokes on it. Because B downloads the full list each time, the same record breaks every poll, every minute, until someone edits the description. That's the weekly ticket. Interface A sends finance-relevant fields only, so the description never leaves Manage. And when a genuinely bad order does arrive, the rule is written down: the alert fires within five minutes, the on-call analyst moves the message aside in Message Reprocessing, and the queue carries on. In practice that means opening the failed message, reading the error, and then either correcting the data and resubmitting, or removing it with a note to the partner. Five minutes, by someone who's allowed to do it, at any hour the interface matters. Two lessons. Send only the fields the partner needs. And decide in advance who may set a message aside, and how fast. And for the contractor's side, a parser that rejects one record should skip it and report it, not fail the whole page.",
+   "h": "8ae91b704c",
+   "t": {
+    "it": "Il sistema della contabilità e quello dell'appaltatore vanno offline tutti e due per quattro ore, un martedì mattina. L'interfaccia A quasi non se ne accorge. Gli ordini continuano ad arrivare in coda. L'endpoint fallisce, Manage riprova con una pausa tra un tentativo e l'altro, e quando la contabilità torna, centoventi ordini si smaltiscono in otto minuti. L'appaltatore dell'interfaccia B perde quattro ore di interrogazioni. Quando torna, scarica di nuovo l'elenco completo, ma gli aggiornamenti di stato fatti offline dai suoi tecnici si scontrano con le modifiche fatte in Manage. Qualcuno passa il pomeriggio a riconciliare a mano. Dietro le quinte, la coda in uscita di A ha provato l'endpoint, ha aspettato, e ha riprovato. Se l'interruzione avesse superato il limite dei tentativi, gli ordini sarebbero finiti in Message Reprocessing, ancora al sicuro, in attesa di un clic per il reinvio. Lo schema che ha retto: qualcosa di durevole conserva il messaggio, e qualcosa di paziente riprova. In Manage, è una coda più i tentativi dell'endpoint, con un avviso sulla profondità, così un'interruzione lunga è un evento noto, non una sorpresa. Ora il record difettoso. La descrizione di un ordine di lavoro contiene un carattere di controllo incollato da un'email. Al parser dell'appaltatore, sull'interfaccia B, va di traverso. E siccome B scarica ogni volta l'elenco completo, lo stesso record blocca ogni interrogazione, ogni minuto, finché qualcuno non corregge la descrizione. Ecco il ticket settimanale. L'interfaccia A manda solo i campi che servono alla contabilità, quindi la descrizione non esce mai da Manage. E quando arriva un ordine davvero sbagliato, la regola è scritta: l'avviso scatta entro cinque minuti, l'analista di turno mette da parte il messaggio in Message Reprocessing, e la coda va avanti. In pratica significa aprire il messaggio fallito, leggere l'errore, e poi correggere i dati e reinviarlo, oppure rimuoverlo con una nota al partner. Cinque minuti, da parte di qualcuno autorizzato a farlo, a qualunque ora l'interfaccia conti. Due lezioni. Mandate solo i campi che servono al partner. E decidete in anticipo chi può mettere da parte un messaggio, e in quanto tempo. E dal lato dell'appaltatore, un parser che rifiuta un record deve saltarlo e segnalarlo, non far fallire l'intera pagina."
+   }
+  },
+  {
+   "id": "p2_02",
+   "part": 2,
+   "spk": "C",
+   "sect": false,
+   "en": "Why not just use a continuous queue everywhere, so nothing ever stops?",
+   "h": "8cabe22db3",
+   "t": {
+    "it": "Perché non usare ovunque una coda continua, così non si ferma mai niente?"
+   }
+  },
+  {
+   "id": "p2_03",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Because some flows need order. A credit note that reaches finance before its order is a real error. Use continuous queues where records are independent, and sequential where order is a business rule. Then make the stop short, not impossible.",
+   "h": "eaed6626fa",
+   "t": {
+    "it": "Perché certi flussi hanno bisogno di un ordine. Una nota di credito che arriva in contabilità prima del suo ordine è un errore vero. Usate code continue dove i record sono indipendenti, e sequenziali dove l'ordine è una regola di business. Poi rendete la fermata breve, non impossibile."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Duplicates are normal. Networks retry, people press buttons twice, and a recovering system may resend its last batch. The question is only what the receiver does with the second copy. Every message from interface A carries the order number plus its revision. Finance checks that key before posting. The second copy is acknowledged and ignored. No double payment. Interface B has no key. Its contractor resends a batch of status updates after a restart, and one of them reopens a job that had already been closed. The receiver did exactly what it was told, twice. In Maximo terms: inbound, store the caller's reference in a field that must be unique. Outbound, send a business key plus a revision or change date, so the partner can tell a repeat from a change. The receiver checks before acting, and acknowledges a duplicate rather than rejecting it, so the sender stops resending. Remember that your own recovery creates duplicates too: an analyst who resubmits a batch from Message Reprocessing after a partial success is sending some messages for the second time. Last switch. Two status updates for the same work order leave in one order and arrive in the other: completed, then in progress. Interface B applies both, in arrival order, and a finished job is back on an engineer's list. Interface A carries the change date of each update, and the receiver applies an update only if it's newer than what it already holds. There are three ways to keep order. A sequential queue, which costs throughput. Kafka keyed by record, so each record's events stay in sequence. And a change-date check at the receiver, which costs one comparison and works whatever the transport. Use the third always, as a safety net. One detail matters: compare dates stamped by the same clock. Use the change date Manage records, not the time on the sender's laptop. And where two updates can land in the same second, carry a revision number as well, so the tie has a winner. Generic pattern talks stop here. Let's map each pattern to the part of Manage that implements it. Tell a partner something happened: a publish channel, with an event filter. Ask Manage to do something, later: an enterprise service on an inbound queue. Ask and wait for an answer: the REST API inbound, an invocation channel outbound. Move a batch: a file import, with preview and an error file. And stream high volumes: Kafka, keyed by record. Interface tables still exist in the framework, for partners that can only read and write database tables. On Maximo Application Suite 9 the database sits behind the cluster, so outside access becomes a security design question. Keep them where they already work, and don't start new ones.",
+   "h": "21762e30f0",
+   "t": {
+    "it": "I duplicati sono normali. Le reti riprovano, le persone premono il pulsante due volte, e un sistema che riparte può rimandare l'ultimo lotto. La domanda è una sola: che cosa fa chi riceve con la seconda copia? Ogni messaggio dell'interfaccia A porta il numero d'ordine più la revisione. La contabilità controlla quella chiave prima di registrare. La seconda copia viene confermata e ignorata. Nessun doppio pagamento. L'interfaccia B non ha una chiave. Dopo un riavvio, il suo appaltatore rimanda un lotto di aggiornamenti di stato, e uno di questi riapre un lavoro che era già stato chiuso. Chi riceveva ha fatto esattamente quello che gli è stato detto. Due volte. In termini di Maximo: in entrata, salvate il riferimento di chi chiama in un campo che deve essere univoco. In uscita, mandate una chiave di business più una revisione o una data di modifica, così il partner sa distinguere una ripetizione da un cambiamento. Chi riceve controlla prima di agire, e conferma un duplicato invece di rifiutarlo, così chi invia smette di rimandarlo. E ricordate che anche il vostro ripristino crea duplicati: un analista che reinvia un lotto da Message Reprocessing dopo un successo parziale sta mandando alcuni messaggi per la seconda volta. Ultimo interruttore. Due aggiornamenti di stato per lo stesso ordine di lavoro partono in un ordine e arrivano nell'altro: completato, poi in corso. L'interfaccia B li applica entrambi, nell'ordine di arrivo, e un lavoro finito torna nella lista di un tecnico. L'interfaccia A porta con sé la data di modifica di ogni aggiornamento, e chi riceve lo applica solo se è più recente di quello che ha già. Ci sono tre modi per mantenere l'ordine. Una coda sequenziale, che costa in velocità. Kafka con il record come chiave, così gli eventi di ogni record restano in sequenza. E un controllo sulla data di modifica in ricezione, che costa un solo confronto e funziona con qualsiasi mezzo di trasporto. Il terzo usatelo sempre, come rete di sicurezza. Un dettaglio conta: confrontate date timbrate dallo stesso orologio. Usate la data di modifica registrata da Manage, non l'ora del portatile di chi invia. E dove due aggiornamenti possono cadere nello stesso secondo, aggiungete anche un numero di revisione, così il pareggio ha un vincitore. I discorsi generici sugli schemi si fermano qui. Noi abbiniamo ogni schema alla parte di Manage che lo realizza. Dire a un partner che è successo qualcosa: un publish channel, con un filtro sugli eventi. Chiedere a Manage di fare qualcosa, più tardi: un enterprise service su una coda in entrata. Chiedere e aspettare la risposta: la REST API in entrata, un invocation channel in uscita. Spostare un lotto: un'importazione da file, con anteprima e file degli errori. E far scorrere grandi volumi: Kafka, con il record come chiave. Le tabelle di interfaccia esistono ancora nel framework, per i partner che sanno solo leggere e scrivere tabelle di database. In Maximo Application Suite 9 il database sta dietro il cluster, quindi l'accesso dall'esterno diventa una questione di progettazione della sicurezza. Tenetele dove già funzionano, e non createne di nuove."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Kafka turns up in Maximo projects in two different jobs, and mixing them causes most of the trouble. In the first job, Kafka is simply the provider behind the integration framework's queues: Manage's own messages, consumed by Manage's own cron tasks. In the second, it's a company-wide event backbone, where many systems publish and subscribe. Give the two jobs separate topics, separate owners and separate retention settings, even if they share a cluster. Now the clock. IBM's documentation is clear that Manage doesn't delete Kafka messages after processing. They leave when the topic's retention runs out, read or not. So picture a consumer stopped on Friday evening, with a seventy-two hour retention. By Monday night the oldest unread messages start to disappear. No error, no dead-letter queue, nothing to reprocess. Kafka doesn't delete your message. It forgets it. Watch the race. By Saturday afternoon the lag is twenty hours. By Sunday afternoon, forty-four. By Monday evening, seventy, with two hours left on the clock. An alert at half the retention, thirty-six hours, would have fired on Sunday morning, a day and a half before the first message vanished. The Kafka consumer-groups command, with describe, shows the lag for every partition, and most providers publish it as a metric you can alert on. So set retention longer than your longest credible outage, with margin. Alert on lag when it reaches half the retention. Match Manage's message size property to the broker's limit. Use a provider compatible with the client level IBM documents. And know where the data lives in a disaster: Microsoft's guidance for Azure notes that Event Hubs isn't a supported Kafka endpoint for the suite, and that data in the default in-cluster Kafka is likely lost in a disaster recovery.",
+   "h": "c8dca42227",
+   "t": {
+    "it": "Nei progetti Maximo, Kafka compare in due ruoli diversi, e quasi tutti i guai nascono dal confonderli. Nel primo ruolo, Kafka è semplicemente il provider dietro le code dell'integration framework: messaggi di Manage, consumati dai cron task di Manage. Nel secondo, è una dorsale di eventi per tutta l'azienda, dove molti sistemi pubblicano e si abbonano. Date ai due ruoli topic separati, responsabili separati e impostazioni di conservazione separate, anche se condividono un cluster. E ora, l'orologio. La documentazione di IBM è chiara: Manage non cancella i messaggi Kafka dopo averli elaborati. Se ne vanno quando scade il periodo di conservazione del topic, letti o non letti. Immaginate allora un consumer fermo dal venerdì sera, con una conservazione di settantadue ore. Entro lunedì notte i messaggi non letti più vecchi cominciano a sparire. Nessun errore, nessuna coda dei messaggi non recapitabili, niente da rielaborare. Kafka non cancella il vostro messaggio. Lo dimentica. Guardate la corsa. Sabato pomeriggio il ritardo è di venti ore. Domenica pomeriggio, quarantaquattro. Lunedì sera, settanta, con due ore rimaste sull'orologio. Un avviso a metà del periodo di conservazione, trentasei ore, sarebbe scattato domenica mattina, un giorno e mezzo prima che sparisse il primo messaggio. Il comando consumer-groups di Kafka, con describe, mostra il ritardo di ogni partizione, e la maggior parte dei provider lo pubblica come metrica su cui impostare un avviso. Quindi impostate una conservazione più lunga della vostra interruzione più lunga plausibile, con un margine. Fate scattare l'avviso quando il ritardo arriva a metà del periodo di conservazione. Allineate la proprietà di Manage sulla dimensione dei messaggi al limite del broker. Usate un provider compatibile con il livello di client documentato da IBM. E sappiate dove vivono i dati in caso di disastro: le indicazioni di Microsoft per Azure precisano che Event Hubs non è un endpoint Kafka supportato per la suite, e che i dati nel Kafka predefinito dentro il cluster vanno probabilmente persi in un disaster recovery."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "One more pattern, because it turns quiet interfaces into noisy ones. A publish channel fires on every save of the record, unless you tell it otherwise. In a synthetic estate, a work order channel sent forty-eight thousand messages a day, because every edit of a description or a log entry counted as a change. The partner only needed status changes. An event filter cut it to about three thousand, one message in sixteen, and the partner's overnight backlog disappeared with it. Filter at the source. Use a processing rule or a small automation script on the channel that skips the message unless the fields the partner cares about have changed. It's cheaper than any amount of tuning downstream. Trim the payload while you're there. A partner that needs a status and a finish date doesn't need the long description, every log entry and the full task list in each message. Smaller messages queue faster, and they stay under the broker's size limit.",
+   "h": "e176686593",
+   "t": {
+    "it": "Ancora uno schema, perché trasforma interfacce silenziose in interfacce rumorose. Un publish channel scatta a ogni salvataggio del record, se non gli dite il contrario. In un patrimonio immobiliare di fantasia, un canale per gli ordini di lavoro mandava quarantottomila messaggi al giorno, perché ogni ritocco a una descrizione o a una voce di log contava come modifica. Al partner servivano solo i cambi di stato. Un filtro sugli eventi li ha ridotti a circa tremila, un messaggio su sedici, e con loro è sparito l'arretrato notturno del partner. Filtrate alla fonte. Usate sul canale una regola di elaborazione o un piccolo script di automazione, che salti il messaggio a meno che non siano cambiati i campi che interessano al partner. Costa meno di qualunque messa a punto a valle. E già che ci siete, snellite il contenuto. A un partner che ha bisogno di uno stato e di una data di fine non servono la descrizione lunga, ogni voce di log e l'elenco completo delle attività in ogni messaggio. Messaggi più piccoli passano più in fretta dalla coda, e restano sotto il limite di dimensione del broker."
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "C",
+   "sect": false,
+   "en": "Wouldn't a nightly full extract be simpler than all of this?",
+   "h": "781b6813fb",
+   "t": {
+    "it": "Un'estrazione completa ogni notte non sarebbe più semplice di tutto questo?"
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "For reporting, often yes. For operations, no. A contractor working from last night's list dispatches engineers to jobs that closed this morning. Match the pattern to how fresh the partner's decisions need to be.",
+   "h": "41f7e74ac8",
+   "t": {
+    "it": "Per i report, spesso sì. Per l'operatività, no. Un appaltatore che lavora sull'elenco di ieri sera manda i tecnici su lavori chiusi stamattina. Scegliete lo schema in base a quanto devono essere fresche le decisioni del partner."
+   }
+  },
+  {
+   "id": "p5_04",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The rig isn't a metaphor. You can run it in a test environment in one hour. Point the endpoint at a closed port for fifteen minutes, and check that the queue holds and the depth alert fires. Send one record with a control character, and check it's set aside while the rest flow. Resubmit a message that was already processed, and check the partner ignores it. Send two updates with swapped change dates, and check the older one is dropped. Four switches, one hour, every month, and after every Manage update. So what does interface B look like after the fix? Four changes, none of them heroic. Manage pushes status changes to the contractor through a filtered publish channel, so news arrives in seconds, not on the next poll. The contractor still pulls, every fifteen minutes, but only what changed since its last successful run, as a safety net. Its updates come back through a queued enterprise service, each with a reference and a change date, so duplicates and stale updates are dropped. And the interface gets a named owner on both sides. In the synthetic version of this story, the weekly ticket stopped, and so did the forty seconds of load Manage carried every minute of every day.",
+   "h": "1ce1947274",
+   "t": {
+    "it": "Il banco di prova non è una metafora. Potete farlo girare in un ambiente di test in un'ora. Puntate l'endpoint su una porta chiusa per quindici minuti, e verificate che la coda tenga e che scatti l'avviso sulla profondità. Mandate un record con un carattere di controllo, e verificate che venga messo da parte mentre gli altri scorrono. Reinviate un messaggio già elaborato, e verificate che il partner lo ignori. Mandate due aggiornamenti con le date di modifica invertite, e verificate che il più vecchio venga scartato. Quattro interruttori, un'ora, ogni mese, e dopo ogni aggiornamento di Manage. E allora, com'è fatta l'interfaccia B dopo la cura? Quattro cambiamenti, nessuno eroico. Manage manda i cambi di stato all'appaltatore attraverso un publish channel filtrato, così le novità arrivano in pochi secondi, non all'interrogazione successiva. L'appaltatore continua a chiedere, ogni quindici minuti, ma solo ciò che è cambiato dalla sua ultima esecuzione riuscita, come rete di sicurezza. I suoi aggiornamenti tornano attraverso un enterprise service con coda, ognuno con un riferimento e una data di modifica, così i duplicati e gli aggiornamenti superati vengono scartati. E l'interfaccia ha un responsabile, con nome e cognome, da entrambe le parti. Nella versione sintetica di questa storia, il ticket settimanale è sparito. E sono spariti anche i quaranta secondi di carico che Manage sopportava ogni minuto di ogni giorno."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Back to the rig. Partner down: a queue holds it and something patient retries. Bad message: send less, and set aside fast. Duplicate: every message carries a key, and the receiver checks it. Order flip: compare change dates, always. And with Kafka, retention is a deadline, so alert on lag long before it. Interface A wasn't lucky. It was designed for the bad day. Next time: a four-year-old API key, still working, and nobody can say who holds it. Secure data exchange.",
+   "h": "664ce10ba4",
+   "t": {
+    "it": "Torniamo al banco di prova. Partner fermo: una coda conserva e qualcosa di paziente riprova. Messaggio difettoso: mandate meno, e mettete da parte in fretta. Duplicato: ogni messaggio porta una chiave, e chi riceve la controlla. Ordine invertito: confrontate le date di modifica, sempre. E con Kafka, la conservazione è una scadenza, quindi fate scattare l'avviso sul ritardo molto prima. L'interfaccia A non è stata fortunata. È stata progettata per la giornata storta. Nel prossimo episodio: una chiave API di quattro anni fa, ancora funzionante, e nessuno sa dire chi ce l'abbia. Lo scambio sicuro dei dati."
+   }
+  },
+  {
+   "id": "p6_02",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Thanks for watching. The presenter and voice are AI-generated, and every example is synthetic. Test every pattern in your own environment.",
+   "h": "34bf66b46a",
+   "t": {
+    "it": "Grazie per averci seguito. Il presentatore e la voce sono creati con l'intelligenza artificiale, e ogni esempio è di fantasia. Testate ogni modello nel vostro ambiente."
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "model": "independent editor"
+  }
+ ],
+ "remarks": [],
+ "faults": []
+}
