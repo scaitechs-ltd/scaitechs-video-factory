@@ -1,17 +1,44 @@
 #!/usr/bin/env python3
 """Upload ready-made videos listed in a job file (e.g. academy/<name>/job.json) to the SCAITECHS LTD YouTube channel.
 
-Each item: name, file (MP4 in this repo), title, description, tags, playlist, captions [{lang, name, file}].
+Each item: name, file, title, description, tags, playlist, captions [{lang, name, file}], ai_label (true/false).
+file (video or captions) is a path in this repo, or the https address of a file in the website storage (STORAGE).
+ai_label true switches on YouTube's own "altered or synthetic content" label after the upload.
 Items already in uploads/uploaded.json are skipped, so a re-run never duplicates a video.
 Reuses the auth, resumable upload and playlist code of tools/youtube_upload.py.
 usage: python3 tools/youtube_upload_direct.py academy/cafm-eam-welcome/job.json
 """
-import json, os, sys
+import json, os, sys, tempfile
 import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import youtube_upload as yu
 
 ROOT = yu.ROOT
+STORAGE = "https://scaitechsvideos.blob.core.windows.net/videos/"
+
+
+def local(ref, dest):
+    """Path in this repo, or a file of the public website storage downloaded to dest. No other address is accepted."""
+    if "://" not in ref:
+        return os.path.join(ROOT, ref)
+    if not ref.startswith(STORAGE) or "?" in ref or ".." in ref:
+        raise RuntimeError("file address is not in the website storage")
+    out = os.path.join(dest, os.path.basename(ref))
+    with requests.get(ref, stream=True, timeout=1800, allow_redirects=False) as r:
+        if r.status_code != 200:
+            raise RuntimeError(f"website storage answered {r.status_code} for {os.path.basename(ref)}")
+        with open(out, "wb") as f:
+            for part in r.iter_content(4 * 1024 * 1024):
+                f.write(part)
+    if os.path.getsize(out) < (100_000 if ref.endswith(".mp4") else 20):
+        raise RuntimeError(f"{os.path.basename(ref)} from the website storage is too small")
+    return out
+
+
+def ai_label(tok, vid, privacy):
+    yu.check(requests.put(f"{yu.YT}/videos", params={"part": "status"}, headers={"Authorization": f"Bearer {tok}"}, timeout=60,
+                          json={"id": vid, "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False,
+                                                      "embeddable": True, "containsSyntheticMedia": True}}), "AI label")
 
 
 def captions(tok, vid, path, lang, name):
@@ -34,6 +61,7 @@ def main(job_path):
     privacy = job.get("privacy", "public")
     tok = yu.access_token()
     failed = False
+    dest = tempfile.mkdtemp()
     for it in job["items"]:
         name = it["name"]
         if name in state["uploaded"]:
@@ -48,16 +76,25 @@ def main(job_path):
                     failed = True; yu.say(f"  playlist FAILED: {e}")
             continue
         try:
-            v = yu.upload_video(tok, os.path.join(ROOT, it["file"]), it["title"], it["description"], it.get("tags", []), privacy)
+            # fetch everything first, so a missing file never leaves a half-finished video on the channel
+            video = local(it["file"], dest)
+            subs = [(c, local(c["file"], dest)) for c in it.get("captions", [])]
+            v = yu.upload_video(tok, video, it["title"], it["description"], it.get("tags", []), privacy)
             vid = v["id"]
             rec = {"video_id": vid, "url": f"https://youtu.be/{vid}", "title": it["title"], "uploaded_at": yu.NOW(),
                    "privacy_requested": privacy, "privacy_now": v.get("status", {}).get("privacyStatus", ""),
                    "review": "direct upload, job " + job_path, "captions": False, "playlist": ""}
             state["uploaded"][name] = rec; yu.save(state)
             yu.say(f"- {name}: uploaded {rec['url']} ({rec['privacy_now'] or privacy})")
-            for c in it.get("captions", []):
+            if it.get("ai_label"):
                 try:
-                    captions(tok, vid, os.path.join(ROOT, c["file"]), c["lang"], c["name"]); rec["captions"] = True
+                    ai_label(tok, vid, rec["privacy_now"] or privacy); rec["ai_label"] = True
+                    yu.say("  AI label set")
+                except Exception as e:
+                    failed = True; yu.say(f"  AI label FAILED: {e}")
+            for c, sub in subs:
+                try:
+                    captions(tok, vid, sub, c["lang"], c["name"]); rec["captions"] = True
                     yu.say(f"  captions {c['lang']} added")
                 except Exception as e:
                     failed = True; yu.say(f"  captions {c['lang']} FAILED: {e}")
