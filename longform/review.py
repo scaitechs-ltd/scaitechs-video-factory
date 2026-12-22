@@ -9,8 +9,10 @@ k,pic,aud,out=sys.argv[1:5]; H=os.path.dirname(os.path.abspath(__file__)); os.ma
 def sh(*a): r=subprocess.run(a,capture_output=True,text=True); return r.stdout+r.stderr
 ps=sorted(glob.glob(aud+'/**/*_part*.mp3',recursive=True),key=lambda p:int(re.search(r'part(\d+)',p)[1]))
 assert len(ps)==len(W['parts']),'recording parts do not match'
-CUT={p:f",aselect='not(between(t,{a},{b}))',asetpts=N/SR/TB" for p,a,b in W.get('cuts',[])}; f=out+'/film.mp4'; n=len(ps)
-subprocess.run(['ffmpeg','-v','error','-y','-i',pic]+sum([['-i',p] for p in ps],[])+['-filter_complex',''.join(f'[{i+1}:a]aresample=48000,aformat=channel_layouts=mono{CUT.get(i,"")}[a{i}];' for i in range(n))+''.join(f'[a{i}]' for i in range(n))+f'concat=n={n}:v=0:a=1,adelay=700,apad[a];[0:v]scale=960:-2,fps=4[v]','-map','[v]','-map','[a]','-shortest','-c:v','libx264','-crf','29','-preset','veryfast','-c:a','aac','-b:a','64k',f],check=True)
+f=out+'/film.mp4'; n=len(ps)
+import numpy as np; from scipy.io import wavfile; from voice import track,SR
+wavfile.write(out+'/v.wav',SR,(np.clip(track(W,ps,f'{H}/ep/{k}',int((W['dur']+10)*SR)),-1,1)*32767).astype(np.int16))
+subprocess.run(['ffmpeg','-v','error','-y','-i',pic,'-i',out+'/v.wav','-vf','scale=960:-2,fps=4','-map','0:v','-map','1:a','-shortest','-c:v','libx264','-crf','29','-preset','veryfast','-c:a','aac','-b:a','64k',f],check=True); os.remove(out+'/v.wav')
 log=sh('ffmpeg','-hide_banner','-i',pic,'-vf','scale=480:-2,blackdetect=d=0.1:pix_th=0.04:pic_th=0.99,freezedetect=n=0.0006:d=1.5','-an','-f','null','-')
 dur=float(sh('ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',pic).strip())
 q=dict(duration=dur,expected=round(W['dur']+.15+sb.get('end_hold',9)+.7,2),black=re.findall(r'black_start:([\d.]+)',log),frozen=[(a,b) for a,b in zip(re.findall(r'freeze_start: ([\d.]+)',log),re.findall(r'freeze_duration: ([\d.]+)',log)) if float(a)<W['dur']])
@@ -33,9 +35,9 @@ def gen(parts,cfg,tools=None):
             if r.status_code==200:
                 try: c=r.json()['candidates'][0]; t=''.join(p.get('text','') for p in c['content']['parts'] if not p.get('thought')); t=re.sub(r'^```(?:json)?|```$','',t.strip()).strip(); return m,json.loads(t[t.index('{'):t.rindex('}')+1]),c.get('groundingMetadata',{})
                 except Exception as e: why.append(f'{m}: unusable answer {type(e).__name__}'); continue
-            why.append(f'{m}: {r.status_code} {r.text[:160]!r}')
-            if r.status_code==429 and 'day' in r.text.lower(): break
-            if r.status_code in(429,500,503): time.sleep(40*(a+1)); continue
+            q=re.findall(r'"quota(?:Id|Value)": "([^"]+)',r.text); rd=re.search(r'"retryDelay": "(\d+)',r.text); why.append(f'{m}: {r.status_code} {q or r.text[:200]!r}'); print(why[-1],flush=True)
+            if r.status_code==429 and any('PerDay' in x for x in q): break
+            if r.status_code in(429,500,503): time.sleep(int(rd[1])+3 if rd else 30*(a+1)); continue
             break
     return None,{'verdict':'NOT_REVIEWED','why':why},{}
 sz=os.path.getsize(f); r=requests.post(f'{API}/upload/v1beta/files',headers={'x-goog-api-key':KEY,'X-Goog-Upload-Protocol':'resumable','X-Goog-Upload-Command':'start','X-Goog-Upload-Header-Content-Length':str(sz),'X-Goog-Upload-Header-Content-Type':'video/mp4'},json={'file':{'display_name':k}},timeout=60); r.raise_for_status()
@@ -43,10 +45,10 @@ i=requests.post(r.headers['X-Goog-Upload-URL'],data=open(f,'rb'),headers={'X-Goo
 for _ in range(120):
     if i.get('state')!='PROCESSING': break
     time.sleep(5); i=requests.get(f"{API}/v1beta/{i['name']}",headers={'x-goog-api-key':KEY},timeout=60).json()
-m1,v,_=gen([{'file_data':{'mime_type':'video/mp4','file_uri':i['uri']}},{'text':P1+f"\nTitle: {sb['title']}. Length {dur/60:.1f} minutes. Today is {datetime.date.today()}."}],{'responseMimeType':'application/json','responseSchema':S1,'temperature':.2})
+m1,v,_=gen([{'file_data':{'mime_type':'video/mp4','file_uri':i['uri']}},{'text':P1+f"\nTitle: {sb['title']}. Length {dur/60:.1f} minutes. Today is {datetime.date.today()}."}],{'responseMimeType':'application/json','responseSchema':S1,'temperature':.2,'mediaResolution':'MEDIA_RESOLUTION_LOW'})
 requests.delete(f"{API}/v1beta/{i['name']}",headers={'x-goog-api-key':KEY},timeout=60)
-from facts import check
-w=check(k,sb['title'])
+w={'verdict':'SEE_EXPERT_READING'}
 R=dict(key=k,title=sb['title'],when=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),automatic=q,film=dict(model=m1,**v),facts=w)
 json.dump(R,open(f'{out}/review_{k}.json','w'),indent=1,ensure_ascii=False); os.remove(f)
-print(k,'automatic',q['pass'],'| film',v['verdict'],v.get('score'),len(v.get('issues',[])),'issues | facts',w.get('verdict'),len(w.get('problems',[])),'problems')
+print(k,'automatic',q['pass'],'| film',v['verdict'],v.get('score'),len(v.get('issues',[])),'issues | facts',w['verdict'])
+if v['verdict']=='NOT_REVIEWED': sys.exit('Gemini did not answer: '+str(v['why']))

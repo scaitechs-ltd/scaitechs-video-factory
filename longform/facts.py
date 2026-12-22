@@ -12,9 +12,9 @@ def gen(parts,cfg,tools=None):
             if r.status_code==200:
                 try: c=r.json()['candidates'][0]; t=''.join(p.get('text','') for p in c['content']['parts'] if not p.get('thought')); t=re.sub(r'^```(?:json)?|```$','',t.strip()).strip(); return m,json.loads(t[t.index('{'):t.rindex('}')+1]),c.get('groundingMetadata',{})
                 except Exception as e: why.append(f'{m}: unusable answer {type(e).__name__}'); continue
-            why.append(f'{m}: {r.status_code} {r.text[:160]!r}')
-            if r.status_code==429 and 'day' in r.text.lower(): break
-            if r.status_code in(429,500,503): time.sleep(40*(a+1)); continue
+            q=re.findall(r'"quota(?:Id|Value)": "([^"]+)',r.text); rd=re.search(r'"retryDelay": "(\d+)',r.text); why.append(f'{m}: {r.status_code} {q or r.text[:200]!r}'); print(why[-1],flush=True)
+            if r.status_code==429 and any('PerDay' in x for x in q): break
+            if r.status_code in(429,500,503): time.sleep(int(rd[1])+3 if rd else 30*(a+1)); continue
             break
     return None,{'verdict':'NOT_REVIEWED','why':why},{}
 

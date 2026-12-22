@@ -1,0 +1,40 @@
+# A second AI (Gemini) watches and listens to each finished film; also black-gap and freeze checks. Nothing is published.
+name: Long videos, film review (nothing published)
+on:
+  push:
+    branches: [long-videos-v5]
+    paths: [longform/review_queue.json]
+permissions: { contents: read, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { keys: "${{ steps.p.outputs.keys }}", run: "${{ steps.p.outputs.run }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: longform }
+      - id: p
+        run: |
+          echo "keys=$(jq -c .keys longform/review_queue.json)" >> "$GITHUB_OUTPUT"
+          echo "run=$(jq -r .picture_run longform/review_queue.json)" >> "$GITHUB_OUTPUT"
+  review:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, max-parallel: 2, matrix: { key: "${{ fromJSON(needs.plan.outputs.keys) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: longform }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null
+          pip install -q requests numpy scipy
+      - uses: actions/download-artifact@v4
+        with: { name: "picture-${{ matrix.key }}", path: "${{ runner.temp }}/pic", run-id: "${{ needs.plan.outputs.run }}", github-token: "${{ secrets.GITHUB_TOKEN }}" }
+      - run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$(jq -r --arg k "$KEY" '.[$k]' longform/audio_artifacts.json)/zip" > "$RUNNER_TEMP/a.zip"
+          unzip -q "$RUNNER_TEMP/a.zip" -d "$RUNNER_TEMP/aud"
+          python longform/review.py "$KEY" "$RUNNER_TEMP/pic/$KEY.mp4" "$RUNNER_TEMP/aud" "$RUNNER_TEMP/out"
+        env: { KEY: "${{ matrix.key }}", GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: "review-${{ matrix.key }}", path: "${{ runner.temp }}/out", retention-days: 30 }

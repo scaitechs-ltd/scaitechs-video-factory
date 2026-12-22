@@ -1,0 +1,32 @@
+# Records single corrected sentences in the presenter's own voice (existing Azure key). Nothing is published.
+name: Long videos, corrected sentences (nothing published)
+on:
+  push:
+    branches: [long-videos-v5]
+    paths: [longform/patches.json]
+permissions: { contents: read }
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: longform }
+      - env: { K: "${{ secrets.AZURE_SPEECH_KEY }}", G: "${{ secrets.AZURE_SPEECH_REGION }}" }
+        run: |
+          pip install -q requests
+          python - <<'P'
+          import json,os,requests,time,sys
+          L=json.load(open('longform/patches.json')); n=sum(len(x['ssml']) for x in L)
+          if n>60000: sys.exit(f'{n} characters: more than expected, nothing sent')
+          for x in L:
+              os.makedirs('out/'+x['key'],exist_ok=True)
+              for a in range(5):
+                  r=requests.post(f"https://{os.environ['G']}.tts.speech.microsoft.com/cognitiveservices/v1",headers={'Ocp-Apim-Subscription-Key':os.environ['K'],'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-48khz-192kbitrate-mono-mp3','User-Agent':'scaitechs'},data=x['ssml'].encode(),timeout=60)
+                  if r.status_code==200: break
+                  time.sleep(5*(a+1))
+              r.raise_for_status(); open(f"out/{x['key']}/{x['id']}.mp3",'wb').write(r.content)
+          print(len(L),'sentences,',n,'characters')
+          P
+      - uses: actions/upload-artifact@v4
+        with: { name: patches, path: out, retention-days: 30 }

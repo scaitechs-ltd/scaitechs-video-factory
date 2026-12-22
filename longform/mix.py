@@ -8,11 +8,7 @@ def lufs(x,d):
 SFX={'columns':'whoosh-medium-soft','flow':'whoosh-slow-soft','chapter':'whoosh-medium-soft','pitfall':'notification-error-soft','checks':'notification-success-soft','code':'keyboard-typing-steady-short','metric':'data-number-land','bars':'data-bar-grow','compare':'swipe-medium-soft','question':'pop-medium-in','steps':'tone-ding-mid','layers':'pop-small-in','grid':'pop-small-in','cycle':'digital-process-subtle'}
 def mix(d,w,S,D):
     N=int(D*SR); v=np.zeros(N,np.float32); LEAD=.7
-    for n,(m,t0,_) in enumerate(w['parts']):
-        x=load(m,1)[:,0]
-        for p,a,b in w.get('cuts',[]):
-            if p==n: x=np.concatenate([x[:int(a*SR)],x[int(b*SR):]])
-        i=int((t0+LEAD)*SR); k=min(len(x),N-i); v[i:i+k]+=x[:k]
+    from voice import track; v=track(w,[p[0] for p in w['parts']],d,N,LEAD)
     v*=10**((-16-lufs(v,d))/20); L=10**(-1.8/20); a=np.abs(v); h=a>L*.8; v[h]=np.sign(v[h])*(L*.8+L*.2*np.tanh((a[h]-L*.8)/(L*.2)))
     mu=load(H+'/audio/music.mp3',2); X=int(3*SR); bed=np.zeros((N,2),np.float32); p=0; f=np.linspace(0,1,X,dtype=np.float32)[:,None]; c=mu.copy(); c[:X]*=f; c[-X:]*=f[::-1]
     while p<N: k=min(len(c),N-p); bed[p:p+k]+=c[:k]; p+=len(c)-X
