@@ -1,3 +1,1 @@
-curl -sL --compressed -A 'Mozilla/5.0 (X11; Linux x86_64) Chrome/141.0 Safari/537.36' "https://community.ibm.com/community/user/blogs/divya-ramchandani/2026/11/04/schema-conversion-made-simple-converting-oracle-and-teradata-ddls-to-db2-using-ibm-db2-bridge" | python3 -c "
-import sys,re,html;t=sys.stdin.read();t=re.sub(r'<(script|style).*?</\1>','',t,flags=re.S);t=re.sub(r'\s+',' ',html.unescape(html.unescape(re.sub(r'<[^>]+>',' ',t))));i=t.find('dedicated UI tab');print('BODY',t[max(0,i-900):i+7500])"
-curl -sL --compressed -A 'Mozilla/5.0 Chrome/141.0' https://www.ibm.com/support/pages/node/234803 | grep -oiE '.{80}plus.{60}' | head -20 | sed 's/^/PRE /'
+curl -sL --compressed -A 'Mozilla/5.0 Chrome/141.0' https://www.ibm.com/support/pages/node/234803 | sed 's/<[^>]*>/ /g' | grep -iE 'plus|psdi|prefix' | cut -c1-300 | head -40 | sed 's/^/PRE /'
