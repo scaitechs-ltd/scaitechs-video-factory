@@ -9,7 +9,7 @@ S('counter','deep',['p4s11'],[h(.1,'One inspection','cancelled by mistake','canc
 S('big',None,['p4s12'],media='network',lines=[bg('Anything that writes','m','anything'),bg('runs on',"m",'runs'),bg("a person's own token.",'l','per','warn')]),
 S('steps','light',['p4s16','p4s17','p4s18'],[h(.1,'Then look after','every key','schedule'),h('name','And give each key','an owner','every','good')],rows=[r('Change keys on a schedule','refresh-cw','rotate'),r('Only the host gets in','lock','only'),r('A name on every key','user','name')]),
 val('p7s10'))
-save('ai92_ep02','short','Three fences before an agent calls Maximo',
+save('ai92_ep02','short','Four fences before an agent calls Maximo',
 S('versus',None,['p6s15'],a=side('Time passed','12 minutes','warn','timer'),b=side('Duplicate work orders','340','bad'),ask='All valid?',ask_at='valid'),
 T('4','fences before you connect','1','name behind every change','user','shield','eye','bell'),
 S('buckets','navy',[cut('p2s46',gap=.4),'p2s47','p2s48'],[h(.1,'The server','runs the tools','runs'),h("doesn't",'It does not decide','who may call what','call','bad'),h("that's",'That part','is yours to design','yours')],1,a=dict(title='IBM server',at=.2,tone='good'),b=dict(title='Your design',at='decide',tone='warn'),items=[r('Publishes tools','package','publishes',to='a'),r('Runs tools','play','runs',to='a'),r('Which agent','cpu','which',to='b'),r('When','clock','when',to='b'),r('For whom','user','whom',to='b')]),

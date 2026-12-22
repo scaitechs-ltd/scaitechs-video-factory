@@ -48,7 +48,7 @@ S('columns','light',['p1s12','p1s13','p1s14','p1s15'],[h(.1,'Find it early,','it
 S('checklist','deep',['p1s18'],[h(.1,'Three claims,','three tests','test') ,h('gets','Each test has','a date and an owner','owner','good')],rows=[r('Data is mostly clean','database','clean'),r('Integrations are simple','plug','simple'),r('Users will love it','users','love')]),
 S('big',None,['p5s19'],media='fibre',hold=1.0,lines=[bg('Turn every claim','m',.1),bg('into a test.','l','test','warn')]),
 VA)
-save('a2_nt15','short','Six steps in the first four weeks',
+save('a2_nt15','short','Five steps before you commit',
 S('counter','alarm',['p5s10'] if 0 else [cut('p5s13')],[h(0,'Week three','of the study',.3)],**{'from':0},to=31,at=.4,at2='thirty',suffix='%',label='of assets had no location',tone='bad'),
 T('6','steps before you commit','4','weeks, well spent','calendar','lock','users','search','gauge') if 0 else T('5','steps before you commit','4','weeks, well spent','calendar','lock','users','search','gauge'),
 S('buckets','navy',['p1s26','p1s27'],[h(.1,'Where does','the date come from?','source'),h('only','Only three','are deadlines','deadlines','bad')],1,a=dict(title='Real deadline',at='date',tone='bad'),b=dict(title='A wish',at='preference',tone='good'),items=[r('Contract end','file-text','contract',to='a'),r('Support end','headphones','support',to='a'),r('Regulation','scale','regulatory',to='a'),r('Preference','user','preference',to='b')]),

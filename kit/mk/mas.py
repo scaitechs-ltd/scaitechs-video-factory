@@ -46,7 +46,7 @@ S('layers','light',['p2s4','p2s5'],[h(.1,'Even if IBM','runs it all','runs'),h('
 S('steps','deep',['p4s2'],[h(.1,'So draw','the line first','line','good')],rows=[r('Who does what?','users','responsibility'),r('Then compare prices','scale','prices')]),
 D('p4s8'))
 save('mas92_ep07','short','Four steps to choose where Maximo runs',
-S('quote','alarm',['p2s13'] if 0 else ['p3s23','p3s24'],[h(0,'A good reason?','Not really',.6,'bad')],text='It comes with our cloud contract.',icon='user',at=.3,cps=18,fields=[fld('Credits','Real','credits','good'),fld('People to run it','Not included','included','bad')]),
+S('quote','alarm',['p2s13'] if 0 else ['p3s24'],[h(0,'A good reason?','Not really',.6,'bad')],text='It comes with our cloud contract.',icon='user',at=.1,cps=18,fields=[fld('Credits','Real','credits','good'),fld('People to run it','Not included','included','bad')]),
 T('4','steps to the right platform','5','years of cost, not one','users','circle-check','scale','refresh-cw'),
 S('grid','navy',['p1s18','p1s19','p1s20','p1s21','p1s22'],[h(.1,'Four places','to run','run'),h('service','IBM can run it','for you','ibm')],1,late=False,cells=[r('Own data centre','server','own'),r('Cloud machines','cloud','virtual'),r('Managed OpenShift','cloud-cog','managed'),r('As a service','package','ibm','warn')]),
 S('checklist','light',['p2s14','p2s15','p2s16','p2s18','p2s20'],[h(.1,'First ask','yes or no','fail'),h('support','One no?','It is out','skills','bad')],2,rows=[r('Data may live there?','map-pin','live'),r('Reaches every system?','network','reach'),r('Supports the database?','database','database'),r('Do you have the skills?','users','skills')]),

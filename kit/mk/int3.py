@@ -46,7 +46,7 @@ S('counter','deep',['p2s10','p2s11'],[h(.1,'They only read','the status code','s
 S('steps','light',['p2s12','p2s13'],[h(.1,'The fix','is cheap','cheap','good'),h('alert','And tell','a person','alert')],rows=[r('Read every item','eye','every'),r('Save the failures','clipboard-list','failures'),r('Send an alert','bell','alert')]),
 S('big',None,['p5s3'],media='network',lines=[bg('Read every item','l',.1,'warn'),bg('of a bulk response.','m','bulk')]),
 D('p5s13','p5s14',"Test on your own release"))
-save('a2_int_video01','short','Six traps that lose data quietly',
+save('a2_int_video01','short','Four habits that stop silent data loss',
 S('big','alarm',['p3s5','p3s6'],lines=[bg('The work order has','m',0),bg('one task.','l','one','warn'),bg('Four are gone.','l','four','bad')]),
 T('4','habits that save data','0','silent losses','route','refresh-cw','plus','file-text'),
 S('diagram','navy',['p1s6','p1s7','p1s8','p1s9','p1s10'],[h(.1,'Three doors','into Manage','doors'),h('pour','Same rules','behind them all','same','good')],1,nodes=[n('r','REST API','zap',0,0,'rest',sub='waits'),n('q','Queue','list-checks',1,0,'queue',sub='later'),n('f','File import','files',2,0,'file',sub='in bulk'),n('o','Same rules','shield-check',1,1.6,'funnel',w=420,tone='warn')],links=L('r-o','q-o','f-o'),events=[ev('o','good','security')]),
