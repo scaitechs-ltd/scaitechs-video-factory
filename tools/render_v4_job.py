@@ -403,10 +403,14 @@ def main():
     ap.add_argument("--silent", action="store_true", help="placeholder audio (plumbing test; never for previews)")
     a = ap.parse_args()
     key = a.key; K = key_name(key) + "_v4"
+    try:   # the published name must be a version of the episode's own name (episode.json), e.g. NT01_v4, EVOM_Ep01_v4
+        K = re.sub(r"_v[\d.]+$", "", json.load(open(os.path.join(ROOT, "episodes", key, "episode.json"), encoding="utf-8"))["name"]) + "_v4"
+    except (OSError, ValueError, KeyError):
+        pass
     epdir = os.path.join(ROOT, "episodes", key); cues = os.path.join(epdir, "v4", "scenecues.md")
     work = os.path.abspath(a.work or os.path.join(ROOT, "work_v4", key)); os.makedirs(work, exist_ok=True)
     out = os.path.abspath(a.out); os.makedirs(out, exist_ok=True)
-    gate = {"episode": key, "file": K + ".mp4", "pass": False, "renarrate": False, "name_fixes": [], "gate_pass": None, "length_ok": None, "names_ok": None,
+    gate = {"episode": key, "name": K, "file": K + ".mp4", "pass": False, "renarrate": False, "name_fixes": [], "gate_pass": None, "length_ok": None, "names_ok": None,
             "problems": [], "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
     def finish(code):

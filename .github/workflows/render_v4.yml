@@ -97,6 +97,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Latest render code (content stays at the narrated commit)
+        run: |
+          git fetch -q --depth 1 origin content-v4 && git checkout FETCH_HEAD -- tools/ renderer/ requirements.txt || echo "::warning::could not overlay the latest render code"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
