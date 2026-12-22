@@ -1,0 +1,1138 @@
+1
+00:00:01,100 --> 00:00:05,700
+Alle due di notte, un amministratore
+corregge una proprietà dentro un pod in
+
+2
+00:00:05,740 --> 00:00:06,780
+esecuzione.
+
+3
+00:00:06,820 --> 00:00:11,680
+Alle due e cinque la correzione è
+sparita, e nessuno l'ha toccata.
+
+4
+00:00:11,720 --> 00:00:16,620
+Sono Mark, un presentatore creato
+con l'intelligenza artificiale.
+
+5
+00:00:16,820 --> 00:00:20,520
+Quella correzione annullata è
+tutto OpenShift in una sola storia,
+
+6
+00:00:20,560 --> 00:00:24,800
+e questo video traduce il vostro vecchio
+mestiere di amministratori Maximo nel
+
+7
+00:00:24,840 --> 00:00:27,620
+nuovo mondo, compito per compito.
+
+8
+00:00:27,740 --> 00:00:31,500
+OpenShift, per chi gestiva
+Maximo su WebSphere.
+
+9
+00:00:31,540 --> 00:00:35,660
+Partiamo da ciò che non cambia, poi
+traduciamo il vecchio vocabolario,
+
+10
+00:00:35,700 --> 00:00:38,260
+spieghiamo perché gli
+operatori vincono sempre,
+
+11
+00:00:38,300 --> 00:00:40,920
+seguiamo una richiesta
+attraverso sette tappe,
+
+12
+00:00:40,960 --> 00:00:44,160
+impariamo a leggere i pod come
+una volta leggevate i file di log,
+
+13
+00:00:44,200 --> 00:00:48,320
+e chiudiamo con le attività di
+ogni giorno e con chi fa che cosa.
+
+14
+00:00:48,360 --> 00:00:50,800
+Cominciamo dalla parte rassicurante.
+
+15
+00:00:51,220 --> 00:00:53,620
+Maximo Manage è ancora Maximo.
+
+16
+00:00:53,660 --> 00:00:57,750
+Le applicazioni, il modello
+dei dati, i workflow,
+
+17
+00:00:57,790 --> 00:01:02,040
+le escalation, gli script di automazione
+e il framework di integrazione
+
+18
+00:01:02,080 --> 00:01:04,040
+funzionano tutti come sapete.
+
+19
+00:01:04,080 --> 00:01:07,840
+È cambiato l'edificio in
+cui abita l'applicazione.
+
+20
+00:01:07,940 --> 00:01:11,000
+Su WebSphere avevate server con un nome:
+
+21
+00:01:11,040 --> 00:01:15,240
+un cluster UI, un server cron,
+un server di integrazione,
+
+22
+00:01:15,280 --> 00:01:16,960
+magari un server per i report.
+
+23
+00:01:17,000 --> 00:01:22,080
+Nella suite, la stessa divisione
+esiste sotto forma di bundle di server:
+
+24
+00:01:22,120 --> 00:01:25,400
+gruppi di pod identici,
+ciascuno con un ruolo,
+
+25
+00:01:25,440 --> 00:01:27,560
+ciascuno con un numero di repliche.
+
+26
+00:01:27,600 --> 00:01:30,600
+Stessa idea, mobili diversi.
+
+27
+00:01:30,640 --> 00:01:35,520
+Un bundle UI con tre repliche è il
+vostro vecchio cluster UI a tre membri.
+
+28
+00:01:35,560 --> 00:01:39,740
+Un bundle cron con una replica
+è il vostro vecchio server cron.
+
+29
+00:01:39,780 --> 00:01:43,560
+Il bundle di integrazione
+gestisce le code e i servizi web,
+
+30
+00:01:43,600 --> 00:01:47,840
+e il bundle dei report toglie il lavoro
+pesante di BIRT dalle spalle di chi
+
+31
+00:01:47,880 --> 00:01:49,100
+inserisce i dati.
+
+32
+00:01:49,140 --> 00:01:52,140
+La scala, però, è un'altra.
+
+33
+00:01:52,180 --> 00:01:57,040
+Microsoft fa notare che la suite,
+con alcune applicazioni standard,
+
+34
+00:01:57,080 --> 00:01:59,620
+distribuisce più di ottocento pod.
+
+35
+00:01:59,660 --> 00:02:02,920
+Nessuno gestisce ottocento cose a mano.
+
+36
+00:02:02,960 --> 00:02:06,400
+Ecco perché il prossimo capitolo conta.
+
+37
+00:02:06,440 --> 00:02:07,660
+Ottocento pod.
+
+38
+00:02:07,700 --> 00:02:12,310
+Devo diventare un ingegnere Kubernetes
+prima di poter gestire Maximo?
+
+39
+00:02:12,350 --> 00:02:12,850
+No.
+
+40
+00:02:12,550 --> 00:02:16,530
+Vi servono una decina di concetti
+e una manciata di comandi.
+
+41
+00:02:16,570 --> 00:02:20,070
+Il cluster è di chi
+gestisce la piattaforma.
+
+42
+00:02:20,290 --> 00:02:25,550
+Maximo, che ci gira sopra, è vostro, e
+la maggior parte del vostro lavoro si
+
+43
+00:02:25,590 --> 00:02:27,110
+traduce direttamente.
+
+44
+00:02:27,230 --> 00:02:30,270
+Uno di quei concetti
+merita subito un minuto:
+
+45
+00:02:30,310 --> 00:02:31,750
+lo storage.
+
+46
+00:02:31,790 --> 00:02:36,050
+I pod sono usa e getta, quindi
+tutto ciò che deve sopravvivere,
+
+47
+00:02:36,090 --> 00:02:38,690
+come i documenti allegati
+o i file del database,
+
+48
+00:02:38,730 --> 00:02:42,970
+sta su un volume persistente,
+che si ottiene con una richiesta.
+
+49
+00:02:43,010 --> 00:02:46,350
+Ogni richiesta ha una modalità di accesso.
+
+50
+00:02:46,390 --> 00:02:50,430
+Uno solo che scrive alla
+volta va bene per un database.
+
+51
+00:02:50,510 --> 00:02:53,550
+Molti che scrivono va bene
+per i documenti allegati,
+
+52
+00:02:53,590 --> 00:02:57,350
+perché ogni pod di Manage
+deve leggere gli stessi file.
+
+53
+00:02:57,390 --> 00:03:00,590
+Ecco la traduzione, riga per riga.
+
+54
+00:03:00,630 --> 00:03:05,390
+La cella di WebSphere diventa un
+cluster OpenShift e un namespace.
+
+55
+00:03:05,430 --> 00:03:08,070
+Una JVM diventa un pod.
+
+56
+00:03:08,110 --> 00:03:11,570
+Un membro del cluster diventa una replica.
+
+57
+00:03:11,610 --> 00:03:15,710
+E riavviare un server che fa i capricci
+diventa il riavvio progressivo di un
+
+58
+00:03:15,750 --> 00:03:18,950
+deployment, che sostituisce
+i pod uno alla volta,
+
+59
+00:03:18,990 --> 00:03:21,430
+così il servizio resta in piedi.
+
+60
+00:03:21,470 --> 00:03:26,410
+Modificare maximo punto properties diventa
+modificare la risorsa personalizzata
+
+61
+00:03:26,450 --> 00:03:29,750
+del workspace, o il secret a cui punta.
+
+62
+00:03:29,790 --> 00:03:34,790
+Distribuire un nuovo file EAR diventa
+l'operatore che costruisce e distribuisce
+
+63
+00:03:34,830 --> 00:03:38,790
+una nuova immagine, quando cambia
+l'archivio delle personalizzazioni.
+
+64
+00:03:39,110 --> 00:03:43,510
+Leggere SystemOut punto log
+diventa leggere i log dei pod,
+
+65
+00:03:43,550 --> 00:03:45,610
+meglio se da un archivio centrale.
+
+66
+00:03:45,650 --> 00:03:50,790
+E aggiungere una JVM per la chiusura
+di mese diventa aumentare un numero di
+
+67
+00:03:50,830 --> 00:03:51,550
+repliche.
+
+68
+00:03:51,590 --> 00:03:54,650
+Password e chiavi che prima
+stavano nei file di proprietà,
+
+69
+00:03:54,690 --> 00:03:58,870
+o nella configurazione di
+WebSphere, ora stanno nei secret:
+
+70
+00:03:58,910 --> 00:04:03,670
+oggetti codificati, ad accesso
+controllato, che i pod leggono all'avvio.
+
+71
+00:04:03,710 --> 00:04:08,490
+Le impostazioni non riservate
+stanno nelle config map.
+
+72
+00:04:08,530 --> 00:04:13,430
+Né gli uni né le altre vanno
+modificati dentro un pod in esecuzione.
+
+73
+00:04:13,470 --> 00:04:16,930
+In termini di comandi, funziona così.
+
+74
+00:04:16,970 --> 00:04:19,950
+Una riga riavvia un bundle in sicurezza.
+
+75
+00:04:19,990 --> 00:04:24,450
+Una modifica nella risorsa del
+workspace aggiunge repliche.
+
+76
+00:04:24,490 --> 00:04:28,130
+Il nuovo mondo ha meno comandi
+del vecchio, non di più.
+
+77
+00:04:28,170 --> 00:04:33,350
+La sorgente dati JDBC che definivate
+nella console di WebSphere diventa un
+
+78
+00:04:33,390 --> 00:04:36,230
+gruppo di impostazioni del
+database nel workspace,
+
+79
+00:04:36,270 --> 00:04:38,310
+con la password in un secret.
+
+80
+00:04:38,350 --> 00:04:43,210
+E la console stessa diventa la console
+web di OpenShift più la riga di comando,
+
+81
+00:04:43,250 --> 00:04:46,430
+che è meglio per tutto
+ciò che volete ripetere.
+
+82
+00:04:47,050 --> 00:04:50,310
+Torniamo alla correzione
+annullata dell'inizio.
+
+83
+00:04:50,350 --> 00:04:55,070
+Un operatore è un software che mantiene
+un componente nello stato dichiarato
+
+84
+00:04:55,110 --> 00:04:57,170
+dalla sua risorsa personalizzata.
+
+85
+00:04:57,610 --> 00:05:00,950
+Confronta ciò che avete dichiarato
+con ciò che è in esecuzione,
+
+86
+00:05:00,990 --> 00:05:05,190
+e quando sono diversi, corregge
+ciò che è in esecuzione.
+
+87
+00:05:05,230 --> 00:05:09,150
+La vostra modifica a mano dentro
+il pod era una differenza,
+
+88
+00:05:09,190 --> 00:05:11,070
+quindi l'operatore l'ha tolta.
+
+89
+00:05:11,110 --> 00:05:13,670
+La regola del nuovo mondo è breve:
+
+90
+00:05:13,710 --> 00:05:16,710
+cambiate la dichiarazione, mai il pod.
+
+91
+00:05:16,750 --> 00:05:18,850
+Pensate a un termostato.
+
+92
+00:05:18,990 --> 00:05:21,990
+Non accendete e spegnete voi la caldaia:
+
+93
+00:05:22,030 --> 00:05:25,830
+impostate la temperatura, e
+il termostato fa il resto.
+
+94
+00:05:25,870 --> 00:05:30,590
+Portate il bundle UI a tre repliche,
+e l'operatore crea il terzo pod,
+
+95
+00:05:30,630 --> 00:05:33,810
+aspetta che sia pronto, e
+ne tiene in esecuzione tre,
+
+96
+00:05:33,850 --> 00:05:36,190
+anche se di notte un nodo si guasta.
+
+97
+00:05:36,230 --> 00:05:40,520
+Per Manage, la dichiarazione
+è la risorsa ManageWorkspace.
+
+98
+00:05:40,610 --> 00:05:44,290
+Elenca i bundle di server
+con il numero di repliche,
+
+99
+00:05:44,330 --> 00:05:49,090
+le risorse richieste da ogni pod, e i
+riferimenti ai secret per proprietà e
+
+100
+00:05:49,130 --> 00:05:50,170
+certificati.
+
+101
+00:05:50,210 --> 00:05:55,230
+Dalla 9.0, i modelli dei pod hanno la
+precedenza sulle vecchie impostazioni
+
+102
+00:05:55,270 --> 00:05:59,690
+passate direttamente, quindi le
+risorse dei pod impostatele lì.
+
+103
+00:05:59,730 --> 00:06:02,690
+Tenete quelle risorse sotto
+controllo di versione,
+
+104
+00:06:02,730 --> 00:06:04,310
+e applicatele da lì.
+
+105
+00:06:04,350 --> 00:06:09,150
+Una modifica fatta una volta in una
+console web e mai registrata andrà persa al
+
+106
+00:06:09,190 --> 00:06:13,070
+prossimo aggiornamento, e
+nessuno saprà che è esistita.
+
+107
+00:06:13,110 --> 00:06:15,190
+Seguiamo una richiesta.
+
+108
+00:06:15,230 --> 00:06:18,270
+Un pianificatore apre un ordine di lavoro.
+
+109
+00:06:18,310 --> 00:06:23,150
+Il browser risolve il nome passando
+da DNS e firewall aziendali,
+
+110
+00:06:23,190 --> 00:06:25,730
+raggiunge il bilanciatore
+di carico nel cloud,
+
+111
+00:06:25,770 --> 00:06:29,130
+poi il router di OpenShift,
+che riconosce il percorso.
+
+112
+00:06:29,170 --> 00:06:34,190
+Il router la passa a un servizio, il
+servizio sceglie un pod UI di Manage,
+
+113
+00:06:34,230 --> 00:06:36,790
+e il pod interroga il database.
+
+114
+00:06:36,830 --> 00:06:41,510
+La cifratura di solito termina sul
+router, oppure prosegue fino al pod,
+
+115
+00:06:41,550 --> 00:06:45,730
+e ogni certificato lungo quella strada
+ha una scadenza di cui qualcuno deve
+
+116
+00:06:45,770 --> 00:06:46,670
+rispondere.
+
+117
+00:06:46,710 --> 00:06:51,770
+Quando gli utenti dicono che Maximo è
+lento, quelle sette tappe sono la vostra
+
+118
+00:06:51,810 --> 00:06:53,370
+lista di controllo.
+
+119
+00:06:53,490 --> 00:06:56,610
+Misuratele tutte, prima
+di dare la colpa a una.
+
+120
+00:06:56,650 --> 00:07:00,210
+In questa traccia di
+fantasia, il pod sta bene,
+
+121
+00:07:00,250 --> 00:07:03,630
+e la maggior parte del
+tempo se ne va nel database.
+
+122
+00:07:03,670 --> 00:07:06,530
+Un dettaglio sopravvive da WebSphere:
+
+123
+00:07:06,570 --> 00:07:07,970
+le sessioni.
+
+124
+00:07:08,010 --> 00:07:11,970
+La sessione di un utente
+Maximo vive in un solo pod UI,
+
+125
+00:07:12,010 --> 00:07:14,850
+quindi il router tiene
+l'utente sullo stesso pod.
+
+126
+00:07:14,890 --> 00:07:20,450
+Quando riavviate un bundle, gli utenti
+del pod sostituito devono rientrare.
+
+127
+00:07:20,570 --> 00:07:24,290
+Ecco perché i riavvii progressivi
+si fanno nelle ore tranquille,
+
+128
+00:07:24,330 --> 00:07:26,870
+come una volta i riavvii dei server.
+
+129
+00:07:26,910 --> 00:07:31,250
+Il router manda traffico solo
+ai pod che si dichiarano pronti.
+
+130
+00:07:31,290 --> 00:07:35,790
+Le sonde di stato chiedono regolarmente
+a ogni pod se è vivo e pronto,
+
+131
+00:07:35,830 --> 00:07:39,350
+e un pod che smette di rispondere
+viene riavviato per voi.
+
+132
+00:07:39,390 --> 00:07:43,670
+È il cluster che fa quello che facevano
+i vostri script di monitoraggio
+
+133
+00:07:43,710 --> 00:07:44,710
+notturni.
+
+134
+00:07:44,750 --> 00:07:48,690
+Prima leggevate SystemOut per
+sapere se un server stava bene.
+
+135
+00:07:48,730 --> 00:07:52,090
+Adesso leggete gli stati dei pod.
+
+136
+00:07:52,130 --> 00:07:55,890
+Pending di solito significa che
+lo scheduler non ha trovato posto,
+
+137
+00:07:55,930 --> 00:07:59,380
+o nessun nodo che possa
+raggiungere lo storage del pod.
+
+138
+00:07:59,420 --> 00:08:03,290
+CrashLoopBackOff significa
+che il container parte,
+
+139
+00:08:03,330 --> 00:08:04,950
+fallisce e riprova.
+
+140
+00:08:04,990 --> 00:08:10,010
+ImagePullBackOff significa che non
+riesce a scaricare la sua immagine.
+
+141
+00:08:10,130 --> 00:08:14,330
+E OOMKilled significa che ha
+raggiunto il suo limite di memoria.
+
+142
+00:08:14,370 --> 00:08:17,850
+Due numeri spiegano la
+maggior parte di quegli stati.
+
+143
+00:08:17,890 --> 00:08:21,970
+La richiesta è ciò che lo scheduler
+riserva a un pod su un nodo,
+
+144
+00:08:22,010 --> 00:08:24,230
+come un posto auto riservato.
+
+145
+00:08:24,270 --> 00:08:27,550
+Il limite è il massimo
+che il pod può usare.
+
+146
+00:08:27,590 --> 00:08:32,170
+Le indicazioni di IBM sulle prestazioni
+suggeriscono di tenere la somma dei
+
+147
+00:08:32,210 --> 00:08:34,750
+limiti promessi su un nodo
+sotto il trecento per cento,
+
+148
+00:08:34,790 --> 00:08:38,270
+o a fine mese i pod cominciano a litigare.
+
+149
+00:08:38,310 --> 00:08:42,050
+Quattro comandi bastano per
+quasi tutte le giornate.
+
+150
+00:08:42,090 --> 00:08:44,750
+Elencate i pod e i loro stati.
+
+151
+00:08:44,790 --> 00:08:49,590
+Descrivete un pod per leggerne gli
+eventi, dove di solito si trova la vera
+
+152
+00:08:49,630 --> 00:08:50,670
+ragione.
+
+153
+00:08:50,710 --> 00:08:55,850
+Leggetene i log, compresa l'esecuzione
+precedente dopo un arresto anomalo.
+
+154
+00:08:55,890 --> 00:08:59,090
+Ed elencate gli eventi
+recenti nel namespace,
+
+155
+00:08:59,130 --> 00:09:00,830
+in ordine di tempo.
+
+156
+00:09:00,870 --> 00:09:04,870
+E ricordate la trappola che chi
+lavora sul campo continua a segnalare:
+
+157
+00:09:04,910 --> 00:09:07,870
+tutti i pod verdi, e gli utenti
+che non riescono a entrare,
+
+158
+00:09:07,910 --> 00:09:13,390
+perché è rotta un'integrazione, un
+certificato o il fornitore di identità.
+
+159
+00:09:13,430 --> 00:09:16,990
+Pod verdi vuol dire che
+i container sono partiti.
+
+160
+00:09:17,030 --> 00:09:18,610
+Niente di più.
+
+161
+00:09:18,650 --> 00:09:23,470
+Aggiungete una sonda che entra e apre
+un ordine di lavoro ogni pochi minuti.
+
+162
+00:09:23,510 --> 00:09:28,650
+In un esempio di fantasia, un nuovo pod
+UI è rimasto in Pending per un'ora dopo
+
+163
+00:09:28,690 --> 00:09:29,950
+il guasto di un nodo.
+
+164
+00:09:29,990 --> 00:09:32,990
+La descrizione mostrava
+la ragione in una riga:
+
+165
+00:09:33,030 --> 00:09:37,650
+il suo volume stava in una zona, e
+l'unico nodo libero era in un'altra.
+
+166
+00:09:37,690 --> 00:09:42,170
+La soluzione era uno storage
+capace di seguire il pod,
+
+167
+00:09:42,210 --> 00:09:45,410
+deciso in fase di progetto, non di notte.
+
+168
+00:09:45,870 --> 00:09:48,830
+La routine settimanale cambia forma.
+
+169
+00:09:48,870 --> 00:09:52,330
+Controllate lo stato della
+suite e degli operatori.
+
+170
+00:09:52,490 --> 00:09:56,350
+Esaminate i riavvii dei pod e
+le chiusure forzate per memoria,
+
+171
+00:09:56,390 --> 00:09:59,110
+che sono i nuovi campanelli d'allarme.
+
+172
+00:09:59,150 --> 00:10:04,150
+Tenete d'occhio le scadenze dei certificati,
+perché un certificato scaduto ferma
+
+173
+00:10:04,190 --> 00:10:06,150
+tutto in un colpo solo.
+
+174
+00:10:06,190 --> 00:10:08,950
+Verificate che i backup
+siano stati eseguiti,
+
+175
+00:10:08,990 --> 00:10:11,630
+e che qualcuno abbia
+provato un ripristino.
+
+176
+00:10:11,670 --> 00:10:15,790
+E pianificate il prossimo
+aggiornamento del catalogo.
+
+177
+00:10:15,830 --> 00:10:18,430
+Cambiano forma anche i backup.
+
+178
+00:10:18,470 --> 00:10:21,390
+Un ripristino che funziona
+richiede il database,
+
+179
+00:10:21,430 --> 00:10:25,170
+MongoDB, i secret comprese
+le chiavi di cifratura,
+
+180
+00:10:25,210 --> 00:10:27,870
+le risorse personalizzate
+che dichiarano la suite,
+
+181
+00:10:27,910 --> 00:10:31,390
+e i volumi persistenti
+con i documenti allegati.
+
+182
+00:10:31,430 --> 00:10:36,050
+Fate il backup di tutti e cinque, e
+dimostrate il ripristino almeno una volta a
+
+183
+00:10:36,090 --> 00:10:38,690
+trimestre, su un cluster
+che potete rompere.
+
+184
+00:10:38,730 --> 00:10:42,790
+Gli aggiornamenti sono il
+cambiamento culturale più grande.
+
+185
+00:10:42,830 --> 00:10:48,370
+Sulla 7.6.1 un fix pack era
+un progetto ogni anno o due.
+
+186
+00:10:48,410 --> 00:10:52,530
+Nella suite, IBM pubblica regolarmente
+aggiornamenti del catalogo,
+
+187
+00:10:52,570 --> 00:10:54,790
+e restare al passo è routine:
+
+188
+00:10:54,830 --> 00:10:58,570
+provate in un ambiente inferiore,
+leggete le note di rilascio,
+
+189
+00:10:58,610 --> 00:10:59,970
+poi promuovete.
+
+190
+00:11:00,010 --> 00:11:01,730
+Usate i numeri.
+
+191
+00:11:01,770 --> 00:11:06,770
+In questo ambiente di fantasia, le
+chiusure per memoria sul bundle UI salivano
+
+192
+00:11:06,810 --> 00:11:08,690
+verso la fine del mese.
+
+193
+00:11:08,730 --> 00:11:11,250
+La soluzione non erano altri pod.
+
+194
+00:11:11,290 --> 00:11:14,810
+Era un limite di memoria
+realistico nel modello del pod,
+
+195
+00:11:14,850 --> 00:11:17,830
+applicato attraverso la
+risorsa del workspace,
+
+196
+00:11:17,870 --> 00:11:20,070
+e le chiusure sono cessate.
+
+197
+00:11:20,110 --> 00:11:24,630
+Trattate anche il bundle cron
+in modo diverso dal bundle UI.
+
+198
+00:11:24,670 --> 00:11:27,510
+Più repliche UI servono più utenti.
+
+199
+00:11:27,550 --> 00:11:32,570
+Le attività cron sono lavoro pianificato,
+quindi più repliche cron non rendono
+
+200
+00:11:32,610 --> 00:11:37,090
+più veloce un'attività, e alcune sono
+pensate per girare in un posto solo.
+
+201
+00:11:37,130 --> 00:11:40,110
+E portate i log fuori dai pod.
+
+202
+00:11:40,150 --> 00:11:43,750
+Un pod che si riavvia si
+porta via il suo log locale,
+
+203
+00:11:43,790 --> 00:11:46,910
+quindi un archivio centrale
+dei log non è un lusso.
+
+204
+00:11:46,950 --> 00:11:51,740
+È il modo in cui rispondete alla
+domanda "che cosa è successo alle nove e
+
+205
+00:11:51,780 --> 00:11:52,880
+dieci".
+
+206
+00:11:53,270 --> 00:11:57,730
+Concordate i tempi di conservazione con
+chi si occupa di sicurezza e di audit,
+
+207
+00:11:57,770 --> 00:12:01,670
+perché i log di Maximo possono
+contenere dati personali.
+
+208
+00:12:01,710 --> 00:12:04,550
+Scrivete chi fa che
+cosa prima del go-live.
+
+209
+00:12:04,590 --> 00:12:08,210
+Chi gestisce la piattaforma
+risponde del cluster,
+
+210
+00:12:08,250 --> 00:12:10,840
+dei suoi nodi e dei suoi aggiornamenti.
+
+211
+00:12:10,880 --> 00:12:14,350
+L'amministratore Maximo guida
+gli aggiornamenti della suite,
+
+212
+00:12:14,390 --> 00:12:18,330
+e risponde delle risorse
+del workspace e dei bundle.
+
+213
+00:12:18,370 --> 00:12:23,670
+Il DBA risponde del database, dei
+suoi backup e del suo standby.
+
+214
+00:12:23,750 --> 00:12:27,270
+A ogni riga, esattamente un responsabile.
+
+215
+00:12:27,310 --> 00:12:30,590
+E fate passare le modifiche
+dal controllo di versione,
+
+216
+00:12:30,630 --> 00:12:35,290
+con un'approvazione, così un cambio di
+repliche a fine mese è tracciabile quanto
+
+217
+00:12:35,330 --> 00:12:37,570
+lo era una richiesta di modifica.
+
+218
+00:12:37,640 --> 00:12:40,340
+Il nostro gruppo non ha
+mai toccato i container.
+
+219
+00:12:40,380 --> 00:12:42,210
+Da dove si comincia?
+
+220
+00:12:42,250 --> 00:12:45,010
+Da tre competenze e un laboratorio.
+
+221
+00:12:45,390 --> 00:12:47,290
+Container e immagini.
+
+222
+00:12:47,510 --> 00:12:49,990
+Operatori e risorse personalizzate.
+
+223
+00:12:50,030 --> 00:12:55,710
+E lo storage, cioè richieste di volumi
+persistenti e modalità di accesso.
+
+224
+00:12:55,750 --> 00:13:00,030
+Date al gruppo un cluster non di produzione
+che possa rompere senza problemi,
+
+225
+00:13:00,070 --> 00:13:04,470
+e fategli provare i quattro comandi,
+un riavvio progressivo e un cambio di
+
+226
+00:13:04,510 --> 00:13:07,370
+repliche, finché non diventa noioso.
+
+227
+00:13:07,410 --> 00:13:10,250
+Infine, concordate a chi ci si rivolge.
+
+228
+00:13:10,290 --> 00:13:15,230
+I problemi nel cluster vanno a chi
+gestisce la piattaforma e a Red Hat.
+
+229
+00:13:15,270 --> 00:13:18,650
+I problemi nella suite vanno a IBM.
+
+230
+00:13:18,870 --> 00:13:22,850
+Entrambi chiederanno prove raccolte
+con i loro strumenti di diagnosi,
+
+231
+00:13:22,890 --> 00:13:27,730
+quindi esercitatevi a raccoglierle prima
+di averne bisogno alle tre di notte.
+
+232
+00:13:27,770 --> 00:13:29,810
+Tre cose da portare via.
+
+233
+00:13:29,850 --> 00:13:34,170
+Il vostro lavoro su Maximo
+si traduce, non scompare.
+
+234
+00:13:34,210 --> 00:13:37,740
+Cambiate la dichiarazione, mai il pod.
+
+235
+00:13:37,780 --> 00:13:41,100
+E leggete i pod, i log e
+i percorsi degli utenti,
+
+236
+00:13:41,140 --> 00:13:42,920
+non solo le luci verdi.
+
+237
+00:13:42,960 --> 00:13:48,480
+La guida su scaitechs.com contiene la
+tabella di traduzione completa e la scheda
+
+238
+00:13:48,520 --> 00:13:49,460
+dei comandi.
+
+239
+00:13:49,500 --> 00:13:50,980
+Nel prossimo video:
+
+240
+00:13:51,020 --> 00:13:55,060
+dove far girare Maximo
+Application Suite 9.2?
+
+241
+00:13:55,100 --> 00:13:58,420
+In autonomia, su un
+servizio OpenShift gestito,
+
+242
+00:13:58,460 --> 00:14:03,880
+o come servizio, e perché un OpenShift
+gestito non è un Maximo gestito.
+
+243
+00:14:03,970 --> 00:14:06,050
+Grazie per averci seguito.
+
+244
+00:14:06,090 --> 00:14:10,990
+Gli esempi erano di fantasia e io sono
+creato con l'intelligenza artificiale,
+
+245
+00:14:11,030 --> 00:14:16,270
+quindi verificate con la documentazione
+del fornitore e con le vostre prove.
