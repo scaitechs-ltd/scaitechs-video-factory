@@ -48,6 +48,7 @@ if GEM:
     D['units']=J; print(len(J),'recordings for',D['key'])
 def take(u,n):
     global sent
+    if GEM and len(gone)==len(GV): return None
     if GEM and u['spk']=='P': return gem(u,n) if n<2 else None
     v=C[D['presenter']] if u['spk']=='P' else C['challenger'+('_f' if D['presenter']=='Mark' else '_m')]; modes=v['modes']; m=modes[n%len(modes)]; rate=['-4%','-4%','-8%','-2%'][n] if v.get('rate') is None else v['rate']
     b=say.doc(u['tr'],L,v['voice'],m,rate).encode()
@@ -114,6 +115,7 @@ for n in range(4):
         if f: nxt.append(u)
     print('take',n+1,'left',len(nxt),flush=True); todo=nxt
 miss=[u['id'] for u in U if u['id'] not in best]
+if miss and GEM: print('free allowance used up: the whole video goes to Azure, one voice',flush=True); os.execv(sys.executable,[sys.executable,'-u']+sys.argv+['--azure'])
 if miss: print('not recorded',miss)
 lvl=lambda x:float(np.sqrt(np.mean(x[np.abs(x)>.01]**2))) if (np.abs(x)>.01).any() else 1.
 ref=np.median([lvl(b['x']) for b in best.values()]); parts={}; tl=[]; prev=''
@@ -131,5 +133,5 @@ pt={p['part']:p['t0'] for p in P}; tr={u['id']:u['tr'] for u in U}; WL=[]
 for x in tl:
     for w,t in zip(tr[x['id']].split(),x.pop('w')): WL.append([w,round(pt[x['part']]+x['start']+t,2),2 if re.search(r'[.?!:…]["»”)]*$',w) else 1 if w[-1] in ',;)' else 0])
 json.dump(dict(words=WL,parts=[[p['file'],p['t0'],p['dur']] for p in P],dur=round(t0,2)),open(f"{a.out}/{D['key']}_{L}.words.json",'w'),ensure_ascii=False)
-R=dict(key=D['key'],lang=L,sig=SIG,presenter=D['presenter'],voice=C[D['presenter']]['voice'],characters=sent,minutes=round(t0/60,2),parts=P,paragraphs=tl,missing=miss,open=[x['id'] for x in tl if x['faults']],status='GREEN' if not miss and not any(x['faults'] for x in tl) and not any(u.get('faults') for u in U) else 'CHECK')
+R=dict(key=D['key'],lang=L,date=time.strftime('%Y-%m-%d'),sig=SIG,presenter=D['presenter'],voice=C[D['presenter']]['voice'],characters=sent,minutes=round(t0/60,2),parts=P,paragraphs=tl,missing=miss,open=[x['id'] for x in tl if x['faults']],status='GREEN' if not miss and not any(x['faults'] for x in tl) and not any(u.get('faults') for u in U) else 'CHECK')
 json.dump(R,open(f'{a.out}/{D["key"]}_{L}.json','w'),ensure_ascii=False,indent=1); print(R['status'],R['minutes'],'min',sent,'characters, open:',R['open'],miss)
