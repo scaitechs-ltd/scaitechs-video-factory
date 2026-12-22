@@ -46,11 +46,13 @@ def tm(o):
         for v in o: yield from tm(v)
 def mix(name):
     d=json.load(open(f'{H}/timed/{name}.json')); assert d['real'],'no recording yet'; key=name.rsplit('_',1)[0]; N=int(d['dur']*SR); v=np.zeros(N); warn=[]
-    for c in d['cuts']:
+    C=d['cuts']; same=lambda p,q:p['part']==q['part'] and abs(p['b']-q['a'])<.004 and abs(p['at']+p['b']-p['a']-q['at'])<.004   # spoken without a pause: one piece
+    for i,c in enumerate(C):
+        j0=i>0 and same(C[i-1],c); j1=i+1<len(C) and same(c,C[i+1])
         x=load(glob.glob(f'{W}/a4/{key}/*part{c["part"]}.mp3')[0])[int(c['a']*SR):int(c['b']*SR),0].copy(); f=int(.025*SR)
         for z,ed in((x[:f],'start'),(x[-f:],'end')):
-            if np.sqrt((z**2).mean())>.02: warn.append(f'{ed} of sentence at {c["at"]} s is cut in sound')
-        x[:f]*=np.linspace(0,1,f);x[-f:]*=np.linspace(1,0,f); i=int(c['at']*SR); x=x[:N-i]; v[i:i+len(x)]+=x
+            if not (j0 if ed=='start' else j1) and np.sqrt((z**2).mean())>.02: warn.append(f'{ed} of sentence at {c["at"]} s is cut in sound')
+        x[:f]*=1 if j0 else np.linspace(0,1,f);x[-f:]*=1 if j1 else np.linspace(1,0,f); i=int(c['at']*SR); x=x[:N-i]; v[i:i+len(x)]+=x
     v*=10**((-15.5-loud(v[:,None])[0])/20)
     mu=load(f'{W}/m/audiodollar.mp3',2)
     if len(mu)<N:                       # loop with a 2 s crossfade

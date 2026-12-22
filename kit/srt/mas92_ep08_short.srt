@@ -4,157 +4,195 @@ Our synthetic estate has
 two thousand named users.
 
 2
-00:00:04,020 --> 00:00:06,260
-Here it is five hundred and twenty.
+00:00:04,020 --> 00:00:05,960
+That is a licensing number.
 
 3
-00:00:08,820 --> 00:00:13,562
+00:00:08,520 --> 00:00:13,458
+What sizing needs is peak concurrent users:
+the most people logged in at the same
+
+4
+00:00:13,458 --> 00:00:13,880
+moment.
+
+5
+00:00:14,260 --> 00:00:16,500
+Here it is five hundred and twenty.
+
+6
+00:00:16,880 --> 00:00:21,622
 Hourly averages lie: in this example, the
 hourly average shows about four hundred
 
-4
-00:00:13,562 --> 00:00:16,800
+7
+00:00:21,622 --> 00:00:24,860
 and ten, while the real peak
 is five hundred and twenty.
 
-5
-00:00:17,180 --> 00:00:20,200
+8
+00:00:25,240 --> 00:00:28,260
 Size on the average and
 month-end will find you.
 
-6
-00:00:20,580 --> 00:00:25,340
+9
+00:00:28,640 --> 00:00:33,400
 So: four hundred typical users
 divided by fifty is eight pods.
 
-7
-00:00:25,720 --> 00:00:29,980
+10
+00:00:33,780 --> 00:00:38,040
 One hundred and twenty heavy users
 divided by thirty is four pods.
 
-8
-00:00:30,360 --> 00:00:32,800
+11
+00:00:38,420 --> 00:00:40,860
 Twelve UI pods carry the peak.
 
-9
-00:00:33,180 --> 00:00:38,201
+12
+00:00:41,240 --> 00:00:46,527
+Add one more, so a pod can restart or a
+node can drain without anyone noticing, and
+
+13
+00:00:46,527 --> 00:00:47,660
+you have thirteen.
+
+14
+00:00:48,040 --> 00:00:52,943
+The cron bundle runs scheduled work, the
+integration bundle carries queues and web
+
+15
+00:00:52,943 --> 00:00:56,900
+services, and the report bundle
+takes BIRT off the data-entry pods.
+
+16
+00:00:57,280 --> 00:00:59,620
+Nineteen Manage pods in total.
+
+17
+00:01:00,000 --> 00:01:05,021
 Now the part most first estimates forget:
 the suite's own foundation, which runs
 
-10
-00:00:38,201 --> 00:00:40,060
+18
+00:01:05,021 --> 00:01:06,880
 before the first user logs in.
 
-11
-00:00:40,440 --> 00:00:46,440
+19
+00:01:07,260 --> 00:01:13,260
 The suite core, its identity and licence
 services, MongoDB, the operators,
 
-12
-00:00:46,440 --> 00:00:48,280
+20
+00:01:13,260 --> 00:01:15,100
 monitoring and logging.
 
-13
-00:00:48,660 --> 00:00:53,540
+21
+00:01:15,480 --> 00:01:20,360
 Add the dependencies and our planning figure
 for the foundation is twenty cores and
 
-14
-00:00:53,540 --> 00:00:54,760
+22
+00:01:20,360 --> 00:01:21,580
 sixty-four gigabytes.
 
-15
-00:00:55,140 --> 00:00:59,681
+23
+00:01:21,960 --> 00:01:26,890
+With Manage, that is fifty-eight cores and
+about two hundred and twenty gigabytes of
+
+24
+00:01:26,890 --> 00:01:27,180
+work.
+
+25
+00:01:27,560 --> 00:01:32,101
 Add a quarter for headroom, for the spikes
 inside a busy hour, and the requirement
 
-16
-00:00:59,681 --> 00:01:03,620
+26
+00:01:32,101 --> 00:01:36,040
 becomes about seventy-three cores and
 two hundred and seventy gigabytes.
 
-17
-00:01:04,000 --> 00:01:09,257
+27
+00:01:36,420 --> 00:01:41,677
 Take a sixteen-core, sixty-four-gigabyte
 node, and plan on about fourteen cores and
 
-18
-00:01:09,257 --> 00:01:13,200
+28
+00:01:41,677 --> 00:01:45,620
 fifty-six gigabytes usable after
 the system's own reservations.
 
-19
-00:01:13,580 --> 00:01:16,280
+29
+00:01:46,000 --> 00:01:48,700
 Seventy-three cores need six nodes.
 
-20
-00:01:16,660 --> 00:01:19,620
+30
+00:01:49,080 --> 00:01:52,040
 Two hundred and seventy
 gigabytes need five.
 
-21
-00:01:20,000 --> 00:01:22,700
+31
+00:01:52,420 --> 00:01:55,120
 The larger answer wins: six.
 
-22
-00:01:23,080 --> 00:01:25,860
-Why not three very large nodes instead?
+32
+00:01:55,500 --> 00:01:59,700
+Six nodes spread across three
+availability zones is two per zone.
 
-23
-00:01:26,240 --> 00:01:29,200
-Because a node is also the unit you lose.
+33
+00:02:00,080 --> 00:02:04,720
+Lose one zone and four nodes remain:
+two thirds of what the peak needs.
 
-24
-00:01:29,580 --> 00:01:34,040
-Bigger nodes mean each failure or
-maintenance drain moves more pods at once.
+34
+00:02:05,100 --> 00:02:09,500
+If six nodes must survive in two
+zones, each zone needs three.
 
-25
-00:01:34,420 --> 00:01:37,000
-Headroom covers peaks inside a day.
+35
+00:02:09,880 --> 00:02:12,680
+Three zones times three is nine nodes.
 
-26
-00:01:37,380 --> 00:01:42,640
-Growth is different: more users, more
-sites, more data over the years.
-
-27
-00:01:43,020 --> 00:01:44,420
-Keep them separate.
-
-28
-00:01:44,800 --> 00:01:47,100
+36
+00:02:13,060 --> 00:02:15,360
 Every number so far is a plan.
 
-29
-00:01:47,480 --> 00:01:50,140
+37
+00:02:15,740 --> 00:02:18,400
 A load test turns it into evidence.
 
-30
-00:01:50,520 --> 00:01:55,724
+38
+00:02:18,780 --> 00:02:23,984
 Script the real month-end journeys: planners
 on large lists, technicians closing
 
-31
-00:01:55,724 --> 00:01:59,000
+39
+00:02:23,984 --> 00:02:27,260
 work orders, reports running,
 integrations flowing.
 
-32
-00:01:59,380 --> 00:02:04,504
+40
+00:02:27,640 --> 00:02:32,764
 Two thousand named users, five hundred
 and twenty at peak, nineteen pods, about
 
-33
-00:02:04,504 --> 00:02:09,180
+41
+00:02:32,764 --> 00:02:37,440
 seventy-three cores with headroom, six
 nodes, and nine to survive a zone.
 
-34
-00:02:09,560 --> 00:02:14,846
+42
+00:02:37,820 --> 00:02:43,106
 Every figure was a synthetic planning value
 and I am AI-generated, so validate with
 
-35
-00:02:14,846 --> 00:02:17,300
+43
+00:02:43,106 --> 00:02:45,560
 IBM's guidance and your own load tests.
