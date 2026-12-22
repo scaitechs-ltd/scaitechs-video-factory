@@ -1,0 +1,1114 @@
+1
+00:00:01,100 --> 00:00:05,460
+En un parque logístico ficticio, los
+trabajos esperaban tres días para su
+
+2
+00:00:05,500 --> 00:00:08,360
+autorización y un día y
+medio para la reparación.
+
+3
+00:00:08,400 --> 00:00:11,900
+La aprobación tardaba
+el doble que el trabajo.
+
+4
+00:00:11,940 --> 00:00:15,620
+Hoy veremos cómo diseñar la capa de
+control de un helpdesk de facility
+
+5
+00:00:15,660 --> 00:00:19,480
+management y cómo medirla incluso
+cuando no se puede ver el interior del
+
+6
+00:00:19,520 --> 00:00:20,620
+producto.
+
+7
+00:00:21,170 --> 00:00:25,110
+Soy Ada, una presentadora creada
+con inteligencia artificial.
+
+8
+00:00:25,150 --> 00:00:27,710
+Y una nota antes de empezar:
+
+9
+00:00:27,750 --> 00:00:31,970
+somos independientes de MRI Software y
+nada de lo que hay aquí es material del
+
+10
+00:00:32,010 --> 00:00:32,770
+proveedor.
+
+11
+00:00:32,810 --> 00:00:34,530
+Seis paradas.
+
+12
+00:00:34,570 --> 00:00:37,130
+En qué producto están realmente.
+
+13
+00:00:37,170 --> 00:00:40,530
+Por qué cada autorización es un coste.
+
+14
+00:00:40,570 --> 00:00:45,110
+Un ejemplo práctico que redujo las
+solicitudes de aprobación en tres cuartas
+
+15
+00:00:45,150 --> 00:00:46,030
+partes.
+
+16
+00:00:46,070 --> 00:00:50,830
+Los permisos y los defectos que se
+escapan de las visitas planificadas.
+
+17
+00:00:50,970 --> 00:00:53,850
+Los proveedores y el reloj honesto.
+
+18
+00:00:53,890 --> 00:00:59,010
+Y cómo medir todo desde fuera, con una
+pequeña extracción de datos y un par de
+
+19
+00:00:59,050 --> 00:01:00,150
+consultas.
+
+20
+00:01:00,930 --> 00:01:05,490
+Llegaremos a los tres cambios que
+redujeron esas aprobaciones en tres cuartas
+
+21
+00:01:05,530 --> 00:01:06,350
+partes.
+
+22
+00:01:06,390 --> 00:01:11,190
+Primero, una pregunta que resuelve la
+mitad de las discusiones en un taller de
+
+23
+00:01:11,230 --> 00:01:11,990
+diseño.
+
+24
+00:01:12,030 --> 00:01:17,190
+Muchos equipos de facility management
+todavía llaman a su sistema Concept.
+
+25
+00:01:17,230 --> 00:01:22,750
+La familia de productos procedía de FSI,
+una empresa británica de software para
+
+26
+00:01:22,790 --> 00:01:23,890
+instalaciones.
+
+27
+00:01:24,020 --> 00:01:27,510
+MRI Software adquirió FSI en
+agosto de dos mil veintiuno,
+
+28
+00:01:27,550 --> 00:01:33,270
+y en junio de dos mil veintidós Concept
+Evolution se convirtió en MRI Evolution.
+
+29
+00:01:33,310 --> 00:01:38,150
+Por tanto, si su equipo dice Concept,
+están en una versión anterior de la misma
+
+30
+00:01:38,190 --> 00:01:41,010
+línea de productos o en
+el producto ya renombrado,
+
+31
+00:01:41,050 --> 00:01:42,870
+pero con la vieja costumbre.
+
+32
+00:01:42,910 --> 00:01:45,410
+Eso importa por una razón.
+
+33
+00:01:45,450 --> 00:01:49,710
+Las pantallas y las opciones
+difieren según la versión.
+
+34
+00:01:49,750 --> 00:01:52,350
+El material público
+describe las capacidades:
+
+35
+00:01:52,390 --> 00:01:56,870
+un helpdesk, reglas de negocio, una
+matriz de niveles de servicio con
+
+36
+00:01:56,910 --> 00:02:00,710
+escalaciones, autorización
+de tareas, permisos,
+
+37
+00:02:00,750 --> 00:02:04,550
+portales y apps móviles, todo
+configurado sin programación.
+
+38
+00:02:04,650 --> 00:02:07,610
+La guía de usuario en
+línea nombra las pantallas,
+
+39
+00:02:07,650 --> 00:02:11,250
+pero las estructuras de las
+tablas no están publicadas.
+
+40
+00:02:11,330 --> 00:02:15,570
+Así que este episodio trata sobre
+el diseño, que se aplica a todas las
+
+41
+00:02:15,610 --> 00:02:19,580
+versiones, y sobre cómo medir
+el comportamiento desde fuera.
+
+42
+00:02:19,620 --> 00:02:21,890
+Un paso práctico antes que nada:
+
+43
+00:02:21,930 --> 00:02:25,390
+pregunten a su equipo de cuenta
+qué versión están utilizando.
+
+44
+00:02:25,430 --> 00:02:28,470
+Y pidan sus notas de la versión.
+
+45
+00:02:29,070 --> 00:02:33,520
+Esta es la idea que la mayoría de los
+diseños de presupuestos y autorizaciones
+
+46
+00:02:33,560 --> 00:02:34,560
+pasan por alto.
+
+47
+00:02:34,600 --> 00:02:37,640
+La autorización no es gratis.
+
+48
+00:02:37,680 --> 00:02:42,440
+Añade tiempo de espera a cada trabajo y
+consume la atención de las personas que
+
+49
+00:02:42,480 --> 00:02:44,560
+más necesitan para otra cosa.
+
+50
+00:02:44,600 --> 00:02:47,340
+Así que resérvenla para tres cosas:
+
+51
+00:02:47,380 --> 00:02:50,080
+gasto, seguridad y cumplimiento.
+
+52
+00:02:50,120 --> 00:02:54,160
+Una cartera de oficinas
+ficticia muestra la estructura.
+
+53
+00:02:54,200 --> 00:02:58,040
+Por debajo de mil quinientas
+libras, sin autorización,
+
+54
+00:02:58,080 --> 00:03:00,720
+pero se revisa una muestra cada mes.
+
+55
+00:03:00,760 --> 00:03:05,700
+Por encima de mil quinientas, un presupuesto
+autorizado por el responsable de la
+
+56
+00:03:05,740 --> 00:03:06,320
+sede.
+
+57
+00:03:06,360 --> 00:03:11,400
+Por encima de siete mil quinientas,
+también el responsable regional.
+
+58
+00:03:11,440 --> 00:03:15,440
+Cada peldaño tiene un suplente y
+cada umbral reside en una tabla:
+
+59
+00:03:15,480 --> 00:03:18,440
+así, cambiar un límite
+es un cambio de datos,
+
+60
+00:03:18,480 --> 00:03:19,740
+no un rediseño.
+
+61
+00:03:19,780 --> 00:03:22,660
+Y el suplente no es decorativo.
+
+62
+00:03:22,780 --> 00:03:27,160
+Comprueben cada agosto y cada diciembre
+que cada suplente sea una persona real y
+
+63
+00:03:27,200 --> 00:03:31,800
+presente, porque ahí es cuando las
+autorizaciones se detienen silenciosamente.
+
+64
+00:03:32,140 --> 00:03:34,860
+Comparen eso con el primer
+borrador que solemos ver:
+
+65
+00:03:34,900 --> 00:03:39,330
+un workflow independiente por sede,
+autorización en cada trabajo por encima de
+
+66
+00:03:39,370 --> 00:03:43,700
+quinientos, ocho correos electrónicos
+por trabajo y el helpdesk llamando a los
+
+67
+00:03:43,740 --> 00:03:46,750
+proveedores para actualizar
+los estados en su nombre.
+
+68
+00:03:46,790 --> 00:03:51,090
+¿Por qué no autorizar todo lo que
+supere unos pocos cientos de libras?
+
+69
+00:03:51,170 --> 00:03:53,200
+Es solo un clic.
+
+70
+00:03:53,240 --> 00:03:56,620
+Es un clic que espera,
+de media, tres días.
+
+71
+00:03:56,660 --> 00:04:01,280
+Y el aprobador que hace clic doscientas
+veces por semana deja de leer lo que
+
+72
+00:04:01,320 --> 00:04:02,260
+aprueba.
+
+73
+00:04:02,300 --> 00:04:04,720
+También hay una parte contractual.
+
+74
+00:04:04,980 --> 00:04:09,880
+¿Esperar la autorización de un cliente
+detiene el reloj del nivel de servicio?
+
+75
+00:04:09,920 --> 00:04:15,280
+Algunos contratos dicen que sí para
+presupuestos y no para todo lo demás.
+
+76
+00:04:15,320 --> 00:04:19,080
+Acuerden los motivos de pausa,
+y cómo se evidencia cada uno,
+
+77
+00:04:19,120 --> 00:04:23,580
+antes del primer informe mensual,
+no después de la primera disputa.
+
+78
+00:04:23,620 --> 00:04:28,460
+Luego configuren exactamente
+eso, y nada más generoso.
+
+79
+00:04:29,110 --> 00:04:31,850
+Ahora el parque logístico del principio.
+
+80
+00:04:31,890 --> 00:04:36,550
+Cada trabajo reactivo por encima de
+doscientas cincuenta libras iba al gerente
+
+81
+00:04:36,590 --> 00:04:38,590
+del parque para su autorización.
+
+82
+00:04:38,850 --> 00:04:41,610
+Unos mil doscientos trabajos al año.
+
+83
+00:04:41,650 --> 00:04:46,030
+La mayoría eran puertas de muelle,
+iluminación y pequeña fontanería,
+
+84
+00:04:46,070 --> 00:04:48,990
+y el gerente del parque
+rara vez estaba allí.
+
+85
+00:04:49,030 --> 00:04:52,730
+El historial de estados
+mostraba a dónde iba el tiempo.
+
+86
+00:04:52,770 --> 00:04:57,370
+Tres coma uno días, de media,
+esperando autorización.
+
+87
+00:04:57,410 --> 00:05:01,170
+Uno coma cuatro días
+para la reparación en sí.
+
+88
+00:05:01,210 --> 00:05:03,410
+Tres cambios lo solucionaron.
+
+89
+00:05:03,450 --> 00:05:06,770
+El umbral subió de
+doscientas cincuenta a mil.
+
+90
+00:05:06,810 --> 00:05:11,750
+El supervisor del almacén, que realmente
+sabía si una puerta de muelle importaba
+
+91
+00:05:11,790 --> 00:05:14,370
+hoy, se convirtió en el primer aprobador.
+
+92
+00:05:14,410 --> 00:05:18,550
+Y uno de cada diez trabajos de menor
+valor pasó a una muestra de verificación
+
+93
+00:05:18,590 --> 00:05:23,170
+mensual, por lo que el gasto por debajo
+del umbral se seguía controlando.
+
+94
+00:05:23,210 --> 00:05:27,690
+Las solicitudes cayeron de unas mil
+doscientas al año a unas trescientas,
+
+95
+00:05:27,730 --> 00:05:30,350
+un descenso de tres cuartas partes.
+
+96
+00:05:30,390 --> 00:05:34,420
+La espera de autorización
+bajó a poco más de medio día.
+
+97
+00:05:34,460 --> 00:05:38,510
+Eso son unas seis solicitudes por
+semana en lugar de veintitrés,
+
+98
+00:05:38,550 --> 00:05:40,590
+y cada una de ellas se lee.
+
+99
+00:05:40,630 --> 00:05:41,930
+Una trampa.
+
+100
+00:05:41,970 --> 00:05:46,610
+Una muestra de verificación solo
+funciona si alguien se encarga de ella y
+
+101
+00:05:46,650 --> 00:05:48,430
+registra lo que encuentra.
+
+102
+00:05:48,470 --> 00:05:52,590
+Sin eso, subir el umbral
+solo significa menos control.
+
+103
+00:05:52,630 --> 00:05:57,550
+En el ejemplo ficticio, la muestra del
+primer mes encontró dos trabajos con
+
+104
+00:05:57,590 --> 00:06:00,210
+precios superiores a
+las tarifas acordadas.
+
+105
+00:06:00,250 --> 00:06:05,790
+Se informó a ambos proveedores y la
+muestra del tercer mes no encontró ninguno.
+
+106
+00:06:05,830 --> 00:06:08,670
+Esa es la muestra cumpliendo su función.
+
+107
+00:06:08,710 --> 00:06:14,490
+Un control más corresponde aquí, porque
+un umbral solo rige la primera cifra.
+
+108
+00:06:14,530 --> 00:06:19,150
+Registren el presupuesto autorizado en
+el trabajo y compárenlo con la factura al
+
+109
+00:06:19,190 --> 00:06:19,850
+terminar.
+
+110
+00:06:19,890 --> 00:06:23,950
+En el parque ficticio, la revisión de
+un trimestre detectó que el ocho por
+
+111
+00:06:23,990 --> 00:06:28,030
+ciento de los trabajos autorizados se
+facturaron más de un diez por ciento por
+
+112
+00:06:28,070 --> 00:06:32,510
+encima de su presupuesto, y casi
+todos procedían de dos proveedores.
+
+113
+00:06:32,790 --> 00:06:37,930
+Establezcan una tolerancia, por ejemplo,
+un diez por ciento o doscientas libras,
+
+114
+00:06:37,970 --> 00:06:39,230
+lo que sea menor.
+
+115
+00:06:39,270 --> 00:06:44,350
+Por encima de eso, la variación necesita
+su propia autorización antes de pagar
+
+116
+00:06:44,390 --> 00:06:45,490
+la factura.
+
+117
+00:06:45,530 --> 00:06:50,390
+Sin esa regla, ustedes autorizan
+un precio y pagan otro.
+
+118
+00:06:50,790 --> 00:06:53,650
+Dos partes más de la capa de control.
+
+119
+00:06:53,690 --> 00:06:56,030
+Primero, los permisos.
+
+120
+00:06:56,390 --> 00:07:00,150
+Traten un permiso como una
+barrera, no como un documento.
+
+121
+00:07:00,190 --> 00:07:04,150
+Para categorías de alto riesgo,
+como trabajos en caliente,
+
+122
+00:07:04,190 --> 00:07:08,790
+espacios confinados o trabajos en altura,
+el trabajo no debería pasar a en curso
+
+123
+00:07:08,830 --> 00:07:11,170
+sin una referencia de permiso válida.
+
+124
+00:07:11,210 --> 00:07:14,330
+Si su versión no puede
+obligar a ello directamente,
+
+125
+00:07:14,450 --> 00:07:18,630
+hagan que el campo de permiso sea obligatorio
+para esas categorías y ejecuten un
+
+126
+00:07:18,670 --> 00:07:22,670
+informe de excepciones diario de
+trabajos en curso sin permiso.
+
+127
+00:07:22,710 --> 00:07:26,950
+Mantengan la lista de categorías de
+permisos corta y en manos del responsable de
+
+128
+00:07:26,990 --> 00:07:31,230
+seguridad, para que la barrera protega
+el trabajo peligroso y no frene cada
+
+129
+00:07:31,270 --> 00:07:32,830
+cambio de bombilla.
+
+130
+00:07:32,870 --> 00:07:36,270
+Segundo, la fuga del
+mantenimiento planificado.
+
+131
+00:07:36,310 --> 00:07:41,170
+Un técnico en una visita planificada
+encuentra una correa desgastada y lo
+
+132
+00:07:41,210 --> 00:07:42,330
+escribe en las notas.
+
+133
+00:07:42,370 --> 00:07:46,150
+Esa nota nunca recibe una
+prioridad ni un nivel de servicio,
+
+134
+00:07:46,190 --> 00:07:48,970
+y nadie la lee hasta
+que la correa se rompe.
+
+135
+00:07:49,010 --> 00:07:52,230
+Hagan que el trabajo de
+seguimiento sea una regla,
+
+136
+00:07:52,270 --> 00:07:53,010
+no un hábito:
+
+137
+00:07:53,050 --> 00:07:56,770
+una verificación fallida genera
+un trabajo reactivo vinculado,
+
+138
+00:07:56,810 --> 00:07:58,930
+para que se una a la cola y al reloj.
+
+139
+00:07:58,970 --> 00:08:02,370
+Tres reglas más para
+el trabajo planificado.
+
+140
+00:08:02,410 --> 00:08:06,850
+Una visita no realizada recibe
+su propio estado y un motivo,
+
+141
+00:08:06,890 --> 00:08:09,010
+nunca un cierre silencioso.
+
+142
+00:08:09,110 --> 00:08:12,850
+Un certificado legal se adjunta
+tanto a la tarea como al activo,
+
+143
+00:08:12,890 --> 00:08:15,750
+para que pueda encontrarse
+desde ambos lados.
+
+144
+00:08:15,790 --> 00:08:19,290
+Y una sala técnica cerrada
+se registra como sin acceso,
+
+145
+00:08:19,330 --> 00:08:23,770
+no como completada, porque una tarea
+completada que nunca ocurrió es el peor
+
+146
+00:08:23,810 --> 00:08:25,950
+registro que se puede tener.
+
+147
+00:08:26,360 --> 00:08:30,780
+La mayoría de los helpdesk en este
+mundillo funcionan con proveedores.
+
+148
+00:08:30,820 --> 00:08:34,820
+Y la mayoría de las discusiones sobre
+tiempos de respuesta surgen de una
+
+149
+00:08:34,860 --> 00:08:36,640
+pregunta que nadie respondió:
+
+150
+00:08:36,680 --> 00:08:39,880
+¿quién tiene permiso para
+establecer cada estado?
+
+151
+00:08:39,960 --> 00:08:44,960
+Acuérdenlo con cada proveedor, por
+escrito, como parte de la incorporación.
+
+152
+00:08:45,140 --> 00:08:49,440
+Ellos aceptan, asisten y completan,
+en el portal o en la app móvil,
+
+153
+00:08:49,480 --> 00:08:53,320
+para que el reloj de respuesta sea
+sellado por la persona que está in situ,
+
+154
+00:08:53,360 --> 00:08:56,160
+no por un agente del helpdesk
+que se enteró más tarde.
+
+155
+00:08:56,200 --> 00:09:00,040
+El helpdesk sigue pausando
+el reloj y cancelando.
+
+156
+00:09:00,080 --> 00:09:03,900
+Dos partes nunca deberían
+establecer el mismo paso.
+
+157
+00:09:03,940 --> 00:09:07,880
+Cuando lo hacen, el registro muestra
+la última actualización que llegó,
+
+158
+00:09:07,920 --> 00:09:12,380
+y la disputa sobre un objetivo incumplido
+se convierte en una disputa sobre qué
+
+159
+00:09:12,420 --> 00:09:13,730
+clic cuenta.
+
+160
+00:09:13,770 --> 00:09:16,580
+¿Y si un proveedor no
+quiere usar el portal?
+
+161
+00:09:16,620 --> 00:09:19,160
+Entonces su reloj no es honesto.
+
+162
+00:09:19,200 --> 00:09:22,800
+Vale la pena decirlo en
+la revisión del contrato.
+
+163
+00:09:22,840 --> 00:09:27,040
+Informen de los tiempos de respuesta
+para los usuarios del portal y las
+
+164
+00:09:27,080 --> 00:09:29,780
+actualizaciones telefónicas por separado.
+
+165
+00:09:29,820 --> 00:09:33,180
+La brecha suele terminar con la discusión.
+
+166
+00:09:33,220 --> 00:09:37,560
+Una sencilla tarjeta de puntuación
+mensual por proveedor hace el resto:
+
+167
+00:09:37,600 --> 00:09:41,920
+aceptado dentro del objetivo, atendido
+dentro del objetivo y completado en la
+
+168
+00:09:41,960 --> 00:09:42,700
+primera visita.
+
+169
+00:09:42,740 --> 00:09:47,620
+En un ejemplo ficticio, el único proveedor
+que seguía actualizando por teléfono
+
+170
+00:09:47,660 --> 00:09:51,940
+mostraba la cifra de asistencia más baja,
+pero nadie podía decir si se trataba
+
+171
+00:09:51,980 --> 00:09:55,540
+de técnicos lentos o de
+llamadas telefónicas lentas.
+
+172
+00:09:55,640 --> 00:09:58,900
+Seis semanas en el portal
+dieron la respuesta.
+
+173
+00:09:59,600 --> 00:10:01,920
+Ahora la pregunta del principio.
+
+174
+00:10:01,960 --> 00:10:06,140
+¿Cómo se mide un sistema cuando
+no se pueden ver sus tablas?
+
+175
+00:10:06,180 --> 00:10:09,960
+Si el esquema no es público,
+¿cómo podemos medir nada?
+
+176
+00:10:10,000 --> 00:10:13,250
+Diseñen su propia extracción
+y manténganla estable:
+
+177
+00:10:13,290 --> 00:10:16,890
+una fila por trabajo, una fila
+por cada cambio de estado,
+
+178
+00:10:16,930 --> 00:10:18,730
+una fila por autorización.
+
+179
+00:10:19,010 --> 00:10:23,170
+Tómenlo de los informes o exportaciones
+que proporcione su versión y cárguenlo
+
+180
+00:10:23,210 --> 00:10:25,110
+en cualquier base de datos que tengan.
+
+181
+00:10:25,150 --> 00:10:30,210
+Después, una función de ventana
+responde a la primera gran pregunta.
+
+182
+00:10:30,250 --> 00:10:35,330
+Para cada cambio de estado, el siguiente
+cambio les dice cuándo terminó.
+
+183
+00:10:35,370 --> 00:10:40,170
+Sumen las horas por estado y podrán ver
+exactamente a dónde va la vida de un
+
+184
+00:10:40,210 --> 00:10:40,710
+trabajo.
+
+185
+00:10:40,610 --> 00:10:45,910
+En el parque logístico, esta única consulta
+produjo el gráfico que vieron antes,
+
+186
+00:10:45,950 --> 00:10:48,350
+y se tardó una tarde en construirla.
+
+187
+00:10:48,390 --> 00:10:51,510
+Nadie tuvo que adivinar a
+dónde fueron los tres días,
+
+188
+00:10:51,550 --> 00:10:55,750
+y nadie tuvo que discutirlo en
+la siguiente reunión de contrato.
+
+189
+00:10:55,790 --> 00:10:58,010
+Luego lean los patrones.
+
+190
+00:10:58,050 --> 00:11:02,530
+Mucho tiempo en asignado suele
+significar que los proveedores no están
+
+191
+00:11:02,570 --> 00:11:03,630
+aceptando.
+
+192
+00:11:03,670 --> 00:11:08,310
+Mucho tiempo esperando autorización
+significa que el umbral o el aprobador son
+
+193
+00:11:08,350 --> 00:11:09,450
+incorrectos.
+
+194
+00:11:09,550 --> 00:11:14,090
+Los incumplimientos agrupados los
+lunes apuntan al calendario laboral,
+
+195
+00:11:14,130 --> 00:11:15,750
+no a los técnicos.
+
+196
+00:11:15,790 --> 00:11:20,310
+La tabla de autorizaciones
+responde a la segunda pregunta.
+
+197
+00:11:20,610 --> 00:11:24,290
+Agrupen el tiempo desde la solicitud
+hasta la decisión por rol del aprobador y
+
+198
+00:11:24,330 --> 00:11:28,010
+nivel de umbral, y cuenten
+las solicitudes aún abiertas.
+
+199
+00:11:28,050 --> 00:11:32,770
+Un rol con un promedio largo y una lista
+abierta larga suele necesitar un primer
+
+200
+00:11:32,810 --> 00:11:35,190
+umbral más alto, o un suplente.
+
+201
+00:11:35,230 --> 00:11:41,070
+Y como los cambios son fáciles de hacer,
+traten la configuración como código.
+
+202
+00:11:41,250 --> 00:11:43,330
+Registren cada cambio.
+
+203
+00:11:43,370 --> 00:11:47,910
+Pruébenlo con el mismo pequeño conjunto
+de trabajos ficticios cada vez.
+
+204
+00:11:47,950 --> 00:11:53,590
+El módulo de workflow puede exportar a
+XML, así que guarden las exportaciones de
+
+205
+00:11:53,630 --> 00:11:54,850
+antes y después.
+
+206
+00:11:54,890 --> 00:11:58,790
+Y como la ficha pública dice
+que no hay un sandbox de API,
+
+207
+00:11:58,830 --> 00:12:02,990
+planifiquen las pruebas de interfaz
+en una instancia de no producción.
+
+208
+00:12:03,650 --> 00:12:07,150
+Si están pasando de una versión
+antigua de Concept a MRI Evolution,
+
+209
+00:12:07,190 --> 00:12:11,410
+o reimplantando tras años de desviación,
+la mayor parte de lo que hemos
+
+210
+00:12:11,450 --> 00:12:15,030
+construido hoy viaja como
+datos, no como pantallas.
+
+211
+00:12:15,150 --> 00:12:17,190
+Cuatro cosas viajan bien.
+
+212
+00:12:17,230 --> 00:12:21,690
+La tabla de umbrales, con
+sus propietarios y suplentes.
+
+213
+00:12:21,730 --> 00:12:26,070
+La matriz de derechos de estado
+que acordaron con cada proveedor.
+
+214
+00:12:26,110 --> 00:12:30,350
+La lista de motivos de pausa
+y cómo se evidencia cada uno.
+
+215
+00:12:30,390 --> 00:12:34,330
+Y el diseño de la extracción, para que
+su historial de tiempo en el estado
+
+216
+00:12:34,370 --> 00:12:38,510
+continúe a través de la migración en
+lugar de empezar de nuevo desde cero.
+
+217
+00:12:38,550 --> 00:12:41,570
+Lo que no debe viajar son los hábitos.
+
+218
+00:12:41,610 --> 00:12:44,990
+Una regla que existía debido
+a una limitación antigua,
+
+219
+00:12:45,030 --> 00:12:48,710
+como una actualización de estado manual
+porque el portal antiguo no podía
+
+220
+00:12:48,750 --> 00:12:51,490
+hacerlo, debería morir en la mudanza.
+
+221
+00:12:51,530 --> 00:12:56,110
+Empiecen por las tablas, reconstruyan
+solo lo que aún se merezca su sitio y
+
+222
+00:12:56,150 --> 00:13:00,170
+ejecuten los mismos trabajos de prueba
+ficticios en ambos sistemas antes de
+
+223
+00:13:00,210 --> 00:13:01,310
+cambiar.
+
+224
+00:13:01,820 --> 00:13:04,960
+Aquí tienen la capa de
+control en una ficha.
+
+225
+00:13:05,000 --> 00:13:10,440
+Autoricen gasto, seguridad y cumplimiento,
+y revisen una muestra del resto.
+
+226
+00:13:10,480 --> 00:13:14,980
+Los permisos son barreras y los
+defectos se convierten en trabajos.
+
+227
+00:13:15,020 --> 00:13:18,300
+Los proveedores establecen
+sus propios estados,
+
+228
+00:13:18,340 --> 00:13:20,520
+para que el reloj sea honesto.
+
+229
+00:13:20,560 --> 00:13:24,040
+Y midan el tiempo en el estado
+desde su propia extracción,
+
+230
+00:13:24,080 --> 00:13:26,920
+para que el historial sobreviva
+a la próxima migración.
+
+231
+00:13:26,960 --> 00:13:31,320
+El artículo en el sitio web de
+SCAITECHS tiene la tabla de umbrales,
+
+232
+00:13:31,360 --> 00:13:34,960
+la matriz de derechos de
+estado y la consulta para DB2,
+
+233
+00:13:35,000 --> 00:13:36,820
+ORACLE y SQL SERVER.
+
+234
+00:13:36,860 --> 00:13:39,900
+A continuación, la otra
+mitad de la historia:
+
+235
+00:13:39,940 --> 00:13:45,580
+las reglas de automatización, escalaciones
+y notificaciones en MRI Evolution.
+
+236
+00:13:45,860 --> 00:13:47,860
+Gracias por su atención.
+
+237
+00:13:47,900 --> 00:13:53,100
+La presentadora y la voz han sido
+creadas con inteligencia artificial.
+
+238
+00:13:53,140 --> 00:13:57,520
+Comprueben siempre el
+comportamiento en su propia versión.
