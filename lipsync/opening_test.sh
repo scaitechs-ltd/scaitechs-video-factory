@@ -2,7 +2,7 @@
 # Free presenter-opening test: existing Ada footage + the narration of a published film, only the mouth is redrawn.
 # Kaggle, accelerator GPU T4 x2, internet on. LatentSync 1.5 (256 px) on card 0 and 1.6 (512 px) on card 1, side by side.
 #   !curl -sSL -o /tmp/t.sh https://raw.githubusercontent.com/scaitechs-ltd/scaitechs-video-factory/main/lipsync/opening_test.sh; bash /tmp/t.sh < /dev/null
-set -e
+set -e; export MPLBACKEND=agg
 W=/tmp/w; OUT=/kaggle/working/out; mkdir -p $W $OUT; cd $W; T0=$(date +%s)
 LEN=11.5; SS=25; X=620; Y=0; S=640
 FILM=https://scaitechsvideos.blob.core.windows.net/videos/evo/EVO_Ep02_v5.0.mp4
