@@ -65,7 +65,7 @@ Retiring 61 reports cut the report test pack from 148 to 87, a 41% reduction, be
 
 ### How to find unused reports
 
-MRI's G-Cloud 15 service definition lists consultancy on the SSRS reporting engine and the dashboard tool as part of its reporting offer. Where your reports run on SQL Server Reporting Services and you have access to the report server database, its execution log records every report run. A query of this shape answers "what ran in the last year?":
+MRI's G-Cloud 15 service definition lists consultancy on the SSRS reporting engine and the dashboard tool as part of its reporting offer. Where your reports run on SQL Server Reporting Services and you have access to the report server database, its execution log records every report run. If the log goes back far enough, a query of this shape answers "what ran in the last year?":
 
 ```sql
 -- Illustrative: run against the SSRS ReportServer database, if your hosting allows it
@@ -81,7 +81,7 @@ GROUP BY c.Path
 ORDER BY runs_12_months, c.Path;
 ```
 
-By default SSRS keeps only a limited window of execution history (the retention is a server setting), so check how far back the log goes before you conclude a report is unused. On a hosted service you may have no access to the report server at all; ask MRI for a usage extract rather than guessing.
+By default SSRS keeps only 60 days of execution history (the retention is a server setting), so check how far back the log goes, and extend it early, before you conclude a report is unused. On a hosted service you may have no access to the report server at all; ask MRI for a usage extract rather than guessing.
 
 Begin with everything that leaves the building: reports, scheduled exports, emails and interfaces. That is what clients and finance see break first. If any report still depends on an older report writer or a hand-built extract outside Evolution, find it now, not on the first month-end.
 
@@ -260,7 +260,7 @@ One workbook, six tabs, used from the inventory to the day-ten review. (We plan 
 | Surprise log | Date, found by, description, owner, closed or accepted (date) |
 | Twenty questions | Question, grid answer, dashboard answer, assistant answer, agree (Y/N), cause (filter / definition), fix |
 
-Add one cell that matters more than the rest: `=COUNTIFS(Counts!G:G,"N")` on the cover sheet. If it is not zero at four o'clock on Sunday, the go/no-go discussion starts there.
+Add one cell that matters more than the rest: `=COUNTIFS(Counts!G:G,"N")` on the cover sheet. If it is not zero at four o'clock on Sunday, the go/no-go discussion starts there. Pre-fill the column with N, because a blank cell is not counted.
 
 ## Related guides in this series
 

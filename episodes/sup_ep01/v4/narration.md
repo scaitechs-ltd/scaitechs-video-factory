@@ -98,8 +98,8 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 **Ada:** Ticket counts alone say very little. Measure these four instead.
 **Ada:** Repeat incidents on the same root cause. Tickets resolved at the first level able to resolve them. Escalations sent back for missing evidence. And root cause actions completed.
 **Ada:** A falling number of repeat incidents is the clearest single sign that support is working.
-**Ada:** One more benchmark. Service desks with a strict single point of contact send about twelve per cent of level-one-capable tickets too high, against about twenty-five per cent without one. One front door roughly halves the waste.
-**Ada:** Here's what that's worth. Say levels two and three resolve a thousand tickets a month, and eighteen per cent could have been solved at level one. That's a hundred and eighty tickets. At about forty-seven dollars difference each, it's roughly eight and a half thousand dollars a month, before you count the waiting.
+**Ada:** One more benchmark. With a strict single point of contact, about twelve per cent of the tickets resolved higher up could have been solved at level one, against about twenty-five per cent without one. One front door roughly halves the waste.
+**Ada:** Here's what that's worth. Say levels two and three resolve a thousand tickets a month, and eighteen per cent could have been solved at level one. That's a hundred and eighty tickets. At sixty-nine dollars of extra handling each, it's about twelve thousand four hundred dollars a month, before you count the waiting.
 **Ada:** Shift-left is how you get that money back.
 **Ada:** Every root cause note feeds a knowledge article, the desk gets the article, and the next ticket like it stops at level one.
 

@@ -106,9 +106,12 @@ Each row describes an attribute: type (MAXTYPE), length, required flag, domain, 
 SELECT objectname, COUNT(*) AS custom_fields
   FROM maxattribute
  WHERE userdefined = 1 AND persistent = 1
+   AND objectname IN (SELECT objectname FROM maxobject WHERE userdefined = 0)
  GROUP BY objectname
  ORDER BY custom_fields DESC;
 ```
+
+Objects that share a table, such as WORKORDER and WOACTIVITY, can list the same field twice: count it once.
 
 ### Are they used?
 
@@ -119,7 +122,8 @@ For each custom field, count how many rows hold a value. Generate the statements
 SELECT 'SELECT ''' || objectname || '.' || attributename || ''' AS fld, COUNT(*) AS total, COUNT('
        || columnname || ') AS filled FROM ' || entityname || ' UNION ALL'
   FROM maxattribute
- WHERE userdefined = 1 AND persistent = 1;
+ WHERE userdefined = 1 AND persistent = 1
+   AND objectname IN (SELECT objectname FROM maxobject WHERE userdefined = 0);
 ```
 
 Run the output (removing the last `UNION ALL`). **Synthetic result:** of 211 custom fields, 64 are filled in more than half of the rows, 97 in under 5%, and 50 have never been filled. That is a requirements conversation with evidence on the table.
@@ -136,7 +140,7 @@ Run the output (removing the last `UNION ALL`). **Synthetic result:** of 211 cus
 
 ### Domains
 
-Gather the domains too (MAXDOMAIN with ALNDOMAIN, NUMERICDOMAIN, SYNONYMDOMAIN, TABLEDOMAIN and CROSSOVERDOMAIN). **Synonym domains matter most**: two sites can use different names for the same internal status value, and every report and integration must know which is which.
+Gather the domains too (MAXDOMAIN with ALNDOMAIN, NUMERICDOMAIN, SYNONYMDOMAIN, MAXTABLEDOMAIN and CROSSOVERDOMAIN). **Synonym domains matter most**: two sites can use different names for the same internal status value, and every report and integration must know which is which.
 
 ```sql
 SELECT domainid, maxvalue, value, description, siteid, orgid, defaults
@@ -277,7 +281,7 @@ SELECT 'SELECT ''' || o.objectname || ''' AS obj, MAX(' || a.columnname || ') AS
    AND a.attributename IN ('CHANGEDATE', 'CREATEDATE');
 ```
 
-Column names vary between custom objects; tables without either date need a judgement call, or the database catalogue's last-statistics date as a rough proxy.
+Column names vary between custom objects; tables without either date need a judgement call, or the highest unique ID compared between two dates.
 
 ## 8. The gathering workbook
 
@@ -297,7 +301,7 @@ A findings line should stand on its own when forwarded. For example:
 
 | # | Finding | Evidence | Owner | Proposed action | Decide by |
 |---|---|---|---|---|---|
-| F-07 | 412 active PMs point at decommissioned assets | Query 7.1, run on day 8, result attached | Planning lead | Suspend after a planner review of a sample of 20 | Day 15 |
+| F-07 | 412 active PMs point at decommissioned assets | PM and asset query in section 7, run on day 8, result attached | Planning lead | Suspend after a planner review of a sample of 20 | Day 15 |
 | F-11 | 3 configuration changes pending in Database Configuration | MAXOBJECTCFG query, day 3 | System administrator | Apply in test first; check dependent reports | Day 12 |
 
 **Diagram:** a workbook with nine tabs sliding in; each tab fills from a console.

@@ -147,7 +147,7 @@ Old routing events and approval history belong in a read-only archive or a repor
 ## 8. Records in flight
 
 [[CW chapter_wipe | id=S31 | chapter=8 | text="Records in flight" | hold=0.6 | sfx=whoosh]]
-[[T08 metric | id=S32 | text="Open at cutover (synthetic)" | motion="counters: active workflow assignments 1,240; requisitions mid-approval 312; work orders awaiting approval 86" | sfx=tick | beats=1.0;2.5;4.0 | family=drawn]]
+[[T08 metric | id=S32 | text="Open at cutover (synthetic)" | motion="counters: active workflow assignments 1,240; requisitions mid-approval 300; work orders awaiting approval 86" | sfx=tick | beats=1.0;2.5;4.0 | family=drawn]]
 **NARRATION:** Now the hardest weekend problem. At cutover, some records are halfway through a workflow. In our synthetic group: twelve hundred and forty active assignments, among them three hundred requisitions mid-approval and eighty-six work orders waiting for sign-off.
 [[T07 comparison | id=S33 | text="Three options for records in flight" | cols="Option; When it fits" | rows="Drain: finish in Maximo before cutover / short processes; Map: load at the equivalent target step / long processes with clear steps; Restart: load at the start, with a note / anything ambiguous" | motion="three option cards; each fills with its 'when it fits' rule" | beats=4.4;8.8;13.2;17.6 | family=slide | style="version-1 slide, animated: multi-box diagram, boxes enter one by one, the highlight moves to the box being spoken, boxes slide or scale; house colours"]]
 You have three options per process. Drain: push the business to finish them in Maximo during the last two weeks. Map: load each one at the equivalent step in the target, using a step mapping table. Or restart: load it at the beginning, with a note saying where it was. Most programmes use all three.
@@ -197,14 +197,16 @@ data:
       - ["Messages", "Communication templates", "Notification settings"]
   S11:
     code: |
-      SELECT t.processname, n.title, t.transtype, COUNT(*) AS events
-        FROM wftransaction t
-        JOIN wfnode n ON n.processname = t.processname
-                     AND n.processrev  = t.processrev
-                     AND n.nodeid      = t.nodeid
-       WHERE t.transdate > CURRENT TIMESTAMP - 12 MONTHS   -- DB2 form
-       GROUP BY t.processname, n.title, t.transtype
-       ORDER BY t.processname, events DESC;
+      SELECT n.processname, n.nodeid, n.title, t.transtype, COUNT(t.nodeid) AS events
+        FROM wfprocess p
+        JOIN wfnode n ON n.processname = p.processname AND n.processrev = p.processrev
+        LEFT JOIN wftransaction t ON t.processname = n.processname
+                     AND t.processrev  = n.processrev
+                     AND t.nodeid      = n.nodeid
+                     AND t.transdate > CURRENT TIMESTAMP - 12 MONTHS   -- DB2 form
+       WHERE p.active = 1            -- active revision only; events = 0 means unused
+       GROUP BY n.processname, n.nodeid, n.title, t.transtype
+       ORDER BY n.processname, events DESC;
   S12:
     groups: ["PO approval", "WO approval", "SR triage"]
     series:
@@ -236,7 +238,7 @@ data:
   S32:
     counters:
       - {label: "Active workflow assignments", value: 1240}
-      - {label: "Requisitions mid-approval", value: 312}
+      - {label: "Requisitions mid-approval", value: 300}
       - {label: "Work orders awaiting approval", value: 86}
   S38:
     stack: [["Drained", 790], ["Mapped", 362], ["Restarted", 88], ["Unaccounted", 0]]

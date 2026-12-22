@@ -63,7 +63,7 @@ On the software-as-a-service offering, IBM runs the AI Service. For customer-man
 
 | Prerequisite | Requirement |
 |---|---|
-| watsonx.ai | An instance, on premises or as a service (subject to the mixing rule below) |
+| watsonx.ai | An instance, on premises or as a service (see deployment rule 2 below) |
 | Red Hat OpenShift | **4.16 or later** for the AI Service. The suite release you install may need a newer OpenShift: check IBM's compatibility matrix for your 9.2 patch level, and size the platform to the higher of the two |
 | Nodes (single user and tenant minimum) | **3 primary** nodes, each 8 vCPU / 32 GB; **6 secondary** nodes, each 4 vCPU / 32 GB |
 | Object storage | MinIO in the same cluster, or Amazon S3 |
@@ -75,7 +75,7 @@ Added up, the minimum is **9 nodes, 48 vCPU and 288 GB of memory**, before the f
 **Deployment rules from the documentation:**
 
 1. **One tenant ID per environment.** Enable development, test and production separately.
-2. **No mixing deployment models.** An on-premises AI Service can't use watsonx.ai as a service, and the hosted AI Service can't use on-premises watsonx.ai.
+2. **Mixing deployment models changes the bill.** An on-premises AI Service can use watsonx.ai as a service, but watsonx.ai then can't use AppPoints and is paid for separately. Ask IBM before planning a hosted AI Service with on-premises watsonx.ai.
 3. **AppPoints** for watsonx.ai apply only when both use the same deployment model.
 4. **Manage connects** through three system properties: `mxe.int.aibrokerapiurl`, `mxe.int.aibrokerapikey` and `mxe.int.aibrokertenantid`. The names still carry the old "AI broker" label.
 
@@ -99,8 +99,8 @@ WHERE  propname IN ('mxe.int.aibrokerapiurl', 'mxe.int.aibrokertenantid');
 |---|---|---|
 | Infrastructure | IBM's | At least 9 nodes of yours |
 | Feature-channel capabilities | Documentation allows direct use | Non-production preview |
-| watsonx.ai | Hosted only | On-premises only |
-| Data processing location | Contract question | Your cluster |
+| watsonx.ai | Hosted (ask IBM about on-premises) | On premises, or hosted and paid for separately |
+| Data processing location | Contract question | Your cluster only if watsonx.ai is on premises too |
 
 For many estates the deciding question is not cost. It is where work-order text may be processed. Answer that with your data protection lead first, and the architecture usually follows.
 
@@ -124,7 +124,7 @@ Notes on the sum:
 
 - **Tokens per question is the unknown.** A question returning fifty long work logs can cost ten times a short one. Measure it in the first month.
 - **Plan for the peak, not the pilot.** A pilot of twenty tells you cost per question. Rolling out to five hundred multiplies it, and the highest month is usually the first month after rollout.
-- **Rounding and what your contract already includes** are questions for IBM or your business partner.
+- **Rounding, how usage combines with the 10 installation AppPoints, and what your contract already includes** are questions for IBM or your business partner.
 
 ### Where to watch the meter
 
@@ -176,7 +176,7 @@ ai_service_record:
   condition_insight: "feature channel; preview in test only"
   language: "English sites only; Spanish sites excluded from pilot"
   tokens_month1_measured: 0.31e9
-  app_points_peak_plan: 8
+  app_points_peak_plan: 8   # token use only; confirm with IBM how the 10 installation AppPoints combine
   evaluation_set: "20 assets, pumps and air handling"
   owner: "<named person>"
 ```
@@ -192,7 +192,7 @@ ai_service_record:
 
 ## What to tell the business, in one paragraph
 
-"The AI features in Maximo run on a separate service that IBM updates roughly monthly. Most of them are available now, on IBM's current model. The headline asset-condition feature is still a preview for estates that host Maximo themselves, and it reads English only. We pay in AppPoints for the busiest month of use. A cautious estimate for our pilot is around four to five AppPoints a month, and we'll measure the real figure in the first month. The value depends on our meter and failure data, so the first spend is on data, not on AI."
+"The AI features in Maximo run on a separate service that IBM updates roughly monthly. Most of them are available now, on IBM's current model. The headline asset-condition feature is still a preview for estates that host Maximo themselves, and it reads English only. We pay in AppPoints for the busiest month of use. Token use for our pilot is estimated at around four to five AppPoints a month. IBM also lists 10 AppPoints for installing the AI Service; we'll confirm with IBM how the two combine, and measure real use in the first month. The value depends on our meter and failure data, so the first spend is on data, not on AI."
 
 ## Checklist
 

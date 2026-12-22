@@ -205,7 +205,7 @@ data:
       statutory         21 days
       shutdown work     28 days
   S39: {layers: ["Task: fire alarm panel, Block B", "Action rows: 20 detectors", "Before complete: all actions answered"]}
-  S43: {risks: [{regime: "Statutory", value: "97% (3 overdue)", level: 5}, {regime: "Mandatory", value: "94%", level: 3}, {regime: "Discretionary", value: "88%", level: 2}, {regime: "Evidence complete", value: "84%", level: 3}]}
+  S43: {risks: [{regime: "Statutory", value: "97% (3 overdue)", level: 5}, {regime: "Mandatory", value: "94%", level: 3}, {regime: "Optimal", value: "90%", level: 2}, {regime: "Discretionary", value: "88%", level: 2}, {regime: "Evidence complete", value: "84%", level: 3}]}
   S46: {counters: [{label: "Boiler PPMs suspended", value: 64}, {label: "Months suspended", value: 13}, {label: "Checks out of the compliance base", value: 64}]}
   S47: {stages: ["Old system: last completed", "Load last completed date", "Rebuild next due", "Reconcile next due, old against new", "Switch"]}
 ```

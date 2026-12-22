@@ -70,7 +70,7 @@ The first draft on most projects has around thirty nodes: one condition per site
 9. **Action: return to planning** (status and owner group).
 10. **Stop** nodes for each end.
 
-Counting start, stops, three conditions, two tasks, one interaction and the action nodes gives thirteen. The exact count depends on how you draw the stops. The principles matter more than the number: every path ends, every task asks one question, and every negative path records a reason.
+Actions sit on the connection lines, so they don't count as nodes. One start, three conditions, two tasks, two interactions (one on each negative line, both using the same dialog) and five stops make thirteen. The five stops are emergency, below the supervisor limit, below the manager limit, manager approved, and rejected. The exact count depends on how you draw the stops. The principles matter more than the number: every path ends, every task asks one question, and every negative path records a reason.
 
 ### Thresholds live in data
 
@@ -90,7 +90,7 @@ The condition node never contains "5000". It reads the limit from a small table,
 
 ### Where records disappear
 
-A task node assigns to a **role**. The role resolves to a person: from a field on the record (for example the supervisor), from a person group, or from a custom class or script. If the role resolves to nobody, or to someone who has left or is on long leave, the assignment exists but sits in an inbox nobody reads. Nobody complains, because nobody can see it.
+A task node assigns to a **role**. The role resolves to a person: from a field on the record (for example the supervisor), from a person group, or from a custom class or script. If the role resolves to someone who has left or is on long leave, the assignment exists but sits in an inbox nobody reads. If it resolves to nobody at all, what happens next depends on your release and configuration, so test it. Either way, no approver is looking, and nobody complains.
 
 Rules:
 
@@ -129,7 +129,7 @@ It complements the role fallback and doesn't replace it:
 
 ---
 
-## 4. Worked example: one record, six and a half days
+## 4. Worked example: one record, one week
 
 Synthetic timeline. Times are illustrative.
 
@@ -140,7 +140,7 @@ Synthetic timeline. Times are illustrative.
 | Mon 09:11 | The role resolves to a group with one active member, who is on leave for three weeks | Reminder email to an unread inbox |
 | Wed | Planner phones round | No change |
 | Thu | Work starts on a paper permit because the plant can't wait | Still WAPPR |
-| Mon (+6.5 days) | A manager bulk-approves a batch without reading it | APPR, dated after the work |
+| Next Mon (about 7 days) | A manager bulk-approves a batch without reading it | APPR, dated after the work |
 
 The delay is not the real cost. The real cost is that the audit trail now tells the wrong story. The design fix comes in section 5, after the measurement shows where the problem sits.
 
@@ -225,7 +225,7 @@ Plot role against age band (under 2 days, 2 to 5 days, over 5 days). In the synt
 
 Procedure:
 
-1. **Before activation:** count active instances per process and revision (`wfinstance` where `active = 1`, grouped by `processname, processrev`).
+1. **Before activation:** count active instances per process and revision (`wfinstance` where `active = 1`, grouped by process name and revision; check the name of the revision column on `wfinstance` in Database Configuration first).
 2. **Test** the new revision on a recent copy of production, using cases that break designs: an emergency, a rejection, a cost exactly on the threshold, a role that resolves to nobody, and a record that hits the timeout.
 3. **Activate**, then count again daily until the old revision is empty.
 4. **Stopping instances** loses the point each record had reached. Do it only for a short list agreed with the process owner, and record the reason for each one.

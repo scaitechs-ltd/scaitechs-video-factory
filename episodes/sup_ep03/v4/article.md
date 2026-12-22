@@ -174,7 +174,7 @@ If the numbers had not closed, a third problem would still be hiding and the cor
 ## 6. Reconcile, then release
 
 1. **Authority.** The head of property operations confirmed the target for escape-route checks in writing. That gave Level 3 the authority to change a lookup behind a board measure.
-2. **Fix.** The lookup was updated and an on-demand refresh run. The measure read 94.1 per cent (4,095 of 4,350).
+2. **Fix.** The lookup was updated, the extract was re-run to bring in the 146 late approvals, and the model was then refreshed on demand. The measure read 94.1 per cent (4,095 of 4,350).
 3. **Three checks before release.**
    - A: a direct count from the reporting store with the corrected lookup.
    - B: the Power BI measure after the refresh.
@@ -220,21 +220,22 @@ Green means the headline is probably right. Red means nobody sends the pack unti
 **Copy-ready panel query (SQL SERVER, same illustrative extract as above).** Run it after every refresh, or build the same counts as measures in the model:
 
 ```sql
-DECLARE @from date = DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1);
+DECLARE @anchor date = DATEADD(day, -7, GETDATE());   -- days 1 to 7 still check the month just closed
+DECLARE @from date = DATEFROMPARTS(YEAR(@anchor), MONTH(@anchor), 1);
 DECLARE @to   date = DATEADD(month, 1, @from);
 SELECT
   SUM(CASE WHEN g.category_code IS NULL THEN 1 ELSE 0 END)           AS no_target,
   SUM(CASE WHEN s.store_code   IS NULL THEN 1 ELSE 0 END)            AS unknown_store,
   SUM(CASE WHEN t.is_approved = 0 THEN 1 ELSE 0 END)                 AS awaiting_approval,
   SUM(CASE WHEN t.hours_taken < 0 THEN 1 ELSE 0 END)                 AS negative_duration,
-  COUNT(*)                                                           AS rows_this_month
+  COUNT(*)                                                           AS rows_in_month
 FROM   rpt.task_fact t
 LEFT JOIN rpt.category_target g ON g.category_code = t.category_code
 LEFT JOIN rpt.store_dim       s ON s.store_code    = t.store_code
 WHERE  t.completed_at >= @from AND t.completed_at < @to;
 ```
 
-Compare `rows_this_month` with the same day last month, not with last month's total, or every early-month run will look red.
+During the month, compare `rows_in_month` with the same day last month, not with last month's total, or every early run will look red. In the first seven days the query covers the whole closed month, so compare it with the full month before.
 
 ### The lookup register
 

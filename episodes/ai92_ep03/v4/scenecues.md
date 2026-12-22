@@ -47,7 +47,7 @@ Then what broke in rehearsal, the kill switch, and the results.
 [[CW chapter_wipe | id=S06 | chapter=2 | part=2 | text="The six o'clock problem" | hold=0.6 | sfx=whoosh]]
 [[PH broll | id=S07 | layout=photo_full | text="DEMO Transit" | broll="Bus depot at dawn, vehicles in rows, headlights on, no fleet logos or plates" | kw="bus depot dawn; vehicle depot early morning" | src="Pexels or Pixabay video" | motion="slow push along the rows" | lower_third="Synthetic example" | family=photo | fallback="Drawn illustration in episode style: DEMO Transit"]]
 **ADA:** Meet DEMO Transit. Four depots, sixty stations, around three hundred vehicles, and about fifteen thousand assets on Maximo Application Suite nine point two.
-[[T08 metric | id=S08 | layout=metric_cards | text="Every shift, before the first departure" | motion="counters: 55 minutes; 7 overnight defects; 2 screens" | beats=0.8;2.0;3.2 | sfx=tick | family=drawn]]
+[[T08 metric | id=S08 | layout=metric_cards | text="Every shift, before the first departure" | motion="counters: 55 minutes; 8 overnight defects; 2 screens" | beats=0.8;2.0;3.2 | sfx=tick | family=drawn]]
 Every shift, each depot supervisor spends the first hour on the same routine.
 [[+ step=2 | motion="defect counter ticks"]]
 Read the defects drivers reported overnight in a separate defect tool. Match each one to open work in Maximo, by fleet number, by hand, while the phone rings.
@@ -165,10 +165,10 @@ Passing the pack is the release criterion. A single failure stops the pilot unti
 ## 5. One morning with the agent
 
 [[CW chapter_wipe | id=S23 | chapter=5 | part=4 | text="One morning with the agent" | hold=0.6 | sfx=whoosh]]
-[[T14 timeline | id=S24 | layout=timeline_clock | text="Depot one, 06:00" | steps="06:00 ask; 06:01 seven defects; 06:02 three covered; 06:03 four drafts, one refused; 06:05 approved" | motion="clock hand sweeps; each minute drops a card" | beats=1.0;2.5;4.0;5.5;7.0 | family=drawn]]
+[[T14 timeline | id=S24 | layout=timeline_clock | text="Depot one, 06:00" | steps="06:00 ask; 06:01 eight defects; 06:02 three covered; 06:03 one refused, 06:04 four drafts; 06:05 approved" | motion="clock hand sweeps; each minute drops a card" | beats=1.0;2.5;4.0;5.5;7.0 | family=drawn]]
 **ADA:** Here's one synthetic morning. Six o'clock at depot one. The supervisor types one request: show last night's defects, match them to open work, and draft whatever isn't covered.
-[[+ step=2 | motion="06:01 card: 7 defects"]]
-The agent lists seven defects.
+[[+ step=2 | motion="06:01 card: 8 defects"]]
+The agent lists eight defects.
 [[+ step=3 | motion="06:02 card: 3 covered"]]
 Open work already covers three of them.
 [[PH photo | id=S25 | layout=photo_split | text="Bus 214: door actuator" | photo="Close-up of a bus door mechanism with the panel open, no logos" | kw="bus door mechanism close up; vehicle door actuator" | src="Pexels or Unsplash" | motion="Ken Burns 100 to 107%" | lower_third="Synthetic example" | family=photo | fallback="Drawn illustration in episode style: Bus 214: door actuator"]]
@@ -210,7 +210,7 @@ Without the pack, every morning list would have been slightly off, and nobody wo
 [[PH photo | id=S32 | layout=photo_frame | text="Break three: the reflex" | photo="Thumb pressing a large green button on a console, motion blur" | kw="pressing green button; thumb button close up" | src="Pexels or Unsplash" | motion="Ken Burns with a quick repeated push-in" | family=photo | fallback="Drawn illustration in episode style: Break three: the reflex"]]
 Third, the one from the opening. For two weeks, one supervisor cleared every draft in a few seconds, and the acceptance rate looked superb.
 [[T07 comparison | id=S33 | layout=compare_merge | text="Draft screen, before and after" | cols="Before; After" | rows="Fleet number only / Fleet number, description, last three jobs; Approve all / Batches of five; No timer / Median approval time on the weekly report" | motion="left fades; right builds" | beats=1.0;2.5;4.0 | family=slide]]
-Then a spot check turned up two work orders raised against the wrong bus, because a driver had mistyped the fleet number.
+Then a spot check turned up two approved drafts for the wrong bus, because a driver had mistyped the fleet number.
 [[+ step=2 | motion="after column row 1"]]
 Drafts now show the vehicle description and its recent history, not just a number.
 [[+ step=3 | motion="rows 2-3"]]
@@ -223,8 +223,8 @@ Over-trust is a design problem. The cure is a draft that shows enough to make so
 ## 7. The kill switch
 
 [[CW chapter_wipe | id=S35 | chapter=7 | part=6 | text="The kill switch" | hold=0.6 | sfx=whoosh]]
-[[T04 architecture | id=S36 | layout=arch_map | text="Three ways to stop, fastest first" | steps="Unpublish the write tools in Manage; Remove users from the pilot group; Revoke the host's tokens at the edge" | motion="three switches draw on a panel; each flips with a timer showing how long the stop takes" | beats=1.0;2.5;4.0 | family=drawn]]
-**ADA:** Every pilot needs a kill switch you've actually tested. DEMO Transit has three, fastest first.
+[[T04 architecture | id=S36 | layout=arch_map | text="Three ways to stop, slowest first" | steps="Unpublish the write tools in Manage; Remove users from the pilot group; Block the host's route at the network edge" | motion="three switches draw on a panel; each flips with a timer showing how long the stop takes" | beats=1.0;2.5;4.0 | family=drawn]]
+**ADA:** Every pilot needs a kill switch you've actually tested. DEMO Transit has three, slowest first.
 [[+ step=2 | motion="switch 1 flips"]]
 Unpublish the write tools. Remember the server picks up the change within about ten minutes, so restart the pod if you need it now.
 [[+ step=3 | motion="switch 2 flips"]]
@@ -308,7 +308,7 @@ The full pilot plan, with the test pack and the runbook, is on the Sky Tecks web
 ```yaml
 data:
   S08:
-    counters: [{label: "minutes of triage per shift", value: 55}, {label: "overnight defects (typical)", value: 7}, {label: "screens", value: 2}]
+    counters: [{label: "minutes of triage per shift", value: 55}, {label: "overnight defects (typical)", value: 8}, {label: "screens", value: 2}]
     tag: "Synthetic example"
   S15:
     columns: ["Safety lead", "IT security", "Maximo owner", "AI platform team"]
@@ -322,7 +322,8 @@ data:
       -- Work orders created by pilot users in the week (DB2 form)
       SELECT w.wonum, w.siteid, w.reportedby, w.reportdate
       FROM   workorder w
-      WHERE  w.reportedby IN (SELECT userid FROM groupuser WHERE groupname = 'AIPILOT')
+      WHERE  EXISTS (SELECT 1 FROM maxuser m JOIN groupuser g ON g.userid = m.userid
+                     WHERE g.groupname = 'AIPILOT' AND w.reportedby IN (m.personid, m.userid))
       AND    w.reportdate >= CURRENT TIMESTAMP - 7 DAYS;
       -- join to host approval log on user, wonum, time +/- 5 s
   S30:

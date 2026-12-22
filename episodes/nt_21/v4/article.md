@@ -74,7 +74,7 @@ A BIRT design (`.rptdesign`) is XML, so a small script can read every design fil
 | Database-specific SQL (DB2 or ORACLE dialect) | Medium |
 | Simple list on one object | Low |
 
-Move SQL out of reports and into **views on a replica**, owned by the database team, so DB2 or ORACLE dialect doesn't follow you into the Microsoft world.
+Move SQL out of reports and into **views on a replica**, owned by the database team (created on the primary if the replica is a read-only standby), so DB2 or ORACLE dialect doesn't follow you into the Microsoft world.
 
 ### Synthetic inventory (90 custom reports)
 
@@ -180,7 +180,7 @@ Reading replica views keeps month-end load off production. In a synthetic exampl
 | Security | User's site restrictions inherited | Mapping table (login, site) applied as a dataset filter on the signed-in user |
 | Layout | A4 landscape, grouped by supervisor | Paginated report, same grouping, with the as-of time in the footer |
 | Launch | From the list toolbar | Link on the work order list and from the Operational Dashboard external content card |
-| Delivery | On demand | On demand, plus a Monday 07:00 subscription per supervisor |
+| Delivery | On demand | On demand, plus a Monday 07:00 subscription that each supervisor creates for themselves. Don't have an administrator create it for them: a subscription can run with its creator's access and send the administrator's sites. Test with a one-site user |
 | Test | — | Same parameters, same day. Totals and row lists compared. Personas: one-site supervisor, regional manager |
 | Sign-off | — | Business owner signs the comparison. BIRT original archived |
 

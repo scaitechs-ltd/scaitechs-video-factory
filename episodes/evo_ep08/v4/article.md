@@ -62,7 +62,7 @@ MRI Evolution (hosted)
    → agreed read-only extract / reporting copy
    → staging database (owner named; alert on failed load)
        · codes resolved to names
-       · every timestamp converted to UK local time, once
+       · every timestamp converted once: UK time to show, UTC to compare
    → Power BI semantic model (scheduled refresh)
    → Power BI app (viewers) → phone
 ```
@@ -84,12 +84,12 @@ Two-hourly data is fine for planning a day and wrong for emergencies, so every p
 
 | Table | Grain | Key columns |
 |---|---|---|
-| Jobs (fact) | One row per job (93,366 in the synthetic year) | JobID, EngineerID, SiteID, AssetID, DateKey, Priority, IsOpen, IsReactive, TargetDate, AttendTarget, AttendMet, HasFollowOn, HasRepeat14d |
+| Jobs (fact) | One row per job (93,366 in the synthetic year) | JobID, EngineerID, SiteID, AssetID, DateKey, Priority, IsOpen, IsReactive, TargetDate (UK date), AttendTarget and NextTarget (UK time, to show), AttendTargetUtc and NextTargetUtc (to compare), AttendMet, HasFollowOn, HasRepeat14d |
 | Engineers | One row per person | EngineerID, Email (sign-in name), Name, SupervisorEmail, Team |
 | Sites | One row per site/room | SiteID, Site, Building, Room, Address |
 | Assets | One row per asset | AssetID, Description, Class |
 | Calendar | One row per day, weeks start Monday | DateKey, Date, WeekStart, Month |
-| RefreshStamp | One row | RefreshedAt (local time) |
+| RefreshStamp | One row | RefreshedAt (UK time, for the banner), RefreshedAtUtc (for the age check) |
 | TeamSummary | One row per team per week | Team, Week, ResponsePct, FTFPct |
 
 Relationships run one way, from each dimension to Jobs. Avoid bidirectional filters: they make security rules leak in surprising ways and slow pages down for no obvious reason. Mark Calendar as a date table.
@@ -101,19 +101,34 @@ Before writing any measure, create eleven synthetic jobs frozen at 12:00 on a We
 ## 5. Measures, checked by hand
 
 ```dax
+UK Today =                            -- today's date in the UK, wherever the report runs
+VAR U = UTCNOW ()
+VAR Mar31 = DATE ( YEAR ( U ), 3, 31 )
+VAR Oct31 = DATE ( YEAR ( U ), 10, 31 )
+VAR BstStart = Mar31 - ( WEEKDAY ( Mar31, 1 ) - 1 ) + TIME ( 1, 0, 0 )   -- last Sunday in March, 01:00 UTC
+VAR BstEnd   = Oct31 - ( WEEKDAY ( Oct31, 1 ) - 1 ) + TIME ( 1, 0, 0 )   -- last Sunday in October, 01:00 UTC
+VAR UkNow = U + TIME ( IF ( U >= BstStart && U < BstEnd, 1, 0 ), 0, 0 )
+RETURN
+    DATE ( YEAR ( UkNow ), MONTH ( UkNow ), DAY ( UkNow ) )
+
 Overdue =
+VAR UkToday = [UK Today]
+RETURN
 CALCULATE (
     COUNTROWS ( Jobs ),
     Jobs[IsOpen] = TRUE (),
-    Jobs[TargetDate] < TODAY (),
+    Jobs[TargetDate] < UkToday,
+    NOT ISBLANK ( Jobs[TargetDate] ), -- a blank date would otherwise count as late
     REMOVEFILTERS ( 'Calendar' )      -- late is late, whatever week the page shows
 )
 
 Response Compliance % =
 VAR Due =
-    CALCULATE ( COUNTROWS ( Jobs ), Jobs[AttendTarget] <= NOW () )
+    CALCULATE ( COUNTROWS ( Jobs ), Jobs[AttendTargetUtc] <= UTCNOW (),
+                NOT ISBLANK ( Jobs[AttendTargetUtc] ) )
 VAR Met =
-    CALCULATE ( COUNTROWS ( Jobs ), Jobs[AttendTarget] <= NOW (), Jobs[AttendMet] = TRUE () )
+    CALCULATE ( COUNTROWS ( Jobs ), Jobs[AttendTargetUtc] <= UTCNOW (),
+                NOT ISBLANK ( Jobs[AttendTargetUtc] ), Jobs[AttendMet] = TRUE () )
 RETURN
     DIVIDE ( Met, Due )
 
@@ -130,8 +145,8 @@ Breach Watch =
 CALCULATE (
     COUNTROWS ( Jobs ),
     Jobs[IsOpen] = TRUE (),
-    Jobs[NextTarget] >= NOW (),
-    Jobs[NextTarget] < NOW () + TIME ( 2, 0, 0 )
+    Jobs[NextTargetUtc] >= UTCNOW (),
+    Jobs[NextTargetUtc] < UTCNOW () + TIME ( 2, 0, 0 )
 )
 ```
 
@@ -159,7 +174,23 @@ The Power BI service evaluates `TODAY()` and `NOW()` in UTC. During British Summ
 
 **Synthetic example.** Over a year, the management report showed response compliance of 42,169 ÷ 46,683 = **90.33%**; the first dashboard showed 42,127 ÷ 46,683 = **90.24%**. The 42-job gap was jobs with targets in the last hour of summer evenings.
 
-Fix: convert every timestamp to UK local time once, in staging, and compare against a local "now" (for example a RefreshStamp column or a converted `UTCNOW()`); then test at midnight and on both clock-change weekends.
+Fix: convert every timestamp once, in staging, and compare like with like. Two rules cover every measure above:
+
+- **Dates compare with a UK date.** Overdue uses `[UK Today]`, never `TODAY()`.
+- **Times and durations compare UTC with UTC.** Response compliance and breach watch use the UTC columns and `UTCNOW()`. "The next two hours" worked out on UK wall-clock times is wrong twice a year: in March it misses a job 90 minutes away, because the clock jumps an hour; in October it includes one that is two and a half hours away.
+
+`UTCNOW()` gives the same answer in Desktop and in the service, so the measures can be tested at your desk. Check `[UK Today]` against these moments at midnight and on both clock-change weekends:
+
+| UTC clock | UK clock | `[UK Today]` |
+|---|---|---|
+| Sat 27 March 2027, 23:35 | 23:35 GMT | 27 March |
+| Sun 28 March 2027, 01:00 | 02:00 BST (clocks have gone forward) | 28 March |
+| Sun 28 March 2027, 23:35 | 00:35 BST on Monday | 29 March |
+| Sat 30 October 2027, 23:35 | 00:35 BST on Sunday | 31 October |
+| Sun 31 October 2027, 01:00 | 01:00 GMT (clocks have gone back) | 31 October |
+| Sun 31 October 2027, 23:35 | 23:35 GMT | 31 October |
+
+Ask which clock your source stores. If it keeps UK time only, the hour from 01:00 to 02:00 on the October night happens twice and cannot be told apart afterwards; agree a rule for it and write it in the measure dictionary.
 
 ## 6. Row-level security, tested as two people
 
@@ -169,9 +200,12 @@ Fix: convert every timestamp to UK local time once, in staging, and compare agai
 |---|---|---|
 | Engineer | Engineers | `[Email] = USERPRINCIPALNAME ()` |
 | Supervisor | Engineers | `[SupervisorEmail] = USERPRINCIPALNAME ()` |
-| Team | TeamSummary | `[Team] = LOOKUPVALUE ( Engineers[Team], Engineers[Email], USERPRINCIPALNAME () )` |
+| Engineer (same role, second table) | TeamSummary | `[Team] = LOOKUPVALUE ( Engineers[Team], Engineers[Email], USERPRINCIPALNAME () )` |
+| Supervisor (same role, second table) | TeamSummary | `[Team] IN CALCULATETABLE ( VALUES ( Engineers[Team] ), Engineers[SupervisorEmail] = USERPRINCIPALNAME () )` |
 
-**Test with "view as role" before anyone gets access.** Engineer seven should see one open job; their supervisor should see five open jobs across the team.
+**Two roles, not three.** Roles are additive: someone in two roles sees everything either role allows. A separate Team role that filtered only TeamSummary would leave Engineers and Jobs unfiltered, so its members would see every job; and an Engineer role with no TeamSummary filter would show every team's results. Keep both filters inside each role.
+
+**Test with "view as role" before anyone gets access.** Engineer seven should see one open job; their supervisor should see five open jobs across the team; and each should see only their own team in TeamSummary.
 
 **RLS applies to viewers only.** Workspace Admins, Members and Contributors can see all data. In a synthetic case, a team added all 43 users as workspace members "to make access easier", and every engineer could read every colleague's figures. Publish through a Power BI app, give users the Viewer role, and keep the workspace for the few people who build and maintain the report.
 
@@ -274,7 +308,9 @@ Rerun the expected-results tab after every release. It takes minutes, and it is 
 - MRI Evolution G-Cloud 15 service definition (SSRS and dashboard tool; SQL SERVER database): https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/709203/231765895062207-service-definition-document-2026-01-27-1906.pdf
 - Microsoft Learn, Data refresh in Power BI (refresh limits): https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data
 - Microsoft Learn, Row-level security with Power BI: https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security
-- Microsoft Learn, Optimise a report for the Power BI mobile apps (mobile layout): https://learn.microsoft.com/en-us/power-bi/create-reports/power-bi-create-mobile-optimized-report-about
+- Microsoft Learn, NOW function (UTC in the Power BI service): https://learn.microsoft.com/en-us/dax/now-function-dax
+- Microsoft Learn, RLS guidance (roles are additive): https://learn.microsoft.com/en-us/power-bi/guidance/rls-guidance
+- Microsoft Learn, best practices for mobile-optimised Power BI reports: https://learn.microsoft.com/en-us/power-bi/create-reports/power-bi-create-mobile-optimized-report-best-practices
 
 ## Disclaimer
 

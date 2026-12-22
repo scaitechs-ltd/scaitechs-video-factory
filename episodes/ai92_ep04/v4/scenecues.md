@@ -158,12 +158,12 @@ and IBM's own limited-use licence for it is part of the cost.
 Bring-your-own-model belongs on the other side of the MCP server, as an external agent.
 [[T08 metric | id=S24 | layout=metric_cards | text="The minimum, added up" | motion="counters: 9 nodes; 48 vCPU; 288 GB memory" | beats=0.8;2.0;3.2 | sfx=tick | family=drawn]]
 Add that up and the minimum is nine nodes, forty-eight virtual CPUs and around two hundred and ninety gigabytes of memory, before your first user.
-[[T13 checklist | id=S25 | layout=check_list | text="Deployment rules" | items="One tenant ID per environment; Don't mix SaaS AI Service with on-prem watsonx.ai; AppPoints only with matching deployment models; Three system properties in Manage" | motion="items tick; property names type beside the last item" | sfx=tick | family=slide]]
+[[T13 checklist | id=S25 | layout=check_list | text="Deployment rules" | items="One tenant ID per environment; On-prem AI Service with hosted watsonx.ai: billed separately; AppPoints only with matching deployment models; Three system properties in Manage" | motion="items tick; property names type beside the last item" | sfx=tick | family=slide]]
 Then four rules from the documentation.
 [[+ step=1 | motion="item 1 ticks"]]
 Each environment needs its own tenant: development, test and production.
 [[+ step=2 | motion="item 2 ticks"]]
-The service-hosted AI Service can't be mixed with on-premises watsonx, and the reverse isn't allowed either.
+An on-premises AI Service can use watsonx as a service, but you pay for that watsonx separately.
 [[+ step=3 | motion="item 3 ticks"]]
 AppPoints apply only when both use the same deployment model.
 [[+ step=4 | motion="three property names type: mxe.int.aibrokerapiurl, apikey, tenantid"]]
@@ -182,10 +182,10 @@ Add the three properties to your refresh runbook, next to the email and integrat
 [[CW chapter_wipe | id=S26b | chapter=5B | part=4 | text="Service or self-managed?" | hold=0.6 | sfx=whoosh]]
 [[PH broll | id=S26c | layout=photo_band | text="Who runs the engine room?" | broll="Wide shot of a data centre hall, slow dolly, blue light, no logos" | kw="data centre hall dolly; server hall blue light" | src="Pexels or Pixabay video" | motion="slow dolly" | family=photo | fallback="Drawn illustration in episode style: Who runs the engine room?"]]
 **ADA:** That list leads to a real decision. Run the AI Service yourself, or use IBM's hosted service.
-[[T07 comparison | id=S26d | layout=compare_merge | text="Hosted vs self-managed" | cols="Hosted AI Service; Self-managed" | rows="Nine nodes / Not yours; Feature channel / Can use preview features directly / Non-production preview only; Mixing / Can't use on-prem watsonx.ai / Can't use watsonx.ai as a service; Data location / Contract question / Your cluster" | motion="rows build; the mixing row gets a red divider" | beats=1.0;2.5;4.0 | family=slide]]
+[[T07 comparison | id=S26d | layout=compare_merge | text="Hosted vs self-managed" | cols="Hosted AI Service; Self-managed" | rows="Nine nodes / Not yours; Feature channel / Can use preview features directly / Non-production preview only; watsonx.ai / Hosted (ask IBM about on-prem) / On-prem, or hosted and billed separately; Data location / Contract question / Your cluster only if watsonx.ai is on-prem too" | motion="rows build; the watsonx.ai row gets an amber highlight" | beats=1.0;2.5;4.0 | family=slide]]
 Hosted removes the nine nodes, and the documentation lets it use feature-channel capabilities directly.
-[[+ step=2 | motion="mixing row"]]
-Self-managed keeps data processing in your own cluster, but you can't mix and match: a hosted AI Service can't use your on-premises watsonx, and the reverse isn't supported.
+[[+ step=2 | motion="watsonx.ai row"]]
+Self-managed keeps data processing in your own cluster only if watsonx is on premises too. Pair it with watsonx as a service, and the text leaves your cluster and watsonx is billed separately.
 [[+ step=3 | motion="data location row"]]
 For many estates, the deciding question isn't cost. It's where work-order text is allowed to be processed. Answer that with your data protection lead first, and the architecture usually follows.
 

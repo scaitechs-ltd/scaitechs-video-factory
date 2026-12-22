@@ -68,7 +68,7 @@ Hold a **weekly mobilisation board** from week 1 to week 13 with a one-page stat
 
 Under the UK's TUPE rules, the outgoing employer must give the incoming employer **employee liability information at least 28 days before the transfer date**. That information is personal data and belongs with HR, under the data terms, not in mobilisation spreadsheets.
 
-What the CAFM or EAM system needs from the people side is narrower:
+What the CAFM or EAM system needs from the people side is different:
 
 | Data | Why the system needs it | Source |
 |---|---|---|
@@ -125,7 +125,7 @@ Owner (receiving side): data lead. Complete = all mandatory columns >= 95%.
 5. **Statutory items due in the next 90 days with no last-done evidence.** Run this one first.
 
 ```sql
--- read-only, staging tables (works on DB2, ORACLE and SQL SERVER)
+-- read-only, staging tables (DB2, ORACLE and SQL SERVER; on SQL SERVER write the parameter as @day0_plus_90)
 SELECT COUNT(*) AS rows_received,
        SUM(CASE WHEN asset_class IS NULL OR location_ref IS NULL
                 THEN 1 ELSE 0 END)            AS missing_mandatory,
@@ -198,7 +198,7 @@ An invented provider mobilises an invented portfolio of **38 buildings**, with s
 | 9 | Register v1 arrives | 9,620 rows. 87% complete. 174 duplicates. 512 orphans |
 | 9 | Statutory profile | 968 items due in 90 days. **47 without evidence**, which go to the board as the top risk |
 | 10–20 | Client compliance team searches | Certificates found for 31 |
-| 12–25 | Early inspections as a precaution | 16 inspected. Evidence gap 47 → 0 |
+| 12–22 | Early inspections as a precaution | 16 inspected. Evidence gap 47 → 0 |
 | 14–22 | Register returned twice with the profile attached | Duplicates and orphans fixed at source |
 | 23 | Register v3 passes the gate | 96% complete |
 | 28 | Open-work rehearsal | Reconciled with 9 exceptions agreed |
@@ -226,7 +226,7 @@ An invented provider mobilises an invented portfolio of **38 buildings**, with s
 
 ## Questions we hear
 
-**"The outgoing provider won't cooperate."** Check what the outgoing contract says about exit data, and ask the client to enforce it. The client usually owns the data, even if the provider hosts it. Ask for the statutory register first, in whatever format exists, because it's the only area with a legal deadline in your first ninety days.
+**"The outgoing provider won't cooperate."** Check what the outgoing contract says about exit data, and ask the client to enforce it. The client usually owns the data, even if the provider hosts it. Ask for the statutory register first, in whatever format exists, because its inspections fall due inside your first ninety days, and missing evidence is a legal exposure from day one.
 
 **"We have no time to survey every asset by Day 60."** Prioritise by risk and record the order. A signed baseline can cover surveyed buildings, with the rest listed and dated. A credible plan with dates beats an incomplete survey presented as complete.
 

@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Pronunciation: SCAITECHS = "Sky Tecks" (written as spoken below); DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server") by the TTS lexicon. Read at about 150 words a minute. Text is identical to the spoken lines in scenecues.md (generated from it).
 
-Spoken words: 1826. Estimated runtime at 150 wpm: 12:10 plus a 20 s end card.
+Spoken words: 1840. Estimated runtime at 150 wpm: 12:16 plus a 20 s end card.
 
 ## Part 1 (142 words, about 0.9 min)
 
@@ -30,7 +30,7 @@ Then the data the assistant will put in front of your technicians,
 
 and finally a three-stage rollout with a test pack you can copy.
 
-## Part 2 (513 words, about 3.4 min)
+## Part 2 (527 words, about 3.5 min)
 
 ### From answering to acting
 
@@ -60,7 +60,7 @@ They run through the Maximo MCP server, which gets its own video next.
 
 That's a different category of software, and it deserves the controls you'd give any integration.
 
-Three limits worth knowing before your first demo. Inventory, items, requisitions and purchase orders aren't in the default set of objects,
+Three limits worth knowing before your first demo. A third-party tracker reports that inventory, items, requisitions and purchase orders aren't in the default set of objects,
 
 so the first "do we have this part?" question gets a blank answer
 
@@ -90,7 +90,7 @@ The agent queries under the technician's rights,
 
 summarises condition, and shows three drafts.
 
-Nothing is created until the technician confirms. Then the records go through Maximo's own APIs, under the technician's name.
+In this design, nothing is created until the technician confirms, so test that yours really asks. Then the records go through Maximo's own APIs, under the technician's name.
 
 Here's the sentence to take into every design meeting. The agent has no rights of its own.
 

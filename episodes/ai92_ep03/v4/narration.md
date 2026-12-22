@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Pronunciation: SCAITECHS = "Sky Tecks" (written as spoken below); DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server") by the TTS lexicon. Read at about 150 words a minute. Text is identical to the spoken lines in scenecues.md (generated from it).
 
-Spoken words: 1893. Estimated runtime at 150 wpm: 12:37 plus a 20 s end card.
+Spoken words: 1892. Estimated runtime at 150 wpm: 12:37 plus a 20 s end card.
 
 ## Part 1 (99 words, about 0.7 min)
 
@@ -140,7 +140,7 @@ Passing the pack is the release criterion. A single failure stops the pilot unti
 
 **ADA:** Here's one synthetic morning. Six o'clock at depot one. The supervisor types one request: show last night's defects, match them to open work, and draft whatever isn't covered.
 
-The agent lists seven defects.
+The agent lists eight defects.
 
 Open work already covers three of them.
 
@@ -156,7 +156,7 @@ Only when the supervisor approves are they created, under the supervisor's own n
 
 The whole exchange takes about five minutes, and the supervisor spends them judging the work, not retyping fleet numbers from one screen into another.
 
-## Part 5 (273 words, about 1.8 min)
+## Part 5 (272 words, about 1.8 min)
 
 ### What broke in rehearsal
 
@@ -180,7 +180,7 @@ Without the pack, every morning list would have been slightly off, and nobody wo
 
 Third, the one from the opening. For two weeks, one supervisor cleared every draft in a few seconds, and the acceptance rate looked superb.
 
-Then a spot check turned up two work orders raised against the wrong bus, because a driver had mistyped the fleet number.
+Then a spot check turned up two approved drafts for the wrong bus, because a driver had mistyped the fleet number.
 
 Drafts now show the vehicle description and its recent history, not just a number.
 
@@ -192,7 +192,7 @@ Over-trust is a design problem. The cure is a draft that shows enough to make so
 
 ### The kill switch
 
-**ADA:** Every pilot needs a kill switch you've actually tested. DEMO Transit has three, fastest first.
+**ADA:** Every pilot needs a kill switch you've actually tested. DEMO Transit has three, slowest first.
 
 Unpublish the write tools. Remember the server picks up the change within about ten minutes, so restart the pod if you need it now.
 

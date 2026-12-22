@@ -30,7 +30,7 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 ## Part 2  (271 words, about 1.8 min)
 
 ### 2. Level two: scale and priority
-**Ada:** Level two confirms the change came from the integration user, then runs one filtered query in the application: assets that user changed in last night's load window. About six hundred moved, across thirty-eight properties. No database access needed: just the asset list, filtered by who changed it and when.
+**Ada:** Level two confirms the change came from the integration user, then filters the asset list in the application: assets that user changed in last night's load window. It compares their locations with the last asset export. About six hundred had moved, across thirty-eight properties. No database access needed.
 **Ada:** Then level two looks downstream. Preventive maintenance had already generated next week's work orders against the wrong properties.
 **Ada:** So the priority goes up to P2, with the reason on the ticket: a systematic location change by the nightly load, about six hundred assets, future work orders affected, and the load runs again tonight.
 **Ada:** Changing a priority isn't a triage failure. Changing it silently is.

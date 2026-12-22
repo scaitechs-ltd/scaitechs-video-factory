@@ -194,10 +194,10 @@ A falling number of repeat incidents is the clearest single sign that support is
 Say Levels 2 and 3 resolve 1,000 tickets a month, and 18 per cent of them (the benchmark average) could have been resolved at Level 1.
 
 - Tickets that went too high: 1,000 × 18% = 180.
-- Benchmark cost difference per ticket: $69 − $22 = $47.
-- Monthly waste: 180 × $47 = $8,460, before counting the user's waiting time.
+- Avoidable benchmark cost per ticket: $69 at the Level 2 rate. The desk's $22 is spent either way, because costs are additive.
+- Monthly waste: 180 × $69 = $12,420, before counting the user's waiting time.
 
-Bringing that 18 per cent down to the top-quartile 10 per cent would save 80 tickets × $47 = $3,760 a month. The mechanism is the knowledge loop: every root cause note becomes a knowledge article, the desk uses it, and the next ticket like it stops at Level 1.
+Bringing that 18 per cent down to the top-quartile 10 per cent would save 80 tickets × $69 = $5,520 a month. The mechanism is the knowledge loop: every root cause note becomes a knowledge article, the desk uses it, and the next ticket like it stops at Level 1.
 
 ### Copy-ready ticket templates
 
@@ -252,7 +252,7 @@ Pull the last ten tickets that reached Level 3. For each one, ask: could Level 1
 
 ## Downloadable template idea
 
-**Support model starter kit (one workbook):** a ticket-type routing sheet (question, incident, data problem, change request, each with its route), the escalation-trigger card, the priority table with your own examples, the five-control data-fix form above, and a monthly tab that calculates the four measures and the shift-left value from ticket counts (tickets resolved above Level 1 × share that Level 1 could have resolved × cost difference).
+**Support model starter kit (one workbook):** a ticket-type routing sheet (question, incident, data problem, change request, each with its route), the escalation-trigger card, the priority table with your own examples, the five-control data-fix form above, and a monthly tab that calculates the four measures and the shift-left value from ticket counts (tickets resolved above Level 1 × share that Level 1 could have resolved × cost of the extra handling).
 
 ## Diagrams for the illustrator
 

@@ -70,7 +70,7 @@ Written forms are shown (captions); the SSML step speaks them (DB2 as 'D B two',
 
 ### 6. Reconcile, then release
 **Ada:** Before touching anything, the head of property confirmed the target for escape-route checks in writing. That gave level three the authority to change a lookup behind a board measure.
-**Ada:** The lookup was updated, a refresh was run on demand, and the measure read ninety-four point one per cent: four thousand and ninety-five out of four thousand three hundred and fifty.
+**Ada:** The lookup was updated, the extract was run again to pick up the late approvals, the model was refreshed, and the measure read ninety-four point one per cent: four thousand and ninety-five out of four thousand three hundred and fifty.
 **Ada:** But it still wasn't released.
 **Ada:** First came three checks. A: a direct count from the reporting store. B: the Power BI measure after the refresh. C: the old categories compared with their usual behaviour. A and B matched exactly, C showed nothing else had moved, and the no-target count was zero. Why three? A and B prove the model matches the source. C proves the fix didn't move anything it shouldn't have.
 **Ada:** The pack went out at three, with a correction note of five plain sentences. The figure was corrected. A new task category hadn't been added to the report's target table. It now has the agreed target. All figures are reconciled with the source system. And a check has been added so it can't recur unnoticed. The note names no person and blames no system.

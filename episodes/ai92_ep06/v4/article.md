@@ -57,22 +57,30 @@ SELECT CASE WHEN p.route IS NOT NULL THEN 'ROUTE'
             ELSE 'LOCATION' END AS pm_on,
        COUNT(*) AS active_pms
 FROM   pm p
-LEFT JOIN asset a ON a.assetnum = p.assetnum AND a.siteid = p.siteid
+LEFT JOIN asset a     ON a.assetnum = p.assetnum AND a.siteid = p.siteid
+LEFT JOIN locations l ON l.location = p.location AND l.siteid = p.siteid
 WHERE  p.status = 'ACTIVE'
-AND    a.classstructureid IN (SELECT classstructureid FROM classancestor
-                              WHERE ancestorclassid = 'PUMP')   -- pilot class
+AND   (COALESCE(a.classstructureid, l.classstructureid) IN
+         (SELECT classstructureid FROM classancestor
+          WHERE ancestorclassid = 'PUMP')                       -- pilot class
+   OR  EXISTS (SELECT 1 FROM route_stop rs
+               JOIN asset ra ON ra.assetnum = rs.assetnum AND ra.siteid = rs.siteid
+               WHERE rs.route = p.route AND rs.siteid = p.siteid
+               AND   ra.classstructureid IN
+                       (SELECT classstructureid FROM classancestor
+                        WHERE ancestorclassid = 'PUMP')))
 GROUP BY CASE WHEN p.route IS NOT NULL THEN 'ROUTE'
               WHEN p.assetnum IS NOT NULL THEN 'ASSET'
               ELSE 'LOCATION' END;
--- For location PMs, join LOCATIONS on p.location instead of ASSET.
+-- Route stops that name only a location: join LOCATIONS inside the EXISTS as well.
 
--- 2. Distinct job plans used by the class
+-- 2. Distinct job plans used by the class (asset PMs; for location and route PMs, reuse the filter from query 1)
 SELECT COUNT(DISTINCT p.jpnum) AS job_plans
 FROM   pm p JOIN asset a ON a.assetnum = p.assetnum AND a.siteid = p.siteid
 WHERE  p.status = 'ACTIVE'
 AND    a.classstructureid IN (SELECT classstructureid FROM classancestor WHERE ancestorclassid = 'PUMP');
 
--- 3. Active PMs that generated no work order in 2 years (DB2)
+-- 3. Active PMs that generated no work order in 2 years (DB2; whole estate: add the class filter from query 1)
 SELECT p.siteid, p.pmnum, p.description
 FROM   pm p
 WHERE  p.status = 'ACTIVE'

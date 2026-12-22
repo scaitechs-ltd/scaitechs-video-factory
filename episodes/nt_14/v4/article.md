@@ -146,6 +146,7 @@ Synthetic month: headline PPM compliance **91%**. Inside it:
 |---|---|
 | Statutory | 97%, **3 tasks overdue** |
 | Mandatory | 94% |
+| Optimal | 90% |
 | Discretionary | 88% |
 | Evidence complete (all compulsory answers and documents present) | 84% |
 
@@ -200,7 +201,7 @@ A synthetic plan review, done the way an auditor would on a first visit, two wee
 | Peak weeks | Planned hours per week against available hours | 3 weeks above 120% | Start weeks staggered across the quarter |
 | Next due in the past | Next due earlier than Go-Live | 96 | Last completed dates corrected from the old system |
 
-The review took two days with a reporting copy. It avoided a first week with 96 overdue statutory tasks and a planner showing work for 180 assets that no longer existed.
+The review took two days with a reporting copy. It avoided a first week with 96 overdue tasks and 57 duplicated regimes, and it took 180 decommissioned assets off the register.
 
 ## Questions we hear
 
@@ -266,7 +267,7 @@ Put the second result directly under the headline in the monthly pack, and flag 
 3. **Family collapse.** A stacked bar of 19 visits collapses to 12, with four alignment ticks (asset, family, contract, week).
 4. **Controller.** A family block where a late controller pulls all members along, beside a family without a controller that stays frozen.
 5. **Fire panel actions.** One task with 20 detector rows and a lock on "complete".
-6. **Compliance split.** A headline of 91% opening into four lines, with three red statutory cells and a suspension list underneath.
+6. **Compliance split.** A headline of 91% opening into five lines, with three red statutory cells and a suspension list underneath.
 
 ---
 

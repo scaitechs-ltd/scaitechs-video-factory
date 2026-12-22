@@ -142,7 +142,7 @@ Strong (simulated; not IBM's tool names):
 }
 ```
 
-The enum in the schema does more than the sentence does: the host rejects other values before Maximo sees them. Define the words people use ("open", "overdue") in the description. Otherwise the model invents its own meaning, and that meaning can change after a model update.
+The enum in the schema does more than the sentence does: the server can reject other values before they reach a Maximo record. Test that yours does. Define the words people use ("open", "overdue") in the description. Otherwise the model invents its own meaning, and that meaning can change after a model update.
 
 ### Scripts and workflows as tools
 
@@ -195,14 +195,15 @@ Maximo side (works on DB2, ORACLE and SQL SERVER; adjust the date filter per eng
 -- Status changes made by pilot users in the last 7 days (DB2 date form)
 SELECT s.wonum, s.siteid, s.status, s.changeby, s.changedate
 FROM   wostatus s
-WHERE  s.changeby IN (SELECT userid FROM groupuser WHERE groupname = 'AIPILOT')
+WHERE  EXISTS (SELECT 1 FROM maxuser m JOIN groupuser g ON g.userid = m.userid
+               WHERE g.groupname = 'AIPILOT' AND s.changeby IN (m.personid, m.userid))
 AND    s.changedate >= CURRENT TIMESTAMP - 7 DAYS
 ORDER BY s.changedate;
 -- ORACLE: s.changedate >= SYSTIMESTAMP - INTERVAL '7' DAY
 -- SQL SERVER: s.changedate >= DATEADD(day, -7, SYSDATETIME())
 ```
 
-Export the host's approval log for the same window. Match on user, work order and a time tolerance of a few seconds. Report the unmatched Maximo rows to the agent's owner.
+Export the host's approval log for the same window. Match on user, work order and a time tolerance of a few seconds. Maximo may record the person ID where the host logs the user ID, so map one to the other through `MAXUSER` first. Report the unmatched Maximo rows to the agent's owner.
 
 ## Still on Maximo 7.6? Start now
 

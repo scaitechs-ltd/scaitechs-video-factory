@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Pronunciation: SCAITECHS = "Sky Tecks" (written as spoken below); DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server") by the TTS lexicon. Read at about 150 words a minute. Text is identical to the spoken lines in scenecues.md (generated from it).
 
-Spoken words: 1848. Estimated runtime at 150 wpm: 12:19 plus a 20 s end card.
+Spoken words: 1854. Estimated runtime at 150 wpm: 12:22 plus a 20 s end card.
 
 ## Part 1 (109 words, about 0.7 min)
 
@@ -110,7 +110,7 @@ Exclude those sites from the pilot, which narrows coverage.
 
 Or accept the gap and document it, so nobody reads a calm summary as a calm asset.
 
-## Part 4 (465 words, about 3.1 min)
+## Part 4 (471 words, about 3.1 min)
 
 ### What you need to run it
 
@@ -138,7 +138,7 @@ Then four rules from the documentation.
 
 Each environment needs its own tenant: development, test and production.
 
-The service-hosted AI Service can't be mixed with on-premises watsonx, and the reverse isn't allowed either.
+An on-premises AI Service can use watsonx as a service, but you pay for that watsonx separately.
 
 AppPoints apply only when both use the same deployment model.
 
@@ -156,7 +156,7 @@ Add the three properties to your refresh runbook, next to the email and integrat
 
 Hosted removes the nine nodes, and the documentation lets it use feature-channel capabilities directly.
 
-Self-managed keeps data processing in your own cluster, but you can't mix and match: a hosted AI Service can't use your on-premises watsonx, and the reverse isn't supported.
+Self-managed keeps data processing in your own cluster only if watsonx is on premises too. Pair it with watsonx as a service, and the text leaves your cluster and watsonx is billed separately.
 
 For many estates, the deciding question isn't cost. It's where work-order text is allowed to be processed. Answer that with your data protection lead first, and the architecture usually follows.
 

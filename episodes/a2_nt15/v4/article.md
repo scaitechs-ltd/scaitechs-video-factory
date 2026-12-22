@@ -27,7 +27,7 @@ The ratios are illustrative, not measured; the direction is what matters. The jo
 
 | Claim heard | Test | Owner | Due | Result (week 4) |
 |---|---|---|---|---|
-| "The data is mostly clean" | Four profile checks on assets and locations | Data analyst | Week 3 | 31% of assets without a location |
+| "The data is mostly clean" | Four profile checks on assets and locations | Data analyst | Week 2 | 31% of assets without a location |
 | "Integrations are simple" | List every connection from the database login records for a month | Technical lead | Week 3 | 9 interfaces found, 3 undocumented |
 | "Go-Live must be in six months" | Trace the date to its source | Programme sponsor | Week 1 | Budget meeting; movable |
 | "Users will love it" | Walk one job end to end with two supervisors | Business analyst | Week 2 | 9 workarounds, one critical spreadsheet |
@@ -53,7 +53,7 @@ Each claim moves from opinion to a number with a date. The board itself is the f
 | Regulatory date | Yes |
 | Budget meeting, financial year, "the board wants it" | A preference: ask what moves it |
 
-Programmes routinely squeeze six months of work into three for a date that turns out to be a preference.
+Programmes can squeeze six months of work into three for a date that turns out to be a preference.
 
 ### Leave the first meeting with five things
 
@@ -66,7 +66,7 @@ Programmes routinely squeeze six months of work into three for a date that turns
 ## 3. Stage 2: ground rules before any data moves (week 1)
 
 1. **Confidentiality agreement** covering the data you'll see.
-2. **Personal data.** Asset registers and work orders hold names, phone numbers and sometimes health and safety details. Under UK GDPR, agree who is controller and who is processor, take only the fields you need (data minimisation) and pseudonymise people in samples: a technician ID works as well as a name for profiling. Record the decision.
+2. **Personal data.** Asset registers and work orders hold names, phone numbers and sometimes health and safety details. Under UK GDPR, establish and record who is controller and who is processor, take only the fields you need (data minimisation) and pseudonymise people in samples: a technician ID works as well as a name for profiling.
 3. **Access:** read-only, named, time-limited, ideally on a copy. Never a shared administrator login.
 
 ### Make the data request specific
@@ -289,8 +289,8 @@ A regional port operator wanted a new maintenance system in six months.
 | Week | Finding |
 |---|---|
 | 1 | The deadline traced to a budget meeting that could move |
-| 2 | The job walk found nine workarounds, including a spreadsheet that really ran planned maintenance |
-| 3 | The profile found 31% of assets without a location; the field sample found 4 of 20 wrong |
+| 2 | The job walk found nine workarounds, including a spreadsheet that really ran planned maintenance; by Friday the profile had found 31% of assets without a location |
+| 3 | The field sample found 4 of 20 wrong |
 | 4 | Score 2.95: "yes, if". Three options presented |
 
 Decision: replace, but over ten months instead of six, with a 12-week field survey first and a £60k cleansing budget that no quote had included. Fourteen risks had owners before delivery began. The hidden spreadsheet was the first data source loaded.
@@ -299,7 +299,7 @@ Decision: replace, but over ten months instead of six, with a 12-week field surv
 
 - Accepting claims as facts.
 - Treating a preferred date as a deadline.
-- Moving personal data before agreeing roles and minimisation.
+- Moving personal data before establishing roles and minimisation.
 - Workshops with managers only.
 - Profiling in the database but never checking in the field.
 - One option presented as "the answer".
@@ -309,7 +309,7 @@ Decision: replace, but over ten months instead of six, with a 12-week field surv
 
 - [ ] Claims board started in week 1
 - [ ] Every date traced to its source
-- [ ] Confidentiality, personal data roles and access agreed before any extract
+- [ ] Confidentiality, personal data roles and access settled before any extract
 - [ ] Specific data request sent
 - [ ] One real job walked end to end; wall photographed
 - [ ] Stakeholder map includes who could stop the change

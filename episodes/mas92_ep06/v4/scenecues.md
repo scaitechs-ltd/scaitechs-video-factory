@@ -68,8 +68,8 @@ For a SQL SERVER or ORACLE estate, the matching RDS service is the natural same 
 Maximo has database settings it depends on: registry variables on DB2, initialisation parameters on ORACLE, isolation and collation settings on SQL SERVER. On a managed service you change settings through parameter groups, and only the ones the service exposes. So list every setting IBM's Maximo guidance asks for, and check that each one is reachable before you commit.
 [[T08 metric | id=W15b | family=drawn | text="14 asked. 11 exposed." | motion="two counters: required settings tick to 14; settings the parameter group exposes tick to 11; the missing 3 flash amber and drop into a 'written question to IBM' tray" | beats=0.8;4.5;8.5;12.5 | sfx=tick]]
 In a synthetic estate, the DBA's list had fourteen settings, and the parameter group exposed eleven. The other three became a written question to IBM before the purchase order, not a surprise after it.
-[[T12 code | id=W16 | family=slide | text="Ask for settings, not host access" | lang=shell | motion="a parameter-group change types in; a second line shows a reboot-required flag; a 'maintenance window' tag slides in" | beats=1.0;4.7;8.4;12.1;15.8;19.5;23.2 | label="Illustrative: check the service documentation"]]
-Changes that need a restart are applied in your maintenance window, and engine patches arrive on the provider's schedule. Agree that schedule with the Maximo release calendar, so a database patch never lands on month-end. Decide deliberately whether minor engine versions upgrade automatically. IBM supports specific versions, so an automatic upgrade can move you outside the list without anyone noticing.
+[[T12 code | id=W16 | family=slide | text="Ask for settings, not host access" | lang=shell | motion="a parameter-group change types in; a second line shows a reboot-required flag; a 'reboot it yourself' tag slides in" | beats=1.0;4.7;8.4;12.1;15.8;19.5;23.2;26.9 | label="Illustrative: check the service documentation"]]
+Changes that need a restart wait until the instance is rebooted, and the maintenance window does not do that for you, so plan the reboot yourself. Engine patches arrive on the provider's schedule. Agree that schedule with the Maximo release calendar, so a database patch never lands on month-end. Decide deliberately whether minor engine versions upgrade automatically. IBM supports specific versions, so an automatic upgrade can move you outside the list without anyone noticing.
 [[KT kinetic | id=W16b | family=drawn | text="Current-generation classes. Checked." | motion="instance class chips scroll; older generation chips grey out; a current one glows" | sfx=tick | beats=0.8;4.5;8.1;11.8;15.5;19.2;22.8;26.5;30.2;33.9;37.5;41.2]]
 And pick current-generation instance classes from the service's own list for your engine. Older sizing documents often name classes that have since been superseded, and the newer ones usually give more for the same money. Check the edition too. On RDS for DB2, Standard Edition stops at much smaller instance classes than Advanced Edition, so if the database may outgrow them, make the edition decision now, not in year three. Storage on these services has its own performance thresholds and limits, and they are easy to get wrong for a busy Maximo database. We put that arithmetic on screen in the sizing on AWS video.
 [[T08 metric | id=W17 | family=drawn | text="Multi-AZ failover: about a minute" | motion="counter: standby in a second zone, synchronous replication; failover timer runs to about 60 s; Manage pods reconnect one by one" | beats=0.8;4.5;8.2;11.9;15.6;19.3;23.0;26.7;30.4 | sfx=tick]]
@@ -171,7 +171,8 @@ data:
     code: |
       aws rds modify-db-parameter-group --db-parameter-group-name maximo-db2 \
           --parameters "ParameterName=<name>,ParameterValue=<value>,ApplyMethod=pending-reboot"
-      # pending-reboot: applied in the maintenance window
+      # pending-reboot: waits for a reboot; the maintenance window does not do it
+      aws rds reboot-db-instance --db-instance-identifier <id>
   W17:
     counters:
       - {label: "RDS for DB2 Multi-AZ failover (AWS FAQ)", value: "about 60 s"}

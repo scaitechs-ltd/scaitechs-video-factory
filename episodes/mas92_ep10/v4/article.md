@@ -62,6 +62,13 @@ SELECT value FROM nls_database_parameters
 
 Six queries, each answering one question. Adapt names to your schema; run them on the copy.
 
+Two things matter when you connect with a separate read-only account:
+
+- **Table names.** Run `ALTER SESSION SET CURRENT_SCHEMA = <schema owner>;` first, using the owner from the pre-flight, or the unqualified Maximo table names will not resolve. The account still needs SELECT on those tables.
+- **Dictionary views.** The `USER_` views show only what the connected account itself owns, so from a read-only account they return nothing. Queries C and E therefore use the `DBA_` views filtered by owner. Ask the DBA for `SELECT_CATALOG_ROLE`, or SELECT on `DBA_SOURCE`, `DBA_SCHEDULER_JOBS` and `DBA_SEQUENCES`. The `ALL_` views also run, but list only objects the account has privileges on, so they can undercount.
+
+Zero rows means check your grants first, not that there is no database code.
+
 ### Query A: how much of the data model is custom?
 
 ```sql
@@ -112,19 +119,22 @@ Start centre KPIs (KPIMAIN) hold SQL too: check which of its columns carry claus
 
 **Diagram for the illustrator (heat map):** rows are the six storage places, columns are the eight constructs, cells shaded by count. A legend from pale amber (few) to deep red (many).
 
-**How to read it:** this grid is the most reliable early estimate of conversion effort. Classify every hit as *works unchanged*, *needs a rewrite* or *retire*. Do the rewrites in portable SQL on ORACLE, before the move, so they are proven in production before the platform changes. Typical rewrites: `NVL` to `COALESCE`, `DECODE` to a searched `CASE`, `SYSDATE` to `CURRENT TIMESTAMP` (for DB2) or a Maximo bind variable such as `:&DATE&`, `(+)` to `LEFT OUTER JOIN`, `CONNECT BY` on locations or assets to a join on LOCANCESTOR or ASSETANCESTOR.
+**How to read it:** this grid is the most reliable early estimate of conversion effort. Classify every hit as *works unchanged*, *needs a rewrite* or *retire*. Do the portable rewrites on ORACLE, before the move, so they are proven in production before the platform changes: `NVL` to `COALESCE`, `DECODE` to a searched `CASE`, `(+)` to `LEFT OUTER JOIN`, `CONNECT BY` on locations or assets to a join on LOCANCESTOR or ASSETANCESTOR. DB2-only forms, such as `SYSDATE` arithmetic to `CURRENT TIMESTAMP` with labelled durations, do not run on ORACLE: prepare them beforehand and prove them on the DB2 rehearsal database. Where a Maximo bind variable such as `:&DATE&` fits, use it instead.
 
 ### Query C: what database code lives in the Maximo schema?
 
 ```sql
 SELECT type, COUNT(DISTINCT name) AS objects, COUNT(*) AS lines
-FROM   user_source
+FROM   dba_source
+WHERE  owner = '<schema owner>'   -- from the pre-flight, in capitals
 GROUP  BY type
 ORDER  BY lines DESC;
 
 SELECT job_name, enabled, repeat_interval, last_start_date
-FROM   user_scheduler_jobs;
--- also check DBA_JOBS / USER_JOBS on older estates
+FROM   dba_scheduler_jobs
+WHERE  owner = '<schema owner>';
+-- then run it without the filter: jobs owned by other accounts can touch Maximo tables too
+-- on older estates also check DBA_JOBS (filter on schema_user)
 ```
 
 Standard Maximo keeps its business logic in the application, so most packages, procedures, functions and triggers you find here are custom. **Most, not all:** ORACLE Text index objects and DBA utilities can appear in the same schema. Review the names before counting lines as conversion work.
@@ -153,7 +163,8 @@ MAXSEQUENCE records, for each sequence, the table and column it feeds. Compare t
 ```sql
 SELECT ms.sequencename, ms.tbname, ms.name AS columnname, s.last_number
 FROM   maxsequence ms
-JOIN   user_sequences s ON s.sequence_name = ms.sequencename;
+JOIN   dba_sequences s ON s.sequence_name = ms.sequencename
+                       AND s.sequence_owner = '<schema owner>';
 -- for each row, run: SELECT MAX(<columnname>) FROM <tbname>;
 -- flag rows where MAX(column) >= last_number
 ```
@@ -270,7 +281,7 @@ AI tools can classify reports, summarise long packages and draft SQL rewrites. T
 
 ## 8. Checklist
 
-- [ ] Read-only account on a recent production copy
+- [ ] Read-only account on a recent production copy, with grants on the `DBA_` views
 - [ ] Pre-flight results recorded
 - [ ] Queries A–F run and saved with date and database version
 - [ ] Inventory of add-ons, industry solutions, Mobile, Spatial, Scheduler

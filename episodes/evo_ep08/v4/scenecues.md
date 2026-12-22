@@ -98,7 +98,7 @@ Then the step most builds skip: compare the report with a pencil. Engineer one h
 [[T08 metric | id=S30 | text="90.33% vs 90.24% · 42 jobs" | motion="two counters for the same year: management report 90.33%, dashboard 90.24%; a 42-job slice labelled '23:00-00:00 in summer' highlights" | beats=2.0;4.0;6.0 | tag="Synthetic example" | slide_style="version-1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale" | family=slide]]
 **MEI:** More than you'd expect. The Power BI service evaluates today and now in U T C. During British Summer Time, someone opening the report at twenty-five to one in the morning is still in yesterday, as far as the measures are concerned. Our synthetic year showed it: the management report said ninety point three per cent, the first version of the dashboard ninety point two. The gap was forty-two jobs with targets in the last hour of summer evenings.
 [[KT kinetic | id=S31 | text="Convert once. In staging." | motion="UTC clock and UK clock merge into one" | sfx=tick | family=drawn]]
-Convert every timestamp once, in staging, and test both clock-change weekends.
+Convert every timestamp once, in staging. Compare UK times with a UK clock, never the service's own, and test both clock-change weekends.
 
 ## 6. Security, tested as two people
 
@@ -162,17 +162,19 @@ data:
   S26:
     code: |
       Overdue =
-      CALCULATE (
+      VAR UkToday = [UK Today]
+      RETURN CALCULATE (
           COUNTROWS ( Jobs ),
           Jobs[IsOpen] = TRUE (),
-          Jobs[TargetDate] < TODAY (),
+          Jobs[TargetDate] < UkToday,
+          NOT ISBLANK ( Jobs[TargetDate] ),
           REMOVEFILTERS ( 'Calendar' )
       )
   S27:
     code: |
       Response Compliance % =
-      VAR Due = CALCULATE ( COUNTROWS ( Jobs ), Jobs[AttendTarget] <= NOW () )
-      VAR Met = CALCULATE ( COUNTROWS ( Jobs ), Jobs[AttendTarget] <= NOW (), Jobs[AttendMet] = TRUE () )
+      VAR Due = CALCULATE ( COUNTROWS ( Jobs ), Jobs[AttendTargetUtc] <= UTCNOW (), NOT ISBLANK ( Jobs[AttendTargetUtc] ) )
+      VAR Met = CALCULATE ( COUNTROWS ( Jobs ), Jobs[AttendTargetUtc] <= UTCNOW (), NOT ISBLANK ( Jobs[AttendTargetUtc] ), Jobs[AttendMet] = TRUE () )
       RETURN DIVIDE ( Met, Due )
   S28:
     engineer_one: {open: 4, overdue: 1, due_today: 1, response: "3/4 = 75%", ftf: "3/5 = 60%", repeat_assets: 1, breach_watch: 1}
@@ -183,5 +185,5 @@ data:
     pct: ["42,169 / 46,683 = 90.33%", "42,127 / 46,683 = 90.24%"]
     difference: "42 jobs with targets between 23:00 and 00:00 UK summer time"
   S33:
-    rule: "[Email] = USERPRINCIPALNAME()  -- on the Engineers table"
+    rule: "[Email] = USERPRINCIPALNAME()  -- on the Engineers table; the same role also filters TeamSummary by team"
 ```

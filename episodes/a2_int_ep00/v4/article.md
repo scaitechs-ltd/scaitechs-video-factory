@@ -33,7 +33,7 @@ What changes is everything around the framework:
 | Authentication for API calls | MAXAUTH header, basic authentication, or a login session | API key in the `apikey` header; MAXAUTH and basic authentication are not accepted for API calls |
 | REST context | `/maxrest/rest/...` (legacy) and `/maximo/oslc/...` | `/maximo/api/...` (the JSON API); legacy REST needs testing case by case |
 | Object structure security | Optional | `mxe.int.enableosauth` is on by default; each object structure used for integration needs authorisation through security groups |
-| Queues | External JMS on the application server, often IBM MQ | Built-in JMS inside the cluster (from 8.8), an external provider registered through External Systems, or Kafka |
+| Queues | External JMS on the application server, often IBM MQ | Built-in JMS inside the cluster (the `standalonejms` server bundle), an external provider registered through External Systems, or Kafka |
 | Certificates | Application server trust store | Certificates imported into the Manage workspace |
 | Outbound network | Fixed server IP addresses that partners allow-listed | Calls leave from cluster egress addresses; partners must allow-list them again |
 | Custom Java | Built for the 7.6 Java level | Rebuilt for the Java level of your Manage release (Java 25 only, with no compatibility mode, from the April 2026 release in the 9.2 cycle, per IBM) |
@@ -103,7 +103,7 @@ grep -h "/maxrest/" access*.log | awk '{print $1}' | sort | uniq -c | sort -rn |
 grep -hE "_lid=|_lpwd=" access*.log | awk '{print $1}' | sort | uniq -c
 
 # Callers of the JSON API by source address
-grep -h "/maximo/oslc/" access*.log | awk '{print $1}' | sort | uniq -c | sort -rn
+grep -hE "/maximo/(oslc|api)/" access*.log | awk '{print $1}' | sort | uniq -c | sort -rn
 ```
 
 Request headers such as MAXAUTH are usually not written to access logs. To find MAXAUTH callers, either switch on header logging at the proxy for a short, approved window, or ask each partner to confirm how they authenticate. Do not assume.

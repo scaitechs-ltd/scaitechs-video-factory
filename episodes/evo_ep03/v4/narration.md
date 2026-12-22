@@ -32,7 +32,7 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 **ADA:** Then turn each into a percentage you can publish. Completeness: statutory assets with live planned maintenance, divided by statutory assets found. Accuracy: from a sample walk, assets found exactly as recorded. Consistency: records that pass your attribute rules. Currency: site changes recorded within ten days.
 
-**ADA:** The sample walk is the honest one. In a synthetic estate, forty assets were picked at random and walked. Thirty-four were exactly as recorded. Three didn't exist any more. Three were on site but not in the register. Accuracy: eighty-five per cent, and six records to fix. The State of F M survey makes a related point. Organisations using software put their register accuracy at around seventy per cent, against around sixty for spreadsheets and paper. Software helps. It doesn't do the job on its own.
+**ADA:** The sample walk is the honest one. In a synthetic estate, forty assets were picked at random and walked. Thirty-four were exactly as recorded. Three didn't exist any more. Three were there, but in a different room from the one recorded. Anything you pass that isn't in the register goes on a separate list. Accuracy: eighty-five per cent, and six records to fix. The State of F M survey makes a related point. Organisations using software put their register accuracy at around seventy per cent, against around sixty for spreadsheets and paper. Software helps. It doesn't do the job on its own.
 
 **ADA:** How much can forty assets tell you? Enough to see a problem, not enough to quote a number. At eighty-five per cent, a sample of forty carries a margin of about eleven points either way, at the usual ninety-five per cent confidence. To get that down to about five points, you need around two hundred.
 
@@ -103,7 +103,7 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 **ADA:** Once a duplicate is live, planned maintenance and mobile tasks start using it, and now you're fixing history, not a spreadsheet. Correct the sheet, add the missing rooms to the hierarchy, then load. Afterwards, count the live records by class and by room and compare them with the sheet. Three rows were true duplicates and were removed; three hundred and eighty-three went live, and the counts matched to the row.
 
-**ADA:** That matching count is your proof. If an auditor asks how you know the import was complete, you show two numbers that agree, by class and by room. And the four duplicated barcodes? They'd been peeled off old labels from the previous survey and reused, which is exactly why each team gets its own block.
+**ADA:** That matching count is your proof. If an auditor asks how you know the import was complete, you show two numbers that agree, by class and by room. And the duplicated barcodes? Three were the same asset listed twice. The fourth was an old label, peeled off and reused, which is exactly why each team gets its own block.
 
 **ADA:** One more gate before go-live.
 

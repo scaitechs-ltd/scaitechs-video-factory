@@ -254,7 +254,7 @@ Keep the staging database, the mapping specification and the provenance fields f
 | Target dictionary | Entity, field, mandatory, controlled list, depends on |
 | Mapping rules | Rule ID (M-014), condition, result, approver, version introduced, version retired |
 | Batch log | Batch, stage, rehearsal, rows in, loaded, rejected, start, end, duration |
-| Reconciliation | Extracted, excluded by rule, loaded, rejected, check `=B2-C2-D2-E2` (must be 0) |
+| Reconciliation | Entity (A), extracted (B), excluded by rule (C), loaded (D), rejected (E), check (F) `=B2-C2-D2-E2` (must be 0) |
 | Rejects | Reason, count, fix (rule / source / site visit), owner |
 | Final delta | Source key, new / gone / changed, reviewed by, action |
 
@@ -278,7 +278,7 @@ The check cell is the whole method in one formula: if it is not zero, a row is m
 
 - MRI Evolution G-Cloud 15 service definition (January 2026): data migration method and import templates: https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/709203/231765895062207-service-definition-document-2026-01-27-1906.pdf
 - SFG20 x MRI webinar, "Driving Smarter Maintenance Through MRI and SFG20 Integration": https://www.sfg20.co.uk/dpp/webinar/mri
-- Buildings.com, "Why CMMS implementations fail", 6 March 2026: https://www.buildings.com/smart-buildings/software-technology/article/55362029/
+- Buildings.com, "Why CMMS implementations fail", 6 March 2026: https://www.buildings.com/smart-buildings/software-technology/article/55362029/why-cmms-implementations-fail-in-facility-operations-and-what-leaders-can-do-differently
 - Expansive FM, "7 reasons why CAFM implementations fail", 8 August 2026: https://www.expansivefm.com/latest/7-reasons-why-cafm-implementations-fail
 
 ## Disclaimer

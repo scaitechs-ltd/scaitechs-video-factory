@@ -201,10 +201,10 @@ data:
   S25: {items: ["Safety-critical checks", "Statutory evidence", "Key measurements with ranges"]}
   S29:
     code: |
-      set_code    estimate_h  median_actual_h  variance  flag
-      AHU-Q-01    1.5         1.4              -7%       ok
-      CHL-A-02    6.0         3.9              -35%      REVIEW
-      FD-6M-01    0.5         0.8              +60%      REVIEW
+      set_code      estimate_h  median_actual_h  variance  flag
+      MECH-AHU-03M  1.5         1.4              -7%       ok
+      MECH-CHL-12M  6.0         3.9              -35%      REVIEW
+      FIRE-FD-06M   0.5         0.8              +60%      REVIEW
   S35: {layers: ["Skills", "Stock", "Permits", "Regulations (linked once)", "Compulsory documents (block completion)"]}
   S39:
     code: |
@@ -224,9 +224,9 @@ data:
   S50: {layers: ["Library", "Planned sets: technical steps, ranges, evidence", "Reactive descriptions: short, written for triage"]}
   S51:
     code: |
-      code      old_ver  new_ver  date        reason                          approver
-      CHL-A-02  3        4        2026-11-04  estimate from actuals (6.0->4.0) maintenance manager
-      FD-6M-01  2        3        2026-11-18  added compulsory test step      compliance lead
+      code          old  new  date        reason                           approver
+      MECH-CHL-12M  3    4    2026-11-04  estimate from actuals (6.0->4.0) maintenance manager
+      FIRE-FD-06M   2    3    2026-11-18  added compulsory test step       compliance lead
   S53: {risks: [{colour: red, meaning: "Statutory / legal"}, {colour: pink, meaning: "Mandatory / business critical"}, {colour: amber, meaning: "Optimal / best practice"}, {colour: green, meaning: "Discretionary"}]}
 ```
 

@@ -29,7 +29,7 @@ A planner filters the work order list to 23 jobs and runs a report. Maximo passe
 
 ### The classic fault: a child query per row
 
-BIRT reports usually run synchronously on the production database, inside the application server everyone uses.
+BIRT reports usually run synchronously on the production database, inside the application server everyone uses, unless you run a separate report server.
 
 | Design | 50 work orders | 5,000 work orders |
 |---|---|---|
@@ -63,7 +63,7 @@ IBM describes it as a modernised landing page, similar to the Start Center. It's
 
 **Why it matters for a reporting plan.** Many old reports are really counts and trends: overdue work orders by site, PMs closed on time this month. In a synthetic estate of 310 registered reports, **64** were exactly that. They became KPI cards with a target and trend arrow, on the page people open first, and none were rebuilt in another tool.
 
-**Test this:** work queues assigned to a person group are hidden by default from people outside the group. They can be added from the card gallery's Advanced tab. Plan it, or a supervisor will think a full queue is empty.
+**Test this:** a work queue assigned to a person group isn't shown by default, even to its members. Members add it from the card gallery's Advanced tab, and people outside the group can't see it. Plan it, or a supervisor will think there's no work waiting.
 
 ---
 
@@ -194,9 +194,9 @@ A synthetic maintenance department owns 46 of the 310 reports. One afternoon wit
 | Backlog trend, 18 months | 36 | Trend across months | **BI platform** | Needs history, not available in Manage |
 | Contractor monthly pack | 60 | Burst to 12 contractors | **Burst** (Cognos or paginated) | Scheduled distribution with per-contractor security |
 | PM labour by craft, 2019 version | 0 | — | **Retire** | Superseded by a newer report |
-| 31 other reports | 0–3 each | — | **Retire** (archived) | No owner claimed them by the deadline |
+| 40 other reports | 0–3 each | — | **Retire** (archived) | No owner claimed them by the deadline |
 
-Five decisions, one meeting, and the department's upgrade testing fell from 46 reports to 15 artefacts.
+Five decisions, one meeting, and the department's upgrade testing fell from 46 reports to 5 artefacts.
 
 ## Questions we hear
 

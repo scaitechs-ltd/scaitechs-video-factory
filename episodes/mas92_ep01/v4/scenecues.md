@@ -73,7 +73,7 @@ And reconcile with business answers, not row counts. Open work orders by site, l
 [[T12 code | id=O16b | family=slide | text="Can DB2 pretend to be ORACLE?" | lang=shell | motion="registry command types in; a panel of compatibility bits lights up; three bits (NUMBER, VARCHAR2, DATE) get padlocks labelled 'only when the database is created'" | beats=1.0;4.6;8.3;11.9;15.5;19.1;22.8;26.4 | label="Illustrative: test on your release"]]
 First, the question everyone asks: can DB2 simply pretend to be ORACLE? There is a registry setting, the DB2 compatibility vector, with an ORACLE profile. But the parts that matter most, ORACLE number, string and date behaviour, only take effect when a database is created. A Maximo database on DB2 is normally created without them, and retrofitting them would change how every table treats dates and empty strings.
 [[KT kinetic | id=O16c | family=drawn | text="Portable SQL. Not a flag." | motion="a toggle switch greys out; words punch in" | sfx=tick | beats=0.8;5.6]]
-So the reliable answer is portable SQL that runs on both databases, not a compatibility flag.
+So the reliable answer is SQL you rewrite and test yourself, portable where possible, not a compatibility flag.
 [[T12 code_diff | id=O17 | family=slide | text="Same statement, two answers" | lang=sql | motion="split consoles: left ORACLE returns 'JOHN'; right DB2 returns NULL for the same concatenation; the missing last name highlights" | beats=1.0;4.6;8.3;11.9;15.6;19.2 | label="Illustrative: test on your release"]]
 Trap one. On ORACLE an empty string is NULL, and when you concatenate text with the double pipe, a NULL simply disappears. A first name joined to a missing last name still gives you the first name. On DB2, anything concatenated with NULL becomes NULL. The whole label is gone.
 [[BR broll | id=O18 | family=photo | text="Synthetic example: a port operator" | broll="Container port cranes at dusk from above, slow drone drift, no signage" | kw="container port cranes aerial; port terminal drone" | src="Pexels video" | motion="slow drift; 'Synthetic example' tag top left" | beats=0.8;4.4;8.0;11.6;15.2 | query="container port cranes aerial" | fallback="drawn illustration: Synthetic example: a port operator (engine plate, same caption)"]]
@@ -114,8 +114,8 @@ Hierarchies are trap four. CONNECT BY walks parents and children on ORACLE. On D
 Trap five is row limits. ROWNUM becomes FETCH FIRST ten ROWS ONLY, placed after the ORDER BY. An old ORACLE query that took ten rows and then sorted them can return different rows after conversion, correctly. When a user says the list changed, check this before raising a defect.
 [[T11 pitfall | id=O31 | family=drawn | text="DECODE thinks NULL equals NULL" | fix="Fix: searched CASE with IS NULL; test NULL inputs" | motion="DECODE(status, NULL, 'none') matches; simple CASE WHEN NULL never matches; card flips to the fix" | beats=0.8;4.1;7.4;10.7;14.1;17.4;20.7;24.0]]
 And DECODE becomes CASE, with one trap: DECODE treats two NULLs as equal, and a simple CASE does not. Use the searched form, case when status is null, and test the NULL inputs every time.
-[[PH photo | id=O31p1 | family=photo | text="Rehearse until it's boring" | photo="Full-bleed real photo: stopwatch on desk close up; no identifiable faces, no logos" | kw="stopwatch on desk close up" | query="stopwatch on desk close up" | fallback="drawn illustration: stopwatch with three laps" | src="Pexels, Pixabay or Unsplash" | motion="slow Ken Burns 100 to 107%; caption lower left" | beats=0.8;3.9;6.9;10.0]]
-And do not be reassured when ORACLE functions such as NVL, DECODE, INSTR and TO_CHAR run on DB2. Current DB2 accepts them, but empty strings and date formats still behave the DB2 way. Convert them to portable forms, COALESCE, CASE, LOCATE with its arguments the other way round, and VARCHAR_FORMAT, and test each one.
+[[PH photo | id=O31p1 | family=photo | text="Rehearse until it's boring" | photo="Full-bleed real photo: stopwatch on desk close up; no identifiable faces, no logos" | kw="stopwatch on desk close up" | query="stopwatch on desk close up" | fallback="drawn illustration: stopwatch with three laps" | src="Pexels, Pixabay or Unsplash" | motion="slow Ken Burns 100 to 107%; caption lower left" | beats=0.8;3.9;6.9;10.0;13.1;16.2;19.2;22.3]]
+And do not be reassured when ORACLE functions such as NVL, DECODE, INSTR and TO_CHAR run on DB2. Current DB2 accepts them, but empty strings and date formats still behave the DB2 way. Convert NVL and DECODE to COALESCE and CASE, which run on both. Where DB2 needs its own form, such as LOCATE with its arguments the other way round, or VARCHAR_FORMAT, prepare it separately and test it on the DB2 rehearsal database.
 
 ---
 
@@ -205,6 +205,7 @@ data:
     fix:   "TRIM(COALESCE(firstname,'') || ' ' || COALESCE(middlename,'') || ' ' || COALESCE(lastname,''))"
   O22:
     code: |
+      -- DB2 forms: they do not run on ORACLE
       SYSDATE              ->  CURRENT TIMESTAMP
       TRUNC(SYSDATE)       ->  CURRENT DATE
       reportdate + 1       ->  reportdate + 1 DAY

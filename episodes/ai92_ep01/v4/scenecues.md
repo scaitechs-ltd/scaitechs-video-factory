@@ -79,7 +79,7 @@ They run through the Maximo MCP server, which gets its own video next.
 That's a different category of software, and it deserves the controls you'd give any integration.
 
 [[T06 matrix | id=S15 | layout=matrix_ticks | text="What's in, what's off by default" | cols="Default; Needs enabling" | rows="Assets, work orders, SRs; Meters, PMs, job plans; Inventory, items; PRs and POs" | motion="ticks for rows 1-2 under Default; rows 3-4 cross over to Needs enabling, amber" | beats=1.0;2.0;3.0 | family=slide]]
-Three limits worth knowing before your first demo. Inventory, items, requisitions and purchase orders aren't in the default set of objects,
+Three limits worth knowing before your first demo. A third-party tracker reports that inventory, items, requisitions and purchase orders aren't in the default set of objects,
 [[+ step=3 | motion="question bubble: 'do we have this part?' gets an empty answer"]]
 so the first "do we have this part?" question gets a blank answer
 [[+ step=2 | motion="amber 'configuration, not a defect' chip"]]
@@ -113,7 +113,7 @@ The agent queries under the technician's rights,
 [[+ step=3 | motion="condition summary card"]]
 summarises condition, and shows three drafts.
 [[+ step=4 | motion="'Confirm' button pressed; records stamp 'created by: technician'"]]
-Nothing is created until the technician confirms. Then the records go through Maximo's own APIs, under the technician's name.
+In this design, nothing is created until the technician confirms, so test that yours really asks. Then the records go through Maximo's own APIs, under the technician's name.
 [[KT kinetic | id=S21 | layout=kt_block | text="No rights of its own." | motion="words slam in; padlock closes" | sfx=tick | family=drawn]]
 Here's the sentence to take into every design meeting. The agent has no rights of its own.
 [[PH photo | id=S22 | layout=photo_frame | text="Your security groups are the control" | photo="Old key ring with many keys on a workbench, shallow focus" | kw="key ring workbench; many keys close up" | src="Pexels or Unsplash" | motion="Ken Burns 100 to 108%" | family=photo | fallback="Drawn illustration in episode style: Your security groups are the control"]]

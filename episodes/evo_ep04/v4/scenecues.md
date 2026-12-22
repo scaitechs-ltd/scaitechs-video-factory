@@ -80,7 +80,7 @@ Then make the deliverer true: your own engineers, a subcontractor or a specialis
 [[T03 pip | id=S22c | pip=Ada | text="Location tasks, not fake assets" | main="a fake asset called 'Gutters' is crossed out; the task attaches to the roof location instead" | motion="Ada PiP lower right" | beats=2.5;5.0;7.5 | kw="calendar planning desk" | src="Pexels, Pixabay or Unsplash (no faces, no logos)" | layout_hint="presenter PiP over the photo backdrop, Ken Burns 100 to 106%" | fallback="drawn line-art illustration of: Location tasks, not fake assets" | family=photo]]
 **ADA:** Then schedule it against the location, as a location task. Don't invent an asset called gutters to hang it on. Fake assets pollute the register, inflate the asset counts, and turn up in lifecycle reports as kit that needs replacing.
 [[T04 architecture | id=S23 | text="Lock statutory schedules" | motion="statutory schedule cards get padlocks; an unlock request shows who, when and why, then writes a log line" | beats=2.0;4.0;6.0 | family=drawn]]
-And lock the statutory schedules. MRI's product material describes locks that stop targets, tasks and schedules being edited, cancelled or downgraded. Every unlock leaves a line in a log: who, when and why.
+And lock the statutory schedules. Nobody should be able to edit, cancel or downgrade a target, task or schedule without a named approval. Keep a line in a log for every unlock: who, when and why.
 
 ## 4. Fixed or shiftable
 
@@ -88,7 +88,7 @@ And lock the statutory schedules. MRI's product material describes locks that st
 [[T10 timeline | id=S25 | text="Fixed pattern" | steps="Due 15 Jan; Done 13 Jan; Next due 15 Feb; Gap 33 days" | motion="timeline with due markers on the 15th; the done marker lands on the 13th; the next stays on the 15th; a red bracket measures 33 days" | beats=2.0;4.0;6.0 | slide_style="version-1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale" | family=slide]]
 **ADA:** Back to the opening. With a fixed pattern, the next due date doesn't move when work is done early or late. Done on the thirteenth of January, next due on the fifteenth of February: a thirty-three day gap, and both tasks show as on time.
 [[T05 migration_path | id=S26 | text="Shiftable PPM" | steps="Due 15 Jan; Done 13 Jan; Next due 13 Feb; Gap one month" | motion="same timeline; the next due marker slides back to the 13th, following the actual completion" | beats=2.0;4.0;6.0 | family=drawn]]
-Make it shiftable, and Evolution counts the next date from when the work was actually done. Thirteenth of January done, thirteenth of February due. The gap never exceeds a month.
+Make it shiftable, and Evolution counts the next date from when the work was actually done. Thirteenth of January done, thirteenth of February due. Do each test by its due date, and the gap never exceeds a month. A late test still breaks the limit.
 [[T15 challenger | id=S27 | who=CHALLENGER | text="Why not make everything shiftable?" | motion="card slides in from the right; music dips" | family=drawn]]
 **CHALLENGER:** Then why not make everything shiftable?
 [[T09 chart | id=S28 | text="Drift: shiftable done late, every time" | motion="twelve monthly dots; each lands four days late; the series slides right across the year until the last falls into the next January" | beats=2.0;4.0;6.0 | tag="Synthetic example" | slide_style="version-1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale" | family=slide]]

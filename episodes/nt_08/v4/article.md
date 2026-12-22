@@ -14,7 +14,7 @@ SCAITECHS LTD is independent and not affiliated with MRI Software. Everything he
 
 Many teams still call their system "Concept". The product family came from FSI, a UK facilities software company. **MRI Software announced its acquisition of FSI on 16 August 2021**, and on **15 June 2022** announced that Concept Evolution would be called **MRI Evolution**. "Concept" in daily speech usually means an older release of the same line, or the renamed product with an old habit.
 
-Public material describes the capabilities: a helpdesk, business rules, a service level matrix with escalations, task authorisation, permits, portals and mobile apps, all configured without programming. It doesn't publish screen names or table structures. So:
+Public material describes the capabilities: a helpdesk, business rules, a service level matrix with escalations, task authorisation, permits, portals and mobile apps, all configured without programming. There's a public user guide for many screens, but we found no published table structure. So:
 
 - **Design** carries across releases. Build your thresholds, rights and pause rules as documented data.
 - **Measurement** is done from the outside, with an extract you design and own (section 6).
@@ -69,7 +69,7 @@ That's a contract question, not a configuration question. Some contracts pause t
 2. The warehouse supervisor, who knows whether a dock door matters today, became the first approver. The park manager approves only above the second threshold.
 3. One in ten lower-value jobs goes into a monthly verification sample, with an owner and a findings log.
 
-**Result after three months.** Requests fell from about 1,200 to about 300 a year, a drop of 75%. That's from about 23 a week to about 6, and the park manager now reads every one. The average authorisation wait fell from 3.1 to 0.6 days. In the first month, the sample found two jobs priced above the agreed rates. Both suppliers were told, and the third month's sample found none.
+**Result after three months.** Requests fell from about 1,200 to about 300 a year, a drop of 75%. That's from about 23 a week to about 6, and every one now gets read. The average authorisation wait fell from 3.1 to 0.6 days. In the first month, the sample found two jobs priced above the agreed rates. Both suppliers were told, and the third month's sample found none.
 
 **The trap.** A sample that nobody reviews is just a weaker control. Log the owner, the date, what was found and the action taken.
 
@@ -143,7 +143,7 @@ When the schema isn't public, design your own extract and keep it stable. Take i
 
 | Extract table | Grain | Minimum columns |
 |---|---|---|
-| `job_extract` | One row per job | job_ref, site, priority, category, supplier, logged_at, completed_at |
+| `job_extract` | One row per job | job_ref, site, priority, category, supplier, logged_at, completed_at, quote_amount (authorised quote), invoice_amount |
 | `job_status_history` | One row per status change | job_ref, status, changed_at, changed_by_role |
 | `authorisation_extract` | One row per authorisation request | job_ref, approver_role, threshold_level, requested_at, decided_at, decision, hours_to_decision |
 
@@ -172,6 +172,8 @@ ORDER BY total_hours DESC;
 
 In ORACLE and DB2, compute `LEAD(...)` in an inner query first, then apply the expression.
 
+Jobs still in a status are excluded, because they have no next change yet. Report their age separately, or the wait looks shorter than it is.
+
 ### Approval delay by role
 
 ```sql
@@ -199,7 +201,7 @@ A role with a long average **and** a long open list usually needs a lower first 
 - Log every change: request, reason, approver, date.
 - Test every change with the same small set of synthetic jobs (a low-value job, a job on each threshold, a permit category, a supplier no-show).
 - The workflow module can export to XML, so keep the before and after exports as evidence.
-- The public G-Cloud listing states there's no API sandbox. Plan interface testing in a non-production tenant.
+- The public G-Cloud listing answers No to "API sandbox or test environment". Ask the vendor whether a non-production tenant is available, and plan interface testing there.
 
 ---
 
@@ -271,8 +273,9 @@ SELECT supplier,
                      CASE WHEN quote_amount * 0.10 < 200
                           THEN quote_amount * 0.10 ELSE 200 END
                 THEN 1 ELSE 0 END) AS over_tolerance
-FROM authorisation_extract
+FROM job_extract
 WHERE invoice_amount IS NOT NULL
+  AND quote_amount IS NOT NULL
 GROUP BY supplier
 ORDER BY over_tolerance DESC;
 ```

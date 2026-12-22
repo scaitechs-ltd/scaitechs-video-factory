@@ -52,7 +52,9 @@ Maximo depends on database settings: registry variables on DB2, initialisation p
 ```sh
 aws rds modify-db-parameter-group --db-parameter-group-name maximo-db2 \
     --parameters "ParameterName=<name>,ParameterValue=<value>,ApplyMethod=pending-reboot"
-# pending-reboot changes apply in the maintenance window
+# pending-reboot changes wait for a reboot; the maintenance window does not do it for you.
+# Plan the outage, then reboot the instance yourself:
+aws rds reboot-db-instance --db-instance-identifier <id>
 ```
 
 *Illustrative: check parameter names in the RDS documentation for your engine.*
@@ -184,7 +186,7 @@ And one for your own records: if we leave this service, how do we take the datab
 
 **Can we keep Maximo 7.6.1 on EC2 while we plan?** Yes, as a hosting move. It buys time, not support, and it is not the upgrade.
 
-**Is RDS Custom an option?** It gives more host access than standard RDS for some engines. Treat it as a separate option with its own IBM support question.
+**Is RDS Custom an option?** Not for ORACLE: AWS ends support for RDS Custom for Oracle on 31 March 2027, so if you need host access, plan for ORACLE on EC2. For SQL SERVER, it gives more host access than standard RDS; treat it as a separate option with its own IBM support question.
 
 **Do we need the same engine version on RDS as on premises?** Use a version IBM lists for your Maximo release; matching your current version simplifies the move, but the list decides.
 
@@ -274,6 +276,8 @@ aws rds describe-db-instances --db-instance-identifier <id> --region <region> \
 - AWS, "Amazon RDS for Db2 FAQs" (licensing, Multi-AZ): https://aws.amazon.com/rds/db2/faqs/
 - AWS documentation, "Amazon RDS for Db2 instance classes" (classes per edition; r7i/m7i alongside r6i/m6i): https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Db2.Concepts.General.InstanceClasses.html
 - AWS documentation, "Amazon RDS for Db2": https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_Db2.html
+- AWS documentation, "Overview of parameter groups" (changes that wait for a reboot): https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/parameter-groups-overview.html
+- AWS documentation, "RDS Custom for Oracle end of support" (31 March 2027): https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/RDS-Custom-for-Oracle-end-of-support.html
 - IBM, "IBM Db2 is now available on Amazon RDS": https://www.ibm.com/new/announcements/ibm-db2-is-now-available-on-amazon-rds
 - IBM Docs, "Prerequisites for installing Maximo Application Suite on AWS" and "Configuring S3 storage" for attachments, ibm.com/docs
 - IBM Docs, "What's new in Maximo Manage 9.1" (exports to S3): https://www.ibm.com/docs/SSLPL8_cd/com.ibm.mam.doc/overview/c_wn_manage_91.html

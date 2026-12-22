@@ -197,12 +197,12 @@ On the day itself, the old PMs go inactive and the new ones go active, in the sa
 Then run a duplicate check before anyone goes home.
 [[PH photo | id=P18 | layout=photo_band | text="Before anyone goes home" | photo="Facilities office at evening, one desk lamp on, screens dark" | kw="office evening desk lamp" | src="Pexels, Pixabay or Unsplash" | motion="Ken Burns 100 to 107%, slow drift" | family=photo | fallback="Drawn illustration in episode style: Before anyone goes home"]]
 **ADA:** The check takes a minute, and it's the last thing done before the wave is called complete.
-[[T12 code | id=S30 | layout=code_check | lang=sql | text="Day 0 duplicate check" | label="Illustrative" | motion="query types; result grid: 0 locations with two active PMs on the same frequency; green" | beats=1.0;2.5;3.5 | family=drawn]]
-The check looks for any location or asset in the wave with more than one active PM on the same frequency. The answer must be zero.
+[[T12 code | id=S30 | layout=code_check | lang=sql | text="Day 0 duplicate check" | label="Illustrative" | motion="query types; result grid: 0 old PMs still active, 0 new PMs not active; green" | beats=1.0;2.5;3.5 | family=drawn]]
+The check goes through the register and looks for any old PM still active, or any new one that is not. The answer must be zero.
 [[+ step=2 | motion="T+7 and T+90 pins return"]]
 A week later, someone checks the first generated work orders on site.
 [[+ step=3 | motion="T+90 pin pulses: coverage, corrective trend, hours"]]
-After ninety days comes the first quarterly review: coverage, the trend in corrective work, and booked hours against planned.
+After ninety days comes the first quarterly review: coverage, the trend in corrective work, and planned hours against booked.
 [[T15 challenger | id=S31 | who=[CHALLENGER] | text="Isn't a week of overlap safer?" | motion="card slides in" | family=drawn]]
 **[CHALLENGER]:** Wouldn't a week of overlap be safer?
 [[PH photo | id=S32 | pip=Ada | layout=photo_pip | text="Overlap means two sets of work" | photo="Facilities office with floor plans pinned on a wall" | kw="facilities office floor plans wall" | src="Pexels or Unsplash" | motion="Ken Burns 100 to 106%; Ada PiP lower right; overlay builds: Overlap means two sets of work" | family=photo | fallback="Drawn illustration in episode style: Overlap means two sets of work"]]
@@ -225,8 +225,8 @@ Wave three adds calorifiers and pumps.
 After that, the next classes are chosen by risk, not by how easy they look.
 [[+ step=4 | motion="gate between waves: 'quarterly review passed'"]]
 And no wave starts until the previous one has passed its ninety-day review. That single rule stops a programme outrunning its evidence.
-[[T07 comparison | id=S32e | layout=compare_ratio | text="Hours booked vs planned" | cols="At the start; Healthy after a wave; Warning" | rows="Planned : booked / 1.6 : 1 / about 1 : 1 / below 1 : 1" | motion="v1-style three boxes slide in; highlight frame moves from left to centre; right box flashes amber" | beats=1.0;2.5 | family=slide]]
-The number to watch at every review is hours booked against hours planned. At the start it was one point six to one.
+[[T07 comparison | id=S32e | layout=compare_ratio | text="Hours planned vs booked" | cols="At the start; Healthy after a wave; Warning" | rows="Planned : booked / 1.6 : 1 / about 1 : 1 / below 1 : 1" | motion="v1-style three boxes slide in; highlight frame moves from left to centre; right box flashes amber" | beats=1.0;2.5 | family=slide]]
+The number to watch at every review is hours planned against hours booked. At the start it was one point six to one.
 [[+ step=2 | motion="highlight slides to the warning box"]]
 If a wave pushes it below one, the new job plans are too optimistic, and the standard needs correcting before the next wave copies the mistake.
 
@@ -245,7 +245,7 @@ Third, the first job plans generated in test didn't include the permit and isola
 A mitigation activity understands how the equipment fails. It knows nothing about how your site keeps people safe.
 [[+ step=3 | motion="reviewer name stamps the register"]]
 So every generated job plan gets a human review against the standard before activation, every time, and the reviewer's name goes in the register.
-[[T09 chart | id=S37 | layout=chart_stack | text="Illustrative outcome, wave one" | motion="paired bars: AHU job plans 41 to 8; pilot PMs 3,120 to 1,780; locations with a strategy 0% to 84%; statutory PMs missed 0" | illustrative=true | beats=1.0;2.0;3.0;4.0 | family=drawn]]
+[[T09 chart | id=S37 | layout=chart_stack | text="Illustrative outcome, after wave three" | motion="paired bars: AHU job plans 41 to 8; pilot PMs 3,120 to 1,780; locations with a strategy 0% to 84%; statutory PMs missed 0" | illustrative=true | beats=1.0;2.0;3.0;4.0 | family=drawn]]
 And the results, invented for teaching: air handling job plans drop from forty-one to eight.
 [[+ step=2 | motion="bar 2"]]
 Active PMs on the pilot classes, from three thousand one hundred and twenty to about seventeen hundred and eighty.
@@ -312,7 +312,9 @@ data:
                                  WHEN 'MONTHS' THEN 12.0 / p.frequency
                                  WHEN 'YEARS' THEN 1.0 / p.frequency END) AS planned_hrs_year
       FROM pm p
-      JOIN joblabor jl ON jl.jpnum = p.jpnum AND jl.siteid = p.siteid
+      JOIN jobplan jp ON jp.jpnum = p.jpnum AND jp.siteid = p.siteid AND jp.status = 'ACTIVE'
+      JOIN joblabor jl ON jl.jpnum = jp.jpnum AND jl.siteid = jp.siteid
+                      AND jl.pluscjprevnum = jp.pluscrevnum
       JOIN asset a ON a.assetnum = p.assetnum AND a.siteid = p.siteid
       JOIN classstructure c ON c.classstructureid = a.classstructureid
       WHERE p.status = 'ACTIVE' AND p.frequency > 0
@@ -328,14 +330,14 @@ data:
     illustrative: true
   S30:
     code: |
-      -- Day 0: any asset or location in the wave with >1 active PM on the same frequency
-      SELECT COALESCE(p.assetnum, p.location) AS target, p.siteid, p.frequency, p.frequnit, COUNT(*) AS active_pms
-      FROM   pm p
-      WHERE  p.status = 'ACTIVE'
-      AND    p.siteid IN ('SITEA', 'SITEB')
-      AND    p.pmnum IN (SELECT pmnum FROM wave_register WHERE wave = 1)  -- or your wave rule
-      GROUP BY COALESCE(p.assetnum, p.location), p.siteid, p.frequency, p.frequnit
-      HAVING COUNT(*) > 1;
+      -- Day 0: any old PM still active, or any new PM not active
+      SELECT r.pmnum, r.siteid, r.pm_role, p.status
+      FROM   wave_register r                    -- loaded from the programme register
+      LEFT JOIN pm p ON p.pmnum = r.pmnum AND p.siteid = r.siteid
+      WHERE  r.wave = 1
+      AND  ((r.pm_role = 'OLD' AND p.status = 'ACTIVE')
+         OR (r.pm_role = 'NEW' AND (p.status IS NULL OR p.status <> 'ACTIVE')));
+      -- Expected result: no rows
   S37:
     pairs: [{label: "AHU job plans", before: 41, after: 8}, {label: "Pilot active PMs", before: 3120, after: 1780}, {label: "Pilot locations with strategy %", before: 0, after: 84}, {label: "Statutory PMs missed", after: 0}]
     illustrative: true

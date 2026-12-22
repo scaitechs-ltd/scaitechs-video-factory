@@ -64,7 +64,7 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 ### Scenarios, not demos
 
-**ADA:** Then every vendor, MRI Evolution included, demonstrates the same six scripted scenarios with the same synthetic data pack. That pack is worth a week of effort: a hundred assets, five sites, two contracts, a lease schedule and a year of job history, prepared once and handed to every vendor in the same format. An urgent reactive call, from logging to a closed, reported job. A new statutory asset type with its schedule and a month of generated work. Compliance across twenty sites. One client seeing only their own sites. A lease break date alert. And a board pack built from live data.
+**ADA:** Then every vendor, MRI Evolution included, demonstrates the same six scripted scenarios with the same synthetic data pack. That pack is worth a week of effort: a hundred assets, twenty sites, two contracts, a lease schedule and a year of job history, prepared once and handed to every vendor in the same format. An urgent reactive call, from logging to a closed, reported job. A new statutory asset type with its schedule and a month of generated work. Compliance across twenty sites. One client seeing only their own sites. A lease break date alert. And a board pack built from live data.
 
 **ADA:** Mobile gets its own test, because engineers will use the app more than anyone uses the desktop. Two or three engineers use each app for a day in real buildings, including a basement with no signal, and score it themselves.
 

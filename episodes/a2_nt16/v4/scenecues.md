@@ -201,6 +201,7 @@ data:
       SELECT objectname, COUNT(*) AS custom_fields
         FROM maxattribute
        WHERE userdefined = 1 AND persistent = 1
+         AND objectname IN (SELECT objectname FROM maxobject WHERE userdefined = 0)
        GROUP BY objectname
        ORDER BY custom_fields DESC;
   S16:

@@ -93,13 +93,13 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 ### Staggering a quarter
 
-**ADA:** Fifteen hundred and sixty quarterly jobs. The spreadsheets started almost all of them in the first week of the quarter: four hundred and eighty-four jobs, thirty-one per cent of the quarter, in one week.
+**ADA:** Fifteen hundred and sixty quarterly jobs. The spreadsheets piled far too many of them into the first week of the quarter: four hundred and eighty-four jobs, thirty-one per cent of the quarter, in one week.
 
 **ADA:** Spread over twelve start weeks, the target is a hundred and thirty a week. The method is simple. Sort buildings largest first, and drop each one into the week with the lowest running total, keeping a building's jobs together so engineers aren't sent back three times.
 
 **CHALLENGER:** If the target is a hundred and thirty a week, why is the new peak still twelve per cent?
 
-**ADA:** Because fifty-seven residence jobs can only be done when students are away. They all land in the Easter vacation week, which carries a hundred and eighty-seven jobs: twelve per cent. The other eleven weeks carry a hundred and twenty-four or a hundred and twenty-five. The peak isn't a planning failure; it's the calendar, made visible, and the team staffs that one week with extra subcontract cover.
+**ADA:** Because a hundred and eighty-seven jobs, in residences and labs, can only be done when students are away. They all land in the Easter vacation week: twelve per cent, already over the target before anything else is added. The other eleven weeks carry a hundred and twenty-four or a hundred and twenty-five. The peak isn't a planning failure; it's the calendar, made visible, and the team staffs that one week with extra subcontract cover.
 
 **ADA:** Then the statutory schedules are locked. Only the planned maintenance coordinator can unlock them, and every unlock records who, when and why. Locked doesn't mean frozen, though: the coordinator reviews the stagger every quarter, as buildings open, close and change use.
 
@@ -128,7 +128,7 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 **ADA:** Finding a fault isn't the same as fixing it.
 
-**ADA:** By month six: six hundred and forty statutory tasks due, six hundred and eight on time, ninety-five per cent. But the overdue figure at month end is twenty-two, not the fourteen missed this month, because eight are still open from before. Put that on the slide in words, or someone will subtract and get it wrong. The pack itself was built in Power BI on a read-only feed, and that build gets its own episode later in this series.
+**ADA:** By month six: six hundred and forty statutory tasks due, six hundred and eight on time, ninety-five per cent. Thirty-two missed their date: eighteen were finished late, and fourteen are still open. Add eight still open from before, and the overdue figure at month end is twenty-two. Put that on the slide in words, or someone will subtract and get it wrong. The pack itself was built in Power BI on a read-only feed, and that build gets its own episode later in this series.
 
 **ADA:** The committee now sees on-time compliance, overdue with its carry-over, and remedials, side by side, every month, from one set of definitions.
 

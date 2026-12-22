@@ -35,7 +35,7 @@ The routing decision is the most important moment in the story. Fixing five reco
 
 ## 2. Level 2: scale and priority
 
-Level 2 confirms the source and measures the scale without touching the database. In the Assets application, a query on records changed by the integration user in last night's load window, with a changed location, returns about 600 assets across 38 properties.
+Level 2 confirms the source and measures the scale without touching the database. In the Assets application, Level 2 filters the records changed by the integration user in last night's load window and compares their locations with the last asset export: about 600 assets across 38 properties have moved.
 
 Then Level 2 looks downstream. PM had already generated next week's work orders against the wrong properties.
 
@@ -119,7 +119,7 @@ If an asset was changed more than once in the window, keep the latest audit row 
 
 ```sql
 WITH moved AS (
-  SELECT DISTINCT assetnum, siteid
+  SELECT DISTINCT assetnum, siteid      -- if other attributes are audited too, use the Query 1 list instead
   FROM   dbo.a_asset
   WHERE  eauditusername = 'INTEG_SURVEY'
     AND  eaudittimestamp >= '2026-11-12T01:30:00'
@@ -243,7 +243,7 @@ WHERE  COALESCE(s.location, '#') <> COALESCE(a.location, '#')
 HAVING COUNT(*) > 20;      -- the agreed threshold; normal nights are under 10
 ```
 
-Log the count every night, even when it passes: the history is what tells you whether 20 is still the right threshold.
+Log the count every night, even when it passes (run the same query without the `HAVING` line): the history is what tells you whether 20 is still the right threshold.
 
 ### The root cause note
 

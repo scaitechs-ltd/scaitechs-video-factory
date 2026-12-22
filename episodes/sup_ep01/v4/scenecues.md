@@ -185,10 +185,10 @@ For Maximo seven point six point one, IBM's regular base support ended on the th
 Repeat incidents on the same root cause. Tickets resolved at the first level able to resolve them. Escalations sent back for missing evidence. And root cause actions completed.
 [[T09 chart | id=S51 | text="The clearest single sign" | motion="line chart: repeat incidents per month fall from 14 to 3 over six months; markers at each root-cause action" | tag="Synthetic example" | beats=1.0;2.5;4.0 | family=drawn]]
 A falling number of repeat incidents is the clearest single sign that support is working.
-[[T07 comparison | id=S52 | text="One front door helps" | left="Strict single point of contact: 12.2%" | right="No single point of contact: 25.3%" | source="HDI / MetricNet, 2018" | motion="two bars grow; caption 'share of tickets solved too high up'" | beats=1.0;4.0;8.0 | family=slide | slide_style="v1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale"]]
-One more benchmark. Service desks with a strict single point of contact send about twelve per cent of level-one-capable tickets too high, against about twenty-five per cent without one. One front door roughly halves the waste.
-[[T08 metric | id=S52b | text="What shift-left is worth" | tag="Illustrative" | motion="counters build: 1,000 tickets; x 18% = 180; x $47 = $8,460 a month; the last counter glows" | beats=1.0;3.0;5.0;7.0 | sfx=tick | family=slide | slide_style="v1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale"]]
-Here's what that's worth. Say levels two and three resolve a thousand tickets a month, and eighteen per cent could have been solved at level one. That's a hundred and eighty tickets. At about forty-seven dollars difference each, it's roughly eight and a half thousand dollars a month, before you count the waiting.
+[[T07 comparison | id=S52 | text="One front door helps" | left="Strict single point of contact: 12.2%" | right="No single point of contact: 25.3%" | source="HDI / MetricNet, 2018" | motion="two bars grow; caption 'share of tickets resolved above level one that level one could have solved'" | beats=1.0;4.0;8.0 | family=slide | slide_style="v1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale"]]
+One more benchmark. With a strict single point of contact, about twelve per cent of the tickets resolved higher up could have been solved at level one, against about twenty-five per cent without one. One front door roughly halves the waste.
+[[T08 metric | id=S52b | text="What shift-left is worth" | tag="Illustrative" | motion="counters build: 1,000 tickets; x 18% = 180; x $69 = $12,420 a month; the last counter glows" | beats=1.0;3.0;5.0;7.0 | sfx=tick | family=slide | slide_style="v1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale"]]
+Here's what that's worth. Say levels two and three resolve a thousand tickets a month, and eighteen per cent could have been solved at level one. That's a hundred and eighty tickets. At sixty-nine dollars of extra handling each, it's about twelve thousand four hundred dollars a month, before you count the waiting.
 [[KT kinetic | id=S52c | text="Every note feeds the desk." | motion="words punch in; a note card glides down the ladder" | sfx=tick | family=drawn]]
 Shift-left is how you get that money back.
 [[T04 architecture | id=S52d | text="The knowledge loop" | nodes="Level three fix; Root cause note; Knowledge article; Service desk; Next ticket stops at level one" | motion="a loop draws node by node; a ticket icon stops on the bottom rung" | beats=1.0;2.0;3.0;4.0;5.0 | family=slide | slide_style="v1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale"]]
@@ -272,12 +272,12 @@ data:
       - ["Incident", "Triage, priority, route by component"]
       - ["Data problem", "Never fixed by hand at the desk; route by source process"]
       - ["Change request", "Backlog with an owner, not the incident queue"]
-  S52b:   # illustrative arithmetic: 1,000 x 18% = 180; 180 x (69 - 22) = 8,460
+  S52b:   # illustrative arithmetic: 1,000 x 18% = 180; 180 x 69 = 12,420 (costs are additive; the desk's 22 is spent either way)
     counters:
       - {label: "Tickets resolved at levels 2-3 a month", value: 1000}
       - {label: "Level-1 capable (about 18%)", value: 180}
-      - {label: "Cost difference each", value: 47, unit: "$"}
-      - {label: "Monthly waste", value: 8460, unit: "$"}
+      - {label: "Extra handling each", value: 69, unit: "$"}
+      - {label: "Monthly waste", value: 12420, unit: "$"}
   S51:   # synthetic
     series: [{name: "Repeat incidents per month", values: [14, 12, 9, 7, 5, 3]}]
     x: ["M1", "M2", "M3", "M4", "M5", "M6"]

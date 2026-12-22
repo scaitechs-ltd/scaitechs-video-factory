@@ -98,8 +98,8 @@ And new in nine point two, a model context protocol server that lets AI agents r
 That last door matters. An AI agent with a key is an integration user, and it needs the same owner, limits and audit trail as any other.
 [[KT kinetic | id=S15b | family=drawn | layout=kt_block | text="Its own key. Never a person's." | motion="key icon splits from a user badge; words stack"]]
 Give it its own key, never a person's.
-[[T09 chart | id=S16 | family=drawn | layout=chart_duo | text="Who calls Manage? (synthetic estate)" | motion="paired bars grow per door: callers listed in the old inventory versus callers found in logs; the gap glows amber" | illustrative=true | tag="Synthetic example" | beats=1.0;2.5;4.0]]
-In a typical inventory, the callers found in the logs outnumber the callers on the list.
+[[T09 chart | id=S16 | family=drawn | layout=chart_duo | text="Who calls Manage? (synthetic estate)" | motion="paired bars grow per door: callers listed in the old inventory versus callers found in logs and by asking people; the gap glows amber" | illustrative=true | tag="Synthetic example" | beats=1.0;2.5;4.0]]
+In our synthetic inventory, the list said twenty. Logs and a few conversations brought it to thirty-four.
 [[V1 slide | id=V03 | family=slide | layout=v1_boxes | text="Listed versus found" | boxes="On the list: 20; Found in the logs: +11; Found by asking people: +3; Real total: 34" | highlight="Real total: 34" | motion="three boxes stack upward like bricks; a total box slides in and the number rolls to 34" | beats=0.5;1.3;2.1;2.9 | tag="Synthetic example"]]
 That gap is where Go-Live goes wrong.
 
@@ -182,7 +182,7 @@ data:
     groups: ["REST", "MIF queues", "Files", "Other"]
     series:
       - {name: "On the inventory", values: [9, 6, 4, 1]}
-      - {name: "Found in logs", values: [14, 6, 7, 3]}
+      - {name: "Found in logs and by asking", values: [16, 6, 8, 4]}
     note: "synthetic estate, illustrative only"
   S23:
     columns: ["Without", "With"]

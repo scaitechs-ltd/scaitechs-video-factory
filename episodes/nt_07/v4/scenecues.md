@@ -26,7 +26,7 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 - Hero diagram (unique to this episode): the approval graph with a growing pile of record cards at one node, draining after the fix (hook, waiting-time chart, heat map and after-counters reuse it).
 - Simulated screens only (Workflow Designer canvas drawn by the engine, labelled "Simulated screen"). No IBM logos.
 - The MCP scenes carry a source chip: "Partner write-up, 6 Nov 2026; checked 22 Dec 2026".
-- The first-person line ("On one inherited system I counted…") is an anonymised composite: no client, sector or date.
+- The nine-node status workflow (S12) and the "parts received" wait node (S32) are synthetic or composite examples and are labelled as such.
 
 ---
 
@@ -48,7 +48,7 @@ Today, how to find that node in your own Maximo, and how to design workflows tha
 [[KT kinetic | id=S05 | family=slide | text="We'll go in five stops." | motion="the number punches in, then breaks into its stops as small chips" | sfx=tick | est="0:19.2-0:21.2 (2 s)"]]
 We'll go in five stops.
 [[T14 timeline | id=S06 | family=drawn | layout="the approval graph itself: five nodes light in route order" | text="Five stops" | steps="Is it a decision?; Design the approval; Roles and time; Measure the live flow; Maximo Application Suite 9 and agents" | motion="roadmap as the approval graph itself: five nodes light in route order" | beats=0.5;1.5;2.5;3.5;4.5 | est="0:21.2-0:46.4 (25 s)"]]
-First, a test that removes half your workflows before you draw anything. Then we'll design a cost approval from scratch. Then roles and time limits, where most records get lost, and the story of one lost record. Then four read-only queries that measure a live workflow. And last, what Maximo Application Suite nine changes, including AI agents that can now start a workflow.
+First, a test that removes workflows you don't need, before you draw anything. Then we'll design a cost approval from scratch. Then roles and time limits, where most records get lost, and the story of one lost record. Then four read-only queries that measure a live workflow. And last, what Maximo Application Suite nine changes, including AI agents that can now start a workflow.
 
 ---
 
@@ -70,8 +70,8 @@ Sending an approved purchase order to finance is integration, with its own retri
 Workflow is for approve, reject and sign off, where the order matters and the audit trail must show who decided.
 [[KT kinetic | id=S11 | family=drawn | text="Workflow is for decisions." | motion="words punch in on the spoken word; accent underline draws" | sfx=tick | est="1:21.0-1:23.4 (2 s)"]]
 Workflow is for decisions. Nothing else.
-[[T10 pitfall | id=S12 | family=slide | text="The status-change workflow" | motion="card shows a 9-node workflow whose only job is to set status COMP; card shakes, flips to one escalation line" | beats=1.5;3.5 | est="1:23.4-1:39.8 (16 s)"]]
-On one inherited system, a review counted nine nodes whose only job was to set a status. No person ever chose anything. One escalation replaced the lot, and the inbox lost four hundred items a month that nobody had ever opened.
+[[T10 pitfall | id=S12 | family=slide | tag="Synthetic example" | text="The status-change workflow" | motion="card shows a 9-node workflow whose only job is to set status COMP; card shakes, flips to one escalation line" | beats=1.5;3.5 | est="1:23.4-1:39.8 (16 s)"]]
+Take a synthetic example: nine nodes whose only job was to set a status. No person ever chose anything. One escalation replaced the lot, and the inbox lost four hundred items a month that nobody had ever opened.
 [[T12 code | id=S13 | family=slide | text="Which processes actually run?" | motion="query types; result grid lists processes with instance counts; three rows with zero go grey" | beats=1.0;2.0;3.0;4.0 | label="Illustrative, read-only, confirm for your release" | lang="sql" | est="1:39.8-1:58.2 (18 s)"]]
 If you inherit a system, sort it before you redesign it. Count workflow instances per process over the last twelve months. Processes that never started are candidates to retire. Processes that start thousands of times but never route to a person are candidates to become escalations.
 [[T15 challenger | id=S14 | family=drawn | who=[CHALLENGER] | text="Isn't workflow safer than a script, though?" | motion="question card slides in from the right; words appear with the voice; music dips" | beats=1.5;3.5 | est="1:58.2-2:03.4 (5 s)"]]
@@ -94,7 +94,7 @@ Don't start with the org chart. Start with the status model. Which statuses exis
 And the thresholds live in data, not in the nodes.
 [[T07 comparison | id=S21 | family=slide | text="Thirty nodes against thirteen" | motion="left: messy 30-node canvas with crossing lines; right: clean 13-node canvas; lines collapse into place" | beats=1.0;2.5;4.0 | est="2:54.0-3:06.0 (12 s)"]]
 The first draft we see on most projects has thirty nodes: one condition per site, and a copy of the same approval for each department. The clean version has thirteen.
-[[T04 architecture | id=S22 | family=drawn | text="The thirteen nodes" | motion="nodes draw in route order: start, emergency check, threshold check, supervisor task, second threshold, manager task, approve action, reject interaction, stop; positive lines solid, negative dashed red" | beats=1.0;2.0;3.0;4.0;5.0 | est="3:06.0-3:46.4 (40 s)"]]
+[[T04 architecture | id=S22 | family=drawn | text="The thirteen nodes" | motion="nodes draw in route order: start, emergency check, threshold check, supervisor task, second threshold, manager task, reject interactions, stops; approve action sits on the positive lines; positive lines solid, negative dashed red" | beats=1.0;2.0;3.0;4.0;5.0 | est="3:06.0-3:46.4 (40 s)"]]
 Walk it from the start. A condition asks: is it an emergency? If yes, approve and flag it for next-day review. If not, a second condition compares the estimated cost with the supervisor limit. Below it, approve. Above it, a task node asks the supervisor one question: approve or reject. Then a third condition checks the manager limit, and a second task asks the manager. Every positive line carries the action that sets the status, so nobody changes it by hand afterwards. Every negative line goes through one interaction that captures the rejection reason, then sends the record back to planning.
 [[T12 code | id=S23 | family=slide | text="One condition, read from data" | motion="condition node expands into an editor; the limit lookup highlights" | beats=1.0;2.5 | label="Illustrative, confirm for your release" | lang="sql" | est="3:46.4-3:59.6 (13 s)"]]
 The threshold condition never says five thousand. It reads the limit from a small table or domain that finance owns, so next year's change is a data change, not a new workflow revision.
@@ -109,7 +109,7 @@ In this synthetic example, the redesign cut the process from thirty nodes to thi
 [[PH photo | id=S26 | family=photo | text="The record nobody can see" | photo="Full-bleed: an empty office chair beside a desk with a closed laptop and a coat hook, late light" | kw="empty office chair; empty desk evening" | src="Pexels or Pixabay" | motion="Ken Burns 100 to 107%; a small amber record card fades in on the empty chair" | beats=1.5;3.5 | stock="empty office chair" | fallback="v3 drawn illustration of the same subject in line art, accent colour, slow push-in" | est="4:09.0-4:23.8 (15 s)"]]
 **ADA:** Now the most common way a record disappears. A task node assigns to a role. The role resolves to a person. That person has left, or is on leave, or the group behind the role is empty.
 [[KT kinetic | id=S27 | family=drawn | text="Nobody complains. Nobody can." | motion="words punch in on the spoken word; accent underline draws" | sfx=tick | est="4:23.8-4:29.4 (6 s)"]]
-The record sits in no one's inbox. Nobody complains, because nobody can see it.
+The record waits where no approver is looking. Nobody complains, because nobody can see it.
 [[T04 architecture | id=S28 | family=drawn | text="Role, fallback, escalation" | motion="role block resolves to a person; person greys out; fallback block lights; escalation clock attaches to the assignment" | beats=1.0;2.0;3.0;4.5 | est="4:29.4-4:59.0 (30 s)"]]
 So assign to roles, never to named people. A role can resolve from a field on the record, such as the supervisor, from a person group, or from a short script. Whichever you use, design the fallback: if the role finds nobody, route to a named deputy role, never to nothing. Then attach a time limit to every assignment. A reminder before the deadline, a wider message at the deadline, and reassignment after it.
 [[T12 code | id=S29 | family=slide | text="Assignment description with substitution" | motion="generic text 'Please approve' strikes through; the substituted description types in" | beats=1.0;2.5 | label="Illustrative" | lang="text" | est="4:59.0-5:15.4 (16 s)"]]
@@ -118,8 +118,8 @@ One small change that users notice straight away: write the assignment descripti
 **[CHALLENGER]:** And wait nodes? Can they hold records forever?
 [[KT kinetic | id=S31 | family=drawn | text="Every wait needs an exit." | motion="words punch in on the spoken word; accent underline draws" | sfx=tick | est="5:18.6-5:24.6 (6 s)"]]
 **ADA:** They can, and they do. Every wait node needs an exit and a time limit.
-[[T10 pitfall | id=S32 | family=slide | text="The quiet storage area" | motion="wait node card shows 58 records aged over 90 days; card shakes, flips to 'timeout path to planning, 14 days'" | beats=1.5;3.5 | est="5:24.6-5:39.0 (14 s)"]]
-Otherwise it becomes a quiet storage area. On one estate, a wait node for "parts received" held fifty-eight records older than three months, because the parts were cancelled and the event it waited for never happened.
+[[T10 pitfall | id=S32 | family=slide | tag="Synthetic example" | text="The quiet storage area" | motion="wait node card shows 58 records aged over 90 days; card shakes, flips to 'timeout path to planning, 14 days'" | beats=1.5;3.5 | est="5:24.6-5:39.0 (14 s)"]]
+Otherwise it becomes a quiet storage area. In one composite example, a wait node for "parts received" held fifty-eight records older than three months, because the parts were cancelled and the event it waited for never happened.
 [[T13 checklist | id=S33 | family=slide | text="Planned absence: the delegate" | items="People record: workflow delegate; From and to dates; Role fallback still needed; Monthly check before leave" | motion="items tick on the spoken word; progress ring fills" | beats=1.0;2.0;3.0;4.0 | sfx=tick | est="5:39.0-6:18.6 (40 s)"]]
 [[+ step=2 | text="Delegate and dates"]]
 [[+ step=3 | text="Fallback still needed"]]
@@ -131,9 +131,9 @@ One built-in feature helps with planned absence, and few teams use it. In the Pe
 
 [[CW chapter_wipe | id=S34 | chapter=4 | text="Follow one work order" | hold=0.6 | sfx=whoosh | motion="0.6 s chapter card, this episode's own design: stopwatch lap card: the chapter number drops in as a lap split, hand ticks once; chapter bar updates"]]
 [[PH photo | id=S35 | family=photo | text="Synthetic example: one work order" | photo="Full-bleed: a single paper work order pinned to a cork board, slight breeze, numbers unreadable" | kw="paper on cork board; pinned document" | src="Pexels or Pixabay" | motion="Ken Burns 100 to 108%; a 'Synthetic example' tag slides in" | beats=1.5;3.5 | stock="paper on cork board" | fallback="v3 drawn illustration of the same subject in line art, accent colour, slow push-in" | est="6:19.2-6:29.6 (10 s)"]]
-**ADA:** Before we measure anything, let's follow one record through that six and a half days, because the numbers only make sense once you've seen the story.
-[[T14 timeline | id=S36 | family=drawn | text="Six and a half days, hour by hour" | steps="Mon 09:10 raised, 7,800; Mon 09:11 routed to supervisor role; Mon 09:11 role resolves to one person, on leave; Wed planner phones round; Thu work starts on a paper permit; Mon bulk approval, 6.5 days" | motion="line draws left to right; each milestone pops with a clock stamp; the last one flashes red" | beats=1.0;2.0;3.0;4.0;5.0;6.0 | est="6:29.6-6:52.0 (22 s)"]]
-A planner raises a work order on a Monday morning for seven thousand eight hundred pounds. One second later, the condition routes it to the supervisor role. The role resolves to a person group with one active member, who's on leave for three weeks. The reminder email lands in that person's inbox, so nobody reads it.
+**ADA:** Before we measure anything, let's follow one record through a wait like that, because the numbers only make sense once you've seen the story.
+[[T14 timeline | id=S36 | family=drawn | text="One record, day by day" | steps="Mon 09:10 raised, 7,800; Mon 09:11 routed to supervisor role; Mon 09:11 role resolves to one person, on leave; Wed planner phones round; Thu work starts on a paper permit; Next Mon bulk approval, about 7 days" | motion="line draws left to right; each milestone pops with a clock stamp; the last one flashes red" | beats=1.0;2.0;3.0;4.0;5.0;6.0 | est="6:29.6-6:52.0 (22 s)"]]
+A planner raises a work order on a Monday morning for seven thousand eight hundred pounds. A minute later, the condition routes it to the supervisor role. The role resolves to a person group with one active member, who's on leave for three weeks. The reminder email lands in that person's inbox, so nobody reads it.
 [[KT kinetic | id=S37 | family=drawn | text="The system saw nothing wrong." | motion="words punch in on the spoken word; accent underline draws" | sfx=tick | est="6:52.0-6:55.6 (4 s)"]]
 From the system's point of view, nothing is wrong.
 [[T07 comparison | id=S38 | family=slide | text="What the system saw, what the site saw" | motion="left: a calm status WAPPR with a green tick; right: a phone ringing, a paper permit, an engineer on site; the gap between them flashes amber" | beats=1.0;2.5;4.0 | est="6:55.6-7:13.2 (18 s)"]]

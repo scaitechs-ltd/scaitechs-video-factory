@@ -44,7 +44,7 @@ Most confusion in design meetings comes from mixing the layers. Keep them apart:
 4. **AI platform**: the Maximo AI Service and the models it calls through watsonx.ai.
 5. **System of record**: Manage, its APIs, security groups, status rules and audit trail.
 
-Follow one request. A technician asks for overdue corrective work on assets with a repeat failure, and for draft follow-ups. The agent queries Manage under the technician's rights, summarises condition, and shows three drafts. Nothing is created until the technician confirms. The records are then created through Maximo's own APIs, under the technician's user, and appear in the audit trail like any other change.
+Follow one request. A technician asks for overdue corrective work on assets with a repeat failure, and for draft follow-ups. The agent queries Manage under the technician's rights, summarises condition, and shows three drafts. In this design, nothing is created until the technician confirms. Test that your build really asks: a partner walkthrough of the Maximo MCP server reports that the *destructive* hint is what makes the assistant ask first. The records are then created through Maximo's own APIs, under the technician's user, and appear in the audit trail like any other change.
 
 There is no separate AI copy of your asset data. The agent reads Manage live, through the same doors your users already have. That is good for freshness, and it is why your security groups are the only control that matters.
 
@@ -95,7 +95,7 @@ ORDER BY s.groupname, s.siteid;
 
 ### Query 3: people in more than one of those groups
 
-A user's rights are the union of all their groups. Someone in a "planner" group and an old "data fix" group holds both sets of rights. The assistant uses both.
+A user's rights are the combination of all their groups, except groups marked as independent. Someone in a "planner" group and an old "data fix" group normally holds both sets of rights, and the assistant uses both.
 
 ```sql
 SELECT u.userid, COUNT(*) AS status_groups
@@ -315,6 +315,7 @@ The owner signs off every stage gate and every change to published tools. "The A
 - IBM Support, AI Service component release 9.2.4 (29 Oct 2026): https://www.ibm.com/support/pages/node/7293006
 - IBM Support, AI Service component release 9.2.6 (7 Dec 2026): https://www.ibm.com/support/pages/node/7296474
 - IBM Support, dual support for EAM 7.6.1.x ending 30 Apr 2027 (node 7274656): https://www.ibm.com/support/pages/node/7274656
+- Interloc Solutions, "Bring your own AI agent: exploring the IBM Maximo MCP server" (6 Nov 2026; partner): https://www.interlocsolutions.com/blog/bring-your-own-ai-agent-exploring-the-ibm-maximo-mcp-server
 - TheMaximoGuys, "Maximo Assistant: current capabilities" (20 Oct 2026, updated 2 Nov 2026; third party): https://themaximoguys.ai/blog/mas-assist-current-capabilities-2026
 - IBM Think perspective on agentic workflows in the Maximo Assistant (12 Aug 2026; names the three write actions and the MCP route): https://www.ibm.com/think/perspectives/working-smarter-agentic-workflows-maximo-assistant
 - IBM Security Bulletin, Maximo AI Service (5 Oct 2026; CVE-2026-90920, CVSS 9.8; fixed in 9.1.19 / 9.2.3 or later): https://www.ibm.com/support/pages/node/7290833

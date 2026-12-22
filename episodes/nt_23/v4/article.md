@@ -65,7 +65,7 @@ IBM describes the **Operational Dashboard** as a modernised landing page, simila
 
 **Refresh:** KPI Manager (manual) or **KPICronTask** (scheduled). Schedule it before people log in (for example 06:00), so morning numbers are current and cost nothing at 09:00. Teach users to check the last-refreshed time, because a KPI that was never refreshed looks just like a healthy one.
 
-**Visibility:** work queues assigned to a person group are hidden by default from people outside the group, and can be added from the card gallery's Advanced tab.
+**Visibility:** a work queue assigned to a person group isn't shown by default, even to its members. Members add it from the card gallery's Advanced tab, and people outside the group can't see it.
 
 ### One tile, three lives
 
@@ -82,7 +82,8 @@ IBM describes the **Operational Dashboard** as a modernised landing page, simila
 Maximo stores current state. **To see history, you have to keep it.**
 
 ```sql
--- nightly KPI snapshot on the replica (illustrative)
+-- nightly KPI snapshot (illustrative): read from the replica, write to a warehouse
+-- or separate reporting database, because a standby replica is read-only
 INSERT INTO kpi_snapshot (snapshot_date, kpi_name, siteid, kpi_value)
 SELECT CURRENT_DATE, 'OPEN_WO', siteid, COUNT(*)
 FROM rpt_workorder

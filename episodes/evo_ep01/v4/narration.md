@@ -53,7 +53,7 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 **ADA:** Here's the reveal. In one synthetic estate, a hundred and forty-eight reports were in use, on paper. Sixty-one hadn't been opened in a year. Retiring them cut the report test pack by forty-one per cent before a single test ran.
 
-**ADA:** How do you find the sixty-one? MRI lists S S R S as its reporting engine. If your reports run on SQL Server Reporting Services, its execution log records every run, so one query shows what ran in the last twelve months. On a hosted service you may not have that access, so ask MRI for a usage extract instead of guessing.
+**ADA:** How do you find the sixty-one? MRI lists S S R S as its reporting engine. If your reports run on SQL Server Reporting Services, its execution log records every run. But by default it keeps only sixty days, so check how far back yours goes, and extend it early, before you call any report unused. On a hosted service you may not have that access, so ask MRI for a usage extract instead of guessing.
 
 **CHALLENGER:** Isn't the upgrade MRI's job, not ours?
 

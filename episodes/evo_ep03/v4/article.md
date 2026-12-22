@@ -23,7 +23,7 @@ You can tell a register is trusted when nobody keeps a private copy any more: en
 
 ### The sample walk
 
-Accuracy is the honest measure, because it cannot be calculated from the data alone. Pick assets at random from the register, walk to them, and also note anything you pass that is not recorded.
+Accuracy is the honest measure, because it cannot be calculated from the data alone. Pick assets at random from the register, walk to them, and list separately anything you pass that is not recorded.
 
 **Synthetic example.** Forty assets were sampled and walked:
 
@@ -31,9 +31,9 @@ Accuracy is the honest measure, because it cannot be calculated from the data al
 |---|---|
 | Found exactly as recorded | 34 |
 | In the register, not on site (ghosts) | 3 |
-| On site, not in the register | 3 |
+| On site, but recorded in the wrong room | 3 |
 
-Accuracy = 34 ÷ 40 = **85%**, with six records to fix.
+Accuracy = 34 ÷ 40 = **85%**, with six records to fix. Assets you pass that are not in the register go on a separate list; they are not part of the forty.
 
 The UK government's FM Standard 002 (asset data, under GovS 004) asks for exactly this: regular sample surveys, each covering different assets, so that over time the whole register is verified.
 
@@ -154,7 +154,7 @@ A synthetic sports centre is joining the maintenance contract.
 | Issue | Rows | Fix |
 |---|---|---|
 | Location not in hierarchy | 7 (3 were a roof plant room built after the last survey) | Add the plant room to the hierarchy; correct the other 4 |
-| Duplicate barcode | 4 (labels peeled off an old survey and reused) | Re-label; 3 rows were true duplicates and removed |
+| Duplicate barcode | 4 (3 assets listed twice; 1 old label reused) | Remove the 3 duplicate rows; re-label the other |
 | Wrong classification | 11 | Reclassify with the list owner |
 | Statutory asset missing serial or install date | 12 | Return visit before import |
 
@@ -214,7 +214,7 @@ WHERE  p.active = 1
 
 ### The result
 
-In the synthetic estate, ghost visits fell from 112 a year to zero in six months (112, 64, 31, 12, 3, 0 on a rolling annual basis). The trust score moved as follows:
+In the synthetic estate, ghost visits fell from 112 a year to zero in six months (112, 64, 31, 12, 3, 0: the yearly visits still scheduled on assets that are gone, counted each month). The trust score moved as follows:
 
 | Property | Month 1 | Month 6 |
 |---|---|---|
@@ -244,7 +244,7 @@ Currency moved most, simply because closing a job now asked the question.
 |---|---|
 | Attribute matrix | Class, criticality colour, mandatory fields (classification, location, description, status, barcode, serial, install date, condition + date, replacement cost, life, quantity) as Y/N |
 | Barcode blocks | Team, first number, last number, issued on, returned unused |
-| Sample walk | Date, asset code, found as recorded / not found / found but not listed, note |
+| Sample walk | Date, asset code, found as recorded / found, details wrong / not found, note (list unregistered assets separately) |
 | Trust numbers | Month, completeness %, accuracy %, consistency %, currency %, sample size |
 
 The margin on the sample walk is one formula. With the accuracy in `B2` (for example 0.85) and the sample size in `C2` (for example 40): `=1.96*SQRT(B2*(1-B2)/C2)` gives 0.11, so you quote 85% ± 11 points. Put it next to every accuracy figure you publish.

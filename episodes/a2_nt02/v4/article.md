@@ -55,18 +55,19 @@ Two failure modes follow:
 
 ### Profile before the load
 
-Generate one count per character column on the SQL SERVER source:
+Generate the counts for each character column on the SQL SERVER source:
 
 ```sql
 -- SQL SERVER, read-only. Generates a UNION ALL script; run its output.
-SELECT 'SELECT ''' + TABLE_NAME + ''' AS t, ''' + COLUMN_NAME + ''' AS c, COUNT(*) AS n FROM '
+SELECT 'SELECT ''' + TABLE_NAME + ''' AS t, ''' + COLUMN_NAME + ''' AS c, COUNT(*) AS n, SUM(CASE WHEN DATALENGTH('
+       + COLUMN_NAME + ') = 0 THEN 1 ELSE 0 END) AS zero_length FROM '
        + TABLE_SCHEMA + '.' + TABLE_NAME + ' WHERE ' + COLUMN_NAME + ' = '''' UNION ALL'
   FROM INFORMATION_SCHEMA.COLUMNS
  WHERE TABLE_SCHEMA = 'dbo'
    AND DATA_TYPE IN ('varchar','nvarchar','char','nchar');
 ```
 
-Remove the final `UNION ALL`, run the output, and keep the rows where `n > 0`. On SQL SERVER, `= ''` also matches values made only of spaces, because trailing spaces are ignored in that comparison. That's the behaviour you want to catch.
+Remove the final `UNION ALL`, run the output, and keep the rows where `n > 0`. On SQL SERVER, `= ''` also matches values made only of spaces, because trailing spaces are ignored in that comparison. That's the behaviour you want to catch, so `n` counts both kinds and `zero_length` counts only the truly empty ones.
 
 Decide column by column:
 
@@ -76,7 +77,7 @@ Decide column by column:
 | Required column | Put in a real default agreed with the business, before the load |
 | An interface keeps writing blanks | Fix the interface first, then clean the data |
 
-After the load, count NULLs in the flagged columns. The total should equal the empty strings found on SQL SERVER plus the NULLs already there. Any other number means something converted that you didn't plan.
+After the load, count NULLs in the flagged columns. The total should equal the zero-length strings left on SQL SERVER at the final export (`zero_length`) plus the NULLs already there. Values made only of spaces do not become NULL on ORACLE: trim them before the load, or count them separately. Any other number means something converted that you didn't plan.
 
 ## 3. Habit two: case
 
@@ -141,7 +142,7 @@ None of this lives in code you can search with a text editor. It lives in Maximo
 | Automation scripts | AUTOSCRIPT | SOURCE |
 | BIRT report data sets | Report design files | Data set SQL |
 
-Column names can vary by release and add-on: confirm them on your system with a `DESCRIBE` before running the inventory. A starter query:
+Column names can vary by release and add-on: confirm them on your system with `sp_help` before running the inventory. A starter query:
 
 ```sql
 -- SQL SERVER, read-only
@@ -300,11 +301,11 @@ The one real defect came from a KPI on a Start Center that joined two strings wi
 
 Suggested structure (we plan to publish a blank copy on our website):
 
-- **Empty strings tab:** output of the profile script: table, column, empty-string count, NULL count, required flag, decision (convert to NULL, default, fix interface), owner.
+- **Empty strings tab:** output of the profile script: table, column, empty-string count, zero-length count, NULL count, required flag, decision (convert to NULL, default, fix interface), owner.
 - **Stored SQL tab:** one row per hit (table, record key, pattern found such as `ISNULL` or `+`), translated clause, result count on SQL SERVER, result count on ORACLE, status.
 - **Type map tab:** every SQL SERVER type with its ORACLE type, frozen after rehearsal one.
 - **Connections tab:** every login seen in a month of database login records, with system, owner, driver and test date.
-- **Reconciliation tab:** the six layers from section 7, with a check that NULLs after the load equal empty strings plus NULLs before.
+- **Reconciliation tab:** the six layers from section 7, with a check that NULLs after the load equal zero-length strings plus NULLs before.
 
 ## Disclaimer
 

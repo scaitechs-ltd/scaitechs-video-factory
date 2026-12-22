@@ -69,14 +69,14 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 **ADA:** Then schedule it against the location, as a location task. Don't invent an asset called gutters to hang it on. Fake assets pollute the register, inflate the asset counts, and turn up in lifecycle reports as kit that needs replacing.
 
-**ADA:** And lock the statutory schedules. MRI's product material describes locks that stop targets, tasks and schedules being edited, cancelled or downgraded. Every unlock leaves a line in a log: who, when and why.
+**ADA:** And lock the statutory schedules. Nobody should be able to edit, cancel or downgrade a target, task or schedule without a named approval. Keep a line in a log for every unlock: who, when and why.
 
 
 ### Fixed or shiftable
 
 **ADA:** Back to the opening. With a fixed pattern, the next due date doesn't move when work is done early or late. Done on the thirteenth of January, next due on the fifteenth of February: a thirty-three day gap, and both tasks show as on time.
 
-**ADA:** Make it shiftable, and Evolution counts the next date from when the work was actually done. Thirteenth of January done, thirteenth of February due. The gap never exceeds a month.
+**ADA:** Make it shiftable, and Evolution counts the next date from when the work was actually done. Thirteenth of January done, thirteenth of February due. Do each test by its due date, and the gap never exceeds a month. A late test still breaks the limit.
 
 **CHALLENGER:** Then why not make everything shiftable?
 

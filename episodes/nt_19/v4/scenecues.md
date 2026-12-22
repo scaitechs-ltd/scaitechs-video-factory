@@ -100,10 +100,10 @@ Fixing those usually does more than doubling the limit, which only lets more slo
 It's built from cards: KPI charts, values and comparisons, tables, work queues, favourites, quick actions and external content. Out of the box it shows four KPIs: overdue emergency work, overdue preventive maintenance, PM performance, and the health of assets with PM work. And KPIs refresh through the KPI cron task, on a schedule you control.
 [[T08 metric | id=S24 | family=drawn | text="Synthetic example: what the old list really was" | motion="counters: 310 registered reports; 64 are simple counts or trends; 0 rebuilt in another tool" | beats=1.0;2.5;4.0 | tag="Synthetic example" | est="4:46.6-5:17.0 (30 s)"]]
 Why does that matter for reporting? Because a surprising share of old reports are really counts and trends. How many work orders are overdue by site? How many PMs closed on time this month? In a synthetic estate of three hundred and ten registered reports, sixty-four were exactly that. None of them needed rebuilding in another tool. They became KPI cards, with a target and a trend arrow, on the page people already open first thing.
-[[T10 pitfall | id=S25 | family=slide | text="The work queue nobody sees" | motion="card: work queue assigned to a person group, hidden on the dashboard; card shakes; flips to 'members see it; others add it from the card gallery, advanced tab'" | beats=1.5;3.5 | est="5:17.0-5:25.0 (8 s)"]]
-One detail to test. Work queues assigned to a person group are hidden by default from anyone outside that group.
+[[T10 pitfall | id=S25 | family=slide | text="The work queue nobody sees" | motion="card: work queue assigned to a person group, hidden on the dashboard; card shakes; flips to 'members add it from the card gallery; people outside the group can't see it'" | beats=1.5;3.5 | est="5:17.0-5:25.0 (8 s)"]]
+One detail to test. A work queue tied to a person group doesn't appear by default, even for its members. A member has to add it from the card gallery, and people outside the group can't see it.
 [[T05 migration_path | id=S26 | family=slide | text="Tracker: The Operational Dashboard" | motion="running device: a report card slides along a v1-style track and drops through the door this chapter belongs to" | beats=0.5;1.5;2.5 | est="5:25.0-5:32.6 (8 s)"]]
-That's the right behaviour, but plan it, or a supervisor will think the queue is empty when it's full.
+So plan it, or a supervisor will think there's no work waiting.
 
 ---
 

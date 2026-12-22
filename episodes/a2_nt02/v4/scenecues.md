@@ -85,7 +85,7 @@ Wrapping every column in UPPER works, but it can stop the database using normal 
 [[T12 code | id=S20 | text="Before and after" | lang=sql | motion="code swap: SQL SERVER line on top strikes through; ORACLE line slides in below; tokens ISNULL, GETDATE, TOP, + glow slate then turn red as they are replaced" | label="Illustrative, confirm for your release" | beats=1.5;3.0;4.5;6.0 | family=drawn]]
 **NARRATION:** Habit three: functions. ISNULL becomes NVL or COALESCE. GETDATE becomes SYSDATE. Plus for joining strings becomes two vertical bars. TOP ten becomes FETCH FIRST ten ROWS ONLY.
 [[T11 pitfall | id=S21 | text="Pitfall: DATEDIFF is not 'minus 30'" | fix="Fix: agree the business definition; test around midnight" | motion="a clock crosses midnight; two counts differ by 12; flips to fix" | beats=4.8;9.6;14.4;19.2;24;28.8;33.6;38.4 | family=slide | style="version-1 slide, animated: multi-box diagram, boxes enter one by one, the highlight moves to the box being spoken, boxes slide or scale; house colours"]]
-Habit four is subtle: dates. DATEDIFF in days counts midnights crossed. SYSDATE minus thirty measures exactly thirty times twenty-four hours. For a report it rarely matters. For a service level in calendar days, it can. Take a real saved query: open work older than thirty days, written with DATEDIFF and GETDATE. The word-for-word translation works but can't use the index on the report date. The better form keeps the column bare and does the arithmetic on the constant side: report date earlier than SYSDATE minus thirty. Same answer, a fraction of the reads. Agree the business definition, then test with records reported just before and just after midnight.
+Habit four is subtle: dates. DATEDIFF in days counts midnights crossed. SYSDATE minus thirty measures exactly thirty times twenty-four hours. For a report it rarely matters. For a service level in calendar days, it can. Take a real saved query: open work older than thirty days, written with DATEDIFF and GETDATE. The word-for-word translation works but can't use the index on the report date. The better form keeps the column bare and does the arithmetic on the constant side: report date earlier than SYSDATE minus thirty. Nearly the same answer, usually with far fewer reads. Agree the business definition, then test with records reported just before and just after midnight.
 [[KT kinetic | id=S22 | text="LEN ignores trailing spaces." | motion="a trailing space blinks at the end of a code; words punch" | sfx=tick | family=drawn]]
 Habit five: LEN ignores trailing spaces, and ORACLE's LENGTH counts them.
 [[T04 architecture | id=S23 | text="Where SQL hides inside Maximo" | motion="Maximo cube in the centre; eight drawers slide open one by one, each with a count: saved queries, relationships, conditions, escalations, workflow, security restrictions, KPIs, reports" | beats=1.0;2.0;3.0;4.0;5.0;6.0 | family=slide | style="version-1 slide, animated: multi-box diagram, boxes enter one by one, the highlight moves to the box being spoken, boxes slide or scale; house colours"]]
@@ -121,7 +121,7 @@ Two: sequences. Every ORACLE sequence must restart above the highest value alrea
 [[+ step=3 | text="Same software both sides"]]
 Three: identical software. Same Maximo release, fix pack, interim fixes, add-ons and customisations on both sides, or the load fails on columns nobody touched.
 [[T08 metric | id=S27 | text="Rehearsal findings (synthetic)" | motion="three counters tick: empty-string columns 41; case-dependent clauses 63; dialect fixes 118; tag Synthetic example" | sfx=tick | beats=1.0;2.5;4.0 | family=drawn]]
-In a synthetic mid-sized estate, the first rehearsal found forty-one columns holding empty strings, sixty-three case-dependent clauses and a hundred and eighteen dialect fixes. None of them showed up in the data copy itself.
+In a synthetic mid-sized estate, the first rehearsal found forty-one columns holding empty strings, sixty-three case-dependent clauses and a hundred and eighteen dialect fixes. Most of them never raised an error in the data copy itself.
 
 ---
 
@@ -189,8 +189,9 @@ data:
       - ["NOT NULL column holding ''", "accepted", "load fails"]
   S14:
     code: |
-      -- SQL SERVER, read-only: generate one count per character column
-      SELECT 'SELECT ''' + TABLE_NAME + ''' t, ''' + COLUMN_NAME + ''' c, COUNT(*) n FROM '
+      -- SQL SERVER, read-only: generate the counts for each character column
+      SELECT 'SELECT ''' + TABLE_NAME + ''' t, ''' + COLUMN_NAME + ''' c, COUNT(*) n, SUM(CASE WHEN DATALENGTH('
+             + COLUMN_NAME + ') = 0 THEN 1 ELSE 0 END) zero_length FROM '
              + TABLE_SCHEMA + '.' + TABLE_NAME + ' WHERE ' + COLUMN_NAME + ' = '''' UNION ALL'
         FROM INFORMATION_SCHEMA.COLUMNS
        WHERE TABLE_SCHEMA = 'dbo' AND DATA_TYPE IN ('varchar','nvarchar','char','nchar');

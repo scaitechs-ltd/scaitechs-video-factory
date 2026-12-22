@@ -142,23 +142,25 @@ The host logs each conversation, tool call and approval. Maximo logs each change
 -- Work orders created by pilot users in the last 7 days (DB2)
 SELECT w.wonum, w.siteid, w.reportedby, w.reportdate
 FROM   workorder w
-WHERE  w.reportedby IN (SELECT userid FROM groupuser WHERE groupname = 'AIPILOT')
+WHERE  EXISTS (SELECT 1 FROM maxuser m JOIN groupuser g ON g.userid = m.userid
+               WHERE g.groupname = 'AIPILOT' AND w.reportedby IN (m.personid, m.userid))
 AND    w.reportdate >= CURRENT TIMESTAMP - 7 DAYS;
 
 -- Status changes by pilot users in the last 7 days (DB2)
 SELECT s.wonum, s.siteid, s.status, s.changeby, s.changedate
 FROM   wostatus s
-WHERE  s.changeby IN (SELECT userid FROM groupuser WHERE groupname = 'AIPILOT')
+WHERE  EXISTS (SELECT 1 FROM maxuser m JOIN groupuser g ON g.userid = m.userid
+               WHERE g.groupname = 'AIPILOT' AND s.changeby IN (m.personid, m.userid))
 AND    s.changedate >= CURRENT TIMESTAMP - 7 DAYS;
 -- ORACLE: >= SYSTIMESTAMP - INTERVAL '7' DAY ; SQL SERVER: >= DATEADD(day, -7, SYSDATETIME())
 ```
 
-Match each row to an approval in the host log on user, work order and a time tolerance of five seconds. Pilot users also work by hand, so restrict the Maximo side to the hours and work types in scope, or tag agent-created records through the tool. **Any agent-route change without a matching approval is an incident.** Sixteen weekly reports, sixteen zeros: that strip is what the safety lead signs at each gate. It takes about twenty minutes a week to produce.
+Match each row to an approval in the host log on user, work order and a time tolerance of five seconds. Maximo may record the person ID where the host logs the user ID, so map one to the other through `MAXUSER` first. Pilot users also work by hand, so restrict the Maximo side to the hours and work types in scope, or tag agent-created records through the tool. **Any agent-route change without a matching approval is an incident.** Sixteen weekly reports, sixteen zeros: that strip is what the safety lead signs at each gate. It takes about twenty minutes a week to produce.
 
 ## One morning with the agent (synthetic)
 
 - **06:00** The supervisor asks for overnight defects at depot one, matched to open work, with drafts for anything not covered.
-- **06:01** The agent lists seven defects.
+- **06:01** The agent lists eight defects.
 - **06:02** Three are covered by open work. For vehicle 214, six months of history show two earlier door actuator faults, and the agent suggests a job plan review.
 - **06:03** One defect is safety-coded. The agent drafts nothing for it and asks the supervisor to raise it by hand.
 - **06:04** Four drafts appear, each with the vehicle description, the defect text quoted in a grey box, and the last three jobs on that vehicle. None is created.
@@ -172,7 +174,7 @@ About five minutes. The supervisor's time goes on judgement, not on copying numb
 
 **2. "Open" drifted.** Two days after an AI Service update, the agent's count of open work at depot one ran about 9% above the saved query. No data had changed; the agent had started counting an extra status as open. *Fix:* the tool description now lists exactly which statuses are open, and test 24 checks it. Without the pack, supervisors would have seen a slightly different list each morning and never noticed. That kind of drift erodes trust quietly.
 
-**3. The reflex.** One supervisor approved every draft within seconds for two weeks. Acceptance looked excellent. A spot check found two work orders on the wrong vehicle, from a mistyped fleet number in the original defect. *Fix:* drafts show the vehicle description and recent history, approvals go in batches of at most five, and **median approval time per supervisor** is on the weekly report. Forty seconds of review is a person thinking. Four seconds is a reflex.
+**3. The reflex.** One supervisor approved every draft within seconds for two weeks. Acceptance looked excellent. A spot check found two approved drafts for the wrong vehicle, from a mistyped fleet number in the original defect. *Fix:* drafts show the vehicle description and recent history, approvals go in batches of at most five, and **median approval time per supervisor** is on the weekly report. Forty seconds of review is a person thinking. Four seconds is a reflex.
 
 Over-trust is a design problem. Solve it with what the draft shows, not with a warning banner.
 

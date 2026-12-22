@@ -107,13 +107,13 @@ Condition-based tasks, like filter changes, float. Evolution calls the floating 
 
 [[CW chapter_wipe | id=S29 | chapter=5 | text="Staggering a quarter" | hold=0.6 | sfx=whoosh | family=transition]]
 [[T09 chart | id=S30 | text="Quarterly jobs by start week: before" | motion="twelve weekly bars; week one towers at 484 (31%), the rest are low; a target line at 130 draws across" | beats=2.0;4.0 | tag="Synthetic example" | slide_style="version-1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale" | family=slide]]
-**ADA:** Fifteen hundred and sixty quarterly jobs. The spreadsheets started almost all of them in the first week of the quarter: four hundred and eighty-four jobs, thirty-one per cent of the quarter, in one week.
+**ADA:** Fifteen hundred and sixty quarterly jobs. The spreadsheets piled far too many of them into the first week of the quarter: four hundred and eighty-four jobs, thirty-one per cent of the quarter, in one week.
 [[T12 code | id=S31 | text="Largest building first, into the lightest week" | lang=python | motion="pseudocode types in; buildings sorted by job count drop one by one into the week with the lowest running total" | label="Illustrative" | beats=2.0;4.0;6.0 | family=drawn]]
 Spread over twelve start weeks, the target is a hundred and thirty a week. The method is simple. Sort buildings largest first, and drop each one into the week with the lowest running total, keeping a building's jobs together so engineers aren't sent back three times.
 [[T15 challenger | id=S32 | who=CHALLENGER | text="So why is the peak still 12%?" | motion="card slides in from the left; music dips" | beats=3.5 | family=drawn]]
 **CHALLENGER:** If the target is a hundred and thirty a week, why is the new peak still twelve per cent?
-[[T09 chart | id=S33 | text="After: one honest peak" | motion="bars settle: nine weeks at 125, two at 124, and the Easter vacation week at 187 (12%), which carries a hatched 57-job slice labelled 'residences: vacation access only'" | beats=2.0;4.0;6.0 | tag="Synthetic example" | slide_style="version-1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale" | family=slide]]
-**ADA:** Because fifty-seven residence jobs can only be done when students are away. They all land in the Easter vacation week, which carries a hundred and eighty-seven jobs: twelve per cent. The other eleven weeks carry a hundred and twenty-four or a hundred and twenty-five. The peak isn't a planning failure; it's the calendar, made visible, and the team staffs that one week with extra subcontract cover.
+[[T09 chart | id=S33 | text="After: one honest peak" | motion="bars settle: nine weeks at 125, two at 124, and the Easter vacation week at 187 (12%), a fully hatched bar labelled 'residences and labs: vacation access only'" | beats=2.0;4.0;6.0 | tag="Synthetic example" | slide_style="version-1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale" | family=slide]]
+**ADA:** Because a hundred and eighty-seven jobs, in residences and labs, can only be done when students are away. They all land in the Easter vacation week: twelve per cent, already over the target before anything else is added. The other eleven weeks carry a hundred and twenty-four or a hundred and twenty-five. The peak isn't a planning failure; it's the calendar, made visible, and the team staffs that one week with extra subcontract cover.
 [[T04 architecture | id=S34 | text="Lock the result" | motion="statutory schedule cards receive padlocks; only the PPM coordinator icon holds a key; an unlock writes who, when, why" | beats=2.0;4.0 | family=drawn]]
 Then the statutory schedules are locked. Only the planned maintenance coordinator can unlock them, and every unlock records who, when and why. Locked doesn't mean frozen, though: the coordinator reviews the stagger every quarter, as buildings open, close and change use.
 
@@ -141,8 +141,8 @@ Each wave started with the cascade. Six super users trained the supervisors, and
 The fix was a process, not a report. Remedials are raised from the inspection itself, so the link is kept, and the pack shows remedials open more than thirty days, next to on-time compliance.
 [[KT kinetic | id=S43 | text="Found isn't fixed." | motion="green gauge and red counter shown side by side, equal size" | sfx=tick | family=drawn]]
 Finding a fault isn't the same as fixing it.
-[[T06 matrix | id=S44 | text="Month 6 (synthetic)" | cols="Measure; Value" | rows="Statutory tasks due; 640; Done on time; 608 (95.0%); Overdue at month end; 22 (14 this month + 8 carried); Remedials open > 30 days; 3" | motion="rows build; '22' gets a note '8 carried from earlier months'" | beats=2.0;4.0;6.0;8.0 | slide_style="version-1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale" | family=slide]]
-By month six: six hundred and forty statutory tasks due, six hundred and eight on time, ninety-five per cent. But the overdue figure at month end is twenty-two, not the fourteen missed this month, because eight are still open from before. Put that on the slide in words, or someone will subtract and get it wrong. The pack itself was built in Power BI on a read-only feed, and that build gets its own episode later in this series.
+[[T06 matrix | id=S44 | text="Month 6 (synthetic)" | cols="Measure; Value" | rows="Statutory tasks due; 640; Done on time; 608 (95.0%); Not done on time; 32 (18 late, 14 still open); Overdue at month end; 22 (14 this month + 8 carried); Remedials open > 30 days; 3" | motion="rows build; '22' gets a note '8 carried from earlier months'" | beats=2.0;4.0;6.0;8.0;10.0 | slide_style="version-1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale" | family=slide]]
+By month six: six hundred and forty statutory tasks due, six hundred and eight on time, ninety-five per cent. Thirty-two missed their date: eighteen were finished late, and fourteen are still open. Add eight still open from before, and the overdue figure at month end is twenty-two. Put that on the slide in words, or someone will subtract and get it wrong. The pack itself was built in Power BI on a read-only feed, and that build gets its own episode later in this series.
 [[PH photo | id=S44b | text="The committee sees both numbers" | photo="Full-bleed: empty board room with a large screen showing an abstract chart, chairs around a table" | kw="board room screen chart empty; meeting room presentation" | src="Pexels or Unsplash" | motion="Ken Burns 100 to 106%" | beats=3.5;7.0 | fallback="drawn line-art illustration of: The committee sees both numbers" | family=photo]]
 The committee now sees on-time compliance, overdue with its carry-over, and remedials, side by side, every month, from one set of definitions.
 
@@ -173,7 +173,8 @@ data:
       ws = wb.active
       for row in ws.iter_rows(min_row=2):
           fill = row[0].fill.fgColor.rgb           # e.g. 'FFFF0000' for red
-          row[12].value = "Y" if fill in ("FFFF0000", "FFC00000") else "N"   # new 'statutory' column
+          flag = "Y" if fill in ("FFFF0000", "FFC00000") else "N"
+          ws.cell(row=row[0].row, column=13, value=flag)   # new 'statutory' column
       wb.save("mech_ppm_flagged.xlsx")
   S20:
     waterfall:
@@ -190,7 +191,7 @@ data:
     note: "484 / 1,560 = 31.0%; weeks sum to 1,560"
   S33:
     weeks_after: [125, 125, 125, 125, 125, 187, 125, 125, 124, 125, 124, 125]
-    peak: "187 / 1,560 = 12.0% (Easter vacation week: 130 target + 57 residence jobs)"
+    peak: "187 / 1,560 = 12.0% (Easter vacation week: all 187 are residence and lab jobs fixed to that week; no movable work added)"
     check: "9 x 125 + 2 x 124 + 187 = 1,560"
   S36:
     expected: 296
@@ -200,5 +201,6 @@ data:
     due: 640
     on_time: 608
     pct: "608 / 640 = 95.0%"
+    not_on_time: "640 - 608 = 32 = 18 finished late + 14 still open"
     overdue_month_end: "22 = 14 this month + 8 carried"
 ```

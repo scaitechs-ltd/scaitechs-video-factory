@@ -12,7 +12,7 @@ This guide gives a method for that: discovery queries that show what your Maximo
 
 **Maximo 7.6.1.x.** A workflow is an explicit process graph attached to one main object (work order, service request, purchase requisition…). The Workflow Designer holds start, task, condition, interaction, manual input, subprocess, wait and stop nodes, joined by positive and negative connection lines that carry actions. Around it sit escalations, automation scripts, status rules, conditional UI and communication templates. To the business, all of that is "the workflow".
 
-**MRI Evolution.** MRI Software acquired FSI, the developer of the Concept Evolution CAFM product, in August 2021; the product is now MRI Evolution. Its public G-Cloud listing says administrators can add and edit workflows without programming, that the workflow module can export XML, that grids export to CSV or Excel, and that there is no API sandbox. Much of what Maximo draws as nodes is expressed as helpdesk rules, task statuses, SLA thresholds, escalations, approvals and notifications.
+**MRI Evolution.** MRI Software acquired FSI, the developer of the Concept Evolution CAFM product, in August 2021; the product is now MRI Evolution. Its public G-Cloud 13 listing (an older framework, so check for a newer entry) says administrators can add and edit workflows without programming, that the workflow module can export XML, that grids export to CSV or Excel, and that there is no API sandbox. Much of what Maximo draws as nodes is expressed as helpdesk rules, task statuses, SLA thresholds, escalations, approvals and notifications.
 
 | Concept | Maximo 7.6.1.x | MRI Evolution (public material; check your release) |
 |---|---|---|
@@ -62,15 +62,19 @@ An active process with no instances in a year is a retirement candidate.
 ### 2.3 Which paths are really taken (the most valuable query)
 
 ```sql
-SELECT t.processname, n.title, t.transtype, COUNT(*) AS events
-  FROM wftransaction t
-  JOIN wfnode n ON n.processname = t.processname
-               AND n.processrev  = t.processrev
-               AND n.nodeid      = t.nodeid
- WHERE t.transdate > CURRENT TIMESTAMP - 12 MONTHS
- GROUP BY t.processname, n.title, t.transtype
- ORDER BY t.processname, events DESC;
+SELECT n.processname, n.nodeid, n.title, t.transtype, COUNT(t.nodeid) AS events
+  FROM wfprocess p
+  JOIN wfnode n ON n.processname = p.processname AND n.processrev = p.processrev
+  LEFT JOIN wftransaction t ON t.processname = n.processname
+               AND t.processrev  = n.processrev
+               AND t.nodeid      = n.nodeid
+               AND t.transdate > CURRENT TIMESTAMP - 12 MONTHS
+ WHERE p.active = 1            -- active revision only; events = 0 means unused
+ GROUP BY n.processname, n.nodeid, n.title, t.transtype
+ ORDER BY n.processname, events DESC;
 ```
+
+Traffic on older revisions of a process isn't counted here: if the active revision is less than a year old, run the query for the earlier revisions too.
 
 In a typical estate, half the diagram carries almost no traffic. Unused branches need a decision from the process owner, not an automatic copy.
 
@@ -269,6 +273,6 @@ General information only, not professional advice. Examples and numbers are synt
 ## Sources (public pages, checked 22 December 2026)
 
 1. MRI Software, "MRI Software Acquires FSI, a Cloud-Based Facilities Management Solution" (16 August 2021): https://www.mrisoftware.com/uk/?p=39788
-2. Digital Marketplace (G-Cloud), MRI Evolution service listing: https://www.applytosupply.digitalmarketplace.service.gov.uk/g-cloud/services/718272186792788
+2. Digital Marketplace (G-Cloud 13), service listing under the former name Concept Evolution: https://www.applytosupply.digitalmarketplace.service.gov.uk/g-cloud/services/718272186792788
 3. IBM Community, "From your experience, what are the right and wrong ways to use workflow" (discussion, 2021): https://community.ibm.com/community/user/discussion/from-your-experience-what-are-the-right-and-wrong-ways-to-use-workflow
 4. IBM Community, "Maximo 7.6.1.2 to MAS 9: what should we really watch out for" (discussion, Oct–Nov 2025): https://community.ibm.com/community/user/discussion/maximo-7612-mas-9-what-should-we-really-watch-out-for

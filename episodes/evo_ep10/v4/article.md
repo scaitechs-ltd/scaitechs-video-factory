@@ -59,7 +59,7 @@ Weights agreed after a demo always drift towards the demo people liked. If somet
 
 ## 4. Scenarios, not demos
 
-Every vendor, MRI Evolution included, demonstrates the same scripted scenarios with the same synthetic data pack (for example: 100 assets, five sites, two contracts, a lease schedule and a year of job history, prepared once in one format).
+Every vendor, MRI Evolution included, demonstrates the same scripted scenarios with the same synthetic data pack (for example: 100 assets, twenty sites, two contracts, a lease schedule and a year of job history, prepared once in one format).
 
 1. An urgent reactive call: log, dispatch, complete on mobile, close, report.
 2. A new statutory asset type: schedule it and generate a month of work.

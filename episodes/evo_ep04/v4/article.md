@@ -30,7 +30,7 @@ The first job is therefore organisational: agree and write down the three owners
 | Schedules | PPM (a frequency-based work instance on an asset) | Interval = period × frequency unit (six-monthly = period 6, frequency monthly); building and location come from the asset; contract and optional resource; last issued date drives the next issue date |
 | Generated work | Dormant tasks → issued (active) tasks | Dormant tasks are built ahead for planning; issuing assigns resources and can generate permits and mobile audits; auto issue can promote tasks a set number of days before they fall due |
 
-MRI's product material also describes locks that stop SLA targets, tasks and PPM schedules from being edited, cancelled or downgraded. Exact screens and option names vary by release; confirm them for yours.
+Decide who may edit, cancel or downgrade SLA targets, tasks and PPM schedules, and restrict everyone else. Exact screens, permissions and option names vary by release; confirm them for yours.
 
 ### Where Evolution bites: the dormant horizon
 
@@ -85,7 +85,7 @@ Total reduction: 3,900 visits a year, each one explained.
 
 ### Updates
 
-If you use SFG20, it publishes several hundred updates a year and offers a review-and-approve step before updates are applied. Whatever your source, name one owner who decides each update and applies it once, with the date, so you can show which version of an instruction applied on which day.
+If you use SFG20, it publishes more than 200 schedule updates a year and offers a review-and-approve step before updates are applied. Whatever your source, name one owner who decides each update and applies it once, with the date, so you can show which version of an instruction applied on which day.
 
 ## 3. Schedules on assets
 
@@ -118,7 +118,7 @@ When a task is done early or late, should the next due date move?
 | Next due | 15 February | 13 February |
 | Gap between visits | **33 days** | One month |
 
-With a fixed pattern both visits are "on time" and the maximum interval is still breached. With a shiftable PPM, Evolution calculates the next date from the actual completion, so the gap cannot exceed the interval.
+With a fixed pattern both visits are "on time" and the maximum interval is still breached. With a shiftable PPM, Evolution calculates the next date from the actual completion, so the gap stays within the interval as long as each visit is done by its due date. A late visit still breaches it.
 
 ### Why not make everything shiftable?
 
@@ -269,7 +269,7 @@ In the control-total tab, the ratio of the gap to each line's yearly tasks point
 
 ## Sources
 
-- MRI Software, MRI Evolution product pages and G-Cloud 15 service definition (January 2026), including PPM planner and locking descriptions: https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/709203/231765895062207-service-definition-document-2026-01-27-1906.pdf
+- MRI Software, MRI Evolution product pages and G-Cloud 15 service definition (January 2026), including the PPM planner: https://assets.applytosupply.digitalmarketplace.service.gov.uk/g-cloud-15/documents/709203/231765895062207-service-definition-document-2026-01-27-1906.pdf
 - SFG20, "What is SFG20" (update process, statutory and non-statutory tasks): https://www.sfg20.co.uk/what-is-sfg20
 - SFG20 home page (200+ schedule updates a year), checked 22 December 2026: https://sfg20.co.uk/
 - GOV.UK, Facilities Management Standard 002: Asset Data (criticality and maintenance data): https://www.gov.uk/government/publications/facilities-management-standards-for-govs-004-property/facilities-management-standard-002-asset-data

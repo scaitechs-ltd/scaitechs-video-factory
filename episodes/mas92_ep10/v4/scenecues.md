@@ -83,8 +83,8 @@ Question two: how much SQL stored inside Maximo is written in ORACLE's dialect? 
 [[PH photo | id=D20p1 | family=photo | text="The system behind the system" | photo="Full-bleed real photo: data centre aisle cold light; no identifiable faces, no logos" | kw="data centre aisle cold light" | query="data centre aisle cold light" | fallback="drawn illustration: server aisle drawn in perspective" | src="Pexels, Pixabay or Unsplash" | motion="slow Ken Burns 100 to 107%; caption lower left" | beats=0.8;4.8]]
 That grid is the most reliable early estimate of conversion effort you will get.
 [[KT kinetic | id=D20b | family=drawn | text="Rewrite on ORACLE. Before the move." | motion="three bins (unchanged, rewrite, retire) fill; words punch in over them" | sfx=tick | beats=0.8;4.8;8.8;12.8]]
-Then classify each hit: works unchanged, needs a rewrite, or can be retired. Do the rewrites in portable SQL on ORACLE, before the move, so they are proven in production before the platform changes.
-[[T12 code | id=D21 | family=slide | text="Database code Maximo doesn't know about" | lang=sql | motion="query on USER_SOURCE types in; result table: PACKAGE BODY 18,400 lines, TRIGGER 2,100, PROCEDURE 900; a filter line 'exclude utility and ORACLE Text objects' highlights" | beats=1.0;4.8;8.5;12.3;16.0 | label="Read-only. Illustrative."]]
+Then classify each hit: works unchanged, needs a rewrite, or can be retired. Do the portable rewrites on ORACLE, before the move, so they are proven in production before the platform changes. Prove any DB2-only forms on the DB2 rehearsal database.
+[[T12 code | id=D21 | family=slide | text="Database code Maximo doesn't know about" | lang=sql | motion="query on DBA_SOURCE, filtered by schema owner, types in; result table: PACKAGE BODY 18,400 lines, TRIGGER 2,100, PROCEDURE 900; a filter line 'exclude utility and ORACLE Text objects' highlights" | beats=1.0;4.8;8.5;12.3;16.0 | label="Read-only. Illustrative."]]
 Question three: what database code lives in the Maximo schema? Count lines of source by object type, and list the scheduled database jobs with their owners. Standard Maximo keeps its logic in the application, so most of what you find is custom.
 [[KT kinetic | id=D21b | family=drawn | text="Most of it. Not all of it." | motion="list of object names; two rows (text index, DBA utility) slide out to the side marked 'not conversion work'" | sfx=tick | beats=0.8;4.6;8.4]]
 Most, not all: ORACLE Text indexes and DBA utilities can appear too, so review the list before you count it as conversion work.
@@ -122,7 +122,7 @@ Add the small 9.2 changes that discovery should catch. Customised email template
 
 [[CW chapter_wipe | id=D30 | family=drawn | text="Ten conversations" | hold=0.5 | sfx=whoosh | motion="0.6 s sonar-ring wipe"]]
 [[T04 architecture | id=D31 | family=drawn | text="Ten roles around one system" | motion="Maximo hub in the centre; ten role nodes snap into a ring one by one: administrator, DBA, integration owner, reporting lead, finance, planning, mobile lead, security, service desk, business owner" | beats=0.8;4.1;7.3;10.6;13.9;17.1;20.4]]
-Queries show what exists. People explain why it exists, and who would notice if it stopped. Plan about ten short interviews, half an hour each, in the first two weeks: the administrator, the DBA, the integration owner, the reporting lead, finance, planning, the mobile lead, security, the service desk and the business owner.
+Queries show what exists. People explain why it exists, and who would notice if it stopped. Plan about ten short interviews, half an hour each, in weeks two and three: the administrator, the DBA, the integration owner, the reporting lead, finance, planning, the mobile lead, security, the service desk and the business owner.
 [[T07 comparison | id=D32 | family=slide | pip=Mark | text="Ask this, not that" | cols="Weak question; Strong question" | rows="Do you have integrations? / Who reads Maximo tables directly?; Any customisations? / What was ever changed straight in the database?; Which reports matter? / Which figure does finance check every month?" | motion="rows flip left to right; Mark PiP lower right" | beats=1.0;4.8;8.5;12.3;16.0]]
 Ask concrete questions. Not "do you have integrations", but "who reads Maximo tables directly". Not "any customisations", but "what was ever changed straight in the database". And ask the business owner what has to be true on the first Monday after go-live.
 [[KT kinetic | id=D33 | family=drawn | text="What do you know that nobody else knows?" | motion="question types in, cursor blinks; a gold underline draws" | sfx=tick | beats=0.8;4.1;7.5;10.8]]
@@ -220,8 +220,9 @@ data:
   D21:
     code: |
       SELECT type, COUNT(DISTINCT name) AS objects, COUNT(*) AS lines
-      FROM   user_source
+      FROM   dba_source WHERE owner = '<schema owner>'
       GROUP  BY type ORDER BY lines DESC;
+      -- needs SELECT_CATALOG_ROLE; zero rows = check grants
       -- review names: ORACLE Text and DBA utility objects are not conversion work
   D23:
     illustrative: true

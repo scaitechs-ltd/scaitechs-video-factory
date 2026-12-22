@@ -166,11 +166,11 @@ Then run a duplicate check before anyone goes home.
 
 **ADA:** The check takes a minute, and it's the last thing done before the wave is called complete.
 
-The check looks for any location or asset in the wave with more than one active PM on the same frequency. The answer must be zero.
+The check goes through the register and looks for any old PM still active, or any new one that is not. The answer must be zero.
 
 A week later, someone checks the first generated work orders on site.
 
-After ninety days comes the first quarterly review: coverage, the trend in corrective work, and booked hours against planned.
+After ninety days comes the first quarterly review: coverage, the trend in corrective work, and planned hours against booked.
 
 **CHALLENGER:** Wouldn't a week of overlap be safer?
 
@@ -192,7 +192,7 @@ After that, the next classes are chosen by risk, not by how easy they look.
 
 And no wave starts until the previous one has passed its ninety-day review. That single rule stops a programme outrunning its evidence.
 
-The number to watch at every review is hours booked against hours planned. At the start it was one point six to one.
+The number to watch at every review is hours planned against hours booked. At the start it was one point six to one.
 
 If a wave pushes it below one, the new job plans are too optimistic, and the standard needs correcting before the next wave copies the mistake.
 

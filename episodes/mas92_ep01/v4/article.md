@@ -62,7 +62,7 @@ Agree three conventions before the first rehearsal, in writing:
 | 6 | Archive history you no longer need | Agree retention with the business and auditors |
 | 7 | Load the data | With an ETL tool your team trusts, into the schema Maximo created |
 | 8 | Restore DB2-specific system properties | Section 8 |
-| 9 | Apply the stored-SQL rewrites | Prepared and proven on ORACLE beforehand |
+| 9 | Apply the stored-SQL rewrites | Portable ones already proven on ORACLE; DB2-only ones proven in rehearsal |
 | 10 | RUNSTATS on every table and index; rebind packages | Before any performance test |
 | 11 | Reset sequences | The very last data step, after the final delta |
 | 12 | Integrity Checker until clean; reconcile with the business | Totals the business already trusts |
@@ -83,7 +83,10 @@ db2start
 
 It enables features such as `ROWNUM`, `DUAL` and `CONNECT BY`. (On current DB2 releases the `(+)` outer join operator, and functions such as `NVL`, `DECODE`, `INSTR` and `TO_CHAR`, are accepted even without it, which is a trap of its own: they run, but empty strings and date formats keep DB2 behaviour.) The catch is that the parts that matter most for data behaviour (ORACLE `NUMBER`, `VARCHAR2` semantics including empty string as NULL, and `DATE` as a timestamp) only take effect for databases **created** after the setting is made. A Maximo database on DB2 is normally created without them, and retrofitting instance-wide ORACLE behaviour onto a standard Maximo database would change how every table treats dates and empty strings, which nobody can test fully.
 
-The reliable answer is portable SQL that runs on both databases. Rewrite it on ORACLE, before the move, and prove it in production there.
+The reliable answer is SQL you rewrite and test yourself, in two groups:
+
+- **Portable rewrites**, where one form runs on both databases: `COALESCE`, searched `CASE`, `LEFT OUTER JOIN`, the ancestor tables, and `FETCH FIRST` on ORACLE 12c or later. Make them on ORACLE, before the move, and prove them in production there.
+- **DB2-only rewrites**, such as the date forms in Trap 2, `LOCATE` and `VARCHAR_FORMAT`. These do not run on ORACLE. Prepare them beforehand, prove them on the DB2 rehearsal database and apply them at cutover.
 
 ---
 
@@ -111,7 +114,7 @@ Then search every stored fragment for `= ''` and `<> ''`.
 
 ### Trap 2: date arithmetic
 
-| ORACLE | DB2 (portable form) |
+| ORACLE | DB2 form (does not run on ORACLE) |
 |---|---|
 | `SYSDATE` | `CURRENT TIMESTAMP` |
 | `TRUNC(SYSDATE)` | `CURRENT DATE` |
@@ -151,21 +154,22 @@ Replace `CONNECT BY` on locations or assets with Maximo's ancestor tables:
 SELECT l.location, l.description
 FROM   locations l
 JOIN   locancestor a ON a.location = l.location AND a.siteid = l.siteid
-WHERE  a.ancestor = 'B1' AND a.siteid = 'SITE1';
+WHERE  a.ancestor = 'B1' AND a.siteid = 'SITE1'
+  AND  a.systemid = '<primary system>';
 ```
 
 LOCANCESTOR and ASSETANCESTOR hold every parent of every record, so the query is one join on any database. Use a recursive common table expression only for custom hierarchies, and give it a depth guard.
 
 ### Trap 5: row limits, DECODE and renamed functions
 
-| ORACLE | Portable / DB2 | Watch |
+| ORACLE | Rewrite | Watch |
 |---|---|---|
-| `WHERE ROWNUM <= 10 ... ORDER BY x` | `ORDER BY x FETCH FIRST 10 ROWS ONLY` | The old query took ten rows, then sorted; the new one sorts first. Results can change, correctly |
-| `DECODE(status, NULL, 'none', status)` | `CASE WHEN status IS NULL THEN 'none' ELSE status END` | DECODE treats NULL = NULL as a match; a simple CASE does not |
-| `NVL(a, b)` | `COALESCE(a, b)` | DB2 wants compatible types; cast explicitly |
-| `INSTR(text, 'x')` | `LOCATE('x', text)` | Arguments reversed |
-| `TO_CHAR(d, 'YYYY-MM-DD')` | `VARCHAR_FORMAT(d, 'YYYY-MM-DD')` | |
-| `SELECT ... FROM dual` | `SELECT ... FROM sysibm.sysdummy1` or `VALUES (...)` | |
+| `WHERE ROWNUM <= 10 ... ORDER BY x` | `ORDER BY x FETCH FIRST 10 ROWS ONLY` | Portable from ORACLE 12c. The old query took ten rows, then sorted; the new one sorts first. Results can change, correctly |
+| `DECODE(status, NULL, 'none', status)` | `CASE WHEN status IS NULL THEN 'none' ELSE status END` | Portable. DECODE treats NULL = NULL as a match; a simple CASE does not |
+| `NVL(a, b)` | `COALESCE(a, b)` | Portable. DB2 wants compatible types; cast explicitly |
+| `INSTR(text, 'x')` | `LOCATE('x', text)` | DB2 only; arguments reversed |
+| `TO_CHAR(d, 'YYYY-MM-DD')` | `VARCHAR_FORMAT(d, 'YYYY-MM-DD')` | DB2 only |
+| `SELECT ... FROM dual` | `SELECT ... FROM sysibm.sysdummy1` or `VALUES (...)` | DB2 only |
 
 ---
 
@@ -223,7 +227,7 @@ SELECT objectname, attributename FROM maxattribute WHERE searchtype = 'TEXT';
 
 - [ ] Identical software proven (products, fix packs, add-ons, archive build)
 - [ ] Collation, time zone and character set agreed and tested
-- [ ] Every stored SQL fragment searched and classified; rewrites proven on ORACLE
+- [ ] Every stored SQL fragment searched and classified; portable rewrites proven on ORACLE, DB2-only rewrites proven in rehearsal
 - [ ] Concatenations and empty-string comparisons fixed
 - [ ] Date arithmetic uses labelled durations or DAYS()
 - [ ] Outer joins rewritten; hierarchies on ancestor tables
@@ -274,11 +278,13 @@ WHERE startdate >= <first day of month> GROUP BY craft;
 
 -- Stock value by storeroom
 SELECT b.location, SUM(b.curbal * c.avgcost) FROM invbalances b
-JOIN invcost c ON c.itemnum = b.itemnum AND c.location = b.location AND c.siteid = b.siteid
+JOIN invcost c ON c.itemnum = b.itemnum AND c.itemsetid = b.itemsetid
+ AND c.location = b.location AND c.siteid = b.siteid
+ AND COALESCE(c.conditioncode,'~') = COALESCE(b.conditioncode,'~')
 GROUP BY b.location;
 ```
 
-Run each on both databases at the same snapshot point and compare. Replace the date literal with the portable form for each engine. *Illustrative; adapt to your configuration.*
+Run each on both databases at the same snapshot point and compare. Replace the date placeholder with the form each engine accepts. The stock value join includes the condition code, because condition-enabled items can hold one balance row and one cost row per condition; without it those items multiply and the value is overstated. *Illustrative; adapt to your configuration.*
 
 ---
 

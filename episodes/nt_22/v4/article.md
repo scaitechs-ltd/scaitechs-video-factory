@@ -4,7 +4,7 @@
 
 Five contractors bid for the same building, and every bid said "maintained to SFG20". The highest price was 40% above the lowest, and none of the bidders was lying. Two priced only statutory and mandatory work, two added the optimal tasks, and one priced everything. When the client reissued the tender with a tailored regime attached (which schedules, which version, which criticality colours were in scope), the spread fell below 10%.
 
-SFG20 is the UK's most widely used reference for planned maintenance. This guide covers what it is and isn't, how its four criticality colours turn budget cuts into risk decisions, how to tender against it, the publisher's platform and update stream, how its content reaches MRI Evolution and Maximo Application Suite, adoption effort, update governance, and reporting by colour, including the link to the golden thread for higher-risk buildings.
+SFG20 is a widely used UK reference for planned maintenance. This guide covers what it is and isn't, how its four criticality colours turn budget cuts into risk decisions, how to tender against it, the publisher's platform and update stream, how its content reaches MRI Evolution and Maximo Application Suite, adoption effort, update governance, and reporting by colour, including the link to the golden thread for higher-risk buildings.
 
 SFG20 is licensed content. This guide describes it from the publisher's public material and shows none of its schedules. SCAITECHS LTD is independent and not affiliated with SFG20, BESA or MRI Software.
 
@@ -110,7 +110,7 @@ Always sample high-risk classes (fire, gas, lifts, water hygiene) by hand, whate
 
 **Licence questions to settle:**
 
-- [ ] **Tier.** SFG20's MRI integration page says integration via its API requires the **Facilities-iQ Professional** subscription (checked 22 December 2026). Confirm the tier for any other integration.
+- [ ] **Tier.** SFG20's MRI and Maximo integration pages say integration via its API requires the **Facilities-iQ Professional** subscription (checked 22 December 2026). Confirm the tier for any other integration.
 - [ ] **Holder.** Is the licence held by the client, the contractor or both? Write it into the contract.
 - [ ] **Exit.** What are the rights to content already loaded when the contract ends?
 - [ ] **No copying** of schedules into spreadsheets, tender packs or training material outside licence terms. This is the most common breach, and it usually happens with good intentions.
@@ -126,7 +126,7 @@ Always sample high-risk classes (fire, gas, lifts, water hygiene) by hand, whate
 | Template | Instruction set | Job plan |
 | Schedule | PPM | Preventive maintenance (PM) record |
 | Multi-frequency work | PPM families (longer task absorbs shorter) | Job plan sequence on the PM |
-| SFG20 connection | MRI integration takes regimes from Facilities-iQ. Updates reviewed and approved before applying | No public vendor connector found equivalent to MRI's. Teams use the API or a partner. Confirm with the publisher and your integrator |
+| SFG20 connection | MRI integration takes regimes from Facilities-iQ. Updates reviewed and approved before applying | SFG20 lists an official partner integration for IBM Maximo (Naviam), using the Facilities-iQ API. Confirm the scope and supported releases with the publisher and the partner |
 
 **The same rule in both:** the longer-interval visit must contain the shorter-interval tasks, or the shorter-interval evidence disappears when they coincide.
 
@@ -180,7 +180,7 @@ Report compliance **by colour**, with red on its own line and a named owner. Syn
 | Pink | 96% |
 | Amber | 91% |
 | Green | 78% |
-| Overall (hours-weighted) | about 92% |
+| Overall (hours-weighted) | about 91% |
 
 The overall figure tells a board very little. Green at 78% is a budget choice. Red below 100% is a legal exposure.
 
@@ -281,6 +281,7 @@ Pivot it by colour per bidder. A red line priced well below the others is a misr
 - SFG20: What is SFG20 (created 1990 by BESA. Over 1,500 schedules. Over 700 updates annually). https://www.sfg20.co.uk/what-is-sfg20
 - SFG20: FAQs (BESA parent. TR19 1988 lineage. Over 2,000 schedules. Criticality ratings. API. Subscription licensing). https://www.sfg20.co.uk/learn/faqs
 - SFG20: Integration with MRI Software (Facilities-iQ Professional subscription for API integration. Review and approve updates). https://www.sfg20.co.uk/products/software-integration/mri-software
+- SFG20: Automate your maintenance with SFG20 + Naviam (official partner integration for IBM Maximo, Facilities-iQ API). https://www.sfg20.co.uk/bpd-zenith-sfg20-digital-partner
 - SFG20: The golden thread explained (8 July 2026). https://www.sfg20.co.uk/resources/article/the-golden-thread-explained
 - GOV.UK: Keeping information about a higher-risk building, the golden thread (updated 18 September 2024). https://gov.uk/guidance/keeping-information-about-a-higher-risk-building-the-golden-thread
 

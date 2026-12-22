@@ -49,7 +49,7 @@ GROUP BY p.siteid;
 -- ORACLE: ADD_MONTHS(SYSDATE, -24); SQL SERVER: DATEADD(year, -2, GETDATE())
 ```
 
-Demo Estates: **13%** of active PMs. Many are route PMs (work is generated on the route), and some belong to plant that no longer exists. Check both before judging.
+Demo Estates: **13%** of active PMs. Some have intervals longer than two years, and some belong to plant that no longer exists. Check both before judging.
 
 ### 3. Planned hours a year vs booked hours
 
@@ -62,7 +62,9 @@ SELECT c.classificationid,
                            WHEN 'MONTHS' THEN  12.0 / p.frequency
                            WHEN 'YEARS'  THEN   1.0 / p.frequency END) AS planned_hrs_year
 FROM   pm p
-JOIN   joblabor jl ON jl.jpnum = p.jpnum AND jl.siteid = p.siteid
+JOIN   jobplan jp ON jp.jpnum = p.jpnum AND jp.siteid = p.siteid AND jp.status = 'ACTIVE'
+JOIN   joblabor jl ON jl.jpnum = jp.jpnum AND jl.siteid = jp.siteid
+                  AND jl.pluscjprevnum = jp.pluscrevnum   -- one revision only; confirm these columns
 JOIN   asset a ON a.assetnum = p.assetnum AND a.siteid = p.siteid
 JOIN   classstructure c ON c.classstructureid = a.classstructureid
 WHERE  p.status = 'ACTIVE' AND p.frequency > 0
@@ -138,6 +140,7 @@ Keep decisions in a register (a controlled spreadsheet or a simple table outside
 | Column | Example |
 |---|---|
 | PM, site | PM12345, SITEA |
+| Role in the switch-over | OLD, NEW or KEEP |
 | Decision, reason | Replace: covered by AHU strategy activity "Quarterly condition check" |
 | Owner | Reliability engineer |
 | Wave | 1 |
@@ -168,20 +171,22 @@ Wave one: air handling units at two sites.
 | Day 0 | Deactivate old, activate new, **in one session** |
 | Day 0 | Run the duplicate check (below); the result must be zero |
 | T+7 | First generated work orders checked on site |
-| T+90 | First quarterly review: coverage, corrective trends, booked vs planned hours |
+| T+90 | First quarterly review: coverage, corrective trends, planned vs booked hours |
 
 ```sql
--- Day 0: any asset or location in the wave with more than one active PM on the same frequency
-SELECT COALESCE(p.assetnum, p.location) AS target, p.siteid,
-       p.frequency, p.frequnit, COUNT(*) AS active_pms
-FROM   pm p
-WHERE  p.status = 'ACTIVE'
-AND    p.siteid IN ('SITEA', 'SITEB')
-GROUP BY COALESCE(p.assetnum, p.location), p.siteid, p.frequency, p.frequnit
-HAVING COUNT(*) > 1;
+-- Day 0: any old PM still active, or any new PM not active
+-- First load the register into a work table: wave_register (pmnum, siteid, wave, pm_role)
+-- pm_role: 'OLD' = replaced or retired, 'NEW' = generated, 'KEEP' = unchanged
+SELECT r.pmnum, r.siteid, r.pm_role, p.status
+FROM   wave_register r
+LEFT JOIN pm p ON p.pmnum = r.pmnum AND p.siteid = r.siteid
+WHERE  r.wave = 1
+AND  ((r.pm_role = 'OLD' AND p.status = 'ACTIVE')
+   OR (r.pm_role = 'NEW' AND (p.status IS NULL OR p.status <> 'ACTIVE')));
+-- Expected result: no rows
 ```
 
-Filter to the wave's classes (join to the register, or by classification) to avoid noise from PMs outside the wave.
+Refresh the replica after the switch-over, and confirm the work table holds every PM in the wave first: an empty table also returns no rows.
 
 **Why not a week of overlap?** Overlap means two sets of work orders for the same plant, technicians picking one, and a compliance report that can't tell which counts. A gap is worse. Same day, one session, check query afterwards.
 
@@ -194,7 +199,7 @@ Demo Estates has **two engineering days a month** for this programme, so waves a
 3. **Wave 3**: calorifiers and pumps.
 4. **Then**: next classes by risk, not by ease.
 
-No wave starts until the previous one has passed its 90-day review. The number to watch is **booked vs planned hours**. If a wave pushes it below 1, the new job plans are too optimistic, and the standard needs correcting before the next wave copies the mistake.
+No wave starts until the previous one has passed its 90-day review. The number to watch is **planned hours divided by booked hours** (1.6 at the start). If a wave pushes it below 1, the new job plans are too optimistic, and the standard needs correcting before the next wave copies the mistake.
 
 ## Three surprises from the pilot
 
@@ -204,7 +209,7 @@ No wave starts until the previous one has passed its 90-day review. The number t
 
 ## Results (illustrative)
 
-| Measure | Before | After wave one (pilot classes) |
+| Measure | Before | After wave three (pilot classes) |
 |---|---|---|
 | AHU job plans | 41 | 8 |
 | Active PMs, pilot classes | 3,120 | about 1,780 |

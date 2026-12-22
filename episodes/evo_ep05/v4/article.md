@@ -47,7 +47,8 @@ wb = load_workbook("mech_ppm.xlsx")      # openpyxl keeps cell formatting
 ws = wb.active
 for row in ws.iter_rows(min_row=2):
     rgb = row[0].fill.fgColor.rgb       # e.g. 'FFFF0000' for red
-    row[12].value = "Y" if rgb in ("FFFF0000", "FFC00000") else "N"   # new 'Statutory' column
+    flag = "Y" if rgb in ("FFFF0000", "FFC00000") else "N"
+    ws.cell(row=row[0].row, column=13, value=flag)   # new 'Statutory' column
 wb.save("mech_ppm_flagged.xlsx")
 ```
 
@@ -139,28 +140,28 @@ Specialist lab kit such as fume cupboards and local exhaust ventilation is often
 
 ## 5. Staggering a quarter
 
-The spreadsheets started almost all 1,560 quarterly jobs in the first week of the quarter: 484 jobs, **31%** of the quarter, in one week.
+The spreadsheets piled far too many of the 1,560 quarterly jobs into the first week of the quarter: 484 jobs, **31%** of the quarter, in one week.
 
 Spread over twelve start weeks (week 13 left for catch-up), the target is 1,560 ÷ 12 = **130 jobs a week**. The method:
 
-1. Sort buildings by quarterly job count, largest first.
-2. Place each building, with all its jobs, into the week with the lowest running total (keeping a building together means engineers are not sent back three times).
-3. Add jobs with access constraints to their only possible week afterwards, and staff that week separately.
+1. Place jobs with access constraints in their only possible week first, and staff that week separately.
+2. Sort the remaining buildings by quarterly job count, largest first.
+3. Place each building, with all its jobs, into the week with the lowest running total (keeping a building together means engineers are not sent back three times).
 
 ```text
 weeks = [0] * 12
+for job in pinned_jobs:             # e.g. residences and labs: vacation week only
+    weeks[job.week] += 1
 for b in sorted(movable_buildings, key=lambda b: b.jobs, reverse=True):
     w = weeks.index(min(weeks))     # lightest week so far
     weeks[w] += b.jobs              # whole building, one week
-for job in pinned_jobs:             # e.g. residences: vacation week only
-    weeks[job.week] += 1
 ```
 
-Because buildings stay whole, the balanced weeks land between 124 and 130 jobs rather than exactly 130.
+In this example the balanced weeks land at 124 or 125 jobs. Because buildings stay whole, expect your own weeks to be a little less even.
 
 ### Why the peak is still 12%
 
-Fifty-seven residence jobs can only be done when students are away, so they are pinned to the Easter vacation week. That week already held 130 balanced jobs, so it carries 130 + 57 = **187 jobs, 12%** of the quarter (187 ÷ 1,560). The other eleven weeks carry 124 or 125.
+In residences and laboratories, 187 jobs can only be done when students are away, so they are pinned to the Easter vacation week: **187 jobs, 12%** of the quarter (187 ÷ 1,560), already above the 130 target. No movable work is added to it. The remaining 1,373 jobs spread over the other eleven weeks at 124 or 125 each.
 
 | Weeks | Jobs per week | Total |
 |---|---|---|
@@ -219,7 +220,8 @@ Finding a fault is not the same as fixing it.
 |---|---|
 | Statutory tasks due | 640 |
 | Done on time | 608 (**95.0%**) |
-| Overdue at month end | **22** (14 missed this month + 8 still open from earlier months) |
+| Not done on time | 32 (18 finished late, 14 still open) |
+| Overdue at month end | **22** (14 from this month + 8 still open from earlier months) |
 | Remedials open more than 30 days | 3 |
 
 Put the carry-over on the slide in words, or someone will read 22 as this month's misses and draw the wrong conclusion. The pack was built in Microsoft Power BI on a read-only data feed with one written definition per measure; supervisors use Evolution's own dashboards day to day. The rule for both: the slide and the grid must return the same number.
@@ -246,10 +248,9 @@ The stagger rule from section 5 (largest buildings first, each into the week wit
 
 ```python
 # Illustrative: jobs per building for one quarter; fixed weeks are pre-loaded first
-jobs = {"LAB-01": 96, "TEACH-04": 88, "RES-02": 57}        # ... every building
+jobs = {"TEACH-04": 96, "SPORT-01": 88, "LIB-01": 57}      # ... every building, movable jobs only
 weeks = [0] * 12
-weeks[3] += 57          # e.g. residence jobs fixed to the Easter vacation week
-jobs.pop("RES-02")
+weeks[5] += 187         # residence and lab jobs fixed to the Easter vacation week (week 6)
 plan = {}
 for building, n in sorted(jobs.items(), key=lambda kv: -kv[1]):
     w = min(range(12), key=lambda i: weeks[i])
@@ -264,7 +265,7 @@ Check the result against the calendar before you load it: vacations, exams and s
 
 | Tab | Columns |
 |---|---|
-| Bridge | Step (start, duplicates, task-only rows, removed, found by survey, folded), rows, running total `=C1+B2`, evidence file |
+| Bridge | Step (start, duplicates, task-only rows, removed, found by survey, folded), rows, running total (`=B2` in the first row, then `=C2+B3` and down), evidence file |
 | Frequency translation | Value as written, trade, meaning confirmed with (name), allowed value, period, frequency |
 | Hidden meaning | Sheet, column or colour, meaning, owner, converted to column (Y/N) |
 | Pilot reconciliation | Building, old-sheet count, Evolution count, difference, explanation, which regime was wrong |
@@ -283,7 +284,7 @@ The bridge must end on the register count. A last cell `=IF(C7=4950,"balanced","
 1. **Fume cupboard timeline.** Due 10 March, tested 2 April; two branches to 10 May (1 month slack, green) and 2 June (no slack, red, "exams").
 2. **Register waterfall.** Six steps from 6,800 to 4,950 with reason labels.
 3. **Academic heatmap.** 52 weeks; term weeks amber for labs and residences; vacations green.
-4. **Stagger before/after.** Twelve weekly bars: before, one tower at 484 (31%); after, eleven bars at 124–125 and one at 187 with a hatched 57-job slice "residences: vacation only".
+4. **Stagger before/after.** Twelve weekly bars: before, one tower at 484 (31%); after, eleven bars at 124–125 and one fully hatched at 187, "residences and labs: vacation only".
 5. **Pilot reconciliation.** Two counters, 296 and 300, with three reason tags summing to +4.
 6. **Month-three twist.** A 96% gauge beside a red counter "31 failed lights open > 2 months", equal size.
 

@@ -71,9 +71,9 @@ Estimates (staff, time, costs) flow into every PPM that uses the set. The two-pe
 
 | Set | Estimate (h) | Median actual (h) | Variance | Action |
 |---|---|---|---|---|
-| AHU-Q-01 | 1.5 | 1.4 | −7% | Keep |
-| CHL-A-02 | 6.0 | 3.9 | −35% | Review |
-| FD-6M-01 | 0.5 | 0.8 | +60% | Review |
+| MECH-AHU-03M | 1.5 | 1.4 | −7% | Keep |
+| MECH-CHL-12M | 6.0 | 3.9 | −35% | Review |
+| FIRE-FD-06M | 0.5 | 0.8 | +60% | Review |
 
 Rules:
 
@@ -140,7 +140,7 @@ Use the **use for** field to separate planned sets (technical steps and evidence
 
 ### Codes
 
-Give every set a readable, stable code, for example `CHL-A-02` (asset type, frequency, sequence). **Never reuse a retired code for different work.** Reports and post-migration cross-references depend on codes. Descriptions can change. A code should never change meaning.
+Give every set a readable, stable code, for example `MECH-CHL-12M` (discipline, asset type, frequency). **Never reuse a retired code for different work.** Reports and post-migration cross-references depend on codes. Descriptions can change. A code should never change meaning.
 
 ### A naming convention that exposes duplicates
 
@@ -169,9 +169,9 @@ Two cautions. First, every merged set takes its PPMs with it, so after each merg
 4. Keep a **change log outside the system**:
 
 ```
-code      old  new  date        reason                            approver
-CHL-A-02  3    4    2026-11-04  estimate from actuals (6.0 -> 4.0) maintenance manager
-FD-6M-01  2    3    2026-11-18  added compulsory test step        compliance lead
+code          old  new  date        reason                            approver
+MECH-CHL-12M  3    4    2026-11-04  estimate from actuals (6.0 -> 4.0) maintenance manager
+FIRE-FD-06M   2    3    2026-11-18  added compulsory test step        compliance lead
 ```
 
 Test every change by issuing a task and completing it on a device before releasing it to the estate.
@@ -224,7 +224,7 @@ Without a licence, **don't copy the standard**. Write your own regime, or licens
 
 | Field | Value |
 |---|---|
-| Code | `AHU-Q-01` |
+| Code | `MECH-AHU-03M` |
 | Description | "Air handling unit, quarterly service" |
 | Use for | PPM only |
 | Staff / time | 1 / 1.4 h (median of last year's actuals) |
@@ -279,7 +279,7 @@ Code (discipline-assettype-frequency-variant) | Description | Use for (planned o
 **Estimate check (on your own extract of completed tasks):**
 
 ```sql
--- sets whose estimate is more than 25% away from recorded actuals (any database)
+-- sets whose recorded actuals are more than 25% away from the estimate (any database)
 SELECT s.set_code, s.est_staff * s.est_hours AS est_person_hours,
        AVG(t.actual_person_hours)           AS avg_actual_person_hours,
        COUNT(*)                             AS tasks
@@ -287,10 +287,10 @@ FROM set_extract s
 JOIN task_extract t ON t.set_code = s.set_code
 GROUP BY s.set_code, s.est_staff, s.est_hours
 HAVING ABS(s.est_staff * s.est_hours - AVG(t.actual_person_hours))
-       > 0.25 * AVG(t.actual_person_hours);
+       > 0.25 * s.est_staff * s.est_hours;
 ```
 
-Section 4 recommends the *median*; the average is used here because every database computes it the same way. Where your database supports `PERCENTILE_CONT(0.5)` (ORACLE, SQL SERVER, DB2 11.1 and later), use the median instead, because one forgotten timer on a tablet skews an average.
+Section 4 recommends the *median*; the average is used here because every database computes it the same way. Use the median where you can, because one forgotten timer on a tablet skews an average. In ORACLE and DB2 11.1 and later, replace `AVG(...)` with `PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY t.actual_person_hours)`. In SQL SERVER, `PERCENTILE_CONT` also needs an `OVER (PARTITION BY ...)` clause, so work out the median per set in an inner query first, then compare.
 
 **Read next:** *Planned Preventive Maintenance in MRI Evolution: Calendar, Shiftable and the Late Legal Test*
 
