@@ -15,7 +15,7 @@ identity: "hero diagram = five-year inspection timeline with a dashed cut-over l
 
 - Same format as MAS92_Ep00_SceneCues_v3.1. Cues are stripped before TTS; `[[+ ...]]` is a build step on the next word.
 - Every scene carries `family=drawn | photo | slide` (chapter wipes and end card = transition). Never more than two scenes in a row from one family. Photo scenes carry a stock query (`kw`) and a drawn `fallback`. `slide` = version-1-style multi-box slide, animated.
-- Speakers: `MARK` (AI-generated presenter), `CHALLENGER` (placeholder; voice and name for Flavio to confirm).
+- Speakers: `MARK` (AI-generated presenter), `CHALLENGER` (neutral challenger voice).
 - Scenarios are synthetic and tagged "Synthetic example" on screen. SQL panels labelled "Illustrative, confirm for your release". No episode numbers on screen.
 - Asset policy: Pexels, Pixabay or Unsplash only; no identifiable faces, no logos, no real sites.
 

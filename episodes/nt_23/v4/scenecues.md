@@ -9,10 +9,10 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 
 # From Start Centers to Power BI: What the Backlog Was Last Tuesday
 
-**Series:** Reporting and analytics. No episode numbers on screen. **Presenter:** Mei (AI-generated, labelled on screen; no face until Flavio decides on faces). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
+**Series:** Reporting and analytics. No episode numbers on screen. **Presenter:** Mei (AI-generated, labelled on screen; no face). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
 **Accent colour:** Maximo blue #1F5FBF, history violet #5E35B1, Power BI yellow #F2C811 (outline only, no logos). **Episode identity (must differ from siblings):** "a morphing tile: one Start Center portlet becomes an Operational Dashboard card, then a Power BI trend line with a snapshot history; hero diagram = the three-lane sorter (act, watch, analyse)". **Opening:** "cold open on a question to the viewer: a drawn Start Center tile reads 412; 'Last Tuesday?' punches in over a calendar photo"
 **Structure (own to this episode, see ../VARIETY.md):** opening type Direct question to the viewer; hero visual: the three-lane sorter (act, watch, analyse); chapter card: tile flip: a dashboard tile flips over to show the chapter number; intro title, presenter, roadmap; chapter openers PPPQQPP (P photo, K kinetic then photo, Q presenter PiP over photo, A presenter then photo), close: recap over a real photo plate, then presenter, then end card.
-**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision for Flavio).
+**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision).
 
 ## How to read this file
 

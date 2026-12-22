@@ -1,6 +1,6 @@
 # One million work orders, eighteen thousand move — narration
 
-Presenter: **Mark** (AI-generated presenter). Challenger lines: **CHALLENGER** (placeholder name, voice to be confirmed by Flavio).
+Presenter: **Mark** (AI-generated presenter). Challenger lines: **CHALLENGER** (neutral challenger voice).
 Spoken forms for TTS: DB2 = "D B two"; SQL SERVER = "sequel server"; SQL = "sequel"; CAFM = "CAF-M"; SCAITECHS = "Sky Tecks"; MRI = "M R I"; SFG20 = "S F G twenty"; 7.6.1.x = "seven point six point one"; WONUM etc. read as words ("work order number").
 Captions show written forms (DB2, ORACLE, SQL SERVER, MRI Evolution).
 Spoken words: 1900 → about 12.7 minutes at 150 wpm, plus 20 s end card (cap 15:00).

@@ -9,10 +9,10 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 
 # Workflow Design in Maximo 7.6 and Maximo Application Suite 9: Find the Node That Holds Everything Up
 
-**Series:** Workflows and Automation. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face until Flavio decides on faces). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
+**Series:** Workflows and Automation. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
 **Accent colour:** Maximo blue #1F5FBF, stuck-record amber #F2A900. **Episode identity (must differ from siblings):** "stopwatch + workflow graph; hero diagram = the approval graph where a pile of records grows at one node, then drains". **Opening:** "cold open on one number: a drawn stopwatch counts up to 6 d 12 h over the approval graph; a second beat states the fix"
 **Structure (own to this episode, see ../VARIETY.md):** opening type Number reveal; hero visual: the thirteen-node approval graph where a pile of records grows at one node, then drains; chapter card: stopwatch lap card: the chapter number drops in as a lap split, hand ticks once; intro title, presenter, kinetic 'N stops', roadmap; chapter openers AAPPPAP (P photo, K kinetic then photo, Q presenter PiP over photo, A presenter then photo), close: hero diagram reprise as the recap, then PiP with the article, then end card.
-**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision for Flavio).
+**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision).
 
 ## How to read this file
 

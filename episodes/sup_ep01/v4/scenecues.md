@@ -13,7 +13,7 @@ parts: {1: ["0", "0B", "1"], 2: ["2"], 3: ["3"], 4: ["4"], 5: ["5", "6"], 6: ["7
 
 # What Good Level 1 to Level 3 Support Looks Like
 
-**Series:** Support and Hypercare. **Presenter:** Ada (AI-generated presenter, labelled as AI on screen). Challenger lines use the placeholder `CHALLENGER` (no voice chosen; Flavio to pick).
+**Series:** Support and Hypercare. **Presenter:** Ada (AI-generated presenter, labelled as AI on screen). Challenger lines use the placeholder `CHALLENGER` (neutral challenger voice).
 **Accent:** teal #2E7D6B on deep navy #0B1726; ticket-state colours: open = amber #F2A93B, bounced = red #C62828, resolved = green #2E9E5B. Fonts Inter / JetBrains Mono. No logos, no real product screens (mock screens only, labelled "Mock-up").
 **Running device (this episode only):** a cost meter in the top right corner that ticks up every time the synthetic ticket changes hands. It is the episode's identity and does not appear in sibling episodes.
 

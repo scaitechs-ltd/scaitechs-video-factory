@@ -9,10 +9,10 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 
 # The First 90 Days of a CAFM or EAM Contract: Mobilisation and Data Gathering
 
-**Series:** CAFM and EAM operations. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face until Flavio decides on faces). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
+**Series:** CAFM and EAM operations. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
 **Accent colour:** SCAITECHS navy #1B2A41, gate green #2E7D32, risk red #C62828. **Episode identity (must differ from siblings):** "gated 90-day Gantt with four gates lighting A to D; hero diagram = the data gate where a file is held in staging until it passes". **Opening:** "cold open as a mini-story: B-roll of an office at night, the portal login greys out at midnight; then a 15 / 85 counter"
 **Structure (own to this episode, see ../VARIETY.md):** opening type Mini-story (midnight); hero visual: the gated 90-day Gantt and the data gate where a file is held in staging until it passes; chapter card: gate barrier: a barrier arm lifts and a day counter shows the chapter number; intro title, presenter PiP over a photo, roadmap; chapter openers AAAAPAA (P photo, K kinetic then photo, Q presenter PiP over photo, A presenter then photo), close: hero diagram reprise as the recap, then presenter, then end card; running device: the 90-day Gantt returns as a thin strip along the bottom; this chapter's bar fills and its gate marker lights.
-**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision for Flavio).
+**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision).
 
 ## How to read this file
 

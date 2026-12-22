@@ -9,10 +9,10 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 
 # Workflow Automation in MRI Evolution: Rules, Escalations and Notifications That People Still Read
 
-**Series:** MRI Evolution and MRI Concept. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face until Flavio decides on faces). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
+**Series:** MRI Evolution and MRI Concept. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
 **Accent colour:** MRI teal #00857C, alert magenta #C2185B. **Episode identity (must differ from siblings):** "notification storm: envelopes pile into an inbox counter; hero diagram = the five-part rule card that every automation is written on". **Opening:** "cold open on a storm: B-roll of envelopes streaming into a tray while a counter races to 520; Ada's dare lands on a kinetic plate"
 **Structure (own to this episode, see ../VARIETY.md):** opening type Storm (counter + dare); hero visual: the five-part rule card that every automation is written on; chapter card: envelope flap: an envelope opens and the chapter card slides out; intro title with the AI label, roadmap (no presenter shot); chapter openers PQKQQAP (P photo, K kinetic then photo, Q presenter PiP over photo, A presenter then photo), close: kinetic line, then checklist recap, then presenter, then end card; running device: the inbox counter returns in the corner and ticks down as this chapter's rule takes effect.
-**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision for Flavio).
+**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision).
 
 ## How to read this file
 

@@ -14,7 +14,7 @@ identity: "hero diagram = estate tree that snaps into buildings; opening = odome
 ## How to read this file
 
 - Same format as MAS92_Ep00_SceneCues_v3.1. Cues are stripped before TTS; `[[+ ...]]` is a build step on the next word.
-- Speakers: `MARK` (AI-generated presenter), `CHALLENGER` (placeholder; voice and name for Flavio to confirm).
+- Speakers: `MARK` (AI-generated presenter), `CHALLENGER` (neutral challenger voice).
 - Scenarios are synthetic and tagged "Synthetic example" on screen. SQL panels labelled "Illustrative, confirm for your release". No episode numbers on screen. MRI Evolution screens drawn as neutral wireframes labelled "Illustrative layout", never imitated.
 - Asset policy: Pexels, Pixabay or Unsplash only; no logos, no recognisable people, no real sites.
 

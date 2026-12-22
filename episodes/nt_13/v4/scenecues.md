@@ -9,10 +9,10 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 
 # Instruction Sets in MRI Evolution: One Typo, Four Hundred PPMs
 
-**Series:** MRI Evolution and MRI Concept. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face until Flavio decides on faces). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
+**Series:** MRI Evolution and MRI Concept. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
 **Accent colour:** MRI teal #00857C, ripple red #D64545. **Episode identity (must differ from siblings):** "fan-out tree: one instruction set at the root, hundreds of PPM leaves; hero diagram = a red ripple running from the root to every leaf". **Opening:** "cold open as a chain reaction: one field flips 1 to 2 at the root of a drawn tree, a red ripple runs to 420 leaves, then an hours counter"
 **Structure (own to this episode, see ../VARIETY.md):** opening type Chain reaction; hero visual: the fan-out tree with a red ripple running from one instruction set to every PPM leaf; chapter card: index card: a card lifts from a card-file drawer with the chapter number on its tab; intro title, presenter, roadmap; chapter openers KPPQPPP (P photo, K kinetic then photo, Q presenter PiP over photo, A presenter then photo), close: recap over a real photo plate (four lines), then PiP for the article, then end card; running device: the fan-out tree returns small in a v1-style box; the branch this chapter protects turns from red to green.
-**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision for Flavio).
+**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision).
 
 ## How to read this file
 

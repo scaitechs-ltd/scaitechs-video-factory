@@ -9,10 +9,10 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 
 # Migrating BIRT Reports to Power BI and SQL Server Reporting Services: The Security You Lose Without Noticing
 
-**Series:** Reporting and analytics. No episode numbers on screen. **Presenter:** Mei (AI-generated, labelled on screen; no face until Flavio decides on faces). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
+**Series:** Reporting and analytics. No episode numbers on screen. **Presenter:** Mei (AI-generated, labelled on screen; no face). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
 **Accent colour:** Maximo blue #1F5FBF, Microsoft report yellow #F2C811 (outline only, no logos), exposure red #D32F2F. **Episode identity (must differ from siblings):** "a site map with fourteen pins; hero diagram = the security bridge: Maximo site authorisations flowing into a mapping table that filters every Microsoft report". **Opening:** "cold open as before and after: yesterday's report with one site, then a split slide where today's shows fourteen red pins"
 **Structure (own to this episode, see ../VARIETY.md):** opening type Before / after; hero visual: the security bridge: site authorisations flowing through a mapping table into every Microsoft report; chapter card: map pin: a pin drops onto a map and the camera zooms to the chapter number; intro title, presenter, kinetic 'N stops', roadmap; chapter openers APQKQPA (P photo, K kinetic then photo, Q presenter PiP over photo, A presenter then photo), close: checklist recap slide, then PiP over a photo plate for the article, then end card.
-**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision for Flavio).
+**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision).
 
 ## How to read this file
 
@@ -24,7 +24,7 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 ## Notes for the illustrator and the render
 
 - Fixes applied: SSRS 2022 is the last version, supported to 11 Jan 2033; from SQL Server 2025, Power BI Report Server is available with all paid editions without Software Assurance (2022 and earlier: Enterprise + SA); RDL fully compatible (Microsoft Learn, Reporting Services consolidation FAQ, checked 22 Dec 2026). No line implies new SSRS releases.
-- OPEN HOUSE-STYLE DECISION for Flavio: Microsoft's product name "SQL Server Reporting Services" is kept as Microsoft writes it (title, narration, screen). The database itself is written SQL SERVER. If Flavio decides the caps rule applies inside product names, change to "SQL SERVER Reporting Services" in all four reporting episodes at once.
+- OPEN HOUSE-STYLE DECISION: Microsoft's product name "SQL Server Reporting Services" is kept as Microsoft writes it (title, narration, screen). The database itself is written SQL SERVER. If the owner decides the caps rule applies inside product names, change to "SQL SERVER Reporting Services" in all four reporting episodes at once.
 - Hook follows the peer review brief ("every user may suddenly see every site"), shown at minute 0, not at 3:10 as in version 1.
 - Shorts and reels (short/, reel/) must be re-cut from this script later.
 - Inventory arithmetic: 31 + 18 + 26 + 15 = 90.

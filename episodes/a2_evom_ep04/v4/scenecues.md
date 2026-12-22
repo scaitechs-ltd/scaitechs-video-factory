@@ -14,7 +14,7 @@ identity: "hero diagram = six-schema staging architecture drawn live; opening = 
 ## How to read this file
 
 - Same format as MAS92_Ep00_SceneCues_v3.1. Cues are stripped before TTS; `[[+ ...]]` is a build step on the next word.
-- Speakers: `MARK` (AI-generated presenter), `CHALLENGER` (placeholder; voice and name for Flavio to confirm).
+- Speakers: `MARK` (AI-generated presenter), `CHALLENGER` (neutral challenger voice).
 - Scenarios are synthetic and tagged "Synthetic example" on screen. Code panels labelled "Illustrative, confirm for your release". No product logos (tools named in text only). No episode numbers on screen.
 - Asset policy: Pexels, Pixabay or Unsplash only; no logos, no recognisable people or marinas.
 

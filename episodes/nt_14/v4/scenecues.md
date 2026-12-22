@@ -9,10 +9,10 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 
 # Planned Preventive Maintenance in MRI Evolution: Calendar, Shiftable and the Late Legal Test
 
-**Series:** MRI Evolution and MRI Concept. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face until Flavio decides on faces). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
+**Series:** MRI Evolution and MRI Concept. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
 **Accent colour:** MRI teal #00857C, interval violet #6A4C93. **Episode identity (must differ from siblings):** "dual timeline: a calendar plan and a shiftable plan run in parallel lanes under a shaded twelve-month legal window; hero diagram = the window that one early visit breaks". **Opening:** "cold open as a failure replay: the early visit plays, then a scrubber rewinds and replays it on a two-lane timeline until the legal window turns red"
 **Structure (own to this episode, see ../VARIETY.md):** opening type Failure replay (rewind); hero visual: the dual timeline under a shaded twelve-month legal window that one early visit breaks; chapter card: calendar page: a tear-off calendar page rips away to show the chapter number as a date; intro title, presenter PiP over a photo, roadmap; chapter openers QKKPPQ (P photo, K kinetic then photo, Q presenter PiP over photo, A presenter then photo), close: recap as a scoreboard of four counters, then presenter, then end card.
-**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision for Flavio).
+**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision).
 
 ## How to read this file
 

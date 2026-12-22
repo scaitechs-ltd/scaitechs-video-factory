@@ -14,7 +14,7 @@ identity: "hero diagram = ledger waterfall; opening = twin odometers that agree,
 ## How to read this file
 
 - Same format as MAS92_Ep00_SceneCues_v3.1: a scene cue opens a scene that lasts until the next cue; `[[+ ...]]` is a build step aligned to the first word after it. Cues are stripped before TTS.
-- Speakers: `MARK` (AI-generated presenter), `CHALLENGER` (placeholder; voice and name for Flavio to confirm).
+- Speakers: `MARK` (AI-generated presenter), `CHALLENGER` (neutral challenger voice).
 - Every scenario is synthetic and carries the on-screen tag "Synthetic example" (shown once per scene, never spoken more than once per episode).
 - SQL panels carry the label "Illustrative, confirm for your release". DB2, ORACLE, SQL SERVER in capitals on screen. No episode numbers on screen.
 - Asset policy: Pexels, Pixabay or Unsplash only; no logos, no recognisable people, no real client sites; no AI imitation of product screens (MRI Evolution screens are drawn as neutral wireframes labelled "Illustrative layout").

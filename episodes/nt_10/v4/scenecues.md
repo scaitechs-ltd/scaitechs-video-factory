@@ -9,10 +9,10 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 
 # MRI Evolution Configuration: Stop the Drift Before It Starts
 
-**Series:** MRI Evolution and MRI Concept. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face until Flavio decides on faces). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
+**Series:** MRI Evolution and MRI Concept. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
 **Accent colour:** MRI teal #00857C, drift red #C8553D. **Episode identity (must differ from siblings):** "layer cake of nine configuration layers; hero diagram = a drift meter that climbs with each administrator and year". **Opening:** "cold open on decay: a v1-style drop-down list slide where 14 of 23 statuses fade to grey one by one"
 **Structure (own to this episode, see ../VARIETY.md):** opening type Decay (before/after list); hero visual: the nine-layer cake with a drift meter that climbs with each administrator and year; chapter card: workbook tab: a spreadsheet tab with the chapter number pulls forward from a stack of tabs; intro presenter first, title on 'N stops', roadmap; chapter openers QPQQPPK (P photo, K kinetic then photo, Q presenter PiP over photo, A presenter then photo), close: recap as an animated checklist slide, then presenter, then end card.
-**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision for Flavio).
+**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision).
 
 ## How to read this file
 

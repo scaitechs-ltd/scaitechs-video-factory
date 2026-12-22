@@ -9,10 +9,10 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 
 # SFG20 in CAFM and EAM Systems: Five Bids, One Standard, Forty Percent Apart
 
-**Series:** Standards and Compliance. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face until Flavio decides on faces). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
+**Series:** Standards and Compliance. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
 **Accent colour:** SCAITECHS navy #1B2A41 with the four criticality colours (red #C62828, pink #D81B60, amber #F9A825, green #2E7D32). **Episode identity (must differ from siblings):** "criticality traffic-light donut; hero diagram = a tender bar race where five bids split into four colour bands". **Opening:** "cold open on a myth: a version-1-style slide states 'Same standard, same price' and a MYTH stamp lands as five bars race apart"
 **Structure (own to this episode, see ../VARIETY.md):** opening type Myth; hero visual: the tender bar race where five bids split into four colour bands; chapter card: colour sweep: a band sweeps red to green and stops on the chapter number; intro presenter PiP first, title on 'N stops', roadmap; chapter openers AQPQPKP (P photo, K kinetic then photo, Q presenter PiP over photo, A presenter then photo), close: pip recap slide, then presenter, then end card (classic); running device: the four-colour band returns as a thin bar; the segment for this chapter fills.
-**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision for Flavio).
+**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision).
 
 ## How to read this file
 

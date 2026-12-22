@@ -9,10 +9,10 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 
 # BIRT, Cognos or the Operational Dashboard: Which Maximo Report Belongs Where
 
-**Series:** Reporting and analytics. No episode numbers on screen. **Presenter:** Mei (AI-generated, labelled on screen; no face until Flavio decides on faces). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
+**Series:** Reporting and analytics. No episode numbers on screen. **Presenter:** Mei (AI-generated, labelled on screen; no face). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
 **Accent colour:** Maximo blue #1F5FBF, report amber #E0A100, dashboard teal #00897B. **Episode identity (must differ from siblings):** "three doors (inside Manage, on the landing page, beside the suite); hero diagram = a four-way decision tree that sorts report cards into four bins". **Opening:** "cold open as a quiz: a version-1-style question card asks how many people may author, and the answer '3' stamps in"
 **Structure (own to this episode, see ../VARIETY.md):** opening type Quiz question; hero visual: the four-way decision tree that sorts report cards into four bins; chapter card: door: a door slides open on the chapter number; intro title, presenter PiP, kinetic 'N stops', roadmap; chapter openers PPPQ-PQ (P photo, K kinetic then photo, Q presenter PiP over photo, A presenter then photo), close: kinetic line, then hero diagram reprise, then PiP with the article, then end card; running device: a report card slides along a v1-style track and drops through the door this chapter belongs to.
-**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision for Flavio).
+**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision).
 
 ## How to read this file
 

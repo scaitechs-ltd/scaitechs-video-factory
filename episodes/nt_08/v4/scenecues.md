@@ -9,10 +9,10 @@ method: "Written from the compact source with tools/build.py; est times at 150 w
 
 # Workflow Design in MRI Concept Estates: Quotes, Authorisations, Suppliers and the Clock
 
-**Series:** Workflows and Automation. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face until Flavio decides on faces). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
+**Series:** Workflows and Automation. No episode numbers on screen. **Presenter:** Ada (AI-generated, labelled on screen; no face). **Challenger:** placeholder voice `[CHALLENGER]`, name not approved.
 **Accent colour:** MRI teal #00857C, authorisation amber #E8A33D. **Episode identity (must differ from siblings):** "two clocks racing (authorisation clock against repair clock); hero diagram = a status-history ribbon that shows where each hour of a job went". **Opening:** "cold open as a race: two stopwatches side by side, authorisation overtakes repair; a split-screen comparison states the ratio"
 **Structure (own to this episode, see ../VARIETY.md):** opening type Race (split screen); hero visual: the status-history ribbon that shows where each hour of a job went; chapter card: ticket stub: a helpdesk ticket tears along the perforation to reveal the chapter number; intro title, presenter PiP, roadmap; chapter openers QPKAQQP (P photo, K kinetic then photo, Q presenter PiP over photo, A presenter then photo), close: presenter delivers the recap to camera, then PiP over a photo plate for the article, then end card.
-**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision for Flavio).
+**Format:** 16:9 master 1920x1080, long format. Product names in full; DB2, ORACLE, SQL SERVER in capitals on screen; Microsoft product names as Microsoft writes them ("SQL Server Reporting Services": open house-style decision).
 
 ## How to read this file
 
