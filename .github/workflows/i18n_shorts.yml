@@ -4,8 +4,10 @@ on:
   push:
     branches: [i18n-v1]
     paths: [i18n/shorts_queue.json]
+  workflow_call:
+    inputs: { langs: { type: string, default: '' } }
 permissions: { contents: write, actions: read }
-concurrency: { group: i18n-shorts, cancel-in-progress: false }
+concurrency: { group: "i18n-shorts-${{ inputs.langs }}", cancel-in-progress: false }
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -16,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: i18n-results, path: res }
       - id: p
-        run: python3 i18n/shorts/plan.py >> "$GITHUB_OUTPUT"
+        run: LANGS="${{ inputs.langs }}" python3 i18n/shorts/plan.py >> "$GITHUB_OUTPUT"
   make:
     needs: plan
     if: needs.plan.outputs.n != '0'

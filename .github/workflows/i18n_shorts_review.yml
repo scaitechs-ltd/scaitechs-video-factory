@@ -1,0 +1,78 @@
+# Second editor (Gemini, free allowance) for the Italian and French shorts and reels, then their production. Nothing is published.
+# The free allowance starts again at 09.00 Berlin time, so the review is tried again until everything has been read.
+name: Languages, shorts review and production (nothing published)
+on:
+  push:
+    branches: [i18n-v1]
+    paths: [i18n/shorts_review_queue.json]
+permissions: { contents: write, actions: read }
+concurrency: { group: i18n-shorts-review, cancel-in-progress: false }
+jobs:
+  r1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, fetch-depth: 1 }
+      - id: w
+        run: |
+          [ "$(python3 i18n/shorts/review.py res it fr --left)" = 0 ] && exit 0
+          git -C res config user.name "scaitechs-video-factory[bot]"; git -C res config user.email "video-factory@users.noreply.github.com"
+          python3 -u i18n/shorts/review.py res it fr
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+  r2:
+    needs: r1
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, fetch-depth: 1 }
+      - id: w
+        run: |
+          [ "$(python3 i18n/shorts/review.py res it fr --left)" = 0 ] && exit 0
+          S=$(( $(TZ=Europe/Berlin date -d "09:05" +%s) - $(date +%s) )); [ $S -gt 0 ] && sleep $(( S < 20000 ? S : 20000 ))
+          git -C res config user.name "scaitechs-video-factory[bot]"; git -C res config user.email "video-factory@users.noreply.github.com"
+          python3 -u i18n/shorts/review.py res it fr
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+  r3:
+    needs: r2
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, fetch-depth: 1 }
+      - id: w
+        run: |
+          [ "$(python3 i18n/shorts/review.py res it fr --left)" = 0 ] && exit 0
+          S=$(( $(TZ=Europe/Berlin date -d "09:05" +%s) - $(date +%s) )); [ $S -gt 0 ] && sleep $(( S < 20000 ? S : 20000 ))
+          git -C res config user.name "scaitechs-video-factory[bot]"; git -C res config user.email "video-factory@users.noreply.github.com"
+          python3 -u i18n/shorts/review.py res it fr
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+  r4:
+    needs: r3
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, fetch-depth: 1 }
+      - id: w
+        run: |
+          [ "$(python3 i18n/shorts/review.py res it fr --left)" = 0 ] && exit 0
+          S=$(( $(TZ=Europe/Berlin date -d "09:05" +%s) - $(date +%s) )); [ $S -gt 0 ] && sleep $(( S < 20000 ? S : 20000 ))
+          git -C res config user.name "scaitechs-video-factory[bot]"; git -C res config user.email "video-factory@users.noreply.github.com"
+          python3 -u i18n/shorts/review.py res it fr
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+  make:
+    needs: r4
+    if: always()
+    permissions: { contents: write, actions: read }
+    uses: ./.github/workflows/i18n_shorts.yml
+    with: { langs: "it fr" }
+    secrets: inherit
