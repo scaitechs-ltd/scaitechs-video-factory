@@ -6,7 +6,7 @@ Spoken script. Presenter: Ada (AI-generated presenter).
 
 **ADA:** An AI tool can be right nine times in ten and still lose money.
 
-**ADA:** Imagine a maintenance team with twenty-four thousand requests a year in IBM Maximo. An AI tool suggests the category for each one, and a person checks it.
+**ADA:** Imagine a maintenance team with twenty-four thousand requests a year in IBM Maximo. An AI tool suggests the category for most of them, and a person checks it.
 
 **ADA:** Good suggestions save time. Wrong ones cost time. Then add the cost to build and support the tool. After three years, this example saves thirty-two thousand pounds. It costs almost thirty-nine thousand. It pays back only in year five.
 

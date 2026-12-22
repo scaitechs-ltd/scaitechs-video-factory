@@ -6,9 +6,9 @@ Spoken script. Presenter: Ada (AI-generated presenter).
 
 **ADA:** A mobile app with no licence fee can be the most expensive one you own.
 
-**ADA:** Picture sixty technicians who need Maximo on their phones. One option is Maximo Mobile, IBM's own product. Another is a web app that the team builds itself.
+**ADA:** Picture sixty technicians who need Maximo on their phones. IBM offers Maximo Mobile. Or the team builds its own web app.
 
-**ADA:** The home-made app looks free. But somebody must build it, secure it and repair it. In our example, we leave out Maximo licences and devices. Maximo Mobile takes eighty-seven thousand five hundred pounds over five years. The home-made app takes one hundred and seventy-four thousand five hundred.
+**ADA:** Somebody must build it, secure it and repair it. In our example, we leave out Maximo licences, devices and the suite platform. Maximo Mobile takes eighty-seven thousand five hundred pounds over five years. The home-made app takes one hundred and seventy-four thousand five hundred.
 
 **ADA:** And people who use Maximo data through another app may still need a Maximo licence. Ask IBM in writing first.
 

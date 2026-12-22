@@ -8,7 +8,7 @@ Spoken script. Presenter: Ada (AI-generated presenter).
 
 **ADA:** Imagine a new maintenance system for twenty sites. A serious fault costs each site fifteen thousand pounds a week, for two weeks.
 
-**ADA:** Launch everywhere on one day, and all twenty sites are hit. Start with two pilot sites, and only two are hit. The fault is the same, but the bill is ten times smaller.
+**ADA:** Launch everywhere on one day, and all twenty sites are hit. Start with two pilot sites. If the fault shows there, only two are hit. The fault is the same, but the bill is ten times smaller.
 
 **ADA:** Moving in steps is not free, because you run two systems for months. You also need temporary links between them. In our example, that adds about one hundred and thirty-five thousand pounds.
 

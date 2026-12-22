@@ -6,7 +6,7 @@ Spoken script. Presenter: Ada (AI-generated presenter).
 
 **ADA:** Half of the requests on your team's list may not be work any more.
 
-**ADA:** Picture an invented spreadsheet with two hundred and forty rows. Ninety rows are already closed. Eighteen are duplicates. Nobody wants another twelve. Only one hundred and twenty rows are real work.
+**ADA:** Picture an invented spreadsheet with two hundred and forty rows. Ninety rows are already closed. Eighteen are duplicates. Another twelve are no longer wanted. Only one hundred and twenty rows are real work.
 
 **ADA:** Now count the time. This team finishes ten items each week. One hundred and twenty items need twelve weeks, even if nothing new arrives.
 
