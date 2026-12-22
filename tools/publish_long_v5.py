@@ -15,6 +15,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUEUE = ".github/triggers/long_v5_publish.json"
 HOLD = "status/long_youtube_hold.txt"  # while this file exists no long film goes to YouTube; the website carries on
+
+
+def on_hold():
+    """None = no hold. Otherwise the films Flavio lets through: {name: [older YouTube ids that get the correction]}, from lines 'ALLOW name id id'."""
+    if not os.path.exists(P(HOLD)):
+        return None
+    w = [l.split() for l in open(P(HOLD), encoding="utf-8") if l.startswith("ALLOW ")]
+    return {x[1]: x[2:] for x in w}
+
+
+CORRECTION = ("Correction: leave operator approval on automatic, as IBM advises, and control change with a dated catalog that you test first "
+              "and then promote.\n")
 NOW = lambda: datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 P = lambda *a: os.path.join(ROOT, *a)
 
@@ -117,7 +129,8 @@ def web(vdir):
 
 
 def youtube(vdir):
-    if os.path.exists(P(HOLD)):
+    held = on_hold()
+    if held == {}:
         return print("::notice::YouTube is on hold for long videos (" + HOLD + "): nothing uploaded, nothing unlisted")
     import youtube_upload as yu, youtube_upload_direct as yd
     state = load("uploads/uploaded.json", {}); state.setdefault("uploaded", {}); state.setdefault("state", {}); U = state["uploaded"]
@@ -125,6 +138,8 @@ def youtube(vdir):
     tok = yu.access_token(); H = {"Authorization": f"Bearer {tok}"}; failed = False
     for d, j, meta in films(vdir):
         n = j["name"]; b, v = split(n)
+        if held is not None and n not in held:
+            print(f"- {n}: YouTube on hold"); continue
         if n not in web_:
             print(f"- {n}: not on the website yet, YouTube waits"); continue
         try:
@@ -163,16 +178,20 @@ def youtube(vdir):
                 m = re.search(r"(?:youtu\.be/|v=)([\w-]{11})", u)
                 if m and m.group(1) != vid:
                     old[m.group(1)] = o
+            for ov in (held or {}).get(n, []):
+                old[ov] = "correction"
             def replace():
                 for ov in old:
                     it = yu.check(requests.get(f"{yu.YT}/videos", params={"part": "snippet,status", "id": ov}, headers=H, timeout=60), "Read old version").json().get("items", [])
                     if not it:
                         continue
-                    s = it[0]["snippet"]; line = f"A newer version of this video is here: https://youtu.be/{vid}\n\n"
+                    s = it[0]["snippet"]; line = f"A newer version of this video is here: https://youtu.be/{vid}\n{CORRECTION if old[ov] == 'correction' else ''}\n"
                     if not s["description"].startswith("A newer version"):
                         sn = {k: s[k] for k in ("title", "categoryId", "tags", "defaultLanguage", "defaultAudioLanguage") if k in s}
                         sn["description"] = (line + s["description"])[:5000]
                         yu.check(requests.put(f"{yu.YT}/videos", params={"part": "snippet"}, headers=H, json={"id": ov, "snippet": sn}, timeout=60), "Link on old version")
+                    if held is not None:   # during the hold nothing already on YouTube is unlisted
+                        print(f"  older version {ov} stays as it is, with a link to the new one"); continue
                     yu.make_unlisted(tok, ov); print(f"  older version {ov} is now Unlisted and links to the new one")
                 return sorted(old) or ["none"]
             step("replaced", replace)
@@ -197,8 +216,9 @@ def pending():
             web_.append(k)
         elif not all(r.get(x) for x in ("video_id", "ai_label", "captions", "playlist", "replaced")):
             yt.append(k)
-    if os.path.exists(P(HOLD)):
-        yt = []
+    held = on_hold()
+    if held is not None:
+        yt = [k for k in yt if any(k.split(":")[0] == i["key"] and i["name"] in held for i in load(QUEUE, {}).get("items", []))]
     print(" ".join(web_[:25] + yt[:10]))
 
 
