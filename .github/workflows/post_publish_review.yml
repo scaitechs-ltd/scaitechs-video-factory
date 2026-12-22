@@ -7,7 +7,7 @@ name: Post-publish auto-review (auto-pilot)
 # What one run does (tools/post_publish_review.py, details in its header):
 #   deterministic house checks (tools/house_checks.py) -> captions vs approved narration -> Gemma pass A (technical)
 #   and pass B (risk/privacy/legal) -> act only on findings both passes agree on, or that the deterministic checks find
-#   -> HIGH: YouTube unlisted (never deleted) + website 'being updated' notice with noindex (status/content_holds.json,
+#   -> HIGH: YouTube is NOT changed (Flavio, 22 Dec 2026: nothing is unlisted without his yes) + website 'being updated' notice with noindex (status/content_holds.json,
 #   applied by the website's hourly build) + LinkedIn item paused -> minimal fix -> all checks again -> republish.
 #   Not fixable with confidence after 2 attempts: stays offline, "needs-human" in status/review_state.json.
 # AI: Gemma models only (own free quota), never the Gemini TTS / text models the narration queue needs. No billing.
@@ -131,9 +131,9 @@ jobs:
           try: s = json.loads(os.environ.get("SUMMARY") or "{}")
           except Exception: s = {}
           parts = []
-          if s.get("offline"): parts.append(f"{s['offline']} taken offline for automatic fixing")
+          if s.get("offline"): parts.append(f"{s['offline']} with a website notice for automatic fixing (YouTube not changed)")
           if s.get("republished"): parts.append(f"{s['republished']} fixed and republished")
-          if s.get("needs_human"): parts.append(f"{s['needs_human']} kept offline, need a decision (status/review_state.json)")
+          if s.get("needs_human"): parts.append(f"{s['needs_human']} need a decision (status/review_state.json)")
           print("; ".join(parts))
           PY
           )

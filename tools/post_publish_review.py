@@ -13,15 +13,16 @@ queue text and website article):
                             risk, privacy, legal, appropriateness and consistency. Different prompts, and a different
                             Gemma size where two are offered. ONLY findings both passes agree on are acted on;
                             single-pass findings are logged as "unconfirmed".
-  4. decide                 HIGH -> take offline at once: YouTube -> unlisted (never deleted), website -> 'being updated'
+  4. decide                 HIGH -> YouTube is NOT touched since 22 Dec 2026 (Flavio: no video is unlisted without his
+                            yes; the finding is recorded for the YouTube runner); website -> 'being updated'
                             notice + noindex (status/content_holds.json, applied by the website build), LinkedIn queue
                             item paused (same holds file). MEDIUM / LOW -> no takedown, fixed in this or the next cycle.
   5. fix                    minimal corrections only for the flagged text: deterministic fixers first, then a Gemma
                             minimal rewrite of the flagged sentence with guards (no new numbers, product names or claims,
                             length within limits, re-checked). Narration problems: the SSML part is corrected and the
                             episode goes back into the narration queue, which re-records only the changed part.
-  6. re-check and republish all checks again; if clean, YouTube goes back to its previous privacy and the hold is
-                            lifted. Not fixable with confidence after 2 attempts -> stays offline, "needs-human".
+  6. re-check and republish all checks again; if clean, the hold is lifted (videos unlisted before 22 Dec 2026 go back
+                            to their previous privacy). Not fixable with confidence after 2 attempts -> stays offline, "needs-human".
 Records: status/review_state.json (per item), status/review_log.jsonl (append only), status/review_sheet_rows.tsv
 (rows only, no header, tab-separated in the '4 Shared log' column order When | Chat | Flavio asked |
 What was done | Result or next step: paste under the last row, then empty the file; no Sheets credential exists here),
@@ -46,6 +47,7 @@ import house_checks as hc  # noqa: E402
 VERSION = "post_publish_review v1.0"
 API = "https://generativelanguage.googleapis.com/v1beta"
 MAX_ATTEMPTS = 2
+YT_AUTO_UNLIST = False   # Flavio, 22 Dec 2026: this review never changes a video's visibility by itself
 AI_STALE_DAYS = 7
 REMAKE_MAJOR = 3                       # v3.x = the Academy remake; older versions are "legacy" (see takedown scope)
 TAKEDOWN_CATS = {"privacy", "confidentiality", "inappropriate", "legal"}
@@ -768,6 +770,9 @@ def restore_youtube(item, prior, live, log):
             log(item, "republish", f"YouTube {vid} failed: {type(e).__name__}")
 
 
+YT_NEXT = "YOUTUBE RUNNER: check this video now; only a real leak makes it private, then alert Flavio"
+
+
 def set_hold(out, item, on, prior_privacy):
     """prior_privacy: {video id: privacy before the takedown} ('unknown' when it could not be read)."""
     p = os.path.join(out, HOLDS)
@@ -780,11 +785,12 @@ def set_hold(out, item, on, prior_privacy):
         h["holds"][item["key"]] = {"since": cur.get("since") or now(), "base": item["base"], "youtube": item.get("youtube_ids", []),
                                    "prior_privacy": cur.get("prior_privacy") or prior_privacy or {},
                                    "pages": [item["_paths"]["article"]] if item["_paths"].get("article") else [],
-                                   "linkedin": item.get("linkedin_ids", []), "reason": "auto-review"}
+                                   "linkedin": item.get("linkedin_ids", []), "reason": "auto-review",
+                                   "youtube_unlisted": cur.get("youtube_unlisted", True) if cur else YT_AUTO_UNLIST}
     else:
         h["holds"].pop(item["key"], None)
     save(p, h)
-    ids = sorted({v for x in h["holds"].values() for v in x.get("youtube", [])})
+    ids = sorted({v for x in h["holds"].values() if x.get("youtube_unlisted", True) for v in x.get("youtube", [])})
     save(os.path.join(out, PRIVACY), {"note": "Written by the post-publish auto-review: videos held offline (unlisted, never deleted). "
                                               "The review job sets privacy itself; this file is the record (youtube_privacy.yml applies it "
                                               "again if a person pushes it to main).", "privacy": "unlisted", "videos": ids})
@@ -885,7 +891,9 @@ def main():
                 set_hold(out, item, True, prior)
             if a.live:
                 import youtube_meta as ym
-                for vid in item.get("youtube_ids", []):
+                if not YT_AUTO_UNLIST:
+                    log(item, "takedown", "YouTube visibility not changed (needs a person or the YouTube runner)")
+                for vid in item.get("youtube_ids", []) if YT_AUTO_UNLIST else []:
                     if prior.get(vid) != "public":
                         # already unlisted/private: leave it (unlisting a private video would make it MORE visible);
                         # unknown: not changed, flagged for a person
@@ -900,8 +908,8 @@ def main():
             log(item, "takedown", "done" if a.apply else "would take offline", youtube=item.get("youtube_ids", []),
                 website="hold" if a.apply else "would hold", linkedin=item.get("linkedin_ids", []))
             if not item.get("legacy"):
-                sheet_rows.append([item["key"], "Auto-review: HIGH issue", "Taken offline: YouTube unlisted, website notice + noindex, "
-                                   "LinkedIn paused", "Fixing automatically"])
+                sheet_rows.append([item["key"], "Auto-review: HIGH issue" + (" (privacy/confidentiality)" if priv else ""),
+                                   "Website notice + noindex, LinkedIn paused. YouTube NOT changed", "Fixing the text automatically. " + YT_NEXT])
             summary["offline"] += 1
         # ---- fix (HIGH and MEDIUM; LOW stays logged)
         # uncertain AI fact findings are for a person to verify, never auto-edited
@@ -913,8 +921,11 @@ def main():
                 st.update(status="needs-human", why="legacy item taken offline for a privacy/confidentiality finding; "
                           "no automatic edits on legacy items")
                 summary["needs_human"] += 1
+                unl = load(os.path.join(out, HOLDS), {"holds": {}})["holds"].get(item["key"], {}).get("youtube_unlisted", YT_AUTO_UNLIST)
                 sheet_rows.append([item["key"], "Auto-review: privacy/confidentiality finding on an older video",
-                                   "Kept offline (no automatic edits on older videos)", "Needs a decision: fix or keep unlisted"])
+                                   "Kept offline (no automatic edits on older videos)" if unl else
+                                   "Website notice on. YouTube NOT changed (no automatic edits on older videos)",
+                                   "Needs a decision: fix or keep unlisted" if unl else YT_NEXT])
             else:
                 st.update(status="logged" if acts else "clean", why="legacy item: review and log only" if acts else "")
                 summary["clean"] += 0 if acts else 1
@@ -978,11 +989,11 @@ def main():
                     if a.apply:
                         h = load(os.path.join(out, HOLDS), {"holds": {}})["holds"].get(item["key"], {})
                         set_hold(out, item, False, None)
-                        restore_youtube(item, h.get("prior_privacy"), a.live, log)
+                        if h.get("youtube_unlisted", True):
+                            restore_youtube(item, h.get("prior_privacy"), a.live, log)
                     st.update(status="republished", attempts=0, why="")
                     log(item, "republish", "done" if a.apply else "would republish")
-                    sheet_rows.append([item["key"], "Auto-review fix passed every check", "Republished: YouTube back to its "
-                                       "previous privacy, website notice removed", "Done"])
+                    sheet_rows.append([item["key"], "Auto-review fix passed every check", "Website notice removed", "Done"])
                     summary["republished"] += 1
                 else:
                     st.update(status="fixed" if writes else "clean", why="")
@@ -1013,9 +1024,10 @@ def main():
             summary["clean"] += 1
             if was_held:   # an earlier fix landed outside this job (e.g. by a person): lift the hold
                 if a.apply:
-                    prior = load(os.path.join(out, HOLDS), {"holds": {}})["holds"].get(item["key"], {}).get("prior_privacy")
+                    h = load(os.path.join(out, HOLDS), {"holds": {}})["holds"].get(item["key"], {})
                     set_hold(out, item, False, None)
-                    restore_youtube(item, prior, a.live, log)
+                    if h.get("youtube_unlisted", True):
+                        restore_youtube(item, h.get("prior_privacy"), a.live, log)
                 st["status"] = "republished"; summary["republished"] += 1
                 log(item, "republish", "done" if a.apply else "would republish")
         st.update(version=item["version"], content_hash=sha(json.dumps(dict(surf, **(writes if fixable else {})), sort_keys=True)),

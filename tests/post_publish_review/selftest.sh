@@ -33,4 +33,5 @@ assert not [r for r in log if r["item"] in legacy and r["step"] in ("fix", "repu
 assert not [r for r in log if r["item"] in legacy and r["step"] == "takedown"], "no takedown without a privacy finding"
 print(f"legacy OK: {len(legacy)} older items reviewed and logged only")
 PY
+python3 tests/post_publish_review/no_unlist_test.py | tail -1
 rm -rf "$out"
