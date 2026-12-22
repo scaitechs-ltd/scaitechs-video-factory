@@ -1,0 +1,67 @@
+name: Approved shorts and reels to website storage
+
+# 22 Dec 2026, added with Flavio's yes (17:04 CET). Uploads ONLY the shorts and reels in the look he approved
+# (publish/reels/*_v4.0_Reel_v3.0_916.mp4 + .srt) to the website storage, keyless. Each one passed the independent review and the
+# automatic checks before it was put here. "Publish reels to website storage" stays switched off (pause of 18 Dec 2026).
+# Record: uploads/reels_uploaded.json. The video files leave the repository again after the upload, so it stays small.
+on:
+  push:
+    branches: [main]
+    paths: ["publish/reels/*_v4.0_Reel_v3.0_916.mp4"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: publish-reels
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            tools
+            publish/reels
+            uploads
+      - name: Azure login (keyless, OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Upload
+        run: |
+          mkdir -p /tmp/reels && cp publish/reels/*_v4.0_Reel_v3.0* /tmp/reels/ && ls /tmp/reels > /tmp/list.txt
+          python3 -c "import requests" 2>/dev/null || python3 -m pip install --quiet --break-system-packages requests
+          python3 tools/publish_reels.py /tmp/reels
+      - name: Check the public addresses
+        run: |
+          python3 - <<'P'
+          import json, glob, os, sys, urllib.request
+          st = json.load(open('uploads/reels_uploaded.json'))['uploaded']; bad = 0
+          for f in sorted(glob.glob('/tmp/reels/*_916.mp4')):
+              u = st.get(os.path.basename(f)[:-4], {}).get('url', '')
+              for a, size in ((u, os.path.getsize(f)), (u[:-4] + '.vtt', 0)):
+                  try:
+                      n = int(urllib.request.urlopen(urllib.request.Request(a, method='HEAD')).headers['Content-Length'])
+                      ok = n == size if size else n > 100
+                  except Exception as e: ok = False; n = e
+                  print('OK ' if ok else 'BAD', a, n); bad += not ok
+          sys.exit(bad > 0)
+          P
+      - name: Record, and take the files out of the repository
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git add uploads/reels_uploaded.json; sed 's#^#publish/reels/#' /tmp/list.txt | xargs git rm -q --cached --ignore-unmatch
+            git commit -qm "Shorts and reels upload record [publish-reels]" || true
+            git pull -q --rebase && git push -q && break; sleep 5
+          done
