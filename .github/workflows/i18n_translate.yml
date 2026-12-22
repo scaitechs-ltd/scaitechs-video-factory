@@ -1,0 +1,41 @@
+# Italian, Spanish and French narration texts from the English scripts: open models on this machine, nothing published.
+name: Languages, script translation (nothing published)
+on:
+  push:
+    branches: [i18n-v1]
+    paths: [i18n/translate_queue.json]
+permissions: { contents: write }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.p.outputs.m }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: i18n }
+      - id: p
+        run: echo "m=$(jq -c . i18n/translate_queue.json)" >> "$GITHUB_OUTPUT"
+  text:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy: { fail-fast: false, max-parallel: 18, matrix: { x: "${{ fromJSON(needs.plan.outputs.m) }}" } }
+    env: { KEY: "${{ matrix.x.key }}", LG: "${{ matrix.x.lang }}", OPT: "${{ matrix.x.opt }}", TAG: "${{ matrix.x.tag }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Model runner
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p /tmp/llama && cd /tmp/llama
+          for i in 1 2 3 4 5; do
+            U=$(curl -sfH "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=5" | jq -r '[.[].assets[]|select(.name|test("bin-ubuntu-x64\\.(tar\\.gz|zip)$"))][0].browser_download_url')
+            [ -n "$U" ] && [ "$U" != null ] && curl -sSfL -o l "$U" && break; sleep 10; done
+          echo "$U"; (tar xzf l 2>/dev/null || unzip -q l); find . -name llama-server
+      - run: |
+          mkdir -p old; git fetch -q --depth 1 origin i18n-results && git show FETCH_HEAD:text/$LG/$KEY.json > old/o.json 2>/dev/null || rm -f old/o.json
+          cd i18n && python3 -u translate.py "$KEY" "$LG" "$GITHUB_WORKSPACE/res/$KEY.json" --old ../old/o.json $OPT
+      - run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          D=${TAG:-text}; mv res /tmp/res; git checkout -q --orphan tmpx; git rm -rfq --cached . >/dev/null; git clean -fdxq
+          for i in $(seq 1 15); do
+            git fetch -q --depth 1 origin i18n-results 2>/dev/null && git checkout -qf -B i18n-results FETCH_HEAD || git checkout -q --orphan i18n-results 2>/dev/null || true
+            mkdir -p "$D/$LG"; cp /tmp/res/$KEY.json "$D/$LG/"; git add "$D/$LG/$KEY.json"; git commit -qm "$KEY $LG" ; git push -q origin HEAD:i18n-results && exit 0; sleep $((RANDOM%8+2)); done; exit 1
