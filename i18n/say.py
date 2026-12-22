@@ -1,0 +1,29 @@
+"""How each English term is said inside Italian, Spanish and French sentences, and the Azure document. Author: Flavio Negri."""
+import re
+from xml.sax.saxutils import escape
+# term -> (British IPA for scoring, words an English voice reads correctly)
+T={'Maximo Application Suite':('ˈmæksɪməʊ ˌæplɪˈkeɪʃən swiːt','Maximo Application Suite'),'IBM Maximo':('aɪ biː ɛm ˈmæksɪməʊ','I B M Maximo'),'Maximo':('ˈmæksɪməʊ','Maximo'),
+'MRI Evolution':('ɛm ɑː aɪ ˌiːvəˈluːʃən','M R I Evolution'),'MRI':('ɛm ɑː aɪ','M R I'),'IBM':('aɪ biː ɛm','I B M'),'DB2':('diː biː tuː','D B two'),'ORACLE':('ˈɒrəkəl','Oracle'),'SQL SERVER':('ˈsiːkwəl ˈsɜːvə','sequel server'),'SQL':('ˈsiːkwəl','sequel'),
+'Power BI':('ˈpaʊə biː aɪ','Power B I'),'BIRT':('bɜːt','birt'),'CAFM':('kæf ɛm','CAF M'),'EAM':('iː eɪ ɛm','E A M'),'API':('eɪ piː aɪ','A P I'),'REST':('ɹɛst','rest'),'SCAITECHS':('skaɪ tɛks','Sky Tecks'),'OpenShift':('ˈəʊpənʃɪft','OpenShift'),
+'SFG20':('ɛs ɛf dʒiː ˈtwɛnti','S F G twenty'),'Azure':('ˈæʒə','Azure'),'workflow':('ˈwɜːkfləʊ','workflow'),'dashboard':('ˈdæʃbɔːd','dashboard'),'asset':('ˈæsɛt','asset')}
+# spelling that makes a single-language voice say the English sound
+RE={'it':{'Maximo Application Suite':'Màximo Applichéscion Suìt','IBM Maximo':'ai bi em Màximo','Maximo':'Màximo','MRI Evolution':'emàrai Evolùscion','MRI':'emàrai','IBM':'ai bi èm','DB2':'di bi tù','ORACLE':'Òracol','SQL SERVER':'sìcuel sèrver','SQL':'sìcuel','Power BI':'Pàuer bi ài','BIRT':'bërt','CAFM':'caf èm','EAM':'i ei èm','API':'ei pi ài','REST':'rest','SCAITECHS':'Scài tèks','OpenShift':'Òupen Scift','SFG20':'es ef gi tuènti','Azure':'Àjur','workflow':'uòrcflou','dashboard':'dèscbord','asset':'àsset'},
+'es':{'Maximo Application Suite':'Máksimou Aplikéishon Suit','IBM Maximo':'ai bi em Máksimou','Maximo':'Máksimou','MRI Evolution':'em ar ai Evolúshon','MRI':'em ar ai','IBM':'ai bi em','DB2':'di bi tu','ORACLE':'Órakol','SQL SERVER':'síkuel sérver','SQL':'síkuel','Power BI':'Páuer bi ai','BIRT':'bert','CAFM':'kaf em','EAM':'i ei em','API':'ei pi ai','REST':'rest','SCAITECHS':'Skái teks','OpenShift':'Oupen Shift','SFG20':'es ef yi tuenti','Azure':'Áshur','workflow':'uórkflou','dashboard':'dáshbord','asset':'áset'},
+'fr':{'Maximo Application Suite':'Maximo Applikéchone Souite','IBM Maximo':'aï bi emme Maximo','Maximo':'Maximo','MRI Evolution':'emme ar aï Évoloùchone','MRI':'emme ar aï','IBM':'aï bi emme','DB2':'di bi tou','ORACLE':'Orakeul','SQL SERVER':'sikouel seurveur','SQL':'sikouel','Power BI':'Paoueur bi aï','BIRT':'beurte','CAFM':'kaf emme','EAM':'i eï emme','API':'eï pi aï','REST':'reste','SCAITECHS':'Skaï tekse','OpenShift':'Openne Chifte','SFG20':'esse effe dji touènti','Azure':'Ajeure','workflow':'weurkflo','dashboard':'dachborde','asset':'assette'}}
+W=sorted(T,key=len,reverse=True); R=re.compile(r'(?<!\w)('+'|'.join(map(re.escape,W))+r')(s?)(?!\w)')
+LOC={'it':'it-IT','es':'es-ES','fr':'fr-FR'}
+def body(t,lang,mode):
+    def f(m):
+        k=m[1]
+        if mode=='plain': return escape(m[0])
+        if mode=='lang': return f'<lang xml:lang="en-GB">{escape(T[k][1])}{m[2]}</lang>'
+        if mode=='langus': return f'<lang xml:lang="en-US">{escape(T[k][1])}{m[2]}</lang>'
+        if mode=='ipa': return f'<phoneme alphabet="ipa" ph="{T[k][0]}">{escape(m[0])}</phoneme>'
+        return f'<sub alias="{escape(RE[lang][k])}">{escape(m[0])}</sub>'
+    out='';p=0
+    for m in R.finditer(t): out+=escape(t[p:m.start()])+f(m); p=m.end()
+    return out+escape(t[p:])
+def doc(t,lang,voice,mode,rate='-4%'):
+    x=f'<prosody rate="{rate}">{body(t,lang,mode)}</prosody>'
+    if mode.startswith('lang'): x=f'<lang xml:lang="{LOC[lang]}">{x}</lang>'
+    return f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="{LOC[lang]}"><voice name="{voice}">{x}</voice></speak>'
