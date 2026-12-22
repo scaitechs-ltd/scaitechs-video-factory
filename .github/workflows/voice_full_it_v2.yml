@@ -1,0 +1,24 @@
+name: Italian presenter voices, full scripts v2
+on:
+  push:
+    branches: [academy-voice-it-v1]
+    paths: ["academy/voice_full_it_v2/**"]
+permissions:
+  contents: write
+jobs:
+  rec:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q azure-cognitiveservices-speech
+      - env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: python3 academy/voice_full_it_v2/rec.py
+      - run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          mkdir -p /tmp/o && cp out/* /tmp/o/
+          git fetch --depth 1 origin academy-audio && git checkout -f -B academy-audio FETCH_HEAD
+          mkdir -p full_it_v2 && cp /tmp/o/* full_it_v2/ && git add full_it_v2 && git commit -qm "Italian full scripts"
+          for i in 1 2 3 4 5; do git push origin HEAD:academy-audio && break; git pull --rebase origin academy-audio; sleep 3; done
