@@ -35,8 +35,9 @@ FORB=['TODO','lorem ipsum']  # client and colleague names are scanned privately 
 q=dict(duration=dur,expected=exp,loudness=float(re.search(r'I:\s+(-?[\d.]+)',s_)[1]),peak=float(re.search(r'Peak:\s+(-?[\d.]+)',s_)[1]),black=re.findall(r'black_start:([\d.]+)',log),frozen=[(a,b) for a,b in zip(re.findall(r'freeze_start: ([\d.]+)',log),re.findall(r'freeze_duration: ([\d.]+)',log)) if float(a)<W['dur']-1],silence=[x for x in re.findall(r'silence_start: ([\d.]+)',log) if float(x)<W['dur']],forbidden=[p for p in FORB if re.search(p,full,re.I)],cues=len(cues))
 q['why']=[n for n,b in dict(length=abs(dur-exp)>.8,loudness=not -15.5<=q['loudness']<=-13,peak=q['peak']>-.7,black=q['black'],frozen=[x for x in q['frozen'] if float(x[1])>2],silence=q['silence'],forbidden=q['forbidden']).items() if b]; q['pass']=not q['why']; print('automatic',q)
 # listening check
+import numpy as np; AU=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',film,'-ac','1','-ar','16000','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
 from faster_whisper import WhisperModel
-seg,_=WhisperModel('small.en',device='cpu',compute_type='int8',cpu_threads=4).transcribe(film,beam_size=1,vad_filter=False,condition_on_previous_text=False); H_=[(x.start,x.text) for x in seg]
+seg,_=WhisperModel('small.en',device='cpu',compute_type='int8',cpu_threads=4).transcribe(AU,beam_size=1,vad_filter=False,condition_on_previous_text=False); H_=[(x.start,x.text) for x in seg]
 nz=lambda t:re.sub(r"[^a-z0-9 ]+",' ',t.lower().replace("'",'')).split(); a=nz(' '.join(x[0] for x in W['words'])); hv=' '.join(t for _,t in H_); b=nz(hv); m=difflib.SequenceMatcher(None,a,b,autojunk=False); hit=sum(x.size for x in m.get_matching_blocks())/len(a)
 gaps=[(' '.join(a[i:j]),' '.join(b[x:y])) for t,i,j,x,y in m.get_opcodes() if t!='equal' and max(j-i,y-x)>=9]
 FL=[r'\bgo leave\b',r'\bdib (two|2)\b',r'\bdeb (two|2)\b',r'\bscai ?techs?\b',r'\bmaxi mow\b']; red=[p for p in FL if re.search(p,' '.join(b))]
