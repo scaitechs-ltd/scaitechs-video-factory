@@ -1,0 +1,1187 @@
+1
+00:00:01,100 --> 00:00:04,740
+En SQL SERVER, una
+cadena vacía es un valor.
+
+2
+00:00:04,780 --> 00:00:08,340
+En ORACLE, una cadena vacía no es nada.
+
+3
+00:00:08,380 --> 00:00:09,580
+Es NULL.
+
+4
+00:00:09,620 --> 00:00:12,620
+Trasladen una base de datos
+de Maximo de uno a otro,
+
+5
+00:00:12,660 --> 00:00:17,260
+y la consulta guardada que sus planificadores
+lanzan cada mañana devuelve cero
+
+6
+00:00:17,300 --> 00:00:18,040
+filas.
+
+7
+00:00:18,080 --> 00:00:19,660
+Sin error.
+
+8
+00:00:19,700 --> 00:00:21,880
+Cero, y ya está.
+
+9
+00:00:22,320 --> 00:00:26,540
+Soy Mark, un presentador creado
+con inteligencia artificial.
+
+10
+00:00:26,580 --> 00:00:31,520
+Todos lo subestiman, porque son dos
+grandes bases de datos y Maximo admite
+
+11
+00:00:31,560 --> 00:00:32,400
+ambas.
+
+12
+00:00:32,440 --> 00:00:36,920
+Veremos si conviene moverse, las cinco
+costumbres de SQL SERVER que se rompen en
+
+13
+00:00:36,960 --> 00:00:40,860
+ORACLE, la fontanería que nadie
+recuerda, cómo ensayar y conciliar,
+
+14
+00:00:40,900 --> 00:00:45,160
+y cómo es el paso dos, cuando
+se actualiza ya sobre ORACLE.
+
+15
+00:00:45,660 --> 00:00:47,610
+Primero, honestidad.
+
+16
+00:00:47,730 --> 00:00:51,590
+Maximo Manage, en Maximo
+Application Suite 9.2,
+
+17
+00:00:51,630 --> 00:00:53,950
+sigue admitiendo SQL SERVER.
+
+18
+00:00:53,990 --> 00:00:56,490
+Nadie les obliga a dejarlo.
+
+19
+00:00:56,530 --> 00:00:59,390
+Así que es una decisión de negocio.
+
+20
+00:00:59,430 --> 00:01:01,050
+Razones que se sostienen:
+
+21
+00:01:01,090 --> 00:01:05,290
+el estándar de la empresa es ORACLE,
+ya hay equipo y licencia de ORACLE,
+
+22
+00:01:05,330 --> 00:01:08,410
+o los que saben de SQL
+SERVER se están marchando.
+
+23
+00:01:08,450 --> 00:01:10,530
+Una razón que no se sostiene:
+
+24
+00:01:10,570 --> 00:01:12,750
+"ORACLE es más rápido".
+
+25
+00:01:12,930 --> 00:01:15,950
+Quizá, con su carga de trabajo.
+
+26
+00:01:16,170 --> 00:01:20,290
+Demuéstrenlo con una prueba, o
+déjenlo fuera del caso de negocio.
+
+27
+00:01:20,330 --> 00:01:22,510
+Y cuenten el coste con honestidad:
+
+28
+00:01:22,550 --> 00:01:25,250
+una segunda licencia
+mientras conviven las dos,
+
+29
+00:01:25,290 --> 00:01:27,870
+formación para quien
+atiende Maximo de noche,
+
+30
+00:01:27,910 --> 00:01:30,710
+nuevas herramientas de copia
+de seguridad y monitorización,
+
+31
+00:01:30,750 --> 00:01:34,750
+y cada desarrollador de informes
+que se sabe T-SQL de memoria.
+
+32
+00:01:34,790 --> 00:01:38,350
+Si las cuentas siguen saliendo, adelante.
+
+33
+00:01:38,530 --> 00:01:41,300
+¿Y por qué no cambiar la base de
+datos durante la actualización,
+
+34
+00:01:41,340 --> 00:01:43,810
+y ahorrarnos un proyecto entero?
+
+35
+00:01:43,850 --> 00:01:46,890
+Porque la actualización no cambia
+de familia de base de datos,
+
+36
+00:01:46,930 --> 00:01:49,890
+y conviene una sola causa por defecto.
+
+37
+00:01:49,930 --> 00:01:50,890
+Paso uno:
+
+38
+00:01:50,930 --> 00:01:55,630
+el mismo Maximo, de SQL SERVER
+a ORACLE, y no cambia nada más.
+
+39
+00:01:55,670 --> 00:01:57,070
+Paso dos:
+
+40
+00:01:57,110 --> 00:01:58,870
+actualizar sobre ORACLE.
+
+41
+00:01:58,910 --> 00:02:04,170
+Si el lunes se mueve el total de un
+informe, saben qué paso lo movió.
+
+42
+00:02:04,570 --> 00:02:05,580
+Costumbre uno:
+
+43
+00:02:05,620 --> 00:02:07,260
+las cadenas vacías.
+
+44
+00:02:07,300 --> 00:02:12,660
+Con los años, las interfaces y las
+importaciones en SQL SERVER van escribiendo
+
+45
+00:02:12,700 --> 00:02:15,400
+cadenas vacías en columnas de Maximo.
+
+46
+00:02:15,440 --> 00:02:18,580
+SQL SERVER las guarda como valores.
+
+47
+00:02:18,700 --> 00:02:21,920
+ORACLE convierte cada
+una de ellas en NULL.
+
+48
+00:02:21,960 --> 00:02:24,260
+Eso provoca dos fallos.
+
+49
+00:02:24,300 --> 00:02:25,340
+El ruidoso:
+
+50
+00:02:25,380 --> 00:02:29,300
+una columna obligatoria con una
+cadena vacía no se puede cargar,
+
+51
+00:02:29,340 --> 00:02:31,260
+porque ahí no se permite NULL.
+
+52
+00:02:31,300 --> 00:02:34,400
+La carga se para a las tres de la mañana.
+
+53
+00:02:34,440 --> 00:02:35,700
+El silencioso:
+
+54
+00:02:35,740 --> 00:02:40,660
+las consultas que comparan una columna
+con una cadena vacía no devuelven nada.
+
+55
+00:02:40,700 --> 00:02:44,220
+Y un giro que sorprende
+hasta a DBA veteranos.
+
+56
+00:02:44,260 --> 00:02:49,180
+Con los ajustes habituales de SQL
+SERVER, unir una cadena con NULL da NULL,
+
+57
+00:02:49,220 --> 00:02:51,780
+así que desaparece la etiqueta entera.
+
+58
+00:02:51,820 --> 00:02:56,800
+En ORACLE, al unir una cadena con
+NULL, el NULL simplemente se ignora.
+
+59
+00:02:56,840 --> 00:03:01,260
+Un informe que llevaba años mostrando
+una descripción en blanco muestra,
+
+60
+00:03:01,300 --> 00:03:03,540
+de pronto, media descripción.
+
+61
+00:03:03,860 --> 00:03:07,200
+Nadie abre un defecto,
+porque parece creíble.
+
+62
+00:03:07,240 --> 00:03:10,580
+Así que hagan un análisis
+antes de la carga.
+
+63
+00:03:10,620 --> 00:03:14,080
+Para cada columna de caracteres
+del esquema de Maximo,
+
+64
+00:03:14,120 --> 00:03:17,260
+cuenten las filas cuyo
+valor es una cadena vacía.
+
+65
+00:03:17,300 --> 00:03:19,980
+Luego decidan, columna por columna:
+
+66
+00:03:20,020 --> 00:03:23,460
+convertir a NULL a propósito, poner
+un valor por defecto de verdad,
+
+67
+00:03:23,500 --> 00:03:26,900
+o arreglar la interfaz que
+sigue escribiendo vacíos.
+
+68
+00:03:26,940 --> 00:03:29,660
+El script está en el artículo.
+
+69
+00:03:30,290 --> 00:03:31,610
+Costumbre dos:
+
+70
+00:03:31,650 --> 00:03:33,570
+mayúsculas y minúsculas.
+
+71
+00:03:33,610 --> 00:03:39,030
+Casi todas las bases de datos de Maximo
+en SQL SERVER usan una intercalación que
+
+72
+00:03:39,070 --> 00:03:39,990
+no las distingue.
+
+73
+00:03:40,030 --> 00:03:45,610
+Estado igual a "appr", en minúsculas,
+encuentra todas las órdenes aprobadas.
+
+74
+00:03:45,650 --> 00:03:48,710
+ORACLE sí las distingue por defecto.
+
+75
+00:03:48,750 --> 00:03:51,630
+La misma cláusula, cero filas.
+
+76
+00:03:51,670 --> 00:03:55,110
+Las búsquedas de Maximo lo resuelven.
+
+77
+00:03:55,170 --> 00:03:59,570
+Las cláusulas where escritas a mano, los
+datos de los informes y las consultas
+
+78
+00:03:59,610 --> 00:04:04,290
+de integración dependían a menudo de la
+intercalación sin que nadie lo supiera.
+
+79
+00:04:04,330 --> 00:04:07,930
+Corrijan el literal, tal
+como lo guarda Maximo.
+
+80
+00:04:08,050 --> 00:04:12,530
+Envolver cada columna en UPPER funciona,
+pero puede dejar sin usar los índices
+
+81
+00:04:12,570 --> 00:04:17,130
+normales en tablas grandes, y su
+lunes pasa de equivocado a lento.
+
+82
+00:04:17,170 --> 00:04:20,750
+Reserven UPPER para el texto
+libre, como las descripciones,
+
+83
+00:04:20,790 --> 00:04:23,530
+y corrijan los literales en lo demás.
+
+84
+00:04:23,570 --> 00:04:24,930
+También cambia el orden:
+
+85
+00:04:24,970 --> 00:04:28,610
+sin distinguir mayúsculas,
+"pump" va junto a "Pump".
+
+86
+00:04:28,650 --> 00:04:34,150
+En ORACLE, las mayúsculas van
+primero, salvo que pidan otra cosa.
+
+87
+00:04:34,620 --> 00:04:35,690
+Costumbre tres:
+
+88
+00:04:35,730 --> 00:04:37,310
+las funciones.
+
+89
+00:04:37,450 --> 00:04:40,610
+ISNULL pasa a ser NVL o COALESCE.
+
+90
+00:04:40,650 --> 00:04:43,330
+GETDATE pasa a ser SYSDATE.
+
+91
+00:04:43,370 --> 00:04:48,130
+El signo más para unir cadenas se
+convierte en dos barras verticales.
+
+92
+00:04:48,310 --> 00:04:52,030
+TOP diez se convierte en
+FETCH FIRST diez ROWS ONLY.
+
+93
+00:04:52,070 --> 00:04:54,070
+La costumbre cuatro es sutil:
+
+94
+00:04:54,110 --> 00:04:55,350
+las fechas.
+
+95
+00:04:55,390 --> 00:04:59,230
+DATEDIFF en días cuenta
+las medianoches cruzadas.
+
+96
+00:04:59,430 --> 00:05:03,790
+SYSDATE menos treinta mide exactamente
+treinta veces veinticuatro horas.
+
+97
+00:05:03,830 --> 00:05:07,370
+En un informe, rara vez importa.
+
+98
+00:05:07,410 --> 00:05:11,610
+En un nivel de servicio en
+días naturales, puede importar.
+
+99
+00:05:11,650 --> 00:05:13,010
+Un caso real:
+
+100
+00:05:13,050 --> 00:05:18,070
+trabajo abierto con más de treinta
+días, escrita con DATEDIFF y GETDATE.
+
+101
+00:05:18,110 --> 00:05:22,930
+La traducción palabra por palabra funciona,
+pero no puede usar el índice de la
+
+102
+00:05:22,970 --> 00:05:24,150
+fecha de aviso.
+
+103
+00:05:24,190 --> 00:05:28,330
+La forma buena deja la columna desnuda
+y hace la aritmética en el lado de la
+
+104
+00:05:28,370 --> 00:05:28,870
+constante:
+
+105
+00:05:28,890 --> 00:05:32,250
+fecha de aviso anterior
+a SYSDATE menos treinta.
+
+106
+00:05:32,290 --> 00:05:37,550
+Casi la misma respuesta, y normalmente
+con muchísimas menos lecturas.
+
+107
+00:05:37,590 --> 00:05:42,210
+Acuerden la definición con el negocio,
+y prueben con registros avisados justo
+
+108
+00:05:42,250 --> 00:05:44,910
+antes y justo después de medianoche.
+
+109
+00:05:44,970 --> 00:05:46,090
+Costumbre cinco:
+
+110
+00:05:46,130 --> 00:05:49,430
+LEN ignora los espacios
+finales, y LENGTH, en ORACLE,
+
+111
+00:05:49,470 --> 00:05:50,830
+los cuenta.
+
+112
+00:05:50,870 --> 00:05:55,250
+Así que una validación que exigía ocho
+caracteres puede empezar a rechazar
+
+113
+00:05:55,290 --> 00:05:57,210
+códigos que llevaban años pasando.
+
+114
+00:05:57,250 --> 00:06:00,270
+¿Y dónde vive todo este SQL?
+
+115
+00:06:00,310 --> 00:06:03,910
+No en un código donde
+puedan buscar con grep.
+
+116
+00:06:03,950 --> 00:06:05,290
+Vive en forma de datos:
+
+117
+00:06:05,330 --> 00:06:08,530
+consultas guardadas,
+cláusulas where de relaciones,
+
+118
+00:06:08,570 --> 00:06:11,850
+condiciones, escalados,
+condiciones de workflow,
+
+119
+00:06:11,890 --> 00:06:16,630
+restricciones de datos, KPI, conjuntos
+de resultados del Start Center,
+
+120
+00:06:16,670 --> 00:06:19,990
+conjuntos de datos de informes
+y scripts de automatización.
+
+121
+00:06:20,110 --> 00:06:24,730
+Viaja con la copia de datos y
+solo falla cuando alguien lo usa.
+
+122
+00:06:24,770 --> 00:06:27,970
+Hagan el inventario
+antes de construir nada.
+
+123
+00:06:28,010 --> 00:06:31,700
+Busquen en esas tablas
+ISNULL, GETDATE, DATEADD,
+
+124
+00:06:31,740 --> 00:06:35,850
+DATEDIFF, TOP, los corchetes
+y el signo más entre cadenas.
+
+125
+00:06:35,890 --> 00:06:39,090
+Pongan un responsable a
+cada hallazgo, tradúzcanlo,
+
+126
+00:06:39,130 --> 00:06:42,170
+y ejecútenlo en la base
+de datos ORACLE de ensayo,
+
+127
+00:06:42,210 --> 00:06:45,530
+con el número de resultados
+al lado del antiguo.
+
+128
+00:06:46,020 --> 00:06:50,620
+Copiar es fácil, pero hay tres
+ajustes previos a la primera fila.
+
+129
+00:06:50,660 --> 00:06:55,740
+Primero, creen la base de datos ORACLE
+con un juego de caracteres Unicode.
+
+130
+00:06:55,840 --> 00:06:58,760
+Segundo, usen semántica
+de longitud en caracteres,
+
+131
+00:06:58,800 --> 00:07:02,820
+para que en una columna de cuarenta
+caracteres quepan cuarenta caracteres,
+
+132
+00:07:02,860 --> 00:07:06,580
+aunque algunos sean letras
+acentuadas que ocupan dos bytes.
+
+133
+00:07:06,620 --> 00:07:12,100
+Si se equivocan ahí, un proveedor francés
+o un topónimo galés tumban la carga.
+
+134
+00:07:12,140 --> 00:07:16,580
+Tercero, dejen por escrito a qué tipo
+de ORACLE corresponde cada tipo de SQL
+
+135
+00:07:16,620 --> 00:07:21,300
+SERVER, una sola vez, y usen esa
+correspondencia en todos los ensayos.
+
+136
+00:07:21,340 --> 00:07:25,620
+Y recuerden que los adjuntos suelen
+vivir en una carpeta compartida,
+
+137
+00:07:25,660 --> 00:07:27,380
+no en la base de datos.
+
+138
+00:07:27,420 --> 00:07:30,580
+Los enlaces a los documentos
+viajan con los datos,
+
+139
+00:07:30,620 --> 00:07:33,560
+pero los archivos y sus rutas
+también tienen que viajar,
+
+140
+00:07:33,600 --> 00:07:36,460
+o cada adjunto se abrirá con un error.
+
+141
+00:07:36,500 --> 00:07:41,200
+Sirven un producto ETL, las herramientas
+de migración de ORACLE o scripts de
+
+142
+00:07:41,240 --> 00:07:43,140
+exportación y carga masiva.
+
+143
+00:07:43,180 --> 00:07:45,260
+Lo que importa es el orden:
+
+144
+00:07:45,300 --> 00:07:48,900
+congelar, exportar, cargar
+en orden de dependencias,
+
+145
+00:07:48,940 --> 00:07:53,100
+activar restricciones e índices,
+y después recopilar estadísticas.
+
+146
+00:07:53,940 --> 00:07:58,360
+Ahora, la fontanería que nadie
+recuerda hasta el primer ensayo.
+
+147
+00:07:58,400 --> 00:07:59,100
+Uno:
+
+148
+00:07:59,140 --> 00:08:03,840
+Maximo guarda ajustes específicos de la
+base de datos en sus propias propiedades
+
+149
+00:08:03,880 --> 00:08:04,900
+del sistema.
+
+150
+00:08:04,940 --> 00:08:09,780
+Le dicen qué función usar para los nulos
+y para las mayúsculas cuando construye
+
+151
+00:08:09,820 --> 00:08:10,760
+el SQL.
+
+152
+00:08:10,800 --> 00:08:15,820
+Cópienlas de SQL SERVER, y el Maximo
+de ORACLE construirá sintaxis de SQL
+
+153
+00:08:15,860 --> 00:08:19,520
+SERVER, con errores en sitios
+que parecen aleatorios.
+
+154
+00:08:19,740 --> 00:08:24,380
+Captúrenlas de la instalación limpia
+de ORACLE y exclúyanlas de la copia.
+
+155
+00:08:24,420 --> 00:08:25,120
+Dos:
+
+156
+00:08:25,160 --> 00:08:26,400
+las secuencias.
+
+157
+00:08:26,440 --> 00:08:31,360
+Tras la carga final, cada secuencia de
+ORACLE tiene que arrancar por encima del
+
+158
+00:08:31,400 --> 00:08:33,640
+valor más alto de su columna.
+
+159
+00:08:33,680 --> 00:08:36,780
+Generen el script desde la
+lista de secuencias de Maximo,
+
+160
+00:08:36,820 --> 00:08:39,390
+y guarden la salida como prueba.
+
+161
+00:08:39,430 --> 00:08:40,140
+Tres:
+
+162
+00:08:40,180 --> 00:08:41,460
+software idéntico.
+
+163
+00:08:41,500 --> 00:08:45,200
+La misma versión de
+Maximo, el mismo fix pack,
+
+164
+00:08:45,240 --> 00:08:49,420
+los mismos parches provisionales,
+complementos y personalizaciones en los dos
+
+165
+00:08:49,460 --> 00:08:52,800
+lados, o la carga falla en
+columnas que nadie ha tocado.
+
+166
+00:08:52,840 --> 00:08:57,490
+En una instalación ficticia de tamaño
+medio, el primer ensayo encontró cuarenta
+
+167
+00:08:57,530 --> 00:09:02,100
+y una columnas con cadenas vacías, sesenta
+y tres cláusulas que dependían de las
+
+168
+00:09:02,140 --> 00:09:05,480
+mayúsculas y ciento dieciocho
+correcciones de dialecto.
+
+169
+00:09:05,520 --> 00:09:09,940
+La mayoría nunca dio un error
+en la propia copia de datos.
+
+170
+00:09:10,400 --> 00:09:14,120
+Planifiquen dos ensayos como
+mínimo, y tres como norma.
+
+171
+00:09:14,160 --> 00:09:16,980
+El primero encuentra los problemas.
+
+172
+00:09:17,020 --> 00:09:19,980
+El segundo demuestra las correcciones.
+
+173
+00:09:20,020 --> 00:09:23,620
+El tercero demuestra los
+tiempos, de principio a fin,
+
+174
+00:09:23,660 --> 00:09:26,320
+con las personas que lo harán de verdad.
+
+175
+00:09:26,360 --> 00:09:30,300
+Luego concilien respuestas de
+negocio, no solo recuentos de filas:
+
+176
+00:09:30,340 --> 00:09:34,340
+trabajo abierto por sede, valor
+de las existencias por almacén,
+
+177
+00:09:34,380 --> 00:09:37,860
+activos por estado, importe de
+los pedidos de compra abiertos.
+
+178
+00:09:37,900 --> 00:09:43,140
+Lancen el mismo SQL sencillo en los
+dos motores y comparen celda a celda.
+
+179
+00:09:43,180 --> 00:09:45,760
+Y una comprobación propia de esta ruta:
+
+180
+00:09:45,800 --> 00:09:49,860
+tras la carga, cuenten los NULL en
+las columnas que señaló su análisis,
+
+181
+00:09:49,900 --> 00:09:54,440
+y confirmen que son las cadenas vacías
+halladas en SQL SERVER más los NULL que
+
+182
+00:09:54,480 --> 00:09:54,980
+ya había.
+
+183
+00:09:54,940 --> 00:09:59,320
+Si no cuadra, se ha
+convertido algo no previsto.
+
+184
+00:09:59,400 --> 00:10:01,530
+Los recuentos de filas coinciden.
+
+185
+00:10:01,570 --> 00:10:03,440
+¿No basta con eso?
+
+186
+00:10:03,480 --> 00:10:06,930
+Los recuentos demuestran
+que no ha desaparecido nada.
+
+187
+00:10:06,970 --> 00:10:10,090
+No demuestran que no haya cambiado nada.
+
+188
+00:10:10,130 --> 00:10:14,530
+Un estado, una fecha o un vacío
+pueden cambiar en todas las filas,
+
+189
+00:10:14,570 --> 00:10:16,950
+y el recuento sigue cuadrando.
+
+190
+00:10:17,020 --> 00:10:20,350
+El fin de semana del cutover sigue
+los tiempos de su tercer ensayo,
+
+191
+00:10:20,390 --> 00:10:21,910
+no sus esperanzas:
+
+192
+00:10:21,950 --> 00:10:26,170
+congelación el viernes por la tarde,
+carga completa el sábado por la mañana,
+
+193
+00:10:26,210 --> 00:10:29,770
+secuencias y comprobaciones antes
+de comer, conciliación por la tarde,
+
+194
+00:10:29,810 --> 00:10:32,690
+y a las siete, se sigue o no se sigue.
+
+195
+00:10:32,730 --> 00:10:36,450
+Volver atrás es sencillo
+mientras SQL SERVER esté intacto,
+
+196
+00:10:36,490 --> 00:10:40,530
+así que no lo toquen hasta que el
+responsable del negocio firme los totales.
+
+197
+00:10:40,570 --> 00:10:46,270
+Y en todos los ensayos, comprueben todo
+lo demás que habla con la base de datos.
+
+198
+00:10:46,310 --> 00:10:49,630
+Interfaces con sus propios
+controladores y cadenas de conexión,
+
+199
+00:10:49,670 --> 00:10:53,510
+procedimientos almacenados que
+alguien escribió para una exportación,
+
+200
+00:10:53,550 --> 00:10:58,070
+una herramienta de informes que lee
+directamente las tablas de Maximo.
+
+201
+00:10:58,110 --> 00:11:01,450
+Sáquenlos de los registros de
+acceso de la propia base de datos,
+
+202
+00:11:01,490 --> 00:11:04,110
+durante un mes entero, no de memoria.
+
+203
+00:11:04,150 --> 00:11:09,350
+La conexión que nadie apuntó es la
+que falla el lunes por la mañana.
+
+204
+00:11:09,820 --> 00:11:14,280
+Tras un cierre de mes en ORACLE, el
+paso dos es una actualización normal y
+
+205
+00:11:14,320 --> 00:11:15,420
+corriente.
+
+206
+00:11:15,580 --> 00:11:20,420
+Maximo pasa a contenedores en OpenShift,
+y Manage se conecta a su base de datos
+
+207
+00:11:20,460 --> 00:11:21,260
+ORACLE.
+
+208
+00:11:21,300 --> 00:11:24,070
+Desde la versión de abril
+de dos mil veintiséis,
+
+209
+00:11:24,110 --> 00:11:29,360
+Manage funciona solo con Java 25, así
+que el Java a medida se reconstruye y se
+
+210
+00:11:29,400 --> 00:11:30,460
+vuelve a probar.
+
+211
+00:11:30,500 --> 00:11:34,720
+Los usuarios y la seguridad pasan
+a la administración de la suite.
+
+212
+00:11:34,760 --> 00:11:37,220
+Y háganle pronto una pregunta a su DBA:
+
+213
+00:11:37,260 --> 00:11:41,940
+¿qué ajustes de sesión añadimos para
+que Maximo fuera rápido en ORACLE?
+
+214
+00:11:41,980 --> 00:11:47,220
+Según cuentan profesionales, algunos que
+se aplicaban al conectar en la 7.6 no
+
+215
+00:11:47,260 --> 00:11:49,340
+sobreviven en la 9.2.
+
+216
+00:11:49,380 --> 00:11:54,240
+Encuentren los suyos en el análisis
+previo, no en las pruebas de rendimiento.
+
+217
+00:11:54,620 --> 00:11:57,400
+Después, planifiquen el
+paso dos como siempre:
+
+218
+00:11:57,440 --> 00:12:01,620
+Integrity Checker limpio, archivo
+de personalizaciones reconstruido,
+
+219
+00:12:01,720 --> 00:12:04,580
+ensayo sobre una copia reciente
+de la producción en ORACLE,
+
+220
+00:12:04,620 --> 00:12:08,220
+y claves de cifrado guardadas
+el día de la activación.
+
+221
+00:12:08,850 --> 00:12:10,530
+Un ejemplo ficticio.
+
+222
+00:12:10,570 --> 00:12:17,010
+Una empresa de logística inventada
+tiene Maximo 7.6.1.3 en SQL SERVER,
+
+223
+00:12:17,050 --> 00:12:19,960
+unos trescientos usuarios,
+nueve integraciones,
+
+224
+00:12:20,000 --> 00:12:21,450
+sesenta informes.
+
+225
+00:12:21,490 --> 00:12:24,690
+El análisis previo dura seis semanas.
+
+226
+00:12:24,830 --> 00:12:27,470
+Construir el paso uno, ocho.
+
+227
+00:12:27,510 --> 00:12:29,830
+Tres ensayos, seis.
+
+228
+00:12:29,870 --> 00:12:33,590
+En producción, cierre
+de mes incluido, seis.
+
+229
+00:12:33,630 --> 00:12:35,740
+El paso dos, doce.
+
+230
+00:12:35,780 --> 00:12:37,610
+Hypercare, cuatro.
+
+231
+00:12:37,650 --> 00:12:39,890
+Cuarenta y dos semanas.
+
+232
+00:12:39,930 --> 00:12:43,410
+Los mejores noventa
+minutos que invirtieron:
+
+233
+00:12:43,450 --> 00:12:46,150
+el análisis de las cadenas vacías.
+
+234
+00:12:46,190 --> 00:12:51,130
+Encontró cuarenta y una columnas, y dos
+interfaces que escribían vacíos cada
+
+235
+00:12:51,170 --> 00:12:51,850
+noche.
+
+236
+00:12:51,890 --> 00:12:56,310
+Primero arreglaron las interfaces,
+limpiaron los datos en SQL SERVER,
+
+237
+00:12:56,350 --> 00:13:00,770
+y la carga del cutover se completó
+sin un solo error de restricción.
+
+238
+00:13:00,810 --> 00:13:03,390
+Su único defecto de
+verdad vino de otro sitio:
+
+239
+00:13:03,430 --> 00:13:08,390
+un KPI de un Start Center usaba el
+signo más para unir dos cadenas.
+
+240
+00:13:08,430 --> 00:13:12,270
+Mostraba un número en SQL
+SERVER y un error en ORACLE.
+
+241
+00:13:12,310 --> 00:13:16,270
+Se encontró en el segundo ensayo,
+porque el guion de pruebas decía:
+
+242
+00:13:16,310 --> 00:13:20,610
+abran cada Start Center como un usuario
+real de cada grupo de seguridad,
+
+243
+00:13:20,650 --> 00:13:22,410
+no como el administrador.
+
+244
+00:13:23,140 --> 00:13:24,240
+Recapitulemos.
+
+245
+00:13:24,730 --> 00:13:27,770
+Decidan con razones que se sostengan.
+
+246
+00:13:27,810 --> 00:13:31,530
+Analicen las cadenas
+vacías antes de la carga.
+
+247
+00:13:31,570 --> 00:13:35,010
+Corrijan los literales que
+dependen de las mayúsculas.
+
+248
+00:13:35,250 --> 00:13:39,310
+Traduzcan el dialecto donde
+el SQL se esconde como datos.
+
+249
+00:13:39,350 --> 00:13:42,250
+No copien las propiedades
+de la base de datos,
+
+250
+00:13:42,290 --> 00:13:45,510
+reajusten las secuencias,
+software idéntico.
+
+251
+00:13:45,570 --> 00:13:48,070
+Concilien respuestas de negocio.
+
+252
+00:13:48,110 --> 00:13:50,950
+Y después, actualicen sobre ORACLE.
+
+253
+00:13:50,990 --> 00:13:52,690
+En el próximo:
+
+254
+00:13:52,730 --> 00:13:55,820
+la misma regla de
+negocio, de tres maneras.
+
+255
+00:13:55,860 --> 00:13:58,750
+Cuarenta líneas de Java
+y una reconstrucción,
+
+256
+00:13:58,790 --> 00:14:01,910
+o seis de script, activas en un minuto.
+
+257
+00:14:01,950 --> 00:14:04,690
+¿Cuál sobrevive a Java 25?
+
+258
+00:14:04,750 --> 00:14:09,510
+El artículo completo, con los
+scripts, está en nuestra web.
+
+259
+00:14:09,550 --> 00:14:11,970
+Gracias por su atención.
