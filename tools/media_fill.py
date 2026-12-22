@@ -28,13 +28,19 @@ UA = "scaitechs-video-factory media_fill/1.0"
 PEOPLE = (r"\b(man|men|woman|women|person|people|persons|face|faces|facial|portrait|selfie|girl|girls|boy|boys|child|children|"
           r"kid|kids|baby|lady|ladies|guy|guys|male|female|adult|human|humans|team|businessman|businesswoman|businesspeople|"
           r"crowd|model|couple|family|worker|workers|engineer|student|smile|smiling|beard|eyes|eye|lips|head|hair|body|"
-          r"doctor|nurse|teacher|athlete|player|bride|groom|mother|father|senior|young|elderly)\b")
+          r"doctor|nurse|teacher|athlete|player|bride|groom|mother|father|senior|young|elderly|technician|technicians|"
+          r"surveyor|surveyors|operator|operators|analyst|analysts|engineers|waiter|waitress|staff|employee|employees|"
+          r"supervisor|manager|managers|developer|developers|administrator|mechanic|mechanics|silhouette|boss|colleague|"
+          r"colleagues|office worker|consultant|programmer|businessmen|businesswomen|hand shake|handshake|meeting|"
+          r"teamwork|worker's|portraits|kids|toddler|teen|teenager)\b")
 BRANDS = (r"\b(logo|logos|brand|brands|trademark|apple|google|microsoft|windows|amazon|ibm|oracle|iphone|ipad|macbook|imac|"
           r"samsung|dell|cisco|hp|lenovo|sony|nike|coca|facebook|instagram|twitter|youtube|tesla|bmw|audi|mercedes)\b")
 LICENCE = "Pixabay Content License (https://pixabay.com/service/license-summary/)"
 SERIES = [("a2_nt", "nt_mark"), ("nt_", "nt_ada_mei"), ("mas92_", "mas92"), ("a2_int_", "integration"),
           ("a2_evom_", "evom"), ("evo_", "evo"), ("sup_", "sup"), ("ai92_", "ai92")]
-FIELDS = ["file", "source_url", "licence", "query", "tags", "episode", "cue", "series", "kind", "author", "status", "note"]
+FIELDS = ["file", "source_url", "licence", "query", "tags", "episode", "cue", "series", "kind", "author", "status",
+          "face", "logo", "relevance", "ai_checked", "reuse_global", "note"]
+PLANT_ROOM = [("plant rooms", "boiler room pipes"), ("plant room", "boiler room pipes"), ("plantroom", "mechanical room hvac")]
 
 
 def series_of(ep):
@@ -47,7 +53,15 @@ def clean(text):
     return not re.search(PEOPLE, text or "", re.I) and not re.search(BRANDS, text or "", re.I)
 
 
+def _fix_query(q):
+    q = re.sub(r"\b(no faces?|hands only|back view|faceless|no people)\b", " ", q, flags=re.I)
+    for a, b in PLANT_ROOM: q = re.sub(a, b, q, flags=re.I)
+    return re.sub(r"\s+", " ", q).strip(" ,")
+
+
 def collect_cues():
+    ov_path = os.path.join(ROOT, "data", "media_queries_override.json")
+    overrides = json.load(open(ov_path, encoding="utf-8")) if os.path.exists(ov_path) else {}
     out = []
     for path in sorted(glob.glob(os.path.join(ROOT, "episodes", "*", "v4", "scenecues.md"))):
         ep = path.split(os.sep)[-3]
@@ -56,14 +70,22 @@ def collect_cues():
             if not (s.startswith("[[") and s.endswith("]]")): continue
             d = parse_cue(s)
             if (d.get("family") or "").strip() != "photo": continue
-            raw = [x.strip() for x in (d.get("query") or "").split(";") if x.strip()] + \
-                  [x.strip() for x in (d.get("kw") or "").split(";") if x.strip()]
+            cid = d.get("id") or "?"
+            raw = []
+            for f in ("query", "kw", "photo_kw", "stock"):
+                v = (d.get(f) or "").strip().strip('"')
+                if f == "stock" and v and v.lower() == (d.get("text") or "").strip().strip('"').lower(): continue  # copy of on-screen text
+                raw += [x.strip() for x in v.split(";") if x.strip()]
+            ov = overrides.get(f"{ep}/{cid}")
+            if ov: raw = [x.strip() for x in ov.split(";") if x.strip()] + raw
             qs = []
             for q in raw:
-                if q.lower() not in [x.lower() for x in qs]: qs.append(q)
+                q = _fix_query(q)
+                if q and q.lower() not in [x.lower() for x in qs]: qs.append(q)
             video = d.get("_kind") == "broll" or (d.get("_kind") == "hook_burst" and bool(d.get("broll")))
-            out.append({"episode": ep, "series": series_of(ep), "cue": d.get("id") or "?", "kind": d.get("_kind"),
-                        "queries": qs[:2], "want": "video" if video else "photo", "text": d.get("text", "")})
+            out.append({"episode": ep, "series": series_of(ep), "cue": cid, "kind": d.get("_kind"),
+                        "queries": qs[:3], "want": "video" if video else "photo", "text": d.get("text", ""),
+                        "override": bool(ov)})
     return out
 
 
@@ -123,11 +145,12 @@ def hits_for(px, q, kind):
                 v = vs.get(size) or {}
                 if v.get("url") and (v.get("size") or 0) <= 60_000_000: pick = v; break
             if not pick: continue
-            out.append({"id": f"pixabay_v{h['id']}", "page": h["pageURL"], "dl": pick["url"], "thumb": pick.get("thumbnail") or "",
+            thumb = pick.get("thumbnail") or (vs.get("small") or {}).get("thumbnail") or (vs.get("tiny") or {}).get("thumbnail") or ""
+            out.append({"id": f"pixabay_v{h['id']}", "page": h["pageURL"], "dl": pick["url"], "thumb": thumb,
                         "tags": h.get("tags", ""), "author": h.get("user", ""), "ext": "mp4", "kind": "video"})
         else:
             if not h.get("largeImageURL"): continue
-            out.append({"id": f"pixabay_{h['id']}", "page": h["pageURL"], "dl": h["largeImageURL"], "thumb": h.get("webformatURL", ""),
+            out.append({"id": f"pixabay_{h['id']}", "page": h["pageURL"], "dl": h["largeImageURL"], "thumb": h.get("webformatURL") or h.get("previewURL", ""),
                         "tags": h.get("tags", ""), "author": h.get("user", ""), "ext": "jpg", "kind": "photo"})
     return out
 
@@ -179,6 +202,16 @@ def contact_sheets(rows, out_dir, sheet_dir):
                 dr.text((x + 10, y + th // 2 - 8), "FALLBACK: drawn plate", fill=(224, 161, 0), font=bold)
             if r["kind"] == "video" and r["status"] == "matched":
                 dr.rectangle([x + 4, y + 4, x + 52, y + 22], fill=(31, 95, 191)); dr.text((x + 8, y + 5), "VIDEO", fill="white", font=font)
+            if r["status"] == "matched":
+                if r.get("ai_checked") == "yes":
+                    bad = r["face"] in (True, "True") or r["logo"] in (True, "True")
+                    col = (190, 40, 40) if bad else ((40, 150, 70) if float(r["relevance"] or 0) >= 0.7 else (200, 140, 0))
+                    lbl = f"AI ok rel {float(r['relevance']):.1f}"
+                else:
+                    col, lbl = (110, 110, 110), "AI unchecked"
+                dr.rectangle([x + tw - 132, y + 4, x + tw - 4, y + 22], fill=col); dr.text((x + tw - 128, y + 5), lbl, fill="white", font=font)
+                if str(r.get("reuse_global") or "0") not in ("0", ""):
+                    dr.rectangle([x + 4, y + th - 22, x + 80, y + th - 4], fill=(120, 60, 160)); dr.text((x + 8, y + th - 21), f"REUSE x{r['reuse_global']}", fill="white", font=font)
             dr.text((x, y + th + 3), f"{r['episode']} {r['cue']}"[:44], fill=(245, 247, 250), font=bold)
             dr.text((x, y + th + 22), (r["query"] or "(no query)")[:44], fill=(180, 190, 205), font=font)
         p = os.path.join(sheet_dir, f"contact_{series}.jpg"); sheet.save(p, quality=82); made.append(p)
@@ -200,51 +233,124 @@ def main():
         return 0 if a.dry_run else 1
     px = Pixabay(key, os.path.join(a.cache, "api"))
     os.makedirs(os.path.join(a.out, "media"), exist_ok=True)
-    pools, used = {}, collections.Counter()
-    downloaded, rows, dl_errors = {}, [], []
+    gkey = os.environ.get("GEMINI_API_KEY", "").strip()
+    vq = None
+    if gkey:
+        from media_vision_qc import VisionQC, passes
+        vq = VisionQC(gkey, os.path.join(a.cache, "vision"), max_calls=int(os.environ.get("GEMINI_MAX_CALLS", "600")),
+                      batch=int(os.environ.get("GEMINI_BATCH", "12")), workers=int(os.environ.get("GEMINI_WORKERS", "4")),
+                      budget_s=int(os.environ.get("GEMINI_BUDGET_S", "1800")))
+    else:
+        print("::warning::GEMINI_API_KEY not set: AI image check skipped (tag filter only)")
+    MIN_REL = float(os.environ.get("MIN_RELEVANCE", "0.5"))
+    pools, downloaded, rows, dl_errors = {}, {}, [], []
 
     def pool(q, kind):
         k = (q.lower(), kind)
         if k not in pools: pools[k] = hits_for(px, q, kind)
         return pools[k]
 
-    for i, c in enumerate(cues):
-        attempts = []
+    def attempts_of(c):
+        out = []
         for q in c["queries"]:
             short = " ".join(q.split()[:3])
-            kinds = ["video", "photo"] if c["want"] == "video" else ["photo"]
-            for kind in kinds:
-                attempts.append((q, kind))
-                if short.lower() != q.lower(): attempts.append((short, kind))
-        hit, used_q = None, c["queries"][0] if c["queries"] else ""
-        for q, kind in attempts:
-            p = pool(q, kind)
-            if not p: continue
-            k = (q.lower(), kind)
-            for j in range(len(p)):   # cues sharing a query get different files where possible
-                cand = p[(used[k] + j) % len(p)]
-                if cand["id"] in downloaded or not downloaded.get("_fail_" + cand["id"]):
-                    hit = cand; used[k] += 1; break
-            if hit: used_q = q; break
-        row = {"query": used_q, "episode": c["episode"], "cue": c["cue"], "series": c["series"], "licence": "", "file": "",
-               "source_url": "", "tags": "", "kind": c["want"], "author": "", "status": "fallback_drawn", "note": ""}
+            for kind in (["video", "photo"] if c["want"] == "video" else ["photo"]):
+                out.append((q, kind))
+                if short.lower() != q.lower(): out.append((short, kind))
+        return out
+
+    # candidate lists: (hit, query) in preference order, unique by file id; grown lazily
+    cand = {}
+    def candidates(ci, n):
+        c = cues[ci]
+        st = cand.setdefault(ci, {"list": [], "ids": set(), "att": attempts_of(c), "pos": 0})
+        while len(st["list"]) < n and st["pos"] < len(st["att"]):
+            q, kind = st["att"][st["pos"]]; st["pos"] += 1
+            for h in pool(q, kind):
+                if h["id"] not in st["ids"]: st["ids"].add(h["id"]); st["list"].append((h, q))
+        return st["list"][:n]
+
+    def verdict(h, q):
+        return vq.get(h["id"], q) if vq else None
+
+    def ok(h, q):
+        if downloaded.get("_fail_" + h["id"]): return False
+        if not vq: return True
+        v = verdict(h, q)
+        return passes(v, MIN_REL) if v else True   # unchecked (cap/budget/error): tag filter only
+
+    def select():
+        """Pick per cue in order: never a file already used in the same episode; prefer files unused anywhere,
+        otherwise the least-used acceptable file. Returns choices and the cues that lacked a fresh pick."""
+        ep_used, glob_used, choice, short = collections.defaultdict(set), collections.Counter(), {}, []
+        for ci, c in enumerate(cues):
+            best = None
+            lst = [(h, q) for h, q in cand.get(ci, {}).get("list", []) if ok(h, q) and h["id"] not in ep_used[c["episode"]]]
+            checked = [x for x in lst if verdict(*x)] if vq else lst
+            for h, q in (checked or lst):   # AI-checked passes first; unchecked only when no checked candidate is left
+                if best is None or glob_used[h["id"]] < glob_used[best[0]["id"]]: best = (h, q)
+                if glob_used[h["id"]] == 0: break
+            if best is None or glob_used[best[0]["id"]] > 0 or (vq and not checked): short.append(ci)
+            if best:
+                choice[ci] = (best[0], best[1], glob_used[best[0]["id"]])
+                ep_used[c["episode"]].add(best[0]["id"]); glob_used[best[0]["id"]] += 1
+        return choice, short
+
+    def vision(cis, lo, hi):
+        if not vq: return
+        items = [{"id": h["id"], "thumb": h["thumb"], "query": q} for ci in cis for h, q in candidates(ci, hi)[lo:hi]]
+        left = vq.check(items)
+        print(f"  vision check: {len(items)} candidates, {vq.calls} Gemini calls so far, {left} unchecked", flush=True)
+
+    rounds = [(0, 4), (4, 12), (12, 24)]
+    for i in range(len(cues)):
+        candidates(i, rounds[0][1])
+        if (i + 1) % 100 == 0: print(f"  {i + 1}/{len(cues)} cues searched; {px.requests} API requests", flush=True)
+    vision(range(len(cues)), *rounds[0])
+    choice, short = select()
+    for lo, hi in rounds[1:]:
+        if not short: break
+        print(f"  {len(short)} cues without a fresh accepted file: widening to {hi} candidates", flush=True)
+        for ci in short: candidates(ci, hi)
+        vision(short, lo, hi)
+        choice, short = select()
+        # downloads happen after selection; files that fail to download are excluded and selection re-run
+    for _ in range(3):
+        failed = False
+        for ci, (h, q, reuse) in choice.items():
+            if h["id"] in downloaded: continue
+            rel = f"media/{h['id']}.{h['ext']}"
+            try:
+                data = fetch(h["dl"]); open(os.path.join(a.out, rel), "wb").write(data); downloaded[h["id"]] = rel
+            except Exception as e:
+                dl_errors.append(f"{h['page']}: {e}"); downloaded["_fail_" + h["id"]] = True; failed = True
+        if not failed: break
+        choice, short = select()
+
+    rej = collections.Counter()
+    for ci, c in enumerate(cues):
+        for h, q in cand.get(ci, {}).get("list", []):
+            v = verdict(h, q)
+            if v:
+                if v["face"]: rej["face"] += 1
+                elif v["logo"]: rej["logo"] += 1
+                elif v["relevance"] < MIN_REL: rej["relevance"] += 1
+        hit = choice.get(ci)
+        row = {"query": c["queries"][0] if c["queries"] else "", "episode": c["episode"], "cue": c["cue"], "series": c["series"],
+               "licence": "", "file": "", "source_url": "", "tags": "", "kind": c["want"], "author": "", "status": "fallback_drawn",
+               "face": "", "logo": "", "relevance": "", "ai_checked": "", "reuse_global": "", "note": ""}
         if not c["queries"]: row["note"] = "no query in cue"
-        elif not hit: row["note"] = "no clean Pixabay hit (people/brand filter or no results)"
-        if hit:
-            rel = f"media/{hit['id']}.{hit['ext']}"
-            if hit["id"] not in downloaded:
-                try:
-                    data = fetch(hit["dl"])
-                    open(os.path.join(a.out, rel), "wb").write(data); downloaded[hit["id"]] = rel
-                except Exception as e:
-                    dl_errors.append(f"{hit['page']}: {e}"); downloaded["_fail_" + hit["id"]] = True; hit = None
-                    row["note"] = f"download failed: {e}"
-            if hit:
-                row.update({"file": rel, "source_url": hit["page"], "licence": LICENCE, "tags": hit["tags"], "kind": hit["kind"],
-                            "author": hit["author"], "status": "matched",
-                            "note": "video wanted, photo used" if c["want"] == "video" and hit["kind"] == "photo" else ""})
+        elif not hit: row["note"] = "no accepted hit (tag filter, AI face/logo/relevance check, same-episode duplicate or no results)"
+        if hit and hit[0]["id"] in downloaded:
+            h, q, reuse = hit; v = verdict(h, q)
+            row.update({"file": downloaded[h["id"]], "source_url": h["page"], "licence": LICENCE, "tags": h["tags"], "kind": h["kind"],
+                        "author": h["author"], "status": "matched", "query": q, "reuse_global": reuse,
+                        "face": v["face"] if v else "", "logo": v["logo"] if v else "", "relevance": v["relevance"] if v else "",
+                        "ai_checked": "yes" if v else "no",
+                        "note": "video wanted, photo used" if c["want"] == "video" and h["kind"] == "photo" else ""})
         rows.append(row)
-        if (i + 1) % 50 == 0: print(f"  {i + 1}/{len(cues)} cues; {px.requests} API requests, {px.cache_hits} cache hits", flush=True)
+    files_used = collections.Counter(r["file"] for r in rows if r["status"] == "matched")
+    ep_dups = sum(n - 1 for n in collections.Counter((r["episode"], r["file"]) for r in rows if r["status"] == "matched").values() if n > 1)
 
     with open(os.path.join(a.out, "manifest.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, FIELDS); w.writeheader(); w.writerows(rows)
@@ -254,7 +360,15 @@ def main():
             "matched_video": sum(r["status"] == "matched" and r["kind"] == "video" for r in rows),
             "video_wanted": sum(c["want"] == "video" for c in cues), "no_query": sum(not c["queries"] for c in cues),
             "files": len([k for k in downloaded if not k.startswith("_fail_")]), "api_requests": px.requests,
-            "cache_hits": px.cache_hits, "api_errors": px.errors[:50], "download_errors": dl_errors[:50],
+            "cache_hits": px.cache_hits,
+            "unique_files_used": len(files_used), "cross_cue_reuses": sum(n - 1 for n in files_used.values()),
+            "same_episode_duplicates": ep_dups,
+            "ai_rejected_candidates": dict(rej), "gemini_calls": vq.calls if vq else 0,
+            "gemini_failed_calls": vq.failed_calls if vq else 0, "gemini_model": vq.model if vq else None,
+            "gemini_errors": (vq.errors[:10] if vq else []),
+            "matched_ai_checked": sum(r["ai_checked"] == "yes" for r in rows),
+            "matched_unchecked": sum(r["status"] == "matched" and r["ai_checked"] == "no" for r in rows),
+            "api_errors": px.errors[:50], "download_errors": dl_errors[:50],
             "per_series": {s: {"cues": sum(r["series"] == s for r in rows), "matched": sum(r["series"] == s and r["status"] == "matched" for r in rows)}
                            for s in sorted({r["series"] for r in rows})},
             "contact_sheets": [os.path.basename(p) for p in sheets]}
@@ -266,6 +380,8 @@ def main():
             f.write(f"## Media fill\n\n{summ['cues']} photo cues: **{m} matched** ({summ['matched_video']} video), "
                     f"**{summ['fallback_drawn']} fall back to drawn** ({summ['no_query']} without a query). "
                     f"{summ['files']} files, {px.requests} API requests, {len(px.errors)} API errors, {len(dl_errors)} download errors.\n\n"
+                    f"AI check: {summ['gemini_calls']} Gemini calls ({summ['gemini_model']}), rejected candidates {summ['ai_rejected_candidates']}; "
+                    f"{summ['unique_files_used']} unique files, {summ['cross_cue_reuses']} cross-cue reuses, {ep_dups} same-episode duplicates.\n\n"
                     "| Series | Cues | Matched |\n|---|---|---|\n" +
                     "".join(f"| {s} | {v['cues']} | {v['matched']} |\n" for s, v in summ["per_series"].items()))
     return 0
