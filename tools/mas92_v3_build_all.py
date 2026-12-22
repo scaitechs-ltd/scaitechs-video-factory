@@ -138,7 +138,7 @@ def check_episode(epdir, name):
 
 
 PUBLIC_BAD = [r"\bEpisode \d", r"\bepisode (one|two|three|four|five|six|seven|eight|nine|ten)\b", r"\bEp ?\d\d\b", r"\bGuide \d\d\b",
-              r"\bMark\b", r"\bAda\b", r"\bof 9\b"]
+              r"\bAda\b", r"\bFlavio\b(?! Negri)", r"\bof 9\b"]  # 21 Dec 2026 23:40 CET: presenter is Mark; never Flavio
 
 
 def public_check(epdir):

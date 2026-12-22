@@ -8,7 +8,7 @@ Synthetic examples only; no client names, scenarios or data. Captions show the n
 | # | Section | Start | Length | SSML part | Narration (as captions show it) | On screen |
 |---|---|---|---|---|---|---|
 | 00 | Title | 0:00 | 0:06 | 1 | Moving to Maximo Application Suite 9.2. The whole series, in under four minutes. | House title slide: series name, title, company line. No episode number. |
-| 01 | Why this series | 0:06 | 0:17 | 2 | I'm Flavio, an AI-generated presenter. Ten episodes, one route: from Maximo 7.6.1 point two on ORACLE, to Maximo Application Suite nine point two on DB2, in the cloud. Here is the one thing to remember from each. | multi |
+| 01 | Why this series | 0:06 | 0:17 | 2 | I'm Mark, an AI-generated presenter. Ten episodes, one route: from Maximo 7.6.1 point two on ORACLE, to Maximo Application Suite nine point two on DB2, in the cloud. Here is the one thing to remember from each. | multi |
 | 02 | Moving Maximo 7.6.1.2 from ORACLE to DB2 | 0:24 | 0:18 | 2 | Moving Maximo 7.6 point one point two from ORACLE to D B two. Change the database first, on the same release. What breaks go-live isn't the data copy; it's the ORACLE SQL stored as data in queries, conditions and scripts. | multi |
 | 03 | BIRT and Cognos reports to DB2 | 0:43 | 0:14 | 2 | BIRT and Cognos reports to DB2. Every report data set is ORACLE SQL in disguise. Scan every design, rewrite what needs it, and compare report totals between the old and new systems. | multi |
 | 04 | Maximo Application Suite 9.2 on OpenShift with DB2 | 0:57 | 0:13 | 2 | Maximo Application Suite 9.2 on OpenShift with DB2. Operators now run the platform. Design DB2 storage, high availability and backups on day one, not after the first incident. | multi |

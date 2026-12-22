@@ -2,7 +2,7 @@
 
 IBM Maximo and Maximo Application Suite. Version 1.0, 21 December 2026. Author: Flavio Negri (SCAITECHS LTD).
 
-Presenter: Flavio. Voice: Gemini Charon (presenter config episodes/_series/presenter_area2.json), British English.
+Presenter: Mark. Voice: Gemini Charon (presenter config episodes/_series/presenter_area2.json), British English.
 Sources (final versions, INDEX_PeerReview_Mark_INT_EVOM_NT_v1.0 (ACADEMY_DAY_RUN_21Dec_v1)): script NT01_Script_v1.0.md, scene plan NT01_SceneCues_v3.1.md, publish sheet NT01_Publish_v1.1.md.
 Narration is word for word from the approved script except the presenter's self-introduction (config token) and the owner-approved cuts in source/cut_list_21Dec.md (whole sentences removed, nothing reworded).
 Synthetic examples only. Captions show the narration column (written forms); the voice reads ssml/ (approved spoken forms).

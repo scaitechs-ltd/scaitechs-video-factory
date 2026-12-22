@@ -90,7 +90,8 @@ def check(ep, secs, specs, desc, total):
         if "{{" in txt or "[[" in txt: P.append(f"unresolved token in {label}")
         if EPNUM.search(txt): P.append(f"episode number in {label}: {EPNUM.search(txt).group(0)!r}")
         if re.search(r"\bMAS\b", txt): P.append(f"abbreviation MAS in {label}")
-        if re.search(r"\bMark\b(?! (?:end|the|it|each|every|as|all|any|them)\b)", txt): P.append(f"retired presenter name in {label}")
+        # 21 Dec 2026 23:40 CET: the presenter is Mark (presenter_area2.json); Flavio's name is never a presenter name
+        if re.search(r"\bFlavio\b(?! Negri)", txt): P.append(f"owner's first name used as presenter name in {label}")
         if re.search(r"\bOracle\b(?! Text| Corporation)|\bSql Server\b|\bSQL Server\b(?! Reporting)|\bDb2\b", txt) and label != "description":
             P.append(f"database name not in capitals in {label}: {re.search(r'.{30}(?:Oracle|Sql Server|SQL Server|Db2).{20}', txt).group(0)!r}")
     every = caps_all + " " + vis_all + " " + desc
