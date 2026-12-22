@@ -1,0 +1,1086 @@
+1
+00:00:01,100 --> 00:00:04,050
+Aurora es una base de datos brillante.
+
+2
+00:00:04,270 --> 00:00:07,270
+Solo que Maximo Manage no la soporta.
+
+3
+00:00:07,350 --> 00:00:11,690
+Soy Mark, un presentador creado
+con inteligencia artificial.
+
+4
+00:00:11,730 --> 00:00:15,470
+En este vídeo elegimos la base
+de datos de Maximo Manage en AWS,
+
+5
+00:00:15,510 --> 00:00:20,170
+y convertimos cada "a lo mejor está
+soportado" en una respuesta por escrito
+
+6
+00:00:20,210 --> 00:00:22,090
+antes de que llegue al diseño.
+
+7
+00:00:22,130 --> 00:00:26,630
+La lista corta, las trampas y
+las preguntas que hay que hacer.
+
+8
+00:00:26,670 --> 00:00:31,510
+Empezamos por lo que queda fuera,
+montamos la lista corta de AWS y vemos qué
+
+9
+00:00:31,550 --> 00:00:34,430
+cambia de verdad una
+base de datos gestionada.
+
+10
+00:00:34,530 --> 00:00:39,030
+Después, DB2 en EC2, la trampa
+de la herramienta de migración,
+
+11
+00:00:39,070 --> 00:00:44,410
+S3, las cuotas, y una matriz con
+puntuaciones y las preguntas para IBM.
+
+12
+00:00:44,450 --> 00:00:48,990
+El material sobre modernización en la
+nube suele mandar todas las bases de datos
+
+13
+00:00:49,030 --> 00:00:51,770
+a PostgreSQL, o a Aurora.
+
+14
+00:00:51,810 --> 00:00:54,890
+Para muchas aplicaciones
+es un buen consejo.
+
+15
+00:00:54,930 --> 00:00:59,810
+Para Maximo Manage no lo es, porque
+Manage soporta tres familias de bases de
+
+16
+00:00:59,850 --> 00:01:00,510
+datos:
+
+17
+00:01:00,550 --> 00:01:03,410
+DB2, ORACLE y SQL SERVER.
+
+18
+00:01:03,510 --> 00:01:06,970
+PostgreSQL y Aurora no están entre ellas.
+
+19
+00:01:07,010 --> 00:01:10,610
+Nuestro equipo de nube quiere todas
+las bases de datos en Aurora el año que
+
+20
+00:01:10,650 --> 00:01:11,150
+viene.
+
+21
+00:01:10,910 --> 00:01:13,680
+¿No puede apuntarse Maximo?
+
+22
+00:01:13,720 --> 00:01:15,760
+Como base de datos principal, no.
+
+23
+00:01:15,800 --> 00:01:19,600
+Una copia para informes y
+analítica es otra conversación.
+
+24
+00:01:19,680 --> 00:01:22,420
+Tres familias, sin excepciones.
+
+25
+00:01:22,880 --> 00:01:25,640
+Escríbanlo ya en la hoja
+de ruta del equipo de nube,
+
+26
+00:01:25,680 --> 00:01:29,920
+para que nadie programe para Maximo
+una migración que no puede hacer.
+
+27
+00:01:29,960 --> 00:01:33,100
+La compatibilidad no
+es cuestión de gustos.
+
+28
+00:01:33,140 --> 00:01:37,100
+Es una lista de combinaciones
+que alguien ha probado de verdad,
+
+29
+00:01:37,140 --> 00:01:38,620
+versión a versión.
+
+30
+00:01:38,660 --> 00:01:43,580
+La regla existe porque IBM prueba Maximo
+con productos y versiones concretos,
+
+31
+00:01:43,620 --> 00:01:46,660
+y los publica en sus
+informes de compatibilidad.
+
+32
+00:01:46,820 --> 00:01:51,000
+Una base de datos fuera de esa
+lista puede funcionar en una demo.
+
+33
+00:01:51,040 --> 00:01:55,240
+Pero no conseguirá que le resuelvan
+un caso de soporte a las dos de la
+
+34
+00:01:55,280 --> 00:01:56,020
+madrugada.
+
+35
+00:01:56,060 --> 00:01:59,180
+Y la regla del vídeo de
+Azure vale aquí también.
+
+36
+00:01:59,220 --> 00:02:03,340
+La actualización conserva su
+motor, así que mismo motor,
+
+37
+00:02:03,380 --> 00:02:06,080
+casa nueva, suele ser el
+camino de menor riesgo,
+
+38
+00:02:06,120 --> 00:02:09,160
+y pasarse a DB2 es un proyecto aparte.
+
+39
+00:02:09,200 --> 00:02:13,460
+En AWS, la lista corta
+tiene cinco entradas.
+
+40
+00:02:13,500 --> 00:02:15,380
+Tres servicios gestionados:
+
+41
+00:02:15,420 --> 00:02:21,680
+Amazon RDS for SQL SERVER,
+RDS for ORACLE y RDS for DB2.
+
+42
+00:02:21,720 --> 00:02:26,910
+Su motor en máquinas virtuales
+EC2, administradas por ustedes.
+
+43
+00:02:26,950 --> 00:02:32,720
+Y DB2 dentro del clúster de OpenShift,
+gestionado por el operador de IBM.
+
+44
+00:02:32,800 --> 00:02:36,960
+Elijan lo que elijan, dejen la base de
+datos en la misma red virtual que el
+
+45
+00:02:37,000 --> 00:02:41,600
+clúster, en subredes privadas, con grupos
+de seguridad que solo dejen entrar a
+
+46
+00:02:41,640 --> 00:02:42,720
+los pods de la suite.
+
+47
+00:02:42,760 --> 00:02:47,320
+Cada salto que añadan entre Manage y
+su base de datos se nota en todas las
+
+48
+00:02:47,360 --> 00:02:48,180
+pantallas.
+
+49
+00:02:48,220 --> 00:02:51,160
+Se diferencian en tres
+cosas clave para Maximo:
+
+50
+00:02:51,200 --> 00:02:54,860
+si se puede llegar al host, quién
+aplica los parches y cuándo,
+
+51
+00:02:54,900 --> 00:02:57,760
+y cómo funciona la réplica en espera.
+
+52
+00:02:57,800 --> 00:03:01,800
+RDS les da una réplica en espera
+en otra zona de disponibilidad,
+
+53
+00:03:01,980 --> 00:03:04,120
+parches dentro de su
+ventana de mantenimiento,
+
+54
+00:03:04,160 --> 00:03:06,820
+y ningún acceso al sistema operativo.
+
+55
+00:03:06,860 --> 00:03:12,600
+Con SQL SERVER u ORACLE, el servicio RDS
+correspondiente es la opción natural de
+
+56
+00:03:12,640 --> 00:03:14,820
+mismo motor, casa nueva.
+
+57
+00:03:14,860 --> 00:03:18,700
+También es la primera que propondrá
+casi cualquier equipo comercial de AWS,
+
+58
+00:03:18,740 --> 00:03:23,500
+y está bien, siempre que la respuesta
+de soporte de IBM llegue antes que el
+
+59
+00:03:23,540 --> 00:03:25,520
+pedido de compra, y no después.
+
+60
+00:03:25,560 --> 00:03:28,900
+Pero lo gestionado cambia las
+preguntas que hay que hacer,
+
+61
+00:03:28,940 --> 00:03:32,040
+así que el próximo capítulo, con calma.
+
+62
+00:03:32,080 --> 00:03:35,300
+Maximo depende de ciertos
+ajustes de la base de datos:
+
+63
+00:03:35,340 --> 00:03:39,880
+variables de registro en DB2,
+parámetros de inicialización en ORACLE,
+
+64
+00:03:39,920 --> 00:03:42,260
+aislamiento e intercalación en SQL SERVER.
+
+65
+00:03:42,300 --> 00:03:47,100
+En un servicio gestionado, los ajustes
+se cambian con grupos de parámetros,
+
+66
+00:03:47,140 --> 00:03:49,600
+y solo los que el servicio expone.
+
+67
+00:03:49,640 --> 00:03:54,080
+Así que hagan la lista de todos los
+ajustes que pide la guía de Maximo de IBM,
+
+68
+00:03:54,120 --> 00:03:58,140
+y comprueben que cada uno es
+accesible antes de comprometerse.
+
+69
+00:03:58,180 --> 00:04:02,700
+En un entorno ficticio, la lista
+del DBA tenía catorce ajustes,
+
+70
+00:04:02,740 --> 00:04:05,620
+y el grupo de parámetros exponía once.
+
+71
+00:04:05,660 --> 00:04:10,500
+Los otros tres fueron una pregunta por
+escrito a IBM antes del pedido de compra,
+
+72
+00:04:10,540 --> 00:04:12,260
+no una sorpresa después.
+
+73
+00:04:12,300 --> 00:04:16,340
+Los cambios que exigen reinicio
+esperan a que la instancia se reinicie,
+
+74
+00:04:16,380 --> 00:04:19,600
+y la ventana de mantenimiento
+no lo hace por ustedes,
+
+75
+00:04:19,640 --> 00:04:21,560
+así que planifiquen el reinicio.
+
+76
+00:04:21,600 --> 00:04:26,180
+Los parches del motor llegan
+según el calendario del proveedor.
+
+77
+00:04:26,240 --> 00:04:28,980
+Acuérdenlo con el calendario
+de versiones de Maximo,
+
+78
+00:04:29,020 --> 00:04:33,700
+para que un parche de la base de datos
+no caiga nunca en el cierre de mes.
+
+79
+00:04:33,740 --> 00:04:38,180
+Decidan de forma consciente si las
+versiones menores del motor se actualizan
+
+80
+00:04:38,220 --> 00:04:39,320
+solas.
+
+81
+00:04:39,360 --> 00:04:44,300
+IBM soporta versiones concretas, así
+que una actualización automática puede
+
+82
+00:04:44,340 --> 00:04:46,920
+sacarles de la lista
+sin que nadie se entere.
+
+83
+00:04:46,960 --> 00:04:50,160
+Y elijan clases de instancia
+de la generación actual,
+
+84
+00:04:50,200 --> 00:04:53,260
+en la lista del propio
+servicio para su motor.
+
+85
+00:04:53,300 --> 00:04:58,140
+Los documentos de dimensionamiento antiguos
+citan a menudo clases ya superadas,
+
+86
+00:04:58,180 --> 00:05:01,380
+y las nuevas suelen dar
+más por el mismo dinero.
+
+87
+00:05:01,420 --> 00:05:03,160
+Miren también la edición.
+
+88
+00:05:03,200 --> 00:05:08,800
+En RDS for DB2, la Standard Edition se
+queda en clases de instancia mucho más
+
+89
+00:05:08,840 --> 00:05:13,300
+pequeñas que la Advanced Edition, así
+que, si la base de datos puede crecer más
+
+90
+00:05:13,340 --> 00:05:16,560
+allá, decidan la edición
+ahora, no en el tercer año.
+
+91
+00:05:16,600 --> 00:05:20,920
+El almacenamiento de estos servicios
+tiene sus propios umbrales y límites de
+
+92
+00:05:20,960 --> 00:05:25,140
+rendimiento, y es fácil equivocarse
+con un Maximo muy activo.
+
+93
+00:05:25,180 --> 00:05:30,120
+Esa aritmética la ponemos en pantalla
+en el vídeo de dimensionamiento en AWS.
+
+94
+00:05:30,160 --> 00:05:33,880
+La recompensa es la recuperación.
+
+95
+00:05:34,280 --> 00:05:39,700
+RDS for DB2, por ejemplo, ofrece una
+réplica Multi-AZ en una segunda zona,
+
+96
+00:05:39,740 --> 00:05:44,800
+con replicación síncrona, y AWS habla
+de una conmutación en tan solo sesenta
+
+97
+00:05:44,840 --> 00:05:47,440
+segundos, sin pérdida de datos.
+
+98
+00:05:47,480 --> 00:05:51,600
+Pruébenla con Maximo conectado,
+porque la aplicación también tiene que
+
+99
+00:05:51,640 --> 00:05:53,500
+reconectarse limpiamente.
+
+100
+00:05:53,540 --> 00:05:56,000
+Hagan la prueba a una hora
+punta en un entorno de ensayo,
+
+101
+00:05:57,040 --> 00:05:59,280
+midan cuánto se quedan
+colgadas las pantallas,
+
+102
+00:05:59,320 --> 00:06:03,180
+y comprueben que las tareas cron y las
+colas de integración siguen tras el
+
+103
+00:06:03,220 --> 00:06:05,660
+cambio, no solo la página de acceso.
+
+104
+00:06:05,700 --> 00:06:08,780
+Las licencias también son distintas.
+
+105
+00:06:09,040 --> 00:06:14,120
+RDS for DB2 puede usar sus propias
+licencias de IBM o licencias por horas
+
+106
+00:06:14,160 --> 00:06:18,600
+compradas en AWS Marketplace,
+con precio por núcleo.
+
+107
+00:06:18,640 --> 00:06:21,840
+Calculen las dos opciones a
+cinco años antes de elegir,
+
+108
+00:06:21,880 --> 00:06:24,120
+e incluyan la réplica en espera.
+
+109
+00:06:24,160 --> 00:06:28,720
+Si ya tienen licencias de IBM con
+soporte, suele ganar llevar las propias;
+
+110
+00:06:28,760 --> 00:06:33,360
+si compran desde cero, la vía por horas
+convierte un gran desembolso inicial en
+
+111
+00:06:33,400 --> 00:06:35,980
+un gasto corriente que pueden parar.
+
+112
+00:06:36,360 --> 00:06:40,580
+Si necesitan control total,
+administren ustedes DB2 en EC2:
+
+113
+00:06:40,620 --> 00:06:44,360
+un primario y un standby con HADR
+en dos zonas de disponibilidad,
+
+114
+00:06:44,420 --> 00:06:47,140
+cada uno con su propio
+almacenamiento en bloque.
+
+115
+00:06:47,180 --> 00:06:51,420
+Los volúmenes en bloque viven en una
+zona y no pueden seguir a una instancia a
+
+116
+00:06:51,460 --> 00:06:54,660
+otra, así que su recuperación
+de zona es el standby,
+
+117
+00:06:54,700 --> 00:06:56,240
+no un volumen que se muda.
+
+118
+00:06:56,280 --> 00:06:59,820
+La misma regla vale para
+DB2 dentro del clúster:
+
+119
+00:06:59,860 --> 00:07:03,840
+es la trampa de la zona que recorrimos
+minuto a minuto en el vídeo de Azure.
+
+120
+00:07:03,880 --> 00:07:07,720
+La nube es otra; la física es la misma.
+
+121
+00:07:07,760 --> 00:07:12,280
+Dentro del clúster, elijan clases de
+almacenamiento en bloque para los volúmenes
+
+122
+00:07:12,320 --> 00:07:15,900
+de la base de datos, dimensionadas
+por operaciones por segundo,
+
+123
+00:07:15,940 --> 00:07:17,540
+no solo por gigabytes.
+
+124
+00:07:17,580 --> 00:07:22,420
+Si aún necesitan ficheros compartidos
+para los adjuntos en lugar de S3,
+
+125
+00:07:22,460 --> 00:07:26,440
+un sistema de ficheros compartido que
+puedan montar muchos pods equivale a la
+
+126
+00:07:26,480 --> 00:07:28,380
+opción de Azure Files.
+
+127
+00:07:28,540 --> 00:07:32,540
+Administrarlo ustedes significa
+que parches, copias de seguridad,
+
+128
+00:07:32,580 --> 00:07:36,420
+monitorización y licencias son
+suyos, como en un centro de datos,
+
+129
+00:07:36,460 --> 00:07:37,700
+pero sin el hardware.
+
+130
+00:07:37,740 --> 00:07:41,660
+Para un equipo recién salido de
+una conversión de ORACLE a DB2,
+
+131
+00:07:41,700 --> 00:07:46,420
+esa familiaridad puede valer más que
+la comodidad de un servicio gestionado.
+
+132
+00:07:46,460 --> 00:07:50,980
+Envíen a S3 las copias de seguridad
+y los logs archivados de DB2,
+
+133
+00:07:51,020 --> 00:07:54,880
+guarden copias en una segunda región
+si el objetivo de recuperación lo pide,
+
+134
+00:07:54,920 --> 00:07:58,500
+y ensayen una restauración
+completa en instancias nuevas.
+
+135
+00:07:58,540 --> 00:08:02,940
+Y esta es la trampa en la que caen los
+equipos que planean cambiar de motor en
+
+136
+00:08:02,980 --> 00:08:04,080
+AWS.
+
+137
+00:08:04,660 --> 00:08:10,180
+AWS Database Migration Service solo puede
+cargar un destino DB2 cuando el origen
+
+138
+00:08:10,220 --> 00:08:11,660
+también es DB2.
+
+139
+00:08:11,700 --> 00:08:16,080
+No les convertirá ORACLE
+ni SQL SERVER en DB2.
+
+140
+00:08:16,240 --> 00:08:20,500
+Entonces, ¿cómo se pasa
+de ORACLE a DB2 en AWS?
+
+141
+00:08:20,880 --> 00:08:22,900
+Igual que en cualquier otro sitio:
+
+142
+00:08:22,940 --> 00:08:25,280
+como un proyecto de conversión.
+
+143
+00:08:25,340 --> 00:08:30,160
+Dejen que Maximo cree el esquema de DB2,
+carguen los datos con una herramienta
+
+144
+00:08:30,200 --> 00:08:33,500
+ETL, y corrijan antes el SQL almacenado.
+
+145
+00:08:33,540 --> 00:08:36,880
+Es nuestro vídeo de ORACLE a DB2.
+
+146
+00:08:36,940 --> 00:08:41,700
+Para un traslado con el mismo motor, la
+copia y restauración nativa suele ser
+
+147
+00:08:41,740 --> 00:08:44,260
+más sencilla que cualquier servicio.
+
+148
+00:08:44,380 --> 00:08:49,280
+RDS for SQL SERVER puede restaurar
+copias nativas desde un bucket de S3,
+
+149
+00:08:49,320 --> 00:08:53,740
+y ORACLE tiene sus propias herramientas
+de exportación e importación.
+
+150
+00:08:53,900 --> 00:08:57,080
+Cronometren las dos en el
+ensayo, con Maximo parado,
+
+151
+00:08:57,120 --> 00:08:59,860
+y no toquen el origen
+hasta la aprobación final:
+
+152
+00:08:59,900 --> 00:09:03,100
+así, volver atrás es cambiar una conexión.
+
+153
+00:09:03,180 --> 00:09:08,110
+S3 no es una base de datos, pero
+puede guardar la mitad de su Maximo.
+
+154
+00:09:08,150 --> 00:09:12,840
+Manage admite S3 para los documentos
+adjuntos con su propia configuración,
+
+155
+00:09:12,880 --> 00:09:17,200
+y eso elimina la necesidad de un volumen
+de ficheros compartido entre pods.
+
+156
+00:09:17,240 --> 00:09:21,660
+Las copias de seguridad y los logs
+archivados van a un segundo bucket,
+
+157
+00:09:21,700 --> 00:09:25,560
+con reglas de ciclo de vida hacia
+niveles de archivo más baratos.
+
+158
+00:09:25,600 --> 00:09:30,600
+En muchas organizaciones, los adjuntos
+pesan más que la propia base de datos:
+
+159
+00:09:30,640 --> 00:09:34,660
+planos, fotos, certificados
+y permisos firmados.
+
+160
+00:09:34,700 --> 00:09:37,880
+Planifiquen su migración con el
+mismo cuidado que las tablas,
+
+161
+00:09:37,920 --> 00:09:41,180
+y prueben a restaurar un
+registro con sus documentos,
+
+162
+00:09:41,220 --> 00:09:43,140
+no solo el registro.
+
+163
+00:09:43,220 --> 00:09:46,400
+Trasladen en bloque los documentos
+existentes antes del cutover,
+
+164
+00:09:46,440 --> 00:09:51,320
+y esa noche solo las diferencias, y
+concilien el número de registros de adjuntos
+
+165
+00:09:51,360 --> 00:09:53,620
+con el número de objetos del bucket.
+
+166
+00:09:53,660 --> 00:09:56,280
+Traten esos buckets como
+datos de producción:
+
+167
+00:09:56,320 --> 00:10:01,000
+cifrado activado, versionado activado,
+acceso limitado a la identidad de la
+
+168
+00:10:01,040 --> 00:10:02,280
+propia suite.
+
+169
+00:10:02,320 --> 00:10:06,560
+Desde Manage 9.1, la exportación en
+segundo plano de listas grandes también
+
+170
+00:10:06,600 --> 00:10:11,340
+puede escribir sus ficheros en S3, así
+que los usuarios ya no esperan grandes
+
+171
+00:10:11,380 --> 00:10:13,000
+descargas en el navegador.
+
+172
+00:10:13,040 --> 00:10:17,620
+Su cuenta de AWS suele
+decir que no antes que IBM.
+
+173
+00:10:17,660 --> 00:10:22,040
+La suite crea muchas instancias y
+volúmenes, y las cuotas de servicio por
+
+174
+00:10:22,080 --> 00:10:26,500
+defecto para CPU virtuales y almacenamiento
+están por debajo de lo que necesita
+
+175
+00:10:26,540 --> 00:10:28,660
+una instalación de producción.
+
+176
+00:10:28,720 --> 00:10:32,960
+Pidan los aumentos una semana antes,
+porque las aprobaciones no son
+
+177
+00:10:33,000 --> 00:10:34,100
+instantáneas.
+
+178
+00:10:34,240 --> 00:10:35,860
+Miren más allá del cómputo:
+
+179
+00:10:35,900 --> 00:10:40,160
+el almacenamiento en bloque, las
+direcciones elásticas y los balanceadores de
+
+180
+00:10:40,200 --> 00:10:44,540
+carga tienen límites, y un entorno de
+ensayo montado junto a producción puede
+
+181
+00:10:44,580 --> 00:10:46,820
+doblar lo que necesitan sin que se note.
+
+182
+00:10:46,860 --> 00:10:51,760
+Los requisitos previos de IBM para instalar
+en AWS se leen como una lista de la
+
+183
+00:10:51,800 --> 00:10:52,440
+compra:
+
+184
+00:10:52,480 --> 00:10:55,320
+una identidad de instalación
+con los permisos correctos,
+
+185
+00:10:55,360 --> 00:10:59,880
+un par de claves SSH, el fichero
+de licencia en un bucket de S3,
+
+186
+00:10:59,920 --> 00:11:04,900
+la IBM entitlement key, el pull secret
+de Red Hat y las cuotas ampliadas.
+
+187
+00:11:05,160 --> 00:11:10,360
+Reúnanlo todo una vez, guárdenlo en lugar
+seguro y reutilícenlo en cada ensayo.
+
+188
+00:11:10,400 --> 00:11:13,860
+Si esa lista les parece más de
+lo que su equipo quiere asumir,
+
+189
+00:11:13,900 --> 00:11:16,740
+recuerden la alternativa
+del vídeo de plataformas:
+
+190
+00:11:16,780 --> 00:11:20,600
+IBM también ofrece la
+suite como servicio en AWS.
+
+191
+00:11:20,820 --> 00:11:26,000
+Ahí esos requisitos pasan a ser de IBM,
+y su trabajo se centra en integraciones
+
+192
+00:11:26,040 --> 00:11:27,360
+y pruebas.
+
+193
+00:11:27,850 --> 00:11:31,280
+Puntúen a los supervivientes
+con sus propios pesos.
+
+194
+00:11:31,320 --> 00:11:36,540
+Este ejemplo ficticio parte de
+ORACLE, lo contrario que el de Azure.
+
+195
+00:11:36,580 --> 00:11:40,380
+RDS for ORACLE va en cabeza,
+con algo menos de cuatro,
+
+196
+00:11:40,420 --> 00:11:44,660
+gracias a un riesgo de actualización
+bajo y una réplica gestionada.
+
+197
+00:11:44,920 --> 00:11:48,740
+DB2 en RDS puntúa bien
+en coste y recuperación,
+
+198
+00:11:48,780 --> 00:11:52,270
+pero el proyecto de conversión
+le hunde la nota de riesgo.
+
+199
+00:11:52,310 --> 00:11:56,720
+Ahora suban el peso del coste a cinco
+años, que es lo que pasa cuando hay una
+
+200
+00:11:56,760 --> 00:11:59,580
+renovación de licencias
+de ORACLE sobre la mesa.
+
+201
+00:11:59,620 --> 00:12:03,880
+La opción de DB2 se
+pone primera, por poco.
+
+202
+00:12:03,920 --> 00:12:07,100
+Esa es la conversación que
+hay que tener con finanzas,
+
+203
+00:12:07,140 --> 00:12:10,540
+con la estimación inicial
+de la conversión al lado.
+
+204
+00:12:10,580 --> 00:12:14,620
+Calculen las licencias de las dos formas,
+las propias y por horas a través del
+
+205
+00:12:14,660 --> 00:12:18,820
+servicio, añadan precios de reserva para
+las instancias que funcionarán durante
+
+206
+00:12:18,860 --> 00:12:23,240
+años, y recuerden que la réplica en
+espera es una segunda instancia que cuesta
+
+207
+00:12:23,280 --> 00:12:24,660
+dinero cada hora.
+
+208
+00:12:24,700 --> 00:12:29,080
+Después, pregunten a IBM
+por escrito, con fechas.
+
+209
+00:12:29,120 --> 00:12:34,280
+¿Está soportado este servicio gestionado
+para Maximo Manage en nuestra versión?
+
+210
+00:12:34,320 --> 00:12:37,780
+¿Qué ajustes obligatorios
+deben ser accesibles?
+
+211
+00:12:37,820 --> 00:12:41,080
+¿Qué aplicaciones de la
+suite pueden compartirlo?
+
+212
+00:12:41,120 --> 00:12:44,960
+¿Y qué método de recuperación soporta IBM?
+
+213
+00:12:45,000 --> 00:12:49,280
+Un "seguramente esté soportado"
+no es una decisión de diseño.
+
+214
+00:12:49,320 --> 00:12:52,780
+Y háganse una pregunta más,
+para sus propios archivos:
+
+215
+00:12:52,820 --> 00:12:57,160
+si algún día dejamos este servicio,
+¿cómo nos llevamos la base de datos?
+
+216
+00:12:57,200 --> 00:13:01,860
+Las instantáneas y las copias nativas
+responden de forma distinta con cada
+
+217
+00:13:01,900 --> 00:13:06,760
+motor, y la respuesta es barata de
+conseguir hoy y cara de descubrir más tarde.
+
+218
+00:13:06,800 --> 00:13:08,740
+Tres ideas para llevarse.
+
+219
+00:13:08,780 --> 00:13:12,160
+Manage funciona con tres
+familias de bases de datos,
+
+220
+00:13:12,200 --> 00:13:14,300
+y Aurora no es una de ellas.
+
+221
+00:13:14,340 --> 00:13:18,240
+El servicio de migración
+no les convertirá el motor.
+
+222
+00:13:18,280 --> 00:13:20,970
+Y consigan las respuestas
+de IBM por escrito,
+
+223
+00:13:21,010 --> 00:13:24,430
+y las cuotas ampliadas, antes de instalar.
+
+224
+00:13:24,470 --> 00:13:28,710
+La guía de scaitechs.com trae la
+matriz y la hoja de preguntas.
+
+225
+00:13:28,750 --> 00:13:31,270
+Lo siguiente, el dimensionamiento:
+
+226
+00:13:31,310 --> 00:13:35,710
+de usuarios a pods y de pods a nodos,
+con todas las multiplicaciones en
+
+227
+00:13:35,750 --> 00:13:36,810
+pantalla.
+
+228
+00:13:36,850 --> 00:13:38,600
+Gracias por acompañarnos.
+
+229
+00:13:38,640 --> 00:13:43,660
+Los ejemplos eran ficticios y yo estoy
+creado con inteligencia artificial,
+
+230
+00:13:43,700 --> 00:13:48,500
+así que contrasten todo con la
+documentación de AWS e IBM y con sus propias
+
+231
+00:13:48,540 --> 00:13:49,940
+pruebas.
