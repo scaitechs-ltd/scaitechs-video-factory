@@ -1,7 +1,8 @@
 # Installs ffmpeg (and optional extra Ubuntu packages) from a saved copy of the same Ubuntu packages, so a slow Ubuntu
 # mirror cannot hold a job place for 10 to 30 minutes (22 Dec 2026: 40 of 258 installs took over 3 minutes).
 # First run: each download try is stopped after 90 seconds and the next one uses another mirror; then the copy is saved.
-# Use from any branch:  - uses: scaitechs-ltd/scaitechs-video-factory/.github/actions/fast-ffmpeg@main
+# Use:  - uses: ./.github/actions/fast-ffmpeg   (after actions/checkout; add .github/actions to sparse-checkout, and keep a copy of
+# this folder on the branch). Never use the owner/repo/...@main form: GitHub then downloads the whole repository (over 2 GB) and fails.
 name: Fast ffmpeg
 description: ffmpeg from a saved copy of the Ubuntu packages, with time limits and a second mirror
 inputs:
@@ -26,7 +27,8 @@ runs:
       run: |
         D="$HOME/fast-debs"; ok() { for p in $PK; do dpkg -s "$p" 2>/dev/null | grep -q "^Status: install ok installed" || return 1; done; }
         O="-o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 -o DPkg::Lock::Timeout=60"
-        fast() { ls "$D"/*.deb >/dev/null 2>&1 && sudo apt-get $O install -y -qq --no-download --no-install-recommends "$D"/*.deb >/dev/null 2>&1; ok; }
+        fast() { ls "$D"/*.deb >/dev/null 2>&1 || { echo "::notice::no saved copy found"; return 1; }
+          sudo dpkg -i "$D"/*.deb >/tmp/fast.log 2>&1 && ok || { echo "::warning::saved copy not usable: $(grep -iE 'error|depend' /tmp/fast.log | head -2 | tr '\n' ' ' | cut -c1-300)"; return 1; }; }
         if fast; then echo "::notice::installed from the saved copy"; exit 0; fi
         rm -f "$D"/*.deb
         for t in 1 2 3 4 5; do
