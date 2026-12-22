@@ -1,0 +1,38 @@
+# Finishes each film (sound, captions, thumbnail) and reviews it twice: automatic checks without AI, then Gemini. Nothing is published.
+name: Long videos, finish and review (nothing published)
+on:
+  push:
+    branches: [long-videos-v5]
+    paths: [longform/finish_queue.json]
+permissions: { contents: read, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { items: "${{ steps.p.outputs.items }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: longform }
+      - id: p
+        run: echo "items=$(jq -c .items longform/finish_queue.json)" >> "$GITHUB_OUTPUT"
+  finish:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, max-parallel: 6, matrix: { include: "${{ fromJSON(needs.plan.outputs.items) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: longform }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null
+          pip install -q requests faster-whisper
+      - uses: actions/download-artifact@v4
+        with: { name: "picture-${{ matrix.key }}", path: "${{ runner.temp }}/pic", run-id: "${{ matrix.run }}", github-token: "${{ secrets.GITHUB_TOKEN }}" }
+      - run: |
+          curl -fsSL -o "$RUNNER_TEMP/s.m4a" "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/${{ matrix.sound }}/$KEY.m4a"
+          python longform/finish.py "$KEY" "$RUNNER_TEMP/pic/$KEY.mp4" "$RUNNER_TEMP/s.m4a" "$RUNNER_TEMP/out"
+        env: { KEY: "${{ matrix.key }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "film-${{ matrix.key }}", path: "${{ runner.temp }}/out", retention-days: 30, compression-level: 0 }

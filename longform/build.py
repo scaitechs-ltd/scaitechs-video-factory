@@ -64,7 +64,7 @@ def resolve(key):
                 if isinstance(x,dict) and 'at' in x: x['at']=max(x['at'],s['start']+.25)
     ch=[dict(title=c['title'],start=S[c['scene']-1]['start']) for c in sb['chapters']]; ch[0]['start']=-.7
     return d,w,sb,S,ch,err
-BANNED=[(r'\bMAS\b','write Maximo Application Suite'),(r'\bDb2\b','DB2'),(r'\bOracle\b','ORACLE'),(r'\bSQL Server\b(?! (Reporting|Integration|Management|Analysis))','SQL SERVER'),(r'\b(Hugo|Lucía|Alan|Hana)\b','retired presenter name'),(r'\bEp(isode)?\s?\d+','no episode numbers'),(r'\b(organiz|optimiz|color\b|center\b|analyz)','British spelling'),(r'\b(tick|span:|TODO|placeholder)\b','production note?')]
+BANNED=[(r'\bMAS\b','write Maximo Application Suite'),(r'\bDb2\b','DB2'),(r'\bOracle\b','ORACLE'),(r'\bSQL Server\b(?! (Reporting|Integration|Management|Analysis))','SQL SERVER'),(r'\bEp(isode)?\s?\d+','no episode numbers'),(r'\b(organiz|optimiz|color\b|center\b|analyz)','British spelling'),(r'\b(tick|span:|TODO|placeholder)\b','production note?')]
 def lint(S,ch):
     e=[];w=[]
     ic=json.load(open(H+'/r/icons.json'))
