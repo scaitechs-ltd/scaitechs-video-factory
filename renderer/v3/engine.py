@@ -19,7 +19,8 @@ from . import scenes as S  # noqa: E402
 
 FPS = 30
 XF = 0.28
-H_PIP = 760   # cross-dissolve between scenes inside a chapter (s)
+H_PIP = 760
+DRIFT = [0.0, 2.4, 4.2, 1.1, 3.3, 5.3, 0.6, 2.0]   # camera drift directions (radians), rotated per scene
 
 
 class Film:
@@ -31,6 +32,7 @@ class Film:
         self.wipes = [(c["t0"], i, c) for i, c in enumerate(self.chapters) if c["t0"] > 1.0]
         self.bar = [c for c in self.chapters if c["kind"] != "intro"]
         self.sentences = self.plan["sentences"]
+        for i, o in enumerate(self.objs): o._idx = i
 
     def scene_at(self, t):
         for i, o in enumerate(self.objs):
@@ -38,34 +40,70 @@ class Film:
         return len(self.objs) - 1 if t >= self.objs[-1].t0 else 0
 
     def draw_scene(self, cr, o, t):
-        # camera accents: a gentle punch-in at each accent time, plus a slow drift through the scene
-        z = 1.0 + 0.012 * math.sin((t - o.t0) * 0.35)
+        # camera: slow drift in a per-scene direction (never the same twice in a row) + punch-ins at accents
+        z = 1.0; dx = dy = 0.0
+        still = o.layout in ("hook", "endcard", "title", "title_roadmap") or getattr(o, "family", "") == "photo"
+        if not still:
+            u = gfx.clamp((t - o.t0) / max(0.5, o.t1 - o.t0))
+            ang = DRIFT[o._idx % len(DRIFT)]
+            z = 1.0 + 0.022 * (u if o._idx % 2 == 0 else 1 - u)
+            dx, dy = 14 * math.cos(ang) * (u - 0.5), 10 * math.sin(ang) * (u - 0.5)
         for a in getattr(o, "accents", []):
             z += 0.03 * gfx.ease(gfx.lin(t, a, 0.45))
-        if o.layout in ("hook", "endcard", "title", "title_roadmap"): z = 1.0
         cr.save()
-        if abs(z - 1) > 1e-4:
-            cr.translate(gfx.W / 2, gfx.H / 2); cr.scale(z, z); cr.translate(-gfx.W / 2, -gfx.H / 2)
+        if abs(z - 1) > 1e-4 or dx or dy:
+            cr.translate(gfx.W / 2 + dx, gfx.H / 2 + dy); cr.scale(z, z); cr.translate(-gfx.W / 2, -gfx.H / 2)
         o.draw(cr, t)
         cr.restore()
 
+    def prev_into(self, tmp, k, p, t):
+        tcr = cairo.Context(tmp); tcr.scale(k, k); tcr.set_source_rgb(0, 0, 0); tcr.paint(); self.draw_scene(tcr, p, t)
+        tmp.flush()
+
+    def paint_tmp(self, cr, tmp, k, x=0.0, y=0.0, alpha=1.0, scale=1.0, clip=None):
+        """Composite the off-screen previous scene in device space (tmp is already at output resolution)."""
+        cr.save(); cr.identity_matrix()
+        if clip: cr.rectangle(*[v * k for v in clip]); cr.clip()
+        if scale != 1.0:
+            cr.translate(gfx.W * k / 2, gfx.H * k / 2); cr.scale(scale, scale); cr.translate(-gfx.W * k / 2, -gfx.H * k / 2)
+        cr.set_source_surface(tmp, x * k, y * k); cr.paint_with_alpha(alpha); cr.restore()
+
     def frame(self, surf, cr, t, tmp, k=1.0):
         i = self.scene_at(t); o = self.objs[i]
-        self.draw_scene(cr, o, t)
-        # dissolve from the previous scene (not at chapter starts: the wipe covers those)
-        if i > 0 and t - o.t0 < XF and not any(abs(o.t0 - w[0]) < 0.05 for w in self.wipes):
-            p = self.objs[i - 1]
-            tcr = cairo.Context(tmp); tcr.scale(k, k); tcr.set_source_rgb(0, 0, 0); tcr.paint(); self.draw_scene(tcr, p, t)
-            cr.set_source_surface(tmp, 0, 0); cr.paint_with_alpha(1 - gfx.ease((t - o.t0) / XF))
+        typ, dur = getattr(o, "trans", ("dissolve", XF))
+        u = (t - o.t0) / dur if dur else 1.0
+        if i > 0 and typ not in ("cut", "chapter") and 0 <= u < 1:
+            p = self.objs[i - 1]; e = gfx.ease(u)
+            if typ == "slide":      # push: old scene leaves left, new one arrives from the right
+                cr.save(); cr.translate(gfx.W * (1 - e), 0); self.draw_scene(cr, o, t); cr.restore()
+                self.prev_into(tmp, k, p, t); self.paint_tmp(cr, tmp, k, x=-gfx.W * e)
+                gfx.src(cr, "cyan"); cr.rectangle(gfx.W * (1 - e) - 10, 0, 10, gfx.H); cr.fill()
+            elif typ == "wipe":     # soft-edged directional wipe with an accent bar
+                self.draw_scene(cr, o, t); self.prev_into(tmp, k, p, t)
+                xe = gfx.W * e
+                self.paint_tmp(cr, tmp, k, clip=(xe, 0, gfx.W - xe, gfx.H))
+                gfx.src(cr, "cyan"); cr.rectangle(xe - 6, 0, 12, gfx.H); cr.fill()
+            elif typ == "zoom":     # zoom-through: old scene blows past the camera, new one settles from 92 %
+                cr.save(); s = 0.92 + 0.08 * e; cr.translate(gfx.W / 2, gfx.H / 2); cr.scale(s, s); cr.translate(-gfx.W / 2, -gfx.H / 2)
+                self.draw_scene(cr, o, t); cr.restore()
+                self.prev_into(tmp, k, p, t); self.paint_tmp(cr, tmp, k, alpha=1 - e, scale=1 + 0.35 * e)
+            elif typ == "match":    # hard cut on the beat with a scale pop and a short flash
+                cr.save(); s = 1.05 - 0.05 * gfx.out_cubic(u); cr.translate(gfx.W / 2, gfx.H / 2); cr.scale(s, s); cr.translate(-gfx.W / 2, -gfx.H / 2)
+                self.draw_scene(cr, o, t); cr.restore()
+                cr.set_source_rgba(1, 1, 1, 0.28 * (1 - u)); cr.paint()
+            else:                   # dissolve
+                self.draw_scene(cr, o, t); self.prev_into(tmp, k, p, t); self.paint_tmp(cr, tmp, k, alpha=1 - e)
+        else:
+            self.draw_scene(cr, o, t)
         mode = o.mode
         if o.layout not in ("hook", "title", "title_roadmap", "endcard"):
             _, cc = self.plan["_chapter_of"](t)
             ci = self.bar.index(cc) if cc in self.bar else None
-            if o.layout not in ("photo_split",): kit.logo_bug(cr, mode if o.layout != "photo_frame" else "light")
-            kit.progress(cr, t, self.bar, self.total, self.ident["progress"], "dark" if mode == "dark" or o.layout.startswith("photo_") else "light",
+            if o.layout not in ("photo_split",) and not o.layout.startswith("sl_"): kit.logo_bug(cr, mode if o.layout != "photo_frame" else "light")
+            kit.progress(cr, t, self.bar, self.total, self.ident["progress"], "dark" if mode == "dark" or o.layout.startswith(("photo_", "ph_")) else "light",
                          ci)
             if o.captions: kit.captions(cr, t, self.sentences, mode)
-            if o.sc["attrs"].get("pip") and o.layout not in ("recap", "recap_site", "split_compare", "code_swap", "presenter_split", "presenter_right"):
+            if director.truthy(o.sc["attrs"].get("pip")) and o.layout not in ("recap", "recap_site", "split_compare", "code_swap", "presenter_split", "presenter_right"):
                 kit.pip_card(cr, t, o.t0 + 0.3, self.plan.get("presenter_name", "Mark"), self.voice, y=H_PIP, t_out=o.t1 + 0.3)
         for tc, idx, c in self.wipes:
             if abs(t - tc) < 0.4:

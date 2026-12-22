@@ -159,6 +159,8 @@ def main():
                   "chapter": cur_sec["title"], "chapter_num": cur_sec["num"],
                   "attrs": {k: x for k, x in v.items() if not k.startswith("_")}, "w0": None, "steps": []}
             sc["payload"] = payload.get(sc["id"]) or {}
+            if v.get("family"): sc["family"] = v["family"]      # drawn | photo | slide (director honours it)
+            if v.get("query"): sc["query"] = v["query"]         # media-library search for the photo family
             scenes.append(sc); pending = []
             continue
         j = min(wi, len(words) - 1)

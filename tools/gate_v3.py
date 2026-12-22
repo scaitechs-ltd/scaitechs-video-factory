@@ -5,7 +5,9 @@ misses the standard's minimum counts, its on-screen structure, or looks too much
   python3 tools/gate_v3.py episodes/mas92_ep00/v3/shots.json [--series-dir episodes] [--json]
 
 Exit code 0 = pass, 1 = fail. Minimums from "SCAITECHS Video Visual Standard v3" (Google Doc 1BIXWjKjfh6n6vQV9igEocVCNI_J-6vxtkxPTyZ2a8DI)
-plus Flavio's 21 Dec 2026 notes (every video different; hook -> roadmap -> numbered chapters -> recap -> teaser)."""
+plus Flavio's 21 Dec 2026 notes (every video different; hook -> roadmap -> numbered chapters -> recap -> teaser)
+and 22 Dec 2026 (real photos and version-1 slides alternate with drawn scenes: photo >= 8, slide >= 6 per long video,
+pro rata for shorter ones; never more than 2 scenes of one family in a row; --final fails on placeholder media)."""
 import argparse, difflib, glob, json, os, sys
 
 MIN = {"photo_broll_kenburns": 6, "pip_moments": 2, "diagram_builds": 4, "charts_counters": 3, "kinetic": 6,
@@ -15,16 +17,37 @@ TARGET_STILL = 6.0      # Flavio 21 Dec: a visual change every 3-6 s (reported, 
 MAX_WIPE = 0.8
 HOOK_BY = 5.0
 SIMILAR = 0.85          # layout-sequence similarity that counts as "the same video"
+# scene families (Flavio, 22 Dec 2026): real photos and version-1 style slides alternate with the drawn scenes
+FAMILY_MIN_LONG = {"photo": 8, "slide": 6}   # per long video (10 min); shorter videos (trailer) pro rata
+LONG_REF = 600.0
+MAX_FAMILY_RUN = 2      # never more than 2 consecutive scenes of the same family
+MIN_TRANSITION_TYPES = 3
+
+
+def family_minimums(duration):
+    import math
+    return {k: max(1, math.ceil(v * min(1.0, duration / LONG_REF))) for k, v in FAMILY_MIN_LONG.items()}
+
+
+def family_runs(sh):
+    fams = [x.get("family", "drawn") for x in sh]
+    worst, run, at = 1, 1, 0
+    for i in range(1, len(fams)):
+        run = run + 1 if fams[i] == fams[i - 1] else 1
+        if run > worst: worst, at = run, i - run + 1
+    return worst, at, fams
 
 
 def counts(s):
     sh = s["shots"]
+    L = lambda x, *names: any(x["layout"].startswith(n) for n in names)   # slide-family equivalents count too (22 Dec 2026)
     c = {
         "photo_broll_kenburns": sum(1 for x in sh if x["kenburns"]),
         "pip_moments": sum(1 for x in sh if x["pip"] or x["class"] == "Presenter"),
-        "diagram_builds": sum(1 for x in sh if x["class"] in ("Migration", "Arch", "ArchMorph", "Roadmap") and len(x["events"]) >= 3),
-        "charts_counters": sum(1 for x in sh if x["class"] in ("Chart", "Metric", "Counters", "Checklist", "Heatmap")),
-        "kinetic": sum(1 for x in sh if x["class"] == "Kinetic"),
+        "diagram_builds": sum(1 for x in sh if (x["class"] in ("Migration", "Arch", "ArchMorph", "Roadmap") or L(x, "sl_flow", "sl_stack", "sl_grid", "sl_rows", "sl_pair"))
+                              and len(x["events"]) >= 3),
+        "charts_counters": sum(1 for x in sh if x["class"] in ("Chart", "Metric", "Counters", "Checklist", "Heatmap") or L(x, "sl_bars", "sl_check")),
+        "kinetic": sum(1 for x in sh if x["class"] == "Kinetic" or (L(x, "sl_point") and x["kind"] == "kinetic")),
         "challenger": sum(1 for x in sh if x["class"] == "Challenger"),
         "layout_templates": len({x["layout"] for x in sh}),
         "lower_thirds": sum(1 for x in sh if x["lower_third"]),
@@ -41,7 +64,7 @@ def gaps(s):
     return max(g) if g else (0, 0), (sum(x for x, _ in g) / len(g) if g else 0)
 
 
-def check(path, series_dir=None):
+def check(path, series_dir=None, final=False):
     s = json.load(open(path, encoding="utf-8"))
     res, ok = [], True
 
@@ -58,6 +81,26 @@ def check(path, series_dir=None):
     lay = [x["layout"] for x in s["shots"]]
     rep = [i for i in range(1, len(lay)) if lay[i] == lay[i - 1]]
     add("same template twice in a row", len(rep), "0", not rep)
+    # ---- scene families
+    sh = s["shots"]
+    need = family_minimums(s["duration"])
+    n_photo = sum(1 for x in sh if x.get("family") == "photo" and x.get("media"))
+    n_slide = sum(1 for x in sh if x.get("family") == "slide")
+    n_drawn = sum(1 for x in sh if x.get("family", "drawn") == "drawn")
+    scale = "long video" if s["duration"] >= LONG_REF else f"pro rata {s['duration'] / 60:.1f} of 10 min"
+    add("photo family (real photo / B-roll)", n_photo, f">= {need['photo']} ({scale})", n_photo >= need["photo"])
+    add("slide family (version-1 look, animated)", n_slide, f">= {need['slide']} ({scale})", n_slide >= need["slide"])
+    res.append(("drawn family", n_drawn, "-", "INFO"))
+    worst, at, fams = family_runs(sh)
+    add("same family in a row (max run)", f"{worst} (from shot {sh[at]['id']})", f"<= {MAX_FAMILY_RUN}", worst <= MAX_FAMILY_RUN)
+    ph = sorted({x["media"] for x in sh if x.get("placeholder")})
+    if ph:
+        r = ("placeholder media (replace before publishing)", f"{len(ph)} file(s): " + ", ".join(ph[:4]) + (" ..." if len(ph) > 4 else ""), "0 for --final")
+        if final: add(*r, False)
+        else: res.append(r + ("WARN",))
+    tr = sorted({x.get("transition") for x in sh if x.get("transition") not in (None, "cut", "chapter")})
+    add("transition types inside chapters", ", ".join(tr) or "-", f">= {MIN_TRANSITION_TYPES}", len(tr) >= MIN_TRANSITION_TYPES)
+    res.append(("cuts moved onto narration pauses", sum(1 for x in sh if x.get("beat_synced")), "-", "INFO"))
     add("chapter wipe (s)", s.get("wipe_seconds"), f"<= {MAX_WIPE}", (s.get("wipe_seconds") or 9) <= MAX_WIPE)
     st = s["structure"]
     first = s["shots"][0]
@@ -93,8 +136,9 @@ def check(path, series_dir=None):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("shots"); ap.add_argument("--series-dir"); ap.add_argument("--json", action="store_true")
+    ap.add_argument("--final", action="store_true", help="publish gate: placeholder media fails")
     a = ap.parse_args()
-    ok, res, c, s = check(a.shots, a.series_dir)
+    ok, res, c, s = check(a.shots, a.series_dir, a.final)
     if a.json:
         print(json.dumps({"pass": ok, "checks": res, "counts": c}, indent=1))
     else:

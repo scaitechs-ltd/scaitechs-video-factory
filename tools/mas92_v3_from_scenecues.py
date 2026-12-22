@@ -24,22 +24,43 @@ from series_mas92_v3 import written, TOKEN  # noqa: E402
 SPEAKER = re.compile(r"^\*\*\[?([A-Z][A-Z ]+?)\]?:\*\*\s*(.*)$")
 STYLE = {"red": "red", "blue": "blue", "green": "green", "amber": "amber", "navy": "navy", "slate": None, "teal": "blue"}
 SKIP_KEYS = {"colour", "color", "note", "highlight_order"}
+FAMILIES = ("drawn", "photo", "slide")   # v3 engine scene families (renderer/v3/director.py)
 
 
 def parse_cue(line):
     body = line.strip()[2:-2]
-    parts = re.split(r"\s\|\s(?=[a-z_]+=)", body)
+    # keys are "key=value"; family and query may also be written "family: photo" / "query: server room aisle" (22 Dec 2026)
+    parts = re.split(r"\s\|\s(?=[a-z_]+=|(?:family|query)\s*:)", body)
     head = parts[0].split()
     d = {"_type": head[0], "_kind": head[1] if len(head) > 1 else ""}
     if head[0] == "+":
         d["_kind"] = "step"
         m = re.match(r"\+\s*(step=\S+)?", parts[0])
     for p in parts[1:]:
-        k, _, v = p.partition("=")
+        mk = re.match(r"(family|query)\s*:\s*(.*)$", p.strip(), re.S)
+        k, _, v = (mk.group(1), ":", mk.group(2)) if mk and "=" not in p.split(":", 1)[0] else p.partition("=")
         v = v.strip()
         if len(v) >= 2 and v[0] == '"' and v[-1] == '"':
             v = v[1:-1]
         d[k.strip()] = v
+    if "id" not in d:   # rewrite cues sometimes lose the ' | ' before id= (e.g. v1_style="..." id=S06)
+        for k2, v2 in list(d.items()):
+            m = re.search(r'\s+id=(\S+)\s*$', str(v2)) if not k2.startswith("_") else None
+            if m:
+                d["id"] = m.group(1); v2 = str(v2)[:m.start()].strip()
+                d[k2] = v2[1:-1] if len(v2) >= 2 and v2[0] == '"' and v2[-1] == '"' else v2
+                break
+    for k2 in list(d):   # same slip on layout=v1_flow  id=S07
+        if k2 == "layout" and " id=" in str(d[k2]):
+            d[k2], _, rest = str(d[k2]).partition(" id=")
+            d[k2] = d[k2].strip(); d.setdefault("id", rest.strip())
+    if d.get("family", "").strip().lower() == "transition":
+        d.pop("family")    # chapter wipes are marked family=transition: not a scene family
+    if "family" in d:
+        d["family"] = d["family"].strip().lower()
+        if d["family"] not in FAMILIES:
+            print(f"warning: cue {d.get('id', '?')}: family '{d['family']}' is not one of {'|'.join(FAMILIES)}; ignored", file=sys.stderr)
+            d.pop("family")
     return d
 
 

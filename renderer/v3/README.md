@@ -56,3 +56,22 @@ another episode's of the same series, or whose layout order is ≥ 0.85 similar.
 ## Real assets later
 See `assets/manifest.csv`: music bed, SFX and B-roll stills/clips have slots; a file placed there replaces the procedural one.
 B-roll: Pexels/Pixabay/Unsplash only, no logos, no recognisable people. Presenter: placeholder until a decision on faces.
+
+## Three scene families (22 Dec 2026)
+
+Real photos and version-1 slides alternate with the drawn scenes so no stretch of the video looks the same.
+
+| family | what | code |
+|---|---|---|
+| `drawn` | the v3 illustrated scenes above | scenes.py |
+| `photo` | full-bleed photo or B-roll clip from `assets/media/` with Ken Burns in 8 directions, optional duotone in the area colour, gradient for text, lower third / side title, text parallax; also kinetic words over a photo (`ph_words`) and challenger / presenter cards over a photo; falls back to the drawn illustration when no asset matches | media.py, scenes.Photo |
+| `slide` | version-1 look (header bar, panel card, boxes, rows, tables, check lists, code windows) animated: staggered entrances, sliding/scaling boxes, moving highlight, arrows drawing in, counters | slides.py |
+
+- Cues may carry `family=drawn|photo|slide` (or `family: photo`) and `query="..."` (or `query: ...`); rewrite cues of kind `slide` with `layout=v1_*` (boxes, flow, grid, checklist, comparison, counters, matrix, pitfall, rules, runbook, ...) are drawn by slides.py; `pip=true` on a photo puts the presenter name card on it.
+- Director: explicit family wins; otherwise a DP picks families with never more than 2 in a row and variety over any 3, then tops up photo/slide to the minimums.
+- Gate: photo >= 8 and slide >= 6 per 10-minute video (pro rata for shorter), max run 2, >= 3 transition types; `--final` fails on placeholder media.
+- Transitions inside chapters: dissolve, wipe, push (slide), zoom-through, match cut; camera drift per scene in rotating directions; cuts and punch-ins snap to narration pauses.
+- Media library: `assets/media/manifest.csv` (file, source_url, licence, topic, tags, kind, author, placeholder, notes).
+  `tools/media_fetch.py --cues <scenecues.md>` fills it from Pexels / Pixabay when `PEXELS_API_KEY` / `PIXABAY_API_KEY` are set
+  (skips people, faces, brands; records licence and URL). `tools/media_placeholders.py --clip` makes the 10 procedural
+  placeholder photos + 1 clip used for local tests (placeholder=yes; replace before publishing).

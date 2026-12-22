@@ -7,6 +7,16 @@ from . import gfx, kit
 from .gfx import (W, H, src, rgb, text, para, box, shadow, rrect_path, lingrad, radgrad, arrow, check_mark, cross_mark, ring,
                   icon, icon_for, ein, lin, ease, out_cubic, out_back, out_expo, clamp, lerp, font, tw, wrap, fit_size, iso_block, iso_pt)
 from .illustrations import Plate
+from .media import KB
+
+
+def media_plate(sc):
+    """MediaPlate for the asset the director picked for this cue (photo family), else None."""
+    f = sc.get("_media")
+    if not f: return None
+    from .media import Library, MediaPlate
+    a = next((x for x in Library.get().assets if x.file == f), None)
+    return MediaPlate(a, sc.get("_duo", 0.0)) if a else None
 
 M = kit.MARGIN
 
@@ -47,7 +57,7 @@ class Ctx:
 
 # ====================================================================== base
 class Scene:
-    layout = "base"; mode = "light"; captions = True
+    layout = "base"; mode = "light"; captions = True; family = "drawn"
 
     def __init__(self, sc, ctx):
         self.sc, self.ctx, self.a, self.p = sc, ctx, sc.get("attrs", {}), sc.get("payload") or {}
@@ -55,6 +65,8 @@ class Scene:
         self.d = max(0.5, self.t1 - self.t0)
         self.id = ctx.id; self.heading = caps(self.a.get("text", ""))
         self.steps = [s for s in sc.get("steps", []) if s.get("t") is not None]
+        self.photo_bg = media_plate(sc) if sc.get("_photo_bg") else None
+        if self.photo_bg: self.family = "photo"
         self.setup()
 
     def setup(self): pass
@@ -69,6 +81,10 @@ class Scene:
         return sorted(ev)
 
     def bg(self, cr, t, glow=(0.78, 0.2)):
+        if self.photo_bg:   # photo family: real photo behind a drawn card (challenger, presenter)
+            self.photo_bg.paint(cr, t, clamp((t - self.t0) / self.d), KB[self.sc.get("_kb", "in")])
+            src(cr, "night", 0.6); cr.paint(); kit.vignette(cr, 0.4)
+            return
         kit.background(cr, self.mode, t, self.id["motif"], glow)
 
     def head(self, cr, t, s=None, y=182, size=60, color=None, kicker=None, a=1.0, x=M):
@@ -93,7 +109,9 @@ class Hook(Scene):
     layout = "hook"; mode = "dark"; captions = False
 
     def setup(self):
-        self.plate = Plate(self.a.get("broll", "road"), 1)
+        mp = media_plate(self.sc)
+        self.plate = mp or Plate(self.a.get("broll", "road"), 1)
+        if mp: self.family = "photo"
         self.phr = [x.strip() + "." for x in self.heading.split(".") if x.strip()] or [self.heading]
         self.tiles = self.ctx.plan.get("_shorts", [])[:10]
 
@@ -256,6 +274,10 @@ class Photo(Scene):
         self.ch_idx = (self.ch or {}).get("n")
         self.lt = self.sc.get("carry", {}).get("lower_third")
         self.stage = self.ctx.plan.get("_stage", {}).get(self.sc.get("chapter"))
+        mp = media_plate(self.sc)
+        self.real = mp is not None
+        if mp:
+            self.plate = mp; self.family = "photo"; self.move = KB[self.sc.get("_kb", "in")]
 
     def sched(self):
         ev = [(self.t0 + 0.35, "card")]
@@ -267,10 +289,41 @@ class Photo(Scene):
     def chapter_label(self):
         return (self.ch or {}).get("label", "")
 
+    def parallax(self, u):
+        """Overlaid text drifts against the photo's Ken Burns pan (and rises a little): depth without 3D."""
+        _, _, dx, dy = self.move
+        return clamp(-0.3 * dx * (u - 0.5), -40, 40), clamp(-0.3 * dy * (u - 0.5), -30, 30) - 16 * u
+
     def draw(self, cr, t):
         u = clamp((t - self.t0) / self.d); L = self.layout
         k = out_cubic(lin(t, self.t0 + 0.15, 0.6))
         title = self.heading
+        px, py = self.parallax(u)
+        if L in ("ph_lower", "ph_side"):
+            self.plate.paint(cr, t, u, self.move)
+            if L == "ph_side":
+                cr.set_source(lingrad(0, 0, W * 0.62, 0, [(0, "night", 0.92), (0.7, "night", 0.55), (1, "night", 0)])); cr.paint()
+                cr.save(); cr.translate(px, py)
+                num = f"{self.ch_idx:02d}" if self.ch_idx else ""
+                if num:
+                    src(cr, "cyan", 0.5 * k); font(cr, "hero", 260); cr.move_to(M - 8 - (1 - k) * 80, 420); cr.text_path(num); cr.set_line_width(3); cr.stroke()
+                text(cr, M, 520, self.chapter_label(), "semi", 26, "cyan", k, track=4)
+                for i, ln in enumerate(wrap(cr, title, "display", 64, 740)[:4]):
+                    kk = out_cubic(lin(t, self.t0 + 0.25 + i * 0.12, 0.5))
+                    text(cr, M + (1 - kk) * -90, 610 + i * 76, ln, "display", 64, "#FFFFFF", kk)
+                src(cr, "cyan"); cr.rectangle(M, 640 + min(3, len(wrap(cr, title, "display", 64, 740))) * 76 - 40, 140 * ein(t, self.t0 + 0.5, 0.5), 6); cr.fill()
+                cr.restore()
+            else:
+                cr.set_source(lingrad(0, H * 0.5, 0, H, [(0, "#000000", 0), (1, "#000000", 0.7)])); cr.paint()
+                cr.save(); cr.translate(px, py)
+                bw = min(1500, tw(cr, title, "display", 56) + 120) * out_cubic(lin(t, self.t0 + 0.2, 0.5))
+                cr.save(); cr.rectangle(M, 720, bw, 130); cr.clip()
+                box(cr, M, 720, 1500, 124, fill="#06101F", r=10, a=0.86); src(cr, "cyan"); cr.rectangle(M, 720, 10, 124); cr.fill()
+                text(cr, M + 44, 768, self.chapter_label(), "semi", 24, "cyan", 1, track=4)
+                text(cr, M + 44, 826, title, "display", fit_size(cr, title, "display", 50, 1400), "#FFFFFF", 1)
+                cr.restore(); cr.restore()
+            if self.real: self.credit(cr, t)
+            return self.overlays(cr, t)
         if L == "photo_split":
             src(cr, "night"); cr.paint()
             cr.save(); cr.move_to(W * 0.40, 0); cr.line_to(W, 0); cr.line_to(W, H); cr.line_to(W * 0.30, H); cr.close_path(); cr.clip()
@@ -311,7 +364,14 @@ class Photo(Scene):
             text(cr, M, 690, self.chapter_label(), "semi", 26, "cyan", k, track=4)
             for i, ln in enumerate(wrap(cr, title, "display", 72, 1300)[:2]):
                 cr.save(); cr.rectangle(0, 700 + i * 84, W, 100); cr.clip()
-                text(cr, M, 775 + i * 84 + (1 - k) * 90, ln, "display", 72, "#FFFFFF"); cr.restore()
+                text(cr, M + px, 775 + i * 84 + py + (1 - k) * 90, ln, "display", 72, "#FFFFFF"); cr.restore()
+        self.overlays(cr, t)
+
+    def credit(self, cr, t):
+        if getattr(self.plate, "placeholder", False):
+            kit.tag(cr, W - M, 112, "placeholder photo", "amber", 0.8, 18, align="right")
+
+    def overlays(self, cr, t):
         if self.stage:
             self.route_bar(cr, t, self.stage)
         for s in self.steps:
@@ -357,6 +417,9 @@ class Kinetic(Scene):
             "layers" if "chips" in mo else "search" if "evidence" in mo else "database"
         if self.layout == "kt_plate":
             self.plate = Plate(self.sc.get("_plate_brief", "network"), 2)
+        if self.layout == "ph_words":
+            self.plate = media_plate(self.sc); self.family = "photo"
+            self.move = KB[self.sc.get("_kb", "in")]
 
     def sched(self):
         return [(t, "word") for t in self.wt[::2]] + [(self.t0 + self.d * 0.6, "emphasis")] if self.d > 3 else [(t, "word") for t in self.wt[::2]]
@@ -366,6 +429,9 @@ class Kinetic(Scene):
         if L == "kt_plate":
             self.plate.paint(cr, t, clamp((t - self.t0) / self.d), (1.12, 1.2, -80, 0))
             src(cr, "night", 0.72); cr.paint()
+        elif L == "ph_words":
+            self.plate.paint(cr, t, clamp((t - self.t0) / self.d), self.move)
+            src(cr, "night", 0.5); cr.paint(); kit.vignette(cr, 0.6)
         elif L == "kt_block":
             kit.background(cr, "light", t, self.id["motif"])
             k = out_cubic(lin(t, self.t0, 0.45))
@@ -675,6 +741,8 @@ class Arch(Scene):
         k = out_back(lin(t, self.t0 + 0.3, 0.6))
         iso_block(cr, ox, oy, 120, 120, 200, 200, 150 * clamp(k), "blue_l", "blue", "deep", a=clamp(k * 2))
         px, py = iso_pt(ox, oy, 220, 220, 170)
+        font(cr, "bold", 28); lw_ = cr.text_extents("Maximo Application Suite").x_advance
+        box(cr, px - lw_ / 2 - 16, py - 62, lw_ + 32, 44, fill="#FFFFFF", r=22, a=0.92 * clamp(k * 2))   # label pill: readable over the loop
         text(cr, px, py - 30, "Maximo Application Suite", "bold", 28, "ink", clamp(k * 2), "center")
         # operator with reconcile loop
         ko = out_back(lin(t, self.top, 0.5))
@@ -690,6 +758,8 @@ class Arch(Scene):
             ex, ey = px + 230 * math.cos(ang + 4.6), py + 20 + 115 * math.sin(ang + 4.6)
             src(cr, "cyan", ko); cr.arc(ex, ey, 12, 0, 2 * math.pi); cr.fill()
             text(cr, px - 250, py + 130, "reconcile loop", "semi", 24, "blue", ko, "right")
+            box(cr, px - lw_ / 2 - 16, py - 62, lw_ + 32, 44, fill="#FFFFFF", r=22, a=0.92)
+            text(cr, px, py - 30, "Maximo Application Suite", "bold", 28, "ink", 1, "center")
         # DB2 blocks snap in
         for i, (it, ts) in enumerate(zip(self.items, self.it)):
             kb = out_back(lin(t, ts, 0.45))
@@ -707,9 +777,9 @@ class Arch(Scene):
             cr.save(); cr.translate(W - M - 60, 250); cr.rotate(0.12); cr.scale(kd, kd)
             src(cr, "amber"); cr.arc(0, 0, 80, 0, 2 * math.pi); cr.fill()
             text(cr, 0, -6, "DAY", "hero", 34, "#FFFFFF", 1, "center"); text(cr, 0, 32, "ONE", "hero", 34, "#FFFFFF", 1, "center"); cr.restore()
-        for s in self.steps:
+        for s in self.steps:   # callout sits under the diagram, clear of the operator label (fix, 22 Dec 2026)
             kk = ein(t, s["t"], 0.4)
-            if kk > 0 and s.get("text"): kit.tag(cr, M, 230, caps(s["text"]), "blue", kk, 26)
+            if kk > 0 and s.get("text"): kit.tag(cr, M, 860 + (1 - kk) * 30, caps(s["text"]), "blue", kk, 26)
 
     def draw_map(self, cr, t):
         n = len(self.items); sh = self.id["diagram"]["shape"]

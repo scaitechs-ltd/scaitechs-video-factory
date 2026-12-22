@@ -117,6 +117,7 @@ def text(cr, x, y, s, kind="regular", size=32, color="ink", a=1.0, align="left",
             cr.move_to(cx, y); cr.show_text(ch); cx += cr.text_extents(ch).x_advance + track
     else:
         cr.move_to(x, y); cr.show_text(s)
+    cr.new_path()   # show_text leaves a current point; a later arc() would otherwise draw a stray line from it
     return w
 
 
