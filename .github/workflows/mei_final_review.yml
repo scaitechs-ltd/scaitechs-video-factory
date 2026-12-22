@@ -1,0 +1,36 @@
+name: Mei welcome final review (Gemini)
+on:
+  push:
+    branches: [mei-welcome-voice-v2]
+    paths: ["academy/data-welcome-review/**"]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet requests
+      - name: Review
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          cat > /tmp/r.py <<'PY'
+          import sys, os, json
+          sys.path.insert(0, "tools")
+          import gemini_review as g
+          g.PROMPT = """You are the peer reviewer of a finished five-minute welcome video of the SCAITECHS Academy, area DATA, ANALYTICS AND REPORTING. An AI-generated presenter, Mei, alternates with full-screen animated slides; a silent guest, Ada, sits writing. Watch and LISTEN to all of it.
+          Check: 1) narration: natural, no glitches, no cut-off words, terms pronounced correctly (Maximo, CAFM = caff-em, SQL, dbt, BIRT, Cognos, Azure; SCAITECHS is spoken 'sky-techs'); 2) lips of Mei in step with the voice in every shot where she is seen; 3) Mei never cut off, no deformed hands or faces, always night outside; 4) slides match the words, no spelling errors, no overlapping or cut text, British English; 5) technical statements are accurate; 6) no black flashes or frozen moments; 7) end card present with disclaimer and AI notice. Fades of about a quarter of a second between shots are intended. Report only real, specific problems with time, and severity low, medium, high or critical. GREEN only if there is nothing high or critical.
+          Answer with JSON: {"verdict": "GREEN" | "NOT_GREEN", "issues": [{"time": "mm:ss", "type": "...", "detail": "...", "severity": "..."}]}
+          Spoken script:
+          """
+          key = os.environ["GEMINI_API_KEY"]
+          info = g.upload_file(key, "academy/data-welcome-review/review.mp4", "mei-welcome")
+          try:
+              model, ans = g.generate(key, g.DEFAULT_MODELS, info, open("academy/data-welcome-review/script.md").read())
+          finally:
+              g.delete_file(key, info["name"])
+          print("MODEL", model); print(json.dumps(ans, indent=1, ensure_ascii=False))
+          PY
+          python3 /tmp/r.py
