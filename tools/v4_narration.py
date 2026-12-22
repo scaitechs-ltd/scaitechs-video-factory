@@ -355,6 +355,37 @@ def post(doc, key_, region):
             raise SystemExit(f"Azure TTS unreachable: {e}")
 
 
+CHUNK_WORDS = 300
+
+
+def chunks(doc):
+    """22 Dec 2026: long parts (about 4.5 minutes of audio) made Azure reset the connection after ~4 minutes in run
+    50950023432, so a part over CHUNK_WORDS words is sent as several smaller documents, split between paragraphs
+    (each keeps its voice and prosody); the MP3s (same CBR format) are joined in order into the part's file."""
+    m = re.match(r"(<speak\b[^>]*>)(.*)(</speak>\s*)$", doc, flags=re.S)
+    if not m or len(re.sub(r"<[^>]+>", " ", doc).split()) <= CHUNK_WORDS:
+        return [doc]
+    head, inner, tail = m.groups()
+    out, cur, words = [], [], 0
+    for vm in re.finditer(r'(<voice name="[^"]+">)(.*?)(</voice>)', inner, flags=re.S):
+        vopen, body, vclose = vm.groups()
+        for para in re.findall(r"(?:<break[^>]*/>\s*)?<p>.*?</p>", body, flags=re.S):
+            w = len(re.sub(r"<[^>]+>", " ", para).split())
+            if cur and words + w > CHUNK_WORDS:
+                out.append(cur); cur, words = [], 0
+            if cur and cur[-1][0] == vopen:
+                cur[-1][1].append(para)
+            else:
+                cur.append([vopen, [para]])
+            words += w
+    if cur:
+        out.append(cur)
+    docs = [head + "\n".join(v + "\n".join(ps) + '<break time="300ms"/></voice>' for v, ps in c) + "\n" + tail for c in out]
+    for d in docs:
+        ET.fromstring(d)
+    return docs
+
+
 def cmd_synth(key, outdir, budget):
     k, region = os.environ.get("AZURE_SPEECH_KEY"), os.environ.get("AZURE_SPEECH_REGION")
     if not k or not region:
@@ -370,7 +401,7 @@ def cmd_synth(key, outdir, budget):
         if budget is not None and sent + len(doc) > budget:
             print(f"::error::{key}: budget of {budget} characters reached, part {p['n']} not sent (cap honoured)")
             break
-        data = post(doc, k, region)
+        data = b"".join(post(c, k, region) for c in chunks(doc))
         sent += len(doc); ok += 1
         open(os.path.join(outdir, p["mp3"]), "wb").write(data)
         json.dump({"key": key, "characters_sent": sent, "parts_ok": ok, "parts": len(info["parts"])},
