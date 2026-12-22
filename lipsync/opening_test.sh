@@ -4,7 +4,7 @@
 #   !curl -sSL https://raw.githubusercontent.com/scaitechs-ltd/scaitechs-video-factory/main/lipsync/opening_test.sh | bash
 set -e
 W=/tmp/w; OUT=/kaggle/working/out; mkdir -p $W $OUT; cd $W; T0=$(date +%s)
-LEN=11.5; SS=24; X=620; Y=0; S=640
+LEN=11.5; SS=25; X=620; Y=0; S=640
 FILM=https://scaitechsvideos.blob.core.windows.net/videos/evo/EVO_Ep02_v5.0.mp4
 ADA=https://raw.githubusercontent.com/scaitechs-ltd/scaitechs-video-factory/main/academy/cafm-eam-welcome-v10/Ada_CAFM_EAM_Academy_Welcome_EN_1080p_v10.mp4
 nvidia-smi --query-gpu=index,name,memory.total --format=csv
