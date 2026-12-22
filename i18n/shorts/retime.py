@@ -10,6 +10,7 @@ FIX={'it':{'Full video on':'Video completo su','Choose this':'Meglio questa','Wa
 'fr':{'Full video on':'Vidéo complète sur','Choose this':'Le bon choix','Watch next':'À voir ensuite','AI-generated voice':'Voix générée par IA','Illustrative example':'Exemple illustratif','Examples are synthetic unless a source is named. General information only, not professional advice. Independent of the vendors named. SCAITECHS LTD accepts no responsibility for errors in, or reliance on, this content.':'Les exemples sont inventés, sauf si une source est citée. Informations générales, sans valeur de conseil professionnel. Contenu indépendant des éditeurs cités. SCAITECHS LTD décline toute responsabilité en cas d’erreur ou d’utilisation de ce contenu.'}}[lang]
 js=open(KIT+'/r/kit.js',encoding='utf8').read()
 for a,b in sorted(FIX.items(),key=lambda x:-len(x[0])): js=js.replace(a,b)
+js=js.replace('at(540,1402,','at(540,1446,')   # the translated disclaimer is one line longer
 js=js.replace("'en-GB'",f"'{cues.c.LOC[lang]}'"); open(KIT+'/r/kit.js','w',encoding='utf8').write(js)
 # where every scene is spoken in the new recording
 S=T['scenes']; U={u['id']:u for u in D['units']}; pos={}; i=0
