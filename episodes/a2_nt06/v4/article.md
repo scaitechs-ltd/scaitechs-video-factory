@@ -25,7 +25,7 @@ Ask a team what they've customised and you'll hear "a few Java classes". That's 
 | 11 | Security groups, conditions and data restrictions | Database |
 | 12 | System properties, JSPs, XML property files, third-party JARs, add-ons | Database and files |
 
-**Diagram for the illustrator (hero):** an iceberg. Above the waterline: "Java classes, 38". Below it, twelve labelled layers, and a counter "450 items".
+**Diagram for the illustrator (hero):** an iceberg. Above the waterline: "Java classes, 38". Below it, eleven labelled layers, and a counter "450 items" (the 488 in the synthetic tally less the 38 classes).
 
 Configured isn't the same as safe. A screen built in Application Designer, or a relationship with hand-written SQL, is as much yours as any class. The vendor didn't write it, so the vendor's upgrade won't test it.
 
@@ -76,7 +76,7 @@ UNION ALL SELECT 'WORKFLOW ACTIVE', COUNT(*) FROM wfprocess WHERE active = 1;
 
 **Then inventory the disk.** Class files nobody registers, registrations pointing at missing classes, JSPs, XML property files and JARs dropped in years ago don't show in any metadata query. Lay a clean installation of the same release and fix pack beside your deployed one and list every file that differs or exists only on your side. Each difference goes into the register with an owner. A file with no owner is a risk with no one to fix it.
 
-**Synthetic tally after one afternoon:** 38 classes, 74 scripts, 211 custom fields, 19 changed screens, 23 active cron tasks, 31 escalations, 12 workflows, 14 integrations, 66 reports.
+**Synthetic tally after one afternoon:** 38 classes, 74 scripts, 211 custom fields, 19 changed screens, 23 active cron tasks, 31 escalations, 12 workflows, 14 integrations, 66 reports: 488 objects in all.
 
 ## 4. Sort it with evidence
 
@@ -102,7 +102,7 @@ Every item gets one verdict:
 -- Report usage over the last 12 months (check table and columns for your release)
 SELECT reportname, COUNT(*) AS runs, MAX(enddate) AS last_run
   FROM reportusagelog
- WHERE enddate > CURRENT_DATE - 365   -- ORACLE: SYSDATE - 365
+ WHERE enddate > CURRENT DATE - 365 DAYS   -- DB2; ORACLE: SYSDATE - 365; SQL SERVER: DATEADD(day, -365, GETDATE())
  GROUP BY reportname
  ORDER BY runs;
 ```
@@ -111,7 +111,7 @@ SELECT reportname, COUNT(*) AS runs, MAX(enddate) AS last_run
 
 A custom field class that defaulted values, a script that hid fields by status, a report that only filtered a list: plain configuration (conditional UI, defaults, data restrictions, saved queries) often does these today.
 
-**Synthetic result:** 230 items became 61 retire, 27 replace, 48 convert, 94 keep. Over a third of the upgrade testing disappeared before anyone wrote a test.
+**Synthetic result:** the 488 objects were first grouped into 230 register items, because one requirement often spans several objects (a custom field, its script and its screen change are one item, tested together). The 230 items became 61 retire, 27 replace, 48 convert, 94 keep. Over a third of the upgrade testing disappeared before anyone wrote a test.
 
 ## 5. Type by type
 

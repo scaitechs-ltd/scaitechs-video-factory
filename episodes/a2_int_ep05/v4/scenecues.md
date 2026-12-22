@@ -223,7 +223,7 @@ data:
           35040 10.31.8.77      <- 12th caller (every 15 min, all year)
       $ grep -hE "_lid=|_lpwd=" access*.log | awk '{print $1}' | sort | uniq -c
           35040 10.31.8.77
-      $ grep -h "/maximo/oslc/" access*.log | awk '{print $1}' | sort | uniq -c | sort -rn
+      $ grep -hE "/maximo/(oslc|api)/" access*.log | awk '{print $1}' | sort | uniq -c | sort -rn
   S12:
     code: |
       GET /maximo/api/os/mxapiinventory?lean=1
@@ -238,7 +238,7 @@ data:
   S20:
     groups: ["Auth", "Legacy path", "OS auth", "Java", "Queues", "Certificates", "Egress", "Files"]
     series:
-      - {name: "Partner work (days)", values: [12, 9, 0, 0, 2, 4, 6, 1]}
+      - {name: "Partner work (days)", values: [16, 12, 0, 0, 2, 5, 7, 1]}
       - {name: "Your team (days)", values: [3, 2, 4, 10, 8, 2, 1, 5]}
     note: "synthetic"
   S25:

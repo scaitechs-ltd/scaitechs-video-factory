@@ -119,7 +119,7 @@ The same goes for survey and audit forms. Version six point two added attachment
 
 [[CW chapter_wipe | id=S33 | chapter=6 | text="Real time or fiction" | hold=0.6 | sfx=whoosh | family=transition]]
 [[T10 timeline | id=S34 | text="Six events in four minutes, at 16:56" | steps="16:56 arrived job A; 16:57 completed A; 16:57 arrived B; 16:58 completed B; 16:59 arrived C; 17:00 completed C" | motion="six status chips cluster tightly on a timeline at the end of the day; a red 'batch' bracket closes round them" | beats=1.0;2.0;3.0;4.0;5.0;6.0 | tag="Synthetic example" | family=drawn]]
-**ADA:** Reports assume arrival and completion were tapped when they happened. You can check. The tell-tale sign is a cluster: one engineer, three or more status changes inside five minutes. This one has six in four minutes, right before clocking off. Whatever really happened that afternoon, the system will never know when. And every response time on those six jobs is now a guess.
+**ADA:** Reports assume arrival and completion were tapped when they happened. You can check. The tell-tale sign is a cluster: one engineer, three or more status changes inside five minutes. This one has six in four minutes, right before clocking off. Whatever really happened that afternoon, the system will never know when. And every response time on those three jobs is now a guess.
 [[T08 metric | id=S35 | text="Real-time status rate: 1,640 ÷ 2,000 = 82%" | motion="counter fills to 82%; the 360 batched events show as grey dots" | beats=2.0;4.0 | tag="Synthetic example" | slide_style="version-1 multi-box slide, animated: boxes enter one by one, highlight moves to the item being spoken, boxes slide or scale" | family=slide]]
 Turn that into one team number: of all status changes, how many were not in a cluster? Here, sixteen hundred and forty of two thousand, so eighty-two per cent.
 [[T03 pip | id=S35b | pip=Ada | text="Per team, never per person" | main="team bars with an 80% floor line; names hidden" | motion="Ada PiP lower left" | beats=2.5;5.0 | family=drawn]]
@@ -196,10 +196,10 @@ data:
       SELECT e.engineer_id, e.event_time, e.status,
              (SELECT COUNT(*) FROM task_status_history x
               WHERE  x.engineer_id = e.engineer_id
-                AND  x.event_time BETWEEN DATEADD(minute, -5, e.event_time)
-                                      AND DATEADD(minute,  5, e.event_time)) AS events_near
+                AND  x.event_time BETWEEN DATEADD(second, -150, e.event_time)
+                                      AND DATEADD(second,  150, e.event_time)) AS events_near  -- a five-minute window
       FROM   task_status_history e;
-      -- an event is 'batched' when it belongs to any 5-minute window holding 3 or more events
+      -- flag events with events_near >= 3 as batched
   S43:
     verified: 1350
     mismatch_pct: 4.2

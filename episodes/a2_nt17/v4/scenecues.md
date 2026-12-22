@@ -96,7 +96,7 @@ The readiness checklist should name blocking items, not just tasks: zero red fla
 ## 5. How they connect
 
 [[CW chapter_wipe | id=S24 | chapter=5 | text="How they connect" | hold=0.6 | sfx=whoosh]]
-[[T05 migration_path | id=S25 | text="CH-02's journey" | from="Outgoing provider's spreadsheet" | to="Live system" | steps="Data request; Survey pack; Location register; Asset capture; Reference codes; PPM schedule; Statutory register; Supplier; Service level; Dashboard green; Load" | motion="the CH-02 token moves square by square; each square lights; a counter of squares passed ticks to 11" | beats=6.1;12.2;18.3;24.4;30.5;36.6;42.7 | family=drawn]]
+[[T05 migration_path | id=S25 | text="CH-02's journey" | from="Outgoing provider's spreadsheet" | to="Live system" | steps="Data request; Survey pack; Location register; Asset capture; Reference codes; PPM schedule; Statutory register; Supplier; People and resources; Service level; Dashboard green" | motion="the CH-02 token moves square by square; each square lights; a counter of squares passed ticks to 11" | beats=6.1;12.2;18.3;24.4;30.5;36.6;42.7 | family=drawn]]
 **NARRATION:** Now follow the chiller. It arrives as a row in the outgoing provider's spreadsheet, in reply to the data request letter. The survey pack sends an engineer to find it: it's there, but in plant room two, not plant room one. The location register gets the corrected location. The asset capture sheet gets the nameplate data and a photo reference. The reference workbook supplies its class.
 [[+ step=2 | text="Schedule, statutory, supplier, service level"]]
 The planned maintenance schedule gives it a quarterly service and an annual one. The statutory register adds its refrigerant leak checks. The supplier register links the specialist contractor. The service level matrix makes it priority two when it fails.
@@ -129,7 +129,7 @@ And two traps that bite every mobilisation. Excel strips leading zeros from code
 [[KT kinetic | id=S29 | text="Survey to verify, not discover." | motion="a clipboard ticks existing rows instead of writing new ones" | sfx=tick | family=drawn]]
 Survey to verify, not to discover from nothing.
 [[PH photo | id=S30 | text="Surveyors carry the register" | photo="Full-bleed: technician's gloved hand scanning a tag on a pump with a tablet, no face" | kw="technician scanning asset tag tablet; maintenance inspection tablet" | src="Pexels or Pixabay" | motion="Ken Burns 100 to 107%" | beats=3.9;7.8;11.7 | family=photo | fallback="drawn v3 plate illustrating the same subject if no licence-safe photo is found"]]
-Send surveyors out with the register you already have, pre-filled, so their job is to confirm, correct or add, room by room. A survey that starts from a blank sheet takes three times as long and still misses things.
+Send surveyors out with the register you already have, pre-filled, so their job is to confirm, correct or add, room by room. A survey that starts from a blank sheet takes much longer and still misses things.
 [[T11 pitfall | id=S31 | text="Pitfall: personal data in the people register" | fix="Fix: collect only what the system needs; restrict and delete the rest" | motion="a column of phone numbers blurs; flips to fix" | beats=3.4;6.8;10.2 | family=drawn]]
 One caution. The people and resource register holds personal data: names, contact details, sometimes certificates. Collect only what the system needs, restrict who can open it, and delete the working copies after the load.
 [[PH photo | id=S31b | text="Complete is not evidenced" | photo="Full-bleed: an open ring binder of inspection certificates on a desk, a hand turning a page, no faces, no logos" | kw="inspection certificate binder desk; compliance documents folder hands" | src="Pexels or Pixabay" | motion="Ken Burns 100 to 106%; a red amber chip lands on a row without a certificate reference, then turns green" | beats=4.3;8.7;13.0;17.3;21.7 | family=photo | fallback="drawn v3 plate illustrating the same subject if no licence-safe photo is found"]]
@@ -144,7 +144,7 @@ And make the dashboard honest about evidence, not just completeness. A statutory
 **NARRATION:** Load in dependency order: reference data first, then locations, then suppliers and people, then assets, then the statutory register and the planned maintenance schedule, and finally service levels. Always rehearse into a test system first, then compare record counts with the dashboard.
 [[T15 challenger | id=S34 | who=Challenger | text="Do we really need a rehearsal for spreadsheets?" | motion="question card slides in from the left" | family=drawn]]
 **CHALLENGER:** A full rehearsal, just for spreadsheets?
-[[T03 pip | id=S35 | pip=Mark | main="a rehearsal load report: 4,212 rows, 37 rejected, grouped by reason; a fixed second pass shows 0" | text="Rehearsal finds what formulas can't" | motion="Mark picture-in-picture; rejected count falls to zero" | beats=4.7;9.5;14.2;19;23.7;28.5 | family=photo | photo_kw="spreadsheet on laptop office" | layout_hint="text or presenter over a full-bleed real photo, Ken Burns 100 to 106%" | fallback="drawn v3 plate illustrating the same subject if no licence-safe photo is found"]]
+[[T03 pip | id=S35 | pip=Mark | main="a rehearsal load report: 4,800 asset rows, 37 rejected, grouped by reason; a fixed second pass shows 0" | text="Rehearsal finds what formulas can't" | motion="Mark picture-in-picture; rejected count falls to zero" | beats=4.7;9.5;14.2;19;23.7;28.5 | family=photo | photo_kw="spreadsheet on laptop office" | layout_hint="text or presenter over a full-bleed real photo, Ken Burns 100 to 106%" | fallback="drawn v3 plate illustrating the same subject if no licence-safe photo is found"]]
 **MARK:** Yes. The rehearsal finds what formulas can't: a code that exists in your list but not in the system, a date format the loader reads the American way, a classification attribute the system expects but your tab doesn't have. Thirty-seven rejections in rehearsal is good news. Thirty-seven on the Saturday of Go-Live isn't. Run at least two rehearsals: the first to find the rejections, the second to prove the fixes, with the same people and the same load order you'll use for real.
 
 ---
@@ -195,8 +195,8 @@ data:
   S16:
     code: |
       Blank required:   =COUNTIFS(Assets[Location],"")
-      Unknown codes:    =SUMPRODUCT(--ISNA(MATCH(Assets[Class],Ref[ClassCode],0)))
-      Orphan locations: =SUMPRODUCT(--ISNA(MATCH(Assets[Location],Locations[Code],0)))
+      Unknown codes:    =SUMPRODUCT((Assets[Class]<>"")*ISNA(MATCH(Assets[Class],Ref[ClassCode],0)))
+      Orphan locations: =SUMPRODUCT((Assets[Location]<>"")*ISNA(MATCH(Assets[Location],Locations[Code],0)))
   S26:
     columns: ["Template", "Row ID", "Source", "Changed by"]
     rows:

@@ -31,7 +31,7 @@ Two platform points complete the picture:
 |---|---|
 | Maximo 7.6.1.2 or 7.6.1.3 | Migration: build the suite, restore a copy of the 7.6.1 database, activate Manage against it |
 | Maximo 7.6.0.x | Bring to 7.6.1.x first (7.6.0 has been out of support for years) |
-| Maximo Application Suite 8.10 or 8.11 | Direct upgrade to 9.2 (8.x standard support ended in April 2026) |
+| Maximo Application Suite 8.10 or 8.11 | Upgrade one version at a time: IBM's policy allows a direct upgrade only from the version immediately before (8.x standard support ended in April 2026) |
 
 Check IBM's upgrade documentation for the exact source levels accepted by your target catalog, and record the answer with its date.
 
@@ -46,12 +46,14 @@ Check IBM's upgrade documentation for the exact source levels accepted by your t
 | Rung | What happens | Prerequisites and checks |
 |---|---|---|
 | 1. OpenShift aligned | Cluster at a release supported for 9.2 | Upgrade and validate OpenShift first |
-| 2. Operator catalog | IBM's catalog source applied for the chosen release | Pin the catalog version; read release notes and community reports for it |
+| 2. Operator catalog | IBM's catalog source applied for the chosen release | Pin a dated catalog version; leave operator approval on automatic; read release notes and community reports for it |
 | 3. Dependencies | Licence service, MongoDB, database | Licence file; decide in-cluster or external for MongoDB and DB2 |
 | 4. Suite core | Core installed; domain, certificates, identity provider | Entitlement key, Red Hat pull secret, certificates |
 | 5. Restore | Copy of the 7.6.1 database restored to the target database server | Fresh copy per rehearsal |
 | 6. **Activate Manage** | Manage connects and **upgrades the schema in place** | Pre-activation checklist below. One-way |
 | 7. Validate | User-level tests | Roles, work orders, cron tasks, reports, integrations |
+
+**Operator approval and the catalog.** Leave operator approval on automatic, as IBM advises. Control change with a dated catalog instead: test it first, then promote the same one, unchanged, to production. IBM strongly discourages manual approval of operator updates, and its own automation is designed to work with automatic approval only.
 
 IBM's command-line tool runs the installation as a pipeline inside the cluster (typically a couple of hours) and can point Manage at an existing database, as shown in its "EAM 7 to MAS 9" migration example.
 
@@ -284,6 +286,8 @@ Keep one workbook per programme, suggested name `upgrade-rehearsal-pack.xlsx`, w
 - IBM Support, "IBM Maximo Manage transition to Java 25: Maximo Application Suite 9.2 support announcement": https://www.ibm.com/support/pages/ibm-maximo-manage-transition-java-25-maximo-application-suite-92-support-announcement
 - IBM, "Introducing Maximo Application Suite 9.2" (25 June 2026): https://www.ibm.com/new/announcements/introducing-maximo-application-suite-9-2
 - IBM Maximo Application Suite CLI, "Migration from EAM 7 to MAS 9": https://ibm-mas.github.io/cli/examples/eam-migration/
+- IBM Maximo Application Suite CLI, "Maximo Operator Catalog" (automatic approval, dated catalogs): https://ibm-mas.github.io/cli/catalogs/
+- IBM Docs, "Upgrading Maximo Application Suite" (n-1 upgrade policy): https://www.ibm.com/docs/SSRHPA_cd/appsuite/install/upgrade.html
 - Microsoft Learn, "Deploy IBM Maximo Application Suite on Azure" (OpenShift version guidance): https://learn.microsoft.com/en-us/azure/architecture/example-scenario/apps/deploy-ibm-maximo-application-suite
 - IBM Docs, "What's new in Maximo Manage 9.1" (attachments in object storage): https://www.ibm.com/docs/SSLPL8_cd/com.ibm.mam.doc/overview/c_wn_manage_91.html
 - IBM Community blog, "Maximo Integrations in MAS 9.1 and 9.2: What Really Changed" (3 Dec 2026), community.ibm.com (identity and API changes)

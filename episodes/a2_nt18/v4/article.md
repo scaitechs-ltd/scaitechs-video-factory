@@ -136,15 +136,15 @@ Returning a clear list of 40 problems before the load is far better than 40 inte
 
 ## 6. Worked example: a location hierarchy (synthetic)
 
-One site, 3 buildings, 41 floors, 612 rooms: 657 locations with parents.
+One top-level site location, 3 buildings, 41 floors, 612 rooms: 657 locations in the hierarchy (1 + 3 + 41 + 612). The results below are from the rehearsal in test.
 
 1. Sort by hierarchy level.
-2. Load one level per pass: buildings, then floors, then rooms. Read the result column before the next pass.
+2. Load one level per pass: buildings (with the site location as the first row), then floors, then rooms. Read the result column before the next pass.
 3. Rerun only failures after fixing the source.
 
 | Pass | Rows | Loaded | Errors | Cause |
 |---|---|---|---|---|
-| Buildings | 3 | 3 | 0 | |
+| Site location and buildings | 4 | 4 | 0 | |
 | Floors | 41 | 41 | 0 | |
 | Rooms | 612 | 598 | 14 | 12 floor codes with a trailing space; 2 descriptions too long |
 | Rooms rerun | 14 | 14 | 0 | Source fixed |

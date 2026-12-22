@@ -241,7 +241,7 @@ Once the upgrade is live, the pilot team repeats its five questions weekly,
 and records what the engineer did with each recommendation: accepted it, changed it, or turned it down, and why.
 [[+ step=3 | motion="three response chips stack into a weekly bar"]]
 Measure acceptance, not usage. A rejected recommendation with a reason, like "meter stale", points straight back at the data work you still owe.
-[[T09 chart | id=S37 | layout=chart_stack | text="Illustrative outcome, critical pumps at Demo North" | motion="paired bars: current run-hour meter 81% to 96%; fully coded 49% to 83%; pumps with no station 87 to 0" | illustrative=true | beats=1.0;2.0;3.0 | family=drawn]]
+[[T09 chart | id=S37 | layout=chart_stack | text="Illustrative outcome, critical pumps at Demo North" | motion="paired bars: current run-hour meter 81% to 96%; fully coded 49% to 83%; pumps with a station above them 97% to 100%" | illustrative=true | beats=1.0;2.0;3.0 | family=drawn]]
 In our illustrative result, the share of critical pumps with an up-to-date run-hour reading climbs from eighty-one to ninety-six percent.
 [[+ step=2 | motion="bar 2"]]
 Fully coded corrective work rises from forty-nine to eighty-three percent.
@@ -322,7 +322,7 @@ data:
     illustrative: true
   S22:
     code: |
-      -- Query 6: gaps over 30 days between consecutive gauge readings (DB2)
+      -- Query 6: gauge gaps over 30 days (DB2; scope filter not shown)
       SELECT assetnum, metername, prev_date, measuredate
       FROM (
         SELECT assetnum, metername, measuredate,
@@ -344,6 +344,6 @@ data:
   S32:
     counters: [{label: "assets", value: 40000}, {label: "operating pumps", value: 3912}, {label: "critical pumps, pilot site", value: 860}]
   S37:
-    pairs: [{label: "Current run-hour meter %", before: 81, after: 96}, {label: "Fully coded CM %", before: 49, after: 83}, {label: "Pumps with no station", before: 87, after: 0}]
+    pairs: [{label: "Current run-hour meter %", before: 81, after: 96}, {label: "Fully coded CM %", before: 49, after: 83}, {label: "Pumps with a station above %", before: 97, after: 100}]
     illustrative: true
 ```

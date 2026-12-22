@@ -263,7 +263,7 @@ data:
     new: "maxvalue IN ('COMP','CLOSE','CANC')  hash 3b88…e512 (NOT approved: run blocked)"
   S22:
     synthetic: true
-    bars: [{rule: "EXC-WO-01", value: 979500}, {rule: "EXC-WO-02 tasks", value: 412300}, {rule: "EXC-WO-03 logs and actuals", value: 2915000}, {rule: "EXC-AS-03 assets", value: 18400}, {rule: "INC-AS-90 tie-break", value: 37}]
+    bars: [{rule: "EXC-WO-01", value: 979500}, {rule: "EXC-WO-02 tasks", value: 412300}, {rule: "EXC-WO-03 logs and actuals", value: 2915000}, {rule: "EXC-AS-03 assets", value: 18437}, {rule: "INC-AS-90 tie-break", value: 37}]
   S24:
     code: |
       SELECT k.rule_id, k.rule_version, r.business_statement, r.owner_role,

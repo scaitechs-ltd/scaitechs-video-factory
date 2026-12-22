@@ -104,7 +104,7 @@ Spoken script. Presenter: Ada (AI-generated presenter). Challenger lines are rea
 
 ### Real time or fiction
 
-**ADA:** Reports assume arrival and completion were tapped when they happened. You can check. The tell-tale sign is a cluster: one engineer, three or more status changes inside five minutes. This one has six in four minutes, right before clocking off. Whatever really happened that afternoon, the system will never know when. And every response time on those six jobs is now a guess.
+**ADA:** Reports assume arrival and completion were tapped when they happened. You can check. The tell-tale sign is a cluster: one engineer, three or more status changes inside five minutes. This one has six in four minutes, right before clocking off. Whatever really happened that afternoon, the system will never know when. And every response time on those three jobs is now a guess.
 
 **ADA:** Turn that into one team number: of all status changes, how many were not in a cluster? Here, sixteen hundred and forty of two thousand, so eighty-two per cent.
 

@@ -132,8 +132,9 @@ SELECT COUNT(DISTINCT COALESCE(am.measureunitid, m.measureunitid)) AS units,
 FROM   assetmeter am
 JOIN   meter m ON m.metername = am.metername
 WHERE  am.active = 1
-AND    am.metername LIKE 'VIB%';                    -- your naming rule
--- SQL SERVER: STRING_AGG; ORACLE: LISTAGG without DISTINCT in older releases
+AND    am.metername LIKE 'VIB%'                     -- your naming rule
+AND    (am.assetnum, am.siteid) IN (SELECT assetnum, siteid FROM scope);
+-- SQL SERVER: STRING_AGG (no DISTINCT); ORACLE: LISTAGG without DISTINCT in older releases
 ```
 
 Vibration in mm/s and in/s in the same class is a problem no model should have to guess at.
@@ -152,6 +153,7 @@ FROM (
                                 ORDER BY measuredate) AS prev_date
   FROM   measurement
   WHERE  measuredate >= CURRENT TIMESTAMP - 2 YEARS
+  AND    (assetnum, siteid) IN (SELECT assetnum, siteid FROM scope)
 ) x
 WHERE prev_date IS NOT NULL
 AND   DAYS(measuredate) - DAYS(prev_date) > 30
@@ -208,7 +210,7 @@ AND NOT EXISTS (
 ORDER BY a.siteid, a.location;
 ```
 
-`LOCANCESTOR` holds every ancestor of every location, so no recursive SQL is needed and the query runs the same on DB2, ORACLE and SQL SERVER. Demo Water found 87 such pumps, mostly created during projects, parked at a top-level location and never moved. Condition Insight can't compare duty and standby if it can't tell they share a station.
+`LOCANCESTOR` holds every ancestor of every location, so no recursive SQL is needed and the query runs the same on DB2, ORACLE and SQL SERVER, apart from the scope filter rewrite noted above. Demo Water found 87 such pumps, mostly created during projects, parked at a top-level location and never moved. Condition Insight can't compare duty and standby if it can't tell they share a station.
 
 ## The two inputs you will have to build
 
@@ -260,7 +262,7 @@ Every fix goes through Maximo's own applications. **Never direct database update
 
 The pilot asks its five questions weekly and logs each recommendation with the engineer's response: **accept, adjust or reject, with a reason** ("meter stale", "wrong failure mode", "unclear"). Measure acceptance, not usage. A rejection with a reason points straight back at the data work still owed.
 
-**Illustrative outcome, critical pumps at Demo North:** current run-hour meter 81% → 96%; fully coded corrective work 49% → 83%; pumps with no station 87 → 0.
+**Illustrative outcome, critical pumps at Demo North:** current run-hour meter 81% → 96%; fully coded corrective work 49% → 83%; pumps with a station above them 97% → 100%.
 
 ## Run it in a week
 

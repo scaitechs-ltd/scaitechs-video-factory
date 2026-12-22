@@ -37,11 +37,13 @@ Every data template uses the same four tabs, in the same order: **Cover → Capt
 
 ## 3. The data templates (Excel)
 
+There are six data templates. The class attribute tabs are part of the asset capture workbook, not a seventh template.
+
 | Template | Core content | Common trap |
 |---|---|---|
 | Sites and locations | Hierarchy: site, building, floor, room; codes and descriptions | Rooms recorded only in asset notes |
 | Asset capture | Asset key, description, classification, location, condition, criticality, make, model, serial, install date, photo reference | One 90-column sheet for every asset type |
-| Class attributes | One tab per classification (for example chiller: refrigerant type and charge, capacity) | Class data typed into free text |
+| Asset capture: class attribute tabs | One tab per classification (for example chiller: refrigerant type and charge, capacity) | Class data typed into free text |
 | PPM schedule | Asset or location, task, frequency, trade, estimated hours, start date | Frequencies in words ("yearly-ish") |
 | Statutory compliance register | Requirement, asset, last inspection, certificate reference, next due | No evidence reference |
 | Suppliers and subcontractors | Company, trades, insurance and accreditation expiry, contact role | Expired accreditations discovered after Go-Live |
@@ -125,11 +127,11 @@ Send it with the templates attached so the current data holder knows which field
 | 2 | Survey pack | Engineer finds it in plant room 2, not plant room 1 |
 | 3 | Location register | Location corrected; source "survey" recorded |
 | 4 | Asset capture | Nameplate data and photo reference added |
-| 5 | Reference workbook | Classification HVAC-CHL selected from the list |
-| 6 | Class attributes | Refrigerant type and charge recorded |
-| 7 | PPM schedule | Quarterly and annual service lines |
-| 8 | Statutory register | Refrigerant leak checks with certificate reference |
-| 9 | Supplier register | Specialist contractor linked; accreditation expiry checked |
+| 5 | Reference workbook | Classification HVAC-CHL selected from the list; refrigerant type and charge then go on its class tab in the asset workbook |
+| 6 | PPM schedule | Quarterly and annual service lines |
+| 7 | Statutory register | Refrigerant leak checks with certificate reference |
+| 8 | Supplier register | Specialist contractor linked; accreditation expiry checked |
+| 9 | People and resources | Technician with the right trade and certificate assigned |
 | 10 | Service level matrix | Priority 2 on failure |
 | 11 | Dashboard → load sheet | Row turns green; appears in the load sheet |
 
@@ -277,7 +279,7 @@ At handover, the asset capture sheets and survey photos become the evidence behi
 If you build this toolkit for your own team, package it as one folder so every mobilisation starts from the same version:
 
 - `00_Read_me.docx`: what each file is for, who fills it in, what "done" means.
-- `10_Reference_data.xlsx`, then `11_Sites_Locations.xlsx` to `16_People_Resources.xlsx`: the six data templates, each with cover, capture, load and checks tabs.
+- `10_Reference_data.xlsx`, then `11_Sites_Locations.xlsx` to `16_PPM_schedule.xlsx`: the six data templates in load order, each with cover, capture, load and checks tabs.
 - `20_Mobilisation_tracker.xlsx`, `21_RAID_log.xlsx`, `22_SLA_priority_matrix.xlsx`, `23_DQ_dashboard.xlsx`: the control templates (the reference workbook is file 10).
 - `30_Strategy.docx` to `35_Lessons_learned.docx`: the six documents.
 - `99_Change_log.xlsx`: version, date, change, owner.

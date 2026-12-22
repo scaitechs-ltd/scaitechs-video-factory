@@ -1,7 +1,7 @@
 # The Mobilisation Toolkit: One Asset's Journey Through Eleven Excel and Word Templates: narration
 
 Presenter: Mark (AI-generated presenter; the AI-disclosure line follows the hook). Read at about 150 words a minute.
-Spoken words: 1817. Estimated runtime with chapter wipes, holds and the 20-second end card: 12:38.
+Spoken words: 1815. Estimated runtime with chapter wipes, holds and the 20-second end card: 12:38.
 Generated from scenecues.md (single source of truth: the narration there is word for word the same). Speaker labels: MARK = on camera or picture-in-picture; NARRATION = Mark's voice-over; CHALLENGER = viewer-question voice (placeholder name).
 Written house style (DB2, ORACLE, SQL SERVER) is spoken through the engine's SSML substitutions.
 
@@ -43,7 +43,7 @@ Written house style (DB2, ORACLE, SQL SERVER) is spoken through the engine's SSM
 
 **NARRATION:** Now follow the chiller. It arrives as a row in the outgoing provider's spreadsheet, in reply to the data request letter. The survey pack sends an engineer to find it: it's there, but in plant room two, not plant room one. The location register gets the corrected location. The asset capture sheet gets the nameplate data and a photo reference. The reference workbook supplies its class. The planned maintenance schedule gives it a quarterly service and an annual one. The statutory register adds its refrigerant leak checks. The supplier register links the specialist contractor. The service level matrix makes it priority two when it fails. The dashboard turns green for its row. And only then does it appear in a load sheet. Every template carries the same asset key, and every row records where its data came from. When an auditor asks why the location changed, the answer is a survey sheet, not a memory.
 
-## Part 4 (336 words, about 2.2 min)
+## Part 4 (334 words, about 2.2 min)
 
 ### 6. Excel mechanics
 
@@ -51,7 +51,7 @@ Written house style (DB2, ORACLE, SQL SERVER) is spoken through the engine's SSM
 
 ### 7. Validate early
 
-**NARRATION:** Run the dashboard from week one, not the week before Go-Live. In our synthetic mobilisation, location completeness climbs from sixty-two to ninety-eight percent over eight weeks, classification from fifty-five to ninety-six, and statutory evidence reaches a hundred percent for in-scope assets. Survey to verify, not to discover from nothing. Send surveyors out with the register you already have, pre-filled, so their job is to confirm, correct or add, room by room. A survey that starts from a blank sheet takes three times as long and still misses things. One caution. The people and resource register holds personal data: names, contact details, sometimes certificates. Collect only what the system needs, restrict who can open it, and delete the working copies after the load. And make the dashboard honest about evidence, not just completeness. A statutory row with a next due date but no certificate reference is amber, not green. Get the certificate itself, file it under the asset key, and record its reference. When the first audit after Go-Live asks for the lift inspection record of one named asset, the answer should take one search, not one week.
+**NARRATION:** Run the dashboard from week one, not the week before Go-Live. In our synthetic mobilisation, location completeness climbs from sixty-two to ninety-eight percent over eight weeks, classification from fifty-five to ninety-six, and statutory evidence reaches a hundred percent for in-scope assets. Survey to verify, not to discover from nothing. Send surveyors out with the register you already have, pre-filled, so their job is to confirm, correct or add, room by room. A survey that starts from a blank sheet takes much longer and still misses things. One caution. The people and resource register holds personal data: names, contact details, sometimes certificates. Collect only what the system needs, restrict who can open it, and delete the working copies after the load. And make the dashboard honest about evidence, not just completeness. A statutory row with a next due date but no certificate reference is amber, not green. Get the certificate itself, file it under the asset key, and record its reference. When the first audit after Go-Live asks for the lift inspection record of one named asset, the answer should take one search, not one week.
 
 ## Part 5 (391 words, about 2.6 min)
 

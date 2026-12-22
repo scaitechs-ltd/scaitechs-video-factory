@@ -16,7 +16,7 @@ grep -h "/maxrest/" access*.log | awk '{print $1}' | sort | uniq -c | sort -rn
 grep -hE "_lid=|_lpwd=" access*.log | awk '{print $1}' | sort | uniq -c | sort -rn
 
 # 3. Callers of the JSON API
-grep -h "/maximo/oslc/" access*.log | awk '{print $1}' | sort | uniq -c | sort -rn
+grep -hE "/maximo/(oslc|api)/" access*.log | awk '{print $1}' | sort | uniq -c | sort -rn
 ```
 
 Adjust the field position to your log format. Request headers, including MAXAUTH, are usually not logged, so pair the searches with a written question to every partner: *how do you authenticate to Maximo today?*

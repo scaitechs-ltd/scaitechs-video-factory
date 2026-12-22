@@ -189,7 +189,7 @@ FROM doclinks GROUP BY ownertable;
 Every row these queries return is a record that will fail at load. Finding it in week two costs minutes; finding it in dry run three costs a night.
 
 ```sql
--- Locations whose parent does not exist in the same site and system
+-- Locations whose parent does not exist in the same site
 SELECT 'ORPHAN LOCATION' AS finding, h.siteid, h.systemid, h.location, h.parent
 FROM lochierarchy h
 WHERE h.parent IS NOT NULL

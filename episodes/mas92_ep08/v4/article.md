@@ -127,7 +127,7 @@ Microsoft recommends current-generation general-purpose sizes such as the Dsv6 s
 
 | Design | Zone lost | Remaining | Result at peak |
 |---|---|---|---|
-| 6 nodes, 2 per zone | 1 of 3 | 4 nodes (two thirds of need) | Degraded / outage at month-end |
+| 6 nodes, 2 per zone | 1 of 3 | 4 nodes (4 of the 6 needed) | Degraded / outage at month-end |
 | **9 nodes, 3 per zone** | 1 of 3 | 6 nodes (full need) | Service continues |
 
 Arithmetic: 6 nodes must fit in 2 zones → 3 per zone → 3 × 3 zones = **9 nodes**. This is also well above Microsoft's minimum of two workers per availability zone, and it covers rolling cluster upgrades that drain nodes one at a time.

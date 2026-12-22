@@ -60,7 +60,8 @@ Deployment: Java and file changes now travel in a customisation archive that the
 Java: from the April twenty twenty-six feature release, Manage runs on Java 25 only, so every class is recompiled and retested.
 [[+ step=4 | text="Identity: suite-level users"]]
 Identity: users and groups are administered at suite level, and practitioners report that 9.2 removed some user-management APIs and the old user sync. Any custom code that created users needs a fresh look.
-[[+ step=5 | text="Product: features you built may now be standard"]]
+[[+ step=5 | text="Integrations: API keys and new endpoints"]]
+[[+ step=6 | text="Product: features you built may now be standard"]]
 And the product itself: ten years of releases may now do what your customisation did.
 [[T11 pitfall | id=S11 | text="Pitfall: add-ons that no longer exist" | fix="Fix: find them in discovery; deactivate before the upgrade" | motion="an add-on tile greys out and blocks a progress bar at 40%; flips to fix" | beats=4.3;8.7;13;17.4;21.7;26.1 | family=slide | style="version-1 slide, animated: multi-box diagram, boxes enter one by one, the highlight moves to the box being spoken, boxes slide or scale; house colours"]]
 One more surprise: add-ons that aren't available for the new release must be deactivated before the upgrade can proceed. Find them in discovery, not on rehearsal night. The same goes for the Integrity Checker: run it in report mode on a copy of production now, and keep running it until it's clean, along with zero pending database configuration changes. Practitioners who skip this meet the same errors later, inside the upgrade, at three in the morning.
@@ -98,7 +99,7 @@ Or keep it, and give it a test.
 **CHALLENGER:** How do I prove nobody uses something, before I retire it?
 [[T03 pip | id=S20 | pip=Mark | main="three evidence cards: last run time of cron tasks, report usage log, script log hits over 30 days" | text="Evidence, not memory" | motion="Mark picture-in-picture; cards deal in" | beats=1.0;2.0;3.0 | family=photo | photo_kw="smoke detector ceiling" | layout_hint="text or presenter over a full-bleed real photo, Ken Burns 100 to 106%" | fallback="drawn v3 plate illustrating the same subject if no licence-safe photo is found"]]
 **MARK:** With evidence, not memory. Cron tasks record when they last ran. Reports have a usage log. For scripts and classes, switch on their logger for thirty days and count the hits. Anything with zero hits and no owner goes on the retire list, and the business owner signs it.
-[[T09 chart | id=S21 | text="Verdicts (synthetic)" | motion="stacked bar of 230 items: retire 61, replace 27, convert 48, keep 94" | illustrative=true | beats=4.3;8.7;13;17.4;21.7;26.1 | family=drawn]]
+[[T09 chart | id=S21 | text="488 objects, 230 register items: verdicts (synthetic)" | motion="caption '488 objects grouped into 230 register items'; stacked bar of 230 items: retire 61, replace 27, convert 48, keep 94" | illustrative=true | beats=4.3;8.7;13;17.4;21.7;26.1 | family=drawn]]
 **NARRATION:** In our synthetic estate, two hundred and thirty items became sixty-one to retire, twenty-seven to replace, forty-eight to convert, and ninety-four to keep. Over a third of the upgrade testing disappeared before anyone wrote a test. And "replace" deserves a second look in every review: a custom field class that defaulted values, a script that hid fields by status, a report that only filtered a list. Plain configuration often does those today, with nothing to rebuild.
 
 ---
@@ -191,7 +192,7 @@ Next time: moving from Maximo to a different product altogether, MRI Evolution. 
 data:
   S06:
     tip: "Java classes"
-    layers: ["Database configuration", "Automation scripts", "Application Designer screens", "Stored SQL", "Integrations", "Reports", "Cron tasks", "Escalations", "Workflows", "Security groups and data restrictions", "System properties", "Add-ons"]
+    layers: ["Database configuration", "Automation scripts", "Application Designer screens", "Stored SQL", "Integrations", "Reports", "Cron tasks", "Escalations", "Workflows", "Security groups and data restrictions", "System properties and add-ons"]
   S13:
     code: |
       SELECT 'SCRIPT' kind, COUNT(*) n FROM autoscript
