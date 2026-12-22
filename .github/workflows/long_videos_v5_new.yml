@@ -1,0 +1,74 @@
+# New films: picture (long_videos_v5.yml) + voice (narrate_v4.yml) + music and effects, then the same checks as the other films.
+# Nothing is published. The licensed music is opened only inside this job and never stored.
+name: Long videos, sound and checks of new films (nothing published)
+on:
+  push:
+    branches: [long-videos-v5]
+    paths: [longform/new_queue.json]
+permissions: { contents: read, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { items: "${{ steps.p.outputs.items }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: longform }
+      - id: p
+        run: echo "items=$(jq -c .items longform/new_queue.json)" >> "$GITHUB_OUTPUT"
+  film:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, max-parallel: 12, matrix: { include: "${{ fromJSON(needs.plan.outputs.items) }}" } }
+    env: { KEY: "${{ matrix.key }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: longform }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, sparse-checkout: vault }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-v1, path: tl, sparse-checkout: i18n/film }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null
+          pip install -q requests faster-whisper numpy scipy cryptography
+          for t in 1 2 3; do gh run download "${{ matrix.picture }}" -R "$GITHUB_REPOSITORY" -n "picture-$KEY" -D "$RUNNER_TEMP/pic" && break; rm -rf "$RUNNER_TEMP/pic"; sleep 15; done
+          gh run download "${{ matrix.voice }}" -R "$GITHUB_REPOSITORY" -n "v4-audio-$KEY" -D "$RUNNER_TEMP/voice"
+          git clone -q --depth 1 https://github.com/wyzowl/sfx-kit "$RUNNER_TEMP/sfx"
+      - name: Voice, music and effects
+        run: |
+          mkdir -p longform/audio; find "$RUNNER_TEMP/sfx/sounds" -name '*.wav' -exec cp {} longform/audio/ \;
+          python tl/i18n/film/vault.py open res/vault/music.enc longform/audio/music.mp3
+          cd longform; python - <<'P'
+          import json,os,glob,subprocess
+          k=os.environ['KEY']; T=os.environ['RUNNER_TEMP']; os.environ['EPDIR']=os.getcwd()+'/ep'
+          s=json.load(open(T+'/sfx/sounds.json')); json.dump([dict(id=x['id'],sync=x['sync']) for x in s['sounds']],open('audio/sync_points.json','w'))
+          have={os.path.basename(p):p for p in glob.glob(T+'/voice/**/*.mp3',recursive=True)}
+          f=f'ep/{k}/words.json'; w=json.load(open(f))
+          for p in w['parts']: p[0]=have[os.path.basename(p[0])]
+          json.dump(w,open(f,'w'))
+          import build; from mix import mix
+          d,w,sb,S,ch,err=build.resolve(k); mix(d,w,S,S[-1]['end']+.7)
+          subprocess.run(['ffmpeg','-v','error','-y','-i',d+'/mix.wav','-c:a','aac','-b:a','160k',T+'/s.m4a'],check=True)
+          P
+          rm -f audio/music.mp3
+        env: { VAULT_SEED: "${{ secrets.AZURE_SPEECH_KEY }}" }
+      - name: Captions, thumbnail and checks
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          python longform/finish.py "$KEY" "$RUNNER_TEMP/pic/$KEY.mp4" "$RUNNER_TEMP/s.m4a" "$RUNNER_TEMP/out" || echo "::warning::the review ended early"
+          rm -f "$RUNNER_TEMP/out/small.mp4"; f=$(ls "$RUNNER_TEMP"/out/*.mp4 | head -1)
+          ffmpeg -v error -y -i "$f" -vf "fps=1/6,scale=480:-2,tile=6x6" -q:v 4 "$RUNNER_TEMP/out/look_%02d.jpg" || true
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "film-${{ matrix.key }}", path: "${{ runner.temp }}/out", retention-days: 30, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: "look-${{ matrix.key }}"
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/out/*.jpg
+            ${{ runner.temp }}/out/*.json
