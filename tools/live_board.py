@@ -165,6 +165,17 @@ def runs():
     return active, [r for r in last.values() if r["conclusion"] != "success" and r["updated_at"] >= day]
 
 
+def job_log(job):
+    """Text of a job's log. curl follows GitHub's redirect to its storage without sending the token there."""
+    tok = os.environ.get("GH_TOKEN") or (sh("gh", "auth", "token") or "").strip()
+    r = subprocess.run(["curl", "-sSL", "--fail", "-m", "60", "-H", "@-", f"https://api.github.com/repos/{REPO}/actions/jobs/{job}/logs"],
+                       input=f"Authorization: Bearer {tok}\n".encode(), capture_output=True)
+    if r.returncode:
+        PROBLEMS.append(f"review log {job} not readable: {r.stderr.decode('utf-8', 'replace').strip()[:80]}")
+        return ""
+    return r.stdout.decode("utf-8", "replace")
+
+
 def film_verdicts():
     """film name -> (job id, GREEN|HOLD): the newest result line of the job "Long videos, finish and review"."""
     known = {r["Key"]: (r["Label"], r["State"]) for r in previous() if r["Kind"] == "FILM"}
@@ -178,8 +189,10 @@ def film_verdicts():
                     continue
                 k = str(j["id"])
                 if k not in known:
-                    m = re.search(r"(\S+_v\d[\d.]*) (GREEN|HOLD) \|", sh("gh", "api", f"repos/{REPO}/actions/jobs/{k}/logs") or "")
-                    known[k] = (m.group(1), m.group(2)) if m else ("", "")
+                    m = re.search(r"(\S+_v\d[\d.]*) (GREEN|HOLD) \|", job_log(k))
+                    if not m:
+                        continue   # no result line: tried again next time
+                    known[k] = m.groups()
                 name, verdict = known[k]
                 if name and int(k) > out.get(name, (0, ""))[0]:
                     out[name] = (int(k), verdict)
@@ -249,7 +262,7 @@ def main(out_dir):
     gauge("storyboard", "Storyboard ready", "films", n["storyboard"], T, "Topics with a storyboard in the approved look.")
     gauge("picture", "Pictures drawn", "films", n["picture"], T, "Topics whose moving pictures have been drawn at least once; a corrected sentence can require drawing again.")
     gauge("finished", "Finished and reviewed", "films", n["finished"], T, "Films with sound and captions that have been through both reviews, including any sent back for correction.")
-    gauge("film_ok", "Films passed review", "films", sum(bool(codes(k) & (green | film)) for k in keys), T, "Films released by both reviews: the checks without AI with the listening check, and the Gemini review.")
+    gauge("film_ok", "Films passed review", "films", sum(bool(codes(k) & (green | film)) for k in keys), T, "Films published, or released by both reviews: the checks without AI with the listening check, and the Gemini review.")
     gauge("film_live", "Films published", "films", n["film_live"], T, "New films in the website's video storage.")
     gauge("short_ok", "Shorts passed review", "shorts", n["short_ok"], T, "Shorts (2 to 3 minutes) released for publishing after both reviews.")
     gauge("short_live", "Shorts published", "shorts", n["short_live"], T, "New shorts in the website's video storage.")
