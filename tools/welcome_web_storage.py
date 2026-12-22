@@ -6,7 +6,7 @@ import hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.error, url
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://scaitechsvideos.blob.core.windows.net/videos/"
-NAME = re.compile(r"academy/(cafm-eam|data)/[a-z0-9-]+\.mp4")
+NAME = re.compile(r"academy/(?:(?:cafm-eam|data)|shorts/(?:en|it|es|fr))/[a-z0-9-]+\.mp4")
 
 
 def digest(path):
