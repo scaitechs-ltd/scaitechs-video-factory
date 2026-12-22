@@ -27,3 +27,15 @@ jobs:
           docker run -d --name ora -e ORACLE_PASSWORD=Test_12345 -v "$PWD/sqltest:/sql" gvenzl/oracle-free:slim
           for _ in $(seq 1 60); do docker logs ora 2>&1 | grep -q "DATABASE IS READY TO USE" && break; sleep 5; done
           docker exec ora sqlplus -s / as sysdba @/sql/oracle.sql || true
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: sqltest}
+      - name: Open each source link with a full GET
+        run: |
+          while read -r u; do
+            c=$(curl -sL --compressed -m 40 --retry 1 -o /tmp/b -w '%{http_code}' -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/141.0 Safari/537.36' "$u" || true)
+            echo "LINK $c $(stat -c %s /tmp/b 2>/dev/null) $u | $(grep -aoiPm1 '<title[^>]*>\K[^<]*' /tmp/b | head -1 | cut -c1-110)"; rm -f /tmp/b; sleep .4
+          done < sqltest/urls.txt

@@ -11,19 +11,24 @@
 -- same release, fix level and add-ons.
 -- ALL_ views show only what the login may see. Compare with DBA_ views.
 
--- 1. One pile for each table
+-- 1. One pile for each table. Left out: the recycle bin (dropped) and
+--    the helper tables of ORACLE Text (DR$)
+--    PRODUCT is not proof: a table added by a script may lack the mark.
+--    UNKNOWN can hold technical tables, such as integration queues or
+--    backup tables that start with XX
 SELECT t.table_name,
        CASE WHEN o.entityname IS NULL THEN 'UNKNOWN TO MAXIMO'
             WHEN o.userdefined = 1    THEN 'CONFIGURED'
             ELSE 'PRODUCT' END AS pile
 FROM   all_tables t
-LEFT JOIN (SELECT entityname, MAX(userdefined) AS userdefined
+LEFT JOIN (SELECT UPPER(entityname) AS entityname, MIN(userdefined) AS userdefined
            FROM   maximo.maxobject
            WHERE  persistent = 1
-           GROUP  BY entityname) o
-       ON UPPER(o.entityname) = t.table_name
+           GROUP  BY UPPER(entityname)) o
+       ON o.entityname = t.table_name
 WHERE  t.owner = 'MAXIMO'
 AND    t.dropped = 'NO'
+AND    t.table_name NOT LIKE 'DR$%'
 ORDER  BY pile, t.table_name;
 
 -- 2. The three numbers
@@ -32,13 +37,14 @@ FROM  (SELECT CASE WHEN o.entityname IS NULL THEN 'UNKNOWN TO MAXIMO'
                    WHEN o.userdefined = 1    THEN 'CONFIGURED'
                    ELSE 'PRODUCT' END AS pile
        FROM   all_tables t
-       LEFT JOIN (SELECT entityname, MAX(userdefined) AS userdefined
+       LEFT JOIN (SELECT UPPER(entityname) AS entityname, MIN(userdefined) AS userdefined
                   FROM   maximo.maxobject
                   WHERE  persistent = 1
-                  GROUP  BY entityname) o
-              ON UPPER(o.entityname) = t.table_name
+                  GROUP  BY UPPER(entityname)) o
+              ON o.entityname = t.table_name
        WHERE  t.owner = 'MAXIMO'
-       AND    t.dropped = 'NO') s
+       AND    t.dropped = 'NO'
+       AND    t.table_name NOT LIKE 'DR$%') s
 GROUP  BY pile
 ORDER  BY pile;
 
@@ -51,7 +57,8 @@ AND    b.userdefined = 0
 AND    a.persistent = 1
 ORDER  BY a.objectname, a.attributename;
 
--- 4. Objects by type: compare with the number of scripts you received
+-- 4. Objects by type: compare with the number of scripts you received.
+--    Some types, such as LOB, have no script of their own
 SELECT o.object_type, COUNT(*) AS objects_found
 FROM   all_objects o
 WHERE  o.owner = 'MAXIMO'

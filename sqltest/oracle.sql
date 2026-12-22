@@ -16,6 +16,8 @@ INSERT INTO maximo.maxobject VALUES ('MAXOBJECT','MAXOBJECT',0,1);
 INSERT INTO maximo.maxobject VALUES ('MAXATTRIBUTE','MAXATTRIBUTE',0,1);
 INSERT INTO maximo.maxobject VALUES ('ZZ_CONF','ZZ_CONF',1,1);
 INSERT INTO maximo.maxattribute VALUES ('ASSET','ZZFLAG',1,1,'YORN',1,0);
+CREATE TABLE maximo."DR$IDX$I" (id NUMBER);
+INSERT INTO maximo.maxobject VALUES ('ZZ_ON_ASSET','asset',1,1);
 COMMIT;
 PROMPT == article example, ORACLE table
 CREATE TABLE maximo."ZZ_READING_STAGE"
