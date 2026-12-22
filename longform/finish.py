@@ -6,7 +6,7 @@
 Nothing is published here. Author: Flavio Negri, SCAITECHS LTD."""
 import sys,os,re,json,csv,subprocess,time,datetime,difflib,requests
 API='https://generativelanguage.googleapis.com'; KEY=os.environ.get('GEMINI_API_KEY',''); MODELS=['gemini-flash-latest','gemini-flash-lite-latest']
-k,pic,snd,out=sys.argv[1:5]; H=os.path.dirname(os.path.abspath(__file__)); os.makedirs(out,exist_ok=True); W=json.load(open(f'{H}/ep/{k}/words.json')); sb=json.load(open(f'{H}/ep/{k}/sb.json')); NAME=json.load(open(H+'/filmnames.json'))[k]
+k,pic,snd,out=sys.argv[1:5]; H=os.path.dirname(os.path.abspath(__file__)); os.makedirs(out,exist_ok=True); W=json.load(open(f'{H}/ep/{k}/words.json')); sb=json.load(open(f'{H}/ep/{k}/sb.json')); META=json.load(open(f'{H}/ep/{k}/meta.json')); json.dump(META,open(out+'/meta.json','w'),indent=1,ensure_ascii=False); NAME=json.load(open(H+'/filmnames.json'))[k]
 def sh(*a): r=subprocess.run(a,capture_output=True,text=True); return r.stdout+r.stderr
 film=f'{out}/{NAME}.mp4'; subprocess.run(['ffmpeg','-v','error','-y','-i',pic,'-i',snd,'-map','0:v','-map','1:a','-c','copy','-movflags','+faststart','-metadata','artist=Flavio Negri','-metadata','title='+sb['title'],'-metadata','copyright=SCAITECHS LTD',film],check=True)
 subprocess.run(['ffmpeg','-v','error','-y','-ss','4.2','-i',film,'-frames:v','1','-q:v','3',f'{out}/{NAME}.jpg'],check=True)
@@ -76,6 +76,6 @@ requests.delete(f"{API}/v1beta/{i['name']}",headers={'x-goog-api-key':KEY},timeo
 def ok(p,t):
     a=set(re.findall(r'[a-z]{4,}',p.get('heard','').lower())); b=set(x for c,s_,_ in W['words'] if t-16<=s_+.7<=t+16 for x in re.findall(r'[a-z]{4,}',c.lower())); return bool(a) and len(a&b)/len(a)>=.5
 v['proof_ok']=f"{sum(ok(p,t) for p,t in zip(v.get('proof',[]),CP))}/8"
-R=dict(key=k,name=NAME,title=sb['title'],when=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),automatic=q,listening=lc,film=dict(model=m1,**v))
+R=dict(key=k,name=NAME,title=META['title'],chapters=META['chapters'],when=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),automatic=q,listening=lc,film=dict(model=m1,**v))
 high=[i for i in v.get('issues',[]) if i['severity']=='high']; R['verdict']='GREEN' if q['pass'] and lc['pass'] and v.get('verdict')=='GREEN' and not high and int(v['proof_ok'][0])>=5 else 'HOLD'
 json.dump(R,open(f'{out}/result.json','w'),indent=1,ensure_ascii=False); os.remove(f); print(NAME,R['verdict'],'| automatic',q['pass'],q['why'],'| listening',lc['pass'],lc['match'],len(gaps),'| Gemini',m1,v.get('verdict'),v.get('score'),'proof',v.get('proof_ok'),len(v.get('issues',[])),'issues',len(high),'high')
