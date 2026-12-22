@@ -12,13 +12,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "i18n\ntools\nepisodes\n.github/actions" }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res }
       - id: p
-        run: echo "m=$(jq -c .items i18n/films_queue.json)" >> "$GITHUB_OUTPUT"
+        run: python3 i18n/film/plan.py >> "$GITHUB_OUTPUT"
   draw:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 100
-    strategy: { fail-fast: false, max-parallel: 14, matrix: { x: "${{ fromJSON(needs.plan.outputs.m) }}" } }
+    timeout-minutes: 240
+    strategy: { fail-fast: false, max-parallel: 7, matrix: { x: "${{ fromJSON(needs.plan.outputs.m) }}" } }
     env: { KEY: "${{ matrix.x.key }}", LG: "${{ matrix.x.lang }}", PROCS: "4" }
     steps:
       - uses: actions/checkout@v4
@@ -35,6 +37,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: media-library, run-id: "50954200768", github-token: "${{ github.token }}", path: src/longform/lib }
       - run: |
+          python3 -u i18n/film/wait.py $KEY $LG
           mkdir -p /tmp/f; cd i18n/film; A="$KEY $LG $GITHUB_WORKSPACE/res $GITHUB_WORKSPACE/src/longform $GITHUB_WORKSPACE/res/voice/$LG/${KEY}_$LG.words.json"
           python -u make.py $A /tmp/f/${KEY}_$LG check
           python -u make.py $A /tmp/f/picture.mp4
@@ -44,6 +47,9 @@ jobs:
           mkdir -p /tmp/v; gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > /tmp/v.zip; unzip -qo /tmp/v.zip -d /tmp/v
           M=-; [ -f res/vault/music.enc ] && python i18n/film/vault.py open res/vault/music.enc /tmp/music.mp3 && M=/tmp/music.mp3
           python -u i18n/film/finish.py $KEY $LG res/voice/$LG/${KEY}_$LG.words.json /tmp/v /tmp/f/picture.mp4 /tmp/f/picture.mp4.json $M /tmp/out
+          python - <<P
+          import json; f='/tmp/out/${KEY}_$LG.result.json'; d=json.load(open(f)); d['voice_sig']=json.load(open('res/voice/$LG/${KEY}_$LG.json'))['sig']; d['run']=$GITHUB_RUN_ID; json.dump(d,open(f,'w'),ensure_ascii=False,indent=1)
+          P
           rm -f /tmp/music.mp3 /tmp/f/picture.mp4; mv /tmp/out/* /tmp/f/
         env: { GH_TOKEN: "${{ github.token }}", VAULT_SEED: "${{ secrets.AZURE_SPEECH_KEY }}" }
       - uses: actions/upload-artifact@v4

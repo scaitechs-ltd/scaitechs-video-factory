@@ -22,7 +22,7 @@ jobs:
     if: needs.plan.outputs.n != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, max-parallel: 8, matrix: { x: "${{ fromJSON(needs.plan.outputs.m) }}" } }
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { x: "${{ fromJSON(needs.plan.outputs.m) }}" } }
     env: { KEY: "${{ matrix.x.key }}", LG: "${{ matrix.x.lang }}", NAMES: "${{ matrix.x.names }}" }
     steps:
       - uses: actions/checkout@v4
@@ -43,5 +43,5 @@ jobs:
       - if: always()
         run: |
           cd res; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
-          git add voice films_shorts; git commit -qm "shorts $KEY $LG"
+          git add voice films_shorts 2>/dev/null || git add films_shorts voice; git commit -qm "shorts $KEY $LG"
           for i in $(seq 1 15); do git push -q origin HEAD:i18n-results && exit 0; git pull -q --rebase origin i18n-results; sleep $((RANDOM%6+1)); done; exit 1

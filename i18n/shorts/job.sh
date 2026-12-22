@@ -1,6 +1,6 @@
 #!/bin/bash
 # one topic, one language: records, times, draws, mixes and checks its reel and short. Nothing is published. Author: Flavio Negri.
-set -u; G=$GITHUB_WORKSPACE; KIT=$G/src/kit; OUT=/tmp/out; mkdir -p $OUT $G/res/voice/${LG}_shorts $G/res/films_shorts/$LG; bad=0
+set -u; G=$GITHUB_WORKSPACE; KIT=$G/src/kit; OUT=/tmp/out; mkdir -p $OUT $G/res/voice/${LG}_shorts $G/res/films_shorts/$LG; bad=0; mkdir -p $KIT/work $KIT/out
 cd $G; if [ -f res/vault/pack.enc ]; then python3 i18n/film/vault.py open res/vault/pack.enc /tmp/pack.tar && mkdir -p src/m $KIT/r/hdd $KIT/r/net && tar xf /tmp/pack.tar -C /tmp && mv /tmp/pack/music2.mp3 src/m/audiodollar.mp3 && mv /tmp/pack/*.jpg $KIT/r/ && for c in hdd net; do ffmpeg -v error -i /tmp/pack/$c.mp4 -frames:v 126 -q:v 4 $KIT/r/$c/%03d.jpg; done; fi; rm -rf /tmp/pack.tar /tmp/pack
 python3 - <<P
 p='$KIT/mix.py'; s=open(p).read(); s=s.replace("SY={x['id']:x['sync']['at'] for x in json.load(open(f'{W}/open/sound_effects/sync_points.json'))}","SY={}").replace("for _,n,t,db in cues(d):","for _,n,t,db in []:"); open(p,'w').write(s)
