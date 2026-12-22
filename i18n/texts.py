@@ -57,7 +57,12 @@ Leave good paragraphs alone and do not list them: no changes for taste. In "fix"
     d['stage']=f"reviewed{len(d['reviews'])}"; return d
 def load(k):
     if not os.path.exists(path(k)): return None
-    d=json.load(open(path(k))); d['reviews']=[r for r in d.get('reviews',[]) if 'lite' not in r['model'] and 'gemma' not in r['model']]
+    d=json.load(open(path(k))); by={u['id']:u for u in d['units']}
+    for r in reversed(d.get('reviews',[])):          # changes made by a light model are taken back
+        if 'lite' in r['model'] or 'gemma' in r['model']:
+            for x in r['log']:
+                if x.get('applied') and by[x['id']]['t'][x['lang']]==x['after']: by[x['id']]['t'][x['lang']]=x['before']
+    d['reviews']=[r for r in d.get('reviews',[]) if 'lite' not in r['model'] and 'gemma' not in r['model']]
     for u in d['units']: u['t']={l:c.tidy(u['t'][l],l) for l in c.LANG}
     return d
 def fresh(k,d): return d and [(u['id'],u['h']) for u in d['units']]==[(u['id'],u['h']) for u in c.units(k)[1]]
