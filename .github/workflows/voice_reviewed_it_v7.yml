@@ -1,0 +1,25 @@
+name: Italian voices with external peer review v7
+on:
+  push:
+    branches: [academy-voice-it-v1]
+    paths: ["academy/voice_reviewed_it_v7/**"]
+permissions:
+  contents: write
+jobs:
+  cast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null || true
+      - env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 academy/voice_reviewed_it_v7/loop.py
+      - run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          mkdir -p /tmp/o && cp out/* /tmp/o/
+          git fetch origin academy-audio && git checkout -f -B academy-audio origin/academy-audio
+          mkdir -p reviewed_it_v7 && cp /tmp/o/* reviewed_it_v7/ && git add reviewed_it_v7 && git commit -qm "Italian voice casting"
+          for i in 1 2 3 4 5; do git push origin HEAD:academy-audio && break; git pull --rebase origin academy-audio; sleep 3; done
