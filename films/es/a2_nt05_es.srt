@@ -1,0 +1,1203 @@
+1
+00:00:01,100 --> 00:00:02,480
+Una regla de negocio:
+
+2
+00:00:02,520 --> 00:00:06,720
+los trabajos de prioridad uno
+necesitan un código de avería.
+
+3
+00:00:06,760 --> 00:00:11,940
+Escrita en Java, son unas cuarenta líneas,
+un archivo de personalización nuevo,
+
+4
+00:00:11,980 --> 00:00:15,160
+reconstruir la imagen y
+un reinicio escalonado.
+
+5
+00:00:15,280 --> 00:00:18,800
+Escrita como script de
+automatización, son seis líneas,
+
+6
+00:00:18,840 --> 00:00:21,540
+y está en marcha en menos de un minuto.
+
+7
+00:00:21,580 --> 00:00:24,800
+¿Por qué hay quien sigue escribiendo Java?
+
+8
+00:00:25,230 --> 00:00:29,470
+Soy Mark, un presentador creado
+con inteligencia artificial.
+
+9
+00:00:29,510 --> 00:00:32,330
+Hay buenas razones para
+conservar algo de Java,
+
+10
+00:00:32,370 --> 00:00:34,830
+y malas para conservarlo todo.
+
+11
+00:00:34,870 --> 00:00:36,090
+En este vídeo:
+
+12
+00:00:36,130 --> 00:00:40,450
+cómo funciona de verdad cada modelo, la
+misma regla escrita de las dos formas,
+
+13
+00:00:40,490 --> 00:00:45,570
+qué significa Java 25 para sus clases,
+qué temores de rendimiento son reales,
+
+14
+00:00:45,610 --> 00:00:49,710
+siete preguntas para una revisión de
+diseño, cómo hacer que los scripts sean tan
+
+15
+00:00:49,750 --> 00:00:54,370
+seguros como Java, y cómo convertir
+clases antiguas sin dejar huecos.
+
+16
+00:00:54,830 --> 00:00:55,960
+Modelo uno:
+
+17
+00:00:56,000 --> 00:00:56,660
+Java.
+
+18
+00:00:56,700 --> 00:01:00,360
+Se extiende una clase de
+Maximo, un objeto de negocio,
+
+19
+00:01:00,400 --> 00:01:04,980
+un campo, una tarea cron o una acción,
+y se registra la clase en los metadatos
+
+20
+00:01:05,020 --> 00:01:07,580
+para que Maximo la use
+en lugar de la estándar.
+
+21
+00:01:07,620 --> 00:01:13,400
+En Maximo 7.6 se copiaban las clases y
+se reconstruía el archivo empresarial.
+
+22
+00:01:13,440 --> 00:01:18,020
+En Maximo Application Suite se empaquetan
+en un archivo de personalización,
+
+23
+00:01:18,060 --> 00:01:22,660
+un zip que imita las carpetas de Maximo,
+y el operador reconstruye las imágenes
+
+24
+00:01:22,700 --> 00:01:24,640
+de Manage y renueva los pods.
+
+25
+00:01:24,680 --> 00:01:27,440
+Cada cambio en una clase,
+por pequeño que sea,
+
+26
+00:01:27,480 --> 00:01:31,880
+supone una versión nueva del archivo,
+un despliegue nuevo y un reinicio de los
+
+27
+00:01:31,920 --> 00:01:33,600
+server bundles que la llevan.
+
+28
+00:01:33,640 --> 00:01:38,340
+Pongan versión a los archivos, y que el
+de producción coincida con el control de
+
+29
+00:01:38,380 --> 00:01:39,120
+versiones.
+
+30
+00:01:39,160 --> 00:01:43,840
+Que se vayan separando es el fallo
+clásico de la era de la suite.
+
+31
+00:01:43,880 --> 00:01:45,040
+Modelo dos:
+
+32
+00:01:45,080 --> 00:01:46,860
+scripts de automatización.
+
+33
+00:01:47,060 --> 00:01:49,900
+El script vive en la base de datos.
+
+34
+00:01:49,940 --> 00:01:52,780
+Un punto de lanzamiento
+dice cuándo se ejecuta:
+
+35
+00:01:52,820 --> 00:01:56,800
+en un evento de objeto, como
+guardar; en un evento de atributo,
+
+36
+00:01:56,840 --> 00:02:01,000
+como validar; en una acción, en un
+mensaje de integración o como condición
+
+37
+00:02:01,040 --> 00:02:02,140
+personalizada.
+
+38
+00:02:02,220 --> 00:02:04,900
+También hay scripts sin
+punto de lanzamiento,
+
+39
+00:02:04,940 --> 00:02:09,660
+que otros usan como biblioteca, o
+expuestos como pequeños endpoints web.
+
+40
+00:02:09,700 --> 00:02:13,360
+Se escriben con sintaxis
+Python o en JavaScript,
+
+41
+00:02:13,400 --> 00:02:17,720
+Maximo los compila y los guarda en
+caché, y activarlos no exige reiniciar.
+
+42
+00:02:17,760 --> 00:02:19,260
+Es decir:
+
+43
+00:02:19,300 --> 00:02:22,020
+uno vive en su proceso de
+construcción, y el otro,
+
+44
+00:02:22,060 --> 00:02:24,240
+en su base de datos.
+
+45
+00:02:24,710 --> 00:02:26,510
+Aquí está el Java.
+
+46
+00:02:26,550 --> 00:02:29,770
+Una clase de campo sobre la
+prioridad de la orden de trabajo,
+
+47
+00:02:29,810 --> 00:02:32,410
+que sobrescribe el método action.
+
+48
+00:02:32,450 --> 00:02:36,910
+Cuando cambia la prioridad, lee el valor
+y pone el campo del código de avería
+
+49
+00:02:36,950 --> 00:02:38,790
+como obligatorio o no.
+
+50
+00:02:38,830 --> 00:02:41,830
+Sumen los imports, el
+control de excepciones,
+
+51
+00:02:41,870 --> 00:02:45,510
+los logs, el registro en los metadatos
+y los ficheros de construcción,
+
+52
+00:02:45,550 --> 00:02:49,230
+y rondarán las cuarenta
+líneas antes de probar nada.
+
+53
+00:02:49,270 --> 00:02:52,750
+Después, a compilar con la
+versión de Java correcta,
+
+54
+00:02:52,790 --> 00:02:55,830
+empaquetar el archivo y
+esperar la reconstrucción.
+
+55
+00:02:55,930 --> 00:02:58,430
+Ahora, la versión en script.
+
+56
+00:02:58,470 --> 00:03:02,810
+Un punto de lanzamiento de atributo sobre
+la prioridad de la orden de trabajo,
+
+57
+00:03:02,850 --> 00:03:05,050
+en el evento run action.
+
+58
+00:03:05,090 --> 00:03:06,270
+Seis líneas:
+
+59
+00:03:06,310 --> 00:03:10,170
+si la prioridad es uno, el
+código de avería es obligatorio;
+
+60
+00:03:10,210 --> 00:03:11,670
+si no, no.
+
+61
+00:03:11,710 --> 00:03:14,690
+Guardar, activar, probar.
+
+62
+00:03:14,730 --> 00:03:17,930
+Ni archivo, ni imagen, ni reinicio.
+
+63
+00:03:17,970 --> 00:03:22,450
+Con las cifras de un equipo ficticio,
+el cambio en Java tardó noventa minutos
+
+64
+00:03:22,490 --> 00:03:26,530
+del commit a producción, y
+el script, uno más o menos.
+
+65
+00:03:26,650 --> 00:03:30,890
+Multiplíquenlo por los veinte cambios
+pequeños de cada trimestre en un sistema
+
+66
+00:03:30,930 --> 00:03:32,310
+con movimiento.
+
+67
+00:03:32,440 --> 00:03:36,420
+Pero ¿un script editado en un
+navegador, directamente en producción?
+
+68
+00:03:36,460 --> 00:03:38,080
+Eso da pánico.
+
+69
+00:03:38,120 --> 00:03:39,130
+Lo daría.
+
+70
+00:03:39,170 --> 00:03:41,730
+Por eso no debe hacerlo nadie.
+
+71
+00:03:41,770 --> 00:03:45,410
+Los permisos de edición en producción
+son para un grupo diminuto,
+
+72
+00:03:45,450 --> 00:03:49,050
+y los scripts llegan en paquetes
+desde el control de versiones,
+
+73
+00:03:49,090 --> 00:03:50,630
+nunca tecleados.
+
+74
+00:03:50,670 --> 00:03:53,930
+Lo montaremos en el capítulo de gobierno.
+
+75
+00:03:54,510 --> 00:03:57,600
+Y ahora, el reloj que cambió este debate.
+
+76
+00:03:57,640 --> 00:04:00,940
+El calendario que IBM
+publica para Maximo Manage:
+
+77
+00:04:00,980 --> 00:04:05,060
+Java 11 en modo de compatibilidad
+con Java 8 hasta febrero de dos mil
+
+78
+00:04:05,100 --> 00:04:08,640
+veinticinco, Java 17 desde
+marzo de dos mil veinticinco y,
+
+79
+00:04:08,680 --> 00:04:12,040
+desde la versión de funcionalidades
+de abril de dos mil veintiséis,
+
+80
+00:04:12,080 --> 00:04:14,760
+solo Java 25, sin modo de compatibilidad.
+
+81
+00:04:14,800 --> 00:04:17,940
+Las indicaciones de IBM son claras:
+
+82
+00:04:17,980 --> 00:04:21,760
+recompilar con Java 25 las
+personalizaciones en Java,
+
+83
+00:04:21,800 --> 00:04:24,700
+actualizar las bibliotecas
+que entren en conflicto,
+
+84
+00:04:24,740 --> 00:04:28,280
+actualizar las soluciones sectoriales
+y los complementos a sus compilaciones
+
+85
+00:04:28,320 --> 00:04:32,880
+para Java 25, y probar scripts,
+informes y servicios web.
+
+86
+00:04:32,920 --> 00:04:37,040
+Cada clase propia, a reconstruirla
+y a probarla de nuevo.
+
+87
+00:04:37,080 --> 00:04:40,620
+Y con cada cambio futuro
+del entorno de ejecución,
+
+88
+00:04:40,660 --> 00:04:41,780
+otra vez.
+
+89
+00:04:41,820 --> 00:04:43,520
+Los scripts no se libran:
+
+90
+00:04:43,560 --> 00:04:48,040
+se ejecutan sobre el mismo Java, así que
+también hay que probar sus llamadas a
+
+91
+00:04:48,080 --> 00:04:48,960
+bibliotecas.
+
+92
+00:04:49,000 --> 00:04:53,020
+Pero un script se vuelve a
+probar; una clase se reconstruye,
+
+93
+00:04:53,060 --> 00:04:56,300
+se empaqueta, se despliega
+y se vuelve a probar.
+
+94
+00:04:56,340 --> 00:05:00,920
+Esa es la verdadera diferencia de
+coste, y se repite con cada cambio del
+
+95
+00:05:00,960 --> 00:05:01,760
+entorno.
+
+96
+00:05:01,800 --> 00:05:04,420
+Un aviso más para los sistemas antiguos:
+
+97
+00:05:04,460 --> 00:05:08,480
+los scripts en JavaScript ya
+se han llevado algún susto.
+
+98
+00:05:08,520 --> 00:05:13,660
+Cuando Maximo pasó a Java 8, IBM avisó
+de que el motor de JavaScript cambiaba
+
+99
+00:05:13,700 --> 00:05:17,380
+por debajo, y algunos scripts
+se comportaron de otra manera.
+
+100
+00:05:17,420 --> 00:05:21,740
+Si tienen sobre todo JavaScript
+antiguo, prueben primero esos scripts,
+
+101
+00:05:21,780 --> 00:05:24,640
+y piensen en la sintaxis
+Python para lo nuevo,
+
+102
+00:05:24,680 --> 00:05:27,940
+que es lo que hoy escribe
+casi toda la comunidad.
+
+103
+00:05:28,440 --> 00:05:33,330
+Pero seamos justos con Java, porque
+hay razones honestas para conservarlo.
+
+104
+00:05:33,530 --> 00:05:34,050
+Una:
+
+105
+00:05:34,090 --> 00:05:37,830
+no existe un punto de lanzamiento
+para el comportamiento que necesitan,
+
+106
+00:05:37,870 --> 00:05:41,850
+por ejemplo cierta lógica de los beans
+de la interfaz de usuario o métodos del
+
+107
+00:05:41,890 --> 00:05:44,350
+framework sin enganche para scripts.
+
+108
+00:05:44,390 --> 00:05:45,030
+Dos:
+
+109
+00:05:45,070 --> 00:05:48,650
+están sobrescribiendo un
+comportamiento profundo del framework,
+
+110
+00:05:48,690 --> 00:05:50,000
+no añadiendo una regla encima.
+
+111
+00:05:51,040 --> 00:05:51,730
+Tres:
+
+112
+00:05:51,770 --> 00:05:56,390
+necesitan una biblioteca de terceros
+pesada, por ejemplo para generar documentos
+
+113
+00:05:56,430 --> 00:06:00,970
+o para criptografía especializada, y
+prefieren compilar contra ella que llamarla
+
+114
+00:06:01,010 --> 00:06:02,250
+desde un script.
+
+115
+00:06:02,290 --> 00:06:03,070
+Cuatro:
+
+116
+00:06:03,110 --> 00:06:06,450
+procesos de altísimo volumen
+en bucles muy ajustados,
+
+117
+00:06:06,490 --> 00:06:09,970
+donde cada microsegundo se
+multiplica por millones.
+
+118
+00:06:10,010 --> 00:06:12,530
+Esas cuatro son reales.
+
+119
+00:06:12,650 --> 00:06:15,310
+Escriban la razón al lado de la clase.
+
+120
+00:06:15,350 --> 00:06:16,990
+Lo que no es una razón:
+
+121
+00:06:17,030 --> 00:06:21,230
+"siempre lo hemos hecho en Java", "nuestros
+desarrolladores no saben Python" o
+
+122
+00:06:21,270 --> 00:06:23,000
+"los scripts no son código de verdad".
+
+123
+00:06:24,040 --> 00:06:25,910
+Eso son costumbres.
+
+124
+00:06:25,950 --> 00:06:30,890
+Y recuerden que, en la suite, cualquier
+biblioteca que necesite su Java viaja
+
+125
+00:06:30,930 --> 00:06:34,990
+también en el archivo, y tiene
+que funcionar con Java 25.
+
+126
+00:06:35,850 --> 00:06:37,840
+"Los scripts son lentos."
+
+127
+00:06:37,880 --> 00:06:42,340
+Es el argumento clásico,
+y solo es verdad en parte.
+
+128
+00:06:42,380 --> 00:06:45,080
+Llamar a un script tiene
+un pequeño coste fijo,
+
+129
+00:06:45,120 --> 00:06:48,260
+pero Maximo guarda en caché
+los scripts compilados,
+
+130
+00:06:48,300 --> 00:06:50,280
+así que no los analiza cada vez.
+
+131
+00:06:50,320 --> 00:06:55,260
+En la lógica a nivel de registro, una
+validación o una comprobación al guardar,
+
+132
+00:06:55,300 --> 00:06:59,400
+ese coste desaparece al lado de los viajes
+a la base de datos que hace la propia
+
+133
+00:06:59,440 --> 00:07:00,280
+lógica.
+
+134
+00:07:00,320 --> 00:07:02,340
+Dónde sí duelen los scripts:
+
+135
+00:07:02,380 --> 00:07:06,920
+un script de inicialización sobre un
+objeto se ejecuta con cada registro que se
+
+136
+00:07:06,960 --> 00:07:07,500
+carga.
+
+137
+00:07:07,540 --> 00:07:12,500
+En una lista de quinientas filas, una
+consulta inofensiva se convierte en mil
+
+138
+00:07:12,540 --> 00:07:14,300
+quinientas llamadas SQL.
+
+139
+00:07:14,340 --> 00:07:19,220
+Lo mismo pasa en los bucles que piden
+un conjunto relacionado en cada vuelta:
+
+140
+00:07:19,260 --> 00:07:23,400
+cada petición construye un
+conjunto nuevo y lanza SQL nuevo.
+
+141
+00:07:23,440 --> 00:07:28,200
+Pídanlo una vez, fuera del bucle, o usen
+una sola consulta que lo haga todo de
+
+142
+00:07:28,240 --> 00:07:29,180
+golpe.
+
+143
+00:07:29,220 --> 00:07:31,800
+Lleven la búsqueda al
+evento que la necesita,
+
+144
+00:07:31,840 --> 00:07:35,700
+reutilicen el conjunto, y la lista
+carga en menos de un segundo.
+
+145
+00:07:35,740 --> 00:07:41,040
+Y si la lógica es lenta por culpa de
+su SQL, reescribirla en Java no cambia
+
+146
+00:07:41,080 --> 00:07:41,920
+nada.
+
+147
+00:07:41,960 --> 00:07:43,420
+Primero, midan:
+
+148
+00:07:43,460 --> 00:07:47,040
+activen el logger de scripts y el
+logger de SQL con un umbral de tiempo,
+
+149
+00:07:47,080 --> 00:07:50,480
+en un sistema de pruebas, y
+vean adónde se va el tiempo.
+
+150
+00:07:50,520 --> 00:07:53,720
+Y luego, bajen otra vez los logs.
+
+151
+00:07:53,760 --> 00:07:59,180
+Un script olvidado en modo debug en
+producción cuesta más que el propio script.
+
+152
+00:07:59,530 --> 00:08:02,790
+En las revisiones de diseño
+hago siete preguntas.
+
+153
+00:08:02,830 --> 00:08:06,330
+¿Hay un punto de lanzamiento
+para este evento?
+
+154
+00:08:06,370 --> 00:08:09,990
+Si no, puede que Java
+sea la única entrada.
+
+155
+00:08:10,030 --> 00:08:12,570
+¿Con qué frecuencia se ejecuta?
+
+156
+00:08:12,610 --> 00:08:17,230
+Unos miles de veces por hora, tocando
+cada vez un puñado de registros,
+
+157
+00:08:17,270 --> 00:08:19,270
+va bien para un script.
+
+158
+00:08:19,310 --> 00:08:22,570
+¿Necesita una biblioteca
+de terceros pesada?
+
+159
+00:08:22,610 --> 00:08:24,230
+Eso apunta a Java.
+
+160
+00:08:24,270 --> 00:08:27,830
+¿Sobrescribe un comportamiento
+profundo del framework,
+
+161
+00:08:27,870 --> 00:08:30,430
+en vez de solo añadirle algo?
+
+162
+00:08:30,470 --> 00:08:31,010
+Java.
+
+163
+00:08:31,050 --> 00:08:33,450
+¿Cambiará a menudo?
+
+164
+00:08:33,490 --> 00:08:34,190
+Script.
+
+165
+00:08:34,230 --> 00:08:37,310
+¿Quién lo mantendrá dentro de tres años?
+
+166
+00:08:37,350 --> 00:08:42,390
+¿Y sobrevivirá sin gran coste al
+próximo cambio del entorno de ejecución?
+
+167
+00:08:42,430 --> 00:08:43,670
+Un ejemplo real:
+
+168
+00:08:43,710 --> 00:08:48,050
+impedir que se guarde un trabajo de
+emergencia sin teléfono de contacto.
+
+169
+00:08:48,090 --> 00:08:51,850
+Hay un punto de lanzamiento,
+validate application,
+
+170
+00:08:51,890 --> 00:08:53,090
+en la orden de trabajo.
+
+171
+00:08:53,130 --> 00:08:56,050
+Solo se ejecuta al guardar.
+
+172
+00:08:56,090 --> 00:08:57,890
+No hay biblioteca.
+
+173
+00:08:57,950 --> 00:09:00,590
+No se sobrescribe el framework.
+
+174
+00:09:00,630 --> 00:09:04,410
+Puede cambiar cuando el
+negocio cambie sus reglas.
+
+175
+00:09:04,450 --> 00:09:08,610
+Cinco respuestas apuntan
+a script, ninguna a Java.
+
+176
+00:09:08,650 --> 00:09:12,730
+Decisión tomada en dos minutos,
+y escrita en el registro.
+
+177
+00:09:12,770 --> 00:09:13,970
+Mi regla:
+
+178
+00:09:14,010 --> 00:09:18,000
+scripts por defecto, y que
+Java se justifique por escrito.
+
+179
+00:09:18,040 --> 00:09:20,860
+Y las soluciones mixtas son válidas.
+
+180
+00:09:20,900 --> 00:09:23,940
+Conserven una clase Java fina
+donde haga falta de verdad,
+
+181
+00:09:23,980 --> 00:09:27,940
+y pongan la regla de negocio
+en un script que ella llame.
+
+182
+00:09:27,980 --> 00:09:30,900
+Compartan la lógica común
+en scripts de biblioteca,
+
+183
+00:09:30,940 --> 00:09:32,660
+en vez de copiarla.
+
+184
+00:09:32,700 --> 00:09:36,020
+Y antes que nada, miren si
+la simple configuración,
+
+185
+00:09:36,060 --> 00:09:41,240
+una expresión condicional o un dominio,
+lo resuelve sin una línea de código.
+
+186
+00:09:41,730 --> 00:09:45,250
+Así es como los scripts llegan
+a ser tan seguros como Java.
+
+187
+00:09:45,290 --> 00:09:48,870
+La fuente de la verdad es
+el control de versiones,
+
+188
+00:09:48,910 --> 00:09:50,730
+no la base de datos.
+
+189
+00:09:50,770 --> 00:09:53,290
+Cada cambio se revisa como código.
+
+190
+00:09:53,330 --> 00:09:58,170
+Los scripts pasan de entorno en
+paquetes, con Migration Manager o con sus
+
+191
+00:09:58,210 --> 00:10:00,330
+propias herramientas de promoción.
+
+192
+00:10:00,370 --> 00:10:03,630
+Nadie vuelve a teclear
+un script en producción.
+
+193
+00:10:03,670 --> 00:10:08,230
+Y en producción, la aplicación
+Automation Scripts es cosa de un grupo de
+
+194
+00:10:08,270 --> 00:10:10,350
+administradores muy pequeño.
+
+195
+00:10:10,390 --> 00:10:12,470
+Añadan cuatro reglas de la casa:
+
+196
+00:10:12,510 --> 00:10:16,350
+una convención de nombres, para que
+el inventario se lea como un índice;
+
+197
+00:10:16,390 --> 00:10:19,630
+un logger por script; niveles de
+log acordados para producción;
+
+198
+00:10:19,670 --> 00:10:24,290
+y una prueba de regresión por script, en
+cada actualización y en cada cambio del
+
+199
+00:10:24,330 --> 00:10:25,990
+entorno de ejecución.
+
+200
+00:10:26,030 --> 00:10:29,050
+Después, lleven un registro
+de personalizaciones:
+
+201
+00:10:29,150 --> 00:10:32,730
+una fila por cada una,
+con su requisito, tipo,
+
+202
+00:10:32,770 --> 00:10:36,070
+objetos, eventos,
+responsable y caso de prueba.
+
+203
+00:10:36,110 --> 00:10:40,890
+Cuando llegue la próxima actualización,
+su evaluación será un filtro en una
+
+204
+00:10:40,930 --> 00:10:43,650
+tabla, no una excavación arqueológica.
+
+205
+00:10:44,110 --> 00:10:46,570
+Empiécenlo hoy a partir de los metadatos:
+
+206
+00:10:46,610 --> 00:10:48,370
+es cosa de una tarde.
+
+207
+00:10:48,410 --> 00:10:52,570
+Y añadan tres preguntas a
+cada revisión de un script.
+
+208
+00:10:52,610 --> 00:10:55,530
+¿Lee solo los registros que necesita?
+
+209
+00:10:55,570 --> 00:10:57,910
+¿Deja en el log lo que cambia?
+
+210
+00:10:57,950 --> 00:11:02,750
+¿Falla con un mensaje claro para el
+usuario, en lugar de un volcado de pila?
+
+211
+00:11:02,790 --> 00:11:07,950
+Un script puede ejecutar cualquier SQL
+y llamar a cualquier clase del servidor,
+
+212
+00:11:07,990 --> 00:11:11,110
+así que esas tres preguntas
+son el quitamiedos.
+
+213
+00:11:11,750 --> 00:11:16,330
+Antes de convertir nada, encuentren
+todas las clases registradas.
+
+214
+00:11:16,370 --> 00:11:21,330
+Las clases de objeto, de campo y de
+tareas cron y las acciones personalizadas
+
+215
+00:11:21,370 --> 00:11:23,590
+constan en los metadatos de Maximo.
+
+216
+00:11:23,630 --> 00:11:27,670
+Si el nombre del paquete
+no es de IBM, es suya.
+
+217
+00:11:27,710 --> 00:11:31,090
+Comparen esa lista con los ficheros
+de clases de sus carpetas de
+
+218
+00:11:31,130 --> 00:11:35,750
+personalización, porque los huérfanos
+en los dos sentidos son frecuentes.
+
+219
+00:11:35,790 --> 00:11:40,030
+A partir de ahí, convertir
+Java antiguo es, sobre todo,
+
+220
+00:11:40,070 --> 00:11:41,670
+cuestión de correspondencias.
+
+221
+00:11:41,870 --> 00:11:46,030
+El validate de un objeto pasa a ser
+un punto de lanzamiento de objeto en
+
+222
+00:11:46,070 --> 00:11:47,650
+validate application.
+
+223
+00:11:47,690 --> 00:11:51,590
+Un save sobrescrito pasa a
+ser un evento de guardado.
+
+224
+00:11:51,630 --> 00:11:55,890
+El validate y el action de un campo
+pasan a ser puntos de lanzamiento de
+
+225
+00:11:55,930 --> 00:11:56,970
+atributo.
+
+226
+00:11:57,010 --> 00:12:00,130
+Una tarea cron pasa a ser
+la tarea cron de scripts,
+
+227
+00:12:00,170 --> 00:12:02,550
+con su script como parámetro.
+
+228
+00:12:02,590 --> 00:12:05,690
+¿Y no podemos convertirlo
+todo en un fin de semana?
+
+229
+00:12:05,730 --> 00:12:07,660
+No, por favor.
+
+230
+00:12:07,780 --> 00:12:10,580
+Conviertan las clases de una en una.
+
+231
+00:12:10,620 --> 00:12:14,200
+Quiten el registro de Java y activen
+el script en la misma entrega,
+
+232
+00:12:14,240 --> 00:12:17,300
+para que no haya ni un momento
+con las dos reglas en marcha,
+
+233
+00:12:17,340 --> 00:12:18,820
+o sin ninguna.
+
+234
+00:12:18,860 --> 00:12:21,940
+Prueben el comportamiento, no la sintaxis:
+
+235
+00:12:22,160 --> 00:12:24,870
+reutilicen los casos de prueba de negocio.
+
+236
+00:12:24,910 --> 00:12:26,630
+Un ejemplo ficticio.
+
+237
+00:12:26,670 --> 00:12:30,820
+Una empresa de servicios públicos
+inventada llega a su actualización con
+
+238
+00:12:30,860 --> 00:12:34,520
+cuarenta clases propias y seis
+personas que las recuerdan.
+
+239
+00:12:34,560 --> 00:12:38,780
+Once se retiran, porque el producto
+ya hace lo que hacían ellas.
+
+240
+00:12:38,820 --> 00:12:41,560
+Veintidós pasan a ser scripts.
+
+241
+00:12:41,600 --> 00:12:44,410
+Tres se quedan en simple configuración.
+
+242
+00:12:44,540 --> 00:12:48,910
+Cuatro siguen en Java, cada
+una con su razón por escrito.
+
+243
+00:12:48,950 --> 00:12:53,070
+Ahora, su reconstrucción para
+Java 25 son cuatro clases,
+
+244
+00:12:53,110 --> 00:12:57,190
+no cuarenta, y la conversión se
+repartió en tres entregas mensuales,
+
+245
+00:12:57,230 --> 00:13:01,530
+doce clases cada vez, sin un solo
+hueco que notaran los usuarios.
+
+246
+00:13:02,150 --> 00:13:03,430
+En resumen.
+
+247
+00:13:03,790 --> 00:13:07,650
+Scripts por defecto, Java
+como excepción por escrito.
+
+248
+00:13:07,690 --> 00:13:12,710
+Java 25 convierte cada clase en
+una reconstrucción que se repite.
+
+249
+00:13:12,750 --> 00:13:16,330
+La mayoría de las historias de
+"scripts lentos" son bucles,
+
+250
+00:13:16,370 --> 00:13:19,690
+eventos de inicialización
+en listas o SQL lento.
+
+251
+00:13:19,730 --> 00:13:22,930
+Lo que hace segura la
+producción es el gobierno,
+
+252
+00:13:22,970 --> 00:13:24,050
+no el lenguaje.
+
+253
+00:13:24,090 --> 00:13:26,890
+Y conviertan las clases de una en una:
+
+254
+00:13:26,930 --> 00:13:29,290
+nunca las dos reglas, nunca ninguna.
+
+255
+00:13:29,330 --> 00:13:34,670
+Si solo hacen una cosa, lancen la consulta
+de inventario de clases del artículo
+
+256
+00:13:34,710 --> 00:13:36,190
+y cuenten lo que tienen.
+
+257
+00:13:36,230 --> 00:13:37,950
+En el próximo vídeo:
+
+258
+00:13:37,990 --> 00:13:40,070
+la actualización en sí.
+
+259
+00:13:40,110 --> 00:13:42,450
+Rara vez rompe el producto.
+
+260
+00:13:42,490 --> 00:13:46,690
+Rompe lo que ustedes le añadieron,
+y muchas veces en silencio.
+
+261
+00:13:46,730 --> 00:13:50,810
+El artículo completo, con
+las dos versiones del código,
+
+262
+00:13:50,850 --> 00:13:52,410
+está en nuestra web.
+
+263
+00:13:52,450 --> 00:13:54,700
+Gracias por acompañarnos.
