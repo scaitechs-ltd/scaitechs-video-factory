@@ -5,9 +5,10 @@ WHO={"ADA":"Voice: a Black Nigerian woman of about 35 who lives and works in Lon
 "MEI":"Voice: a Chinese woman of about 29 who lives in London and speaks beautiful, fluent Italian to Italian clients. Bright, warm, clear, clever and friendly, with a very light trace of her origin in the melody, never a caricature."}
 STYLE="Director's notes: calm unhurried pace, about 135 words a minute, clear pauses at commas and full stops, a full second between paragraphs. Maximum expressiveness: smile in the welcome, curiosity, small emphasis on the key words, a playful touch on the contrast, an inviting ending. Entertaining and very easy to follow. Never rushed, never flat, never like reading."
 T=json.load(open(os.path.dirname(os.path.abspath(__file__))+"/text.json"))
-M={"A":"gemini-3.1-flash-tts-preview","B":"gemini-2.5-flash-preview-tts"};L=[]
+M={"A":"gemini-3.1-flash-tts-preview"};L=[];ONLY={("A",3)}
 for s,m in M.items():
     for k,p in enumerate(T,1):
+        if (s,k) not in ONLY:continue
         n=f"Mei_IT_full_{s}_part{k}";q=f"{WHO['MEI']}\n{STYLE}\nLanguage: Italian. {EN} dbt = 'dee-bee-tee', ETL = 'ee-tee-ell', PDF = 'pee-dee-eff'. Microsoft Fabric, Azure Data Factory, Snowflake, Pentaho, DataStage, Copilot, SQL Server Integration Services, Start Center, Solution Architecture Academy: British English.\nKeep one identical voice, distance and energy from start to end.\nRead aloud only this text:\n\n"+"\n\n".join(p)
         b={"contents":[{"parts":[{"text":q}]}],"generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":"Aoede"}}}}}
         for t in range(3):
