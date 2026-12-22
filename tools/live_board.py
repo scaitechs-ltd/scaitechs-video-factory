@@ -14,6 +14,7 @@ One table, first column = kind of row:
   JOB    Label=workflow         Done=running Total=queued  Link
   FAIL   Label=workflow         Note=when it failed     Link      (newest finished run of that job failed)
   EVENT  Label=item             Group=type              Note=time  Link     (published since 22 December)
+  FILM   Key=job id  Label=film State=GREEN|HOLD      (newest result of the finishing and review job)
   PAGES  Key=language           Note=translated pages confirmed on the website (memory for the next run)
   HIST   Label=time             A=films B=shorts C=reels D=articles E=scripts translated, all counted as finished or live
 
@@ -164,6 +165,30 @@ def runs():
     return active, [r for r in last.values() if r["conclusion"] != "success" and r["updated_at"] >= day]
 
 
+def film_verdicts():
+    """film name -> (job id, GREEN|HOLD): the newest result line of the job "Long videos, finish and review"."""
+    known = {r["Key"]: (r["Label"], r["State"]) for r in previous() if r["Kind"] == "FILM"}
+    out = {}
+    for r in gh("actions/workflows/long_videos_v5_finish.yml/runs?per_page=100")["workflow_runs"]:
+        page = 1
+        while True:
+            jobs = gh(f"actions/runs/{r['id']}/jobs?per_page=100&page={page}")["jobs"]
+            for j in jobs:
+                if not j["name"].startswith("finish") or j["status"] != "completed":
+                    continue
+                k = str(j["id"])
+                if k not in known:
+                    m = re.search(r"(\S+_v\d[\d.]*) (GREEN|HOLD) \|", sh("gh", "api", f"repos/{REPO}/actions/jobs/{k}/logs") or "")
+                    known[k] = (m.group(1), m.group(2)) if m else ("", "")
+                name, verdict = known[k]
+                if name and int(k) > out.get(name, (0, ""))[0]:
+                    out[name] = (int(k), verdict)
+            if len(jobs) < 100:
+                break
+            page += 1
+    return out
+
+
 def history(now, vals):
     old = [r for r in previous() if r["Kind"] == "HIST"]
     keep = [r for r in old if r["Label"][:16] < now[:16]][-95:]
@@ -182,6 +207,8 @@ def main(out_dir):
         raise SystemExit("no topics found: the last good file stays up")
     titles = dict((l.split("\t")[0], l.split("\t")[-1].strip()) for l in show("shorts-render", "kit/TITLES.tsv").splitlines() if "\t" in l)
     arts = artifacts()
+    verdicts = film_verdicts()
+    green = {re.split(r"_v\d", x, maxsplit=1)[0] for x, v in verdicts.items() if v[1] == "GREEN"}
 
     def record(f):
         try:
@@ -222,13 +249,14 @@ def main(out_dir):
     gauge("storyboard", "Storyboard ready", "films", n["storyboard"], T, "Topics with a storyboard in the approved look.")
     gauge("picture", "Pictures drawn", "films", n["picture"], T, "Topics whose moving pictures have been drawn at least once; a corrected sentence can require drawing again.")
     gauge("finished", "Finished and reviewed", "films", n["finished"], T, "Films with sound and captions that have been through both reviews, including any sent back for correction.")
+    gauge("film_ok", "Films passed review", "films", sum(bool(codes(k) & (green | film)) for k in keys), T, "Films released by both reviews: the checks without AI with the listening check, and the Gemini review.")
     gauge("film_live", "Films published", "films", n["film_live"], T, "New films in the website's video storage.")
     gauge("short_ok", "Shorts passed review", "shorts", n["short_ok"], T, "Shorts (2 to 3 minutes) released for publishing after both reviews.")
     gauge("short_live", "Shorts published", "shorts", n["short_live"], T, "New shorts in the website's video storage.")
     gauge("reel_ok", "Reels passed review", "shorts", n["reel_ok"], T, "Reels (40 to 60 seconds) released for publishing after both reviews.")
     gauge("reel_live", "Reels published", "shorts", n["reel_live"], T, "New reels in the website's video storage.")
     gauge("youtube", "Public on YouTube", "youtube", len(on_yt), T * 3, "New films, shorts and reels that are public on YouTube.")
-    done_tr = {l: sum(f"text/{l}/{k}.json" in tr for k in keys) for l in LANGS}
+    done_tr = {l: sum(f"texts_{l}/{k}.json" in tr or f"text/{l}/{k}.json" in tr for k in keys) for l in LANGS}
     for l, label in LANGS.items():
         gauge(f"tr_{l}", f"{label} scripts", "languages", done_tr[l], T, "Spoken scripts translated and saved by the languages job. Recording follows.")
 
@@ -251,6 +279,7 @@ def main(out_dir):
         pages = [{"Kind": "PAGES", "Key": l, "Note": " ".join(sorted(art[l]))} for l in LANGS] if art else []
         for part in (rows, topic, jobs, fails, events, hist, pages):
             w.writerows(part)
+        w.writerows({"Kind": "FILM", "Key": v[0], "Label": x, "State": v[1]} for x, v in sorted(verdicts.items()))
     print(now, {r["Key"]: f"{r['Done']}/{r['Total']}" for r in rows}, "| jobs", len(jobs), "| failed", len(fails), "| events", len(events), "|", meta["Note"] or "all sources read")
 
 
