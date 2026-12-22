@@ -1,0 +1,145 @@
+{
+ "key": "a2_evom_ep03",
+ "presenter": "Mark",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "Four hotels in four cities. And, after one load, one plant room holding all of their boilers. The data was fine. The key wasn't. I'm Mark, an AI-generated presenter. MRI Software isn't affiliated with SCAITECHS; we name MRI Evolution only as the target of a migration. This episode is about mapping Maximo objects onto MRI Evolution, and the order you load them in. Keys first, because that's what broke the hotels. Then the two layers of mapping. Turning a Maximo location tree into buildings. SFG20 and classifications. The facilities objects people forget. And a load plan in seven waves.",
+   "h": "c45cb1e5bf",
+   "t": {
+    "es": "Cuatro hoteles en cuatro ciudades. Y, después de una carga, una sola sala técnica con las calderas de todos. Los datos estaban bien. La clave, no. Soy Mark, un presentador creado con inteligencia artificial. MRI Software no está vinculada a SCAITECHS; citamos MRI Evolution solo como destino de una migración. Este episodio va de cómo mapear los objetos de Maximo en MRI Evolution, y en qué orden cargarlos. Primero las claves, que son las que rompieron los hoteles. Luego, las dos capas del mapeo. Cómo convertir un árbol de ubicaciones de Maximo en edificios. SFG20 y las clasificaciones. Los objetos de facility management que todos olvidan. Y un plan de carga en siete oleadas."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "The hotel group ran four city hotels on one Maximo system, one site per hotel. Each site had, quite sensibly, a location called plant zero one for its main plant room. The first mapping draft used the location code as the legacy reference in MRI Evolution. When the locations loaded, the four plant rooms collapsed into one, under whichever hotel loaded first. Boilers from four cities in one room. Their planned maintenance followed them. A technician was about to be sent, on paper, to service a chiller three hundred miles away. The fix was one line. In Maximo, a location is unique within a site, not across sites. So the legacy reference has to be site, then a separator, then location. How was it found? Not by a technician. By a dull check after the wave: locations per building, source against target. Three hotels were each one plant room short, and the fourth had a plant room full of other hotels' boilers. A count per building, run after every wave, turned a nasty Go-Live surprise into a ten-minute fix in a dry run. It also showed why the key matters after Go-Live. Every future question, from an auditor, from finance, from an engineer asking where an old job went, starts with a legacy reference. If that reference is ambiguous, every answer is a guess. And here's the trap on the other side. Not everything in Maximo is unique per site. Locations, assets, work orders, maintenance schedules and purchase orders are. And purchase orders need their revision number in the key too, or revision two overwrites revision one. Service requests are different again. A ticket number is unique across the whole system, with its class, so the site is an attribute of the call, not part of its key. Items are unique per item set. Companies per organisation or company set, depending on your configuration. Trades per organisation. People are global. And general-ledger accounts and failure codes belong to an organisation. Copy site-plus-code onto suppliers and you'll split one supplier into four. Check the uniqueness level per object, and prove it with a query: count duplicates on the candidate key. Zero rows, or it isn't a key. Then run the opposite query too: which codes are used on more than one site? That list is your proof, for the design review, that the site has to be part of the key.",
+   "h": "7e3008e1bd",
+   "t": {
+    "es": "El grupo hotelero gestionaba cuatro hoteles urbanos en un único sistema Maximo, una sede por hotel. Cada sede tenía, con toda lógica, una ubicación llamada PLANT cero uno para su sala técnica principal. El primer borrador usó el código de ubicación como referencia heredada en MRI Evolution. Al cargar las ubicaciones, las cuatro salas técnicas se fundieron en una, bajo el hotel que se cargó primero. Calderas de cuatro ciudades en una sola sala. Y su mantenimiento planificado se fue detrás. Sobre el papel, un técnico iba a salir a revisar una enfriadora a trescientas millas de distancia. La solución fue una línea. En Maximo, una ubicación es única dentro de una sede, no entre sedes. Así que la referencia heredada tiene que ser sede, luego un separador, luego ubicación. ¿Cómo se descubrió? No fue un técnico. Fue una comprobación aburrida después de la oleada: ubicaciones por edificio, origen contra destino. A tres hoteles les faltaba una sala técnica, y el cuarto tenía una llena de calderas ajenas. Un recuento por edificio, después de cada oleada, convirtió una sorpresa muy fea en el Go-Live en un arreglo de diez minutos en un ensayo. Y demostró por qué la clave importa tras el Go-Live. Cualquier pregunta futura, de un auditor, de finanzas, de un técnico que busca un trabajo antiguo, empieza por una referencia heredada. Si esa referencia es ambigua, cada respuesta es una apuesta. Y la trampa contraria. En Maximo no todo es único por sede. Las ubicaciones, los activos, las órdenes de trabajo, los programas de mantenimiento y los pedidos de compra, sí. Y los pedidos de compra necesitan además su número de revisión en la clave, o la revisión dos machaca la uno. Las solicitudes de servicio son otra historia. El número de una solicitud es único en todo el sistema, junto con su clase, así que la sede es un atributo del aviso, no parte de su clave. Los artículos son únicos por conjunto de artículos. Las empresas, por organización o por conjunto de empresas, según su configuración. Los oficios, por organización. Las personas son globales. Y las cuentas contables y los códigos de fallo pertenecen a una organización. Apliquen sede más código a los proveedores y partirán un proveedor en cuatro. Comprueben el nivel de unicidad de cada objeto y demuéstrenlo con una consulta: cuenten duplicados sobre la clave candidata. Cero filas, o no es una clave. Luego lancen también la consulta contraria: ¿qué códigos se usan en más de una sede? Esa lista es su prueba, en la revisión del diseño, de que la sede tiene que formar parte de la clave."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Mapping has two layers. Structural mapping says which Maximo object and field lands in which Evolution entity and field. That's a technical job, done with the Evolution configuration lead. Value mapping says which source value becomes which target value. Priorities, trades, asset types, cost codes, fault codes, units. That's a business job. A planner decides whether Maximo priority two is a P2 or a P3 under the new service levels. Finance decides which cost code an old ledger account becomes. Keep value maps in tables, versioned and approved, so the pipeline reads exactly what the owner signed. A worked example. Maximo has priorities one to five. The new contract has four, each with its own response and fix times. Mapping priority two to P2 looks natural, but if P2 means a four-hour response and the old priority two meant next working day, you've just promised building users something nobody can deliver. That's why value maps are signed by the people who own the service, not by the people who write the SQL. And when a value has no mapping, stop the pipeline. Don't fall back to a default. Defaults are how hundreds of jobs end up on a catch-all cost code, or a trade called General, and nobody notices until month-end.",
+   "h": "d9f7ac174b",
+   "t": {
+    "es": "El mapeo tiene dos capas. El mapeo estructural dice qué objeto y campo de Maximo va a parar a qué entidad y campo de Evolution. Es trabajo técnico, con el responsable de configuración de Evolution. El mapeo de valores dice qué valor de origen se convierte en qué valor de destino. Prioridades, oficios, tipos de activo, códigos de coste, códigos de avería, unidades. Ese es un trabajo de negocio. Un planificador decide si la prioridad dos de Maximo es un P2 o un P3 con los nuevos niveles de servicio. Finanzas decide en qué código de coste se convierte una antigua cuenta contable. Guarden los mapas de valores en tablas, con versiones y aprobados, para que el proceso lea exactamente lo que firmó el responsable. Un ejemplo. Maximo tiene prioridades de uno a cinco. El nuevo contrato tiene cuatro, cada una con sus tiempos de respuesta y de resolución. Pasar la prioridad dos a P2 parece natural, pero si P2 significa respuesta en cuatro horas y la antigua prioridad dos significaba al siguiente día laborable, acaban de prometer a los usuarios del edificio algo que nadie puede cumplir. Por eso los mapas de valores los firma quien es dueño del servicio, no quien escribe el SQL. Y cuando un valor no tiene correspondencia, paren el proceso. Nada de recurrir a un valor por defecto. Así es como cientos de trabajos acaban en un código de coste cajón de sastre, o en un oficio llamado General, y nadie se entera hasta fin de mes."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "MRI Evolution thinks in site, building, floor, space, then asset. Maximo trees are deeper, shallower, or mixed with systems and routes. So first, the estates owner gives every location a role: building, floor, space, or something that isn't a place at all. Then, for every location in scope, you need its nearest building ancestor: the building Evolution will file it under. Maximo already stores every ancestor of every location in the location ancestor table, per location system. Join it to the role table, take the deepest ancestor that's a building, and you have the answer in one query, no recursion. Why the deepest? Because on some campuses the site-level location is itself typed as a building. Taking the deepest building ancestor files a room under its real building, not under the campus. Then hand the estates owner an exception list. Locations with no building above them. Locations under two different buildings in different systems. Buildings with no floors. Fix those in the role table, with a name against each decision, never with a special case in code. Expect the list to be long the first time. In a synthetic estate of two thousand locations, the first run flagged a hundred and sixty with no building above them: plant on roofs, car parks, external lighting. Most became assets or spaces under the nearest real building; a handful became new buildings. And once a record has its legacy reference in Evolution, lock that field. After Go-Live it's the only thread back to Maximo and to the archive. If someone can edit it, someday someone will.",
+   "h": "db99637e07",
+   "t": {
+    "es": "MRI Evolution piensa en sede, edificio, planta, espacio y, después, activo. Los árboles de Maximo son más profundos, más planos, o llevan mezclados sistemas y rutas. Así que, primero, el responsable del parque inmobiliario asigna un rol a cada ubicación: edificio, planta, espacio, o algo que ni siquiera es un lugar. Después, para cada ubicación incluida en el alcance, hace falta su edificio antecesor más cercano: el edificio bajo el que Evolution la va a archivar. Maximo ya guarda todos los antecesores de cada ubicación en la tabla de antecesores, por sistema de ubicaciones. Hagan un join con la tabla de roles, quédense con el antecesor más profundo que sea un edificio, y listo: una consulta, sin recursividad. ¿Por qué el más profundo? Porque en algunos campus la propia ubicación de la sede está marcada como edificio. Con el edificio antecesor más profundo, una habitación queda bajo su edificio real, no bajo el campus. Luego entreguen al responsable del parque una lista de excepciones. Ubicaciones sin ningún edificio por encima. Ubicaciones bajo dos edificios distintos en sistemas distintos. Edificios sin plantas. Corríjanlo en la tabla de roles, con un nombre junto a cada decisión, nunca con un caso especial en el código. La primera vez, la lista será larga. En un parque ficticio de dos mil ubicaciones, la primera pasada señaló ciento sesenta sin edificio por encima: equipos en cubiertas, aparcamientos, alumbrado exterior. La mayoría pasaron a ser activos o espacios bajo el edificio real más cercano; unas pocas, edificios nuevos. Y cuando un registro ya tenga su referencia heredada en Evolution, bloqueen ese campo. Después del Go-Live es el único hilo que lleva de vuelta a Maximo y al archivo histórico. Si alguien puede editarlo, algún día alguien lo hará."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "In the UK, building-services maintenance usually means SFG20: more than fifteen hundred maintenance schedules across over a hundred and ten asset classes, with statutory tasks flagged red. SFG20 and MRI describe an integration that brings schedules into Evolution through an API, and creates classifications and maintenance templates from them.",
+   "h": "36bbc1a1e2",
+   "t": {
+    "es": "En el Reino Unido, mantener las instalaciones de un edificio suele querer decir SFG20: más de mil quinientos programas de mantenimiento en más de ciento diez clases de activos, con las tareas obligatorias por ley marcadas en rojo. SFG20 y MRI describen una integración que lleva los programas a Evolution mediante una API, y crea a partir de ellos clasificaciones y plantillas de mantenimiento."
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "C",
+   "sect": false,
+   "en": "So if SFG20 creates the classes, can't we just forget our Maximo classifications?",
+   "h": "abe18eea38",
+   "t": {
+    "es": "Entonces, si SFG20 crea las clases, ¿no podemos olvidarnos de nuestras clasificaciones de Maximo?"
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Not forget. Translate. Your Maximo classes become a value map onto SFG20 classes, and that map matters, because criticality travels with it. An asset under a statutory schedule in Maximo must land under a statutory schedule in Evolution. And decide one route per list. If the API creates classifications and maintenance templates, don't load the same lists through import templates as well, or you'll spend a week untangling duplicates. Bring numbers to the classification workshop. In a synthetic estate, forty classes held fewer than five assets each, while twelve classes held eighty percent of everything. One attribute was filled on four percent of assets. Forty tiny classes are a signal to merge. An attribute nobody fills is a signal to drop. The attributes themselves need reshaping too. Maximo stores specification values as rows, one row per asset per attribute. Import templates usually want columns: rated power, refrigerant, install year. Pivot only the attributes in the approved attribute map, numbers from the numeric value and text from the alphanumeric value, and leave the rest in the archive. Watch the data types on the way. A number stored as text in Maximo, with a unit typed into the same field, will fail a numeric template column. Better to find that in profiling than in wave five. And read frequency units carefully. A Maximo schedule set to three, in weeks, is not a quarterly SFG20 task.",
+   "h": "54530b07f6",
+   "t": {
+    "es": "Olvidarlas, no. Traducirlas. Sus clases de Maximo se convierten en un mapa de valores hacia las clases de SFG20, y ese mapa importa, porque la criticidad viaja con él. Un activo con un programa obligatorio por ley en Maximo tiene que acabar con un programa obligatorio por ley en Evolution. Y elijan una sola vía por lista. Si la API crea clasificaciones y plantillas de mantenimiento, no carguen también esas listas con plantillas de importación, o pasarán una semana desenredando duplicados. Lleven cifras al taller de clasificación. En un parque ficticio, cuarenta clases tenían menos de cinco activos cada una, mientras que doce reunían el ochenta por ciento del total. Un atributo estaba relleno en el cuatro por ciento de los activos. Cuarenta clases minúsculas piden fusión. Un atributo que nadie rellena sobra. Y a los propios atributos hay que cambiarles la forma. Maximo guarda los valores de especificación en filas, una por activo y atributo. Las plantillas de importación suelen querer columnas: potencia nominal, refrigerante, año de instalación. Pivoten solo los atributos del mapa aprobado, los números desde el valor numérico y el texto desde el alfanumérico, y dejen el resto en el archivo histórico. Ojo con los tipos de datos por el camino. Un número guardado como texto en Maximo, con la unidad escrita en el mismo campo, fallará en una columna numérica de la plantilla. Mejor descubrirlo en el análisis de los datos que en la oleada cinco. Y lean con cuidado las unidades de frecuencia. Un programa de Maximo con un tres, en semanas, no es una tarea trimestral de SFG20."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Four objects make or break a facilities migration. First, fault codes. Maximo has a failure hierarchy: failure class, problem, cause, remedy. CAFM fault coding is usually flatter. Map the problem level to the target's fault code. Keep the failure class as an attribute if reporting needs it. And drop cause and remedy unless open work depends on them. Count open work per problem code first, so you map what's used. In most estates, a few dozen problem codes cover nearly all open work, and the long tail can map to a handful of broader codes, with the data owner's agreement. Second, cost codes. Map only the general-ledger accounts that in-scope records actually use, on open work, open order lines, open invoices and stock. Finance owns that map. And an open record sitting on an account finance has closed is a conflict for the scope register, not something to default. Third, meters. Move active meters on migrated assets, and the latest reading with its date. Reading history goes to the archive. Usage-based maintenance in the target needs that latest reading, or it schedules from zero. Fourth, open help-desk calls. They reference buildings, assets, trades and fault codes, so they load last, with their original reported date, their targets and their priority intact. And two quiet objects travel with everything else: long descriptions and attachments. Long descriptions live in one shared table, keyed by the owning table, column and record. Attachments are links to files that may or may not still exist. Size both early, and decide which ones follow their record.",
+   "h": "3a69646512",
+   "t": {
+    "es": "Cuatro objetos deciden si una migración de facility management sale bien o mal. Primero, los códigos de avería. Maximo tiene una jerarquía de fallos: clase de fallo, problema, causa, remedio. La codificación en un CAFM suele ser más plana. Lleven el nivel de problema al código de avería del destino. Conserven la clase de fallo como atributo si los informes la necesitan. Y descarten causa y remedio, salvo que haya trabajo abierto que dependa de ellos. Cuenten antes el trabajo abierto por código de problema, y así mapean lo que se usa. En la mayoría de los parques, unas docenas de códigos cubren casi todo el trabajo abierto, y la larga cola puede ir a un puñado de códigos más amplios, con el visto bueno del dueño de los datos. Segundo, los códigos de coste. Mapeen solo las cuentas contables que de verdad usan los registros del alcance: trabajo abierto, líneas de pedido abiertas, facturas abiertas y existencias. Ese mapa es de finanzas. Y un registro abierto en una cuenta que finanzas ha cerrado es un conflicto para el registro de alcance, no algo que se tapa con un valor por defecto. Tercero, los contadores. Lleven los contadores activos de los activos migrados, y la última lectura con su fecha. El historial de lecturas va al archivo histórico. El mantenimiento por uso necesita esa última lectura en el destino, o programa desde cero. Cuarto, los avisos abiertos del helpdesk. Hacen referencia a edificios, activos, oficios y códigos de avería, así que se cargan al final, con su fecha de aviso original, sus objetivos y su prioridad intactos. Y dos objetos discretos viajan con todo lo demás: las descripciones largas y los adjuntos. Las descripciones largas viven en una única tabla compartida, con una clave formada por la tabla, la columna y el registro propietarios. Los adjuntos son enlaces a archivos que quizá existan, o quizá no. Midan ambos cuanto antes, y decidan cuáles acompañan a su registro."
+   }
+  },
+  {
+   "id": "p7_01",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Now the load order. Wave one, reference values: statuses, priorities, units, cost codes, fault codes. Wave two, trades, skills, asset types and attributes, or the SFG20 classes if the API supplies them. Wave three, suppliers, manufacturers, contractors and people. Wave four, buildings, then floors, then spaces. Wave five, assets with their attributes, meters and latest readings. Wave six, parts and stock, then maintenance instructions and schedules. And wave seven, the open transactions: calls, tasks, purchase orders, invoices. Never start a wave until the previous wave's check passes. In one dry run, wave five failed on two hundred and fourteen assets, because their building had been rejected in wave four over an address format.",
+   "h": "9fa9d9a91e",
+   "t": {
+    "es": "Y ahora, el orden de carga. Oleada uno, valores de referencia: estados, prioridades, unidades, códigos de coste, códigos de avería. Oleada dos, oficios, competencias, tipos de activo y atributos, o las clases de SFG20 si las suministra la API. Oleada tres, proveedores, fabricantes, contratistas y personas. Oleada cuatro, edificios, luego plantas, luego espacios. Oleada cinco, activos con sus atributos, contadores y últimas lecturas. Oleada seis, repuestos y existencias, y después instrucciones y programas de mantenimiento. Y oleada siete, las transacciones abiertas: avisos, tareas, pedidos de compra, facturas. No empiecen nunca una oleada hasta que la anterior haya pasado su comprobación. En un ensayo, la oleada cinco falló en doscientos catorce activos, porque su edificio había sido rechazado en la oleada cuatro por el formato de una dirección."
+   }
+  },
+  {
+   "id": "p7_02",
+   "part": 7,
+   "spk": "C",
+   "sect": false,
+   "en": "Couldn't you just carry on with wave six and fix those two hundred later?",
+   "h": "9ebe286cdd",
+   "t": {
+    "es": "¿Y no se podía seguir con la oleada seis y arreglar esos doscientos más tarde?"
+   }
+  },
+  {
+   "id": "p7_03",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "You could. You'd get eleven hundred maintenance schedules on assets that don't exist, and every one of them would have to be found and deleted. Stopping cost an afternoon. Carrying on would have cost the next dry run. Time each wave on every dry run. In that same programme, reference data took twenty minutes, buildings an hour, assets four hours, and open transactions most of a night. Those timings become your cut-over plan, and the slowest wave tells you where to spend tuning effort before the real weekend.",
+   "h": "8d21702bb4",
+   "t": {
+    "es": "Poder, se puede. Y tendrían mil cien programas de mantenimiento sobre activos que no existen, y habría que encontrarlos y borrarlos uno por uno. Parar costó una tarde. Seguir habría costado el siguiente ensayo. Cronometren cada oleada en cada ensayo. En ese mismo programa, los datos de referencia tardaron veinte minutos, los edificios una hora, los activos cuatro horas, y las transacciones abiertas casi toda la noche. Esos tiempos se convierten en su plan de cutover, y la oleada más lenta les dice dónde afinar antes del fin de semana de verdad."
+   }
+  },
+  {
+   "id": "p8_01",
+   "part": 8,
+   "spk": "P",
+   "sect": false,
+   "en": "So. Build every key at the level Maximo makes it unique: site for most things, item set, organisation or global for the rest. Let owners map values, and fail on a missing map instead of defaulting. Give locations a role, then find their nearest building. Map classes onto SFG20 and load each list once. Treat faults, costs, meters and open calls as first-class objects. And load in seven waves, with a check between every one. Key, role, wave. Get those three right and most of the drama in this episode simply never happens. Start with the key query this week. It takes five minutes. And it might save you a chiller. Next time: architecture, tools and cost. Including a marina group whose data platform took longer to build than the migration it was built for. The full article, with every query, is on the SCAITECHS website. Thanks for watching.",
+   "h": "345bdb33d2",
+   "t": {
+    "es": "En resumen. Construyan cada clave en el nivel en que Maximo la hace única: la sede para casi todo, y conjunto de artículos, organización o global para el resto. Que los responsables mapeen los valores, y si falta uno, que falle, nada de valores por defecto. Den un rol a cada ubicación y busquen su edificio más cercano. Lleven las clases a SFG20 y carguen cada lista una sola vez. Traten averías, costes, contadores y avisos abiertos como objetos de primera. Y carguen en siete oleadas, con una comprobación entre una y otra. Clave, rol, oleada. Acierten en esas tres y casi todo el drama de este episodio sencillamente no ocurrirá. Empiecen esta semana por la consulta de las claves. Son cinco minutos. Y quizá les ahorre una enfriadora. En el próximo episodio: arquitectura, herramientas y coste. Con un grupo de puertos deportivos que tardó más en construir su plataforma de datos que en la propia migración. El artículo completo, con todas las consultas, está en la web de SCAITECHS. Gracias por su atención."
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "model": "independent editor"
+  }
+ ],
+ "remarks": [],
+ "faults": []
+}
