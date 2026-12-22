@@ -81,6 +81,13 @@ def web(vdir):
         for e in (".mp4", ".srt"):
             os.link(os.path.join(d, n + e), f"{stage}/{n}/{n}{e}")
     save("status/listen_check.json", lc)
+    # a corrected film replaces its earlier copy in the website storage (queue item with "replace": true)
+    runs = {i["name"]: i for i in load(QUEUE, {}).get("items", [])}; W = load("uploads/web_uploaded.json", {"uploaded": {}})
+    for d, j, meta in todo:
+        i = runs.get(j["name"], {})
+        if i.get("replace") and W["uploaded"].get(j["name"], {}).get("long_run") != i["run"]:
+            W["uploaded"].pop(j["name"], None); print(f"- {j['name']}: corrected film replaces the earlier copy")
+    save("uploads/web_uploaded.json", W)
     if not todo:
         return print("nothing to publish")
     if not pw.main_login(stage):
@@ -101,6 +108,11 @@ def web(vdir):
                     website_storage=w["url"], youtube=E.get(n, {}).get("youtube", ""), pronunciation="PASS", next="youtube (long v5 publisher)")
         print(f"- {n}: website storage OK")
     save("status/pipeline.json", pipe)
+    W = load("uploads/web_uploaded.json", {"uploaded": {}})
+    for d, j, meta in todo:
+        if j["name"] in W["uploaded"] and j["name"] in runs:
+            W["uploaded"][j["name"]]["long_run"] = runs[j["name"]]["run"]
+    save("uploads/web_uploaded.json", W)
 
 
 def youtube(vdir):
@@ -177,7 +189,8 @@ def pending():
     U = load("uploads/uploaded.json", {}).get("uploaded", {}); W = load("uploads/web_uploaded.json", {}).get("uploaded", {}); web_, yt = [], []
     for it in load(QUEUE, {}).get("items", []):
         r = U.get(it["name"], {}); k = f"{it['key']}:{it['run']}"
-        if str(W.get(it["name"], {}).get("mp4_status")) not in ("200", "201"):
+        w = W.get(it["name"], {})
+        if str(w.get("mp4_status")) not in ("200", "201") or (it.get("replace") and w.get("long_run") != it["run"]):
             web_.append(k)
         elif not all(r.get(x) for x in ("video_id", "ai_label", "captions", "playlist", "replaced")):
             yt.append(k)
