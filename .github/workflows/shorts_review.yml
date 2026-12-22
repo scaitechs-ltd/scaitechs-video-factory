@@ -1,0 +1,57 @@
+name: Shorts peer review (Gemini, nothing published)
+on:
+  push:
+    branches: [shorts-render]
+    paths: ["kit/review_run.txt"]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: shorts-review
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      names: ${{ steps.l.outputs.names }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "names=$(cat kit/review_jobs.json)" >> "$GITHUB_OUTPUT"
+  review:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        names: ${{ fromJSON(needs.list.outputs.names) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: content-v4
+          path: content
+          sparse-checkout: episodes
+      - run: python3 -m venv v && v/bin/pip -q install playwright==1.63.0 imageio-ffmpeg==0.6.0 requests numpy opencv-python-headless
+      - name: Recordings and review
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NAMES: ${{ matrix.names }}
+          CONTENT: ../content
+        run: |
+          cd kit
+          for n in $NAMES; do
+            k=${n%_*}
+            if [ ! -d audio/$k ]; then
+              id=$(python3 -c "import json;print(json.load(open('audio_version.json'))['$k'])")
+              mkdir -p audio/$k; gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > a.zip; unzip -q -j -o a.zip -d audio/$k; rm a.zip
+            fi
+            ../v/bin/python review.py "$n" || echo "$n failed"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review-${{ strategy.job-index }}
+          path: kit/reviews
+          retention-days: 14
