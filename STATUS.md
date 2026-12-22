@@ -2,8 +2,8 @@
 
 68 topics, 136 videos (Building Safety left out). mas92_ep03 is the approved sample pair.
 
-- 98 videos: storyboard and timing ready, to draw and build
-- 38 videos: video finished, waiting for AI review
+- 96 videos: storyboard and timing ready, to draw and build
+- 40 videos: video finished, waiting for AI review
 
 | Topic | Title | Reel | Short |
 |---|---|---|---|
@@ -75,4 +75,4 @@
 | sup_ep02 | Hypercare After a CAFM or EAM Go-Live: Design It Before You Need It | video finished, waiting for AI review | video finished, waiting for AI review |
 | sup_ep03 | Worked Example: A Month-End KPI Failure in MRI Evolution and Microsoft Power BI | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | sup_ep04 | Worked Example: Escalating a Data Corruption Issue in IBM Maximo 7.6.1.x | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
-| sup_ep05 | Worked Example: A Six-Week Hypercare Plan After an MRI Evolution Go-Live | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
+| sup_ep05 | Worked Example: A Six-Week Hypercare Plan After an MRI Evolution Go-Live | video finished, waiting for AI review | video finished, waiting for AI review |
