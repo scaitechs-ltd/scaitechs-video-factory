@@ -185,7 +185,7 @@ def film_verdicts():
         while True:
             jobs = gh(f"actions/runs/{r['id']}/jobs?per_page=100&page={page}")["jobs"]
             for j in jobs:
-                if not j["name"].startswith("finish") or j["status"] != "completed":
+                if not j["name"].startswith("finish") or j["conclusion"] not in ("success", "failure"):
                     continue
                 k = str(j["id"])
                 if k not in known:
@@ -221,6 +221,23 @@ def main(out_dir):
     titles = dict((l.split("\t")[0], l.split("\t")[-1].strip()) for l in show("shorts-render", "kit/TITLES.tsv").splitlines() if "\t" in l)
     arts = artifacts()
     verdicts = film_verdicts()
+    def verdict(k, kind):
+        try:
+            return json.loads(show("shorts-render", f"kit/reviews/{k}_{kind}.json")).get("verdict") == "GREEN"
+        except ValueError:
+            return False
+
+    def translated(k, l):
+        """Every paragraph has the language and at least one review was done (Spanish and French share one file)."""
+        if f"texts_{l}/{k}.json" in tr:
+            return True
+        if f"texts/{k}.json" not in tr:
+            return False
+        try:
+            j = json.loads(show("i18n-results", f"texts/{k}.json"))
+            return bool(j.get("reviews")) and all((u.get("t") or {}).get(l) for u in j["units"])
+        except (ValueError, KeyError, AttributeError):
+            return False
     green = {re.split(r"_v\d", x, maxsplit=1)[0] for x, v in verdicts.items() if v[1] == "GREEN"}
     try:   # films released for publishing after their medium remarks were checked by hand (rule of 22 December 2026)
         green |= {re.split(r"_v\d", i["name"], maxsplit=1)[0] for i in json.loads(sh("git", "show", "HEAD:.github/triggers/long_v5_publish.json") or "{}").get("items", [])}
@@ -233,12 +250,10 @@ def main(out_dir):
         except FileNotFoundError:
             PROBLEMS.append(f"uploads/{f} missing"); return {}
     web, reels, yt = record("web_uploaded.json"), record("reels_uploaded.json"), record("uploaded.json")
-    listing = (sh("git", "ls-tree", "--name-only", "HEAD", "publish/reels/") or "").split("\n")   # names only, no download
-    cleared = {os.path.basename(f)[:-4] for f in listing if f.endswith("_916.mp4")} | set(reels)
 
     def base(n):
         return re.split(r"_v\d", n, maxsplit=1)[0]
-    ok, live, film = {base(n) for n in cleared if new_version(n)}, {base(n) for n in reels if new_version(n)}, {base(n) for n in web if new_version(n)}
+    live, film = {base(n) for n in reels if new_version(n)}, {base(n) for n in web if new_version(n)}
     on_yt = {n for n, r in yt.items() if new_version(n) and r.get("privacy_now") == "public"}
 
     rows, topic = [], []
@@ -248,8 +263,9 @@ def main(out_dir):
         who = re.search(r"Presenter:\W*(Ada|Mark|Mei)\b", head)
         name = titles.get(k) or re.sub(r"\W*narration.*$", "", head.split("\n")[0].lstrip("# "), flags=re.I)
         v = [f"v4-audio-{k}" in arts, f"longform/ep/{k}/sb.json" in (films or ()), f"picture-{k}" in arts, f"film-{k}" in arts,
-             bool(c & film), bool(c & ok), bool(c & live), bool({x + "_60s" for x in c} & ok), bool({x + "_60s" for x in c} & live)]
-        v[2] = v[2] or v[3] or v[4]; v[3] = v[3] or v[4]; v[5] = v[5] or v[6]; v[7] = v[7] or v[8]
+             bool(c & film), verdict(k, "short"), bool(c & live), verdict(k, "reel"), bool({x + "_60s" for x in c} & live)]
+        v[3] = v[3] or v[4]; v[2] = v[2] or v[3]; v[0] = v[0] or v[2];   # files expire after 30 days, later steps prove earlier ones
+        v[5] = v[5] or v[6]; v[7] = v[7] or v[8]
         topic.append({"Kind": "TOPIC", "Key": k, "Label": name, "Group": who.group(1) if who else ("Mark" if k.startswith(("a2_", "mas92")) else ""),
                       **dict(zip("ABCDEFGHI", (int(x) for x in v)))})
     n = {s: sum(t["ABCDEFGHI"[i]] for t in topic) for i, s in enumerate(STEPS)}
@@ -268,14 +284,17 @@ def main(out_dir):
     gauge("finished", "Finished and reviewed", "films", n["finished"], T, "Films with sound and captions that have been through both reviews, including any sent back for correction.")
     gauge("film_ok", "Films passed review", "films", sum(bool(codes(k) & (green | film)) for k in keys), T, "Films published or released for publishing: checks without AI, listening check and Gemini review passed, with no serious remark and every medium remark checked.")
     gauge("film_live", "Films published", "films", n["film_live"], T, "New films in the website's video storage.")
-    gauge("short_ok", "Shorts passed review", "shorts", n["short_ok"], T, "Shorts (2 to 3 minutes) released for publishing after both reviews.")
+    made = {kind: sum(f"kit/srt/{k}_{kind}.srt" in (shorts or ()) for k in keys) for kind in ("short", "reel")}
+    gauge("short_made", "Shorts assembled", "shorts", made["short"], T, "Shorts drawn and put together with sound and captions.")
+    gauge("reel_made", "Reels assembled", "shorts", made["reel"], T, "Reels drawn and put together with sound and captions.")
+    gauge("short_ok", "Shorts passed review", "shorts", n["short_ok"], T, "Shorts (2 to 3 minutes) with a GREEN result from the AI review.")
     gauge("short_live", "Shorts published", "shorts", n["short_live"], T, "New shorts in the website's video storage.")
-    gauge("reel_ok", "Reels passed review", "shorts", n["reel_ok"], T, "Reels (40 to 60 seconds) released for publishing after both reviews.")
+    gauge("reel_ok", "Reels passed review", "shorts", n["reel_ok"], T, "Reels (40 to 60 seconds) with a GREEN result from the AI review.")
     gauge("reel_live", "Reels published", "shorts", n["reel_live"], T, "New reels in the website's video storage.")
     gauge("youtube", "Public on YouTube", "youtube", len(on_yt), T * 3, "New films, shorts and reels that are public on YouTube.")
-    done_tr = {l: sum(f"texts_{l}/{k}.json" in tr or f"text/{l}/{k}.json" in tr for k in keys) for l in LANGS}
+    done_tr = {l: sum(translated(k, l) for k in keys) for l in LANGS}
     for l, label in LANGS.items():
-        gauge(f"tr_{l}", f"{label} scripts", "languages", done_tr[l], T, "Spoken scripts translated and saved by the languages job. Recording follows.")
+        gauge(f"tr_{l}", f"{label} scripts", "languages", done_tr[l], T, "Spoken scripts translated in full and reviewed at least once. Recording follows.")
 
     for l, label in LANGS.items():
         good = 0
