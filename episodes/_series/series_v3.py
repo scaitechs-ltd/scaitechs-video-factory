@@ -258,7 +258,7 @@ NOTE_ILLUSTRATIVE = "Illustrative example. Synthetic data."
 NOTE_CODE = "Illustrative, confirm for your release"
 
 
-def visual_for(cue, steps, prev, chapter):
+def _visual_for(cue, steps, prev, chapter):
     """cue: scene cue attrs; steps: [(text or None, anchor)]; prev: previous visual (for 'previous visual returns')."""
     k = cue["kind"]; text = cue.get("text", "").strip()
     note = None
@@ -322,6 +322,28 @@ def visual_for(cue, steps, prev, chapter):
         v = {"kind": "check", "heading": heading, "items": [{"t": (c["t"] + (": " + c["b"] if c.get("b") else "")), **({"at": c["at"]} if c.get("at") else {})} for c in cards]}
         return v
     return _v_cards(heading, cards, note)
+
+
+# ---------------------------------------------------------------- v3 pass-through (22 Dec 2026)
+# The visual above is the old card/flow/check/code preview. The v3 engine (renderer/v3, plan built by
+# tools/cues_v3_plan.py) needs the cue's own instructions, so they ride along untouched under "v3cue"
+# instead of being dropped: photo, broll, motion, beats, pip, lower_third, sfx, hold, wipe/chapter, ...
+V3_PASS = ("photo", "broll", "kw", "src", "motion", "beats", "pip", "slot", "lower_third", "sfx", "hold", "chapter",
+           "layout", "illustrative", "tag", "who", "fix", "from", "to", "steps", "items", "cols", "rows", "main", "label", "text")
+
+
+def v3cue(cue, kind=None):
+    out = {k: cue[k] for k in V3_PASS if cue.get(k) not in (None, "")}
+    if kind: out["kind"] = kind
+    out["wipe"] = kind == "chapter_wipe" or cue.get("_kind") == "chapter_wipe"
+    return out
+
+
+def visual_for(cue, steps, prev, chapter):
+    v = _visual_for(cue, steps, prev, chapter)
+    if isinstance(v, dict):
+        v = dict(v); v["v3cue"] = v3cue(cue, cue.get("kind"))
+    return v
 
 
 def _v_cards(heading, cards, note, cols=None):

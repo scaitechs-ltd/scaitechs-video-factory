@@ -310,7 +310,7 @@ def num(v):
 
 
 # ---------------------------------------------------------------- templates -> scenes
-def scene_for(ev, steps, data, ctx):
+def _scene_for(ev, steps, data, ctx):
     """One renderer scene for a v3 cue. steps: [(anchor or None, attrs)] in narration order.
     Photos, B-roll and the Mei avatar are not in the repository: those cues render as text cards (preview standard)."""
     code, a = ev["code"], ev["a"]
