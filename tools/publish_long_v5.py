@@ -79,7 +79,7 @@ def web(vdir):
         open(P("episodes", f, "youtube_description.txt"), "w", encoding="utf-8").write(meta["title"] + "\n\n" + describe(j, meta) + "\n")
         os.makedirs(f"{stage}/{n}", exist_ok=True)
         for e in (".mp4", ".srt"):
-            shutil.copy(os.path.join(d, n + e), f"{stage}/{n}/")
+            os.link(os.path.join(d, n + e), f"{stage}/{n}/{n}{e}")
     save("status/listen_check.json", lc)
     if not todo:
         return print("nothing to publish")
@@ -173,12 +173,15 @@ def youtube(vdir):
 
 
 def pending():
-    U = load("uploads/uploaded.json", {}).get("uploaded", {}); out = []
+    """Films still to do: first those not on the website (25 a run), then those waiting for YouTube (10 a run), in queue order."""
+    U = load("uploads/uploaded.json", {}).get("uploaded", {}); W = load("uploads/web_uploaded.json", {}).get("uploaded", {}); web_, yt = [], []
     for it in load(QUEUE, {}).get("items", []):
-        r = U.get(it["name"], {})
-        if not all(r.get(k) for k in ("video_id", "ai_label", "captions", "playlist", "replaced")):
-            out.append(f"{it['key']}:{it['run']}")
-    print(" ".join(out))
+        r = U.get(it["name"], {}); k = f"{it['key']}:{it['run']}"
+        if str(W.get(it["name"], {}).get("mp4_status")) not in ("200", "201"):
+            web_.append(k)
+        elif not all(r.get(x) for x in ("video_id", "ai_label", "captions", "playlist", "replaced")):
+            yt.append(k)
+    print(" ".join(web_[:25] + yt[:10]))
 
 
 if __name__ == "__main__":
