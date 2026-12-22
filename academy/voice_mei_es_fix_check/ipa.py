@@ -14,5 +14,5 @@ for f in sorted(glob.glob(os.path.dirname(os.path.abspath(__file__))+"/seg*.wav"
         p=i
     print("RES",os.path.basename(f),"IPA"," ".join(o))
     if "_ref_" in f:continue
-    for l in("es",):
+    for l in("es","en"):
         s,_=w.transcribe(a,language=l,word_timestamps=True);print("RES",os.path.basename(f),l," ".join(f"{q.word.strip()}@{q.start:.2f}" for x in s for q in x.words))
