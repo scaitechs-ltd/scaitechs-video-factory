@@ -3,11 +3,12 @@ name: Approved shorts and reels to website storage
 # 22 Dec 2026, added with Flavio's yes (17:04 CET). Uploads ONLY the shorts and reels in the look he approved
 # (publish/reels/*_v4.0_Reel_v3.0_916.mp4 + .srt) to the website storage, keyless. Each one passed the independent review and the
 # automatic checks before it was put here. "Publish reels to website storage" stays switched off (pause of 18 Dec 2026).
-# Record: uploads/reels_uploaded.json. The video files leave the repository again after the upload, so it stays small.
+# Record: uploads/reels_uploaded.json. The files arrive on the throw-away branch shorts-transfer (one commit, overwritten by the next
+# batch), never on main, so the repository history stays small. publish/shorts_transfer.txt on main names the batch and starts this job.
 on:
   push:
     branches: [main]
-    paths: ["publish/reels/*_v4.0_Reel_v3.0_916.mp4"]
+    paths: ["publish/shorts_transfer.txt"]
   workflow_dispatch:
 
 permissions:
@@ -28,8 +29,14 @@ jobs:
           ref: main
           sparse-checkout: |
             tools
-            publish/reels
+            publish/shorts_transfer.txt
             uploads
+      - name: Get the batch from the throw-away branch
+        run: |
+          git fetch -q --depth 1 origin shorts-transfer
+          mkdir -p /tmp/reels && git archive FETCH_HEAD | tar -x -C /tmp/reels
+          cd /tmp/reels && ls | grep -v '_v4.0_Reel_v3.0' | xargs -r rm -rf; ls
+          sort "$GITHUB_WORKSPACE/publish/shorts_transfer.txt" > /tmp/want.txt; ls *_916.mp4 | sort | diff - /tmp/want.txt
       - name: Azure login (keyless, OIDC)
         uses: azure/login@v2
         with:
@@ -38,7 +45,12 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Upload
         run: |
-          mkdir -p /tmp/reels && cp publish/reels/*_v4.0_Reel_v3.0* /tmp/reels/ && ls /tmp/reels > /tmp/list.txt
+          python3 - <<'P'
+          import json, glob, os   # a new version of the same video replaces the old file
+          f = 'uploads/reels_uploaded.json'; d = json.load(open(f))
+          for x in glob.glob('/tmp/reels/*_916.mp4'): d['uploaded'].pop(os.path.basename(x)[:-4], None)
+          json.dump(d, open(f, 'w'), ensure_ascii=False, indent=1)
+          P
           python3 -c "import requests" 2>/dev/null || python3 -m pip install --quiet --break-system-packages requests
           python3 tools/publish_reels.py /tmp/reels
       - name: Check the public addresses
@@ -56,13 +68,12 @@ jobs:
                   print('OK ' if ok else 'BAD', a, n); bad += not ok
           sys.exit(bad > 0)
           P
-      - name: Record, and take the files out of the repository
+      - name: Record
         run: |
-          [ -s /tmp/list.txt ] || exit 0   # nothing new to upload
           git config user.name "scaitechs-video-factory[bot]"
           git config user.email "video-factory@users.noreply.github.com"
           for i in 1 2 3 4 5; do
-            git add uploads/reels_uploaded.json; sed 's#^#publish/reels/#' /tmp/list.txt | xargs git rm -q --cached --ignore-unmatch
+            git add uploads/reels_uploaded.json
             git commit -qm "Shorts and reels upload record [publish-reels]" || true
             git pull -q --rebase && git push -q && break; sleep 5
           done
