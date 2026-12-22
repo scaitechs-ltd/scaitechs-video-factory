@@ -326,7 +326,7 @@ def mk23():
         N=[(673,252),(625.5,267),(673,288.5),(625.5,304)]; c.line(N,WHITE,9.5); [c.circ(x,y,7.9,'#1aa2e8') for x,y in hx]; [c.circ(x,y,10.86,'#1aa2e8') for x,y in N]   # official logo v3: ten blue dots
         w=c.T('SCAI',761,277,100.5,WHITE,'Bold',tr=-.022); c.T('TECHS',1331,277,100.5,'#139fe1','Bold','r',tr=-.022)
         c.T('SCAITECHS Academy',960,428,53,'#cddcff','SemiBold','c',tr=0); c.R(960,482,200,5,2,'#189edf')
-        c.T('Flavio Negri',960,567,76,WHITE,'Bold','c'); c.T('Director y Chief Architect, SCAITECHS LTD',960,643,41,'#cddcff','Medium','c'); c.T('info@scaitechs.com   ·   +44 (0)20 4577 0568',960,721,45,Y2,'Bold','c',tr=0)
+        c.T('Flavio Negri',960,567,76,WHITE,'Bold','c'); c.T('Director and Chief Architect, SCAITECHS LTD',960,643,41,'#cddcff','Medium','c'); c.T('info@scaitechs.com   ·   +44 (0)20 4577 0568',960,721,45,Y2,'Bold','c',tr=0)
         for i,s in enumerate(("Las presentadoras que aparecen son personajes generados con inteligencia artificial. No se basan en personas reales ni guardan relación con ellas,","y cualquier parecido es involuntario. La voz es sintética.","Contenido meramente informativo y de carácter general. SCAITECHS LTD no asume ninguna responsabilidad por posibles errores","en este contenido ni por el uso que se haga de él.")):
             c.T(s,960,868+i*37+(8 if i>1 else 0),23,'#a9b6d3','Medium','c',maxw=1740)
     return f
