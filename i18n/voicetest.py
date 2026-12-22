@@ -51,7 +51,7 @@ for (l,v,m),f,_ in R:
         with torch.no_grad(): z=M(P(y[i:i+16000*15],sampling_rate=16000,return_tensors='pt').input_values).logits
         ph+=P.batch_decode(z.argmax(-1))[0]
     s=nz(ph); sc={k:round(1-best(nz(say.T[k][0]),s)/len(nz(say.T[k][0])),2) for k in Q}
-    seg,_=WM.transcribe(f,language=l); tx=' '.join(x.text.strip() for x in seg)
+    seg,_=WM.transcribe(y.astype(np.float32),language=l); tx=' '.join(x.text.strip() for x in seg)
     f0,_,_=librosa.pyin(y,fmin=70,fmax=450,sr=16000); f0=f0[~np.isnan(f0)]; st=12*np.log2(f0/np.median(f0))
     heard=[k for k in Q if re.sub(r'\W','',k).lower() in re.sub(r'\W','',tx).lower()]
     r=dict(lang=l,voice=v,mode=m,terms=round(float(np.mean(list(sc.values()))),3),heard=f'{len(heard)}/{len(Q)}',melody=round(float(np.std(st)),2),wpm=round(len(TX[l].split())/(len(y)/16000/60)),low={k:x for k,x in sc.items() if x<.7},text=tx); rows.append(r); print(json.dumps({k:r[k] for k in r if k!='text'},ensure_ascii=False),flush=True)
