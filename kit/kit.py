@@ -23,6 +23,7 @@ def sentences(key):
                 for x in re.split(r'(?<=[.!?])\s+(?=[A-Z0-9“"\'])',shown):
                     if not x: continue
                     k+=1; out.append((f'p{n}s{k}','CHALLENGER' if 'Thomas' in v else 'PRESENTER',x,x,n))
+    for i,q in json.load(open(f'{H}/extra.json')).get(key,{}).items(): out.append((i,'PRESENTER',q['text'],q['text'],int(re.match(r'p(\d+)',i)[1])))
     return out
 
 def words(text): return [w for w in text.split() if nz(w)]
