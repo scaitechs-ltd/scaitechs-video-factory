@@ -13,9 +13,9 @@ jobs:
     strategy: { fail-fast: false, matrix: { lane: [0, 1] } }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: "longform\n.github/actions" }
-      - uses: ./.github/actions/fast-ffmpeg
+        with: { sparse-checkout: longform }
       - run: |
+          sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null
           pip install -q requests --break-system-packages
       - env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", LANE: "${{ matrix.lane }}" }
         run: |
