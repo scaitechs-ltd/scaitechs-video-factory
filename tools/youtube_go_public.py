@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Flavio's OK -> the SAME Unlisted YouTube preview goes public (v1.0, 22 Dec 2026). No second upload, never deletes.
+"""Flavio's OK -> the SAME Unlisted YouTube preview goes public (v1.1, 22 Dec 2026). No second upload, never deletes.
 
-Publish order (Flavio, 21-22 Dec 2026): scaitechs.com first, then LinkedIn, then YouTube public. So this runs either
-  * from .github/workflows/youtube_go_public.yml, after a LinkedIn run Flavio started himself (posting run, not a dry
-    run), or when Flavio starts it by hand;  or
-  * inside approve_publish.yml right after the website upload, ONLY when the repository variable
-    YT_PUBLIC_ON_APPROVAL is 'true' (off by default: then LinkedIn would come after YouTube).
+v1.1 (Flavio, 22 Dec 2026 02:43 CET): YouTube does NOT wait for LinkedIn. Default order: scaitechs.com, then YouTube
+public straight away in the same approval run (approve_publish.yml; opt-out: repository variable
+YT_PUBLIC_ON_APPROVAL = false). LinkedIn is a later, separate step: tools/linkedin_queue_v4.py lists each published
+item in status/linkedin_queue.json for a LinkedIn poster; nothing here posts to LinkedIn.
+Also runs from .github/workflows/youtube_go_public.yml when Flavio starts it by hand (catch-up for held items).
+Playlists: EVO -> "MRI Evolution", SUP -> "Support and Hypercare" (no playlist in the v4 cards). A playlist that does not
+exist yet is created Unlisted and switched public only once its first video is public.
 
 Items: every item of status/approvals.json (or of one run's change file) in state "published" that is not yet public
 on YouTube (uploads/uploaded.json). Reels (40-60 s) are skipped: they have their own rule. For each item:
@@ -26,7 +28,7 @@ on YouTube (uploads/uploaded.json). Reels (40-60 s) are skipped: they have their
                                                        (CHANGES.json = approve_publish.py change file; default: approvals)
   youtube_go_public.py --apply OUT.json                merge OUT.json into uploads/uploaded.json, status/approvals.json
                                                        and the private preview state (repeatable after a rebase)
-AFTER_LINKEDIN=true: only items put on the website before the newest LinkedIn post (status/linkedin_posted.json "last").
+AFTER_LINKEDIN=true (optional, off by default): only items put on the website before the newest LinkedIn post (status/linkedin_posted.json "last").
 env: YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN; GITHUB_TOKEN + GITHUB_REPOSITORY (captions from the artifact).
 Quota: about 700 units per video (captions 400, search ~2 per 50 uploads).
 """
@@ -44,6 +46,8 @@ V4 = os.path.join(ROOT, "data", "v4_articles.json")
 MEDIA = os.environ.get("APPROVED_MEDIA", "/tmp/approved_media")
 SITE = "https://www.scaitechs.com"
 # remade episodes whose older uploads have another code (G3 must still find them)
+# series without a playlist in data/v4_articles.json (Flavio, 22 Dec 2026)
+SERIES_PLAYLIST = {"EVO": "MRI Evolution", "SUP": "Support and Hypercare"}
 OLD_CODES = {"INT_Ep02": "Episode02", "INT_Ep03": "Episode03", "INT_Ep04": "Episode04", "INT_Ep05": "Episode05",
              "INT_Ep00": "Episode00", "INT_Video01": "Video01"}
 
@@ -122,8 +126,9 @@ def v4_description(base):
         return "", ""
     who = {"Ada": "Ada", "Mark": "Mark", "Mei": "Mei"}.get(c.get("presenter"), "")
     lines = [c["en"], "", f"Read the full article: {SITE}{c['article']}", f"All videos: {SITE}/videos", ""]
-    if c.get("playlist"):
-        lines += [f"Playlist: {c['playlist']}, on the SCAITECHS LTD channel.", ""]
+    pl = c.get("playlist") or series_playlist(base)
+    if pl:
+        lines += [f"Playlist: {pl}, on the SCAITECHS LTD channel.", ""]
     lines += [(f"Presented by {who}, an AI-generated presenter. " if who else "Presenters are AI-generated. ")
               + "Written by Flavio Negri, SCAITECHS LTD."]
     if c.get("mri"):
@@ -132,7 +137,42 @@ def v4_description(base):
               "Disclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for "
               "errors in calculations, information or advice in this video or the article. Check every step against your "
               "own release, licences and vendor documentation."]
-    return "\n".join(lines), c.get("playlist", "")
+    return "\n".join(lines), pl
+
+
+def series_playlist(base):
+    return SERIES_PLAYLIST.get(base.split("_")[0], "")
+
+
+def playlist_find_or_create(title, state):
+    """(playlist id, privacy). A missing playlist is created Unlisted; it goes public with its first public video."""
+    cache = state.setdefault("playlists", {})
+    page = None
+    while True:
+        r = yu.check(requests.get(f"{yu.YT}/playlists", headers=ym._h(), timeout=60,
+                                  params={"part": "snippet,status", "mine": "true", "maxResults": 50,
+                                          **({"pageToken": page} if page else {})}), "List playlists").json()
+        for p in r.get("items", []):
+            if p["id"] == cache.get(title) or p["snippet"]["title"].strip().lower() == title.strip().lower():
+                cache[title] = p["id"]
+                return p["id"], p.get("status", {}).get("privacyStatus", "")
+        page = r.get("nextPageToken")
+        if not page:
+            break
+    r = yu.check(requests.post(f"{yu.YT}/playlists", params={"part": "snippet,status"}, headers=ym._h(), timeout=60,
+                               json={"snippet": {"title": title, "defaultLanguage": "en-GB",
+                                                 "description": f"{title}, a SCAITECHS LTD series."},
+                                     "status": {"privacyStatus": "unlisted"}}), "Create playlist").json()
+    print(f"Created playlist '{title}' (Unlisted until its first video is public)")
+    cache[title] = r["id"]
+    return r["id"], "unlisted"
+
+
+def playlist_public(pid, title):
+    yu.check(requests.put(f"{yu.YT}/playlists", params={"part": "snippet,status"}, headers=ym._h(), timeout=60,
+                          json={"id": pid, "snippet": {"title": title, "defaultLanguage": "en-GB",
+                                                       "description": f"{title}, a SCAITECHS LTD series."},
+                                "status": {"privacyStatus": "public"}}), "Playlist public")
 
 
 def captions(name, rec):
@@ -172,9 +212,10 @@ def go(item, rec, prev, uploaded, out):
     ep = yu.split_name(name)[0]
     if rec.get("content") == "v4" and not short:
         desc, pl = v4_description(ep)
+        pl = pl or series_playlist(ep)
     else:
         desc = yu.description_for(folder, ep)
-        pl = yu.playlist_from(desc)
+        pl = yu.playlist_from(desc) or series_playlist(ep)
     if not desc:
         return "yt-held", "no YouTube description (data/v4_articles.json or episodes/<folder>/youtube_description.txt)"
     title = rec.get("title") or ep_meta(item).get("title") or name
@@ -186,10 +227,13 @@ def go(item, rec, prev, uploaded, out):
             ym.replace_captions(vid, yu.captions_for(name, folder, os.path.dirname(srt)))
             caps = True
     state = load(yu.STATE, {})
-    if pl:
-        yu.add_to_playlist(ym.token(), yu.playlist_id(ym.token(), pl, state, "public"), vid)
+    pid, pl_priv = playlist_find_or_create(pl, state) if pl else ("", "")
+    if pid:
+        yu.add_to_playlist(ym.token(), pid, vid)
     if not ym.set_privacy(vid, "public"):
         return "yt-failed", "YouTube did not confirm public"
+    if pid and pl_priv != "public":  # first public video of this playlist -> the playlist goes public too
+        playlist_public(pid, pl)
     out["uploaded"][key] = {"video_id": vid, "url": f"https://youtu.be/{vid}", "title": title, "public_at": yu.NOW(),
                             "privacy_now": "public", "captions": caps, "playlist": pl, "found_by": how,
                             "source_run": str(rec.get("artifact", {}).get("run_id", "")), "approved_by": "Flavio"}

@@ -13,6 +13,9 @@ v1.1 (22 Dec 2026), the v4 remake:
     must match episodes/<item>/episode.json. For v4 the render gate replaces the old pronunciation gate (the repo audio
     is the old narration). No v4 artifact -> the v1.0 path below (azure_narrate_all.yml previews), unchanged.
   * records carry "content": "v4", the MP4 byte size and the SRT copy for the YouTube step (tools/youtube_go_public.py).
+v1.2 (22 Dec 2026, Flavio 02:43 CET): YouTube does not wait for LinkedIn. approve_publish.yml switches the same Unlisted
+preview public right after the website by default (opt-out: variable YT_PUBLIC_ON_APPROVAL = false); LinkedIn is only
+queued (status/linkedin_queue.json, tools/linkedin_queue_v4.py) for a later poster. Nothing here posts to LinkedIn.
 
 Flavio reviews each preview of the Azure narration run (.github/workflows/azure_narrate_all.yml) and replies OK.
 The orchestrator then appends ONE line to .github/triggers/approved.txt: the item exactly as in
@@ -465,7 +468,7 @@ def do_apply(src):
             e.update({"title": r.get("title") or t or e.get("title", ""), "folder": folder or r.get("folder") or e.get("folder", ""),
                       "review": "GREEN (manual)", "website_storage": r["url"], "youtube": e.get("youtube", ""),
                       "pronunciation": "render gate (v4 gate.json)" if r.get("content") == "v4" else listen.get(n, {}).get("gate", "not run"),
-                      "next": "on the website (approved by Flavio); next LinkedIn (Flavio runs it), then YouTube public"})
+                      "next": "on the website (approved by Flavio); YouTube public in the same run; LinkedIn later (status/linkedin_queue.json)"})
             if r.get("content"):
                 e["content"] = r["content"]
             eps[n] = e

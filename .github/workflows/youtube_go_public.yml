@@ -1,21 +1,18 @@
-name: YouTube - approved previews go public (after LinkedIn)
+name: YouTube - approved previews go public (catch-up, by hand)
 
-# v1.0, 22 Dec 2026. Publish order (Flavio): scaitechs.com -> LinkedIn -> YouTube public.
-# Runs when a LinkedIn run that Flavio started himself (linkedin.yml, workflow_dispatch) has finished successfully,
-# or when Flavio starts it by hand. For every item of status/approvals.json that is on the website and whose LinkedIn
-# announcement has gone out (status/linkedin_posted.json), the SAME Unlisted preview (same MP4 byte size) gets its final
-# title, description, captions and playlist and is switched to public; older versions -> Unlisted + "NEW VERSION" link.
-# tools/youtube_go_public.py has the details. Never uploads, never deletes. Off switch: repository variable
-# YT_PUBLIC_AFTER_LINKEDIN = false.
+# v1.1, 22 Dec 2026 (Flavio, 02:43 CET): YouTube does NOT wait for LinkedIn. The approval job (approve_publish.yml)
+# switches each approved preview public right after the website, by default (opt-out: repository variable
+# YT_PUBLIC_ON_APPROVAL = false). This workflow is the catch-up Flavio starts by hand: for every item of
+# status/approvals.json that is on the website and not yet public on YouTube, the SAME Unlisted preview (same MP4 byte
+# size) gets its final title, description, captions and playlist and is switched to public; older versions ->
+# Unlisted + "NEW VERSION" link. tools/youtube_go_public.py has the details. Never uploads, never deletes.
+# It also refreshes status/linkedin_queue.json (YouTube links for the later LinkedIn posts); it never posts to LinkedIn.
 on:
-  workflow_run:
-    workflows: ["LinkedIn (free, replaces Zapier LinkedIn Queue and Video Announcer)"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       require_linkedin:
-        description: "true = only items already announced on LinkedIn; false = every approved item on the website"
-        default: "true"
+        description: "true = only items already announced on LinkedIn (old order); false = every approved item on the website"
+        default: "false"
 
 permissions:
   contents: write
@@ -27,9 +24,6 @@ concurrency:
 
 jobs:
   go-public:
-    if: >-
-      vars.YT_PUBLIC_AFTER_LINKEDIN != 'false' && (github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_dispatch'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -52,7 +46,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          AFTER_LINKEDIN: ${{ github.event.inputs.require_linkedin || 'true' }}
+          AFTER_LINKEDIN: ${{ github.event.inputs.require_linkedin || 'false' }}
         run: |
           [ -n "$YT_REFRESH_TOKEN" ] || { echo "::error::YouTube secrets are not set"; exit 1; }
           python3 tools/youtube_go_public.py --run /tmp/yt_changes.json
@@ -64,7 +58,8 @@ jobs:
           git config user.email "video-factory@users.noreply.github.com"
           record() {
             python3 tools/youtube_go_public.py --apply /tmp/yt_changes.json
-            git add uploads/uploaded.json status/approvals.json
+            python3 tools/linkedin_queue_v4.py   # LinkedIn later: queue only, never posts
+            git add uploads/uploaded.json status/approvals.json status/linkedin_queue.json
             git diff --cached --quiet || git commit -qm "YouTube: approved previews public [yt-public]"
           }
           record
