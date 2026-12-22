@@ -21,7 +21,7 @@ def gemini():
             print("GEMINI OK",m,flush=True);return save()
         except urllib.error.HTTPError as e:print("GEMINI",m,e.code,re.sub(r"\s+"," ",e.read().decode())[:500],flush=True)
         except Exception as e:print("GEMINI",m,repr(e)[:200],flush=True)
-gemini()
+if os.environ.get('USE_GEMINI'):gemini()
 def azure(wav,ref,lang):
     k,rg=os.environ["AZURE_SPEECH_KEY"],os.environ["AZURE_SPEECH_REGION"]
     h=base64.b64encode(json.dumps({"ReferenceText":ref,"GradingSystem":"HundredMark","Granularity":"Phoneme","Dimension":"Comprehensive","EnableMiscue":"True"}).encode()).decode()
@@ -36,9 +36,11 @@ norm=lambda s:re.sub(r"[^a-z0-9 ]"," ",unicodedata.normalize("NFD",s.lower().rep
 from faster_whisper import WhisperModel
 W=WhisperModel("large-v3",device="cpu",compute_type="int8",cpu_threads=4)
 A=norm(TEXT)
+import numpy as np
+def pcm(f):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ar','16000','-ac','1','-'],check=True,capture_output=True).stdout,dtype=np.float32)
 TERMS={"sky tex academy":"Skytex Academy","cafm":"caff em","eam":"E A M","ibm maximo":"IBM Maximo","maximo application suite":"Maximo Application Suite","mri evolution":"MRI Evolution","asset":"asset","dashboard":"dashboard","workflow":"workflow","sql server":"SQL Server","oracle":"Oracle","db2":"D B two","analytics":"analytics","power bi":"Power BI","microsoft fabric":"Microsoft Fabric","azure data factory":"Azure Data Factory","birt":"Burt","cognos":"Cognos"}
 for t in takes:
-    n=N(t);seg,_=W.transcribe(t,language="it",beam_size=5,word_timestamps=True,condition_on_previous_text=False)
+    n=N(t);seg,_=W.transcribe(pcm(t),language="it",beam_size=5,word_timestamps=True,condition_on_previous_text=False)
     ws=[w for s in seg for w in s.words];own=[];H=[]
     for i,w in enumerate(ws):
         for x in norm(w.word):H.append(x);own.append(i)
@@ -64,7 +66,7 @@ for t in takes:
             if A[q:q+len(tt)]==tt and q in m and q+len(tt)-1 in m:
                 a,b=at(q,0),at(q+len(tt)-1,1);s=max(0,ws[a].start-.12);e=ws[b].end+.15
                 ff("-i",t,"-ss",s,"-to",e,"-af","adelay=300,apad=pad_dur=0.4","-ar",16000,"-ac",1,"/tmp/t.wav")
-                sg,_=W.transcribe("/tmp/t.wav",language="en",beam_size=5,condition_on_previous_text=False);sg=list(sg)
+                sg,_=W.transcribe(pcm("/tmp/t.wav"),language="en",beam_size=5,condition_on_previous_text=False);sg=list(sg)
                 z=azure("/tmp/t.wav",ref,"en-GB");r["terms"].append({"term":term,"whisper_en":" ".join(x.text.strip() for x in sg),"azure_en":z.get("acc"),"azure_heard":z.get("heard",z.get("err")),"weak":z.get("weak")})
     print("TERMS",n,[(x["term"],x["whisper_en"],x["azure_en"],x["azure_heard"]) for x in r["terms"]],flush=True);save()
 # raw phonemes: what was really said, with no language model tidying it up
