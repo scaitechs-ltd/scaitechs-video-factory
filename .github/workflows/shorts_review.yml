@@ -47,6 +47,11 @@ jobs:
             if [ ! -d audio/$k ]; then
               id=$(python3 -c "import json;print(json.load(open('audio_version.json'))['$k'])")
               mkdir -p audio/$k; gh api "repos/${{ github.repository }}/actions/artifacts/$id/zip" > a.zip; unzip -q -j -o a.zip -d audio/$k; rm a.zip
+              python3 - $k <<'P'
+          import json,sys,urllib.request as u
+          k=sys.argv[1]
+          for n,i in json.load(open('patch_map.json')).get(k,{}).items(): open(f'audio/{k}/patch_part{n}.mp3','wb').write(u.urlopen(f'https://raw.githubusercontent.com/scaitechs-ltd/scaitechs-video-factory/long-videos-v5/longform/ep/{k}/patch/{i}.mp3').read())
+          P
             fi
             ../v/bin/python review.py "$n" || echo "$n failed"
           done
