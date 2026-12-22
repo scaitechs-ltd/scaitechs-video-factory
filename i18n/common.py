@@ -21,6 +21,7 @@ def units(key):
         for spk,paras,sect in p['blocks']:
             for i,x in enumerate(paras):
                 x=v4.clean(x)
+                for o,n in fx: x=x.replace(v4.clean(o),v4.clean(n))
                 k+=1; t=norm(x); U.append(dict(id=f"p{p['n']}_{k:02d}",part=p['n'],spk='C' if spk=='CHALLENGER' else 'P',sect=bool(sect and i==0),en=t,h=hashlib.sha1(t.encode()).hexdigest()[:10]))
     if not pres:
         n=[b[0] for p in parts for b in p['blocks'] if b[0] in v4.PRESENTERS]; pres=max(set(n),key=n.count) if n else 'ADA'
