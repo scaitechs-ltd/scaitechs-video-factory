@@ -14,12 +14,13 @@ One table, first column = kind of row:
   JOB    Label=workflow         Done=running Total=queued  Link
   FAIL   Label=workflow         Note=when it failed     Link      (newest finished run of that job failed)
   EVENT  Label=item             Group=type              Note=time  Link     (published since 22 December)
+  PAGES  Key=language           Note=translated pages confirmed on the website (memory for the next run)
   HIST   Label=time             A=films B=shorts C=reels D=articles E=scripts translated, all counted as finished or live
 
 Totals that are decisions, not evidence, are in status/board_targets.json.
 usage: python3 tools/live_board.py OUT_DIR     env: GH_TOKEN, GITHUB_REPOSITORY
 """
-import csv, datetime, io, json, os, re, subprocess, sys, time, urllib.request
+import concurrent.futures, csv, datetime, io, json, os, random, re, subprocess, sys, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.environ.get("GITHUB_REPOSITORY", "scaitechs-ltd/scaitechs-video-factory")
@@ -106,7 +107,45 @@ def site_articles():
         m = re.fullmatch(re.escape(SITE) + r"/(?:(it|es|fr)/)?((?:insights|guides|tips)-[^/]+)/?", loc.strip())
         if m and day[:10] >= SINCE:
             out[m.group(1) or "en"].add(m.group(2))
+    # The site map leaves out translations that replaced an older page, so those pages are opened and checked. A page
+    # confirmed earlier is remembered (PAGES rows) and checked again in turns, so the website gets few requests.
+    before = {r["Key"]: set(r["Note"].split()) for r in previous() if r["Kind"] == "PAGES"}
+
+    def new_look(job):
+        lang, slug = job
+        try:
+            q = urllib.request.Request(f"{SITE}/{lang}/{slug}/", headers={"User-Agent": "scaitechs-live-board"})
+            h = urllib.request.urlopen(q, timeout=20).read().decode("utf-8", "replace")
+            return "/a3.css" in h and not re.search(r'name="robots"[^>]*noindex', h)
+        except urllib.error.HTTPError:
+            return False
+        except Exception:
+            return None   # not reachable just now: keep what was known
+    jobs = []
+    for lang in LANGS:
+        known = (before.get(lang, set()) & out["en"]) - out[lang]
+        again = set(random.sample(sorted(known), min(10, len(known))))
+        jobs += [(lang, x) for x in sorted((out["en"] - out[lang] - known) | again)]
+        out[lang] |= known
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        for (lang, x), good in zip(jobs, pool.map(new_look, jobs)):
+            if good is not None:
+                (out[lang].add if good else out[lang].discard)(x)
     return out
+
+
+_prev = None
+
+
+def previous():
+    """Rows of the last published board (empty the first time)."""
+    global _prev
+    if _prev is None:
+        try:
+            _prev = list(csv.DictReader(io.StringIO(urllib.request.urlopen(f"{RAW}?t={int(time.time())}", timeout=20).read().decode())))
+        except Exception:
+            _prev = []
+    return _prev
 
 
 def runs():
@@ -126,10 +165,7 @@ def runs():
 
 
 def history(now, vals):
-    try:
-        old = [r for r in csv.DictReader(io.StringIO(urllib.request.urlopen(f"{RAW}?t={int(time.time())}", timeout=20).read().decode())) if r["Kind"] == "HIST"]
-    except Exception:
-        old = []
+    old = [r for r in previous() if r["Kind"] == "HIST"]
     keep = [r for r in old if r["Label"][:16] < now[:16]][-95:]
     while keep and (datetime.datetime.fromisoformat(now[:-1]) - datetime.datetime.fromisoformat(keep[-1]["Label"][:-1])).total_seconds() < 1500 and len(keep) > 1:
         keep.pop()   # about one point every half hour; the newest point is always the present
@@ -181,7 +217,7 @@ def main(out_dir):
     art = site_articles()
     for lang, label in (("en", "English"), *LANGS.items()):
         gauge(f"art_{lang}", label, "articles", None if art is None else len(art[lang]), max(target["articles"], len(art[lang]) if art else 0),
-              "Articles, guides and tips in the new look on scaitechs.com, counted from the live site map.")
+              "Articles, guides and tips in the new look on scaitechs.com, read from the website itself. Pages showing 'being updated' are not counted.")
     gauge("voice", "Voice recorded", "films", n["voice"], T, "Topics with a version 4 recording kept by the factory.")
     gauge("storyboard", "Storyboard ready", "films", n["storyboard"], T, "Topics with a storyboard in the approved look.")
     gauge("picture", "Pictures drawn", "films", n["picture"], T, "Topics whose moving pictures have been drawn at least once; a corrected sentence can require drawing again.")
@@ -212,7 +248,8 @@ def main(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "board.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, COLS, restval=""); w.writeheader(); w.writerow(meta)
-        for part in (rows, topic, jobs, fails, events, hist):
+        pages = [{"Kind": "PAGES", "Key": l, "Note": " ".join(sorted(art[l]))} for l in LANGS] if art else []
+        for part in (rows, topic, jobs, fails, events, hist, pages):
             w.writerows(part)
     print(now, {r["Key"]: f"{r['Done']}/{r['Total']}" for r in rows}, "| jobs", len(jobs), "| failed", len(fails), "| events", len(events), "|", meta["Note"] or "all sources read")
 
