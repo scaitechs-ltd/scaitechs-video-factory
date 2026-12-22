@@ -1,0 +1,29 @@
+name: Italian voices, English terms v9 (Mei)
+on:
+  push:
+    branches: [academy-voice-it-v1]
+    paths: ["academy/voice_mei_terms_it_v9/**"]
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null || true
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q faster-whisper soundfile numpy transformers huggingface_hub
+          git fetch -q origin academy-audio:refs/remotes/origin/academy-audio && mkdir -p in out && git archive origin/academy-audio reviewed_it_v7 | tar x -C in --strip-components=1
+      - env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 -u academy/voice_mei_terms_it_v9/check.py
+      - if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          mkdir -p /tmp/o && cp out/* /tmp/o/
+          git checkout -f -B academy-audio origin/academy-audio
+          mkdir -p reviewed_it_v9 && cp /tmp/o/* reviewed_it_v9/ && git add reviewed_it_v9 && git commit -qm "Mei term checks v9"
+          for i in 1 2 3 4 5; do git push origin HEAD:academy-audio && break; git pull --rebase origin academy-audio; sleep 3; done
