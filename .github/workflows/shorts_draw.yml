@@ -1,0 +1,43 @@
+name: Shorts drawing (silent, nothing published)
+on:
+  push:
+    branches: [shorts-render]
+    paths: ["kit/run.txt"]
+permissions:
+  contents: read
+concurrency:
+  group: shorts-draw-${{ github.run_id }}
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      names: ${{ steps.l.outputs.names }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "names=$(cat kit/jobs.json)" >> "$GITHUB_OUTPUT"
+  draw:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        names: ${{ fromJSON(needs.list.outputs.names) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m venv v && v/bin/pip -q install playwright==1.63.0 imageio-ffmpeg==0.6.0
+      - env:
+          NAMES: ${{ matrix.names }}
+        run: |
+          cd kit
+          for n in $NAMES; do ../v/bin/python render.py "$n" public; done
+          tar cf ../seg.tar seg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seg-${{ strategy.job-index }}
+          path: seg.tar
+          retention-days: 3
+          compression-level: 0
