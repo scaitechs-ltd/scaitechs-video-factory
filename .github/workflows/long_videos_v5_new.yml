@@ -58,7 +58,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           python longform/finish.py "$KEY" "$RUNNER_TEMP/pic/$KEY.mp4" "$RUNNER_TEMP/s.m4a" "$RUNNER_TEMP/out" || echo "::warning::the review ended early"
-          rm -f "$RUNNER_TEMP/out/small.mp4"; f=$(ls "$RUNNER_TEMP"/out/*.mp4 | head -1)
+          rm -f "$RUNNER_TEMP/out/small.mp4"; f=$(ls "$RUNNER_TEMP"/out/*.mp4 | head -1); test -n "$f"
           ffmpeg -v error -y -i "$f" -vf "fps=1/6,scale=480:-2,tile=6x6" -q:v 4 "$RUNNER_TEMP/out/look_%02d.jpg" || true
         env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
       - uses: actions/upload-artifact@v4
