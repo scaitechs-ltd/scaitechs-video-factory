@@ -30,7 +30,7 @@ This is a real rewrite, not a polish. Version-1 reuse was measured against the a
 6. **Repeated photos.** 8 filler photo scenes in 6 episodes reused the same stock query and caption within one video. In Ep09 the same disk-platter shot appeared 4 lines apart. Each now has its own caption, query and fallback (`_tools/dedupe_photos.py`).
 
 ## Confidentiality
-- **Water-utility examples removed.** The sector matches one of the owner's current Maximo Application Suite engagements (from memory), and v1's "Harbourline Water" was already on the banned list. Ep01 is now a port operator, Ep02 a regional bus company, and Ep07 a regional bus operator (narration, B-roll query, article worked example; "plant" interfaces changed to "depot"). Rail, hospital, transport, fleet, manufacturer and property examples carry no identifying combination.
+- **Water-utility examples removed.** Removed under the sector-resemblance rule. Ep01 is now a port operator, Ep02 a regional bus company, and Ep07 a regional bus operator (narration, B-roll query, article worked example; "plant" interfaces changed to "depot"). Rail, hospital, transport, fleet, manufacturer and property examples carry no identifying combination.
 - No client, colleague or contract names. "Flavio" appears only in article bylines. No episode numbers in public text.
 
 ## Runtime, order and visuals (after fixes)

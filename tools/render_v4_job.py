@@ -182,6 +182,9 @@ def install_media(media_dir, key):
     if media_dir and os.path.exists(src):
         for r in csv.DictReader(open(src, encoding="utf-8")):
             if r.get("status") != "matched" or not r.get("file"): continue
+            # publishing rule (22 Dec 2026): only photos that passed the AI face/logo/relevance check; an unchecked or
+            # rejected row falls back to the drawn illustration
+            if "ai_checked" in r and (r.get("ai_checked") != "yes" or str(r.get("face")) == "True" or str(r.get("logo")) == "True"): continue
             f = os.path.join(media_dir, r["file"])
             if not os.path.exists(f): continue
             dst = os.path.join(mdir, "v4", os.path.basename(f)); os.makedirs(os.path.dirname(dst), exist_ok=True)
