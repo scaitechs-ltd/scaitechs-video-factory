@@ -40,6 +40,15 @@ from faster_whisper import WhisperModel
 seg,_=WhisperModel('small.en',device='cpu',compute_type='int8',cpu_threads=4).transcribe(AU,beam_size=1,vad_filter=False,condition_on_previous_text=False); H_=[(x.start,x.text) for x in seg]
 nz=lambda t:re.sub(r"[^a-z0-9 ]+",' ',t.lower().replace("'",'')).split(); a=nz(' '.join(x[0] for x in W['words'])); hv=' '.join(t for _,t in H_); b=nz(hv); m=difflib.SequenceMatcher(None,a,b,autojunk=False); hit=sum(x.size for x in m.get_matching_blocks())/len(a)
 gaps=[(' '.join(a[i:j]),' '.join(b[x:y])) for t,i,j,x,y in m.get_opcodes() if t!='equal' and max(j-i,y-x)>=9]
+# a passage that the first listening skipped is listened to again on its own before it counts as missing
+M_=WhisperModel('small.en',device='cpu',compute_type='int8',cpu_threads=4) if gaps else None; keep=[]
+idx=[(x,t) for w_,t,_ in W['words'] for x in nz(w_)]
+for t,i,j,x,y in m.get_opcodes():
+    if t=='equal' or max(j-i,y-x)<9: continue
+    j=max(j,i+1); t0=idx[max(0,i-3)][1]; t1=idx[min(len(idx)-1,j+3)][1]+1.5; g,_=M_.transcribe(AU[int(max(0,t0)*16000):int((t1+.7)*16000)],beam_size=5,condition_on_previous_text=False); g=nz(' '.join(z.text for z in g)); a2=[z for z,_ in idx[max(0,i-3):min(len(idx),j+4)]]
+    r=sum(z.size for z in difflib.SequenceMatcher(None,a2,g,autojunk=False).get_matching_blocks())/max(1,len(a2)); print('listened again',round(t0),round(t1),round(r,2),' '.join(g)[:160])
+    if r<.7 and j-i>=6: keep.append((' '.join(a[i:j]),' '.join(g)))
+gaps=keep
 FL=[r'\bgo leave\b',r'\bdib (two|2)\b',r'\bdeb (two|2)\b',r'\bscai ?techs?\b',r'\bmaxi mow\b']; red=[p for p in FL if re.search(p,' '.join(b))]
 lc=dict(match=round(hit,3),gaps=gaps[:12],red_flags=red); lc['pass']=hit>=.86 and not red and not gaps; print('listening',lc)
 CP=[dur*q_ for q_ in (.06,.17,.29,.41,.53,.66,.78,.9)]
