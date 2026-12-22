@@ -1,0 +1,44 @@
+# Records the reviewed Italian, Spanish and French scripts (Azure), checks every paragraph by listening, re-records failures.
+# Hard stop: i18n/budget.json holds the agreed ceiling for the whole job; nothing is recorded beyond it. Nothing is published.
+name: Languages, narration (nothing published)
+on:
+  push:
+    branches: [i18n-v1]
+    paths: [i18n/narrate_queue.json]
+permissions: { contents: write }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.p.outputs.m }}", n: "${{ steps.p.outputs.n }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res }
+      - id: p
+        run: python3 i18n/plan_narrate.py >> "$GITHUB_OUTPUT"
+  say:
+    needs: plan
+    if: needs.plan.outputs.n != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: { fail-fast: false, max-parallel: 12, matrix: { x: "${{ fromJSON(needs.plan.outputs.m) }}" } }
+    env: { KEY: "${{ matrix.x.key }}", LG: "${{ matrix.x.lang }}", BUDGET: "${{ matrix.x.budget }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q faster-whisper soundfile numpy
+          cd i18n && python3 -u narrate.py "../res/texts/$KEY.json" /tmp/out --budget "$BUDGET" --lang "$LG"
+        env: { AZURE_SPEECH_KEY: "${{ secrets.AZURE_SPEECH_KEY }}", AZURE_SPEECH_REGION: "${{ secrets.AZURE_SPEECH_REGION }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: "voice-${{ matrix.x.lang }}-${{ matrix.x.key }}", path: /tmp/out, retention-days: 60 }
+      - run: |
+          cd res; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          mkdir -p voice/$LG; cp /tmp/out/*.json voice/$LG/; python3 - <<P
+          import json; f='voice/$LG/${KEY}_$LG.json'; d=json.load(open(f)); d['artifact_run']=$GITHUB_RUN_ID; json.dump(d,open(f,'w'),ensure_ascii=False,indent=1)
+          P
+          git add voice; git commit -qm "voice $KEY $LG"
+          for i in $(seq 1 15); do git push -q origin HEAD:i18n-results && exit 0; git pull -q --rebase origin i18n-results; sleep $((RANDOM%6+1)); done; exit 1

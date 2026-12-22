@@ -6,8 +6,10 @@ import os,sys,json,re,time,unicodedata,subprocess,argparse,urllib.request,urllib
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np,soundfile as sf
 import say
-a=argparse.ArgumentParser(); a.add_argument('text'); a.add_argument('out'); a.add_argument('--budget',type=int,required=True); a=a.parse_args()
-D=json.load(open(a.text)); L=D['lang']; C=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/cast.json'))[L]; os.makedirs(a.out+'/p',exist_ok=True)
+a=argparse.ArgumentParser(); a.add_argument('text'); a.add_argument('out'); a.add_argument('--budget',type=int,required=True); a.add_argument('--lang',required=True); a=a.parse_args()
+D=json.load(open(a.text)); L=a.lang
+for u in D['units']: u['tr']=u['t'][L]; u['faults']=[f for i,l,f in D.get('faults',[]) if i==u['id'] and l==L]
+C=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/cast.json'))[L]; os.makedirs(a.out+'/p',exist_ok=True)
 K,G=os.environ['AZURE_SPEECH_KEY'],os.environ['AZURE_SPEECH_REGION']; SR=48000; sent=0
 if any(u.get('faults') for u in D['units']): print('WARNING text faults still open:',[u['id'] for u in D['units'] if u.get('faults')])
 bad=[u for u in D['units'] if re.search('flavio',u['tr'],re.I)]
