@@ -13,7 +13,7 @@ jobs:
     outputs: { m: "${{ steps.p.outputs.m }}", n: "${{ steps.p.outputs.n }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: i18n }
+        with: { sparse-checkout: "i18n\n.github/actions" }
       - uses: actions/checkout@v4
         with: { ref: i18n-results, path: res }
       - id: p
@@ -27,12 +27,12 @@ jobs:
     env: { KEY: "${{ matrix.x.key }}", LG: "${{ matrix.x.lang }}", BUDGET: "${{ matrix.x.budget }}", TEXT: "${{ matrix.x.text }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: i18n }
+        with: { sparse-checkout: "i18n\n.github/actions" }
       - uses: actions/checkout@v4
         with: { ref: i18n-results, path: res }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - uses: scaitechs-ltd/scaitechs-video-factory/.github/actions/fast-ffmpeg@main
+      - uses: ./.github/actions/fast-ffmpeg
       - run: |
           pip install -q faster-whisper soundfile numpy
           cd i18n && python3 -u narrate.py "../res/$TEXT" /tmp/out --budget "$BUDGET" --lang "$LG"

@@ -11,7 +11,7 @@ jobs:
     outputs: { m: "${{ steps.p.outputs.m }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: i18n }
+        with: { sparse-checkout: "i18n\n.github/actions" }
       - id: p
         run: echo "m=$(jq -c .items i18n/films_queue.json)" >> "$GITHUB_OUTPUT"
   draw:
@@ -22,14 +22,14 @@ jobs:
     env: { KEY: "${{ matrix.x.key }}", LG: "${{ matrix.x.lang }}", PROCS: "4" }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: i18n }
+        with: { sparse-checkout: "i18n\n.github/actions" }
       - uses: actions/checkout@v4
         with: { ref: i18n-results, path: res }
       - uses: actions/checkout@v4
         with: { ref: long-videos-v5, path: src, sparse-checkout: longform }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - uses: scaitechs-ltd/scaitechs-video-factory/.github/actions/fast-ffmpeg@main
+      - uses: ./.github/actions/fast-ffmpeg
       - run: |
           pip install -q playwright opencv-python-headless numpy && python -m playwright install --with-deps chromium >/dev/null
       - uses: actions/download-artifact@v4
