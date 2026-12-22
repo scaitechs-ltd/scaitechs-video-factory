@@ -3,6 +3,8 @@ name: Translate subtitles (IT, ES, FR) and publish them
 # v1.0, 18 Dec 2026 (Flavio): Italian, Spanish and French subtitles for every video and 3-minute Short.
 # Narration stays English. Multi-layer: Gemini translation with the IT glossary, independent Gemini validation,
 # automatic checks (cue count, timings, numbers, product names, English left), correction cycles.
+# v1.1, 22 Dec 2026 (Flavio): only videos and Shorts published from 22 Dec 2026 on; no Building Safety; YouTube tracks are
+# added only with the daily allowance left over by new uploads.
 # Waits while article translations are pending (shared free Gemini quota). Hourly until done; new videos are picked up.
 on:
   schedule:
@@ -18,7 +20,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      items: ${{ steps.n.outputs.items }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q requests
+      - id: n
+        run: |
+          python3 tools/translate_subtitles.py inventory
+          echo "items=$(python3 -c "import json;print(len(json.load(open('subtitles_i18n/inventory.json'))['items']))")" >> "$GITHUB_OUTPUT"
+
   translate:
+    needs: check
+    if: needs.check.outputs.items != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 240
     strategy:
@@ -52,8 +71,8 @@ jobs:
           for i in 1 2 3 4 5 6 7 8; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep $((5 + i * 3)); done
 
   publish:
-    needs: translate
-    if: always()
+    needs: [check, translate]
+    if: ${{ !cancelled() && needs.check.outputs.items != '0' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

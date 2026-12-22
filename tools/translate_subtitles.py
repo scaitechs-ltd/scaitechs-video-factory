@@ -39,27 +39,38 @@ def jload(p, default):
 
 
 # ---------------- inventory ----------------
+# v1.1, 22 Dec 2026 (Flavio): only videos and Shorts published from this moment on. The older versions are being
+# replaced, so they are neither translated nor given new caption tracks. Building Safety stays out.
+NEW_SINCE = "2026-12-22T09:00:00Z"
+skip = lambda n: "bsad" in n.lower()
+
+
 def inventory():
     pipe = jload(f"{ROOT}/status/pipeline.json", {}).get("episodes", {})
-    cur = {k: v for k, v in pipe.items() if "superseded" not in (v.get("next") or "") and v.get("website_storage")}
     web = jload(f"{ROOT}/uploads/web_uploaded.json", {}).get("uploaded", {})
     reels = jload(f"{ROOT}/uploads/reels_uploaded.json", {}).get("uploaded", {})
-    items = []
-    latest = {}
-    for k in cur:
-        latest[base(k)] = k
-    for b, k in sorted(latest.items()):
-        w = web.get(k, {})
-        if w.get("vtt"):
-            items.append({"name": k, "kind": "video", "title": cur[k].get("title", ""), "vtt": w["vtt"], "mp4": w.get("mp4")})
-    rl = {}
-    for k, v in sorted(reels.items(), key=lambda kv: kv[1].get("at", "")):
-        if v.get("mp4"):
-            v = dict(v); v.setdefault("vtt", v["mp4"][:-4] + ".vtt")    # most reels were stored without a recorded VTT: try the usual path
-            rl[base(k)] = (k, v)
-    for b, (k, v) in sorted(rl.items()):
-        t = cur.get(latest.get(b, ""), {}).get("title", "")
-        items.append({"name": k, "kind": "short", "title": t, "vtt": v["vtt"], "mp4": v.get("mp4")})
+    yt = jload(f"{ROOT}/uploads/uploaded.json", {}).get("uploaded", {})
+    found = {}
+    # 1. videos and Shorts recorded in website storage
+    for kind, rec in (("video", web), ("short", reels)):
+        latest = {}
+        for k, v in sorted(rec.items(), key=lambda kv: kv[1].get("at", "")):
+            if v.get("at", "") >= NEW_SINCE and not skip(k) and v.get("mp4"):
+                latest[base(k)] = (k, v)
+        for k, v in latest.values():
+            vtt = v.get("vtt") or v["mp4"][:-4] + ".vtt"
+            found[vtt] = {"name": k, "kind": kind, "title": v.get("title") or pipe.get(k, {}).get("title", ""), "vtt": vtt, "mp4": v.get("mp4")}
+    # 2. items uploaded to YouTube from a job file whose English captions are in website storage
+    for jf in sorted(glob.glob(f"{ROOT}/academy/*/job.json")):
+        for it in jload(jf, {}).get("items", []):
+            up = yt.get(it.get("name", ""), {})
+            en = next((c["file"] for c in it.get("captions", []) if c.get("lang", "").startswith("en") and c.get("file", "").startswith(BLOB)), "")
+            if not en or skip(it["name"] + en) or (up.get("uploaded_at") or "") < NEW_SINCE:
+                continue
+            vtt = en[len(BLOB):]
+            found[vtt] = {**found.get(vtt, {"kind": "short" if "#shorts" in it.get("description", "").lower() else "video", "mp4": ""}),
+                          "name": it["name"], "title": it.get("title", ""), "vtt": vtt, "video_id": up.get("video_id", "")}
+    items = sorted(found.values(), key=lambda i: i["name"])
     os.makedirs(OUT, exist_ok=True)
     if jload(f"{OUT}/inventory.json", {}).get("items") == items:
         print(f"inventory unchanged: {len(items)} items"); return items
@@ -160,7 +171,7 @@ def translate(L, lane, lanes, mx):
     pending = [f for f in glob.glob(f"{ROOT}/web_i18n/*/*.json") if not f.endswith("_videos.json") and jload(f, {}).get("status") != "ok"]
     if pending:
         print(f"{len(pending)} article translations still pending: subtitles wait for the next hourly run"); return
-    items = jload(f"{OUT}/inventory.json", {}).get("items") or inventory()
+    items = inventory()
     st_path = f"{OUT}/status_{L}_{lane}.json"
     status = {}
     for p in glob.glob(f"{OUT}/status_{L}_*.json"):
@@ -230,8 +241,11 @@ def upload():
     import publish_web as P
     rec = jload(f"{OUT}/uploaded.json", {})
     n = 0
+    current = {i["vtt"][:-4] for i in inventory()}                  # new items only: older files stay as they are
     for f in sorted(glob.glob(f"{OUT}/*/**/*.vtt", recursive=True)):
         rel = os.path.relpath(f, OUT).split(os.sep, 1)[1]            # strip the language folder
+        if rel.rsplit(".", 2)[0] not in current:
+            continue
         mt = os.path.getmtime(f)
         if rec.get(rel, {}).get("mtime") == mt and rec[rel].get("status") in (200, 201):
             continue
@@ -244,6 +258,13 @@ def upload():
 
 # ---------------- YouTube ----------------
 def youtube():
+    items = inventory()
+    if not items:
+        print("no new videos yet: nothing to add on YouTube"); return
+    # each track costs 400 of 10,000 daily units and new uploads come first: add tracks only in the last hours before
+    # the daily reset (08:00 UTC), with whatever the uploads left over
+    if time.gmtime().tm_hour not in (5, 6, 7):
+        print("caption tracks are added between 05:00 and 08:00 UTC, after the day's uploads"); return
     import youtube_upload as Y
     tok = Y.access_token()
     h = {"Authorization": f"Bearer {tok}"}
@@ -259,14 +280,13 @@ def youtube():
         tokp = r.get("nextPageToken")
         if not tokp:
             break
-    items = jload(f"{OUT}/inventory.json", {}).get("items", [])
     norm = lambda s: re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
     for it in items:
         want = norm(it["title"] + (" in 3 Minutes" if it["kind"] == "short" else ""))
         match = [v for v in vids if v[2] == "public" and norm(v[1]).startswith(want) and ((" shorts" in norm(v[1])) == (it["kind"] == "short"))]
-        if not match or not it["title"]:
+        vid = it.get("video_id") or (match[0][0] if match and it["title"] else "")
+        if not vid:
             done.setdefault(it["name"], {})["youtube"] = "not found on the channel"; continue
-        vid = match[0][0]
         done.setdefault(it["name"], {})["video_id"] = vid
         for L, label in LANGS.items():
             f = f"{OUT}/{L}/{it['vtt'][:-4]}.{L}.vtt"
