@@ -12,7 +12,7 @@ def go(a):
     body='<break time="900ms"/>'.join(escape(p) for p in ps)
     x=f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="it-IT"><voice name="{v}"><lang xml:lang="it-IT">{body}</lang></voice></speak>'
     if v.startswith("it-IT"): x=x.replace('<lang xml:lang="it-IT">','').replace('</lang>','')
-    n=f"{who}_{re.sub(r'[^A-Za-z]','_',v)}_{f[:-4]}"
+    n=f"v3_{who}_{re.sub(r'[^A-Za-z]','_',v)}_{f[:-4]}"
     c=S.SpeechConfig(subscription=os.environ["AZURE_SPEECH_KEY"],region=os.environ["AZURE_SPEECH_REGION"])
     c.set_speech_synthesis_output_format(S.SpeechSynthesisOutputFormat.Riff48Khz16BitMonoPcm)
     s=S.SpeechSynthesizer(c,S.audio.AudioOutputConfig(filename=f"out/{n}.wav"));w=[]
