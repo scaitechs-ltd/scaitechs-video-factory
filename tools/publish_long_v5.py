@@ -14,6 +14,7 @@ import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUEUE = ".github/triggers/long_v5_publish.json"
+HOLD = "status/long_youtube_hold.txt"  # while this file exists no long film goes to YouTube; the website carries on
 NOW = lambda: datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 P = lambda *a: os.path.join(ROOT, *a)
 
@@ -116,6 +117,8 @@ def web(vdir):
 
 
 def youtube(vdir):
+    if os.path.exists(P(HOLD)):
+        return print("::notice::YouTube is on hold for long videos (" + HOLD + "): nothing uploaded, nothing unlisted")
     import youtube_upload as yu, youtube_upload_direct as yd
     state = load("uploads/uploaded.json", {}); state.setdefault("uploaded", {}); state.setdefault("state", {}); U = state["uploaded"]
     pipe = load("status/pipeline.json", {"episodes": {}}); E = pipe["episodes"]; web_ = load("uploads/web_uploaded.json", {}).get("uploaded", {})
@@ -194,6 +197,8 @@ def pending():
             web_.append(k)
         elif not all(r.get(x) for x in ("video_id", "ai_label", "captions", "playlist", "replaced")):
             yt.append(k)
+    if os.path.exists(P(HOLD)):
+        yt = []
     print(" ".join(web_[:25] + yt[:10]))
 
 
