@@ -1,0 +1,28 @@
+<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="en-GB">
+<voice name="en-GB-BellaNeural"><mstts:silence type="Leading-exact" value="400ms"/>
+<p><prosody rate="-5%">Next, where the data comes from. You need jobs, assets, locations and engineers, a few times a day. With a hosted service, connecting Power BI straight to the production database is normally off the table, and rightly so. So the route is agreed in writing with MRI and your I T team: a scheduled extract, a reporting copy, or an interface, whichever your contract offers. It lands in a staging area with a named owner, and an alert when a load fails.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Staging is also where codes become names, and where every timestamp gets converted, once.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Watch out for the route nobody owns: one analyst exporting a grid every morning by hand. It's reliable right up to their first week off.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Then check the refresh sums against your licence. Microsoft's limit is eight scheduled refreshes a day on shared capacity, and forty-eight on Premium, Premium Per User or Fabric capacity. A refresh every two hours from seven till five is six a day, inside the smaller limit with two in reserve. Every hour from seven till six is twelve, which only the larger capacity allows.</prosody></p>
+<break time="500ms"/></voice>
+<voice name="en-GB-ThomasNeural">
+<p>Data that's up to two hours old, though. Is that good enough?</p>
+<break time="500ms"/></voice>
+<voice name="en-GB-BellaNeural">
+<p><prosody rate="-5%">To plan a day's work, yes. To handle an emergency, no. So the top of every page shows the time of the last refresh, and one sentence: for live job status, use the app. If a supervisor genuinely needs minute-by-minute status, that's a job for the product's own live views, not for a refreshed report.</prosody></p>
+<break time="350ms"/><break time="700ms"/><p><prosody rate="-5%">Now the model. Put one jobs table at the centre, one row per job; our synthetic year has about ninety-three thousand of them. Around it go four lookup tables: sites, assets, engineers and dates. Each one filters jobs, and the filter only ever flows one way.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Two-way filters are tempting, and they cause the hardest problems you'll meet: security rules that leak in surprising ways, and pages that slow down for no obvious reason. Two small additions earn their place. A one-row table written at every refresh, so each page can say how old its data is. And a proper date table, with weeks that start on Monday, matching how supervisors plan.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Before writing a single measure, make a test set you can check on paper: eleven invented jobs, frozen at midday on a Wednesday. Two engineers. A lift with history. A pump whose fault came back. An urgent job about to run out of time. Tiny, but full of the cases that break measures.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Small test sets find big mistakes, and you keep them forever.</prosody></p>
+<break time="350ms"/><break time="700ms"/><p><prosody rate="-5%">The first measure counts late jobs: open, with a target date before today. It deliberately ignores the page's date filter, because a late job is late whichever week you happen to be looking at.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Response compliance needs more care. Count only jobs whose target time has already passed. Otherwise every morning a crop of early arrivals, not yet due, inflates the figure, and it sinks back by the afternoon. The breach watch measure works the other way round: open jobs whose next target falls in the coming two hours, sorted soonest first.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Then the step most builds skip: compare the report with a pencil. Engineer one has four open jobs: one late, one due today. Four targets have passed, three were met, so seventy-five per cent. Five reactive jobs are finished, but the pump's fault returned within a week and the lift needed a second visit, so three of five were fixed first time: sixty per cent. One asset keeps breaking: the lift. If any figure in the report disagrees with the pencil, the report is wrong until proved otherwise.</prosody></p>
+<break time="500ms"/></voice>
+<voice name="en-GB-ThomasNeural">
+<p>We're in the UK. Do time zones even matter?</p>
+<break time="500ms"/></voice>
+<voice name="en-GB-BellaNeural">
+<p><prosody rate="-5%">More than you'd expect. The Power BI service evaluates today and now in U T C. During British Summer Time, someone opening the report at twenty-five to one in the morning is still in yesterday, as far as the measures are concerned. Our synthetic year showed it: the management report said ninety point three three per cent, the first version of the dashboard ninety point two four. The gap was forty-two jobs with targets in the last hour of summer evenings.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Convert every timestamp once, in staging, and test both clock-change weekends.</prosody></p>
+<break time="600ms"/></voice>
+</speak>
