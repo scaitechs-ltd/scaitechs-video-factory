@@ -1,0 +1,62 @@
+name: Welcome video slides ES FR (nothing published)
+on:
+  push:
+    branches: [academy-voice-it-v1]
+    paths: ["academy/mei_slides_v1/**", ".github/workflows/mei_slides_v1.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: mei-slides-v1
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      count: ${{ steps.p.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          mkdir -p /tmp/k && git fetch -q --depth 1 --filter=blob:none origin academy-audio
+          for f in $(git ls-tree -r --name-only FETCH_HEAD mei_slides_v1 | grep '\.key$' || true); do mkdir -p "/tmp/k/$(dirname "$f")"; git show "FETCH_HEAD:$f" > "/tmp/k/$f"; done
+          python3 academy/mei_slides_v1/job.py plan /tmp/k/mei_slides_v1 | tee -a "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fonts-dejavu-core libcairo2 >/dev/null && pip install -q --break-system-packages cairocffi==1.7.1 pillow numpy && fc-list | grep -c "Inter-ExtraBold.otf"
+      - run: python3 academy/mei_slides_v1/job.py render ${{ matrix.lang }} ${{ matrix.slide }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: slide-${{ matrix.lang }}-${{ matrix.slide }}
+          path: out
+          retention-days: 3
+          compression-level: 0
+  collect:
+    needs: render
+    if: always() && needs.render.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: academy-audio
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: slide-*
+          merge-multiple: true
+          path: mei_slides_v1
+      - run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          ls -la mei_slides_v1/*; git add mei_slides_v1 && git commit -qm "Welcome video slides"
+          for i in 1 2 3 4 5; do git push origin HEAD:academy-audio && exit 0; git pull --rebase origin academy-audio; sleep 3; done; exit 1
