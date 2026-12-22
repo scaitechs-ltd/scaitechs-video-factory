@@ -18,7 +18,7 @@ pip install -q uv 2>&1 | tail -1 || true
 [ -d ls ] || git clone -q --depth 1 https://github.com/bytedance/LatentSync ls
 [ -d /tmp/ve ] || uv venv -q -p 3.10 /tmp/ve
 grep -v -i '^gradio' ls/requirements.txt | sed 's/mediapipe==0.10.11/mediapipe==0.10.21/' > req.txt
-uv pip install -q -p /tmp/ve/bin/python -r req.txt setuptools\<81 > inst.txt 2>&1 || { tail -8 inst.txt; echo "INSTALL FAILED"; exit 1; }
+uv pip install -q --index-strategy unsafe-best-match -p /tmp/ve/bin/python -r req.txt setuptools\<81 > inst.txt 2>&1 || { tail -8 inst.txt; echo "INSTALL FAILED"; exit 1; }
 pip install -q demucs 2>&1 | tail -1 || true
 (python -m demucs --two-stems vocals -o sep mix.wav > demucs.txt 2>&1 && cp sep/*/mix/vocals.wav voice.wav) || { echo "voice split failed, using the full sound"; cp mix.wav voice.wav; }
 ffmpeg -v error -y -i voice.wav -ac 1 -ar 16000 drive.wav
@@ -27,6 +27,7 @@ from huggingface_hub import hf_hub_download as h
 for v in ("1.5","1.6"):
     for f in ("whisper/tiny.pt","latentsync_unet.pt"): h(f"ByteDance/LatentSync-{v}",f,local_dir=f"/tmp/w/ck{v}")
 P
+sed -i 's/get_device_capability()\[0\] > 7/get_device_capability()[0] >= 7/' ls/scripts/inference.py; grep -c '>= 7' ls/scripts/inference.py  # T4: half precision, half the memory
 mkdir -p ls/checkpoints/whisper; cp ck1.5/whisper/tiny.pt ls/checkpoints/whisper/
 echo "== 3 lips, both versions at once"
 run() { v=$1; g=$2; c=$3; rm -rf ls$g; cp -r ls ls$g; cd ls$g; s=$(date +%s)
