@@ -1,0 +1,211 @@
+{
+ "key": "a2_nt02",
+ "presenter": "Mark",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "On SQL SERVER, an empty string is a value. On ORACLE, an empty string is nothing at all. It's NULL. Move a Maximo database across and the saved query your planners run every morning returns zero rows. No error. Just zero.",
+   "h": "51f75b54e4",
+   "t": {
+    "fr": "Sur SQL SERVER, une chaîne vide est une valeur. Sur ORACLE, une chaîne vide n'est rien du tout. C'est NULL. Déplacez une base Maximo de l'un à l'autre, et la requête enregistrée que vos planificateurs lancent chaque matin renvoie zéro ligne. Pas d'erreur. Juste zéro."
+   }
+  },
+  {
+   "id": "p1_02",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "I'm Mark, an AI-generated presenter. This is the move people underestimate, because both are mainstream databases and Maximo supports both. Here's what we'll cover: whether to move at all, the five SQL SERVER habits that break on ORACLE, the plumbing nobody remembers, how to rehearse and reconcile, and what step two looks like when you upgrade on ORACLE.",
+   "h": "c673508bf2",
+   "t": {
+    "fr": "Je suis Mark, un présentateur créé par intelligence artificielle. Voici la migration qu'on sous-estime, parce que ce sont deux bases de données de premier plan et que Maximo prend en charge les deux. Au programme : faut-il vraiment changer, les cinq habitudes de SQL SERVER qui cassent sur ORACLE, la plomberie que tout le monde oublie, comment répéter et rapprocher, et à quoi ressemble l'étape deux, la mise à niveau sur ORACLE."
+   }
+  },
+  {
+   "id": "p1_03",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "First, the honest part. Maximo Manage in Maximo Application Suite 9.2 still supports SQL SERVER. Nobody is forcing you off it. So this is a business choice. Reasons that hold up: the company standard is ORACLE, an ORACLE team and licence already exist, or the SQL SERVER skills are leaving. A reason that doesn't hold up: \"ORACLE is faster\". Maybe, for your workload. Prove it with a test, or leave it out of the business case. And count the cost honestly: a second database licence during the overlap, retraining for whoever supports Maximo at night, new backup and monitoring tooling, and every report developer who knows T-SQL by heart. If the sums still work, move.",
+   "h": "dcd98b5b5a",
+   "t": {
+    "fr": "D'abord, soyons honnêtes. Maximo Manage, dans Maximo Application Suite 9.2, prend toujours en charge SQL SERVER. Personne ne vous force à le quitter. C'est donc un choix d'entreprise. Les raisons qui tiennent : ORACLE est le standard de la maison, une équipe et une licence ORACLE existent déjà, ou les compétences SQL SERVER s'en vont. Une raison qui ne tient pas : « ORACLE est plus rapide ». Peut-être, pour votre charge. Prouvez-le par un test, ou retirez-le du dossier. Et comptez les coûts honnêtement : une deuxième licence de base de données pendant le recouvrement, la formation de ceux qui dépannent Maximo la nuit, de nouveaux outils de sauvegarde et de supervision, et tous les développeurs de rapports qui connaissent T-SQL par cœur. Si le compte est toujours bon, allez-y."
+   }
+  },
+  {
+   "id": "p1_04",
+   "part": 1,
+   "spk": "C",
+   "sect": false,
+   "en": "Why not change the database during the upgrade, and save a whole project?",
+   "h": "bd08c91f82",
+   "t": {
+    "fr": "Pourquoi ne pas changer de base pendant la mise à niveau, et économiser tout un projet ?"
+   }
+  },
+  {
+   "id": "p1_05",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "Because the upgrade keeps the database family fixed, and because you want one cause for every defect. Step one: same Maximo, SQL SERVER to ORACLE, nothing else changes. Step two: upgrade on ORACLE. If a report total moves on Monday, you know which step moved it.",
+   "h": "ea7984e0b6",
+   "t": {
+    "fr": "Parce que la mise à niveau garde la même famille de base de données, et parce que vous voulez une seule cause pour chaque défaut. Étape un : même Maximo, de SQL SERVER à ORACLE, rien d'autre ne change. Étape deux : mise à niveau sur ORACLE. Si le total d'un rapport bouge lundi, vous savez quelle étape l'a fait bouger."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "Habit one: empty strings. Over years, interfaces and imports on SQL SERVER write empty strings into Maximo columns. SQL SERVER keeps them as values. ORACLE turns every one of them into NULL. That causes two failures. Loud: a required column holding an empty string can't be loaded, because NULL isn't allowed there. The load stops at three in the morning. Quiet: queries that compare a column to empty string return nothing. And here's the twist that surprises even experienced DBAs. With the usual settings on SQL SERVER, joining a string to NULL gives NULL, so the whole label disappears. On ORACLE, joining a string to NULL just ignores the NULL. A report that showed a blank description for years suddenly shows half a description. Nobody files a defect, because it looks plausible. So run a profile before the load. For every character column in the Maximo schema, count rows where the value is an empty string. Then decide, column by column: convert to NULL on purpose, put in a real default, or fix the interface that keeps writing blanks. The script is in the article.",
+   "h": "419651798e",
+   "t": {
+    "fr": "Habitude un : les chaînes vides. Au fil des ans, sur SQL SERVER, interfaces et imports écrivent des chaînes vides dans les colonnes de Maximo. SQL SERVER les garde comme valeurs. ORACLE les transforme toutes en NULL. D'où deux pannes. La bruyante : une colonne obligatoire qui contient une chaîne vide ne se charge pas, parce que NULL y est interdit. Le chargement s'arrête à trois heures du matin. La discrète : les requêtes qui comparent une colonne à une chaîne vide ne renvoient rien. Et voici le détail qui surprend même des DBA chevronnés. Avec les réglages habituels de SQL SERVER, une chaîne concaténée à NULL donne NULL : tout le libellé disparaît. Sur ORACLE, le NULL est simplement ignoré. Un rapport qui affichait une description vide depuis des années affiche soudain une demi-description. Personne ne signale de défaut, parce que ça a l'air plausible. Faites donc un profilage avant le chargement. Pour chaque colonne de caractères du schéma Maximo, comptez les lignes dont la valeur est une chaîne vide. Puis décidez, colonne par colonne : convertir en NULL volontairement, mettre une vraie valeur par défaut, ou corriger l'interface qui continue d'écrire du vide. Le script est dans l'article."
+   }
+  },
+  {
+   "id": "p2_02",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "Habit two: case. Most SQL SERVER Maximo databases use a case-insensitive collation. Status equals lower-case \"appr\" finds every approved work order. On ORACLE, text comparisons are case-sensitive by default. Same clause, zero rows. Maximo's own generated searches cope. Hand-written where clauses, report data sets and integration queries often relied on the collation without anybody knowing. Fix the literal to the case Maximo stores. Wrapping every column in UPPER works, but it can stop the database using normal indexes on big tables, and your Monday becomes slow instead of wrong. Keep UPPER for free-text searches, like descriptions, and correct the literals everywhere else. Sort order changes too: a case-insensitive list puts \"pump\" next to \"Pump\". On ORACLE, capitals sort first unless you ask otherwise.",
+   "h": "708b4d8cdd",
+   "t": {
+    "fr": "Habitude deux : la casse. La plupart des bases Maximo sous SQL SERVER utilisent une collation insensible à la casse. Statut égal à « appr » en minuscules trouve tous les bons de travail approuvés. Sur ORACLE, les comparaisons de texte respectent la casse par défaut. Même clause, zéro ligne. Les recherches générées par Maximo s'en sortent. Mais les clauses where écrites à la main, les jeux de données des rapports et les requêtes d'intégration s'appuyaient souvent sur la collation sans que personne le sache. Corrigez la valeur littérale selon la casse que stocke Maximo. Envelopper chaque colonne dans UPPER fonctionne, mais peut empêcher la base d'utiliser les index normaux sur les grandes tables, et votre lundi devient lent au lieu d'être faux. Gardez UPPER pour les recherches en texte libre, comme les descriptions, et corrigez les valeurs partout ailleurs. L'ordre de tri change aussi : une liste insensible à la casse met « pump » à côté de « Pump ». Sur ORACLE, les majuscules passent d'abord, sauf demande contraire."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "Habit three: functions. ISNULL becomes NVL or COALESCE. GETDATE becomes SYSDATE. Plus for joining strings becomes two vertical bars. TOP ten becomes FETCH FIRST ten ROWS ONLY. Habit four is subtle: dates. DATEDIFF in days counts midnights crossed. SYSDATE minus thirty measures exactly thirty times twenty-four hours. For a report it rarely matters. For a service level in calendar days, it can. Take a real saved query: open work older than thirty days, written with DATEDIFF and GETDATE. The word-for-word translation works but can't use the index on the report date. The better form keeps the column bare and does the arithmetic on the constant side: report date earlier than SYSDATE minus thirty. Nearly the same answer, usually with far fewer reads. Agree the business definition, then test with records reported just before and just after midnight. Habit five: LEN ignores trailing spaces, and ORACLE's LENGTH counts them. So a validation that checked for eight characters can start rejecting codes that passed for years. And where does all this SQL live? Not in code you can grep. It lives as data: saved queries, relationship where clauses, conditions, escalations, workflow conditions, data restrictions, KPIs, Start Center result sets, report data sets and automation scripts. It moves with the data copy and fails only when somebody uses it. So build the inventory before you build anything else. Search those tables for ISNULL, GETDATE, DATEADD, DATEDIFF, TOP, square brackets and the plus sign between strings. Give every hit an owner, translate it, and run it on the ORACLE rehearsal database with the result count next to the old one.",
+   "h": "d260bad759",
+   "t": {
+    "fr": "Habitude trois : les fonctions. ISNULL devient NVL ou COALESCE. GETDATE devient SYSDATE. Le plus qui concatène les chaînes devient deux barres verticales. TOP dix devient FETCH FIRST dix ROWS ONLY. L'habitude quatre est subtile : les dates. DATEDIFF en jours compte les minuits franchis. SYSDATE moins trente mesure exactement trente fois vingt-quatre heures. Pour un rapport, c'est rarement important. Pour un niveau de service en jours calendaires, ça peut l'être. Prenez une vraie requête enregistrée : les travaux ouverts de plus de trente jours, écrite avec DATEDIFF et GETDATE. La traduction mot à mot fonctionne, mais ne peut pas utiliser l'index sur la date de signalement. La meilleure forme laisse la colonne nue et met le calcul du côté de la constante : date de signalement antérieure à SYSDATE moins trente. Presque la même réponse, avec en général bien moins de lectures. Convenez de la définition métier, puis testez avec des enregistrements signalés juste avant et juste après minuit. Habitude cinq : LEN ignore les espaces de fin, alors que le LENGTH d'ORACLE les compte. Un contrôle qui vérifiait huit caractères peut donc se mettre à rejeter des codes acceptés depuis des années. Et où vit tout ce SQL ? Pas dans du code où l'on peut faire un grep. Il vit sous forme de données : requêtes enregistrées, clauses where des relations, conditions, escalades, conditions de workflow, restrictions de données, KPI, jeux de résultats des Start Centers, jeux de données des rapports et scripts d'automatisation. Il voyage avec la copie des données et n'échoue que le jour où quelqu'un s'en sert. Dressez donc l'inventaire avant de construire quoi que ce soit. Cherchez dans ces tables ISNULL, GETDATE, DATEADD, DATEDIFF, TOP, les crochets et le signe plus entre deux chaînes. Donnez un responsable à chaque occurrence, traduisez-la, et lancez-la sur la base de répétition ORACLE, avec le nombre de résultats à côté de l'ancien."
+   }
+  },
+  {
+   "id": "p3_02",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "The data copy itself is the easy part, but it has three settings to get right before the first row moves. First, create the ORACLE database with a Unicode character set. Second, use character length semantics, so a forty-character column holds forty characters, even when some of them are accented letters that take two bytes. Get that wrong and a French supplier name or a Welsh place name fails the load. Third, write down how every SQL SERVER type maps to an ORACLE type, once, and use the same mapping in every rehearsal. And remember that attachments usually live on a file share, not in the database. The document links move with the data, but the files and their paths must move too, or every attachment opens to an error. As for tooling: an ETL product, ORACLE's own migration tools, or bulk export and load scripts all work. What matters is the order: freeze, export, load in dependency order, enable constraints and indexes, then collect statistics.",
+   "h": "c41ef6229f",
+   "t": {
+    "fr": "La copie des données elle-même est la partie facile, mais trois réglages doivent être bons avant la première ligne. Un, créez la base ORACLE avec un jeu de caractères Unicode. Deux, utilisez la sémantique de longueur en caractères, pour qu'une colonne de quarante caractères en contienne quarante, même quand certains sont des lettres accentuées sur deux octets. Trompez-vous là, et un nom de fournisseur français ou de commune galloise fait échouer le chargement. Trois, écrivez une fois pour toutes à quel type ORACLE correspond chaque type SQL SERVER, et gardez cette correspondance à chaque répétition. Et n'oubliez pas : les pièces jointes vivent en général sur un partage de fichiers, pas dans la base. Les liens vers les documents suivent les données, mais les fichiers et leurs chemins doivent suivre aussi, sinon chaque pièce jointe s'ouvre sur une erreur. Côté outils : un ETL, les outils de migration d'ORACLE, ou des scripts d'export et de chargement en masse, tout fonctionne. Ce qui compte, c'est l'ordre : geler, exporter, charger selon les dépendances, activer contraintes et index, puis collecter les statistiques."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Now the plumbing that nobody remembers until the first rehearsal. One: Maximo stores database-specific settings in its own system properties. They tell it which function to use for nulls and for upper case when it builds SQL. Copy them from SQL SERVER and the ORACLE Maximo builds SQL SERVER syntax, with errors in apparently random places. Capture them from the clean ORACLE install and exclude them from the copy. Two: sequences. Every ORACLE sequence must restart above the highest value already in its column, after the final load. Script it from the sequence list Maximo keeps, and keep the output as evidence. Three: identical software. Same Maximo release, fix pack, interim fixes, add-ons and customisations on both sides, or the load fails on columns nobody touched. In a synthetic mid-sized estate, the first rehearsal found forty-one columns holding empty strings, sixty-three case-dependent clauses and a hundred and eighteen dialect fixes. Most of them never raised an error in the data copy itself.",
+   "h": "3bcecbb485",
+   "t": {
+    "fr": "Et maintenant, la plomberie dont personne ne se souvient avant la première répétition. Un : Maximo stocke des réglages propres à la base dans ses propriétés système. Elles lui disent quelle fonction utiliser pour les valeurs nulles et pour les majuscules quand il construit du SQL. Copiez-les depuis SQL SERVER, et le Maximo sous ORACLE écrira de la syntaxe SQL SERVER, avec des erreurs à des endroits qui semblent dus au hasard. Relevez-les sur l'installation ORACLE propre et excluez-les de la copie. Deux : les séquences. Chaque séquence ORACLE doit repartir au-dessus de la plus haute valeur déjà présente dans sa colonne, après le chargement final. Automatisez-le depuis la liste de séquences que tient Maximo, et gardez le résultat comme preuve. Trois : des logiciels identiques. Même version de Maximo, même fix pack, mêmes correctifs, modules et personnalisations des deux côtés, sinon le chargement échoue sur des colonnes auxquelles personne n'a touché. Dans un parc fictif de taille moyenne, la première répétition a trouvé quarante et une colonnes avec des chaînes vides, soixante-trois clauses sensibles à la casse et cent dix-huit corrections de dialecte. La plupart n'avaient jamais levé d'erreur dans la copie elle-même."
+   }
+  },
+  {
+   "id": "p4_02",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Plan two rehearsals as a minimum and three as the norm. The first finds problems. The second proves the fixes. The third proves the timing, end to end, with the people who'll do it for real. Then reconcile business answers, not only row counts: open work by site, stock value by storeroom, assets by status, open purchase order value. Run the same plain SQL on both engines and compare cell by cell. Add one check that only this route needs: after the load, count NULLs in the columns your profile flagged, and confirm the number equals the empty strings you found on SQL SERVER plus the NULLs that were already there. If it doesn't, something converted that you didn't plan.",
+   "h": "adc600efef",
+   "t": {
+    "fr": "Prévoyez deux répétitions au minimum, trois en règle générale. La première trouve les problèmes. La deuxième prouve les corrections. La troisième prouve la durée, de bout en bout, avec ceux qui le feront pour de vrai. Puis rapprochez des réponses métier, pas seulement des nombres de lignes : travaux ouverts par site, valeur du stock par magasin, actifs par statut, valeur des commandes d'achat ouvertes. Lancez le même SQL simple sur les deux moteurs et comparez cellule par cellule. Ajoutez un contrôle propre à cette route : après le chargement, comptez les NULL dans les colonnes signalées par le profilage, et confirmez que ce nombre égale les chaînes vides trouvées sur SQL SERVER plus les NULL qui s'y trouvaient déjà. Sinon, quelque chose s'est converti sans que vous l'ayez prévu."
+   }
+  },
+  {
+   "id": "p4_03",
+   "part": 4,
+   "spk": "C",
+   "sect": false,
+   "en": "The row counts match. Isn't that enough?",
+   "h": "682ae0ba76",
+   "t": {
+    "fr": "Les nombres de lignes sont identiques. Ça ne suffit pas ?"
+   }
+  },
+  {
+   "id": "p4_04",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Row counts prove that nothing vanished. They don't prove that nothing changed. A status, a date or a blank can change in every row and the count still matches.",
+   "h": "134ae8bc19",
+   "t": {
+    "fr": "Le nombre de lignes prouve que rien n'a disparu. Pas que rien n'a changé. Un statut, une date ou un blanc peut changer sur chaque ligne, et le compte reste bon."
+   }
+  },
+  {
+   "id": "p4_05",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "The cutover weekend follows the timings of your third rehearsal, not your hopes: freeze on Friday evening, load complete on Saturday morning, sequences and checks before lunch, reconciliation in the afternoon, a go or no-go at seven. Rollback is simple while SQL SERVER is untouched, so keep it untouched until the business owner signs the totals. And one check belongs in every rehearsal: everything else that talks to the database. Interfaces with their own drivers and connection strings, stored procedures someone wrote for an export, a reporting tool that reads Maximo tables directly. List them from the database's own login records over a full month, not from memory. The connection nobody listed is the one that fails on Monday morning.",
+   "h": "6044f7926e",
+   "t": {
+    "fr": "Le week-end de cutover suit les durées de votre troisième répétition, pas vos espoirs : gel le vendredi soir, chargement terminé le samedi matin, séquences et contrôles avant le déjeuner, rapprochement l'après-midi, décision go ou no-go à sept heures du soir. Le retour arrière est simple tant que SQL SERVER est intact. Alors laissez-le intact jusqu'à ce que le responsable métier signe les totaux. Et un contrôle a sa place dans chaque répétition : tout ce qui parle aussi à la base. Des interfaces avec leurs propres pilotes et chaînes de connexion, des procédures stockées écrites un jour pour un export, un outil de rapports qui lit directement les tables Maximo. Listez-les à partir des connexions enregistrées par la base elle-même sur un mois entier, pas de mémoire. La connexion que personne n'a listée est celle qui lâche le lundi matin."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "After a month end on ORACLE, step two is a plain upgrade. Maximo moves to containers on OpenShift, and Manage connects to your ORACLE database. From the April twenty twenty-six release, Manage runs on Java 25 only, so custom Java is rebuilt and retested. Users and security move under suite administration. And ask your DBA one question early: which session-level tweaks did we add to make Maximo fast on ORACLE? Practitioners report that some session settings applied at connection time in 7.6 don't survive into 9.2. Find yours in discovery, not in performance testing. Then plan step two the usual way: Integrity Checker clean, customisation archive rebuilt, rehearsal on a fresh copy of ORACLE production, and encryption keys stored on the day of activation.",
+   "h": "6d5f6f18e0",
+   "t": {
+    "fr": "Après une clôture mensuelle sur ORACLE, l'étape deux est une simple mise à niveau. Maximo passe dans des conteneurs sur OpenShift, et Manage se connecte à votre base ORACLE. À partir de la version d'avril deux mille vingt-six, Manage tourne uniquement sur Java 25 : le Java spécifique est donc reconstruit et retesté. Utilisateurs et sécurité passent sous l'administration de la suite. Et posez très tôt une question à votre DBA : quels réglages de session avons-nous ajoutés pour que Maximo soit rapide sur ORACLE ? Des praticiens signalent que certains réglages appliqués à la connexion en 7.6 ne survivent pas en 9.2. Trouvez les vôtres pendant la découverte, pas pendant les tests de performance. Puis planifiez l'étape deux comme d'habitude : Integrity Checker propre, archive de personnalisation reconstruite, répétition sur une copie fraîche de la production ORACLE, et clés de chiffrement mises à l'abri le jour de l'activation."
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "A synthetic example. An invented logistics business runs Maximo 7.6.1.3 on SQL SERVER, about three hundred users, nine integrations, sixty reports. Discovery takes six weeks. Building step one, eight. Three rehearsals, six. Live through a month end, six. Step two, twelve. Hypercare, four. Forty-two weeks. The best ninety minutes they spent: the empty-string profile. It found forty-one columns and two interfaces writing blanks every night. They fixed the interfaces first, cleaned the data on SQL SERVER, and the cutover load ran without a single constraint error. Their one real defect came from somewhere else: a KPI on a Start Center used plus to join two strings. It showed a number on SQL SERVER and an error on ORACLE. It was found in the second rehearsal, because the test script said: open every Start Center as a real user from each security group, not as the administrator.",
+   "h": "fa7acbe09d",
+   "t": {
+    "fr": "Un exemple fictif. Une société de logistique inventée utilise Maximo 7.6.1.3 sur SQL SERVER, avec environ trois cents utilisateurs, neuf intégrations, soixante rapports. La découverte prend six semaines. La construction de l'étape un, huit. Trois répétitions, six. En production jusqu'à une clôture mensuelle, six. L'étape deux, douze. L'hypercare, quatre. Quarante-deux semaines. Leurs quatre-vingt-dix minutes les mieux investies : le profilage des chaînes vides. Il a trouvé quarante et une colonnes et deux interfaces qui écrivaient du vide chaque nuit. Ils ont d'abord corrigé les interfaces, nettoyé les données sur SQL SERVER, et le chargement du cutover est passé sans une seule erreur de contrainte. Leur seul vrai défaut est venu d'ailleurs : un KPI de Start Center utilisait le plus pour concaténer deux chaînes. Un nombre sur SQL SERVER, une erreur sur ORACLE. On l'a trouvé à la deuxième répétition, parce que le scénario de test disait : ouvrez chaque Start Center avec un vrai utilisateur de chaque groupe de sécurité, pas en administrateur."
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "To recap. Decide with reasons that hold up. Profile empty strings before the load. Fix case-dependent literals. Translate the dialect where SQL hides as data. Don't copy the database properties, reset the sequences, keep the software identical. Reconcile business answers. Then upgrade on ORACLE. Next time: the same business rule written three ways. Forty lines of Java and a rebuild, or six lines of script that are live in a minute. Which one survives Java 25? The full article, with the scripts, is on our website.",
+   "h": "ecffe2b501",
+   "t": {
+    "fr": "Récapitulons. Décidez avec des raisons qui tiennent. Profilez les chaînes vides avant le chargement. Corrigez les valeurs sensibles à la casse. Traduisez le dialecte là où le SQL se cache sous forme de données. Ne copiez pas les propriétés de la base, réinitialisez les séquences, gardez des logiciels identiques. Rapprochez des réponses métier. Puis faites la mise à niveau sur ORACLE. La prochaine fois : la même règle métier, écrite de trois façons. Quarante lignes de Java et une reconstruction, ou six lignes de script en service en une minute. Laquelle survit à Java 25 ? L'article complet, avec les scripts, est sur notre site."
+   }
+  },
+  {
+   "id": "p5_04",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Thanks for watching.",
+   "h": "d6c9ae4fc5",
+   "t": {
+    "fr": "Merci de nous avoir suivis."
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "model": "independent editor"
+  }
+ ],
+ "remarks": [],
+ "faults": []
+}
