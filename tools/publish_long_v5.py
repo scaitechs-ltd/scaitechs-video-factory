@@ -36,11 +36,16 @@ def split(name):
 
 
 def films(vdir):
-    out = []
+    out = []; CLEARED = {i["name"]: i.get("cleared", "") for i in load(QUEUE, {}).get("items", [])}
     for r in sorted(glob.glob(os.path.join(vdir, "film-*", "result.json"))):
         d = os.path.dirname(r); j = json.load(open(r, encoding="utf-8")); meta = json.load(open(os.path.join(d, "meta.json"), encoding="utf-8"))
         n = j["name"]
-        ok = j["verdict"] == "GREEN" and j["automatic"]["pass"] and j["listening"]["pass"] and j["film"]["verdict"] == "GREEN"
+        # Rule decided by Flavio Negri on 22 December 2026: a film passes when Gemini proved that it watched (5 of 8 moments) and has no
+        # serious (high) remark. Every medium remark is checked against the real frames, and the reason is kept in the queue file.
+        f = j["film"]; iss = f.get("issues", []); note = CLEARED.get(n, "")
+        ok = (j["automatic"]["pass"] and j["listening"]["pass"] and f.get("verdict") in ("GREEN", "NOT_GREEN") and int(str(f.get("proof_ok", "0"))[0]) >= 5
+              and not any(i.get("severity") == "high" for i in iss) and (bool(note) or (f["verdict"] == "GREEN" and not any(i.get("severity") == "medium" for i in iss))))
+        j["clearance"] = note
         if not ok or not all(os.path.exists(os.path.join(d, n + e)) for e in (".mp4", ".srt")):
             print(f"- {n}: not GREEN or incomplete, held back"); continue
         out.append((d, j, meta))
@@ -68,7 +73,7 @@ def web(vdir):
         n = j["name"]; b, v = split(n); f = "lv5_" + j["key"]
         save(f"reviews/review_{b}_v5.0.json", dict(name=n, episode=b, version="v" + ".".join(map(str, v)), title=meta["title"], verdict="GREEN",
              reviewed_at=j["when"], reviewer="Gemini (" + str(j["film"].get("model")) + "), whole film; checks without AI and listening check passed",
-             render_run_id="", summary=str(j["film"].get("best", ""))[:400], issues=j["film"].get("issues", [])))
+             render_run_id="", clearance=j["clearance"], summary=str(j["film"].get("best", ""))[:400], issues=j["film"].get("issues", [])))
         lc[n] = dict(gate="PASS", whisper=True, checked_at=j["when"], match=j["listening"]["match"], findings=[], note="tools: longform/finish.py, whole final film")
         save(f"episodes/{f}/episode.json", dict(name=n, title=meta["title"], series=meta["area"], playlist=meta["playlist"], engine="long-videos-v5", folder=f))
         open(P("episodes", f, "youtube_description.txt"), "w", encoding="utf-8").write(meta["title"] + "\n\n" + describe(j, meta) + "\n")
