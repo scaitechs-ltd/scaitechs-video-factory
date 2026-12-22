@@ -1,0 +1,15 @@
+name: Mei full narration word check
+on:
+  push:
+    branches: [academy-voice-it-v1]
+    paths: ["academy/voice_mei_full_check/**"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q torch --index-url https://download.pytorch.org/whl/cpu; pip install -q faster-whisper transformers huggingface_hub
+      - run: git fetch -q --depth 1 origin academy-audio; git archive FETCH_HEAD mei_full_es_v1 | tar x -C /tmp; python3 -u academy/voice_mei_full_check/check.py /tmp/mei_full_es_v1
