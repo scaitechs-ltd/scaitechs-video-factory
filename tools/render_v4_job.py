@@ -334,6 +334,31 @@ def meta(key, fm, h1, src):
 
 
 # ------------------------------------------------------------------ main
+def engine_shim(argv):
+    """Run renderer/v3/engine with v4 compatibility patches (renderer files are not changed here):
+    Matrix scenes accept payload rows written as lists ([label, cell, ...]) as well as dicts."""
+    sys.path.insert(0, ROOT)
+    from renderer.v3 import scenes as S, engine as E
+    orig = S.Matrix.setup
+
+    def setup(self):
+        rows = self.p.get("rows") if isinstance(self.p, dict) else None
+        if rows and any(isinstance(r, (list, tuple)) for r in rows):
+            cols = [str(c) for c in (self.p.get("columns") or [])]
+            fixed = []
+            for r in rows:
+                if isinstance(r, dict): fixed.append(r); continue
+                r = [str(x) for x in r]
+                cc = cols[1:] if len(cols) == len(r) else cols[:max(0, len(r) - 1)]
+                d = {"row": r[0] if r else ""}; d.update(dict(zip(cc, r[1:]))); fixed.append(d)
+            self.p = dict(self.p, rows=fixed)
+            if len(cols) == len(rows[0] if isinstance(rows[0], (list, tuple)) else []): self.p["columns"] = cols[1:]
+        return orig(self)
+    S.Matrix.setup = setup
+    sys.argv = ["renderer.v3.engine"] + argv
+    E.main()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--key", required=True); ap.add_argument("--audio-dir", default=""); ap.add_argument("--media-dir", default="")
@@ -430,7 +455,7 @@ def main():
     shots = os.path.join(tmp_ep, "v3", "shots.json")
     mp4 = os.path.join(out, K + ".mp4")
     try:
-        cmd = [sys.executable, "-m", "renderer.v3.engine", "--plan", plan, "--out", mp4, "--jobs", str(a.jobs),
+        cmd = [sys.executable, os.path.abspath(__file__), "--engine", "--plan", plan, "--out", mp4, "--jobs", str(a.jobs),
                "--height", str(a.height), "--shots", shots, "--work", os.path.join(work, "render")]
         if a.to: cmd += ["--to", str(a.to)]
         sh(cmd, cwd=ROOT)
@@ -458,4 +483,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) > 1 and sys.argv[1] == "--engine":
+        engine_shim(sys.argv[2:])
+    else:
+        main()
