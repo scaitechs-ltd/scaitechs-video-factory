@@ -15,7 +15,7 @@ def src(k): return rd(f'{SRC}/longform/ep/{k}/sb.json'),rd(f'{SRC}/longform/ep/{
 def ready(k):
     f=f'{R}/texts/{k}.json'
     if not os.path.exists(f) or not os.path.exists(f'{SRC}/longform/ep/{k}/sb.json'): return None
-    d=rd(f); return d if d.get('reviews') else None
+    d=rd(f); return d if [r for r in d.get('reviews',[]) if 'lite' not in r['model'] and 'gemma' not in r['model']] else None
 def sig(k,d): return hashlib.sha1((json.dumps(src(k)[0],sort_keys=True)+json.dumps([u['t'] for u in d['units']],sort_keys=True)).encode()).hexdigest()[:12]
 def faults(en,x):
     f=[]

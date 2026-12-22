@@ -1,7 +1,7 @@
 """One worker per model until its free daily allowance is used up; every finished item is pushed at once. Author: Flavio Negri."""
 import json,os,subprocess,threading,time
 import gem
-MODELS=['gemini-3.8-flash','gemini-3.7-flash','gemini-4-helium','gemini-4-argon','gemini-4-carbon','gemini-4-hydrogen','gemini-4-neon','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview','gemini-3.5-flash-lite','gemini-3.1-flash-lite']
+MODELS=['gemini-3.8-flash','gemini-3.7-flash','gemini-4-helium','gemini-4-argon','gemini-4-carbon','gemini-4-hydrogen','gemini-4-neon','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview']
 def run(R,folder,jobs,work,LIMIT,T0,say,models=MODELS):
     L=threading.RLock(); busy=set(); fails={}
     git=lambda *a:subprocess.run(['git','-C',R,*a],capture_output=True,text=True)

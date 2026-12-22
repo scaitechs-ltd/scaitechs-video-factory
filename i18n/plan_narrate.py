@@ -5,7 +5,7 @@ for l in Q['langs']:
         f=f'{R}texts/{k}.json'; v=f'{R}voice/{l}/{k}_{l}.json'
         if not os.path.exists(f): print(k,'no text',file=sys.stderr); continue
         d=json.load(open(f))
-        if not d.get('reviews') or any(x[1]==l for x in d['faults']): print(k,l,'text not approved',file=sys.stderr); continue
+        if not [r for r in d.get('reviews',[]) if 'lite' not in r['model'] and 'gemma' not in r['model']] or any(x[1]==l for x in d['faults']): print(k,l,'text not approved',file=sys.stderr); continue
         if os.path.exists(v) and not Q.get('again'): continue
         n=int(sum(len(u['t'][l]) for u in d['units'])*1.35)
         b=int(n*1.8)

@@ -4,7 +4,7 @@ import os,sys,json,time,threading,subprocess,re,collections
 import gem,common as c,brief
 R=sys.argv[1]; Q=json.load(open('texts_queue.json')); LOCK=threading.RLock(); T0=time.time(); LIMIT=Q.get('minutes',300)*60
 MODELS=Q.get('models') or ['gemini-3.8-flash','gemini-3.7-flash','gemini-4-helium','gemini-4-argon','gemini-4-carbon','gemini-4-hydrogen','gemini-4-neon','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview','gemini-flash-latest']
-WEAK=Q.get('weak') or ['gemini-3.5-flash-lite','gemma-4-31b-it']   # reviewers of last resort only
+WEAK=Q.get('weak',[])   # the light models approve everything (22 Dec): not used as reviewers
 path=lambda k:f'{R}/texts/{k}.json'
 def git(*a): return subprocess.run(['git','-C',R,*a],capture_output=True,text=True)
 def save(k,d,msg):
@@ -33,7 +33,7 @@ RS={'type':'OBJECT','properties':{'fixes':{'type':'ARRAY','items':{'type':'OBJEC
 def do_translate(k,m):
     S,U=brief.translate([k]); a,_=gem.gemini(m,S,U,brief.SCHEMA); pres,u=c.units(k); A={x['id'].split(':')[-1].split()[0]:x for x in a['items']}; miss=[x['id'] for x in u if x['id'] not in A]
     if miss: raise RuntimeError(f'missing paragraphs {miss[:5]}')
-    for x in u: x['t']={l:' '.join(A[x['id']][l].split()) for l in c.LANG}
+    for x in u: x['t']={l:c.tidy(A[x['id']][l],l) for l in c.LANG}
     return dict(key=k,presenter=pres,translator=m,stage='translated',units=u)
 def do_review(d,m):
     n=0; L=[]
@@ -47,7 +47,7 @@ Leave good paragraphs alone and do not list them: no changes for taste. In "fix"
 """+brief.RULES
     a,_=gem.gemini(m,S,f"VIDEO {d['key']}\n"+'\n'.join(L),RS,.2); by={u['id']:u for u in d['units']}; log=[]
     for x in a['fixes']:
-        u=by.get(x['id'].split(':')[-1].split()[0]); l=x['lang']; new=' '.join(x['fix'].split())
+        u=by.get(x['id'].split(':')[-1].split()[0]); l=x['lang']; new=c.tidy(x['fix'],l)
         if not u or not new or new==u['t'][l]: continue
         bad=c.check(u['en'],new,l); old=c.check(u['en'],u['t'][l],l); ok=len(bad)<=len(old)
         log.append(dict(id=u['id'],lang=l,severity=x['severity'],why=x['why'][:160],before=u['t'][l],after=new,applied=ok,**({} if ok else {'refused':bad})))
@@ -55,7 +55,11 @@ Leave good paragraphs alone and do not list them: no changes for taste. In "fix"
     r=dict(model=m,scores={l:a['verdict_'+l] for l in c.LANG},major=sum(x['severity']=='major' for x in log),minor=sum(x['severity']=='minor' for x in log),log=log); d.setdefault('reviews',[]).append(r)
     d['faults']=[[u['id'],l,f] for u in d['units'] for l in c.LANG for f in [c.check(u['en'],u['t'][l],l)] if f]
     d['stage']=f"reviewed{len(d['reviews'])}"; return d
-def load(k): return json.load(open(path(k))) if os.path.exists(path(k)) else None
+def load(k):
+    if not os.path.exists(path(k)): return None
+    d=json.load(open(path(k))); d['reviews']=[r for r in d.get('reviews',[]) if 'lite' not in r['model'] and 'gemma' not in r['model']]
+    for u in d['units']: u['t']={l:c.tidy(u['t'][l],l) for l in c.LANG}
+    return d
 def fresh(k,d): return d and [(u['id'],u['h']) for u in d['units']]==[(u['id'],u['h']) for u in c.units(k)[1]]
 WANT=Q.get('reviews',2); busy=set(); dead={}
 def pick(m):
