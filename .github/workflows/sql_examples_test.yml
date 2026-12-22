@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   db2:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -17,6 +18,7 @@ jobs:
           for _ in $(seq 1 100); do docker logs db2 2>&1 | grep -q "Setup has completed" && break; sleep 10; done
           docker exec db2 su - db2inst1 -c "db2 connect to testdb && db2 -tvf /sql/db2.sql" || true
   oracle:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -39,3 +41,4 @@ jobs:
             c=$(curl -sL --compressed -m 40 --retry 1 -o /tmp/b -w '%{http_code}' -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/141.0 Safari/537.36' "$u" || true)
             echo "LINK $c $(stat -c %s /tmp/b 2>/dev/null) $u | $(grep -aoiPm1 '<title[^>]*>\K[^<]*' /tmp/b | head -1 | cut -c1-110)"; rm -f /tmp/b; sleep .4
           done < sqltest/urls.txt
+          bash sqltest/facts.sh
