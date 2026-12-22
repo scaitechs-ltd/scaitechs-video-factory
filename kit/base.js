@@ -7,7 +7,7 @@ const ico=(n,s,c='currentColor',w=2.2)=>`<svg width=${s} height=${s} viewBox="0 
 let uid=0;
 const cyl=(w,h,c,label,o={})=>{const e=w*.15,k=o.dead?'#5b6684':c;return `<svg width=${w} height=${h+e} viewBox="0 0 ${w} ${h+e}"><defs><linearGradient id=c${++uid} x1=0 x2=1><stop offset=0 stop-color=#000 stop-opacity=.0 /><stop offset=.3 stop-color=#fff stop-opacity=.14 /><stop offset=1 stop-color=#000 stop-opacity=.22 /></linearGradient></defs>
 <path d="M0 ${e}V${h}A${w/2} ${e} 0 0 0 ${w} ${h}V${e}Z" fill="${k}"/><path d="M0 ${e}V${h}A${w/2} ${e} 0 0 0 ${w} ${h}V${e}Z" fill="url(#c${uid})"/><ellipse cx=${w/2} cy=${e} rx=${w/2} ry=${e} fill="${k}"/><ellipse cx=${w/2} cy=${e} rx=${w/2} ry=${e} fill="#ffffff55"/>
-<text x=${w/2} y=${h*.68} text-anchor=middle font-family=I font-weight=800 font-size=${w*.27} fill="#fff">${label}</text></svg>`};
+${(L=>{const f=Math.min(w*.27,w*.88/(Math.max(...L.map(q=>q.length),1)*.62));return L.map((q,i)=>`<text x=${w/2} y=${h*.6+f*.35+(i-(L.length-1)/2)*f*1.08} text-anchor=middle font-family=I font-weight=800 font-size=${f} fill="#fff">${q}</text>`).join("")})(String(label||"").length>7?String(label).replace(","," ").split(/\s+/):[String(label||"")])}</svg>`};
 // box: absolutely positioned html, x,y = centre
 const at=(x,y,html,o={})=>`<div class="a ${o.c||''}" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) scale(${o.s??1}) rotate(${o.r||0}deg);opacity:${o.o??1};${o.st||''}">${html}</div>`;
 const tl=(x,y,html,o={})=>`<div class="a ${o.c||''}" style="left:${x}px;top:${y}px;opacity:${o.o??1};transform:translate(${o.dx||0}px,${o.dy||0}px) scale(${o.s??1});transform-origin:0 50%;${o.st||''}">${html}</div>`;
