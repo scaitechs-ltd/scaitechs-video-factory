@@ -4,7 +4,7 @@ API='https://generativelanguage.googleapis.com'; KEY=os.environ['GEMINI_API_KEY'
 if R['film'].get('verdict') in('GREEN','NOT_GREEN'): print(NAME,'already reviewed'); sys.exit()
 L=[m['name'].split('/')[1] for m in requests.get(API+'/v1beta/models?pageSize=200',headers={'x-goog-api-key':KEY},timeout=60).json().get('models',[]) if 'generateContent' in m.get('supportedGenerationMethods',[])]
 print('models on this key:',' '.join(L))
-bad=('tts','image','live','audio','embed','robotics','computer','gemma','learn','research','aqa','nano','lyria','veo'); L=[m for m in L if m.startswith('gemini') and 'flash' in m and not any(b in m for b in bad)]
+bad=('tts','image','live','audio','embed','robotics','computer','gemma','learn','research','aqa','nano','omni','lyria','veo'); L=[m for m in L if m.startswith('gemini') and 'flash' in m and not any(b in m for b in bad)]
 MODELS=['gemini-flash-latest']+sorted([m for m in L if 'lite' not in m and m!='gemini-flash-latest'],reverse=True)+['gemini-flash-lite-latest']+sorted([m for m in L if 'lite' in m and m!='gemini-flash-lite-latest'],reverse=True)
 CP=[dur*q_ for q_ in (.06,.17,.29,.41,.53,.66,.78,.9)]
 P1='''You are an independent reviewer of explainer videos by SCAITECHS LTD about IBM Maximo, MRI Evolution, data migration and integration. Watch and LISTEN to the whole film (review copy: small, 4 pictures a second, 4 pictures a second). Judge:
@@ -42,6 +42,6 @@ def ok(p,t):
     a=set(re.findall(r'[a-z]{4,}',p.get('heard','').lower())); b=set(x for c,s_,_ in W['words'] if t-16<=s_+.7<=t+16 for x in re.findall(r'[a-z]{4,}',c.lower())); return bool(a) and len(a&b)/len(a)>=.5
 v['proof_ok']=f"{sum(ok(p,t) for p,t in zip(v.get('proof',[]),CP))}/8"
 R['film']=dict(model=m1,**v); R['when']=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'); high=[i for i in v.get('issues',[]) if i['severity']=='high']; R['verdict']='GREEN' if q['pass'] and lc['pass'] and v.get('verdict')=='GREEN' and not high and int(v['proof_ok'][0])>=5 else 'HOLD'
-json.dump(R,open(f'{out}/result.json','w'),indent=1,ensure_ascii=False); os.remove(f); print(NAME,R['verdict'],'| automatic',q['pass'],q['why'],'| listening',lc['pass'],lc['match'],len(gaps),'| Gemini',m1,v.get('verdict'),v.get('score'),'proof',v.get('proof_ok'),len(v.get('issues',[])),'issues',len(high),'high')
+json.dump(R,open(f'{out}/result.json','w'),indent=1,ensure_ascii=False); os.remove(f); print(NAME,R['verdict'],'| automatic',q['pass'],q['why'],'| listening',lc['pass'],lc['match'],'| Gemini',m1,v.get('verdict'),v.get('score'),'proof',v.get('proof_ok'),len(v.get('issues',[])),'issues',len(high),'high')
 
 if v.get('verdict')=='NOT_REVIEWED': sys.exit(1)
