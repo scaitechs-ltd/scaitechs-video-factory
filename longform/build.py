@@ -60,7 +60,7 @@ def resolve(key):
                 for j,x in enumerate(o): walk(x,path+f'{j+1}.')
         walk(s,'')
         for f in ('items','lines','nodes','cols','rows','code'):
-            for x in s.get(f,[]):
+            for x in (s.get(f) if isinstance(s.get(f),list) else []):
                 if isinstance(x,dict) and 'at' in x: x['at']=max(x['at'],s['start']+.25)
     ch=[dict(title=c['title'],start=S[c['scene']-1]['start']) for c in sb['chapters']]; ch[0]['start']=-.7
     return d,w,sb,S,ch,err
