@@ -18,7 +18,7 @@ def cues(d):
         if i: F.append((1,'whoosh-slow-soft' if s.get('media') or s['type']=='title' else 'whoosh-medium-soft',s['s']+.12,-9))
         ty=s['type']
         if i==0: F.append((0,'notification-error-soft',s.get('ask_t') or (s['s']+1.25 if ty=='stamp' else s.get('t2') or max(.9,min([x for x in tm(s) if x>.6] or [1.2]))),-9))
-        if s.get('stamp') and s['stamp'].get('t'): F.append((2,'notification-success-soft' if s['stamp'].get('tone')=='good' else 'pop-large-bubble',s['stamp']['t'],-9))
+        if isinstance(s.get('stamp'),dict) and s['stamp'].get('t'): F.append((2,'notification-success-soft' if s['stamp'].get('tone')=='good' else 'pop-large-bubble',s['stamp']['t'],-9))
         if ty=='toggles':
             for r in s['rows']: F.append((3,'click-toggle-on-soft',r['t']+.1,-8))
         elif ty in ('checklist','steps','lanes','grid','buckets','tree','layers','phone'):
