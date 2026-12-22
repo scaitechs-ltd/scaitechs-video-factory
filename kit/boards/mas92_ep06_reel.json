@@ -1,0 +1,322 @@
+{
+ "title": "The migration tool that will not convert",
+ "theme": "maximo",
+ "next": "Choosing the Maximo Database on AWS",
+ "scenes": [
+  {
+   "type": "versus",
+   "say": [
+    "p2s10"
+   ],
+   "hold": 0.1,
+   "a": {
+    "label": "You run",
+    "value": "ORACLE",
+    "icon": "database",
+    "tone": "warn"
+   },
+   "b": {
+    "label": "You want, on AWS",
+    "value": "DB2",
+    "tone": "bad"
+   },
+   "ask": "The tool says no",
+   "ask_at": "planning"
+  },
+  {
+   "type": "diagram",
+   "bg": "navy",
+   "say": [
+    "p2s11",
+    "p2s12"
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "AWS migration tool:",
+     "l2": "DB2 in, DB2 out",
+     "l2_at": "target"
+    },
+    {
+     "at": "will",
+     "l1": "No engine",
+     "l2": "conversion",
+     "l2_at": "convert",
+     "tone": "bad"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "o",
+     "label": "ORACLE",
+     "icon": "database",
+     "x": 0,
+     "y": 0,
+     "tone": "main",
+     "at": 0.2
+    },
+    {
+     "id": "d",
+     "label": "DB2",
+     "icon": "database",
+     "x": 1,
+     "y": 0,
+     "tone": "db",
+     "at": 0.35
+    },
+    {
+     "id": "s",
+     "label": "SQL SERVER",
+     "icon": "database",
+     "x": 2,
+     "y": 0,
+     "tone": "main",
+     "at": 0.5
+    },
+    {
+     "id": "m",
+     "label": "Migration Service",
+     "icon": "arrow-right-left",
+     "x": 1,
+     "y": 1.15,
+     "w": 420,
+     "tone": "main",
+     "at": "Migration"
+    },
+    {
+     "id": "t",
+     "label": "DB2 target",
+     "icon": "database",
+     "x": 1,
+     "y": 2.3,
+     "w": 420,
+     "tone": "db",
+     "at": "target"
+    }
+   ],
+   "links": [
+    {
+     "a": "o",
+     "b": "m"
+    },
+    {
+     "a": "d",
+     "b": "m"
+    },
+    {
+     "a": "s",
+     "b": "m"
+    },
+    {
+     "a": "m",
+     "b": "t"
+    }
+   ],
+   "events": [
+    {
+     "link": "d-m",
+     "state": "good",
+     "at": "source"
+    },
+    {
+     "link": "m-t",
+     "state": "good",
+     "at": "also"
+    },
+    {
+     "node": "d",
+     "state": "good",
+     "at": "also+0.4"
+    },
+    {
+     "link": "o-m",
+     "state": "bad",
+     "at": "ORACLE"
+    },
+    {
+     "node": "o",
+     "state": "bad",
+     "at": "ORACLE"
+    },
+    {
+     "link": "s-m",
+     "state": "bad",
+     "at": "SQL"
+    },
+    {
+     "node": "s",
+     "state": "bad",
+     "at": "SQL"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "bg": "light",
+   "say": [
+    "p2s14"
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Treat it as a",
+     "l2": "conversion project",
+     "l2_at": "schema"
+    },
+    {
+     "at": "fix",
+     "l1": "Do not forget",
+     "l2": "the stored SQL",
+     "l2_at": "stored"
+    }
+   ],
+   "rows": [
+    {
+     "text": "Maximo creates the schema",
+     "sub": "DB2, by the product itself",
+     "icon": "table",
+     "at": "Maximo"
+    },
+    {
+     "text": "An ETL tool loads the data",
+     "icon": "import",
+     "at": "load"
+    },
+    {
+     "text": "Fix the stored SQL first",
+     "sub": "Before you move",
+     "icon": "code",
+     "at": "fix"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "bg": "deep",
+   "say": [
+    "p2s16",
+    "p2s17"
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Keeping the",
+     "l2": "same engine?",
+     "l2_at": "same"
+    },
+    {
+     "at": "native",
+     "l1": "Native tools are",
+     "l2": "often simpler",
+     "l2_at": "simpler",
+     "tone": "good"
+    },
+    {
+     "at": "RDS",
+     "l1": "SQL SERVER:",
+     "l2": "restore from S3",
+     "l2_at": "restore#2"
+    },
+    {
+     "at": "ORACLE",
+     "l1": "ORACLE:",
+     "l2": "its own tools",
+     "l2_at": "export"
+    }
+   ],
+   "a": {
+    "title": "SQL SERVER",
+    "icon": "database",
+    "tone": "main",
+    "at": "same",
+    "points": [
+     {
+      "text": "Native backup",
+      "tone": "good",
+      "at": "backups"
+     },
+     {
+      "text": "Restore from S3",
+      "tone": "good",
+      "at": "bucket"
+     }
+    ]
+   },
+   "b": {
+    "title": "ORACLE",
+    "icon": "database",
+    "tone": "main",
+    "at": "move",
+    "points": [
+     {
+      "text": "Export tool",
+      "tone": "good",
+      "at": "export"
+     },
+     {
+      "text": "Import tool",
+      "tone": "good",
+      "at": "import"
+     }
+    ]
+   },
+   "winner": {
+    "side": "both",
+    "text": "Same engine: easier",
+    "at": "tools"
+   }
+  },
+  {
+   "type": "big",
+   "media": "disk",
+   "say": [
+    "p3s19"
+   ],
+   "lines": [
+    {
+     "text": "The migration service",
+     "size": "m",
+     "at": "migration"
+    },
+    {
+     "text": "will not convert",
+     "size": "l",
+     "tone": "warn",
+     "at": "not"
+    },
+    {
+     "text": "your engine.",
+     "size": "m",
+     "at": "engine"
+    }
+   ]
+  },
+  {
+   "type": "validate",
+   "say": [
+    "p3s24"
+   ],
+   "rows": [
+    {
+     "text": "Synthetic examples",
+     "icon": "lightbulb",
+     "at": 0.2
+    },
+    {
+     "text": "AI-generated voice",
+     "icon": "bell",
+     "at": "AI"
+    },
+    {
+     "text": "Check AWS and IBM documents",
+     "icon": "book-open",
+     "at": "validate"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "dur": 5
+  }
+ ]
+}

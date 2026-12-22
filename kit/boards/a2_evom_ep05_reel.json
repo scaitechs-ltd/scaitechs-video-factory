@@ -1,0 +1,371 @@
+{
+ "title": "Perfect counts, wrong migration",
+ "theme": "mri",
+ "next": "Ten Thousand In, Ten Thousand Out, Four Hundred Wrong",
+ "scenes": [
+  {
+   "type": "versus",
+   "say": [
+    "p1s1"
+   ],
+   "a": {
+    "label": "Work orders out",
+    "value": "10,000",
+    "icon": "database",
+    "tone": "good"
+   },
+   "b": {
+    "label": "Records wrong",
+    "value": "400",
+    "tone": "bad"
+   },
+   "ask": "Counts match!",
+   "ask_at": "work"
+  },
+  {
+   "type": "big",
+   "say": [
+    "p1s2",
+    "p1s3",
+    "p1s4"
+   ],
+   "media": "network",
+   "lines": [
+    {
+     "text": "10,000 out.",
+     "at": 0.1,
+     "size": "m"
+    },
+    {
+     "text": "10,000 in.",
+     "at": "tasks",
+     "size": "m"
+    },
+    {
+     "text": "Perfect counts.",
+     "at": "Perfect",
+     "size": "m",
+     "tone": "good"
+    },
+    {
+     "text": "400 wrong.",
+     "at": "four",
+     "size": "l",
+     "mark": "wrong",
+     "tone": "bad"
+    }
+   ]
+  },
+  {
+   "type": "diagram",
+   "say": [
+    {
+     "id": "p2s5",
+     "from": "a batch"
+    },
+    "p2s6"
+   ],
+   "bg": "navy",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "One batch",
+     "l2": "ran twice",
+     "l2_at": "re-run",
+     "tone": "bad"
+    },
+    {
+     "at": "two",
+     "l1": "200 tasks",
+     "l2": "loaded twice",
+     "l2_at": "twice",
+     "tone": "bad"
+    },
+    {
+     "at": "other",
+     "l1": "200 more",
+     "l2": "never left",
+     "l2_at": "never",
+     "tone": "bad"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "m",
+     "label": "Maximo",
+     "icon": "database",
+     "x": 0,
+     "y": 0.3,
+     "at": 0.2
+    },
+    {
+     "id": "t",
+     "label": "MRI Evolution",
+     "icon": "building-2",
+     "x": 2,
+     "y": 0.3,
+     "at": 0.3
+    },
+    {
+     "id": "l",
+     "label": "200 missing",
+     "icon": "x",
+     "x": 0,
+     "y": 2,
+     "at": "other",
+     "tone": "bad"
+    },
+    {
+     "id": "d",
+     "label": "200 twice",
+     "icon": "files",
+     "x": 2,
+     "y": 2,
+     "at": "loaded",
+     "tone": "bad"
+    }
+   ],
+   "links": [
+    {
+     "a": "m",
+     "b": "t"
+    },
+    {
+     "a": "m",
+     "b": "l"
+    },
+    {
+     "a": "t",
+     "b": "d"
+    }
+   ],
+   "events": [
+    {
+     "node": "t",
+     "state": "bad",
+     "at": "twice"
+    },
+    {
+     "link": "t-d",
+     "state": "bad",
+     "at": "twice"
+    },
+    {
+     "node": "m",
+     "state": "bad",
+     "at": "never"
+    },
+    {
+     "link": "m-l",
+     "state": "bad",
+     "at": "left"
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "say": [
+    "p2s10",
+    "p2s11"
+   ],
+   "bg": "light",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Two errors",
+     "l2": "of the same size",
+     "l2_at": "size",
+     "tone": "bad"
+    },
+    {
+     "at": "cancelling",
+     "l1": "They cancel out",
+     "l2": "to zero",
+     "l2_at": "out"
+    },
+    {
+     "at": "counts",
+     "l1": "Perfect counts,",
+     "l2": "wrong migration",
+     "l2_at": "migration",
+     "tone": "bad"
+    }
+   ],
+   "head": [
+    "What happened",
+    "Records"
+   ],
+   "widths": [
+    0.64,
+    0.36
+   ],
+   "rows": [
+    [
+     "Loaded twice",
+     "+200"
+    ],
+    [
+     "Never left Maximo",
+     "−200"
+    ],
+    [
+     "Difference",
+     "0"
+    ],
+    [
+     "Really wrong",
+     "400"
+    ]
+   ],
+   "marks": [
+    {
+     "r": 0,
+     "tone": "bad",
+     "at": "errors"
+    },
+    {
+     "r": 1,
+     "tone": "bad",
+     "at": "same"
+    },
+    {
+     "r": 2,
+     "tone": "good",
+     "at": "cancelling"
+    },
+    {
+     "r": 3,
+     "tone": "bad",
+     "at": "wrong"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "say": [
+    "p8s1"
+   ],
+   "bg": "deep",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Count the total",
+     "l2": "from raw tables",
+     "l2_at": "raw"
+    },
+    {
+     "at": "never",
+     "l1": "Not from the query",
+     "l2": "with the rules",
+     "l2_at": "rules"
+    }
+   ],
+   "title": "The honest total",
+   "lines": [
+    "SELECT siteid, COUNT(*)",
+    "FROM workorder",
+    "WHERE istask = 0",
+    "GROUP BY siteid"
+   ],
+   "at": 0.4,
+   "cps": 30,
+   "hi": [
+    {
+     "text": "workorder",
+     "at": 0,
+     "tone": "warn"
+    }
+   ],
+   "verdicts": [
+    {
+     "text": "Finds the missing 200",
+     "at": "raw",
+     "tone": "good",
+     "icon": "search"
+    },
+    {
+     "text": "The rules query hides them",
+     "at": "query",
+     "tone": "bad",
+     "icon": "eye"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "say": [
+    "p8s3"
+   ],
+   "bg": "light",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Then prove",
+     "l2": "every record",
+     "l2_at": "keys"
+    }
+   ],
+   "a": {
+    "title": "Keys",
+    "icon": "key",
+    "tone": "main",
+    "points": [
+     {
+      "text": "Is it there?",
+      "at": "existence",
+      "tone": "good"
+     },
+     {
+      "text": "Is it there twice?",
+      "at": "keys",
+      "tone": "good"
+     }
+    ]
+   },
+   "b": {
+    "title": "Finger- prints",
+    "icon": "scan-search",
+    "tone": "deep",
+    "points": [
+     {
+      "text": "Same content?",
+      "at": "content",
+      "tone": "good"
+     }
+    ]
+   },
+   "winner": {
+    "side": "both",
+    "text": "Use both",
+    "at": "fingerprints+0.4"
+   }
+  },
+  {
+   "type": "validate",
+   "say": [
+    "p1s6"
+   ],
+   "rows": [
+    {
+     "text": "Not affiliated with MRI Software",
+     "at": 0.2,
+     "icon": "scale"
+    },
+    {
+     "text": "Synthetic example",
+     "at": "name",
+     "icon": "lightbulb"
+    },
+    {
+     "text": "General guidance only",
+     "at": "target",
+     "icon": "book-open"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "dur": 5
+  }
+ ]
+}

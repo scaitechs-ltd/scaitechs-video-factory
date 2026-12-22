@@ -1,0 +1,738 @@
+{
+ "title": "Four options, four traps",
+ "theme": "maximo",
+ "next": "Choosing the Maximo Database on Azure",
+ "scenes": [
+  {
+   "type": "versus",
+   "say": [
+    {
+     "id": "p2s7",
+     "from": "zone one fails"
+    },
+    "p2s10"
+   ],
+   "a": {
+    "label": "Cloud zone fails",
+    "value": "02:10",
+    "tone": "warn",
+    "icon": "zap"
+   },
+   "b": {
+    "label": "Maximo returns",
+    "value": "05:40",
+    "tone": "bad",
+    "count": false
+   },
+   "ask": "3.5 hours down",
+   "ask_at": "returns"
+  },
+  {
+   "type": "title",
+   "bg": "yellow",
+   "say": [],
+   "dur": 2.5,
+   "n": "4",
+   "words": "database options",
+   "band": {
+    "big": "4",
+    "text": "traps to avoid"
+   },
+   "icons": [
+    "container",
+    "server",
+    "cloud",
+    "cable"
+   ]
+  },
+  {
+   "type": "diagram",
+   "part": 1,
+   "bg": "navy",
+   "say": [
+    "p2s1",
+    "p2s6",
+    "p2s8",
+    "p2s9"
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Option 1: DB2",
+     "l2": "inside OpenShift",
+     "l2_at": "OpenShift"
+    },
+    {
+     "at": "trap",
+     "l1": "The trap",
+     "l2": "is the zone",
+     "l2_at": "zone",
+     "tone": "bad"
+    },
+    {
+     "at": "sits",
+     "l1": "Its node",
+     "l2": "is unreachable",
+     "l2_at": "unreachable",
+     "tone": "bad"
+    },
+    {
+     "at": "start",
+     "l1": "No second copy",
+     "l2": "until it is dead",
+     "l2_at": "confirmed"
+    },
+    {
+     "at": "because",
+     "l1": "Two writers",
+     "l2": "would be worse",
+     "l2_at": "worse",
+     "tone": "bad"
+    },
+    {
+     "at": "when",
+     "l1": "The pod moves",
+     "l2": "The disk cannot",
+     "l2_at": "cannot",
+     "tone": "bad"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "z1",
+     "label": "Zone 1",
+     "icon": "map-pin",
+     "x": 0,
+     "y": 0,
+     "tone": "white",
+     "at": 0.2
+    },
+    {
+     "id": "z2",
+     "label": "Zone 2",
+     "icon": "map-pin",
+     "x": 2,
+     "y": 0,
+     "tone": "white",
+     "at": "zone"
+    },
+    {
+     "id": "p",
+     "label": "DB2 pod",
+     "icon": "box",
+     "x": 0,
+     "y": 1.15,
+     "at": "DB2"
+    },
+    {
+     "id": "d",
+     "label": "Disk",
+     "type": "db",
+     "x": 0,
+     "y": 2.4,
+     "at": "managed"
+    }
+   ],
+   "links": [
+    {
+     "a": "p",
+     "b": "d"
+    }
+   ],
+   "events": [
+    {
+     "node": "p",
+     "state": "wait",
+     "at": "sits"
+    },
+    {
+     "node": "z1",
+     "state": "bad",
+     "at": "unreachable"
+    },
+    {
+     "node": "p",
+     "state": "normal",
+     "x": 2,
+     "y": 1.15,
+     "at": "rescheduled"
+    },
+    {
+     "link": "p-d",
+     "state": "bad",
+     "at": "cannot"
+    },
+    {
+     "node": "p",
+     "state": "bad",
+     "at": "attach"
+    }
+   ],
+   "pills": [
+    {
+     "text": "Managed by the operator",
+     "tone": "white",
+     "icon": "settings",
+     "at": "operator",
+     "until": "trap"
+    },
+    {
+     "text": "OpenShift waits",
+     "tone": "warn",
+     "icon": "hourglass",
+     "at": "OpenShift#2",
+     "until": "two"
+    },
+    {
+     "text": "Two databases, one disk",
+     "tone": "bad",
+     "icon": "triangle-alert",
+     "at": "writing",
+     "until": "when"
+    }
+   ],
+   "stamp": {
+    "text": "Disk stays in zone 1",
+    "tone": "bad",
+    "icon": "x",
+    "at": "lives"
+   }
+  },
+  {
+   "type": "compare",
+   "part": 1,
+   "bg": "light",
+   "say": [
+    "p2s13"
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "The fix: two copies",
+     "l2": "in two zones",
+     "l2_at": "zones",
+     "tone": "good"
+    },
+    {
+     "at": "fail",
+     "l1": "Fail over",
+     "l2": "Do not wait",
+     "l2_at": "waiting"
+    }
+   ],
+   "a": {
+    "title": "Zone 1",
+    "icon": "map-pin",
+    "tone": "deep",
+    "points": [
+     {
+      "text": "DB2 primary",
+      "tone": "good",
+      "at": "primary"
+     },
+     {
+      "text": "Its own storage",
+      "tone": "good",
+      "at": "own"
+     }
+    ]
+   },
+   "b": {
+    "title": "Zone 2",
+    "icon": "map-pin",
+    "tone": "main",
+    "points": [
+     {
+      "text": "DB2 standby",
+      "tone": "good",
+      "at": "standby"
+     },
+     {
+      "text": "Its own storage",
+      "tone": "good",
+      "at": "storage"
+     }
+    ]
+   },
+   "winner": {
+    "side": "b",
+    "text": "Takes over",
+    "at": "over"
+   }
+  },
+  {
+   "type": "layers",
+   "part": 2,
+   "bg": "deep",
+   "say": [
+    "p2s19",
+    "p2s20"
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Option 2: DB2 on",
+     "l2": "virtual machines",
+     "l2_at": "machines"
+    },
+    {
+     "at": "trap",
+     "l1": "The trap:",
+     "l2": "the machine's limit",
+     "l2_at": "limit",
+     "tone": "warn"
+    }
+   ],
+   "rows": [
+    {
+     "text": "Azure virtual machine",
+     "icon": "server",
+     "at": 0.6,
+     "tone": "deep"
+    },
+    {
+     "text": "DB2, outside the cluster",
+     "icon": "database",
+     "at": "outside",
+     "tone": "db"
+    },
+    {
+     "text": "Familiar to most DBAs",
+     "icon": "users",
+     "at": "familiar",
+     "tone": "good"
+    },
+    {
+     "text": "A limit of its own",
+     "icon": "gauge",
+     "at": "own",
+     "tone": "bad"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "part": 2,
+   "bg": "navy",
+   "say": [
+    "p2s22",
+    "p2s23"
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Fast disk,",
+     "l2": "slower machine",
+     "l2_at": "cap"
+    },
+    {
+     "at": "get",
+     "l1": "You get the VM's",
+     "l2": "number",
+     "l2_at": "number",
+     "tone": "bad"
+    },
+    {
+     "at": "size",
+     "l1": "Size the machine",
+     "l2": "for the storage",
+     "l2_at": "storage"
+    }
+   ],
+   "cols": [
+    {
+     "label": "The disk can do",
+     "value": 7500,
+     "text": "7,500 IOPS",
+     "tone": "main",
+     "at": "premium"
+    },
+    {
+     "label": "You get",
+     "value": 3200,
+     "text": "3,200 IOPS",
+     "tone": "bad",
+     "at": "get"
+    }
+   ],
+   "limit": {
+    "value": 3200,
+    "text": "Machine cap",
+    "at": "cap"
+   },
+   "pills": [
+    {
+     "text": "Illustrative figures",
+     "tone": "white",
+     "icon": "lightbulb",
+     "at": "lower",
+     "until": "size"
+    },
+    {
+     "text": "Not only for its cores",
+     "tone": "warn",
+     "icon": "cpu",
+     "at": "only"
+    }
+   ]
+  },
+  {
+   "type": "big",
+   "part": 3,
+   "media": "cluster",
+   "say": [
+    "p2s28",
+    "p2s35"
+   ],
+   "lines": [
+    {
+     "text": "Option 3: Azure SQL Managed Instance",
+     "size": "m",
+     "at": "Option"
+    },
+    {
+     "text": "Tested and supported",
+     "size": "m",
+     "tone": "good",
+     "at": "tested"
+    },
+    {
+     "text": "The trap: the update policy",
+     "size": "m",
+     "tone": "warn",
+     "at": "trap",
+     "mark": "policy"
+    }
+   ]
+  },
+  {
+   "type": "toggles",
+   "part": 3,
+   "bg": "light",
+   "say": [
+    "p2s36",
+    "p2s37",
+    "p2s38"
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Fixed version",
+     "l2": "or newest engine?",
+     "l2_at": "newest"
+    },
+    {
+     "at": "Moving",
+     "l1": "Always up to date",
+     "l2": "is one way",
+     "l2_at": "one-way",
+     "tone": "bad"
+    },
+    {
+     "at": "cannot",
+     "l1": "No restore",
+     "l2": "on your own site",
+     "l2_at": "on-premises",
+     "tone": "bad"
+    },
+    {
+     "at": "quietly",
+     "l1": "It removes",
+     "l2": "an exit route",
+     "l2_at": "exit",
+     "tone": "bad"
+    }
+   ],
+   "rows": [
+    {
+     "text": "Fixed version",
+     "icon": "lock",
+     "off": true,
+     "at": "moving"
+    },
+    {
+     "text": "Always up to date",
+     "icon": "refresh-cw",
+     "at": "date"
+    },
+    {
+     "text": "Restore on-premises",
+     "icon": "building",
+     "off": true,
+     "at": "restore"
+    }
+   ],
+   "pills": [
+    {
+     "text": "One choice, two policies",
+     "tone": "main",
+     "icon": "git-branch",
+     "at": "track",
+     "until": "moving"
+    },
+    {
+     "text": "Check your exit plan first",
+     "tone": "warn",
+     "icon": "map",
+     "at": "decide"
+    }
+   ]
+  },
+  {
+   "type": "tree",
+   "part": 4,
+   "bg": "purple",
+   "say": [
+    "p2s41",
+    "p2s42"
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Option 4:",
+     "l2": "stay on ORACLE",
+     "l2_at": "ORACLE"
+    },
+    {
+     "at": "reach",
+     "l1": "Or reach",
+     "l2": "Exadata",
+     "l2_at": "Exadata"
+    },
+    {
+     "at": "describes",
+     "l1": "Reported to work",
+     "l2": "but not tested",
+     "l2_at": "not",
+     "tone": "bad"
+    }
+   ],
+   "rows": [
+    {
+     "text": "ORACLE estate",
+     "icon": "database",
+     "at": "estates",
+     "d": 0
+    },
+    {
+     "text": "On virtual machines",
+     "icon": "server",
+     "at": "virtual",
+     "d": 1
+    },
+    {
+     "text": "You run it",
+     "icon": "user",
+     "at": "machines",
+     "d": 2
+    },
+    {
+     "text": "Exadata, by link",
+     "icon": "cable",
+     "at": "Exadata",
+     "d": 1
+    },
+    {
+     "text": "Reported to work",
+     "icon": "message-circle",
+     "at": "reported",
+     "d": 2,
+     "tone": "warn"
+    },
+    {
+     "text": "Not tested",
+     "icon": "x",
+     "at": "not",
+     "d": 2,
+     "tone": "bad"
+    }
+   ]
+  },
+  {
+   "type": "tank",
+   "part": 4,
+   "bg": "navy",
+   "say": [
+    "p2s44",
+    "p2s45"
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "The trap:",
+     "l2": "latency",
+     "l2_at": "latency",
+     "tone": "bad"
+    },
+    {
+     "at": "Maximo",
+     "l1": "Maximo talks",
+     "l2": "to it all the time",
+     "l2_at": "chatty"
+    },
+    {
+     "at": "milliseconds",
+     "l1": "Milliseconds",
+     "l2": "become seconds",
+     "l2_at": "seconds",
+     "tone": "bad"
+    }
+   ],
+   "label": "Waiting time per screen",
+   "icon": "clock",
+   "levels": [
+    {
+     "at": "measure",
+     "level": 0.18,
+     "tone": "main"
+    },
+    {
+     "at": "chatty",
+     "level": 0.35,
+     "tone": "main"
+    },
+    {
+     "at": "query",
+     "level": 0.6,
+     "tone": "warn"
+    },
+    {
+     "at": "seconds",
+     "level": 0.93,
+     "tone": "bad"
+    }
+   ],
+   "pills": [
+    {
+     "text": "Measure before you commit",
+     "tone": "good",
+     "icon": "timer",
+     "at": "before",
+     "until": "Maximo"
+    },
+    {
+     "text": "Every query adds a little",
+     "tone": "warn",
+     "icon": "plus",
+     "at": "few"
+    }
+   ]
+  },
+  {
+   "type": "table",
+   "bg": "light",
+   "say": [
+    "p3s31",
+    "p3s32"
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Four options,",
+     "l2": "four traps",
+     "l2_at": "data"
+    },
+    {
+     "at": "get",
+     "l1": "Get IBM's answer",
+     "l2": "in writing",
+     "l2_at": "writing"
+    }
+   ],
+   "head": [
+    "Option",
+    "Its trap"
+   ],
+   "widths": [
+    0.56,
+    0.44
+   ],
+   "rows": [
+    [
+     "DB2 in the cluster",
+     "The zone"
+    ],
+    [
+     "DB2 on machines",
+     "Disk limit"
+    ],
+    [
+     "Managed Instance",
+     "Update policy"
+    ],
+    [
+     "ORACLE",
+     "Latency"
+    ]
+   ],
+   "marks": [
+    {
+     "r": 0,
+     "c": 1,
+     "tone": "warn",
+     "at": "design"
+    },
+    {
+     "r": 1,
+     "c": 1,
+     "tone": "warn",
+     "at": "per"
+    },
+    {
+     "r": 2,
+     "c": 1,
+     "tone": "warn",
+     "at": "store"
+    },
+    {
+     "r": 3,
+     "c": 1,
+     "tone": "warn",
+     "at": "starting"
+    }
+   ],
+   "pills": [
+    {
+     "text": "Design recovery per data store",
+     "tone": "main",
+     "icon": "shield-check",
+     "at": "recovery",
+     "until": "get"
+    },
+    {
+     "text": "Keep the reply with its date",
+     "tone": "good",
+     "icon": "pencil",
+     "at": "position"
+    }
+   ]
+  },
+  {
+   "type": "validate",
+   "say": [
+    "p3s36"
+   ],
+   "rows": [
+    {
+     "text": "Synthetic examples",
+     "icon": "lightbulb",
+     "at": 0.2
+    },
+    {
+     "text": "AI-generated voice",
+     "icon": "bell",
+     "at": "AI-generated"
+    },
+    {
+     "text": "Check Microsoft and IBM",
+     "icon": "book-open",
+     "at": "Microsoft's"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "dur": 5
+  }
+ ]
+}
