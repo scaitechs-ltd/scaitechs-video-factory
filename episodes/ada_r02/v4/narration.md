@@ -8,7 +8,7 @@ Spoken script. Presenter: Ada (AI-generated presenter).
 
 **ADA:** Imagine a maintenance team with twenty-four thousand requests a year in IBM Maximo. An AI tool suggests the category for each one, and a person checks it.
 
-**ADA:** Good suggestions save time. Wrong ones cost time. Then add the cost to build and support the tool. After three years, this example saves thirty-two thousand pounds. It costs almost thirty-nine thousand. It pays back only after five years.
+**ADA:** Good suggestions save time. Wrong ones cost time. Then add the cost to build and support the tool. After three years, this example saves thirty-two thousand pounds. It costs almost thirty-nine thousand. It pays back only in year five.
 
 **ADA:** So test the tool on four hundred of your own old requests first. Then multiply by your real volume.
 

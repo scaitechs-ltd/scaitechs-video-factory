@@ -6,7 +6,7 @@ Spoken script. Presenter: Ada (AI-generated presenter).
 
 **ADA:** One public IT project was estimated at about three hundred and forty million pounds. Later, the estimate was about six hundred and thirty-five.
 
-**ADA:** The plan was to replace forty-six local control rooms with nine centres and one system. It was cancelled. The source is a published audit report from July twenty eleven, linked in the article.
+**ADA:** The plan was to replace many local control rooms with a few centres and one shared system. It was cancelled. The source is a published audit report from July twenty eleven, linked in the article.
 
 **ADA:** The audit found that the project lacked the support of the local services. The cost estimates were not realistic, and the early checks did not work.
 
