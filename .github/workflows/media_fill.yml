@@ -72,7 +72,16 @@ jobs:
         run: |
           qc=false
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ "$IN_QC" = "true" ]; then qc=true; fi
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && jq -r '.commits[]? | ((.added // []) + (.modified // []))[]' "$GITHUB_EVENT_PATH" | grep -qx 'data/media_qc_request.json'; then qc=true; fi
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            # the Actions push payload carries no file lists: ask the compare API what this push changed
+            before=$(jq -r '.before // empty' "$GITHUB_EVENT_PATH")
+            if [ -n "$before" ] && [ "$before" != "0000000000000000000000000000000000000000" ]; then
+              files=$(gh api "repos/$GITHUB_REPOSITORY/compare/$before...$GITHUB_SHA" --jq '.files[].filename' || true)
+            else
+              files=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.files[].filename' || true)
+            fi
+            if printf '%s\n' "$files" | grep -qx 'data/media_qc_request.json'; then qc=true; fi
+          fi
           echo "qc=$qc" >> "$GITHUB_OUTPUT"
           [ "$qc" = "true" ] || exit 0
           run="$IN_RUN"
