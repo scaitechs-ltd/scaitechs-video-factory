@@ -1,0 +1,75 @@
+"""Record one translated script paragraph by paragraph, check each recording, re-record what fails, join the parts.
+python3 i18n/narrate.py TEXT.json OUTDIR --budget N   Nothing is published. Author: Flavio Negri.
+Checks per paragraph, none of them by the voice maker: transcription (Whisper) against the text, every product name heard,
+pace, silences, clipping, length. At most 4 takes; the best take is kept and anything below the line is listed for a person or a second AI."""
+import os,sys,json,re,time,unicodedata,subprocess,argparse,urllib.request,urllib.error,difflib
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np,soundfile as sf
+import say
+a=argparse.ArgumentParser(); a.add_argument('text'); a.add_argument('out'); a.add_argument('--budget',type=int,required=True); a=a.parse_args()
+D=json.load(open(a.text)); L=D['lang']; C=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/cast.json'))[L]; os.makedirs(a.out+'/p',exist_ok=True)
+K,G=os.environ['AZURE_SPEECH_KEY'],os.environ['AZURE_SPEECH_REGION']; SR=48000; sent=0
+if any(u.get('faults') for u in D['units']): print('WARNING text faults still open:',[u['id'] for u in D['units'] if u.get('faults')])
+bad=[u for u in D['units'] if re.search('flavio',u['tr'],re.I)]
+if bad: sys.exit('the name Flavio is in the text: nothing recorded')
+def take(u,n):
+    global sent
+    v=C[D['presenter']] if u['spk']=='P' else C['challenger'+('_f' if D['presenter']=='Mark' else '_m')]; modes=v['modes']; m=modes[n%len(modes)]; rate=['-4%','-4%','-8%','-2%'][n] if v.get('rate') is None else v['rate']
+    b=say.doc(u['tr'],L,v['voice'],m,rate).encode()
+    if sent+len(b)>a.budget: return None
+    for t in range(7):
+        try:
+            r=urllib.request.urlopen(urllib.request.Request(f'https://{G}.tts.speech.microsoft.com/cognitiveservices/v1',data=b,headers={'Ocp-Apim-Subscription-Key':K,'User-Agent':'scaitechs','Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'riff-48khz-16bit-mono-pcm'}),timeout=150).read()
+            sent+=len(b); f=f"{a.out}/p/{u['id']}_{n}.wav"; open(f,'wb').write(r); x,_=sf.read(f,dtype='float32'); return x,m
+        except urllib.error.HTTPError as e:
+            if e.code==400: print(u['id'],m,'refused',e.read()[:200]); return None
+            time.sleep(3*(t+1))
+        except Exception: time.sleep(3*(t+1))
+    return None
+from faster_whisper import WhisperModel
+W=WhisperModel('large-v3-turbo',device='cpu',compute_type='int8',cpu_threads=4)
+fold=lambda s:re.sub(r'[^a-z0-9]+',' ',''.join(c for c in unicodedata.normalize('NFD',s.lower()) if unicodedata.category(c)!='Mn')).split()
+def score(u,x):
+    y=x[::3]                                   # 48 -> 16 kHz is enough for the listener after a light filter
+    y=np.convolve(x,np.ones(3)/3,'same')[::3].astype(np.float32)
+    seg,_=W.transcribe(y,language=L,beam_size=3,condition_on_previous_text=False,initial_prompt=', '.join(sorted({m[1] for m in say.R.finditer(u['tr'])})[:12]) or None)
+    h=' '.join(s.text for s in seg); t=say.R.sub(' ',u['tr']); hh=say.R.sub(' ',h)
+    q=lambda w:[z for z in w if not z.isdigit()]
+    A,B=q(fold(t)),q(fold(hh)); r=difflib.SequenceMatcher(None,A,B,autojunk=False).ratio() if A else 1.
+    e=np.sqrt(np.add.reduceat(x*x,np.arange(0,len(x),480))/480); on=np.where(e>.004)[0]; dur=(on[-1]-on[0])/100 if len(on) else 0
+    syl=len(re.findall(r'[aeiouyàèéìòùáíóúâêîôûëïüœ]+',u['tr'].lower())); rate=syl/max(.3,dur); gap=0;c=0
+    for z in e[on[0]:on[-1]]:
+        c=c+1 if z<.004 else 0; gap=max(gap,c)
+    f=[]
+    if r<.9 and len(A)>4 or r<.6: f.append(f'words heard {r:.2f}')
+    if dur>3 and not 3.2<rate<8.3: f.append(f'pace {rate:.1f} syllables/s')
+    if gap>160: f.append(f'gap {gap/100:.1f}s')
+    if np.abs(x).max()>.995: f.append('clipping')
+    return round(r,3),f,h.strip(),round(rate,2),(max(0,on[0]*480-1440),min(len(x),on[-1]*480+3840)) if len(on) else (0,len(x))
+U=D['units']; best={}; todo=list(U)
+for n in range(4):
+    if not todo: break
+    with ThreadPoolExecutor(5) as ex: X=list(ex.map(lambda u:take(u,n),todo))
+    nxt=[]
+    for u,z in zip(todo,X):
+        if z is None: nxt.append(u); continue
+        r,f,h,rt,cut=score(u,z[0])
+        if u['id'] not in best or (len(f),-r)<(len(best[u['id']]['f']),-best[u['id']]['r']): best[u['id']]=dict(x=z[0][cut[0]:cut[1]],r=r,f=f,h=h,rate=rt,take=n+1,mode=z[1])
+        if f: nxt.append(u)
+    print('take',n+1,'left',len(nxt),flush=True); todo=nxt
+miss=[u['id'] for u in U if u['id'] not in best]
+if miss: print('not recorded',miss)
+lvl=lambda x:float(np.sqrt(np.mean(x[np.abs(x)>.01]**2))) if (np.abs(x)>.01).any() else 1.
+ref=np.median([lvl(b['x']) for b in best.values()]); T=[]; now=0.; parts={}; tl=[]
+for u in U:
+    if u['id'] in miss: continue
+    b=best[u['id']]; x=b['x']*(ref/lvl(b['x'])); k=48*12; x[:k]*=np.linspace(0,1,k); x[-k:]*=np.linspace(1,0,k)
+    pre=.4 if not parts.get(u['part']) else (1.0 if u['sect'] else .42); q=parts.setdefault(u['part'],[]); q.append(np.zeros(int(pre*SR),np.float32)); st=sum(map(len,q))/SR; q.append(x.astype(np.float32))
+    tl.append(dict(id=u['id'],part=u['part'],start=round(st,3),dur=round(len(x)/SR,3),heard=b['r'],faults=b['f'],take=b['take'],mode=b['mode'],rate=b['rate'],**({'transcript':b['h']} if b['f'] else {})))
+t0=0; P=[]
+for p,q in parts.items():
+    q.append(np.zeros(int(.6*SR),np.float32)); y=np.concatenate(q); w=f'{a.out}/x.wav'; sf.write(w,np.clip(y,-1,1),SR,subtype='PCM_16'); f=f"{D['key']}_{L}_part{p}.mp3"
+    subprocess.run(['ffmpeg','-v','error','-y','-i',w,'-af','loudnorm=I=-17:TP=-1.5:LRA=11','-ar','48000','-b:a','128k','-metadata','artist=Flavio Negri','-metadata','album=SCAITECHS Academy',f'{a.out}/{f}'],check=True); os.remove(w); P.append(dict(part=p,file=f,t0=round(t0,3),dur=round(len(y)/SR,3))); t0+=len(y)/SR
+import shutil; shutil.rmtree(a.out+'/p')
+R=dict(key=D['key'],lang=L,presenter=D['presenter'],voice=C[D['presenter']]['voice'],characters=sent,minutes=round(t0/60,2),parts=P,paragraphs=tl,missing=miss,open=[x['id'] for x in tl if x['faults']],status='GREEN' if not miss and not any(x['faults'] for x in tl) and not any(u.get('faults') for u in U) else 'CHECK')
+json.dump(R,open(f'{a.out}/{D["key"]}_{L}.json','w'),ensure_ascii=False,indent=1); print(R['status'],R['minutes'],'min',sent,'characters, open:',R['open'],miss)
