@@ -332,21 +332,26 @@ def post(doc, key_, region):
     req = urllib.request.Request(url, data=doc.encode("utf-8"), method="POST", headers={
         "Ocp-Apim-Subscription-Key": key_, "Content-Type": "application/ssml+xml",
         "X-Microsoft-OutputFormat": "audio-48khz-192kbitrate-mono-mp3", "User-Agent": "scaitechs-video-factory"})
-    for attempt in range(5):
+    # 22 Dec 2026 first run: 7 of 69 jobs failed on HTTP 429 throttling and "Connection reset by peer" while reading
+    # the audio (20 jobs in parallel); every transient error is now retried with a longer, jittered back-off.
+    import random
+    for attempt in range(8):
         try:
             with urllib.request.urlopen(req, timeout=300) as r:
                 data = r.read()
             if len(data) < 2000:
-                raise RuntimeError(f"Azure returned only {len(data)} bytes")
+                raise ConnectionError(f"Azure returned only {len(data)} bytes")
             return data
         except urllib.error.HTTPError as e:
             msg = e.read().decode(errors="replace")[:300]
-            if e.code in (429, 500, 502, 503, 504) and attempt < 4:
-                w = 20 * (attempt + 1); print(f"  HTTP {e.code}, retry in {w}s", flush=True); time.sleep(w); continue
+            if e.code in (408, 429, 500, 502, 503, 504) and attempt < 7:
+                w = 30 * (attempt + 1) + random.randint(0, 20)
+                print(f"  HTTP {e.code}, retry in {w}s", flush=True); time.sleep(w); continue
             raise SystemExit(f"Azure TTS failed with HTTP {e.code}: {msg}")
-        except (urllib.error.URLError, TimeoutError) as e:
-            if attempt < 4:
-                time.sleep(20 * (attempt + 1)); continue
+        except (urllib.error.URLError, OSError, TimeoutError, ConnectionError, __import__("http.client").client.HTTPException) as e:
+            if attempt < 7:
+                w = 30 * (attempt + 1) + random.randint(0, 20)
+                print(f"  {type(e).__name__}: {e}; retry in {w}s", flush=True); time.sleep(w); continue
             raise SystemExit(f"Azure TTS unreachable: {e}")
 
 
