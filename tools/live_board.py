@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.0, 22 Dec 2026). Author: Flavio Negri.
+
+Run by .github/workflows/live_status.yml after tools/live_status.py. Writes board.csv, published on the branch
+"live-status" and loaded by the Video Master Plan sheet (tab "12 LIVE BOARD"). Read-only: it never narrates, renders,
+approves or publishes. The older live.csv follows the 21 December previews; this file follows the versions in the look
+approved on 22 December: version 4 recordings, long films (branch long-videos-v5), shorts and reels (branch
+shorts-render), articles as they are on scaitechs.com, and the Italian, Spanish and French versions.
+
+One table, first column = kind of row:
+  META   Key=checked            Label=time (UTC)        Note=sources that could not be read, if any
+  GAUGE  Key, Label, Group      Done, Total             State=ok|unknown   Note=how it is counted
+  TOPIC  Key, Label=title       Group=presenter         A..I = 1/0 for the steps in STEPS
+  JOB    Label=workflow         Done=running Total=queued  Link
+  FAIL   Label=workflow         Note=when it failed     Link      (newest finished run of that job failed)
+  EVENT  Label=item             Group=type              Note=time  Link     (published since 22 December)
+  HIST   Label=time             A=films B=shorts C=reels D=articles E=scripts translated, all counted as finished or live
+
+Totals that are decisions, not evidence, are in status/board_targets.json.
+usage: python3 tools/live_board.py OUT_DIR     env: GH_TOKEN, GITHUB_REPOSITORY
+"""
+import csv, datetime, io, json, os, re, subprocess, sys, time, urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.environ.get("GITHUB_REPOSITORY", "scaitechs-ltd/scaitechs-video-factory")
+RAW = f"https://raw.githubusercontent.com/{REPO}/live-status/board.csv"
+SITE = "https://www.scaitechs.com"
+SINCE = "2026-12-22"   # first day of the approved look
+COLS = ["Kind", "Key", "Label", "Group", "Done", "Total", "State", "Note", "Link", *"ABCDEFGHI"]
+STEPS = ["voice", "storyboard", "picture", "finished", "film_live", "short_ok", "short_live", "reel_ok", "reel_live"]
+LANGS = {"es": "Spanish", "fr": "French", "it": "Italian"}
+PROBLEMS = []
+
+
+def sh(*a, check=False):
+    r = subprocess.run(a, capture_output=True, text=True, cwd=ROOT)
+    if check and r.returncode:
+        raise SystemExit(f"{' '.join(a[:4])}: {r.stderr.strip()[:200]}")
+    return r.stdout if r.returncode == 0 else None
+
+
+def gh(path):
+    for wait in (3, 8, 20, 0):
+        out = sh("gh", "api", f"repos/{REPO}/{path}")
+        if out is not None:
+            return json.loads(out)
+        time.sleep(wait)
+    raise SystemExit(f"GitHub read failed: {path}")   # the last good file stays up and its age shows
+
+
+def branch(name, needed=True):
+    """Files of a branch, or None when it does not exist."""
+    if sh("git", "ls-remote", "--exit-code", "--heads", "origin", name) is None:
+        if needed:
+            PROBLEMS.append(f"branch {name} not found")
+        return None
+    sh("git", "fetch", "-q", "--depth", "1", "--filter=blob:none", "origin", f"+refs/heads/{name}:refs/remotes/board/{name}", check=True)
+    return set(sh("git", "ls-tree", "-r", "--name-only", f"board/{name}", check=True).split("\n"))
+
+
+def show(name, path):
+    return sh("git", "show", f"board/{name}:{path}") or ""
+
+
+def codes(key):
+    """Names a topic is published under: mas92_ep03 -> MAS92_Ep03; a2_int_ep02 -> Episode02 or INT_Ep02."""
+    k = key[3:] if key.startswith("a2_") else key
+    m = re.fullmatch(r"([a-z0-9]+?)_?(ep|video)?(\d+)", k)
+    if k.startswith("nt"):
+        return {"NT" + re.sub(r"\D", "", k)}
+    fam, kind, n = m.groups()
+    fam = fam.rstrip("_").upper()
+    out = {f"{fam}_{(kind or '').title()}{n}"}
+    if fam == "INT":
+        out.add(f"Video{n}" if kind == "video" else f"Episode{n}")
+    return out
+
+
+def new_version(name):
+    m = re.search(r"_v(\d+)\.", name)
+    return bool(m) and int(m.group(1)) >= 4
+
+
+def artifacts():
+    """Names of usable files kept by GitHub from the runs of the new versions."""
+    names, page = set(), 1
+    while page <= 40:
+        arts = gh(f"actions/artifacts?per_page=100&page={page}")["artifacts"]
+        names |= {a["name"] for a in arts if not a["expired"] and a["size_in_bytes"] > 10_000}
+        if len(arts) < 100 or min(a["created_at"] for a in arts) < "2026-12-21":
+            return names
+        page += 1
+    return names
+
+
+def site_articles():
+    """language -> number of articles, guides and tips on the live website in the new look (sitemap date)."""
+    try:
+        req = urllib.request.Request(SITE + "/sitemap.xml", headers={"User-Agent": "scaitechs-live-board"})
+        x = urllib.request.urlopen(req, timeout=30).read().decode("utf-8")
+    except Exception as e:  # shown as unknown, never as zero
+        PROBLEMS.append(f"website not readable ({type(e).__name__})")
+        return None
+    out = {"en": set(), "es": set(), "fr": set(), "it": set()}
+    for loc, day in re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)", x):
+        m = re.fullmatch(re.escape(SITE) + r"/(?:(it|es|fr)/)?((?:insights|guides|tips)-[^/]+)/?", loc.strip())
+        if m and day[:10] >= SINCE:
+            out[m.group(1) or "en"].add(m.group(2))
+    return out
+
+
+def runs():
+    active, last = {}, {}
+    seen = []
+    for st in ("in_progress", "queued", "waiting", "pending"):
+        seen += gh(f"actions/runs?status={st}&per_page=100")["workflow_runs"]
+    for r in {r["id"]: r for r in seen}.values():
+        a = active.setdefault(r["name"], [0, 0, r["html_url"]])
+        a[0 if r["status"] == "in_progress" else 1] += 1
+    for page in (1, 2, 3):
+        for r in gh(f"actions/runs?status=completed&per_page=100&page={page}")["workflow_runs"]:  # newest first
+            if r["conclusion"] in ("success", "failure", "timed_out", "startup_failure"):
+                last.setdefault((r["name"], r["head_branch"]), r)
+    day = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return active, [r for r in last.values() if r["conclusion"] != "success" and r["updated_at"] >= day]
+
+
+def history(now, vals):
+    try:
+        old = [r for r in csv.DictReader(io.StringIO(urllib.request.urlopen(f"{RAW}?t={int(time.time())}", timeout=20).read().decode())) if r["Kind"] == "HIST"]
+    except Exception:
+        old = []
+    keep = [r for r in old if r["Label"][:16] < now[:16]][-95:]
+    while keep and (datetime.datetime.fromisoformat(now[:-1]) - datetime.datetime.fromisoformat(keep[-1]["Label"][:-1])).total_seconds() < 1500 and len(keep) > 1:
+        keep.pop()   # about one point every half hour; the newest point is always the present
+    return [{c: r.get(c, "") for c in COLS} for r in keep] + [{"Kind": "HIST", "Label": now, **dict(zip("ABCDE", vals))}]
+
+
+def main(out_dir):
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    target = json.load(open(os.path.join(ROOT, "status", "board_targets.json"), encoding="utf-8"))
+    content, films, shorts = branch("content-v4"), branch("long-videos-v5"), branch("shorts-render")
+    tr = branch("i18n-results", needed=False) or set()
+    keys = sorted({p.split("/")[1] for p in content or () if re.match(r"episodes/[^/]+/v4/narration\.md$", p)})
+    if not keys:
+        raise SystemExit("no topics found: the last good file stays up")
+    titles = dict((l.split("\t")[0], l.split("\t")[-1].strip()) for l in show("shorts-render", "kit/TITLES.tsv").splitlines() if "\t" in l)
+    arts = artifacts()
+
+    def record(f):
+        try:
+            return json.load(open(os.path.join(ROOT, "uploads", f), encoding="utf-8"))["uploaded"]
+        except FileNotFoundError:
+            PROBLEMS.append(f"uploads/{f} missing"); return {}
+    web, reels, yt = record("web_uploaded.json"), record("reels_uploaded.json"), record("uploaded.json")
+    listing = (sh("git", "ls-tree", "--name-only", "HEAD", "publish/reels/") or "").split("\n")   # names only, no download
+    cleared = {os.path.basename(f)[:-4] for f in listing if f.endswith("_916.mp4")} | set(reels)
+
+    def base(n):
+        return re.split(r"_v\d", n, maxsplit=1)[0]
+    ok, live, film = {base(n) for n in cleared if new_version(n)}, {base(n) for n in reels if new_version(n)}, {base(n) for n in web if new_version(n)}
+    on_yt = {n for n, r in yt.items() if new_version(n) and r.get("privacy_now") == "public"}
+
+    rows, topic = [], []
+    for k in keys:
+        c = codes(k)
+        head = show("content-v4", f"episodes/{k}/v4/narration.md")[:900]
+        who = re.search(r"Presenter:\W*(Ada|Mark|Mei)\b", head)
+        name = titles.get(k) or re.sub(r"\W*narration.*$", "", head.split("\n")[0].lstrip("# "), flags=re.I)
+        v = [f"v4-audio-{k}" in arts, f"longform/ep/{k}/sb.json" in (films or ()), f"picture-{k}" in arts, f"film-{k}" in arts,
+             bool(c & film), bool(c & ok), bool(c & live), bool({x + "_60s" for x in c} & ok), bool({x + "_60s" for x in c} & live)]
+        v[2] = v[2] or v[3] or v[4]; v[3] = v[3] or v[4]; v[5] = v[5] or v[6]; v[7] = v[7] or v[8]
+        topic.append({"Kind": "TOPIC", "Key": k, "Label": name, "Group": who.group(1) if who else ("Mark" if k.startswith(("a2_", "mas92")) else ""),
+                      **dict(zip("ABCDEFGHI", (int(x) for x in v)))})
+    n = {s: sum(t["ABCDEFGHI"[i]] for t in topic) for i, s in enumerate(STEPS)}
+    T = len(topic)
+
+    def gauge(key, label, group, done, total, note):
+        rows.append({"Kind": "GAUGE", "Key": key, "Label": label, "Group": group, "Done": "" if done is None else done, "Total": total,
+                     "State": "unknown" if done is None else "ok", "Note": note})
+    art = site_articles()
+    for lang, label in (("en", "English"), *LANGS.items()):
+        gauge(f"art_{lang}", label, "articles", None if art is None else len(art[lang]), max(target["articles"], len(art[lang]) if art else 0),
+              "Articles, guides and tips in the new look on scaitechs.com, counted from the live site map.")
+    gauge("voice", "Voice recorded", "films", n["voice"], T, "Topics with a version 4 recording kept by the factory.")
+    gauge("storyboard", "Storyboard ready", "films", n["storyboard"], T, "Topics with a storyboard in the approved look.")
+    gauge("picture", "Pictures drawn", "films", n["picture"], T, "Topics whose moving pictures have been drawn at least once; a corrected sentence can require drawing again.")
+    gauge("finished", "Finished and reviewed", "films", n["finished"], T, "Films with sound and captions that have been through both reviews, including any sent back for correction.")
+    gauge("film_live", "Films published", "films", n["film_live"], T, "New films in the website's video storage.")
+    gauge("short_ok", "Shorts passed review", "shorts", n["short_ok"], T, "Shorts (2 to 3 minutes) released for publishing after both reviews.")
+    gauge("short_live", "Shorts published", "shorts", n["short_live"], T, "New shorts in the website's video storage.")
+    gauge("reel_ok", "Reels passed review", "shorts", n["reel_ok"], T, "Reels (40 to 60 seconds) released for publishing after both reviews.")
+    gauge("reel_live", "Reels published", "shorts", n["reel_live"], T, "New reels in the website's video storage.")
+    gauge("youtube", "Public on YouTube", "youtube", len(on_yt), T * 3, "New films, shorts and reels that are public on YouTube.")
+    done_tr = {l: sum(f"text/{l}/{k}.json" in tr for k in keys) for l in LANGS}
+    for l, label in LANGS.items():
+        gauge(f"tr_{l}", f"{label} scripts", "languages", done_tr[l], T, "Spoken scripts translated and saved by the languages job. Recording follows.")
+
+    active, failed = runs()
+    jobs = [{"Kind": "JOB", "Label": k, "Done": a[0], "Total": a[1], "Link": a[2]} for k, a in sorted(active.items(), key=lambda x: (-x[1][0], x[0]))]
+    fails = [{"Kind": "FAIL", "Label": r["name"], "Group": r["head_branch"], "Note": r["updated_at"], "Link": r["html_url"]} for r in sorted(failed, key=lambda r: r["updated_at"], reverse=True)]
+    names = {x + s: t["Label"] for t in topic for x in codes(t["Key"]) for s in ("", "_60s")}
+    ev = [(r.get("at", ""), "Film", x, r.get("url", "")) for x, r in web.items() if new_version(x)]
+    ev += [(r.get("at", ""), "Reel" if "_60s_" in x else "Short", x, r.get("url", "")) for x, r in reels.items() if new_version(x)]
+    ev += [(r.get("uploaded_at", ""), "YouTube", r.get("title") or x, r.get("url", "")) for x, r in yt.items() if r.get("privacy_now") == "public"]
+    ev = sorted((e for e in ev if e[0] >= SINCE), reverse=True)[:40]
+    events = [{"Kind": "EVENT", "Label": names.get(base(x), x), "Group": g, "Note": at, "Link": u} for at, g, x, u in ev]
+    arts_live = sum(map(len, art.values())) if art else ""
+    hist = history(now, [n["film_live"], n["short_live"], n["reel_live"], arts_live, sum(done_tr.values())])
+    meta = {"Kind": "META", "Key": "checked", "Label": now, "Done": T, "Note": "; ".join(PROBLEMS)}
+
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "board.csv"), "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, COLS, restval=""); w.writeheader(); w.writerow(meta)
+        for part in (rows, topic, jobs, fails, events, hist):
+            w.writerows(part)
+    print(now, {r["Key"]: f"{r['Done']}/{r['Total']}" for r in rows}, "| jobs", len(jobs), "| failed", len(fails), "| events", len(events), "|", meta["Note"] or "all sources read")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

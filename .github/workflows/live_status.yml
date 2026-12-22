@@ -15,10 +15,13 @@ on:
       - "Previews to YouTube (Unlisted, English only)"
       - "Post-publish auto-review (auto-pilot)"
       - "Upload to YouTube"
+      - "Publish reels to website storage"
+      - "Publish to website storage"
+      - "Upload ready-made videos to YouTube"
     types: [completed]
   push:
     branches: [main]
-    paths: ["tools/live_status.py", ".github/workflows/live_status.yml"]
+    paths: ["tools/live_status.py", "tools/live_board.py", "status/board_targets.json", ".github/workflows/live_status.yml"]
   workflow_dispatch:
 
 permissions:
@@ -55,6 +58,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TZ: UTC
         run: python3 tools/live_status.py /tmp/live
+      - name: Work out every figure of the command centre (films, shorts, reels, articles, languages)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TZ: UTC
+        run: python3 tools/live_board.py /tmp/live
       - name: Publish on the live-status branch
         env:
           TOKEN: ${{ github.token }}
@@ -63,7 +71,7 @@ jobs:
           git init -q -b live-status
           git config user.name "scaitechs-video-factory[bot]"
           git config user.email "video-factory@users.noreply.github.com"
-          git add live.csv live.json
+          git add live.csv live.json board.csv
           git commit -qm "Live status $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do
             git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" live-status && exit 0; sleep $((i*5))
