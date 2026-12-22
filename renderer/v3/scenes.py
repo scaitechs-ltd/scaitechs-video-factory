@@ -644,7 +644,7 @@ class Chart(Scene):
             ka = ein(t, self.t0 + 0.2 + g * 0.3, 0.5)
             box(cr, px, py, pw, 600, fill="#FFFFFF", stroke="line", r=22, a=ka)
             text(cr, px + 40, py + 64, gname, "bold", 34, "ink", ka)
-            vmax = max(s["values"][g] for s in sers) * 1.15
+            vmax = (max((s["values"][g] or 0) for s in sers) or 1) * 1.15
             for si, s in enumerate(sers):
                 ts = self.t0 + 0.5 + g * 1.1 + si * 0.35
                 k = out_cubic(lin(t, ts, 0.9))
@@ -1336,7 +1336,17 @@ class Heatmap(Scene):
     layout = "heatmap"; mode = "light"
 
     def setup(self):
-        self.risks = self.p.get("risks") or []
+        self.risks = []
+        for r in self.p.get("risks") or []:   # plain strings, or {pattern, cause} pairs, carry no grid position
+            r = dict(r) if isinstance(r, dict) else {"label": str(r)}
+            if not r.get("label"):
+                parts = [str(v) for k, v in r.items() if k not in ("x", "y", "pulse") and v not in (None, "", True, False)]
+                r["label"] = ": ".join(parts[:2]) or "Risk"
+            self.risks.append(r)
+        hl = self.p.get("highlight") or []
+        for i in hl if isinstance(hl, list) else []:
+            if isinstance(i, int) and 1 <= i <= len(self.risks): self.risks[i - 1]["pulse"] = True
+        self.placed = bool(self.risks) and all(isinstance(r.get("x"), (int, float)) and isinstance(r.get("y"), (int, float)) for r in self.risks)
         self.tr = [self.t0 + 0.8 + i * min(0.7, (self.d - 1.5) / max(1, len(self.risks))) for i in range(len(self.risks))]
 
     def sched(self):
@@ -1344,6 +1354,7 @@ class Heatmap(Scene):
 
     def draw(self, cr, t):
         self.bg(cr, t)
+        if not self.placed: return self.rlist(cr, t)
         self.head(cr, t, kicker="Illustrative")
         gx, gy, c = 260, 260, 124
         for i in range(5):
@@ -1369,6 +1380,25 @@ class Heatmap(Scene):
             src(cr, col, k); cr.arc(1020, y - 10, 12, 0, 2 * math.pi); cr.fill()
             para(cr, 1050, y, r["label"], "semi" if not r.get("pulse") else "bold", 32, col, 760, 1.15, k)
             y += 100
+
+
+    def rlist(self, cr, t):
+        """No likelihood/impact given: numbered cards, never invented positions on a grid."""
+        self.head(cr, t)
+        n = len(self.risks); cols = 1 if n <= 4 else 2; rows = max(1, math.ceil(n / cols))
+        gap = 22; w = (W - 2 * M - (cols - 1) * 40) / cols; h = min(150, (690 - (rows - 1) * gap) / rows)
+        y0 = 260 + max(0, (690 - rows * h - (rows - 1) * gap) / 2) * 0.4
+        for i, (r, ts) in enumerate(zip(self.risks, self.tr)):
+            k = ein(t, ts, 0.4)
+            if k <= 0: continue
+            hot = bool(r.get("pulse")); col = "red" if hot else "ink"
+            x = M + (i // rows) * (w + 40) + (1 - k) * 60; y = y0 + (i % rows) * (h + gap)
+            box(cr, x, y, w, h, fill="#FFFFFF", stroke="red" if hot else "line", r=18, a=k)
+            src(cr, col, k); cr.arc(x + 58, y + h / 2, 28, 0, 2 * math.pi); cr.fill()
+            text(cr, x + 58, y + h / 2 + 10, str(i + 1), "bold", 28, "#FFFFFF", k, "center")
+            size = 34 if cols == 1 else 30
+            tall = tw(cr, r["label"], "semi", size) > w - 140
+            para(cr, x + 110, y + h / 2 + (11 if not tall else -9), r["label"], "semi", size, "ink", w - 140, 1.2, k)
 
 
 # ====================================================================== generic counters (string values such as "5-8 months")

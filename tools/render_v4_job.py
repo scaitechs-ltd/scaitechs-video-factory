@@ -380,7 +380,7 @@ def engine_shim(argv):
         except Exception as e:  # noqa: BLE001
             try: cr.restore()
             except Exception: pass
-            k = (getattr(o, "id", "?"), type(e).__name__)
+            k = (str(o.sc.get("id") or o._idx), type(e).__name__)   # o.id is not always hashable
             if k not in seen:
                 seen.add(k); msg = f"draw error in scene {o.sc.get('id')} ({type(o).__name__}) at {t:.2f}s: {type(e).__name__}: {e}"
                 print("V4-DRAW-ERROR " + msg, flush=True)
