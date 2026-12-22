@@ -1,0 +1,45 @@
+name: Delete 26 private previews that say "I'm Flavio" (Flavio's yes, 22 Dec 02:46)
+on:
+  push:
+    branches: [yt-delete-flavio-previews]
+    paths: [".github/workflows/yt_delete_flavio_previews.yml"]
+permissions:
+  contents: read
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python -m pip install --quiet requests
+      - name: Delete (only if still private)
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python - <<'PY'
+          import sys, requests
+          sys.path.insert(0, "tools")
+          import youtube_upload as yu
+          ids = """YP9ny2AuCUk -F5l__6eKlw 9HQEZViBwCA FnWQy22IB4Y TqeK-kakBRY ya2_SQ-8fLU OYcy0CBRF_A
+          BH4ia3rnvQI yq9vmK3q78U U5KNfb3p3bg Y6-vVvjPDXE kKa84Q6P06A iLeEmBcL018
+          Y_NH1nYkmPM q1GU2-TLozk wVd-xv0o1j8 JmkSWku685c cLkq3voUD4Y VHppCMhBsh0 FpFxxfE9vPE OMQtGbhEZL8 Hz5ROHL7Mj4
+          BonAhDEG1Cc VUYm__v14EM xoiCkU_gCIg tM7mIDHWkSk""".split()
+          assert len(ids) == 26, len(ids)
+          tok = yu.access_token(); H = {"Authorization": f"Bearer {tok}"}
+          r = requests.get(f"{yu.YT}/videos", params={"part": "status,snippet", "id": ",".join(ids)}, headers=H, timeout=60).json()
+          info = {v["id"]: v for v in r.get("items", [])}
+          done = 0
+          for i in ids:
+              v = info.get(i)
+              if not v: print(f"{i}: not found (already gone)"); continue
+              st = v["status"]["privacyStatus"]; t = v["snippet"]["title"]
+              if st != "private" or not t.startswith("PREVIEW"):
+                  print(f"{i}: SKIPPED, privacy={st} title={t!r}"); continue
+              d = requests.delete(f"{yu.YT}/videos", params={"id": i}, headers=H, timeout=60)
+              print(f"{i}: {t} -> delete {d.status_code}"); done += d.status_code == 204
+          print(f"Deleted {done} of 26")
+          PY
