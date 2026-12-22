@@ -51,3 +51,10 @@ If the script says something you believe is technically wrong, do not hide it: r
 3. LOOK at the sheets it lists (Read the jpg files): two frames per scene, numbered. Fix wrong pictures, thin or empty scenes, overlaps, weak icons, scenes that do not explain the word being spoken with the sound off.
 4. Repeat until 0 errors and you would be proud to show it. Never run "render".
 5. Report in under 150 words: scenes, errors left, photos used, any factual doubt (quote the sentence and its second), any engine fault with scene number.
+
+## Learned from the pilot (ep/mas92_ep03/sb.json is a good example to read first)
+- A photo must show the real thing (server room, cables, pump, engineer's hands, padlock for security). Look at the picture before using it (Read lib/FILE). No odd metaphors such as a carpenter's plane for prerequisites.
+- Prefer flow, steps, code, matrix, bars, cycle and layers for the actual teaching; lines and columns are for short beats. Not more than 20 scenes of any one type.
+- A row of two nodes is weak: give a flow 3 to 6 nodes.
+- A "metric" with a small count ("4 changes") is weak: use grid or columns that name them.
+- Work only in ep/YOUR_KEY. Other agents are working at the same time. The check command queues by itself; be patient.
