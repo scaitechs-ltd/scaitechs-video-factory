@@ -1,4 +1,5 @@
-# Gemini watches and listens to films that already passed the checks without AI. Nothing is published.
+# Gemini watches and listens to films that already passed the checks without AI: many films in one job, to keep the shared slots free.
+# Nothing is published.
 name: Long videos, Gemini review only (nothing published)
 on:
   push:
@@ -6,31 +7,21 @@ on:
     paths: [longform/gemini_queue.json]
 permissions: { contents: read, actions: read }
 jobs:
-  plan:
+  review:
     runs-on: ubuntu-latest
-    outputs: { items: "${{ steps.p.outputs.items }}" }
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { lane: [0, 1] } }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: longform }
-      - id: p
-        run: echo "items=$(jq -c .items longform/gemini_queue.json)" >> "$GITHUB_OUTPUT"
-  finish:
-    needs: plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy: { fail-fast: false, max-parallel: 5, matrix: { include: "${{ fromJSON(needs.plan.outputs.items) }}" } }
-    steps:
-      - uses: actions/checkout@v4
-        with: { sparse-checkout: longform }
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
       - run: |
           sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null
-          pip install -q requests
-      - uses: actions/download-artifact@v4
-        with: { name: "film-${{ matrix.key }}", path: "${{ runner.temp }}/out", run-id: "${{ matrix.run }}", github-token: "${{ secrets.GITHUB_TOKEN }}" }
-      - run: python longform/gem.py "$KEY" "$RUNNER_TEMP/out"
-        env: { KEY: "${{ matrix.key }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+          pip install -q requests --break-system-packages
+      - env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", LANE: "${{ matrix.lane }}" }
+        run: |
+          one() { k=${1%%:*}; r=${1##*:}; d=/tmp/f/$k; mkdir -p $d out; for t in 1 2 3; do gh run download $r -R $GITHUB_REPOSITORY -n film-$k -D $d && break; rm -rf $d; mkdir -p $d; sleep 10; done
+            python3 longform/gem.py $k $d > out/$k.log 2>&1; grep "_v5.0" out/$k.log || tail -2 out/$k.log; mkdir -p out/$k; jq --arg r "$r" '. + {film_run:($r|tonumber)}' $d/result.json > out/$k/result.json; rm -rf $d; }
+          export -f one; jq -r '.items[]|"\(.key):\(.run)"' longform/gemini_queue.json | awk "NR%2==$LANE" | xargs -P 5 -I{} bash -c 'one {}'
       - uses: actions/upload-artifact@v4
-        if: success()
-        with: { name: "film-${{ matrix.key }}", path: "${{ runner.temp }}/out", retention-days: 30, compression-level: 0 }
+        if: always()
+        with: { name: "reviews-${{ matrix.lane }}", path: out, retention-days: 30 }
