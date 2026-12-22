@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Publishes long videos in the look approved by Flavio Negri on 22 December 2026: website first, then YouTube.
+
+A film is published only when its own result file (branch long-videos-v5, longform/finish.py) says GREEN, which needs both
+ - the checks without AI (length, black gaps, frozen pictures, loudness, captions) and the listening check, and
+ - the Gemini review of the whole film, with proof that it was watched.
+The version it replaces stays in storage; on YouTube it becomes Unlisted with a link to the new one. Nothing is deleted.
+usage: python3 tools/publish_long_v5.py web  <dir with film-KEY folders>
+       python3 tools/publish_long_v5.py youtube <dir>
+       python3 tools/publish_long_v5.py pending
+"""
+import datetime, glob, json, os, re, shutil, sys
+import requests
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+QUEUE = ".github/triggers/long_v5_publish.json"
+NOW = lambda: datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+P = lambda *a: os.path.join(ROOT, *a)
+
+
+def load(p, d):
+    try:
+        return json.load(open(P(p), encoding="utf-8"))
+    except Exception:
+        return d
+
+
+def save(p, d):
+    os.makedirs(os.path.dirname(P(p)), exist_ok=True)
+    json.dump(d, open(P(p), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+
+
+def split(name):
+    m = re.match(r"^(.*)_v([\d.]+)$", name)
+    return m.group(1), tuple(int(x) for x in m.group(2).split("."))
+
+
+def films(vdir):
+    out = []
+    for r in sorted(glob.glob(os.path.join(vdir, "film-*", "result.json"))):
+        d = os.path.dirname(r); j = json.load(open(r, encoding="utf-8")); meta = json.load(open(os.path.join(d, "meta.json"), encoding="utf-8"))
+        n = j["name"]
+        ok = j["verdict"] == "GREEN" and j["automatic"]["pass"] and j["listening"]["pass"] and j["film"]["verdict"] == "GREEN"
+        if not ok or not all(os.path.exists(os.path.join(d, n + e)) for e in (".mp4", ".srt")):
+            print(f"- {n}: not GREEN or incomplete, held back"); continue
+        out.append((d, j, meta))
+    return out
+
+
+def chapters(j):
+    return "\n".join(f"{int(c['at'] // 60):02d}:{int(c['at'] % 60):02d} {c['title']}" for c in j.get("chapters", []))
+
+
+def describe(j, meta, limit=4900):
+    t = (f"{meta['description']}\n\nChapters\n{chapters(j)}\n\nArticles, guides and all videos: https://www.scaitechs.com/videos\n"
+         f"Questions: info@scaitechs.com\n\nPlaylist: {meta['playlist']}, on the SCAITECHS channel\n\n"
+         "The presenter voices are AI-generated. Worked examples are illustrative. Independent and educational: SCAITECHS LTD is not "
+         "affiliated with IBM, MRI Software, Microsoft or Red Hat, whose names and trademarks belong to their owners. Always check the vendor "
+         "documentation for your release.\n\nMusic: AudioDollar, Pixabay. (c) 2026 SCAITECHS LTD")
+    return t[:limit]
+
+
+def web(vdir):
+    import publish_web as pw
+    todo = films(vdir); lc = load("status/listen_check.json", {})
+    stage = "/tmp/lv5_stage"; shutil.rmtree(stage, ignore_errors=True)
+    for d, j, meta in todo:
+        n = j["name"]; b, v = split(n); f = "lv5_" + j["key"]
+        save(f"reviews/review_{b}_v5.0.json", dict(name=n, episode=b, version="v" + ".".join(map(str, v)), title=meta["title"], verdict="GREEN",
+             reviewed_at=j["when"], reviewer="Gemini (" + str(j["film"].get("model")) + "), whole film; checks without AI and listening check passed",
+             render_run_id="", summary=str(j["film"].get("best", ""))[:400], issues=j["film"].get("issues", [])))
+        lc[n] = dict(gate="PASS", whisper=True, checked_at=j["when"], match=j["listening"]["match"], findings=[], note="tools: longform/finish.py, whole final film")
+        save(f"episodes/{f}/episode.json", dict(name=n, title=meta["title"], series=meta["area"], playlist=meta["playlist"], engine="long-videos-v5", folder=f))
+        open(P("episodes", f, "youtube_description.txt"), "w", encoding="utf-8").write(meta["title"] + "\n\n" + describe(j, meta) + "\n")
+        os.makedirs(f"{stage}/{n}", exist_ok=True)
+        for e in (".mp4", ".srt"):
+            shutil.copy(os.path.join(d, n + e), f"{stage}/{n}/")
+    save("status/listen_check.json", lc)
+    if not todo:
+        return print("nothing to publish")
+    if not pw.main_login(stage):
+        sys.exit("keyless upload is not available: nothing published")
+    up = load("uploads/web_uploaded.json", {}).get("uploaded", {}); pipe = load("status/pipeline.json", {"episodes": {}}); E = pipe["episodes"]
+    for d, j, meta in todo:
+        n = j["name"]; w = up.get(n)
+        if not w or str(w.get("mp4_status")) not in ("200", "201"):
+            print(f"::warning::{n} did not reach the website storage"); continue
+        img = os.path.join(d, n + ".jpg")
+        if os.path.exists(img):
+            pw.az_put(w["mp4"][:-4] + ".jpg", img, "image/jpeg")
+        b, v = split(n)
+        for o in E:
+            if "_Reel_" not in o and re.match(r".*_v[\d.]+$", o) and split(o)[0] == b and split(o)[1] < v:
+                E[o]["next"] = "superseded by a newer version"
+        E[n] = dict(title=meta["title"], folder="lv5_" + j["key"], review="GREEN", reviewed_at=j["when"], render_run_id="", issues_high=0,
+                    website_storage=w["url"], youtube=E.get(n, {}).get("youtube", ""), pronunciation="PASS", next="youtube (long v5 publisher)")
+        print(f"- {n}: website storage OK")
+    save("status/pipeline.json", pipe)
+
+
+def youtube(vdir):
+    import youtube_upload as yu, youtube_upload_direct as yd
+    state = load("uploads/uploaded.json", {}); state.setdefault("uploaded", {}); state.setdefault("state", {}); U = state["uploaded"]
+    pipe = load("status/pipeline.json", {"episodes": {}}); E = pipe["episodes"]; web_ = load("uploads/web_uploaded.json", {}).get("uploaded", {})
+    tok = yu.access_token(); H = {"Authorization": f"Bearer {tok}"}; failed = False
+    for d, j, meta in films(vdir):
+        n = j["name"]; b, v = split(n)
+        if n not in web_:
+            print(f"- {n}: not on the website yet, YouTube waits"); continue
+        try:
+            if n not in U:
+                r = yu.upload_video(tok, os.path.join(d, n + ".mp4"), meta["title"], describe(j, meta), meta["tags"], "public"); vid = r["id"]
+                U[n] = dict(video_id=vid, url=f"https://youtu.be/{vid}", title=meta["title"], uploaded_at=NOW(), privacy_requested="public",
+                            privacy_now=r.get("status", {}).get("privacyStatus", ""), review="GREEN, long v5", captions=False, playlist="")
+                yu.save(state); print(f"- {n}: {U[n]['url']} {U[n]['privacy_now']}")
+            rec = U[n]; vid = rec["video_id"]
+            def step(key, fn):
+                nonlocal failed
+                if rec.get(key):
+                    return
+                try:
+                    rec[key] = fn() or True
+                except yu.StopForToday:
+                    raise
+                except Exception as e:
+                    failed = True; print(f"  {key} FAILED: {str(e)[:200]}")
+                yu.save(state)
+            step("ai_label", lambda: yd.ai_label(tok, vid, "public"))
+            step("captions", lambda: yd.captions(tok, vid, os.path.join(d, n + ".srt"), "en-GB", "English (United Kingdom)"))
+            def pl():
+                yu.add_to_playlist(tok, yu.playlist_id(tok, meta["playlist"], state, "public"), vid); return meta["playlist"]
+            step("playlist", pl)
+            def thumb():
+                yu.check(requests.post("https://www.googleapis.com/upload/youtube/v3/thumbnails/set", params={"videoId": vid}, headers={**H, "Content-Type": "image/jpeg"},
+                                       data=open(os.path.join(d, n + ".jpg"), "rb").read(), timeout=120), "Thumbnail")
+            if os.path.exists(os.path.join(d, n + ".jpg")):
+                step("thumbnail", thumb)
+            old = {}
+            for o in set(E) | set(U):
+                if "_Reel_" in o or not re.match(r".*_v[\d.]+$", o) or split(o)[0] != b or split(o)[1] >= v:
+                    continue
+                u = (U.get(o) or {}).get("url") or (E.get(o) or {}).get("youtube") or ""
+                m = re.search(r"(?:youtu\.be/|v=)([\w-]{11})", u)
+                if m and m.group(1) != vid:
+                    old[m.group(1)] = o
+            def replace():
+                for ov in old:
+                    it = yu.check(requests.get(f"{yu.YT}/videos", params={"part": "snippet,status", "id": ov}, headers=H, timeout=60), "Read old version").json().get("items", [])
+                    if not it:
+                        continue
+                    s = it[0]["snippet"]; line = f"A newer version of this video is here: https://youtu.be/{vid}\n\n"
+                    if not s["description"].startswith("A newer version"):
+                        sn = {k: s[k] for k in ("title", "categoryId", "tags", "defaultLanguage", "defaultAudioLanguage") if k in s}
+                        sn["description"] = (line + s["description"])[:5000]
+                        yu.check(requests.put(f"{yu.YT}/videos", params={"part": "snippet"}, headers=H, json={"id": ov, "snippet": sn}, timeout=60), "Link on old version")
+                    yu.make_unlisted(tok, ov); print(f"  older version {ov} is now Unlisted and links to the new one")
+                return sorted(old) or ["none"]
+            step("replaced", replace)
+            if n in E:
+                E[n]["youtube"] = rec["url"]; E[n]["next"] = "done (website and YouTube)"
+        except yu.StopForToday as e:
+            failed = True; print(f"::warning::YouTube stops for today: {e}. The daily run finishes the rest."); break
+        except Exception as e:
+            failed = True; print(f"- {n}: FAILED {str(e)[:300]}")
+    yu.save(state); save("status/pipeline.json", pipe)
+    if failed:
+        print("::warning::some YouTube steps are still open; a re-run continues where it stopped and never uploads twice")
+
+
+def pending():
+    U = load("uploads/uploaded.json", {}).get("uploaded", {}); out = []
+    for it in load(QUEUE, {}).get("items", []):
+        r = U.get(it["name"], {})
+        if not all(r.get(k) for k in ("video_id", "ai_label", "captions", "playlist", "replaced")):
+            out.append(f"{it['key']}:{it['run']}")
+    print(" ".join(out))
+
+
+if __name__ == "__main__":
+    {"web": lambda: web(sys.argv[2]), "youtube": lambda: youtube(sys.argv[2]), "pending": pending}[sys.argv[1]]()

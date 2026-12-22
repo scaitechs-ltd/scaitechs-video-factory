@@ -155,6 +155,8 @@ def main():
         elif green and w and not e["youtube"]:
             e["next"] = "youtube (feed item queued)"
             ep = re.sub(r"_v[\d.]+$", "", n)
+            if n.endswith("_v5.0"):   # 22 Dec 2026: long videos v5 are uploaded by tools/publish_long_v5.py, never through the feed
+                e["next"] = "youtube (long v5 publisher)"; eps[n] = e; continue
             feed.append({"name": n, "title": e["title"] or n, "url": w["url"], "at": w.get("at", ""),
                          "description": description(e["folder"], ep) or e["title"] or n})
         elif verdict == "not reviewed" and e["youtube"] and "_Reel_" in n:
