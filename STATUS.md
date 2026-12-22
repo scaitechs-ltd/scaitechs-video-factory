@@ -2,8 +2,8 @@
 
 68 topics, 136 videos (Building Safety left out). mas92_ep03 is the approved sample pair.
 
-- 94 videos: video finished, waiting for AI review
-- 42 videos: storyboard and timing ready, to draw and build
+- 103 videos: video finished, waiting for AI review
+- 33 videos: storyboard and timing ready, to draw and build
 
 | Topic | Title | Reel | Short |
 |---|---|---|---|
@@ -21,13 +21,13 @@
 | a2_int_ep05 | What Breaks in Integrations from Maximo 7.6.1.x to Maximo Application Suite 9 | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | a2_int_video01 | MIF, REST API or MxLoader in Maximo Application Suite 9 | video finished, waiting for AI review | video finished, waiting for AI review |
 | a2_nt01 | Two Moves, Not One: Maximo 7.6.1.x on ORACLE to DB2, Then Maximo Application Suite 9.2 | video finished, waiting for AI review | video finished, waiting for AI review |
-| a2_nt02 | Two Moves Again: Maximo 7.6.1.x From SQL SERVER to ORACLE, Then Maximo Application Suite 9.2 | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
+| a2_nt02 | Two Moves Again: Maximo 7.6.1.x From SQL SERVER to ORACLE, Then Maximo Application Suite 9.2 | video finished, waiting for AI review | video finished, waiting for AI review |
 | a2_nt05 | Java or Automation Scripts? Customising Maximo and Maximo Application Suite 9.2 | video finished, waiting for AI review | video finished, waiting for AI review |
 | a2_nt06 | The Upgrade Didn't Break Maximo. It Broke What You Added | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | a2_nt09 | Workflows Don't Migrate: Moving From IBM Maximo 7.6.1.x to MRI Evolution by Intent | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | a2_nt15 | From First Meeting to Feasibility: Scoping an EAM or CAFM Change in Four Weeks | video finished, waiting for AI review | video finished, waiting for AI review |
 | a2_nt16 | Ask the Database First | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
-| a2_nt17 | The Mobilisation Toolkit: One Asset's Journey Through Eleven Excel and Word Templates | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
+| a2_nt17 | The Mobilisation Toolkit: One Asset's Journey Through Eleven Excel and Word Templates | storyboard and timing ready, to draw and build | video finished, waiting for AI review |
 | a2_nt18 | 4,000 Assets by Friday | video finished, waiting for AI review | video finished, waiting for AI review |
 | ai92_ep01 | The Maximo Assistant Can Now Change Your Data | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | ai92_ep02 | Who Holds the Key? Connecting Your Own AI Agents to Maximo Through the MCP Server | video finished, waiting for AI review | video finished, waiting for AI review |
@@ -36,14 +36,14 @@
 | ai92_ep05 | Getting Maximo 7.6.1.x Pump Data Ready for Condition Insight | video finished, waiting for AI review | video finished, waiting for AI review |
 | ai92_ep06 | 119 Failure Modes for One Pump | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | ai92_ep07 | 6,500 PMs and Nobody Knows Why 2,000 Exist | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
-| evo_ep01 | The Week After the MRI Evolution v7 Upgrade | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
+| evo_ep01 | The Week After the MRI Evolution v7 Upgrade | video finished, waiting for AI review | video finished, waiting for AI review |
 | evo_ep02 | A Location Hierarchy in MRI Evolution That Survives Re-Tender | video finished, waiting for AI review | video finished, waiting for AI review |
 | evo_ep03 | An Asset Register You Can Prove | video finished, waiting for AI review | video finished, waiting for AI review |
-| evo_ep04 | Planned Maintenance in MRI Evolution: Three Layers, One Control Total | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
+| evo_ep04 | Planned Maintenance in MRI Evolution: Three Layers, One Control Total | video finished, waiting for AI review | video finished, waiting for AI review |
 | evo_ep05 | Case Study: A University Moves Its Planned Maintenance Into MRI Evolution | storyboard and timing ready, to draw and build | video finished, waiting for AI review |
 | evo_ep06 | Helpdesk, Reactive Jobs and SLAs in MRI Evolution: Define the Clock | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | evo_ep07 | Mobile Working With MRI Evo GO: The Field Basics | video finished, waiting for AI review | video finished, waiting for AI review |
-| evo_ep08 | A Power BI Technician Dashboard for MRI Evolution | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
+| evo_ep08 | A Power BI Technician Dashboard for MRI Evolution | video finished, waiting for AI review | video finished, waiting for AI review |
 | evo_ep09 | Client Portals With MRI Evolution Reach: Design for Trust | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | evo_ep10 | CAFM or IWMS? A Decision You Make Once a Decade | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | evo_ep11 | Moving Data Into MRI Evolution: Load Order Is the Migration | video finished, waiting for AI review | video finished, waiting for AI review |
@@ -53,13 +53,13 @@
 | mas92_ep02 | Moving BIRT and Cognos Reports to DB2 | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | mas92_ep03 | What Maximo Application Suite 9.2 Really Changes: Java 25, Identity and the Upgrade | approved sample | approved sample |
 | mas92_ep04 | OpenShift for Maximo Administrators: Your Old Job, Translated | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
-| mas92_ep05 | Choosing the Maximo Database on Azure | video finished, waiting for AI review | video finished, waiting for AI review |
-| mas92_ep06 | Choosing the Maximo Database on AWS | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
+| mas92_ep05 | Choosing the Maximo Database on Azure | storyboard and timing ready, to draw and build | video finished, waiting for AI review |
+| mas92_ep06 | Choosing the Maximo Database on AWS | storyboard and timing ready, to draw and build | video finished, waiting for AI review |
 | mas92_ep07 | Where Should Maximo Application Suite 9.2 Run? Self-Managed, ARO, ROSA or as a Service | video finished, waiting for AI review | video finished, waiting for AI review |
 | mas92_ep08 | Sizing Maximo Application Suite 9.2: From Users to Nodes | video finished, waiting for AI review | video finished, waiting for AI review |
 | mas92_ep09 | Sizing Maximo Application Suite 9.2 on AWS: Storage, IOPS, Quotas and Cost | video finished, waiting for AI review | video finished, waiting for AI review |
-| mas92_ep10 | Pre-Migration Discovery for Maximo 7.6.1.x | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
-| nt_07 | Workflow Design in Maximo 7.6 and Maximo Application Suite 9 | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
+| mas92_ep10 | Pre-Migration Discovery for Maximo 7.6.1.x | video finished, waiting for AI review | video finished, waiting for AI review |
+| nt_07 | Workflow Design in Maximo 7.6 and Maximo Application Suite 9 | video finished, waiting for AI review | video finished, waiting for AI review |
 | nt_08 | Workflow Design in MRI Concept Estates | video finished, waiting for AI review | video finished, waiting for AI review |
 | nt_10 | MRI Evolution Configuration: Stop the Drift Before It Starts | video finished, waiting for AI review | video finished, waiting for AI review |
 | nt_11 | Workflow Automation in MRI Evolution | video finished, waiting for AI review | video finished, waiting for AI review |
@@ -68,9 +68,9 @@
 | nt_19 | BIRT, Cognos or the Operational Dashboard: Which Maximo Report Belongs Where | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | nt_20 | Cognos or Power BI for Maximo and CAFM: The Five-Year Decision | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
 | nt_21 | Migrating BIRT Reports to Power BI and SQL Server Reporting Services | video finished, waiting for AI review | video finished, waiting for AI review |
-| nt_22 | SFG20 in CAFM and EAM Systems: Five Bids, One Standard, Forty Percent Apart | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
-| nt_23 | From Start Centers to Power BI: What the Backlog Was Last Tuesday | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
-| nt_24 | The First 90 Days of a CAFM or EAM Contract: Mobilisation and Data Gathering | storyboard and timing ready, to draw and build | storyboard and timing ready, to draw and build |
+| nt_22 | SFG20 in CAFM and EAM Systems: Five Bids, One Standard, Forty Percent Apart | video finished, waiting for AI review | video finished, waiting for AI review |
+| nt_23 | From Start Centers to Power BI: What the Backlog Was Last Tuesday | storyboard and timing ready, to draw and build | video finished, waiting for AI review |
+| nt_24 | The First 90 Days of a CAFM or EAM Contract: Mobilisation and Data Gathering | storyboard and timing ready, to draw and build | video finished, waiting for AI review |
 | sup_ep01 | What Good Level 1 to Level 3 Support Looks Like for IBM Maximo, Maximo Application Suite and MRI Evolution | video finished, waiting for AI review | storyboard and timing ready, to draw and build |
 | sup_ep02 | Hypercare After a CAFM or EAM Go-Live: Design It Before You Need It | video finished, waiting for AI review | video finished, waiting for AI review |
 | sup_ep03 | Worked Example: A Month-End KPI Failure in MRI Evolution and Microsoft Power BI | video finished, waiting for AI review | storyboard and timing ready, to draw and build |

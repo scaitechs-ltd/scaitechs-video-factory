@@ -59,7 +59,7 @@ def full(key,p):
     s=open(glob.glob(f'{kit.EP}/{key}/v4/ssml/*part{p}.ssml')[0],encoding='utf-8').read(); ids=iter([(i,x) for i,_,x,_,q in kit.sentences(key) if q==p]); o=[];n=0
     # same splitting as kit.sentences, plus any text outside <prosody>; spoken forms (alias) are used for the timing
     for v,body in re.findall(r'<voice name="([^"]+)">(.*?)</voice>',s,re.S):
-        for pro,para,other in re.findall(r'(<prosody[^>]*>)(.*?)</prosody>|<(?:p|s)>([^<][^<]*(?:<(?!prosody|/p|/s)[^>]*>[^<]*)*)</(?:p|s)>',body,re.S):
+        for pro,para,other in re.findall(r'(<prosody[^>]*>)(.*?)</prosody>|<(?:p|s)>((?!\s*<prosody)(?:(?!</(?:p|s)>).)*)</(?:p|s)>',body,re.S):
             if not pro:
                 t=html.unescape(re.sub(r'<[^>]+>',' ',other)).strip()
                 if t: n+=1; o.append((f'x{n}',kit.words(t)))
@@ -69,7 +69,7 @@ def full(key,p):
                 if x: i,y=next(ids); assert x==y; o.append((i,kit.words(x)))
     assert next(ids,None) is None; return o
 def topic(key):
-    t0=time.time(); S=kit.sentences(key); out={}; bad=[]
+    t0=time.time(); S=[q for q in kit.sentences(key) if q[4]<90]; out={}; bad=[]
     for p in sorted({s[4] for s in S}):
         f=glob.glob(f'{W}/a4/{key}/*part{p}.mp3')[0]; x=pcm(f); R=full(key,p)
         q=quiet(x); E50=np.sqrt((x[:len(x)//320*320].reshape(-1,320).astype(float)**2).mean(1)); runs=[];i=0           # pauses >= 0.14 s
