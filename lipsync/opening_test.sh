@@ -1,7 +1,7 @@
 #!/bin/bash
 # Free presenter-opening test: existing Ada footage + the narration of a published film, only the mouth is redrawn.
 # Kaggle, accelerator GPU T4 x2, internet on. LatentSync 1.5 (256 px) on card 0 and 1.6 (512 px) on card 1, side by side.
-#   !curl -sSL https://raw.githubusercontent.com/scaitechs-ltd/scaitechs-video-factory/main/lipsync/opening_test.sh | bash
+#   !curl -sSL -o /tmp/t.sh https://raw.githubusercontent.com/scaitechs-ltd/scaitechs-video-factory/main/lipsync/opening_test.sh; bash /tmp/t.sh < /dev/null
 set -e
 W=/tmp/w; OUT=/kaggle/working/out; mkdir -p $W $OUT; cd $W; T0=$(date +%s)
 LEN=11.5; SS=25; X=620; Y=0; S=640
@@ -17,10 +17,10 @@ echo "== 2 tools"
 pip install -q uv 2>&1 | tail -1 || true
 [ -d ls ] || git clone -q --depth 1 https://github.com/bytedance/LatentSync ls
 [ -d /tmp/ve ] || uv venv -q -p 3.10 /tmp/ve
-grep -v -i '^gradio' ls/requirements.txt > req.txt
-uv pip install -q -p /tmp/ve/bin/python -r req.txt "huggingface_hub[cli]" 2>&1 | tail -5
+grep -v -i '^gradio' ls/requirements.txt | sed 's/mediapipe==0.10.11/mediapipe==0.10.21/' > req.txt
+uv pip install -q -p /tmp/ve/bin/python -r req.txt setuptools\<81 > inst.txt 2>&1 || { tail -8 inst.txt; echo "INSTALL FAILED"; exit 1; }
 pip install -q demucs 2>&1 | tail -1 || true
-(python -m demucs -q --two-stems vocals -o sep mix.wav && cp sep/*/mix/vocals.wav voice.wav) || { echo "voice split failed, using the full sound"; cp mix.wav voice.wav; }
+(python -m demucs --two-stems vocals -o sep mix.wav > demucs.txt 2>&1 && cp sep/*/mix/vocals.wav voice.wav) || { echo "voice split failed, using the full sound"; cp mix.wav voice.wav; }
 ffmpeg -v error -y -i voice.wav -ac 1 -ar 16000 drive.wav
 /tmp/ve/bin/python - <<'P'
 from huggingface_hub import hf_hub_download as h
