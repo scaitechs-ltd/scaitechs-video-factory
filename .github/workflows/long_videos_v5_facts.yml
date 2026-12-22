@@ -1,0 +1,20 @@
+# Checks every script against vendor documentation (Gemini with Google Search). Reads only, publishes nothing.
+name: Long videos, script fact check (nothing published)
+on:
+  push:
+    branches: [long-videos-v5]
+    paths: [longform/facts_queue.txt]
+permissions: { contents: read }
+jobs:
+  facts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { lane: [0, 1, 2] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: longform }
+      - run: pip install -q requests && cd longform && python facts.py out $(awk "NR%3==$LANE" facts_queue.txt)
+        env: { LANE: "${{ matrix.lane }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "facts-${{ matrix.lane }}", path: longform/out, retention-days: 30 }

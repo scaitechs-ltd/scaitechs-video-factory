@@ -45,12 +45,8 @@ for _ in range(120):
     time.sleep(5); i=requests.get(f"{API}/v1beta/{i['name']}",headers={'x-goog-api-key':KEY},timeout=60).json()
 m1,v,_=gen([{'file_data':{'mime_type':'video/mp4','file_uri':i['uri']}},{'text':P1+f"\nTitle: {sb['title']}. Length {dur/60:.1f} minutes. Today is {datetime.date.today()}."}],{'responseMimeType':'application/json','responseSchema':S1,'temperature':.2})
 requests.delete(f"{API}/v1beta/{i['name']}",headers={'x-goog-api-key':KEY},timeout=60)
-t=[];ln='';st=0
-for a,b,p in W['words']:
-    if not ln: st=b
-    ln+=a+' '
-    if p==2: t.append(f'[{int((st+.7)//60):02d}:{int((st+.7)%60):02d}] {ln.strip()}'); ln=''
-m2,w,g=gen([{'text':f'''Today is {datetime.date.today()}. Fact-check this narration of a professional training video ("{sb['title']}"). Use Google Search and prefer vendor documentation (IBM, IBM Maximo GitHub pages, Red Hat, Microsoft, MRI, official standards and UK government pages). Look only for statements that are WRONG or contradicted by the documentation, or commands, table names, versions, dates or limits that do not exist. Do not report simplifications, opinions, illustrative examples, or statements you merely cannot find. For each problem give the time, the exact sentence, what is right, and the address of the page that shows it. severity: high if a professional would be misled. Also list up to 8 key claims you confirmed, with addresses. Answer with JSON only: {{"verdict":"GREEN" or "NOT_GREEN" (NOT_GREEN only for a high problem),"problems":[{{"time":"","sentence":"","correct":"","source":"","severity":"high|medium|low"}}],"confirmed":[{{"claim":"","source":""}}]}}\n\n'''+'\n'.join(t)}],{'temperature':.1},[{'google_search':{}}])
-R=dict(key=k,title=sb['title'],when=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),automatic=q,film=dict(model=m1,**v),facts=dict(model=m2,searches=len(g.get('webSearchQueries',[])),**w))
+from facts import check
+w=check(k,sb['title'])
+R=dict(key=k,title=sb['title'],when=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),automatic=q,film=dict(model=m1,**v),facts=w)
 json.dump(R,open(f'{out}/review_{k}.json','w'),indent=1,ensure_ascii=False); os.remove(f)
 print(k,'automatic',q['pass'],'| film',v['verdict'],v.get('score'),len(v.get('issues',[])),'issues | facts',w.get('verdict'),len(w.get('problems',[])),'problems')
