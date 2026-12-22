@@ -3,7 +3,7 @@ You write ONE file: ep/KEY/sb.json. The engine draws, times and checks it. Work 
 
 ## Your input
 - ep/KEY/script.txt: exactly what is said, with seconds. The recording is final: never change words.
-- REPO/episodes/KEY/v4/scenecues.md (REPO=/home/claude/work/v4/fac): older scene ideas. Use its facts, code lines and numbers, not its layouts. Never invent facts, figures or commands beyond the script and this file.
+- REPO/episodes/KEY/v4/scenecues.md (REPO=/home/claude/work/v4/newfac): older scene ideas. Use its facts, code lines and numbers, not its layouts. Never invent facts, figures or commands beyond the script and this file.
 - media.csv: licensed photos and clips. Search it with grep on query, tags or episode=KEY. Use the `file` value.
 - r/icons.json: allowed icon names (python3 -c "import json;print(*sorted(json.load(open('r/icons.json'))))").
 

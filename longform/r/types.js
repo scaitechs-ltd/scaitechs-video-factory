@@ -3,9 +3,9 @@
 const PAL={blue:B2,sky:B,navy:N,teal:G,yellow:Y,coral:R,green:DG,white:'#ffffff',purple:'#5b3fa8'};
 const C=n=>PAL[n]||n||B2, onC=n=>['yellow','white'].includes(n)?N:'#fff';
 const DARK=()=>bg(`linear-gradient(140deg,${N2},#17244d)`)+blocks('#6fb8ff',.075,46);
-const BG={dark:DARK,light:glow,blue:()=>bg(B2)+blocks('#fff',.05,40),sky:()=>bg(B)+svg(Array.from({length:14},(_,i)=>`<rect x=${i*170-160+((T*50)%170)} y=0 width=84 height=1080 fill="#fff" opacity=.09 />`).join('')),teal:()=>bg(`linear-gradient(120deg,#17a38d,${G})`)+blocks('#fff',.07,50),yellow:()=>bg(Y)+blocks(N,.05,60),coral:()=>bg(R)+blocks('#fff',.07,60),purple:()=>bg('#4a2f94')+blocks('#fff',.06,40),photo:s=>`<div class=a style="inset:0;background:linear-gradient(90deg,#0b1023f0 0%,#0b1023bd 48%,#0b102355 100%)"></div>`};
-const INK={dark:'#fff',light:N,blue:'#fff',sky:'#fff',teal:'#fff',yellow:N,coral:'#fff',purple:'#fff',photo:'#fff'};
-const ACC={dark:Y,light:B2,blue:Y,sky:N,teal:N,yellow:B2,coral:N,purple:Y,photo:Y};
+const BG={dark:DARK,light:glow,blue:()=>bg(B2)+blocks('#fff',.05,40),green:()=>bg(DG)+blocks('#fff',.06,40),sky:()=>bg(B)+svg(Array.from({length:14},(_,i)=>`<rect x=${i*170-160+((T*50)%170)} y=0 width=84 height=1080 fill="#fff" opacity=.09 />`).join('')),teal:()=>bg(`linear-gradient(120deg,#17a38d,${G})`)+blocks('#fff',.07,50),yellow:()=>bg(Y)+blocks(N,.05,60),coral:()=>bg(R)+blocks('#fff',.07,60),purple:()=>bg('#4a2f94')+blocks('#fff',.06,40),photo:s=>`<div class=a style="inset:0;background:linear-gradient(90deg,#0b1023f0 0%,#0b1023bd 48%,#0b102355 100%)"></div>`};
+const INK={green:'#fff',dark:'#fff',light:N,blue:'#fff',sky:'#fff',teal:'#fff',yellow:N,coral:'#fff',purple:'#fff',photo:'#fff'};
+const ACC={green:Y,dark:Y,light:B2,blue:Y,sky:N,teal:N,yellow:B2,coral:N,purple:Y,photo:Y};
 const esc=t=>String(t??'').replace(/&(?!\w+;)/g,'&amp;').replace(/</g,'&lt;');
 // text that fits: measured with canvas, cached
 const mc=document.createElement('canvas').getContext('2d'), fc={};

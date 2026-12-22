@@ -25,10 +25,12 @@ def apply(k):
     for f in fixes(k):
         W=w['words']; q=nz(f['sentence']); m=lambda i,q:sum([nz(x[0]) for x in W[i:i+len(q)]],[])[:len(q)]==q
         c=[i for i in range(len(W)) if m(i,q) and (i==0 or W[i-1][2]>=1)]
+        if len(c)==0: print(f'{k}: already changed in the new recording, skipped: {f["sentence"]!r}'); continue
         if len(c)!=1: sys.exit(f'{k}: found {len(c)} times: {f["sentence"]!r}')
         i=c[0]; j=next(j for j in range(i,len(W)) if W[j][2]==2)+1
         for _ in range(f.get('sentences',1)-1): j=next(n for n in range(j,len(W)) if W[n][2]==2)+1
-        if f.get('until'): u=nz(f['until']); j=next(n for n in range(i+1,len(W)) if m(n,u))
+        if f.get('until'): u=nz(f['until']); j=next((n for n in range(i+1,min(len(W),i+60)) if m(n,u)),None)
+        if f.get('until') and j is None: print(f'{k}: already changed, skipped'); continue
         p=next(n for n,(_,t0,D) in enumerate(w['parts']) if t0<=W[i][1]<t0+D); _,t0,D=w['parts'][p]; x=part(w,p,paths[p],d); e=np.sqrt(np.add.reduceat(x*x,np.arange(0,len(x),240))/240)
         def quiet(t):
             c=int((t-t0)*200); lo=max(0,c-160); s=e[lo:c+14]<.004; best=(0,lo);a=None

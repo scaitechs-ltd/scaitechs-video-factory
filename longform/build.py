@@ -1,7 +1,7 @@
 """SCAITECHS long video builder. python3 build.py prep|check|audio|render KEY. Author: Flavio Negri."""
 import sys,os,re,json,glob,subprocess,shutil,csv
 H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H)
-REPO=os.environ.get('FAC','/home/claude/work/v4/fac'); EP=os.environ.get('EPDIR',H+'/ep')
+REPO=os.environ.get('FAC','/home/claude/work/v4/rec'); EP=os.environ.get('EPDIR',H+'/ep')
 nz=lambda s:[w for w in re.sub(r"[^a-z0-9.%]+",' ',re.sub(r"[’']",'',str(s).lower())).split() for w in [w.strip('.')] if w]
 def load(key):
     d=f'{EP}/{key}'; return d,json.load(open(d+'/words.json'))
@@ -10,7 +10,7 @@ def prep(key):
     d=f'{EP}/{key}'; os.makedirs(d+'/audio',exist_ok=True)
     if not glob.glob(d+'/audio/*.mp3'):
         need=len(glob.glob(f'{REPO}/episodes/{key}/v4/ssml/*_part*.ssml')); c=[l.rstrip('\n').split('\t') for l in open('/tmp/art22.tsv')]
-        c=sorted([x for x in c if re.fullmatch(rf'v4-audio-{key}(-\d+)*',x[1])],key=lambda x:x[3],reverse=True); ok=False
+        c=[[str(json.load(open(H+'/audio_artifacts.json'))[key])]]; ok=False
         for x in c:
             subprocess.run(f'rm -rf {d}/audio/*; timeout 100 gh api repos/scaitechs-ltd/scaitechs-video-factory/actions/artifacts/{x[0]}/zip > {d}/a.zip && unzip -q -o {d}/a.zip -d {d}/audio; rm -f {d}/a.zip',shell=True)
             if len(glob.glob(d+'/audio/*_part*.mp3'))==need: ok=True; break
