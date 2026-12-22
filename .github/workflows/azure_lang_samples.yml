@@ -19,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AZURE_TTS_HARD_CAP: "6000000"
+  AZURE_TTS_HARD_CAP: "4300000"
 
 jobs:
   samples:
@@ -48,7 +48,7 @@ jobs:
         run: |
           git config user.name "scaitechs-video-factory[bot]"
           git config user.email "video-factory@users.noreply.github.com"
-          SENT=$(python3 -c 'import json,subprocess,sys; sys.path.insert(0,"tools"); import tts; h=json.loads(subprocess.run(["git","show","HEAD:status/tts_usage.json"],capture_output=True,text=True).stdout or "{}"); print(max(0, tts.azure_used()-int(h.get(tts.month(),{}).get("azure_chars",0))))')
+          SENT=$(python3 -c 'import json,subprocess,sys; sys.path.insert(0,"tools"); import tts; h=json.loads(subprocess.run(["git","show","HEAD:status/tts_usage.json"],capture_output=True,text=True).stdout or "{}"); print(max(0, tts.azure_used()-int(h.get(tts.azure_period(),{}).get("azure_chars",0))))')
           git checkout -- status/tts_usage.json 2>/dev/null || true
           git add -A samples/voice_trials/azure_multilingual_v1
           if git diff --cached --quiet; then echo "No new samples"; exit 0; fi

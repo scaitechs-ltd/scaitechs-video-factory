@@ -83,7 +83,7 @@ def main():
     if a.add_usage is not None:
         if a.add_usage > 0:
             tts.add_azure_usage(a.add_usage)
-        print(f"meter {tts.month()}: {tts.azure_used()} characters"); return
+        print(f"meter {tts.azure_period()}: {tts.azure_used()} characters"); return
     if a.write_list:
         head = [l for l in open(LIST, encoding="utf-8") if l.startswith("#")] if os.path.exists(LIST) else []
         body, last = [], None
@@ -115,7 +115,7 @@ def main():
                   f"{r['parts']:>4} parts, {r['chars']:>9,} characters")
         print(f"TOTAL {tot['items']:>3} items ({tot['long']} long videos), {tot['parts']:>4} parts, {tot['chars']:>9,} characters "
               f"(about GBP {tot['chars'] / 1e6 * 11.6:.0f} at roughly GBP 11.6 per million neural characters)")
-        print(f"Azure meter this month: {tts.azure_used():,} characters")
+        print(f"Azure meter {tts.azure_period()}: {tts.azure_used():,} of {tts.azure_limit():,} characters")
         return
     ap.print_help()
 

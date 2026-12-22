@@ -5,11 +5,11 @@ name: Narrate v4 (previews only, nothing published)
 # its configured azure_rate; challenger lines en-GB-ThomasNeural). The SSML is built and checked by
 # tools/v4_narration.py (Flavio never spoken, "I'm <presenter>" intro, parts parse) and committed under
 # episodes/<key>/v4/ssml/. This workflow only posts those documents to Azure and uploads the MP3s as artifacts
-# v4-audio-<key>. It writes NOTHING to the repository and nothing is reviewed, uploaded or published.
+# v4-audio-<key>. It writes only the usage meter on main and nothing is reviewed, uploaded or published.
 # Caps: the plan job refuses to start if this month's meter (the higher of main's and this branch's
-# status/tts_usage.json) plus every character this run would send passes AZURE_TTS_CAP; each job is also limited to
+# status/tts_usage.json) plus every character this run would send passes the limit in status/azure_budget.json; each job is also limited to
 # its own planned characters. Caps are never raised here. The characters actually sent are in artifact
-# v4-azure-usage-<run> (to be added to the meter on main by hand).
+# v4-azure-usage-<run> and are added to the meter on main by the usage job.
 # Start: a push to content-v4 that changes episodes/**/v4/ssml/** (only the episodes whose SSML changed), or Run
 # workflow with an optional list of keys.
 
@@ -32,8 +32,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AZURE_TTS_CAP: "4500000"
-  AZURE_TTS_HARD_CAP: "6000000"
+  AZURE_TTS_HARD_CAP: "4300000"   # the working limit is status/azure_budget.json on main
 
 jobs:
   plan:
@@ -73,7 +72,9 @@ jobs:
           import json, os, subprocess, sys
           sys.path.insert(0, "tools"); import tts, v4_narration as v
           keys = sys.argv[1:]
-          m = tts.month()
+          raw = subprocess.run(["git", "show", "origin/main:status/azure_budget.json"], capture_output=True, text=True).stdout
+          if raw: open("status/azure_budget.json", "w").write(raw)      # main holds the one limit in force
+          m = tts.azure_period()
           def meter(ref):
               try:
                   raw = subprocess.run(["git", "show", f"{ref}:status/tts_usage.json"], capture_output=True, text=True).stdout
@@ -83,11 +84,11 @@ jobs:
           used = max(meter("origin/main"), meter("HEAD"))
           need = {k: v.committed_chars(k) for k in keys}
           total = sum(need.values())
-          cap = int(os.environ["AZURE_TTS_CAP"]); hard = int(os.environ["AZURE_TTS_HARD_CAP"])
-          print(f"Azure meter {m}: {used:,} used; this run: {len(keys)} episodes, {total:,} characters; cap {cap:,} (hard {hard:,})")
+          cap = tts.azure_limit()
+          print(f"Azure meter {m}: {used:,} used; this run: {len(keys)} episodes, {total:,} characters; cap {cap:,}")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as s:
               s.write(f"Azure meter {m}: {used:,} used; this run {len(keys)} episodes, {total:,} characters; cap {cap:,}\n")
-          if used + total > min(cap, hard):
+          if used + total > cap:
               sys.exit(f"::error::cap would be exceeded ({used:,} + {total:,} > {cap:,}); nothing sent. Raising the cap needs Flavio's OK.")
           key, region = os.environ.get("AZURE_SPEECH_KEY"), os.environ.get("AZURE_SPEECH_REGION")
           if keys:
@@ -141,6 +142,8 @@ jobs:
     if: always() && needs.plan.outputs.count != '0' && needs.plan.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -165,3 +168,26 @@ jobs:
         with:
           name: v4-azure-usage-${{ github.run_number }}-${{ github.run_attempt }}
           path: v4_azure_usage.json
+      # 22 Dec 2026: about 2 million characters were missing from the meter because this was done by hand. A re-run
+      # attempt counts the finished episodes again, so the meter can only be too high, never too low.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: meter
+          fetch-depth: 1
+      - name: Add the characters to the meter on main
+        run: |
+          SENT=$(python3 -c 'import json; print(json.load(open("v4_azure_usage.json"))["characters_sent"])')
+          [ "$SENT" -gt 0 ] || exit 0
+          cd meter
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 tools/azure_all.py --add-usage "$SENT"
+            git add status/tts_usage.json
+            git commit -qm "Azure meter: +$SENT characters (narrate v4 run ${{ github.run_number }}) [azure-narrate]"
+            git push -q origin HEAD:main && exit 0
+            sleep $((i * 5 + RANDOM % 10))
+          done
+          echo "::error::the meter on main was not updated: add $SENT characters by hand"; exit 1
