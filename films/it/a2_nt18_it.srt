@@ -1,0 +1,1174 @@
+1
+00:00:01,100 --> 00:00:04,010
+Mercoledì, le cinque meno venti.
+
+2
+00:00:04,050 --> 00:00:05,630
+Arriva un'email:
+
+3
+00:00:05,670 --> 00:00:10,090
+i quattromila asset del nuovo sito
+devono essere in Maximo entro venerdì,
+
+4
+00:00:10,130 --> 00:00:12,230
+con ubicazioni e specifiche.
+
+5
+00:00:12,270 --> 00:00:14,810
+A mano ci vorrebbero settimane.
+
+6
+00:00:14,850 --> 00:00:19,920
+Un insert nel database salterebbe
+tutte le regole di business di Maximo.
+
+7
+00:00:19,960 --> 00:00:23,430
+C'è una terza strada, ed è gratis.
+
+8
+00:00:24,080 --> 00:00:28,700
+Sono Mark, un presentatore creato
+con l'intelligenza artificiale.
+
+9
+00:00:28,740 --> 00:00:33,980
+Lo strumento è MxLoader, creato
+e mantenuto da Bruno Portaluri,
+
+10
+00:00:34,020 --> 00:00:36,580
+che lo regala alla comunità Maximo.
+
+11
+00:00:36,620 --> 00:00:38,880
+Il merito è tutto suo.
+
+12
+00:00:38,920 --> 00:00:39,520
+Vedremo:
+
+13
+00:00:39,560 --> 00:00:45,420
+che cos'è, come collegarlo a Maximo
+Application Suite 9.2 con una chiave API,
+
+14
+00:00:45,460 --> 00:00:49,660
+come funziona un foglio di caricamento,
+in che ordine caricare le cose,
+
+15
+00:00:49,700 --> 00:00:51,940
+il caricamento di una
+gerarchia di ubicazioni,
+
+16
+00:00:51,980 --> 00:00:55,520
+le trappole e gli effetti
+collaterali, come riconciliare,
+
+17
+00:00:55,560 --> 00:00:59,520
+e come va a finire davvero con
+quella scadenza di venerdì.
+
+18
+00:00:59,980 --> 00:01:03,440
+MxLoader è una cartella
+di lavoro Excel con macro,
+
+19
+00:01:03,480 --> 00:01:07,600
+che legge e scrive i dati di Maximo
+passando dal livello di integrazione di
+
+20
+00:01:07,640 --> 00:01:08,860
+Maximo stesso.
+
+21
+00:01:08,900 --> 00:01:12,200
+Bruno Portaluri lo sviluppa
+da più di dieci anni,
+
+22
+00:01:12,240 --> 00:01:15,360
+seguendo Maximo dai vecchi
+servizi delle strutture oggetto,
+
+23
+00:01:15,400 --> 00:01:19,860
+a REST, fino alle chiavi API
+di Maximo Application Suite.
+
+24
+00:01:19,900 --> 00:01:24,340
+Le versioni recenti hanno aggiunto la
+gestione di file binari e di testo e,
+
+25
+00:01:24,380 --> 00:01:28,300
+a ottobre duemilaventisei, il
+supporto alle query salvate.
+
+26
+00:01:28,340 --> 00:01:30,220
+Il punto è questo:
+
+27
+00:01:30,260 --> 00:01:35,100
+ogni record passa per le stesse regole
+di un record digitato a schermo.
+
+28
+00:01:35,140 --> 00:01:39,380
+Campi obbligatori, elenchi
+di valori, regole di stato,
+
+29
+00:01:39,420 --> 00:01:41,520
+classi di validazione dei campi.
+
+30
+00:01:41,560 --> 00:01:44,900
+Un insert SQL diretto le salta tutte.
+
+31
+00:01:44,940 --> 00:01:49,220
+Ecco perché un foglio di calcolo
+può essere la scelta sicura.
+
+32
+00:01:49,260 --> 00:01:52,560
+È più lento di SQL, e questo è un pregio:
+
+33
+00:01:52,600 --> 00:01:56,080
+il tempo se ne va nelle validazioni
+che altrimenti saltereste.
+
+34
+00:01:56,120 --> 00:02:01,510
+È gratuito, viene fornito così
+com'è, e lo sostiene la comunità.
+
+35
+00:02:01,550 --> 00:02:05,700
+L'assistenza arriva dall'autore
+e dal forum della comunità,
+
+36
+00:02:05,740 --> 00:02:07,300
+non da IBM.
+
+37
+00:02:07,420 --> 00:02:10,700
+Quindi, prima di qualsiasi
+caricamento serio,
+
+38
+00:02:10,740 --> 00:02:14,560
+leggete la guida e gli esempi
+dell'autore per la vostra versione.
+
+39
+00:02:14,600 --> 00:02:18,180
+Rispondono a quasi tutte le domande
+prima ancora che ve le facciate,
+
+40
+00:02:18,220 --> 00:02:21,700
+e nuove versioni e correzioni
+escono sul suo sito.
+
+41
+00:02:21,740 --> 00:02:23,340
+Una nota pratica:
+
+42
+00:02:23,380 --> 00:02:28,200
+è una cartella con macro, e Office su
+Windows blocca le macro nei file scaricati
+
+43
+00:02:28,240 --> 00:02:28,760
+da internet.
+
+44
+00:02:28,800 --> 00:02:33,340
+Scaricatela solo dal sito dell'autore,
+poi sbloccate quel singolo file dalle sue
+
+45
+00:02:33,380 --> 00:02:37,800
+proprietà, invece di abbassare la
+sicurezza delle macro per tutto.
+
+46
+00:02:38,170 --> 00:02:41,930
+Ecco che cosa è cambiato con
+Maximo Application Suite.
+
+47
+00:02:41,970 --> 00:02:47,130
+Il vecchio metodo, nome utente e password
+di Maximo inviati a ogni richiesta,
+
+48
+00:02:47,170 --> 00:02:49,690
+non vale per le chiamate REST della suite.
+
+49
+00:02:49,730 --> 00:02:53,110
+Ci si autentica con una chiave API.
+
+50
+00:02:53,590 --> 00:02:54,530
+Quindi:
+
+51
+00:02:54,570 --> 00:02:57,570
+create un utente di integrazione dedicato.
+
+52
+00:02:57,830 --> 00:03:02,010
+Dategli un gruppo di sicurezza con le
+sole strutture oggetto che servono al
+
+53
+00:03:02,050 --> 00:03:03,150
+caricamento.
+
+54
+00:03:03,190 --> 00:03:08,430
+Create una chiave API per
+quell'utente, con una data di scadenza.
+
+55
+00:03:08,470 --> 00:03:13,450
+Poi, nella configurazione di
+MxLoader, scegliete il servizio REST e
+
+56
+00:03:13,490 --> 00:03:16,950
+l'autenticazione API,
+e incollate la chiave.
+
+57
+00:03:16,990 --> 00:03:21,120
+Nella suite, il primo errore che
+incontrano quasi tutti riguarda
+
+58
+00:03:21,160 --> 00:03:23,730
+l'autorizzazione delle strutture oggetto.
+
+59
+00:03:23,770 --> 00:03:27,710
+La loro sicurezza è attiva
+per impostazione predefinita.
+
+60
+00:03:27,750 --> 00:03:32,850
+La comunità segnala strutture oggetto
+personalizzate o copiate che falliscono
+
+61
+00:03:32,890 --> 00:03:35,690
+finché non ricevono
+un'applicazione di autorizzazione,
+
+62
+00:03:35,730 --> 00:03:39,110
+e finché il gruppo dell'utente
+non ottiene l'accesso.
+
+63
+00:03:39,150 --> 00:03:44,050
+Le strutture oggetto API standard,
+quelle che iniziano con MXAPI,
+
+64
+00:03:44,090 --> 00:03:47,470
+funzionano da subito, nei
+limiti della sicurezza.
+
+65
+00:03:47,510 --> 00:03:51,370
+E trattate la chiave come
+una password, perché lo è.
+
+66
+00:03:51,410 --> 00:03:54,510
+Un utente di integrazione per ogni scopo.
+
+67
+00:03:54,550 --> 00:03:57,710
+Mai la chiave personale
+di un amministratore.
+
+68
+00:03:57,750 --> 00:04:02,710
+Non lasciate la chiave salvata
+in un file che gira per email.
+
+69
+00:04:02,750 --> 00:04:04,810
+Impostate una scadenza.
+
+70
+00:04:04,850 --> 00:04:07,810
+A caricamento finito, revocatela.
+
+71
+00:04:08,010 --> 00:04:12,670
+E in Maximo Application Suite, chi ci
+lavora riferisce che i permessi sulle
+
+72
+00:04:12,710 --> 00:04:17,250
+strutture oggetto si assegnano dalle
+pagine dei gruppi di sicurezza della suite.
+
+73
+00:04:17,290 --> 00:04:22,330
+Perciò coinvolgete chi amministra la
+suite, non solo l'amministratore di Maximo,
+
+74
+00:04:22,370 --> 00:04:25,310
+un giorno prima che vi serva l'accesso.
+
+75
+00:04:25,350 --> 00:04:28,420
+Non posso usare la mia chiave
+di amministratore e basta?
+
+76
+00:04:28,460 --> 00:04:29,890
+Faccio prima.
+
+77
+00:04:29,930 --> 00:04:34,610
+Ogni record caricato porterà nell'audit
+trail l'identità di quella chiave.
+
+78
+00:04:34,650 --> 00:04:37,780
+Quattromila modifiche
+firmate con il vostro nome,
+
+79
+00:04:37,820 --> 00:04:41,260
+fatte con diritti molto
+più ampi del necessario.
+
+80
+00:04:41,320 --> 00:04:46,420
+Un utente dedicato richiede dieci
+minuti e vi lascia una traccia pulita.
+
+81
+00:04:46,960 --> 00:04:52,260
+Ogni foglio è un caricamento, o una
+query, su una sola struttura oggetto.
+
+82
+00:04:52,300 --> 00:04:57,040
+La prima riga indica la struttura
+oggetto e il suo oggetto principale.
+
+83
+00:04:57,080 --> 00:04:59,890
+Una cella contiene l'azione.
+
+84
+00:04:59,930 --> 00:05:03,960
+Un'altra, se serve, la
+clausola where per le query.
+
+85
+00:05:04,000 --> 00:05:07,020
+La riga dopo contiene
+i nomi degli attributi,
+
+86
+00:05:07,060 --> 00:05:09,300
+come intestazioni di colonna.
+
+87
+00:05:09,340 --> 00:05:12,400
+E da lì in giù, un record per riga.
+
+88
+00:05:12,440 --> 00:05:14,160
+L'abitudine migliore:
+
+89
+00:05:14,200 --> 00:05:17,160
+prima la query, poi il caricamento.
+
+90
+00:05:17,400 --> 00:05:20,300
+Interrogate qualche record
+esistente in un foglio nuovo,
+
+91
+00:05:20,340 --> 00:05:25,900
+e avrete esattamente le colonne, i
+formati e i codici che Maximo si aspetta.
+
+92
+00:05:25,940 --> 00:05:29,660
+Poi copiate quello schema
+per il vostro caricamento.
+
+93
+00:05:29,700 --> 00:05:33,540
+La modalità query è anche il
+modo più sicuro per imparare:
+
+94
+00:05:33,580 --> 00:05:35,500
+leggendo non si rompe niente.
+
+95
+00:05:35,540 --> 00:05:38,960
+I record figli, come le
+specifiche degli asset,
+
+96
+00:05:39,000 --> 00:05:43,540
+usano nomi di colonna con il punto, e
+le colonne del padre si ripetono su ogni
+
+97
+00:05:43,580 --> 00:05:46,260
+riga figlia, ordinate
+per la chiave del padre,
+
+98
+00:05:46,300 --> 00:05:48,720
+così le righe si raggruppano bene.
+
+99
+00:05:48,760 --> 00:05:52,620
+Tra le azioni, due causano
+quasi tutti i guai.
+
+100
+00:05:52,660 --> 00:05:55,160
+AddChange crea o aggiorna.
+
+101
+00:05:55,200 --> 00:05:59,980
+Anche Sync lo fa, ma tratta i
+record figli in modo diverso:
+
+102
+00:06:00,020 --> 00:06:04,240
+a seconda della versione e della
+struttura, i figli che mancano dal foglio
+
+103
+00:06:04,280 --> 00:06:06,160
+possono essere eliminati.
+
+104
+00:06:06,240 --> 00:06:08,860
+Leggete la guida dell'autore
+per la vostra versione,
+
+105
+00:06:08,900 --> 00:06:14,280
+e provate entrambe su una copia, prima
+di toccare le specifiche in produzione.
+
+106
+00:06:15,020 --> 00:06:18,360
+I dati di Maximo dipendono
+gli uni dagli altri,
+
+107
+00:06:18,400 --> 00:06:20,280
+quindi si caricano in ordine.
+
+108
+00:06:20,320 --> 00:06:22,500
+Prima i dati di riferimento:
+
+109
+00:06:22,540 --> 00:06:25,100
+elenchi di valori e classificazioni.
+
+110
+00:06:25,260 --> 00:06:27,580
+Poi persone e mestieri.
+
+111
+00:06:27,620 --> 00:06:32,160
+Poi le ubicazioni, partendo
+dalla cima della gerarchia.
+
+112
+00:06:32,200 --> 00:06:36,460
+Poi gli asset, e dopo le loro
+specifiche e i contatori.
+
+113
+00:06:36,500 --> 00:06:40,700
+Poi articoli e magazzino,
+piani di lavoro e, per ultima,
+
+114
+00:06:40,740 --> 00:06:45,040
+la manutenzione preventiva, che ha
+bisogno di quasi tutto il resto.
+
+115
+00:06:45,080 --> 00:06:49,380
+Ogni passo ha il suo foglio, il
+suo elenco di eccezioni e la sua
+
+116
+00:06:49,420 --> 00:06:50,520
+riconciliazione.
+
+117
+00:06:50,620 --> 00:06:54,060
+E ogni passo si prova prima
+in un sistema di test,
+
+118
+00:06:54,100 --> 00:06:57,220
+con gli stessi file che
+userete in produzione.
+
+119
+00:06:57,990 --> 00:07:00,930
+Carichiamo una gerarchia di ubicazioni.
+
+120
+00:07:01,030 --> 00:07:02,830
+Un sito inventato:
+
+121
+00:07:02,870 --> 00:07:07,230
+tre edifici, quarantuno
+piani, seicentododici stanze.
+
+122
+00:07:07,270 --> 00:07:12,130
+Con il sito in cima, fanno
+seicentocinquantasette ubicazioni.
+
+123
+00:07:12,570 --> 00:07:16,250
+Ordinatele per livello e
+caricate dall'alto in basso.
+
+124
+00:07:16,290 --> 00:07:20,070
+Se una stanza arriva prima
+del suo piano, fallisce,
+
+125
+00:07:20,110 --> 00:07:22,290
+perché il padre non esiste ancora.
+
+126
+00:07:22,330 --> 00:07:25,650
+Il modo sicuro è un passaggio per livello:
+
+127
+00:07:25,690 --> 00:07:28,750
+edifici, poi piani, poi stanze.
+
+128
+00:07:28,790 --> 00:07:33,750
+A ogni passaggio, si legge la colonna
+dei risultati prima di partire con il
+
+129
+00:07:33,790 --> 00:07:34,810
+successivo.
+
+130
+00:07:34,850 --> 00:07:38,550
+Nel nostro esempio, i
+primi due filano lisci.
+
+131
+00:07:38,590 --> 00:07:43,360
+Quello delle stanze ne carica
+cinquecentonovantotto e ne scarta quattordici:
+
+132
+00:07:43,400 --> 00:07:46,630
+dodici avevano uno spazio
+in coda al codice del piano,
+
+133
+00:07:46,670 --> 00:07:49,050
+due una descrizione più lunga del campo.
+
+134
+00:07:49,090 --> 00:07:53,770
+Correggete l'origine, rilanciate
+solo quelle quattordici,
+
+135
+00:07:53,810 --> 00:07:54,910
+fatto.
+
+136
+00:07:55,500 --> 00:08:00,280
+E ora le impostazioni che decidono se
+una riga sbagliata vi rovina la serata.
+
+137
+00:08:00,320 --> 00:08:02,380
+Il servizio conta.
+
+138
+00:08:02,420 --> 00:08:05,180
+Con il vecchio servizio
+delle strutture oggetto,
+
+139
+00:08:05,220 --> 00:08:09,120
+un solo record sbagliato può
+far annullare l'intero lotto.
+
+140
+00:08:09,160 --> 00:08:13,680
+Con il servizio REST, i record buoni
+vengono salvati e quelli sbagliati
+
+141
+00:08:13,720 --> 00:08:16,880
+riportano ognuno il proprio
+errore, riga per riga.
+
+142
+00:08:16,920 --> 00:08:19,780
+E conta la dimensione del lotto.
+
+143
+00:08:19,820 --> 00:08:24,600
+Un lotto da uno isola ogni riga
+sbagliata, a scapito della velocità.
+
+144
+00:08:24,640 --> 00:08:28,860
+Per il primo giro su dati
+sporchi, è quello che volete.
+
+145
+00:08:28,900 --> 00:08:33,840
+Quando i dati sono puliti, i lotti da
+cinquanta a duecento sono molto più
+
+146
+00:08:33,880 --> 00:08:34,720
+veloci.
+
+147
+00:08:34,760 --> 00:08:38,880
+Nella nostra prova di fantasia,
+quattromila righe hanno richiesto circa
+
+148
+00:08:38,920 --> 00:08:44,100
+cinquanta minuti una alla volta, e
+circa quattordici a cinquanta per lotto.
+
+149
+00:08:44,140 --> 00:08:47,780
+Nei caricamenti massivi disattivate
+l'arresto al primo errore,
+
+150
+00:08:47,820 --> 00:08:52,760
+e aggiungete una colonna degli errori,
+così ogni riga scartata ha accanto il suo
+
+151
+00:08:52,800 --> 00:08:53,360
+messaggio.
+
+152
+00:08:53,400 --> 00:08:57,220
+Poi ordinate per quella
+colonna, correggete l'origine,
+
+153
+00:08:57,260 --> 00:09:00,480
+e rilanciate solo le righe fallite.
+
+154
+00:09:00,560 --> 00:09:05,800
+Correggete il file di origine, o alla
+prossima prova l'errore torna a trovarvi.
+
+155
+00:09:06,330 --> 00:09:10,550
+Quasi tutti i caricamenti falliti
+sono preparazioni fallite.
+
+156
+00:09:10,590 --> 00:09:12,730
+Tenete separati tre file:
+
+157
+00:09:12,770 --> 00:09:16,290
+il file di origine, nel
+formato di chi ve lo ha dato.
+
+158
+00:09:16,330 --> 00:09:21,070
+Un foglio di mappatura, che dice come
+ogni colonna di origine diventa un
+
+159
+00:09:21,110 --> 00:09:22,550
+attributo di Maximo.
+
+160
+00:09:22,590 --> 00:09:28,110
+E il foglio di caricamento, generato da
+uno script a partire dagli altri due.
+
+161
+00:09:28,150 --> 00:09:32,370
+Così ogni prova produce esattamente
+lo stesso foglio dagli stessi dati,
+
+162
+00:09:32,410 --> 00:09:35,410
+e un'origine corretta
+arriva dritta in fondo.
+
+163
+00:09:35,450 --> 00:09:38,590
+E poi Excel ha le sue opinioni.
+
+164
+00:09:38,630 --> 00:09:42,750
+Toglie gli zeri iniziali ai
+codici che sembrano numeri.
+
+165
+00:09:42,790 --> 00:09:45,870
+Legge le date nel formato
+regionale del vostro computer.
+
+166
+00:09:45,910 --> 00:09:49,870
+Trasforma i codici numerici
+lunghi in notazione scientifica.
+
+167
+00:09:49,910 --> 00:09:53,610
+E conserva spazi in coda che nessuno vede.
+
+168
+00:09:53,650 --> 00:09:57,130
+Formattate come testo le colonne
+dei codici prima di incollare,
+
+169
+00:09:57,170 --> 00:10:02,570
+usate date anno, mese, giorno, e
+togliete gli spazi superflui ovunque,
+
+170
+00:10:02,610 --> 00:10:03,610
+già in preparazione.
+
+171
+00:10:03,650 --> 00:10:05,770
+Poi ricordate:
+
+172
+00:10:05,810 --> 00:10:10,270
+caricare passando dalle regole di business
+significa anche metterne in moto il
+
+173
+00:10:10,310 --> 00:10:11,290
+comportamento.
+
+174
+00:10:11,330 --> 00:10:15,370
+I workflow possono partire
+da soli sui nuovi record.
+
+175
+00:10:15,410 --> 00:10:19,710
+Le escalation possono prenderli
+in carico durante la notte.
+
+176
+00:10:19,750 --> 00:10:24,710
+I modelli di comunicazione possono
+mandare email su quattromila nuovi asset.
+
+177
+00:10:24,750 --> 00:10:29,330
+La numerazione automatica può
+sovrascrivere le chiavi che avete fornito.
+
+178
+00:10:29,370 --> 00:10:34,890
+E la manutenzione preventiva attiva può
+cominciare a generare ordini di lavoro.
+
+179
+00:10:34,930 --> 00:10:39,590
+Quindi elencateli prima del caricamento,
+concordate con il responsabile del
+
+180
+00:10:39,630 --> 00:10:42,970
+sistema che cosa sospendere,
+e riattivatelo dopo,
+
+181
+00:10:43,010 --> 00:10:44,670
+tutto per iscritto.
+
+182
+00:10:44,710 --> 00:10:47,130
+Controllate anche i processi notturni:
+
+183
+00:10:47,170 --> 00:10:51,390
+un cron task che ricalcola qualcosa
+per ogni nuovo asset può trasformare un
+
+184
+00:10:51,430 --> 00:10:55,490
+caricamento di dieci minuti in un
+lunedì mattina lentissimo per tutti.
+
+185
+00:10:55,530 --> 00:10:56,810
+Uno schema diffuso:
+
+186
+00:10:56,850 --> 00:11:00,830
+caricate i record in uno stato
+non attivo, controllateli,
+
+187
+00:11:00,870 --> 00:11:03,890
+e cambiate stato in un secondo passaggio.
+
+188
+00:11:04,610 --> 00:11:08,530
+Un caricamento non è finito
+quando si ferma la macro.
+
+189
+00:11:08,570 --> 00:11:10,570
+Riconciliate a tre vie.
+
+190
+00:11:10,610 --> 00:11:13,510
+Contate le righe del file di origine.
+
+191
+00:11:13,550 --> 00:11:17,130
+Contate i successi nella
+colonna dei risultati.
+
+192
+00:11:17,170 --> 00:11:22,090
+Poi usate MxLoader in modalità query
+per rileggere i record da Maximo,
+
+193
+00:11:22,130 --> 00:11:23,510
+e contateli.
+
+194
+00:11:23,550 --> 00:11:28,910
+I tre numeri devono coincidere,
+oppure avere una spiegazione scritta.
+
+195
+00:11:28,950 --> 00:11:31,730
+Poi andate oltre i conteggi.
+
+196
+00:11:31,830 --> 00:11:35,150
+Confrontate un campione di
+record, campo per campo,
+
+197
+00:11:35,190 --> 00:11:39,640
+tra l'origine e il foglio riletto, e
+chiedete a qualcuno sul posto di verificare
+
+198
+00:11:39,680 --> 00:11:41,610
+venti asset con il sistema.
+
+199
+00:11:41,650 --> 00:11:45,130
+I conteggi dimostrano che
+non si è perso niente.
+
+200
+00:11:45,170 --> 00:11:49,770
+I controlli sui campi dimostrano
+che non è cambiato niente.
+
+201
+00:11:49,870 --> 00:11:53,050
+Conservate i fogli dei
+risultati come prova.
+
+202
+00:11:53,090 --> 00:11:57,410
+Il file di origine, i fogli dei risultati
+con le colonne degli errori e il
+
+203
+00:11:57,450 --> 00:12:02,930
+foglio riletto, datati e archiviati
+insieme, sono l'audit trail del caricamento.
+
+204
+00:12:02,970 --> 00:12:07,030
+Quando tra sei mesi qualcuno
+chiederà da dove arriva un asset,
+
+205
+00:12:07,070 --> 00:12:10,070
+quella cartella risponde in un minuto.
+
+206
+00:12:10,560 --> 00:12:13,000
+Allora, torniamo a mercoledì.
+
+207
+00:12:13,040 --> 00:12:14,500
+Entro le cinque:
+
+208
+00:12:14,540 --> 00:12:19,700
+un utente di integrazione, un gruppo
+di sicurezza e una chiave API con la
+
+209
+00:12:19,740 --> 00:12:20,780
+scadenza.
+
+210
+00:12:20,820 --> 00:12:21,880
+Mercoledì sera:
+
+211
+00:12:21,920 --> 00:12:25,940
+l'origine convertita in fogli di
+caricamento da uno script ripetibile,
+
+212
+00:12:25,980 --> 00:12:30,140
+con una validazione che restituisce
+quarantatré problemi a chi sta sul sito,
+
+213
+00:12:30,180 --> 00:12:32,780
+prima di caricare qualsiasi cosa.
+
+214
+00:12:32,820 --> 00:12:34,160
+Giovedì mattina:
+
+215
+00:12:34,200 --> 00:12:37,340
+prova generale completa
+nel sistema di test.
+
+216
+00:12:37,380 --> 00:12:39,100
+Giovedì pomeriggio:
+
+217
+00:12:39,140 --> 00:12:40,240
+correzioni.
+
+218
+00:12:40,460 --> 00:12:41,840
+Venerdì alle otto:
+
+219
+00:12:41,880 --> 00:12:46,580
+il caricamento in produzione, con
+gli effetti collaterali sospesi.
+
+220
+00:12:46,620 --> 00:12:47,900
+Entro l'una:
+
+221
+00:12:47,940 --> 00:12:50,280
+riconciliato a tre vie e firmato.
+
+222
+00:12:50,320 --> 00:12:54,470
+Seicentocinquantasette
+ubicazioni, quattromila asset,
+
+223
+00:12:54,510 --> 00:12:57,080
+undicimiladuecento specifiche.
+
+224
+00:12:57,340 --> 00:13:02,140
+Zero errori in produzione, perché
+tutti gli errori sono successi giovedì.
+
+225
+00:13:02,180 --> 00:13:05,330
+E zero email partite per sbaglio.
+
+226
+00:13:05,370 --> 00:13:08,680
+E quando MxLoader è lo
+strumento sbagliato?
+
+227
+00:13:08,720 --> 00:13:11,840
+Quando i volumi arrivano a
+centinaia di migliaia di righe,
+
+228
+00:13:11,880 --> 00:13:15,280
+usate l'importazione da file
+del framework di integrazione,
+
+229
+00:13:15,320 --> 00:13:18,180
+o uno strumento di migrazione pianificato.
+
+230
+00:13:18,220 --> 00:13:22,400
+Quando deve girare ogni notte,
+costruite una vera interfaccia:
+
+231
+00:13:22,440 --> 00:13:26,840
+un foglio di calcolo che qualcuno lancia
+ogni settimana è un'interfaccia senza
+
+232
+00:13:26,880 --> 00:13:27,880
+monitoraggio.
+
+233
+00:13:27,920 --> 00:13:31,880
+E gli archivi storici che devono
+conservare vecchi stati e vecchie date
+
+234
+00:13:31,920 --> 00:13:36,600
+appartengono a un progetto di
+migrazione, non a un foglio di calcolo.
+
+235
+00:13:37,190 --> 00:13:39,780
+Prima di tutto, un ringraziamento.
+
+236
+00:13:40,280 --> 00:13:45,300
+MxLoader esiste perché Bruno
+Portaluri lo costruisce e lo regala.
+
+237
+00:13:45,340 --> 00:13:47,400
+Grazie, Bruno.
+
+238
+00:13:47,440 --> 00:13:48,520
+Dunque.
+
+239
+00:13:48,560 --> 00:13:53,220
+Un utente di integrazione dedicato
+e una chiave API con scadenza,
+
+240
+00:13:53,260 --> 00:13:55,060
+sul servizio REST.
+
+241
+00:13:55,100 --> 00:13:58,100
+Prima la query, per avere lo schema.
+
+242
+00:13:58,140 --> 00:14:00,620
+I padri prima dei figli.
+
+243
+00:14:00,680 --> 00:14:04,220
+Lotti da uno per i dati sporchi,
+una colonna degli errori,
+
+244
+00:14:04,260 --> 00:14:07,060
+e si rilanciano solo le righe fallite.
+
+245
+00:14:07,100 --> 00:14:10,920
+Effetti collaterali sospesi, per iscritto.
+
+246
+00:14:10,980 --> 00:14:12,880
+Riconciliazione a tre vie.
+
+247
+00:14:12,920 --> 00:14:18,320
+E un grazie a Bruno Portaluri, che con
+il suo strumento gratuito rende possibile
+
+248
+00:14:18,360 --> 00:14:19,440
+quel venerdì.
+
+249
+00:14:19,480 --> 00:14:20,860
+La prossima volta:
+
+250
+00:14:20,900 --> 00:14:23,680
+i primi novanta giorni
+dell'avvio di un contratto,
+
+251
+00:14:23,720 --> 00:14:27,420
+dove caricamenti come questo
+trovano posto in un piano a tappe,
+
+252
+00:14:27,460 --> 00:14:29,320
+con un via libera per ognuna.
+
+253
+00:14:29,360 --> 00:14:33,200
+La lista di controllo completa
+è nell'articolo sul nostro sito,
+
+254
+00:14:33,240 --> 00:14:35,630
+con un link al sito dell'autore.
+
+255
+00:14:35,780 --> 00:14:38,440
+Grazie per averci seguito.
