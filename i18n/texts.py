@@ -34,6 +34,10 @@ def do_translate(k,m):
     S,U=brief.translate([k]); a,_=gem.gemini(m,S,U,brief.SCHEMA); pres,u=c.units(k); A={x['id'].split(':')[-1].split()[0]:x for x in a['items']}; miss=[x['id'] for x in u if x['id'] not in A]
     if miss: raise RuntimeError(f'missing paragraphs {miss[:5]}')
     for x in u: x['t']={l:c.tidy(A[x['id']][l],l) for l in c.LANG}
+    f=f'{R}/texts_it/{k}.json'          # Italian already written and reviewed: kept as it is
+    if os.path.exists(f):
+        I={x['id']+x['h']:x['t']['it'] for x in json.load(open(f))['units']}
+        for x in u: x['t']['it']=I.get(x['id']+x['h'],x['t']['it'])
     return dict(key=k,presenter=pres,translator=m,stage='translated',units=u)
 def do_review(d,m):
     n=0; L=[]

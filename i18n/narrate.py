@@ -99,5 +99,5 @@ pt={p['part']:p['t0'] for p in P}; tr={u['id']:u['tr'] for u in U}; WL=[]
 for x in tl:
     for w,t in zip(tr[x['id']].split(),x.pop('w')): WL.append([w,round(pt[x['part']]+x['start']+t,2),2 if re.search(r'[.?!:…]["»”)]*$',w) else 1 if w[-1] in ',;)' else 0])
 json.dump(dict(words=WL,parts=[[p['file'],p['t0'],p['dur']] for p in P],dur=round(t0,2)),open(f"{a.out}/{D['key']}_{L}.words.json",'w'),ensure_ascii=False)
-R=dict(key=D['key'],lang=L,presenter=D['presenter'],voice=C[D['presenter']]['voice'],characters=sent,minutes=round(t0/60,2),parts=P,paragraphs=tl,missing=miss,open=[x['id'] for x in tl if x['faults']],status='GREEN' if not miss and not any(x['faults'] for x in tl) and not any(u.get('faults') for u in U) else 'CHECK')
+R=dict(key=D['key'],lang=L,sig=__import__('hashlib').sha1('|'.join(u['tr'] for u in U).encode()).hexdigest()[:12],presenter=D['presenter'],voice=C[D['presenter']]['voice'],characters=sent,minutes=round(t0/60,2),parts=P,paragraphs=tl,missing=miss,open=[x['id'] for x in tl if x['faults']],status='GREEN' if not miss and not any(x['faults'] for x in tl) and not any(u.get('faults') for u in U) else 'CHECK')
 json.dump(R,open(f'{a.out}/{D["key"]}_{L}.json','w'),ensure_ascii=False,indent=1); print(R['status'],R['minutes'],'min',sent,'characters, open:',R['open'],miss)
