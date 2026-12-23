@@ -31,6 +31,7 @@ def sentences(key):
         a=''.join(nz(q[2]) for q in out if q[4]==p)
         if a!=nz(t):
             k=next((n for n,(u,v) in enumerate(zip(a,nz(t))) if u!=v),min(len(a),len(nz(t)))); raise Bad(f'{key} part {p}: script and recording differ at "{a[max(0,k-20):k+30]}" / "{nz(t)[max(0,k-20):k+30]}"')
+    for i,q in json.load(open(f'{H}/extra.json')).get(key,{}).items(): out.append((i,'PRESENTER',q['text'],q['text'],int(re.match(r'p(\d+)',i)[1])))   # corrected sentences, patch/KEY_partNN.mp3
     return out
 
 def sentences_ssml(key):

@@ -70,7 +70,7 @@ def full(key,p):
                 if x: i,y=next(ids); assert x==y; o.append((i,kit.words(x)))
     assert next(ids,None) is None; return o
 def topic(key):
-    t0=time.time(); S=[q for q in kit.sentences(key) if q[4]<90]; out={}; bad=[]
+    t0=time.time(); S=[q for q in kit.sentences(key) if q[4]<90 or key.startswith('nw_')]; out={}; bad=[]
     for p in sorted({s[4] for s in S}):
         f=glob.glob(f'{W}/a4/{key}/*part{p}.mp3')[0]; x=pcm(f); R=full(key,p)
         q=quiet(x); E50=np.sqrt((x[:len(x)//320*320].reshape(-1,320).astype(float)**2).mean(1)); runs=[];i=0           # pauses >= 0.14 s
