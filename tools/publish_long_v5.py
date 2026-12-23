@@ -17,6 +17,20 @@ QUEUE = ".github/triggers/long_v5_publish.json"
 HOLD = "status/long_youtube_hold.txt"  # while this file exists no long film goes to YouTube; the website carries on
 
 
+UNLIST_OK = set()  # YouTube ids of older versions that Flavio Negri confirmed one by one; filled below from status/youtube_unlist_ok.json
+YT_PER_DAY = 8     # long films a day on YouTube (a day starts at 08:00 UTC, when the allowance is renewed); the rest of the places is for shorts and reels
+
+
+def youtube_places():
+    """how many long films may still go to YouTube now: none between 08:00 and 12:00 UTC, when shorts and reels go first"""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    if 8 <= now.hour < 12:
+        return 0
+    start = now.replace(hour=8, minute=0, second=0, microsecond=0) - datetime.timedelta(days=1 if now.hour < 8 else 0)
+    done = sum(1 for r in load("uploads/uploaded.json", {}).get("uploaded", {}).values() if str(r.get("review", "")).endswith("long v5") and str(r.get("uploaded_at", "")) >= start.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    return max(0, min(4, YT_PER_DAY - done))
+
+
 def on_hold():
     """None = no hold. Otherwise the films Flavio lets through: {name: [older YouTube ids that get the correction]}, from lines 'ALLOW name id id'."""
     if not os.path.exists(P(HOLD)):
@@ -136,10 +150,15 @@ def youtube(vdir):
     state = load("uploads/uploaded.json", {}); state.setdefault("uploaded", {}); state.setdefault("state", {}); U = state["uploaded"]
     pipe = load("status/pipeline.json", {"episodes": {}}); E = pipe["episodes"]; web_ = load("uploads/web_uploaded.json", {}).get("uploaded", {})
     tok = yu.access_token(); H = {"Authorization": f"Bearer {tok}"}; failed = False
+    UNLIST_OK.update(load("status/youtube_unlist_ok.json", {}).get("ids", [])); places = youtube_places()
     for d, j, meta in films(vdir):
         n = j["name"]; b, v = split(n)
         if held is not None and n not in held:
             print(f"- {n}: YouTube on hold"); continue
+        if n not in U:
+            if places < 1:
+                print(f"- {n}: YouTube later, today's places for long films are used"); continue
+            places -= 1
         if n not in web_:
             print(f"- {n}: not on the website yet, YouTube waits"); continue
         try:
@@ -190,7 +209,7 @@ def youtube(vdir):
                         sn = {k: s[k] for k in ("title", "categoryId", "tags", "defaultLanguage", "defaultAudioLanguage") if k in s}
                         sn["description"] = (line + s["description"])[:5000]
                         yu.check(requests.put(f"{yu.YT}/videos", params={"part": "snippet"}, headers=H, json={"id": ov, "snippet": sn}, timeout=60), "Link on old version")
-                    if held is not None:   # during the hold nothing already on YouTube is unlisted
+                    if held is not None or ov not in UNLIST_OK:   # nothing already on YouTube is unlisted before its id is confirmed (status/youtube_unlist_ok.json)
                         print(f"  older version {ov} stays as it is, with a link to the new one"); continue
                     yu.make_unlisted(tok, ov); print(f"  older version {ov} is now Unlisted and links to the new one")
                 return sorted(old) or ["none"]
@@ -207,7 +226,7 @@ def youtube(vdir):
 
 
 def pending():
-    """Films still to do: first those not on the website (60 a run), then those waiting for YouTube (10 a run), in queue order."""
+    """Films still to do: first those not on the website (60 a run), then those waiting for YouTube (see youtube_places), in queue order."""
     U = load("uploads/uploaded.json", {}).get("uploaded", {}); W = load("uploads/web_uploaded.json", {}).get("uploaded", {}); web_, yt = [], []
     for it in load(QUEUE, {}).get("items", []):
         r = U.get(it["name"], {}); k = f"{it['key']}:{it['run']}"
@@ -219,7 +238,7 @@ def pending():
     held = on_hold()
     if held is not None:
         yt = [k for k in yt if any(k.split(":")[0] == i["key"] and i["name"] in held for i in load(QUEUE, {}).get("items", []))]
-    print(" ".join(web_[:60] + yt[:10]))
+    print(" ".join(web_[:60] + yt[:youtube_places()]))
 
 
 if __name__ == "__main__":
