@@ -1,0 +1,645 @@
+{
+ "title": "Five rules for Kafka events",
+ "theme": "maximo",
+ "next": "Streaming Maximo Application Suite 9.2 Events With Kafka: Topics, Keys and Safe Consumers",
+ "scenes": [
+  {
+   "type": "versus",
+   "say": [
+    "p1s2"
+   ],
+   "a": {
+    "label": "Systems that listen",
+    "value": "1",
+    "tone": "good",
+    "icon": "monitor"
+   },
+   "b": {
+    "label": "Kafka for that?",
+    "value": "No need",
+    "tone": "warn"
+   },
+   "ask": "Count first",
+   "ask_at": "don't"
+  },
+  {
+   "type": "title",
+   "say": [],
+   "dur": 2.5,
+   "n": "5",
+   "words": "rules for Kafka events",
+   "band": {
+    "text": "from Maximo to many systems"
+   },
+   "icons": [
+    "network",
+    "file-text",
+    "key",
+    "gauge",
+    "repeat"
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "compare",
+   "say": [
+    "p2s1",
+    "p2s2",
+    "p2s3"
+   ],
+   "a": {
+    "title": "Queue",
+    "icon": "mail",
+    "tone": "main",
+    "points": [
+     {
+      "text": "One receiver",
+      "at": "one",
+      "tone": "good"
+     },
+     {
+      "text": "Then it is gone",
+      "at": "gone",
+      "tone": "bad"
+     }
+    ]
+   },
+   "b": {
+    "title": "Stream",
+    "icon": "activity",
+    "tone": "deep",
+    "points": [
+     {
+      "text": "Keeps the order",
+      "at": "order",
+      "tone": "good"
+     },
+     {
+      "text": "Many readers",
+      "at": "many",
+      "tone": "good"
+     },
+     {
+      "text": "Own speed",
+      "at": "speed",
+      "tone": "good"
+     }
+    ]
+   },
+   "bg": "navy",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "A queue has",
+     "l2": "one receiver",
+     "l2_at": "receiver"
+    },
+    {
+     "at": "gone",
+     "l1": "Once handled,",
+     "l2": "it is gone",
+     "l2_at": "gone"
+    },
+    {
+     "at": "stream",
+     "l1": "A stream keeps",
+     "l2": "events for a time",
+     "l2_at": "time"
+    },
+    {
+     "at": "many",
+     "l1": "And many systems",
+     "l2": "can read them",
+     "l2_at": "read",
+     "tone": "good"
+    }
+   ],
+   "part": 1
+  },
+  {
+   "type": "diagram",
+   "say": [
+    "p2s10",
+    "p2s18",
+    "p2s19"
+   ],
+   "nodes": [
+    {
+     "id": "m",
+     "label": "Maximo Manage",
+     "icon": "factory",
+     "x": 1,
+     "y": 0,
+     "at": 0.2,
+     "w": 480
+    },
+    {
+     "id": "q",
+     "label": "Private queues",
+     "icon": "lock",
+     "x": 0.3,
+     "y": 1.6,
+     "at": "queues",
+     "w": 330
+    },
+    {
+     "id": "t",
+     "label": "Company topics",
+     "icon": "network",
+     "x": 1.7,
+     "y": 1.6,
+     "at": "give",
+     "w": 330
+    }
+   ],
+   "links": [
+    {
+     "a": "m",
+     "b": "q"
+    },
+    {
+     "a": "m",
+     "b": "t"
+    }
+   ],
+   "events": [
+    {
+     "node": "q",
+     "state": "bad",
+     "at": "private"
+    },
+    {
+     "node": "t",
+     "state": "good",
+     "at": "topics"
+    }
+   ],
+   "bg": "light",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Maximo Manage may",
+     "l2": "use Kafka itself",
+     "l2_at": "queues"
+    },
+    {
+     "at": "They're",
+     "l1": "Those queues are",
+     "l2": "private",
+     "l2_at": "private",
+     "tone": "bad"
+    },
+    {
+     "at": "Give",
+     "l1": "Rule 1: give yours",
+     "l2": "its own topics",
+     "l2_at": "own",
+     "tone": "good"
+    }
+   ],
+   "part": 1
+  },
+  {
+   "type": "code",
+   "say": [
+    "p3s4",
+    "p3s5",
+    "p3s6",
+    {
+     "id": "p3s7",
+     "to": "on every write,"
+    },
+    "p3s10"
+   ],
+   "title": "One event",
+   "lines": [
+    "\"id\": \"evt-0004\"",
+    "\"subject\": \"NORTH|1001\"",
+    "\"rowstamp\": 112",
+    "\"schemaversion\": \"1\""
+   ],
+   "at": "four",
+   "cps": 6,
+   "hi": [
+    {
+     "text": "id",
+     "tone": "main"
+    },
+    {
+     "text": "subject",
+     "tone": "good"
+    },
+    {
+     "text": "rowstamp",
+     "tone": "warn"
+    }
+   ],
+   "verdicts": [
+    {
+     "text": "id: a second copy?",
+     "icon": "files",
+     "at": "ID",
+     "tone": "main"
+    },
+    {
+     "text": "subject: which job?",
+     "icon": "key",
+     "at": "subject",
+     "tone": "good"
+    },
+    {
+     "text": "rowstamp: which is newer?",
+     "icon": "clock",
+     "at": "stamp",
+     "tone": "warn"
+    },
+    {
+     "text": "version: which format?",
+     "icon": "git-branch",
+     "at": "version",
+     "tone": "main"
+    }
+   ],
+   "bg": "deep",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Rule 2: four fields",
+     "l2": "will save you",
+     "l2_at": "save"
+    },
+    {
+     "at": "ID",
+     "l1": "An ID spots",
+     "l2": "a second copy",
+     "l2_at": "copy"
+    },
+    {
+     "at": "subject",
+     "l1": "The subject: site",
+     "l2": "and job number",
+     "l2_at": "number"
+    },
+    {
+     "at": "row",
+     "l1": "A row stamp",
+     "l2": "shows what is newer",
+     "l2_at": "changes"
+    },
+    {
+     "at": "version",
+     "l1": "And a version",
+     "l2": "for the format",
+     "l2_at": "format"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "type": "lanes",
+   "say": [
+    "p4s4",
+    "p4s5",
+    "p4s8",
+    "p4s9",
+    "p4s10"
+   ],
+   "rows": [
+    {
+     "label": "Site + number",
+     "chip": "In order",
+     "icon": "key",
+     "tone": "good",
+     "at": "site"
+    },
+    {
+     "label": "Number only",
+     "chip": "Sites mixed",
+     "icon": "shuffle",
+     "tone": "bad",
+     "at": "mix"
+    },
+    {
+     "label": "Site only",
+     "chip": "One full lane",
+     "icon": "truck",
+     "tone": "bad",
+     "at": "fills"
+    }
+   ],
+   "bg": "navy",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Rule 3: same key,",
+     "l2": "same partition",
+     "l2_at": "partition"
+    },
+    {
+     "at": "So",
+     "l1": "Site and number:",
+     "l2": "one job stays in order",
+     "l2_at": "key",
+     "tone": "good"
+    },
+    {
+     "at": "only",
+     "l1": "Number only?",
+     "l2": "You mix the sites",
+     "l2_at": "mix",
+     "tone": "bad"
+    },
+    {
+     "at": "fills",
+     "l1": "Site only?",
+     "l2": "One lane fills up",
+     "l2_at": "lane",
+     "tone": "bad"
+    },
+    {
+     "at": "motorway",
+     "l1": "Everybody waits",
+     "l2": "behind one lorry",
+     "l2_at": "lorry",
+     "tone": "bad"
+    }
+   ],
+   "part": 3
+  },
+  {
+   "type": "counter",
+   "say": [
+    "p5s3",
+    "p5s4",
+    "p5s5"
+   ],
+   "from": 0,
+   "to": 130,
+   "at": "seven",
+   "at2": "thirty",
+   "suffix": " MB",
+   "label": "for a whole week",
+   "tone": "good",
+   "pills": [
+    {
+     "text": "Invented example",
+     "until": "about",
+     "icon": "lightbulb",
+     "at": 0.4,
+     "tone": "dark"
+    }
+   ],
+   "bg": "light",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Rule 4: do the sum.",
+     "l2": "3,100 events a day",
+     "l2_at": "events"
+    },
+    {
+     "at": "keep",
+     "l1": "Seven days,",
+     "l2": "three copies",
+     "l2_at": "copies"
+    },
+    {
+     "at": "about",
+     "l1": "That is about",
+     "l2": "130 megabytes",
+     "l2_at": "megabytes",
+     "tone": "good"
+    }
+   ],
+   "part": 4
+  },
+  {
+   "type": "steps",
+   "say": [
+    "p6s2",
+    "p6s4",
+    "p6s6",
+    "p6s8",
+    "p6s9",
+    "p6s10",
+    "p6s11",
+    "p6s12",
+    "p6s14"
+   ],
+   "rows": [
+    {
+     "text": "Check the fields",
+     "icon": "search",
+     "at": "check"
+    },
+    {
+     "text": "Seen this ID? Skip",
+     "icon": "flag",
+     "at": "seen"
+    },
+    {
+     "text": "Older? Skip",
+     "icon": "clock",
+     "at": "older"
+    },
+    {
+     "text": "Save all in one go",
+     "icon": "database",
+     "at": "save",
+     "tone": "good"
+    },
+    {
+     "text": "Tell Kafka",
+     "icon": "check",
+     "at": "tell",
+     "tone": "good"
+    }
+   ],
+   "bg": "deep",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Rule 5: expect it",
+     "l2": "twice",
+     "l2_at": "once"
+    },
+    {
+     "at": "good",
+     "l1": "A good reader gives",
+     "l2": "the same result",
+     "l2_at": "same",
+     "tone": "good"
+    },
+    {
+     "at": "Check",
+     "l1": "Are all fields",
+     "l2": "there?",
+     "l2_at": "there"
+    },
+    {
+     "at": "Seen",
+     "l1": "Seen before? Skip.",
+     "l2": "Older? Skip.",
+     "l2_at": "older"
+    },
+    {
+     "at": "Save",
+     "l1": "Save it all",
+     "l2": "in one go",
+     "l2_at": "one"
+    },
+    {
+     "at": "only",
+     "l1": "Then tell Kafka",
+     "l2": "you are done",
+     "l2_at": "done",
+     "tone": "good"
+    }
+   ],
+   "part": 5
+  },
+  {
+   "type": "buckets",
+   "say": [
+    "p6s15",
+    "p6s16",
+    "p6s17",
+    "p6s18",
+    "p6s19",
+    "p6s20"
+   ],
+   "a": {
+    "title": "Applied",
+    "at": "seven",
+    "tone": "good"
+   },
+   "b": {
+    "title": "Not applied",
+    "at": "seven",
+    "tone": "bad"
+   },
+   "items": [
+    {
+     "text": "Copy",
+     "to": "b",
+     "icon": "files",
+     "at": "copy"
+    },
+    {
+     "text": "Older",
+     "to": "b",
+     "icon": "clock",
+     "at": "newer"
+    },
+    {
+     "text": "Not complete",
+     "to": "b",
+     "icon": "triangle-alert",
+     "at": "missing"
+    },
+    {
+     "text": "4 events",
+     "to": "a",
+     "icon": "check",
+     "at": "four"
+    }
+   ],
+   "bg": "navy",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Try it in a",
+     "l2": "small simulator",
+     "l2_at": "simulator"
+    },
+    {
+     "at": "Seven",
+     "l1": "Seven events",
+     "l2": "arrive",
+     "l2_at": "arrive"
+    },
+    {
+     "at": "copy",
+     "l1": "A copy,",
+     "l2": "and a late one",
+     "l2_at": "newer",
+     "tone": "bad"
+    },
+    {
+     "at": "missing",
+     "l1": "One has",
+     "l2": "missing fields",
+     "l2_at": "fields",
+     "tone": "bad"
+    },
+    {
+     "at": "Four",
+     "l1": "Four",
+     "l2": "are applied",
+     "l2_at": "applied",
+     "tone": "good"
+    }
+   ],
+   "part": 5
+  },
+  {
+   "type": "big",
+   "say": [
+    "p8s10",
+    "p8s11",
+    "p8s12"
+   ],
+   "media": "cluster",
+   "lines": [
+    {
+     "text": "Its own topics.",
+     "size": "m",
+     "at": "own"
+    },
+    {
+     "text": "The record is the key.",
+     "size": "m",
+     "at": "record"
+    },
+    {
+     "text": "Expect everything",
+     "size": "m",
+     "at": "everything"
+    },
+    {
+     "text": "twice.",
+     "size": "l",
+     "at": "twice",
+     "tone": "warn"
+    }
+   ]
+  },
+  {
+   "type": "validate",
+   "say": [
+    "p8s16"
+   ],
+   "rows": [
+    {
+     "text": "The examples were invented",
+     "icon": "lightbulb",
+     "at": 0.2
+    },
+    {
+     "text": "Version facts will age",
+     "icon": "clock",
+     "at": "age"
+    },
+    {
+     "text": "Check the date first",
+     "icon": "calendar-check",
+     "at": "check"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "dur": 5
+  }
+ ]
+}
