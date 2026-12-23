@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keeps the figures of the SCAITECHS command centre current all the time (v1.0, 23 Dec 2026). Author: Flavio Negri.
+"""Keeps the figures of the SCAITECHS command centre current all the time (v1.1, 23 Dec 2026). Author: Flavio Negri.
 
 GitHub skips timed runs when it is busy, so the figures could be 45 minutes old. This job stays on instead: it looks for
 changes about every 15 seconds and publishes board.csv on the branch "live-status" as soon as a figure changes, and at
@@ -7,7 +7,7 @@ least every two minutes. Read-only for everything else. Answers GitHub marks as 
 
 usage: python3 tools/live_loop.py OUT_DIR [MINUTES]     env: GH_TOKEN, GITHUB_REPOSITORY
 """
-import csv, json, os, re, subprocess, sys, time, traceback, urllib.error, urllib.request
+import csv, json, os, re, subprocess, sys, threading, time, traceback, urllib.error, urllib.request
 
 import live_board as b
 
@@ -149,7 +149,24 @@ def publish():
     r = git("push", "-qf", url, "live-status")
     if r.returncode:
         print("not published:", r.stderr.replace(TOKEN, "***").strip()[:200])
+    else:
+        tell_sheet(git("rev-parse", "HEAD").stdout.strip())
     return r.returncode == 0
+
+
+def tell_sheet(version):
+    """Asks the Google script (secret LIVE_BOARD_HOOK) to write these figures into tab 12 at once. Without it the sheet loads them later."""
+    hook = os.environ.get("LIVE_BOARD_HOOK", "").strip()
+    if not hook.startswith("https://script.google.com/"):
+        return
+
+    def call():
+        try:
+            q = urllib.request.Request(hook, data=json.dumps({"version": version}).encode(), headers={"Content-Type": "application/json"})
+            print("  sheet:", urllib.request.urlopen(q, timeout=60).read(300).decode("utf-8", "replace").split("\n")[0][:120], flush=True)
+        except Exception as e:   # the address is a secret: only the kind of error is shown
+            print("  sheet not told:", type(e).__name__, getattr(e, "code", ""), flush=True)
+    threading.Thread(target=call, daemon=True).start()
 
 
 def main():
