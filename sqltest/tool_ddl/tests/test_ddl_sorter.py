@@ -376,6 +376,97 @@ class Reading(Base):
         self.assertFalse(os.path.exists(self.path("out")))
 
 
+class Review(Base):
+    """Faults found by the independent review, each with its smallest example."""
+    A = "CREATE TABLE zz_a (a NUMBER(5) NOT NULL, b NUMBER(5), t VARCHAR2(9), c CHAR(9));\n"
+
+    def status(self, ddl, *args, m=None):
+        body, rows = self.one(ddl, *args, m=m)
+        return [r["STATUS"][0] for r in rows], rows, body
+
+    def test_blanks_at_the_end_of_a_text(self):
+        for x in ("t = c", "t <> 'N '", "t IN ('Y', 'N ')"):
+            with self.subTest(x):
+                self.listed("CREATE TABLE zz_a (t VARCHAR2(9), c CHAR(9), CHECK (%s));" % x, "blank")
+        self.converted("CREATE TABLE zz_a (c CHAR(9), CHECK (c = 'N '));", "CHECK (c = 'N ')")
+        _, rows = self.converted("CREATE TABLE zz_a (t VARCHAR2(9), CHECK (t = 'N'));", "CHECK (t = 'N')")
+        self.assertIn("ignores blanks", rows[0]["NOTES"])
+        _, rows = self.converted("CREATE TABLE zz_a (t VARCHAR2(9) PRIMARY KEY);", "PRIMARY KEY (t)")
+        self.assertIn("ignores blanks", rows[0]["NOTES"])
+
+    def test_oracle_value_with_the_name_of_a_column(self):
+        t = 'CREATE TABLE zz_a ("USER" VARCHAR2(9), "ROWNUM" NUMBER(5));'
+        self.listed(t + "CREATE VIEW zz_v AS SELECT user FROM zz_a;", "USER")
+        self.listed(t + 'CREATE VIEW zz_v AS SELECT "USER" FROM zz_a WHERE rownum < 5;', "ROWNUM")
+        self.converted(t + 'CREATE VIEW zz_v AS SELECT "USER" FROM zz_a WHERE "ROWNUM" < 5;', 'WHERE "ROWNUM" < 5')
+        self.converted('CREATE TABLE zz_a ("TRUE" NUMBER(1));CREATE VIEW zz_v AS SELECT "TRUE" t FROM zz_a;', 'SELECT "TRUE" FROM')
+
+    def test_public_synonym_and_other_schema_are_other_name_spaces(self):
+        st, rows, _ = self.status("CREATE TABLE zz_a (a DATE);CREATE PUBLIC SYNONYM zz_a FOR zz_a;DROP PUBLIC SYNONYM zz_a;")
+        self.assertEqual((st, rows[2]["OBJECT_NAME"]), (list("CLL"), "ZZ_A"))
+        st, _, _ = self.status("CREATE TABLE a.zz_a (a DATE);CREATE TABLE b.zz_a (a DATE);", "--owner", "A")
+        self.assertEqual(st, list("CL"))
+
+    def test_listed_foreign_key_leaves_table_and_index(self):
+        st, rows, body = self.status(self.A + "CREATE INDEX zz_i ON zz_a (a);ALTER TABLE zz_a ADD CONSTRAINT zz_u UNIQUE (a) "
+                                     "ADD CONSTRAINT zz_f FOREIGN KEY (b) REFERENCES zz_no (b);")
+        self.assertEqual(st, list("CCL"))
+        self.assertIn("CREATE INDEX zz_i", body)
+        self.assertIn("Entry 3 adds a rule", rows[0]["NOTES"])
+        st, rows, _ = self.status(self.A + "ALTER TABLE zz_a MODIFY (b NOT NULL NOVALIDATE);")
+        self.assertIn("Entry 2 adds a rule", rows[0]["NOTES"])
+
+    def test_one_index_name_on_two_tables(self):
+        self.assertEqual(self.status("CREATE TABLE zz_a (a DATE, CONSTRAINT zz_u UNIQUE (a));CREATE TABLE zz_b (a DATE);"
+                                     "CREATE INDEX zz_u ON zz_b (a);")[0], list("LCC"))
+
+    def test_class_of_an_index(self):
+        m = meta([("DICTIONARY", "TABLE", "ZZSTD", "", "0"), ("DICTIONARY", "INDEX", "ZZSTD_N", "ZZSTD", ""),
+                  ("DICTIONARY", "INDEX", "ZZ_OLD_N", "ZZ_B", "")])
+        _, rows, _ = self.status("CREATE TABLE zz_b (a DATE);CREATE INDEX zzstd_n ON zz_b (a);CREATE INDEX zz_old_n ON zz_b (a);"
+                                 "CREATE INDEX zzstd_n2 ON zzstd (a);DROP INDEX zzstd_n;", m=m)
+        self.assertEqual([(r["CLASS"], r["STATUS"][0]) for r in rows],
+                         [("UNKNOWN", "C"), ("UNKNOWN", "L"), ("UNKNOWN", "C"), ("UNKNOWN", "L"), ("STANDARD", "L")])
+        self.assertIn("another table", rows[1]["REASON"])
+
+    def test_columns_of_standard_tables(self):
+        m = meta([("DICTIONARY", "TABLE", "ZZSTD", "", "0"), ("DICTIONARY", "COLUMN", "A", "ZZSTD", "0"),
+                  ("DICTIONARY", "TABLE", "ZZBARE", "", "0")])
+        _, rows, _ = self.status('CREATE TABLE zzstd (a DATE, "a" DATE);CREATE TABLE zzbare (a DATE);', m=m)
+        self.assertIn("does not know these columns: a.", rows[0]["NOTES"])
+        self.assertIn("were not checked", rows[1]["NOTES"])
+
+    def test_limits(self):
+        self.converted("CREATE TABLE zz_a (t VARCHAR2(400) DEFAULT '%s');" % ("x" * 252), "DEFAULT 'xxx")
+        self.listed("CREATE TABLE zz_a (t VARCHAR2(400) DEFAULT '%s');" % ("x" * 253), "254")
+        self.listed("CREATE SEQUENCE zz_s INCREMENT BY 10000000000000000000;", "BIGINT")
+        self.listed('CREATE TABLE zz_a ("A " DATE, a DATE);', "ends with a blank")
+        _, rows = self.converted("CREATE TABLE zz_a (%s);" % ", ".join("c%d NUMBER(1)" % i for i in range(501)), "c500")
+        self.assertIn("8 KB", rows[0]["NOTES"])
+        self.converted("CREATE TABLE zz_\u00df (a DATE);", 'CREATE TABLE "ZZ_\u00df"')
+
+    def test_set_null_with_one_column_that_cannot_be_empty(self):
+        self.listed("CREATE TABLE zz_p (a NUMBER(5), b NUMBER(5), PRIMARY KEY (a, b));CREATE TABLE zz_c (a NUMBER(5) NOT NULL, "
+                    "b NUMBER(5), CONSTRAINT zz_f FOREIGN KEY (a, b) REFERENCES zz_p ON DELETE SET NULL);", "SET NULL")
+
+    def test_notes(self):
+        _, rows = self.one(
+            "CREATE TABLE zz_a (d TIMESTAMP DEFAULT SYSDATE, a NUMBER(12) PRIMARY KEY);CREATE VIEW zz_v AS SELECT d FROM zz_a;"
+            "CREATE TRIGGER zz_t INSTEAD OF INSERT ON zz_v BEGIN NULL; END;\n/\n")
+        self.assertIn("parts of a second", rows[0]["NOTES"])
+        self.assertIn("more digits", rows[0]["NOTES"])
+        self.assertIn("ZZ_T on this view", rows[1]["NOTES"])
+
+    def test_summary_is_honest(self):
+        r = self.cli("CREATE TABLE a.zz_a (a DATE);CREATE TABLE a.zz_a (a DATE);", None, "--owner", "typo")
+        self.assertEqual(r.returncode, 0)
+        for x in ("ATTENTION: no statement names the schema TYPO", "SCHEMA read as Maximo: TYPO", "unknown 1", "DB2 cuts it",
+                  "not connected with IBM, Oracle or Microsoft", "INPUT 2 = CONVERTED 0 + LISTED 2"):
+            self.assertIn(x, r.stdout)
+        with open(self.path("out", "in_listed.txt"), encoding="utf-8") as h:
+            self.assertIn("No warranty", h.read())
+
+
 class Fuzz(Base):
     def test_damaged_input_never_breaks_the_count(self):
         with open(os.path.join(SAMPLE, "sample_oracle.sql"), encoding="utf-8") as h:

@@ -50,6 +50,8 @@ INSERT INTO logintracking VALUES ('U6', CAST(CURRENT DATE - 10 DAYS AS TIMESTAMP
 INSERT INTO logintracking VALUES ('U6', CAST(CURRENT DATE - 10 DAYS AS TIMESTAMP) + 500 MINUTES, 'LOGOUT');
 INSERT INTO logintracking VALUES ('U6', CAST(CURRENT DATE - 10 DAYS AS TIMESTAMP) + 539 MINUTES, 'LOGIN');
 INSERT INTO logintracking VALUES ('U6', CAST(CURRENT DATE - 10 DAYS AS TIMESTAMP) + 540 MINUTES, 'LOGOUT');
+INSERT INTO logintracking VALUES ('U9', CAST(CURRENT DATE - 36 DAYS AS TIMESTAMP) + 1430 MINUTES, 'LOGIN');
+INSERT INTO logintracking VALUES ('U9', CAST(CURRENT DATE - 35 DAYS AS TIMESTAMP) + 20 MINUTES, 'LOGOUT');
 INSERT INTO logintracking VALUES ('U7', CAST(CURRENT DATE - 100 DAYS AS TIMESTAMP) + 540 MINUTES, 'LOGIN');
 INSERT INTO logintracking VALUES ('U8', CAST(CURRENT DATE - 10 DAYS AS TIMESTAMP) + 560 MINUTES, 'LOGIN');
 INSERT INTO logintracking VALUES ('U8', CAST(CURRENT DATE - 10 DAYS AS TIMESTAMP) + 565 MINUTES, 'RESTART');
@@ -129,6 +131,7 @@ GRANT SELECT ON maxendpoint TO USER db2fenc1;
 GRANT SELECT ON maxintmsgtrk TO USER db2fenc1;
 GRANT SELECT ON report TO USER db2fenc1;
 GRANT SELECT ON reportusagelog TO USER db2fenc1;
+GRANT CONNECT ON DATABASE TO USER db2fenc1;
 GRANT EXECUTE ON FUNCTION SYSPROC.MON_GET_TABLESPACE TO USER db2fenc1;
 CREATE VIEW v_m00 AS
 WITH needed AS (
@@ -244,15 +247,15 @@ WITH t AS (
          SUM(long_object_p_size + lob_object_p_size + xml_object_p_size) AS lob_kb
   FROM   TABLE(SYSPROC.ADMIN_GET_TAB_INFO(CURRENT SCHEMA, CAST(NULL AS VARCHAR(128)))) AS i
 )
-SELECT 'TABLES' AS area, CAST(data_kb / 1048576.0 AS DECIMAL(15, 3)) AS size_gb FROM t
+SELECT 'TABLES' AS area, CAST(ROUND(data_kb / 1024.0, 0) AS BIGINT) AS size_mb FROM t
 UNION ALL
-SELECT 'INDEXES', CAST(index_kb / 1048576.0 AS DECIMAL(15, 3)) FROM t
+SELECT 'INDEXES', CAST(ROUND(index_kb / 1024.0, 0) AS BIGINT) FROM t
 UNION ALL
-SELECT 'LARGE OBJECTS', CAST(lob_kb / 1048576.0 AS DECIMAL(15, 3)) FROM t;
+SELECT 'LARGE OBJECTS', CAST(ROUND(lob_kb / 1024.0, 0) AS BIGINT) FROM t;
 CREATE VIEW v_m02b AS
 SELECT 'DATABASE FILES' AS area,
-       CAST(SUM(CAST(tbsp_total_pages AS DECIMAL(31, 0)) * tbsp_page_size) / 1073741824 AS DECIMAL(15, 3)) AS size_gb
-FROM   TABLE(SYSPROC.MON_GET_TABLESPACE(CAST(NULL AS VARCHAR(128)), -2)) AS t
+       SUM(CAST(tbsp_total_pages AS BIGINT) * tbsp_page_size) / 1048576 AS size_mb
+FROM   TABLE(SYSPROC.MON_GET_TABLESPACE(CAST(NULL AS VARCHAR(128)), -1)) AS t
 WHERE  tbsp_content_type IN ('ANY', 'LARGE');
 CREATE VIEW v_m03 AS
 SELECT 'WORKORDER' AS table_name, YEAR(reportdate) AS year_added, COUNT(*) AS rows_added
@@ -286,10 +289,10 @@ total AS (
   FROM   part
 )
 SELECT x.tabname AS table_name, t.card AS rows_estimate,
-       CAST(x.data_kb / 1048576.0 AS DECIMAL(15, 3)) AS data_gb,
-       CAST(x.index_kb / 1048576.0 AS DECIMAL(15, 3)) AS index_gb,
-       CAST(x.lob_kb / 1048576.0 AS DECIMAL(15, 3)) AS lob_gb,
-       CAST((x.data_kb + x.index_kb + x.lob_kb) / 1048576.0 AS DECIMAL(15, 3)) AS total_gb
+       CAST(ROUND(x.data_kb / 1024.0, 0) AS BIGINT) AS data_mb,
+       CAST(ROUND(x.index_kb / 1024.0, 0) AS BIGINT) AS index_mb,
+       CAST(ROUND(x.lob_kb / 1024.0, 0) AS BIGINT) AS lob_mb,
+       CAST(ROUND((x.data_kb + x.index_kb + x.lob_kb) / 1024.0, 0) AS BIGINT) AS total_mb
 FROM   total x
 LEFT   JOIN syscat.tables t ON t.tabschema = CURRENT SCHEMA AND t.tabname = x.tabname
 WHERE  x.rn <= 30;
@@ -311,7 +314,7 @@ WITH ev AS (
            ORDER BY attemptdate, CASE WHEN attemptresult = 'LOGIN' THEN 1 ELSE 0 END) AS next_result
   FROM   logintracking
   WHERE  attemptresult IN ('LOGIN', 'LOGOUT', 'TIMEOUT', 'SYSLOGOUT', 'RESTART')
-  AND    attemptdate >= CURRENT DATE - 35 DAYS
+  AND    attemptdate >= CURRENT DATE - 36 DAYS
 ),
 sessions AS (
   SELECT userid, attemptdate AS start_time,
@@ -350,8 +353,8 @@ SELECT crontaskname AS cron_task, instancename AS instance_name, schedule, activ
 FROM   crontaskinstance;
 CREATE VIEW v_m12 AS
 SELECT crontaskname AS cron_task, instancename AS instance_name, COUNT(*) AS runs,
-       CAST(COALESCE(SUM(((DAYS(endtime) - DAYS(starttime)) * 86400 + MIDNIGHT_SECONDS(endtime) - MIDNIGHT_SECONDS(starttime)) / 60.0), 0) AS DECIMAL(15, 1)) AS total_minutes,
-       CAST(COALESCE(MAX(((DAYS(endtime) - DAYS(starttime)) * 86400 + MIDNIGHT_SECONDS(endtime) - MIDNIGHT_SECONDS(starttime)) / 60.0), 0) AS DECIMAL(15, 1)) AS longest_minutes
+       CAST(ROUND(COALESCE(SUM(((DAYS(endtime) - DAYS(starttime)) * 86400 + MIDNIGHT_SECONDS(endtime) - MIDNIGHT_SECONDS(starttime)) / 60.0), 0), 0) AS BIGINT) AS total_minutes,
+       CAST(ROUND(COALESCE(MAX(((DAYS(endtime) - DAYS(starttime)) * 86400 + MIDNIGHT_SECONDS(endtime) - MIDNIGHT_SECONDS(starttime)) / 60.0), 0), 0) AS BIGINT) AS longest_minutes
 FROM   crontaskhistory
 WHERE  starttime >= CURRENT TIMESTAMP - 30 DAYS
 GROUP  BY crontaskname, instancename;
@@ -386,7 +389,7 @@ LEFT   JOIN reportusagelog u ON u.reportname = r.reportname AND u.appname = r.ap
 GROUP  BY r.reportname, r.appname;
 CREATE VIEW v_m18 AS
 SELECT VARCHAR_FORMAT(hour_start, 'YYYY-MM-DD HH24:MI') AS hour_start, COUNT(*) AS report_runs,
-       CAST(COALESCE(SUM(run_minutes), 0) AS DECIMAL(15, 1)) AS run_minutes
+       CAST(ROUND(COALESCE(SUM(run_minutes), 0), 0) AS BIGINT) AS run_minutes
 FROM  (SELECT TRUNC_TIMESTAMP(startdate, 'HH24') AS hour_start,
               ((DAYS(enddate) - DAYS(startdate)) * 86400 + MIDNIGHT_SECONDS(enddate) - MIDNIGHT_SECONDS(startdate)) / 60.0 AS run_minutes
        FROM   reportusagelog

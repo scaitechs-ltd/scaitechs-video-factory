@@ -41,7 +41,7 @@ SELECT id, reportdate FROM ex_work WHERE id = 4 AND ROWNUM = 1;
 SELECT * FROM (SELECT id, reportdate FROM ex_work ORDER BY reportdate DESC, id) WHERE ROWNUM <= 4;
 SELECT q.id, q.cost FROM (SELECT id, cost FROM ex_work ORDER BY cost DESC, id) q WHERE q.id > 1 AND ROWNUM <= 6;
 SELECT id, cost FROM ex_work ORDER BY cost, id;
-SELECT assetnum, siteid FROM ex_asset MINUS SELECT assetnum, siteid FROM ex_work;
+SELECT assetnum, siteid FROM ex_asset MINUS SELECT assetnum, siteid FROM ex_work WHERE id < 2;
 SELECT 1, status FROM ex_work MINUS SELECT 1, status FROM ex_work WHERE id < 4 UNION SELECT 2, NULL FROM dual;
 SELECT siteid, COUNT(*), SUM(DECODE(status, 'COMP', 1, 0)), SUM(cost), MIN(reportdate), MAX(NVL(cost, 0)) FROM ex_work GROUP BY siteid HAVING COUNT(*) > 1;
 SELECT siteid, LISTAGG(wonum, ',') WITHIN GROUP (ORDER BY id) FROM ex_work GROUP BY siteid;

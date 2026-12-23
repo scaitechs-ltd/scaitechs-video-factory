@@ -9,13 +9,13 @@ SELECT CASE WHEN (SELECT COUNT(*) FROM v_m01 WHERE item = 'MAXIMO VERSION' AND i
        THEN 'PASS M01 Maximo version found' ELSE 'FAIL M01 Maximo version found' END AS result FROM sysibm.sysdummy1;
 SELECT CASE WHEN (SELECT COUNT(*) FROM v_m01 WHERE item = 'DATABASE VERSION' AND item_value IS NOT NULL) = 1
        THEN 'PASS M01 database version not empty' ELSE 'FAIL M01 database version not empty' END AS result FROM sysibm.sysdummy1;
-SELECT CASE WHEN (SELECT SUM(size_gb) FROM v_m02 WHERE area = 'TABLES') BETWEEN 0.015 AND 0.2
+SELECT CASE WHEN (SELECT SUM(size_mb) FROM v_m02 WHERE area = 'TABLES') BETWEEN 15 AND 200
        THEN 'PASS M02 tables hold at least the 18 MB of filler' ELSE 'FAIL M02 tables hold at least the 18 MB of filler' END AS result FROM sysibm.sysdummy1;
-SELECT CASE WHEN (SELECT SUM(size_gb) FROM v_m02 WHERE area = 'INDEXES') BETWEEN 0.002 AND 0.2
+SELECT CASE WHEN (SELECT SUM(size_mb) FROM v_m02 WHERE area = 'INDEXES') BETWEEN 2 AND 200
        THEN 'PASS M02 indexes at least 3 MB' ELSE 'FAIL M02 indexes at least 3 MB' END AS result FROM sysibm.sysdummy1;
-SELECT CASE WHEN (SELECT SUM(size_gb) FROM v_m02 WHERE area = 'LARGE OBJECTS') BETWEEN 0.004 AND 0.2
+SELECT CASE WHEN (SELECT SUM(size_mb) FROM v_m02 WHERE area = 'LARGE OBJECTS') BETWEEN 4 AND 200
        THEN 'PASS M02 large objects at least 5 MB' ELSE 'FAIL M02 large objects at least 5 MB' END AS result FROM sysibm.sysdummy1;
-SELECT CASE WHEN (SELECT COUNT(*) FROM v_m02b WHERE size_gb > 0) = 1
+SELECT CASE WHEN (SELECT COUNT(*) FROM v_m02b WHERE size_mb > 0) = 1
        THEN 'PASS M02B one positive row' ELSE 'FAIL M02B one positive row' END AS result FROM sysibm.sysdummy1;
 SELECT CASE WHEN (SELECT COUNT(*) FROM v_m03) = 7
        THEN 'PASS M03 seven rows' ELSE 'FAIL M03 seven rows' END AS result FROM sysibm.sysdummy1;
@@ -25,15 +25,15 @@ SELECT CASE WHEN (SELECT SUM(rows_added) FROM v_m03) = 17
        THEN 'PASS M03 all rows counted, also the one without a date' ELSE 'FAIL M03 all rows counted, also the one without a date' END AS result FROM sysibm.sysdummy1;
 SELECT CASE WHEN (SELECT COUNT(*) FROM v_m05) BETWEEN 2 AND 30
        THEN 'PASS M05 at most 30 rows' ELSE 'FAIL M05 at most 30 rows' END AS result FROM sysibm.sysdummy1;
-SELECT CASE WHEN (SELECT COUNT(*) FROM v_m05 WHERE table_name = 'MXBIG' AND total_gb = (SELECT MAX(total_gb) FROM v_m05)) = 1
+SELECT CASE WHEN (SELECT COUNT(*) FROM v_m05 WHERE table_name = 'MXBIG' AND total_mb = (SELECT MAX(total_mb) FROM v_m05)) = 1
        THEN 'PASS M05 the filler table is the largest' ELSE 'FAIL M05 the filler table is the largest' END AS result FROM sysibm.sysdummy1;
-SELECT CASE WHEN (SELECT COUNT(*) FROM v_m05 WHERE table_name = 'MXLOB' AND lob_gb >= 0.004) = 1
+SELECT CASE WHEN (SELECT COUNT(*) FROM v_m05 WHERE table_name = 'MXLOB' AND lob_mb >= 4) = 1
        THEN 'PASS M05 large objects belong to their table' ELSE 'FAIL M05 large objects belong to their table' END AS result FROM sysibm.sysdummy1;
-SELECT CASE WHEN (SELECT COUNT(*) FROM v_m05 WHERE table_name = 'MXBIG' AND index_gb >= 0.002) = 1
+SELECT CASE WHEN (SELECT COUNT(*) FROM v_m05 WHERE table_name = 'MXBIG' AND index_mb >= 2) = 1
        THEN 'PASS M05 index belongs to its table' ELSE 'FAIL M05 index belongs to its table' END AS result FROM sysibm.sysdummy1;
-SELECT CASE WHEN (SELECT COUNT(*) FROM v_m05 WHERE ABS(total_gb - data_gb - index_gb - lob_gb) > 0.002) = 0
+SELECT CASE WHEN (SELECT COUNT(*) FROM v_m05 WHERE ABS(total_mb - data_mb - index_mb - lob_mb) > 2) = 0
        THEN 'PASS M05 parts add up to the total' ELSE 'FAIL M05 parts add up to the total' END AS result FROM sysibm.sysdummy1;
-SELECT CASE WHEN (SELECT ABS(SUM(total_gb) - (SELECT SUM(size_gb) FROM v_m02)) FROM v_m05) < 0.02
+SELECT CASE WHEN (SELECT ABS(a.t - b.t) FROM (SELECT SUM(total_mb) AS t FROM v_m05) a, (SELECT SUM(size_mb) AS t FROM v_m02) b) < 20
        THEN 'PASS M05 tables add up to M02' ELSE 'FAIL M05 tables add up to M02' END AS result FROM sysibm.sysdummy1;
 SELECT CASE WHEN (SELECT COUNT(*) FROM v_m06) = 4
        THEN 'PASS M06 four groups' ELSE 'FAIL M06 four groups' END AS result FROM sysibm.sysdummy1;
@@ -43,10 +43,12 @@ SELECT CASE WHEN (SELECT COUNT(*) FROM v_m06 WHERE url_type = '(empty)' AND year
        THEN 'PASS M06 document without type is listed' ELSE 'FAIL M06 document without type is listed' END AS result FROM sysibm.sysdummy1;
 SELECT CASE WHEN (SELECT COUNT(*) FROM v_m07) = 6
        THEN 'PASS M07 six result values' ELSE 'FAIL M07 six result values' END AS result FROM sysibm.sysdummy1;
-SELECT CASE WHEN (SELECT SUM(rows_found) FROM v_m07 WHERE attempt_result = 'LOGIN') = 10
+SELECT CASE WHEN (SELECT SUM(rows_found) FROM v_m07 WHERE attempt_result = 'LOGIN') = 11
        THEN 'PASS M07 logins' ELSE 'FAIL M07 logins' END AS result FROM sysibm.sysdummy1;
-SELECT CASE WHEN (SELECT COUNT(*) FROM v_m08) = 11
-       THEN 'PASS M08 eleven hours with users' ELSE 'FAIL M08 eleven hours with users' END AS result FROM sysibm.sysdummy1;
+SELECT CASE WHEN (SELECT COUNT(*) FROM v_m08) = 12
+       THEN 'PASS M08 twelve hours with users' ELSE 'FAIL M08 twelve hours with users' END AS result FROM sysibm.sysdummy1;
+SELECT CASE WHEN (SELECT COUNT(*) FROM v_m08 WHERE hour_start LIKE '% 00:00%' AND users_signed_in = 1 AND sign_ins = 0) = 1
+       THEN 'PASS M08 a session from before the first hour counts' ELSE 'FAIL M08 a session from before the first hour counts' END AS result FROM sysibm.sysdummy1;
 SELECT CASE WHEN (SELECT MAX(users_signed_in) FROM v_m08) = 5
        THEN 'PASS M08 five users at the busiest hour' ELSE 'FAIL M08 five users at the busiest hour' END AS result FROM sysibm.sysdummy1;
 SELECT CASE WHEN (SELECT COUNT(*) FROM v_m08 WHERE users_signed_in = 5 AND sign_ins = 5 AND hour_start LIKE '%09:00%') = 1

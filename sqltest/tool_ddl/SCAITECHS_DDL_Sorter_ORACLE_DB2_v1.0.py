@@ -49,15 +49,18 @@ RULES FOR CONVERSION (UNKNOWN objects only; no rule means: listed)
               NUMBER(10) to NUMBER(18) in a primary, unique or foreign key -> BIGINT.
               NUMBER without size, INTEGER, FLOAT: listed. Measure the data, write
               the size that you chose into a copy of the DDL, and run again.
+              Too many decimals: ORACLE rounds when it stores them, DB2 cuts them.
+              BIGINT accepts more digits than NUMBER(10) to NUMBER(18) did.
   Dates       DATE -> TIMESTAMP(0). TIMESTAMP(n) -> TIMESTAMP(n).
               TIMESTAMP WITH TIME ZONE -> TIMESTAMP only with --time-zone-agreed.
   Large       CLOB, BLOB -> the same with a length, only with --lob-length.
               RAW(n) -> VARBINARY(n).
-  Defaults    Plain numbers and texts that fit. SYSDATE -> CURRENT TIMESTAMP.
+  Defaults    Plain numbers and texts that fit, up to 254 bytes. SYSDATE -> CURRENT TIMESTAMP.
               Empty text '' -> no default, because ORACLE stores it as no value.
   Constraints Primary, unique, foreign and simple check constraints. DISABLE,
               NOVALIDATE and DEFERRABLE are listed: old data may break the rule.
               UNIQUE on columns that can be empty -> unique index.
+              VARCHAR2 compared with CHAR, or with a text ending in a blank: listed.
   Indexes     Plain columns only. A unique index whose columns can all be empty gets
               EXCLUDE NULL KEYS. An index that repeats a key is listed.
   Sequences   Start, step, limits and cache are kept. Set each one above the highest
@@ -180,7 +183,12 @@ SUBSTRING SUMMARY SYNONYM SYSFUN SYSIBM SYSPROC SYSTEM SYSTEM_USER TABLE TABLESP
 TO TRANSACTION TRIGGER TRIM TRUNCATE TYPE UNDO UNION UNIQUE UNTIL UPDATE USAGE USER USING VALIDPROC VALUE
 VALUES VARIABLE VARIANT VCAT VERSION VIEW VOLATILE VOLUMES WHEN WHENEVER WHERE WHILE WITH WITHOUT WLM
 WRITE XMLELEMENT XMLEXISTS XMLNAMESPACES YEAR YEARS ABS AVG MAX MIN SUM LOWER UPPER
+TRUE FALSE UNKNOWN BOOLEAN ROWNUM ROWID LEVEL PRIOR SYSDATE SYSTIMESTAMP UID CURRVAL PERIOD INTERVAL
 """.split())
+
+# Without quotes, ORACLE reads these as a value of its own, also when a column has the same name.
+ORA_VALUES = set("""USER UID SYSDATE SYSTIMESTAMP ROWNUM ROWID LEVEL ORA_ROWSCN CURRENT_DATE CURRENT_TIMESTAMP
+LOCALTIMESTAMP SESSIONTIMEZONE DBTIMEZONE NULL TRUE FALSE""".split())
 
 
 class Rule(Exception):
@@ -496,10 +504,17 @@ def split(t):
 NAME_OK = re.compile(r"[A-Z][A-Z0-9_$#]*\Z")
 
 
+def upper(name):
+    """Capitals as ORACLE does it: the length stays the same (the German sharp s stays)."""
+    return "".join(c.upper() if len(c.upper()) == 1 else c for c in name)
+
+
 def ident(name):
     """Write a name for DB2."""
     if any(ord(c) < 32 for c in name):
         raise Rule("A name holds a control character.")
+    if name != name.rstrip():
+        raise Rule("The name \"%s\" ends with a blank. DB2 drops it, ORACLE does not." % name)
     if len(name.encode("utf-8")) > 128:
         raise Rule("The name %s is longer than 128 bytes." % name)
     if NAME_OK.match(name) and name not in RESERVED:
@@ -565,7 +580,7 @@ class Parser:
         if not x or x.k not in "WQ":
             self.no_rule()
         self.i += 1
-        return x.v.upper() if x.k == "W" else x.v
+        return upper(x.v) if x.k == "W" else x.v
 
     def number(self):
         x = self.peek()
@@ -764,7 +779,8 @@ def parse_type(p, opts, notes):
             raise Rule("%s(%d,%d): DB2 stops at 31 digits. Measure the data first." % (w, a, s))
         if a < 1 or s > a:
             raise Rule("%s(%d,%d): DB2 needs at least as many digits as decimals." % (w, a, s))
-        return Type("DECIMAL(%d,%d)" % (a, s) if s else "DECIMAL(%d)" % a, "N", a // 2 + 1, a, s,
+        return Type("DECIMAL(%d,%d)" % (a, s) if s else "DECIMAL(%d)" % a, "N",
+                    max(a // 2 + 1, 8 if s == 0 and 10 <= a <= 18 else 0), a, s,
                     key="BIGINT" if s == 0 and 10 <= a <= 18 else None)
     if w in ("INTEGER", "INT", "SMALLINT"):
         raise Rule("%s is a NUMBER of 38 digits on ORACLE. Measure the data, then choose a type." % w)
@@ -837,9 +853,13 @@ def parse_default(p, ty, notes):
             size = len(x.v) if ty.unit == "CHAR" else len(x.v.encode("utf-8"))
             if size > ty.limit:
                 raise Rule("The default '%s' is longer than the column, counted in UTF-8 bytes." % show)
+            if len(text_lit(x.v).encode("utf-8")) > 254:
+                raise Rule("The default text is longer than 254 bytes with its quotes, the limit of DB2.")
             return text_lit(x.v)
         if w == "SYSDATE" and ty.cls == "D" or w == "SYSTIMESTAMP" and ty.cls == "D" and ty.limit:
             notes.add("A default of today became CURRENT TIMESTAMP. Compare the time zones of the two servers.")
+            if w == "SYSDATE" and ty.limit:
+                notes.add("SYSDATE stops at the second. On this TIMESTAMP column DB2 also stores the parts of a second.")
             return "CURRENT TIMESTAMP"
     neg = len(got) == 2 and got[0].v == "-"
     if (len(got) == 1 or neg) and got[-1].k == "N" and ty.cls == "N":
@@ -855,7 +875,7 @@ def parse_default(p, ty, notes):
 
 # ---------------------------------------------------------------- conditions
 
-def condition(toks, cols, alias=()):
+def condition(toks, cols, alias=(), notes=None):
     """Simple conditions only. cols: {name: Type}. Returns DB2 text."""
     p = Parser(toks)
 
@@ -867,17 +887,19 @@ def condition(toks, cols, alias=()):
             if x.v == "":
                 raise Rule("It compares with an empty text. ORACLE never finds a match, DB2 can.")
             p.i += 1
-            return "T", text_lit(x.v), False
+            return "T", text_lit(x.v), False, "blank" if x.v.endswith(" ") else ""
         neg = p.take_sign("-")
         x = p.peek()
         if x and x.k == "N":
             if not re.match(r"\d+(?:\.\d+)?\Z", x.v) or len(x.v.replace(".", "")) > 31:
                 raise Rule("No rule for the number %s." % x.v[:40])
             p.i += 1
-            return "N", ("-" if neg else "") + x.v, False
+            return "N", ("-" if neg else "") + x.v, False, ""
         if neg or not x or x.k not in "WQ":
             p.no_rule()
         n = p.name()
+        if x.k == "W" and n in ORA_VALUES and not p.sign("."):
+            raise Rule("No rule for %s: without quotes ORACLE can read its own value here, not a column." % n)
         if p.sign("."):
             if n not in alias:
                 raise Rule("No rule for the name %s here." % n)
@@ -885,7 +907,7 @@ def condition(toks, cols, alias=()):
             n = p.name()
         if n not in cols:
             raise Rule("No rule for %s: it is not a column of the table." % n)
-        return cols[n].cls, ident(n), True
+        return cols[n].cls, ident(n), True, "fixed" if cols[n].sql.startswith("CHAR(") else "var"
 
     def same(a, *rest):
         if a[0] in "LB":
@@ -895,6 +917,14 @@ def condition(toks, cols, alias=()):
                 raise Rule("It compares two different kinds of value. ORACLE converts silently, DB2 may not.")
         if not any(o[2] for o in (a,) + rest):
             raise Rule("No rule for a comparison without a column.")
+        kinds = {o[3] for o in (a,) + rest}
+        if a[0] == "T" and "var" in kinds:
+            if kinds & {"fixed", "blank"}:
+                raise Rule("It compares a VARCHAR2 column with a CHAR column, or with a text that ends with a blank. "
+                           "ORACLE counts blanks at the end here, DB2 ignores them.")
+            if notes is not None:
+                notes.add("It compares texts. DB2 ignores blanks at the end, ORACLE does not for VARCHAR2: check for "
+                          "values that end with a blank.")
 
     def predicate(depth):
         if p.take("NOT"):
@@ -984,7 +1014,7 @@ class Item:
     def __init__(self, n, unit, line1, line2, text):
         self.n, self.u, self.line1, self.line2, self.text = n, unit, line1, line2, text
         self.type, self.name, self.table, self.cls = "", "", "", NONE
-        self.owner = None
+        self.owner, self.foreign = None, False
         self.problem, self.notes, self.m = None, set(), {}
         self.structural = False     # a listed change that makes the CREATE wrong
         self.out = []               # (phase, sql)
@@ -1100,10 +1130,12 @@ def parse_table(it, p, opts):
         if c.name:
             ident(c.name)
         if c.kind == "CK":
-            c.sql = condition(c.cond, types)
+            c.sql = condition(c.cond, types, (), it.notes)
     row = sum(c["type"].size + 1 for c in cols)
     if row > 32677:
         raise Rule("A row can hold %d bytes. The largest DB2 page takes 32677. Shorten or split it." % row)
+    if row <= 4005 and len(cols) > 500:
+        it.notes.add("The table has more than 500 columns: choose a table space with a page of 8 KB or more.")
     if row > 4005:
         it.notes.add("A row can hold %d bytes: choose a table space with a page of %s or more."
                      % (row, "8 KB" if row <= 8101 else "16 KB" if row <= 16293 else "32 KB"))
@@ -1128,6 +1160,7 @@ def parse_alter(it, p):
         if inner.word() not in CON_WORDS:
             raise Rule("The statement adds a column later. Put it into the CREATE TABLE, and run again.")
         it.structural = False
+        it.m["cons_part"] = True
         while True:
             cons.append(parse_constraint(inner, inner.name() if inner.take("CONSTRAINT") else None))
             if not inner.peek():
@@ -1145,6 +1178,7 @@ def parse_alter(it, p):
             if not inner.take("NOT", "NULL"):
                 raise Rule("The statement changes a column later. Put it into the CREATE TABLE, and run again.")
             it.structural = False
+            it.m["cons_part"] = True
             inner.state()
             nn.append(c)
             if not inner.peek():
@@ -1157,7 +1191,7 @@ def parse_alter(it, p):
     if p.peek():
         it.structural = True
         p.no_rule()
-    it.m = {"cons": cons, "nn": nn}
+    it.m = {"cons": cons, "nn": nn, "cons_part": bool(cons)}
 
 
 def parse_index(it, p):
@@ -1251,7 +1285,7 @@ def parse_sequence(it, p):
         raise Rule("The limits and the start of the sequence do not fit together.")
     if v["CACHE"] == 1 or v["CACHE"] > 2147483647:
         raise Rule("No rule for CACHE %d." % v["CACHE"])
-    if max(start, hi or 0) > big:
+    if max(start, hi or 0, v["INC"]) > big:
         raise Rule("The sequence is above the limit of BIGINT. Choose its type by hand.")
     it.notes.add("Set the sequence above the highest value after the last load.")
     it.m = {"sql": "CREATE SEQUENCE %s AS BIGINT\n    START WITH %d INCREMENT BY %d\n    MINVALUE %d %s\n    %s NO CYCLE %s"
@@ -1279,6 +1313,8 @@ def parse_view(it, p):
         if not x or x.k not in "WQ" or x.k == "W" and x.v.upper() in ("DISTINCT", "UNIQUE", "CASE", "CAST"):
             raise Rule(simple + "Compare rows and totals when you rewrite it.")
         a, q = p.name(), None
+        if x.k == "W" and a in ORA_VALUES and not p.sign("."):
+            raise Rule("No rule for %s: without quotes ORACLE can read its own value here, not a column." % a)
         if p.take_sign("."):
             q = a
             if p.sign("*"):
@@ -1396,7 +1432,8 @@ def header(it, meta):
     try:
         if first in ("CREATE", "ALTER", "DROP", "TRUNCATE"):
             p.i = 1
-            while p.word() in MODS and first == "CREATE":
+            while p.word() in MODS and first == "CREATE" or p.word() == "PUBLIC":
+                it.m["public"] = it.m.get("public") or p.word() == "PUBLIC"
                 p.i += 1
             typ = p.word() or "STATEMENT"
             p.i += 1
@@ -1437,7 +1474,7 @@ def header(it, meta):
         elif first == "COMMENT":
             p.i = 2
             typ = p.word()
-            p.i += 1
+            p.i += 2 if typ == "MATERIALIZED" else 1
             it.type = "COMMENT"
             parts = [p.name()]
             while p.take_sign("."):
@@ -1473,7 +1510,15 @@ def header(it, meta):
         it.problem = "The name of the object could not be read."
     base = it.m.get("target", it.type)
     if base in ("INDEX",):
-        it.cls = meta.via_table(meta.indexes, it.name)
+        known = meta.indexes.get(it.name)
+        if it.table and known and known != it.table:
+            it.cls = UNK
+            it.problem = it.problem or "Maximo uses this index name on another table, %s. Two indexes cannot share a " \
+                                       "name on DB2: choose another name." % known
+        elif it.table and known:
+            it.cls = meta.table_class(known)
+        else:
+            it.cls = meta.via_table(meta.indexes, it.name)
     elif base == "SEQUENCE":
         it.cls = meta.via_table(meta.sequences, it.name)
     elif base in ("TABLE", "VIEW", "MATERIALIZED VIEW", "COMMENT", "GRANT", "RENAME"):
@@ -1512,7 +1557,7 @@ def column_names(it):
             nxt = inner[k + 1] if k + 1 < len(inner) else None
             w = x.v.upper() if x.k == "W" else ""
             if w != "SUPPLEMENTAL" and not (w in CON_WORDS and nxt and (nxt.k != "W" or nxt.v.upper() == "KEY")):
-                out.append(x.v.upper() if x.k == "W" else x.v)
+                out.append(upper(x.v) if x.k == "W" else x.v)
         start = False
         if x.k == "P":
             d += (x.v == "(") - (x.v == ")")
@@ -1549,7 +1594,7 @@ class Job:
 
     def first_look(self, it):
         if it.owner and it.owner != self.owner:
-            it.cls = UNK
+            it.cls, it.foreign = UNK, True
             it.problem = "It belongs to another schema: %s." % it.owner
             return
         if it.u.broken:
@@ -1562,13 +1607,15 @@ class Job:
         if it.type == "TABLE" and it.cls != UNK and it.name in self.meta.columns:
             known = self.meta.columns[it.name]
             names = column_names(it)
-            extra = [c for c in names if c.upper() not in known and c.upper() != "ROWSTAMP"]
-            custom = [c for c in names if known.get(c.upper()) == 1]
+            extra = [c for c in names if c not in known and c != "ROWSTAMP"]
+            custom = [c for c in names if known.get(c) == 1]
             if extra:
                 it.notes.add("ATTENTION: Maximo does not know these columns: %s. Nobody will move them for you."
                              % ", ".join(extra))
             if custom and it.cls == STD:
                 it.notes.add("Custom columns that move as configuration: %s." % ", ".join(custom))
+        elif it.type == "TABLE" and it.cls != UNK:
+            it.notes.add("Custom columns were not checked: the export has no columns for this table.")
         code = it.type.split(" ")[0] in ("TRIGGER", "PACKAGE", "PROCEDURE", "FUNCTION")
         if it.cls != UNK and not code and it.cls != NONE:
             if it.type == "GRANT":
@@ -1624,6 +1671,8 @@ class Job:
         seen = {}
         shared = ("TABLE", "VIEW", "SEQUENCE", "MATERIALIZED VIEW", "SYNONYM", "PROCEDURE", "FUNCTION", "PACKAGE", "TYPE")
         for it in self.items:
+            if it.foreign or it.m.get("public"):
+                continue                               # another name space
             if it.type in shared or it.type == "INDEX":
                 seen.setdefault((it.type == "INDEX", it.name), []).append(it)
         for (_, name), group in seen.items():
@@ -1635,7 +1684,7 @@ class Job:
         for ch in self.items:
             if ch.structural and ch.problem and ch.name:
                 target = ch.m.get("target", "TABLE")
-                if target != "INDEX" and target not in shared:
+                if target != "INDEX" and target not in shared or ch.m.get("public"):
                     continue
                 for it in seen.get((target == "INDEX", ch.name), []):
                     if it.problem or it is ch or ch.structural == "DROP" and ch.n < it.n:
@@ -1649,8 +1698,7 @@ class Job:
         while True:
             live = [i for i in live if not i.problem]
             self.tables = {i.name: i for i in live if i.type == "TABLE"}
-            self.index_cols = {i.name: [c for c, _ in i.m["cols"]] for i in live if i.type == "INDEX"}
-            before = 0
+            self.index_cols = {i.name: (i.table, i.m["cols"]) for i in live if i.type == "INDEX"}
             for t in self.tables.values():
                 t.nn = {c["name"] for c in t.m["cols"] if c["nn"]}
                 t.keys = list(t.m["cons"])
@@ -1661,12 +1709,14 @@ class Job:
                 if it.type == "ALTER TABLE":
                     self.check_alter(it)
             for t in self.tables.values():
-                for c in t.keys:
+                for c in t.m["cons"]:
                     self.check_con(t, c)
             for it in live:
                 if it.type == "ALTER TABLE" and not it.problem:
                     for c in it.m["cons"]:
                         self.check_con(it, c)
+            if any(i.problem for i in live):
+                continue                               # keys changed: look again before views and indexes
             self.check_views([i for i in live if i.type == "VIEW"])
             for it in live:
                 if it.type == "INDEX" and not it.problem:
@@ -1677,7 +1727,7 @@ class Job:
                         it.problem = "The table or view %s is not converted here." % it.table
                     elif it.m["col"] is not None and it.m["col"] not in cols:
                         it.problem = "The table or view has no column %s." % it.m["col"]
-            if sum(1 for i in live if i.problem) == before:
+            if not any(i.problem for i in live):
                 return
 
     def shape(self, name):
@@ -1698,7 +1748,7 @@ class Job:
                 it.problem = "The table already has this key or this constraint name."
             elif c.kind == "CK":
                 try:
-                    c.sql = condition(c.cond, t.m["types"])
+                    c.sql = condition(c.cond, t.m["types"], (), it.notes)
                 except Rule as e:
                     it.problem = str(e)
             if it.problem:
@@ -1732,8 +1782,10 @@ class Job:
             elif size > 1024:
                 it.notes.add("The key %s can hold %d bytes: use a table space with a page of %s or more."
                              % (c.name or "", size, page(size)))
-            if c.name and self.index_cols.get(c.name, c.cols) != c.cols:
-                it.problem = "The key %s and an index on other columns have the same name. DB2 cannot create both." % c.name
+            same = (it.table, [(x, "") for x in c.cols])
+            if c.name and self.index_cols.get(c.name, same) != same:
+                it.problem = "The key %s and an index on another table or other columns have the same name. DB2 cannot " \
+                             "create both." % c.name
             if c.kind == "UQ" and any(x not in t.nn for x in c.cols) and not c.name:
                 it.problem = "A UNIQUE constraint without a name on columns that can be empty. DB2 needs a unique index: " \
                              "give it a name first."
@@ -1752,7 +1804,7 @@ class Job:
         elif any(types[a].cls != par.m["types"][b].cls for a, b in zip(c.cols, ref)):
             it.problem = "The columns of a foreign key and its parent have different kinds of type."
         elif c.rule:
-            if c.rule.endswith("NULL") and (all(x in t.nn for x in c.cols) or c.ref == it.table):
+            if c.rule.endswith("NULL") and (any(x in t.nn for x in c.cols) or c.ref == it.table):
                 it.problem = "ON DELETE SET NULL cannot work here on DB2. Decide the rule by hand."
             elif sum(1 for k in t.keys if k.kind == "FK") > 1 or c.ref != it.table and self.reaches(par, it.table):
                 it.problem = "%s, and the table has more than one foreign key or is part of a circle. DB2 limits this: " \
@@ -1784,7 +1836,7 @@ class Job:
                     miss = [a for a, _ in v.m["cols"] if a not in cols]
                     if miss:
                         raise Rule("%s is not a column of %s." % (miss[0], v.m["source"]))
-                    v.where = condition(v.m["where"], cols, v.m["alias"]) if v.m["where"] is not None else None
+                    v.where = condition(v.m["where"], cols, v.m["alias"], v.notes) if v.m["where"] is not None else None
                     for _, o in v.m["cols"]:
                         ident(o)
                     self.views[v.name] = {o: cols[a] for a, o in v.m["cols"]}
@@ -1827,10 +1879,16 @@ class Job:
     # -------------------------------------------------- writing DB2
 
     def build(self):
+        live = {i.name: i for i in self.items if i.type in ("TABLE", "VIEW") and not i.problem}
         for it in self.items:
-            if it.type == "TRIGGER" and it.table in self.tables:
-                self.tables[it.table].notes.add("The trigger %s on this table is listed. Without it, DB2 does not do "
-                                                "what it did." % it.name)
+            if it.foreign or it.table not in live:
+                continue
+            if it.type == "TRIGGER":
+                live[it.table].notes.add("The trigger %s on this %s is listed. Without it, DB2 does not do what it did."
+                                         % (it.name, live[it.table].type.lower()))
+            elif it.type == "ALTER TABLE" and it.problem and it.m.get("cons_part"):
+                live[it.table].notes.add("Entry %d adds a rule to this table and is listed: DB2 does not enforce it."
+                                         % it.n)
         for it in self.items:
             if it.problem:
                 it.notes = {x for x in it.notes if x.startswith(("ATTENTION", "Custom"))}
@@ -1880,6 +1938,8 @@ class Job:
         for c in t.m["cols"]:
             ty = c["type"]
             sql = ty.key if ty.key and c["name"] in keyed else ty.sql
+            if sql == "BIGINT":
+                it.notes.add("A key column became BIGINT: DB2 accepts more digits there than ORACLE did.")
             lines.append("%s %s%s%s" % (ident(c["name"]).ljust(width), sql,
                                         " DEFAULT " + c["default"] if c["default"] is not None else "",
                                         " NOT NULL" if c["name"] in t.nn else ""))
@@ -1897,6 +1957,7 @@ class Job:
         head = "CONSTRAINT %s " % ident(c.name) if c.name else ""
         cols = ", ".join(ident(x) for x in c.cols)
         if c.kind == "PK":
+            self.unique_note(it, c.cols)
             return "%sPRIMARY KEY (%s)" % (head, cols)
         if c.kind == "UQ":
             self.unique_note(it, c.cols)
@@ -1968,7 +2029,8 @@ def write_listed(job, name):
     listed = [i for i in job.items if i.problem]
     o = ["LISTED, NOT CONVERTED: %d of %d entries" % (len(listed), len(job.items)),
          "Source file: %s" % clean(name),
-         "This file is for reading. Do not run it.", "",
+         "This file is for reading. Do not run it.",
+         "Independent: not connected with IBM, Oracle or Microsoft. No warranty, not professional advice.", "",
          "PART 1. UNKNOWN to Maximo, and text that is no object: a person must decide.", ""]
     mine = [i for i in listed if i.cls in (UNK, NONE)]
     for it in mine:
@@ -2031,8 +2093,13 @@ def write_summary(job, name, used, db2_count):
     o += ["%-12s %10d %10d %10d" % ("ALL", conv, lst, len(it)), "",
           "INPUT %d = CONVERTED %d + LISTED %d" % (len(it), conv, lst),
           "DB2 statements written: %d (one entry can need more than one, or none)" % db2_count, "",
-          "TABLES: %s" % ", ".join("%s %d" % (c.lower(), sum(1 for i in it if i.type == "TABLE" and i.cls == c))
+          "DIFFERENT TABLES: %s" % ", ".join("%s %d" % (c.lower(), len({(i.owner if i.foreign else "", i.name) for i in it
+                                                                         if i.type == "TABLE" and i.cls == c}))
                                    for c in (STD, CONF, UNK))]
+    named = {i.owner for i in it if i.owner}
+    o += ["SCHEMA read as Maximo: %s" % (job.owner or "(the file names none)")]
+    if named and job.owner not in named:
+        o += ["", "ATTENTION: no statement names the schema %s. Check the word after --owner." % job.owner]
     broken = [i for i in it if i.u.broken]
     if broken:
         o += ["", "ATTENTION: %d entries have no proper end: %s. Correct the file and run again."
@@ -2055,10 +2122,12 @@ def write_summary(job, name, used, db2_count):
           "- DB2 counts text in bytes by default. In UTF-8, most accented letters need two.",
           "- ORACLE stores an empty text as no value. DB2 keeps it as a value. Load it as NULL.",
           "- DB2 ignores blanks at the end of a text when it compares. ORACLE does not, for VARCHAR2.",
+          "- A number with too many decimals: ORACLE rounds it when it is stored, DB2 cuts it. Check loads and programs.",
           "- Set every sequence above the highest value after the last load.",
           "- Load a difficult sample: longest texts, accents, empty fields, largest numbers, dates with a time.",
           "- Comments inside the DDL file (-- and /* */) are not copied and not counted.",
-          "- This is a draft, not a finished conversion. A DBA must check it on a copy."]
+          "- This is a draft, not a finished conversion. A DBA must check it on a copy.", "",
+          "Independent tool: not connected with IBM, Oracle or Microsoft. No warranty, not professional advice."]
     return "\n".join(o) + "\n", conv, lst
 
 

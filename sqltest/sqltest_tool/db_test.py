@@ -26,7 +26,7 @@ PAIRS = [
     ("trap: DECODE and NULL", "SELECT id, DECODE(status, NULL, 'Missing', 'Set') FROM ex_work", "SELECT id, CASE status WHEN CAST(NULL AS VARCHAR(5)) THEN 'Missing' ELSE 'Set' END FROM ex_work", "DIFFERENT"),
     ("trap: INTERSECT order (ORACLE left to right)", "SELECT id, 1 FROM ex_work WHERE id < 4 UNION SELECT id, 1 FROM ex_work WHERE id > 8 INTERSECT SELECT id, 1 FROM ex_work WHERE id > 7",
      "SELECT id, 1 FROM ex_work WHERE id < 4 UNION SELECT id, 1 FROM ex_work WHERE id > 8 INTERSECT SELECT id, 1 FROM ex_work WHERE id > 7", "DIFFERENT"),
-    ("trap: SELECT * FROM dual", "SELECT dual.*, 1 FROM dual", "SELECT SYSDUMMY1.*, 1 FROM SYSIBM.SYSDUMMY1", "DIFFERENT"),
+    ("trap: SELECT * FROM dual", "SELECT dual.*, 1 FROM dual", "SELECT d.*, 1 FROM SYSIBM.SYSDUMMY1 d", "DIFFERENT"),
     ("trap: blanks at the end", "SELECT COUNT(*), 1 FROM ex_asset WHERE name = 'Fan'", "SELECT COUNT(*), 1 FROM ex_asset WHERE name = 'Fan'", "DIFFERENT"),
     ("draft: division", "SELECT id, ROUND(cost / 7, 6) FROM ex_work", "SELECT id, ROUND(CAST(cost AS DECFLOAT(34)) / 7, 6) FROM ex_work", "SAME"),
     ("draft: AVG", "SELECT 1, ROUND(AVG(priority), 6) FROM ex_work", "SELECT 1, ROUND(AVG(CAST(priority AS DECFLOAT(34))), 6) FROM ex_work", "SAME"),

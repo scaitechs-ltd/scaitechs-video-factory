@@ -101,6 +101,10 @@ INSERT INTO logintracking VALUES ('U6', DATEADD(minute, 539, CAST(DATEADD(day, -
 GO
 INSERT INTO logintracking VALUES ('U6', DATEADD(minute, 540, CAST(DATEADD(day, -10, CAST(GETDATE() AS date)) AS datetime)), 'LOGOUT');
 GO
+INSERT INTO logintracking VALUES ('U9', DATEADD(minute, 1430, CAST(DATEADD(day, -36, CAST(GETDATE() AS date)) AS datetime)), 'LOGIN');
+GO
+INSERT INTO logintracking VALUES ('U9', DATEADD(minute, 20, CAST(DATEADD(day, -35, CAST(GETDATE() AS date)) AS datetime)), 'LOGOUT');
+GO
 INSERT INTO logintracking VALUES ('U7', DATEADD(minute, 540, CAST(DATEADD(day, -100, CAST(GETDATE() AS date)) AS datetime)), 'LOGIN');
 GO
 INSERT INTO logintracking VALUES ('U8', DATEADD(minute, 560, CAST(DATEADD(day, -10, CAST(GETDATE() AS date)) AS datetime)), 'LOGIN');
@@ -362,14 +366,14 @@ WITH t AS (
   JOIN   sys.tables o ON o.object_id = p.object_id
   WHERE  o.schema_id = SCHEMA_ID()
 )
-SELECT 'TABLES' AS area, CAST(data_pages / 131072.0 AS decimal(15, 3)) AS size_gb FROM t
+SELECT 'TABLES' AS area, CAST(ROUND(data_pages / 128.0, 0) AS bigint) AS size_mb FROM t
 UNION ALL
-SELECT 'INDEXES', CAST(index_pages / 131072.0 AS decimal(15, 3)) FROM t
+SELECT 'INDEXES', CAST(ROUND(index_pages / 128.0, 0) AS bigint) FROM t
 UNION ALL
-SELECT 'LARGE OBJECTS', CAST(lob_pages / 131072.0 AS decimal(15, 3)) FROM t;
+SELECT 'LARGE OBJECTS', CAST(ROUND(lob_pages / 128.0, 0) AS bigint) FROM t;
 GO
 CREATE VIEW v_m02b AS
-SELECT 'DATABASE FILES' AS area, CAST(SUM(CAST(size AS bigint)) / 131072.0 AS decimal(15, 3)) AS size_gb
+SELECT 'DATABASE FILES' AS area, CAST(ROUND(SUM(CAST(size AS bigint)) / 128.0, 0) AS bigint) AS size_mb
 FROM   sys.database_files
 WHERE  type_desc = 'ROWS';
 GO
@@ -394,7 +398,7 @@ FROM   matrectrans GROUP BY YEAR(transdate);
 GO
 CREATE VIEW v_m04 AS
 SELECT CONVERT(char(7), backup_finish_date, 120) + '-01' AS month_start,
-       CAST(MAX(backup_size) / 1073741824.0 AS decimal(15, 3)) AS size_gb
+       CAST(ROUND(MAX(backup_size) / 1048576.0, 0) AS bigint) AS size_mb
 FROM   msdb.dbo.backupset
 WHERE  type = 'D'
 AND    database_name = DB_NAME()
@@ -420,10 +424,10 @@ total AS (
   FROM   part
 )
 SELECT UPPER(table_name) AS table_name, rows_estimate,
-       CAST(data_pages / 131072.0 AS decimal(15, 3)) AS data_gb,
-       CAST(index_pages / 131072.0 AS decimal(15, 3)) AS index_gb,
-       CAST(lob_pages / 131072.0 AS decimal(15, 3)) AS lob_gb,
-       CAST((data_pages + index_pages + lob_pages) / 131072.0 AS decimal(15, 3)) AS total_gb
+       CAST(ROUND(data_pages / 128.0, 0) AS bigint) AS data_mb,
+       CAST(ROUND(index_pages / 128.0, 0) AS bigint) AS index_mb,
+       CAST(ROUND(lob_pages / 128.0, 0) AS bigint) AS lob_mb,
+       CAST(ROUND((data_pages + index_pages + lob_pages) / 128.0, 0) AS bigint) AS total_mb
 FROM   total
 WHERE  rn <= 30;
 GO
@@ -447,7 +451,7 @@ WITH ev AS (
            ORDER BY attemptdate, CASE WHEN attemptresult = 'LOGIN' THEN 1 ELSE 0 END) AS next_result
   FROM   logintracking
   WHERE  attemptresult IN ('LOGIN', 'LOGOUT', 'TIMEOUT', 'SYSLOGOUT', 'RESTART')
-  AND    attemptdate >= DATEADD(day, -35, CAST(GETDATE() AS date))
+  AND    attemptdate >= DATEADD(day, -36, CAST(GETDATE() AS date))
 ),
 sessions AS (
   SELECT userid, attemptdate AS start_time,
@@ -490,8 +494,8 @@ FROM   crontaskinstance;
 GO
 CREATE VIEW v_m12 AS
 SELECT crontaskname AS cron_task, instancename AS instance_name, COUNT(*) AS runs,
-       CAST(COALESCE(SUM(DATEDIFF(second, starttime, endtime) / 60.0), 0) AS DECIMAL(15, 1)) AS total_minutes,
-       CAST(COALESCE(MAX(DATEDIFF(second, starttime, endtime) / 60.0), 0) AS DECIMAL(15, 1)) AS longest_minutes
+       CAST(ROUND(COALESCE(SUM(DATEDIFF(second, starttime, endtime) / 60.0), 0), 0) AS BIGINT) AS total_minutes,
+       CAST(ROUND(COALESCE(MAX(DATEDIFF(second, starttime, endtime) / 60.0), 0), 0) AS BIGINT) AS longest_minutes
 FROM   crontaskhistory
 WHERE  starttime >= DATEADD(day, -30, GETDATE())
 GROUP  BY crontaskname, instancename;
@@ -532,7 +536,7 @@ GROUP  BY r.reportname, r.appname;
 GO
 CREATE VIEW v_m18 AS
 SELECT CONVERT(char(16), hour_start, 120) AS hour_start, COUNT(*) AS report_runs,
-       CAST(COALESCE(SUM(run_minutes), 0) AS DECIMAL(15, 1)) AS run_minutes
+       CAST(ROUND(COALESCE(SUM(run_minutes), 0), 0) AS BIGINT) AS run_minutes
 FROM  (SELECT DATEADD(hour, DATEDIFF(hour, 0, startdate), 0) AS hour_start,
               DATEDIFF(second, startdate, enddate) / 60.0 AS run_minutes
        FROM   reportusagelog

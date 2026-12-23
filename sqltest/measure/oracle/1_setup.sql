@@ -55,6 +55,8 @@ INSERT INTO logintracking VALUES ('U6', TRUNC(SYSDATE) - 10 + NUMTODSINTERVAL(49
 INSERT INTO logintracking VALUES ('U6', TRUNC(SYSDATE) - 10 + NUMTODSINTERVAL(500, 'MINUTE'), 'LOGOUT');
 INSERT INTO logintracking VALUES ('U6', TRUNC(SYSDATE) - 10 + NUMTODSINTERVAL(539, 'MINUTE'), 'LOGIN');
 INSERT INTO logintracking VALUES ('U6', TRUNC(SYSDATE) - 10 + NUMTODSINTERVAL(540, 'MINUTE'), 'LOGOUT');
+INSERT INTO logintracking VALUES ('U9', TRUNC(SYSDATE) - 36 + NUMTODSINTERVAL(1430, 'MINUTE'), 'LOGIN');
+INSERT INTO logintracking VALUES ('U9', TRUNC(SYSDATE) - 35 + NUMTODSINTERVAL(20, 'MINUTE'), 'LOGOUT');
 INSERT INTO logintracking VALUES ('U7', TRUNC(SYSDATE) - 100 + NUMTODSINTERVAL(540, 'MINUTE'), 'LOGIN');
 INSERT INTO logintracking VALUES ('U8', TRUNC(SYSDATE) - 10 + NUMTODSINTERVAL(560, 'MINUTE'), 'LOGIN');
 INSERT INTO logintracking VALUES ('U8', TRUNC(SYSDATE) - 10 + NUMTODSINTERVAL(565, 'MINUTE'), 'RESTART');
@@ -248,15 +250,16 @@ SELECT CASE WHEN segment_type LIKE 'TABLE%' THEN 'TABLES'
             WHEN segment_type LIKE 'INDEX%' THEN 'INDEXES'
             WHEN segment_type LIKE 'LOB%'   THEN 'LARGE OBJECTS'
             ELSE 'OTHER' END AS area,
-       ROUND(SUM(bytes) / 1073741824, 3) AS size_gb
+       ROUND(SUM(bytes) / 1048576) AS size_mb
 FROM   dba_segments
-WHERE  owner = SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')
+WHERE  segment_name NOT LIKE 'BIN$%'
+AND    owner = SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')
 GROUP  BY CASE WHEN segment_type LIKE 'TABLE%' THEN 'TABLES'
             WHEN segment_type LIKE 'INDEX%' THEN 'INDEXES'
             WHEN segment_type LIKE 'LOB%'   THEN 'LARGE OBJECTS'
             ELSE 'OTHER' END;
 CREATE VIEW v_m02b AS
-SELECT 'DATABASE FILES' AS area, ROUND(SUM(bytes) / 1073741824, 3) AS size_gb
+SELECT 'DATABASE FILES' AS area, ROUND(SUM(bytes) / 1048576) AS size_mb
 FROM   dba_data_files;
 CREATE VIEW v_m03 AS
 SELECT 'WORKORDER' AS table_name, EXTRACT(YEAR FROM reportdate) AS year_added, COUNT(*) AS rows_added
@@ -278,7 +281,7 @@ SELECT 'MATRECTRANS', EXTRACT(YEAR FROM transdate), COUNT(*)
 FROM   matrectrans GROUP BY EXTRACT(YEAR FROM transdate);
 CREATE VIEW v_m04 AS
 SELECT TO_CHAR(TRUNC(start_time, 'MM'), 'YYYY-MM-DD') AS month_start,
-       ROUND(MAX(input_bytes) / 1073741824, 3) AS size_gb
+       ROUND(MAX(input_bytes) / 1048576) AS size_mb
 FROM   v$rman_backup_job_details
 WHERE  input_type = 'DB FULL'
 AND    status LIKE 'COMPLETED%'
@@ -287,7 +290,8 @@ CREATE VIEW v_m05 AS
 WITH seg AS (
   SELECT segment_name, segment_type, SUM(bytes) AS b
   FROM   dba_segments
-  WHERE  owner = SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')
+  WHERE  segment_name NOT LIKE 'BIN$%'
+  AND    owner = SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA')
   GROUP  BY segment_name, segment_type
 ),
 part AS (
@@ -308,12 +312,13 @@ total AS (
   SELECT table_name, SUM(data_b) AS data_b, SUM(index_b) AS index_b, SUM(lob_b) AS lob_b,
          ROW_NUMBER() OVER (ORDER BY SUM(data_b + index_b + lob_b) DESC, table_name) AS rn
   FROM   part
+  WHERE  table_name NOT LIKE 'BIN$%'
   GROUP  BY table_name
 )
 SELECT x.table_name, t.num_rows AS rows_estimate,
-       ROUND(x.data_b / 1073741824, 3) AS data_gb, ROUND(x.index_b / 1073741824, 3) AS index_gb,
-       ROUND(x.lob_b / 1073741824, 3) AS lob_gb,
-       ROUND((x.data_b + x.index_b + x.lob_b) / 1073741824, 3) AS total_gb
+       ROUND(x.data_b / 1048576) AS data_mb, ROUND(x.index_b / 1048576) AS index_mb,
+       ROUND(x.lob_b / 1048576) AS lob_mb,
+       ROUND((x.data_b + x.index_b + x.lob_b) / 1048576) AS total_mb
 FROM   total x
 LEFT   JOIN dba_tables t ON t.owner = SYS_CONTEXT('USERENV', 'CURRENT_SCHEMA') AND t.table_name = x.table_name
 WHERE  x.rn <= 30;
@@ -335,7 +340,7 @@ WITH ev AS (
            ORDER BY attemptdate, CASE WHEN attemptresult = 'LOGIN' THEN 1 ELSE 0 END) AS next_result
   FROM   logintracking
   WHERE  attemptresult IN ('LOGIN', 'LOGOUT', 'TIMEOUT', 'SYSLOGOUT', 'RESTART')
-  AND    attemptdate >= TRUNC(SYSDATE) - 35
+  AND    attemptdate >= TRUNC(SYSDATE) - 36
 ),
 sessions AS (
   SELECT userid, attemptdate AS start_time,
@@ -373,8 +378,8 @@ SELECT crontaskname AS cron_task, instancename AS instance_name, schedule, activ
 FROM   crontaskinstance;
 CREATE VIEW v_m12 AS
 SELECT crontaskname AS cron_task, instancename AS instance_name, COUNT(*) AS runs,
-       CAST(COALESCE(SUM((endtime - starttime) * 1440), 0) AS DECIMAL(15, 1)) AS total_minutes,
-       CAST(COALESCE(MAX((endtime - starttime) * 1440), 0) AS DECIMAL(15, 1)) AS longest_minutes
+       ROUND(COALESCE(SUM((endtime - starttime) * 1440), 0)) AS total_minutes,
+       ROUND(COALESCE(MAX((endtime - starttime) * 1440), 0)) AS longest_minutes
 FROM   crontaskhistory
 WHERE  starttime >= SYSDATE - 30
 GROUP  BY crontaskname, instancename;
@@ -408,7 +413,7 @@ LEFT   JOIN reportusagelog u ON u.reportname = r.reportname AND u.appname = r.ap
 GROUP  BY r.reportname, r.appname;
 CREATE VIEW v_m18 AS
 SELECT TO_CHAR(hour_start, 'YYYY-MM-DD HH24:MI') AS hour_start, COUNT(*) AS report_runs,
-       CAST(COALESCE(SUM(run_minutes), 0) AS DECIMAL(15, 1)) AS run_minutes
+       ROUND(COALESCE(SUM(run_minutes), 0)) AS run_minutes
 FROM  (SELECT TRUNC(startdate, 'HH24') AS hour_start,
               (enddate - startdate) * 1440 AS run_minutes
        FROM   reportusagelog

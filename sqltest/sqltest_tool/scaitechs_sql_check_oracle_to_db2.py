@@ -7,7 +7,8 @@ Version 1.0, 23 December 2026
 What it does
   Reads one file of ORACLE SQL. Marks the parts that behave differently on a
   DB2 (Linux, UNIX, Windows) database WITHOUT the ORACLE compatibility mode.
-  Converts only what clear rules can convert with the same result.
+  Converts only what clear rules can convert. The result should be the same
+  under the conditions below, and a person must check it.
   Lists everything else with a reason. It never connects to a database.
 
 How to use it (Python 3.8 or later, nothing to install)
@@ -35,6 +36,7 @@ The conversion supposes that
   - the DB2 database is a Unicode database, and has the same data;
   - an ORACLE NULL is still NULL in DB2, not empty text;
   - ORACLE DATE columns became TIMESTAMP (or DATE when they never hold a time);
+  - programs send NULL, not empty text, in bind variables such as :siteid;
   - text has no blanks at the end, because DB2 ignores them in comparisons;
   - both databases sort text in the same (binary) order and use the same time zone.
 
@@ -83,7 +85,8 @@ TITLES = {
     "STATEMENT": "Statement type not covered", "UNREADABLE": "Could not be read",
     "SESSION": "User and session values", "NOT-HANDLED": "Seen but not handled",
     "OPERATOR": "Operator", "COMMENT": "Comment", "VARIABLE": "Substitution variable",
-    "REPEAT": "Slash that repeats a statement",
+    "REPEAT": "Slash that repeats a statement", "BIND": "Bind variable", "BLANKS": "Blank at the end of text",
+    "ORDER": "Order of the rows", "TWO-STATEMENTS": "Two statements without ; between them",
 }
 
 R = {
@@ -94,6 +97,9 @@ R = {
                 "There is no error message.",
     "empty": "ORACLE treats '' as NULL. DB2 treats it as a value. A person must decide what is meant.",
     "nullcat": "ORACLE ignores a NULL when it joins text. DB2 returns NULL for the whole result.",
+    "bind": "DB2 cannot always see the type of a bind variable here, and ORACLE reads an empty value as NULL while DB2 keeps it as "
+            "text. Use NULLIF(CAST(:x AS VARCHAR(n)), '') for text, or a CAST to the real type.",
+    "two": "A second statement starts here, but there is no ; or / before it. Add it and run the tool again.",
     "connect": "DB2 has no CONNECT BY without the compatibility mode. Use a recursive WITH query. "
                "In Maximo, try the ancestor tables first (LOCANCESTOR, ASSETANCESTOR).",
     "div": "DB2 cuts the decimals when both sides are whole numbers: 1/2 is 0, on ORACLE 0.5. "
@@ -127,6 +133,8 @@ WATCH_FLAT = {
     "ADD_MONTHS": ("FUNCTION", "DB2 has it too. Check the types."),
     "MONTHS_BETWEEN": ("FUNCTION", "Check the decimals on DB2."), "TRUNC": ("TRUNC-DATE", "On a date: DATE(x)."),
 }
+STARTERS = set("INSERT UPDATE DELETE COMMIT ROLLBACK MERGE CREATE ALTER DROP GRANT REVOKE TRUNCATE".split())
+SUBST = re.compile(r"(?<!\w)&&?[^\W\d]\w*")
 COMPARE = {"<": ">", ">": "<", "<=": ">=", ">=": "<=", "=": "=", "<>": "<>", "!=": "<>", "^=": "<>"}
 
 
@@ -197,8 +205,8 @@ COMPUTE SHUTDOWN STARTUP""".split())
 WORD = re.compile(r"[^\W\d][\w$#]*")
 
 
-def line_bounds(text, pos):
-    a = max(text.rfind("\n", 0, pos), text.rfind("\r", 0, pos)) + 1
+def line_bounds(text, pos, starts):
+    a = starts[bisect.bisect_right(starts, pos) - 1]
     m = re.compile(r"[\r\n]").search(text, pos)
     return a, (m.start() if m else len(text))
 
@@ -218,6 +226,8 @@ def slash_line(text, pos):
 def split_units(text):
     """Cut the file into units. Everything between two units is blanks or comments."""
     units, pos, n = [], 0, len(text)
+    starts = [0] + [m.end() for m in re.finditer(r"\r\n|\r|\n", text)]
+    seen = -1                       # the first word of a line, so that a line with many statements stays quick
     while pos < n:
         try:
             k, e = next_token(text, pos)
@@ -230,8 +240,9 @@ def split_units(text):
         ch = text[pos]
         w = WORD.match(text, pos)
         word = w.group().upper() if w else ""
-        la, lb = line_bounds(text, pos)
-        first_in_line = not text[la:pos].strip()
+        la = starts[bisect.bisect_right(starts, pos) - 1]
+        first_in_line = la != seen and not text[la:pos].strip()
+        seen = la
         if ch == ";":
             units.append(Unit("empty", pos, pos + 1, pos, []))
             pos += 1
@@ -242,12 +253,12 @@ def split_units(text):
             continue
         is_set = word == "SET" and not re.match(r"SET\s+(ROLE|TRANSACTION|CONSTRAINTS?)\b", text[pos:pos + 60], re.I)
         if first_in_line and (word in CLIENT or is_set or ch in "@!"):
-            end = lb
+            end = line_bounds(text, pos, starts)[1]
             while text[pos:end].rstrip(" \t").endswith("-") and end < n and word not in ("REM", "REMARK", "PROMPT"):
                 nx = end + (2 if text[end:end + 2] == "\r\n" else 1)
                 if nx >= n:
                     break
-                end = line_bounds(text, nx)[1]
+                end = line_bounds(text, nx, starts)[1]
             units.append(Unit("client", pos, end, end, []))
             pos = end
             continue
@@ -394,6 +405,10 @@ def walk(items):
             stack.extend(reversed(kids))
 
 
+def sorted_with(g):
+    return any(x.up == "ORDER" for x in g.items) and any(x.up == "SELECT" for x in g.items)
+
+
 def has_query(items):
     return any(n.kind == "name" and n.up == "SELECT" for n in walk(items))
 
@@ -507,6 +522,8 @@ class Converter:
         self.text, self.unit, self.columns, self.line_of, self.nl = text, unit, columns, line_of, nl
         self.found = []
         self.alias = 0
+        self.define = True
+        self.sorted_names = set()
         self.names_used = set(re.findall(r"[A-Z0-9_]+", text[unit.start:unit.end].upper())) \
             if unit.kind == "sql" else set()
 
@@ -596,6 +613,9 @@ class Converter:
             elif t.kind == "op" and t.text in "&%|:" and t.text != "||":
                 self.add(LIST, "VARIABLE", t.off, t.end, "",
                          "A substitution variable or an unknown sign. Put the real value in first.")
+            elif t.kind in ("str", "qstr") and self.define and SUBST.search(t.text):
+                self.add(LIST, "VARIABLE", t.off, t.end, "", "SQL*Plus asks for a value here (&name). DB2 would read it as plain text. "
+                         "Put the real value in first. If & is part of the text, put SET DEFINE OFF at the start of the file.")
         s = [t for t in toks if t.kind == "id"]
         w = [t.text.upper() for t in s[:8]]
         first = w[0] if w else ""
@@ -629,11 +649,46 @@ class Converter:
         if first == "ROLLBACK" and "TO" in w:
             self.head("STATEMENT", "Savepoints have other options on DB2.")
         self.kind = kind
+        self.second_statement(sig(tree))
+        self.forget_aliases(tree)
         self.prepare(tree)
         tree = self.process(tree, top=True)
         tree = self.statement(tree)
         self.leftovers(tree)
         return render(tree).replace(OUTER, "(+)")
+
+    def second_statement(self, s):
+        for k, n in enumerate(s):
+            before = s[k - 1].up if k else ""
+            if k and n.up in STARTERS and before not in ("FOR", "AS", ".") and not (n.up in ("MERGE", "TRUNCATE") and before != ")" and
+                                                                                   (k + 1 == len(s) or s[k + 1].kind == "op")) \
+                    or k and n.up == "SELECT" and self.kind in ("UPDATE", "DELETE", "COMMIT", "ROLLBACK") \
+                    or k and n.up == "SELECT" and self.kind == "INSERT" and any(x.up == "VALUES" for x in s[:k]):
+                self.add(LIST, "TWO-STATEMENTS", n.off, n.end, "", R["two"])
+                n.done = True
+                return
+
+    def forget_aliases(self, tree):
+        """A new name such as TO_CHAR(d, 'YYYY') qty hides the column qty, so its type is no longer certain."""
+        names = set()
+
+        def look(items):
+            s = sig(items)
+            for k, n in enumerate(s):
+                if n.kind in ("grp", "case"):
+                    look(n.items)
+                if n.kind == "name" and len(n.parts) == 1 and k and n.parts[0].strip('"') in self.columns:
+                    b = s[k - 1]
+                    m = b
+                    if b.up == "AS" and k > 1:
+                        m = s[k - 2]
+                    elif not (b.kind in ("grp", "case", "str", "num", "qstr", "bind") or b.kind == "name" and b.up not in KEYWORDS):
+                        continue
+                    if not (m.kind == "name" and m.parts[-1] == n.parts[0] and (k < 3 or s[k - 2].text in (",", "") or s[k - 2].up)):
+                        names.add(n.parts[0].strip('"'))
+        look(tree)
+        if names:
+            self.columns = {k: v for k, v in self.columns.items() if k not in names}
 
     def head(self, code, reason):
         s = sig(self.unit.toks)
@@ -724,6 +779,7 @@ class Converter:
         items = self.literals(items)
         items = self.functions(items)
         items = self.chains(items)
+        self.tests(items)
         for n in items:
             if n.kind == "grp" and n.constdiv and not n.done:
                 self.division([n])
@@ -733,6 +789,58 @@ class Converter:
                 self.add(LIST, "SYNTAX", w.off, w.end, "", "DB2 allows WITH only at the start of the statement. Move it there.")
             items = self.query(items)
         return items
+
+    def tests(self, items):
+        """Comparisons: dates or numbers against text, blanks at the end, and words that do not belong there."""
+        s = sig(items)
+        inside, empty, assign = False, Node("", "", 0, 0), False
+
+        def text(n):
+            return n.kind == "str" or n.kind == "expr" and n.typ == "str"
+
+        def pair(a, b, equal):
+            for x, y in ((a, b), (b, a)):
+                if fam(self.typ([x])) == "date" and (text(y) or y.kind == "num") and not y.done:
+                    y.done = True
+                    self.add(LIST, "DATE-TEXT", y.off, y.end, "", "A date is compared with text or a number. ORACLE converts it with the format "
+                             "of the session, DB2 only from its own forms. Use a real date value.")
+                if equal and x.kind == "str" and re.search(r"[^' ] +'$", x.text) and not x.done:
+                    x.done = True
+                    self.add(LIST, "BLANKS", x.off, x.end, "", "The text ends with a blank. DB2 ignores it in a comparison, ORACLE does not.")
+        for k, n in enumerate(s):
+            a = s[k - 1] if k else empty
+            b = s[k + 1] if k + 1 < len(s) else empty
+            assign = n.up == "SET" or assign and n.up != "WHERE"
+            left = s[k - 2] if a.up == "NOT" and k > 1 else a
+            if n.up in ("WHERE", "ON", "HAVING", "WHEN") and b.up != "OVERFLOW":
+                inside = True
+            elif n.up in ("AND", "OR"):
+                continue
+            elif n.kind == "name" and n.up in RESERVED_WORDS | {"FETCH", "OFFSET", "SEARCH"} - \
+                    {"NOT", "IN", "IS", "NULL", "LIKE", "BETWEEN", "EXISTS", "ANY", "SOME", "ALL", "ESCAPE"}:
+                inside = False
+            elif inside and k and self.is_prim(n) and self.is_prim(a) and not (a.done or n.done) and a.kind != "str":
+                self.add(LIST, "SYNTAX", a.off, n.end, "", "Two values stand next to each other without an operator. The tool cannot read this part. "
+                         "Perhaps a ; is missing before it.")
+                n.done = True
+            if n.up == "IS" and b.kind == "name" and (s[k + 2] if b.up == "NOT" and k + 2 < len(s) else b).up != "NULL":
+                self.add(LIST, "SYNTAX", n.off, b.end, "", "A test that is not IS NULL or IS NOT NULL. Check the DB2 form.")
+            if a.kind == "bind" and n.up == "IS":
+                self.add(LIST, "BIND", a.off, b.end or n.end, "", R["bind"])
+            if n.kind == "op" and n.text in COMPARE and k:
+                pair(a, b, not assign)
+            elif n.up == "WHEN" and k + 2 < len(s) and s[k + 2].up == "THEN":
+                pair(empty, b, True)
+            elif n.up == "LIKE":
+                if fam(self.typ([left])) in ("date", "num"):
+                    self.add(LIST, "TEXT-FUNCTION", left.off, b.end or n.end, "", "LIKE on a date or number. The text form differs.")
+            elif n.up == "BETWEEN" and k:
+                for y in s[k + 1:k + 4:2]:
+                    pair(left, y, False)
+            elif n.up == "IN" and k and b.kind == "grp" and not has_query(b.items):
+                for y in split_args(b.items):
+                    if one(y) is not None:
+                        pair(left, one(y), True)
 
     def words(self, items):
         s = sig(items)
@@ -799,6 +907,14 @@ class Converter:
                 code, why = "SYNTAX", "DB2 accepts only a query here. Use IN or several conditions."
             elif u == "ALL" and k and b.up == "MINUS":
                 code, why = "SET-OPERATOR", "MINUS ALL: check EXCEPT ALL."
+            elif u == "TABLE" and a.kind == "grp" and b.up != "INTO":
+                code, why = "SYNTAX", "Rows from a collection or a table function. DB2 has other rules for TABLE(...)."
+            elif u == "COLLATE" and k:
+                code, why = "SYNTAX", "Another sort or comparison rule for this text. DB2 uses COLLATION_KEY or UPPER."
+            elif u == "INTO" and self.kind != "INSERT" and b.kind:
+                code, why = "SYNTAX", "SELECT INTO belongs to a program or procedure."
+            elif u == "RANGE" and any(x.kind in ("num", "bind") for x in s[k + 1:]):
+                code, why = "SYNTAX", "A RANGE window with a distance. On a date, ORACLE counts days. Check the DB2 form."
             elif u == "UNIQUE" and (b.up == "SELECT" or k == 0):
                 self.add(CONV, "SYNTAX", n.off, n.end, "DISTINCT", "Same meaning, standard word.")
                 n.text, n.up, n.parts = "DISTINCT", "DISTINCT", ["DISTINCT"]
@@ -892,11 +1008,13 @@ class Converter:
     def functions(self, items):
         out, i, L = [], 0, len(items)
         prev = None
+        solid = [0] * (L + 1)                # position of the next part that is not a blank or a comment
+        solid[L] = L
+        for k in range(L - 1, -1, -1):
+            solid[k] = solid[k + 1] if items[k].kind in ("ws", "bcom", "lcom") else k
 
         def skip(j):
-            while j < L and items[j].kind in ("ws", "bcom", "lcom"):
-                j += 1
-            return j
+            return solid[min(j, L)]
         while i < L:
             n = items[i]
             j = skip(i + 1)
@@ -947,7 +1065,7 @@ class Converter:
         name = ".".join(n.parts)
         args = split_args(g.items)
         A = [rb(a) for a in args]
-        T = [self.typ(a) for a in args]
+        T = [self.typ(sig(a)[1:] if len(sig(a)) > 1 and sig(a)[0].up in ("DISTINCT", "UNIQUE", "ALL") else a) for a in args]
         c = len(args)
         n.done = True
 
@@ -958,6 +1076,17 @@ class Converter:
             return self.conv(code, nodes, new, why, typ=typ, **kw)
         if any(not sig(a) for a in args):
             return lst("FUNCTION", "An argument is missing.")
+        over = any(x.up == "OVER" for x in nodes)
+        if name not in ("UPPER", "LOWER", "TO_DATE", "TO_TIMESTAMP", "TO_NUMBER") and any(one(a) is not None and one(a).kind == "bind" for a in args):
+            return lst("BIND", R["bind"])
+        if name in AGG and not over and any(x.kind == "expr" and x.value == "AGG" for a in args for x in self.shallow_all(a)):
+            nd = lst("FUNCTION", "A total of totals, such as MAX(COUNT(*)). DB2 does not allow it. Put the inner one in an inline view.", typ="num")
+            nd.value = "AGG"
+            return nd
+        if name == "LISTAGG" and (over or any(x.up == "OVERFLOW" for a in args for x in a)):
+            return lst("FUNCTION", "LISTAGG with OVER or ON OVERFLOW. Check that DB2 accepts it, or use LISTAGG with GROUP BY.", typ="str")
+        if name in ("RANK", "DENSE_RANK") and args:
+            return lst("FUNCTION", "The rank of a supposed value. DB2 has no such form.", typ="num")
         if simple and name in ("NVL", "NVL2", "DECODE", "TRUNC", "TO_CHAR", "TO_DATE", "ADD_MONTHS", "LAST_DAY",
                                "SUBSTR", "LENGTH", "INSTR", "TRIM", "LTRIM", "RTRIM", "REPLACE", "TRANSLATE",
                                "MOD", "ROUND", "CHR", "EXTRACT", "CONCAT"):
@@ -1032,8 +1161,8 @@ class Converter:
         elif not T[0] and T[1] == "day":
             t = "ts"
         why = "Same result."
-        if not T[0] and b == "num":
-            why = "Same result if the first argument is a number."
+        if not T[0] and b:
+            why = "Same result if the first argument is %s." % {"num": "a number", "str": "text", "date": "a date"}[b]
         return conv("NVL", "COALESCE(%s, %s)" % (A[0], A[1]), why, t, nonnull=self.nonnull(args[1]))
 
     def f_nvl2(self, args, A, T, c, lst, conv, nodes):
@@ -1073,6 +1202,9 @@ class Converter:
         sf.discard(None)
         if len(sf) > 1:
             return lst("DECODE", "The compared values have different types. ORACLE converts them to the type of the first one.")
+        for a in [x] + [p[0] for p in pairs]:
+            if one(a) is not None and one(a).kind == "str" and re.search(r"[^' ] +'$", one(a).text):
+                return lst("BLANKS", "A compared text ends with a blank. DB2 ignores it in a comparison, ORACLE does not.")
         X, w = self.par(x), []
         for s, r in pairs:
             S = self.par(s)
@@ -1119,7 +1251,7 @@ class Converter:
                 n.done = True
             return lst("FUNCTION", "ROUND on a date: check the rounding at noon and in the middle of the month.", typ="ts")
         if c == 1 or c == 2 and const_items(args[1]) is not None:
-            return self.keep(nodes, typ="num")
+            return self.keep(nodes, typ="num" if c == 2 or fam(T[0]) == "num" else None)
         return None
 
     def f_mod(self, args, A, T, c, lst, conv, nodes):
@@ -1369,7 +1501,8 @@ class Converter:
                     for t in terms:
                         for x in t:
                             x.done = True
-                    if day and sub:
+                    # a truncated date can be a DATE on DB2, which takes no hours
+                    if sub and (day or any(x.kind == "expr" and x.trunc for x in walk([base]))):
                         txt, typ = "TIMESTAMP(%s)" % txt, "ts"
                     return self.conv("DATE-ADD", full, " ".join([txt] + parts), R["dateadd"], typ=typ,
                                      nonnull=self.nonnull([base])), stop
@@ -1388,7 +1521,7 @@ class Converter:
                     return self.lst("DATE-DIFF", full, R["datediff"] + " The draft gives days with decimals; round it if you need whole days.",
                                     "(DAYS({0}) - DAYS({1}) + (MIDNIGHT_SECONDS({0}) - MIDNIGHT_SECONDS({1})) / DECFLOAT(86400))".format(A, B),
                                     typ="num"), stop
-            return self.lst("DATE-ADD", full, "The number of days is not a fixed value, or the parts are in an unusual order. "
+            return self.lst("DATE-ADD", full, "The number of days is not a fixed number of whole seconds, or the parts are in an unusual order. "
                             "On DB2: date + (number) DAYS, which drops decimals.",
                             typ="ts" if len(dates) == 1 else None), stop
         if "/" in ops:
@@ -1405,8 +1538,7 @@ class Converter:
                                 "Give the types with --columns and the tool can convert it.",
                                 "%s %s %s" % (rb(terms[0]), signs[k], d[1]) if d and d[0] == "+" else ""), stop
         plus = [k for k in range(len(T)) if signs[k] == "+" and fam(T[k]) is None]
-        minus = [k for k in range(len(T)) if signs[k] == "-" and fam(T[k]) is None]
-        if len(terms) > 1 and plus and (minus or len(plus) == 1):      # two added unknowns cannot be dates
+        if len(terms) > 1 and plus:                                    # one of them can be a date
             return self.lst("SUBTRACTION", full, "The tool cannot see if these are numbers or dates. Numbers are fine as they are. "
                             "Date minus date gives a wrong number without an error, and date plus a number needs DAYS. "
                             "Give the types with --columns."), stop
@@ -1508,6 +1640,8 @@ class Converter:
                     if nm is not None and nm.up and any(x.kind == "name" and x.up == nm.up for x in walk(n.items)):
                         self.add(LIST, "RECURSIVE", nm.off, nm.end, "", "A recursive query. DB2 has rules for the join and the column "
                                  "lengths inside it. Test it, and add a limit for the level.")
+                    if nm is not None and nm.kind in ("name", "expr") and sorted_with(n):
+                        self.sorted_names.add((nm.parts or sig(nm.src or [nm])[0].parts or [""])[-1])
         if "SELECT" in ups or any(n.kind == "grp" and sig(n.items)[:1] and sig(n.items)[0].up == "SELECT" and
                                   self.kind == "" for n in s):
             items = self.query(items, top=True)
@@ -1549,6 +1683,8 @@ class Converter:
                 names[n.up] = k
         if "SELECT" not in names:
             return items
+        for n in [n for n in items if n.up == "SELECT"][1:]:
+            self.add(LIST, "TWO-STATEMENTS", n.off, n.end, "", R["two"])
         if "FROM" not in names:
             n = items[names["SELECT"]]
             self.add(LIST, "SYNTAX", n.off, n.end, "", "SELECT without FROM. On DB2 add FROM SYSIBM.SYSDUMMY1.")
@@ -1566,6 +1702,14 @@ class Converter:
             head_where = items[w]
         select = sig(head)[1:-1]
         parts = split_args(frm)
+        for p in parts:
+            ps = [x for x in sig(p) if x.up != "AS"]
+            if len(ps) > 2 and all(self.is_prim(x) for x in ps[:3]) and not any(x.up in ("PARTITION", "SAMPLE", "SUBPARTITION", "VERSIONS") for x in ps[:3]):
+                self.add(LIST, "SYNTAX", ps[2].off, ps[2].end, "", "The tool cannot read this part after the table name. Perhaps a ; is missing before it.")
+        if top and self.kind == "VIEW" and set(names) & {"ORDER", "FETCH", "OFFSET"}:
+            n = items[min(names[w] for w in ("ORDER", "FETCH", "OFFSET") if w in names)]
+            self.add(LIST, "ORDER", n.off, n.end, "", "ORDER BY or a row limit at the end of a view. DB2 can refuse it. Sort in the query that reads the view.")
+        lost = self.sorted_source(frm)
         # dual
         for p in parts:
             ps = sig(p)
@@ -1608,7 +1752,7 @@ class Converter:
         rows += [n for part in (select, where or [], tail) for g in part if g.kind in ("grp", "case", "expr")
                  for n in self.shallow(g) if n.kind == "name" and n.up == "ROWNUM"]
         if rows:
-            r = self.rownum(rows, conj, names, nblocks, top, select, frm, tail)
+            r = self.rownum(rows, conj, names, nblocks, top, select, frm, tail, lost)
             for n in rows:
                 n.done = True
             if isinstance(r, str):
@@ -1621,8 +1765,11 @@ class Converter:
                 self.add(CONV, "ROWNUM", first.off, last.end, fetch,
                          "The inline view fixes the order, and the outer query keeps it." if order_of else
                          "Same number of rows. Without ORDER BY neither database promises which rows.")
+        elif lost is not None and top and self.kind in ("SELECT", "WITH") and not set(names) & {"ORDER", "GROUP"} and nblocks == 1 and \
+                not any(n.kind == "expr" and n.value == "AGG" for n in self.shallow_all(select)):
+            self.add(LIST, "ORDER", lost.off, lost.end, "", "Only the inner query is sorted. ORACLE often keeps that order, DB2 often does not. "
+                     "Put ORDER BY at the end of the whole statement.")
         # (+)
-        outer = [n for n in walk(items) if n.kind == "name" and n.outer and not n.done]
         mine = [n for c in conj for n in self.shallow_all(c) if n.kind == "name" and n.outer and not n.done]
         joined = None
         if mine:
@@ -1673,6 +1820,29 @@ class Converter:
             res.insert(k, Node("expr", txt, 0, 0, src=[]))
         return res
 
+    def sorted_source(self, frm):
+        """The first sorted query that feeds this FROM list, directly, through a WITH name or some levels down."""
+        for n in frm:
+            if n.kind == "name" and n.parts[-1] in self.sorted_names:
+                return n
+            if n.kind == "grp" and any(x.up == "SELECT" for x in n.items):
+                o = next((x for x in n.items if x.up == "ORDER" or x.kind == "expr" and "ORDER BY ORDER OF" in x.text and not x.src), None)
+                if o is not None:
+                    return o if o.off else n
+                f = next(k for k, x in enumerate(n.items) if x.up == "SELECT")
+                rest = n.items[f + 1:]
+                f = next((k for k, x in enumerate(rest) if x.up == "FROM"), None)
+                if f is not None and not any(x.up == "GROUP" for x in rest):
+                    stop = next((k for k, x in enumerate(rest) if k > f and x.up in ("WHERE", "HAVING", "UNION", "EXCEPT")), len(rest))
+                    got = self.sorted_source(rest[f + 1:stop])
+                    if got is not None:
+                        return got
+            elif n.kind == "expr" and n.src:
+                got = self.sorted_source(n.src)
+                if got is not None:
+                    return got
+        return None
+
     def shallow(self, n):
         """Names inside n, but not inside a query of its own."""
         kids = n.src if n.kind == "expr" else n.items
@@ -1710,7 +1880,7 @@ class Converter:
         out.append(cur)
         return out
 
-    def rownum(self, rows, conj, names, nblocks, top, select, frm, tail):
+    def rownum(self, rows, conj, names, nblocks, top, select, frm, tail, lost):
         if len(rows) != 1:
             return "ROWNUM is used more than once, or as a column. Use ROW_NUMBER() OVER (ORDER BY ...)."
         hit = None
@@ -1747,6 +1917,9 @@ class Converter:
             order_of = last.value if last.kind == "expr" else last.text if last.kind == "name" else None
             if not order_of:
                 return "The sorted inline view has no clear name."
+        elif lost is not None:
+            return ("A query deeper inside, or in WITH, is sorted. ORACLE often keeps that order and takes the first rows of it. "
+                    "FETCH FIRST can take other rows. Put ORDER BY next to the limit.")
         return k, v, order_of, c[0], c[2]
 
     def outer_join(self, frm, conj, mine, select, names):
@@ -1894,9 +2067,14 @@ def check_text(text, columns=None):
     def line_of(off):
         return bisect.bisect_right(starts, off)
     units = [u for u in split_units(text)]
+    define = True
     for no, u in enumerate(units, 1):
         u.no, u.line = no, line_of(u.start)
         c = Converter(text, u, columns or {}, line_of, nl)
+        m = re.match(r"SET\s+DEF(?:INE)?\s+(\S+)", text[u.start:u.start + 40], re.I) if u.kind == "client" else None
+        if m:
+            define = m.group(1).upper() != "OFF"
+        c.define = define
         new = None
         if u.kind == "sql":
             snapshot = [(t.kind, t.text, t.up) for t in u.toks]
@@ -1944,7 +2122,7 @@ def make_output(text, units, nl, source):
         if u.status == CONV:
             changed = sum(1 for f in u.findings)
             parts.append("-- [SCAITECHS %d] line %d: %s%s" % (u.no, u.line, "CONVERTED, %d change(s)" % changed if changed else
-                                                             "NO CHANGE NEEDED", nl))
+                                                             "NO CHANGE MADE", nl))
             body = u.output.rstrip()
             last = body[max(body.rfind("\n"), body.rfind("\r")) + 1:]
             parts.append(body + (nl if ends_in_line_comment(body, last) else "") + ";")
@@ -2062,12 +2240,12 @@ def make_summary(units, source, enc, has_columns):
                 if a.text.upper() == "IS" and b.text.upper() in ("NULL", "NOT"))
     L = ["SCAITECHS SQL checker and converter, ORACLE to DB2, version %s, %s" % (VERSION, VERSION_DATE),
          "Source: %s (%s)" % (source, enc), "Column types given: %s" % ("yes" if has_columns else "no"), "",
-         "Statements read      %6d" % c["units"],
-         "  = converted        %6d   (%d of them needed no change)" % (c["u_" + CONV], c["same"]),
-         "  + listed           %6d   (a person must finish them)" % c["u_" + LIST], "",
-         "Findings             %6d" % c["findings"],
-         "  = converted        %6d" % c["f_" + CONV],
-         "  + listed           %6d" % c["f_" + LIST], ""]
+         "Statements and commands read %6d" % c["units"],
+         "  = converted                %6d   (in %d of them nothing to convert was found)" % (c["u_" + CONV], c["same"]),
+         "  + listed                   %6d   (a person must finish them)" % c["u_" + LIST], "",
+         "Findings                     %6d" % c["findings"],
+         "  = converted                %6d" % c["f_" + CONV],
+         "  + listed                   %6d" % c["f_" + LIST], ""]
     if by:
         L.append("%-32s %10s %8s" % ("Subject", "converted", "listed"))
         for t in sorted({k[0] for k in by}):
@@ -2075,6 +2253,10 @@ def make_summary(units, source, enc, has_columns):
         L.append("")
     if nulls:
         L += ["Reminder: %d test(s) with IS NULL or IS NOT NULL. They are right only if the data move kept NULL as NULL." % nulls, ""]
+    binds = sum(1 for u in units for t in u.toks if t.kind == "bind")
+    if binds:
+        L += ["Reminder: %d bind variable(s). When a program sends an empty text, ORACLE reads NULL and DB2 keeps empty text," % binds,
+              "also in INSERT and UPDATE. Check what the program sends.", ""]
     L += ["The conversion supposes: a Unicode DB2 database with the same data; NULL is still NULL, not empty text;",
           "ORACLE DATE columns are TIMESTAMP (or DATE without a time); no blanks at the end of texts;",
           "the same (binary) sort order and time zone.", "", DISCLAIMER]
@@ -2103,7 +2285,7 @@ def make_html(units, source, summary):
         L.append("</table>")
     same = [str(u.no) for u in units if not u.findings]
     if same:
-        L.append("<h2>No change needed</h2><p>Statements %s</p>" % ", ".join(same))
+        L.append("<h2>No change made, nothing to convert was found</h2><p>Statements %s</p>" % ", ".join(same))
     L.append("</body></html>")
     return "\n".join(L)
 
@@ -2135,7 +2317,7 @@ def read_columns(path):
         col, t = (r[names["column"]] or "").strip().upper(), re.sub(r"\s+", "", (r[names["type"]] or "").upper())
         if not col:
             continue
-        if re.match(r"(DATE|TIMESTAMP(\(\d\))?)$", t):
+        if t == "DATE":                                  # not TIMESTAMP: ORACLE drops or keeps fractions, or gives an INTERVAL
             k = "ts"
         elif re.match(r"(N?VARCHAR2?|N?CHAR|N?CLOB)\b", t):
             k = "str"
