@@ -16,7 +16,8 @@ cues=[];cur=[];L=.7
 def flush():
     global cur
     if cur: cues.append([cur[0][1]+L,cur[-1][1]+L,' '.join(x[0] for x in cur)]); cur=[]
-for i,x in enumerate(W['words']):
+from written import written
+for i,x in enumerate(written(W['words'])):
     if cur and (len(' '.join(y[0] for y in cur))+1+len(x[0])>80 or x[1]-cur[0][1]>6.5): flush()
     cur.append(x)
     if x[2]==2 or (x[2]==1 and len(' '.join(y[0] for y in cur))>44): flush()
