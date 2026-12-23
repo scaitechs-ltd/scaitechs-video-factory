@@ -1,0 +1,1141 @@
+1
+00:00:01,100 --> 00:00:04,970
+Dans un parc logistique fictif, les
+tâches attendaient trois jours pour être
+
+2
+00:00:05,010 --> 00:00:07,940
+autorisées et un jour et
+demi pour la réparation.
+
+3
+00:00:07,980 --> 00:00:11,820
+L'approbation prenait deux fois
+plus de temps que le travail.
+
+4
+00:00:11,860 --> 00:00:16,130
+Aujourd'hui, nous allons voir comment
+concevoir la couche de contrôle d'un
+
+5
+00:00:16,170 --> 00:00:19,930
+helpdesk de facility management, et
+comment la mesurer même sans voir
+
+6
+00:00:19,970 --> 00:00:21,830
+l'intérieur du produit.
+
+7
+00:00:22,280 --> 00:00:26,020
+Je suis Ada, une présentatrice
+créée par intelligence artificielle.
+
+8
+00:00:26,060 --> 00:00:28,740
+Une note avant de commencer :
+
+9
+00:00:28,780 --> 00:00:33,160
+nous sommes indépendants de MRI Software
+et rien ici n'est un document de
+
+10
+00:00:33,200 --> 00:00:34,300
+l'éditeur.
+
+11
+00:00:34,460 --> 00:00:35,620
+Six étapes.
+
+12
+00:00:35,660 --> 00:00:38,660
+Sur quel produit vous êtes vraiment.
+
+13
+00:00:38,700 --> 00:00:41,500
+Pourquoi chaque autorisation est un coût.
+
+14
+00:00:41,540 --> 00:00:46,320
+Un exemple concret qui a réduit les
+demandes d'approbation de trois quarts.
+
+15
+00:00:46,410 --> 00:00:50,540
+Les permis et les défauts qui passent
+entre les mailles des visites planifiées.
+
+16
+00:00:50,720 --> 00:00:53,560
+Les prestataires et l'horloge honnête.
+
+17
+00:00:53,600 --> 00:00:58,220
+Et comment mesurer tout cela de l'extérieur,
+avec un petit extrait et quelques
+
+18
+00:00:58,260 --> 00:00:59,360
+requêtes.
+
+19
+00:00:59,920 --> 00:01:03,170
+Nous reviendrons sur les trois changements
+qui ont réduit ces approbations de
+
+20
+00:01:03,210 --> 00:01:04,380
+trois quarts.
+
+21
+00:01:04,420 --> 00:01:09,550
+D'abord, une question qui règle la moitié
+des débats en atelier de conception.
+
+22
+00:01:09,850 --> 00:01:13,670
+De nombreuses équipes de facility
+management appellent encore leur système
+
+23
+00:01:13,710 --> 00:01:14,810
+Concept.
+
+24
+00:01:14,970 --> 00:01:19,470
+La famille de produits venait
+de FSI, un éditeur britannique.
+
+25
+00:01:20,120 --> 00:01:23,410
+MRI Software a racheté FSI en
+août deux mille vingt et un,
+
+26
+00:01:23,450 --> 00:01:28,790
+et en juin deux mille vingt-deux, Concept
+Evolution est devenu MRI Evolution.
+
+27
+00:01:28,950 --> 00:01:33,130
+Si votre équipe dit Concept, vous
+êtes soit sur une ancienne version,
+
+28
+00:01:33,170 --> 00:01:36,850
+soit sur le produit renommé,
+avec une vieille habitude.
+
+29
+00:01:36,890 --> 00:01:39,470
+C'est important pour une raison.
+
+30
+00:01:39,510 --> 00:01:42,970
+Les écrans et les options
+diffèrent selon la version.
+
+31
+00:01:43,010 --> 00:01:46,270
+La documentation publique
+décrit les capacités :
+
+32
+00:01:46,310 --> 00:01:50,820
+un helpdesk, des règles de gestion,
+une matrice de niveaux de service avec
+
+33
+00:01:50,860 --> 00:01:54,150
+escalades, l'autorisation
+des tâches, des permis,
+
+34
+00:01:54,190 --> 00:01:58,850
+des portails et des applications mobiles,
+le tout configuré sans programmation.
+
+35
+00:01:59,190 --> 00:02:02,410
+Le guide de l'utilisateur
+en ligne nomme les écrans,
+
+36
+00:02:02,450 --> 00:02:05,390
+mais la structure des
+tables n'est pas publiée.
+
+37
+00:02:05,610 --> 00:02:10,370
+Cet épisode porte donc sur la conception,
+valable pour toutes les versions,
+
+38
+00:02:10,410 --> 00:02:13,590
+et sur la mesure du
+comportement de l'extérieur.
+
+39
+00:02:13,630 --> 00:02:15,770
+Une étape pratique avant tout :
+
+40
+00:02:15,810 --> 00:02:18,930
+demandez à votre chargé de compte
+quelle version vous utilisez.
+
+41
+00:02:18,970 --> 00:02:22,670
+Et demandez les notes de
+version correspondantes.
+
+42
+00:02:23,500 --> 00:02:27,860
+Voici l'idée que la plupart des circuits
+de devis et d'autorisation oublient.
+
+43
+00:02:27,900 --> 00:02:30,590
+L'autorisation n'est pas gratuite.
+
+44
+00:02:30,730 --> 00:02:34,410
+Elle ajoute un temps d'attente à chaque
+tâche et mobilise l'attention des
+
+45
+00:02:34,450 --> 00:02:37,100
+personnes dont vous avez
+le plus besoin ailleurs.
+
+46
+00:02:37,140 --> 00:02:39,470
+Réservez-la donc à trois domaines :
+
+47
+00:02:39,510 --> 00:02:42,810
+les dépenses, la sécurité
+et la conformité.
+
+48
+00:02:43,170 --> 00:02:46,630
+Un parc de bureaux fictif
+montre la structure.
+
+49
+00:02:46,810 --> 00:02:50,150
+En dessous de mille cinq cents
+livres, pas d'autorisation,
+
+50
+00:02:50,190 --> 00:02:52,740
+mais un échantillon est
+vérifié chaque mois.
+
+51
+00:02:52,780 --> 00:02:58,010
+Au-dessus de mille cinq cents, un devis
+autorisé par le responsable de site.
+
+52
+00:02:58,050 --> 00:03:03,370
+Au-dessus de sept mille cinq cents,
+le responsable régional s'y ajoute.
+
+53
+00:03:03,490 --> 00:03:07,410
+Chaque niveau a un remplaçant et
+chaque seuil se trouve dans une table :
+
+54
+00:03:07,450 --> 00:03:11,010
+ainsi, modifier une limite est
+une modification de données,
+
+55
+00:03:11,050 --> 00:03:12,510
+pas une reconception.
+
+56
+00:03:12,730 --> 00:03:15,870
+Et le remplaçant n'est
+pas là pour le décor.
+
+57
+00:03:16,390 --> 00:03:19,590
+Vérifiez chaque mois d'août et de
+décembre que chaque remplaçant est une
+
+58
+00:03:19,630 --> 00:03:23,230
+personne réelle et présente, car c'est
+là que les autorisations s'arrêtent
+
+59
+00:03:23,270 --> 00:03:24,370
+discrètement.
+
+60
+00:03:24,520 --> 00:03:28,050
+Comparez cela à la première version
+que nous voyons d'habitude :
+
+61
+00:03:28,090 --> 00:03:32,170
+un workflow distinct par site, une
+autorisation pour chaque tâche de plus de
+
+62
+00:03:32,210 --> 00:03:36,330
+cinq cents, huit e-mails par bon de
+travail et le helpdesk qui appelle les
+
+63
+00:03:36,370 --> 00:03:39,590
+prestataires pour mettre à
+jour les statuts à leur place.
+
+64
+00:03:39,630 --> 00:03:43,720
+Pourquoi ne pas tout autoriser au-delà
+de quelques centaines de livres ?
+
+65
+00:03:43,760 --> 00:03:45,750
+Ce n'est qu'un clic.
+
+66
+00:03:45,790 --> 00:03:49,430
+C'est un clic qui attend,
+en moyenne, trois jours.
+
+67
+00:03:49,470 --> 00:03:53,510
+Et l'approbateur qui clique deux cents
+fois par semaine finit par ne plus lire
+
+68
+00:03:53,550 --> 00:03:55,030
+ce qu'il approuve.
+
+69
+00:03:55,090 --> 00:03:57,510
+Il y a aussi l'aspect contractuel.
+
+70
+00:03:57,550 --> 00:04:02,420
+L'attente d'une autorisation client
+suspend-elle l'horloge du niveau de service
+
+71
+00:04:02,460 --> 00:04:02,960
+?
+
+72
+00:04:02,750 --> 00:04:06,520
+Certains contrats disent oui pour
+les devis et non pour tout le reste.
+
+73
+00:04:06,560 --> 00:04:09,530
+Mettez-vous d'accord
+sur les motifs de pause,
+
+74
+00:04:09,570 --> 00:04:13,950
+et sur la preuve à fournir pour chacun,
+avant le premier rapport mensuel,
+
+75
+00:04:13,990 --> 00:04:16,090
+pas après le premier litige.
+
+76
+00:04:16,370 --> 00:04:20,670
+Configurez ensuite exactement
+cela, et rien de plus généreux.
+
+77
+00:04:21,180 --> 00:04:23,960
+Revenons au parc logistique du début.
+
+78
+00:04:24,000 --> 00:04:27,460
+Chaque tâche réactive de plus de
+deux cent cinquante livres allait au
+
+79
+00:04:27,500 --> 00:04:30,040
+responsable du parc pour autorisation.
+
+80
+00:04:30,560 --> 00:04:33,340
+Environ mille deux cents tâches par an.
+
+81
+00:04:33,380 --> 00:04:37,060
+La plupart concernaient des portes
+de quai, l'éclairage et de la petite
+
+82
+00:04:37,100 --> 00:04:40,870
+plomberie, et le responsable du
+parc était rarement sur site.
+
+83
+00:04:40,910 --> 00:04:44,580
+L'historique des statuts
+montrait où passait le temps.
+
+84
+00:04:44,620 --> 00:04:49,300
+Trois virgule un jours, en
+moyenne, à attendre l'autorisation.
+
+85
+00:04:49,340 --> 00:04:53,100
+Un virgule quatre jour pour
+la réparation elle-même.
+
+86
+00:04:53,140 --> 00:04:55,860
+Trois changements ont réglé le problème.
+
+87
+00:04:55,960 --> 00:04:59,400
+Le seuil est passé de deux
+cent cinquante à mille.
+
+88
+00:04:59,440 --> 00:05:03,440
+Le responsable d'entrepôt, qui savait
+vraiment si une porte de quai était
+
+89
+00:05:03,480 --> 00:05:06,840
+critique ce jour-là, est
+devenu le premier approbateur.
+
+90
+00:05:07,240 --> 00:05:11,380
+Et une tâche de faible valeur sur dix
+a été intégrée à un échantillon de
+
+91
+00:05:11,420 --> 00:05:15,480
+vérification mensuel, de sorte que les
+dépenses sous le seuil étaient toujours
+
+92
+00:05:15,520 --> 00:05:16,620
+contrôlées.
+
+93
+00:05:16,760 --> 00:05:20,800
+Les demandes sont tombées d'environ
+mille deux cents par an à environ trois
+
+94
+00:05:20,840 --> 00:05:23,320
+cents, soit une baisse de trois quarts.
+
+95
+00:05:23,360 --> 00:05:28,460
+L'attente d'autorisation est tombée
+à un peu plus d'une demi-journée.
+
+96
+00:05:28,500 --> 00:05:32,300
+Cela représente environ six demandes
+par semaine au lieu de vingt-trois,
+
+97
+00:05:32,340 --> 00:05:34,240
+et chacune d'entre elles est lue.
+
+98
+00:05:34,280 --> 00:05:35,920
+Un piège.
+
+99
+00:05:35,960 --> 00:05:40,420
+Un échantillon de vérification ne fonctionne
+que si quelqu'un en est responsable
+
+100
+00:05:40,460 --> 00:05:42,400
+et enregistre ses conclusions.
+
+101
+00:05:42,520 --> 00:05:47,450
+Sans cela, relever le seuil signifie
+simplement moins de contrôle.
+
+102
+00:05:47,640 --> 00:05:51,660
+Dans l'exemple fictif, l'échantillon
+du premier mois a révélé deux tâches
+
+103
+00:05:51,700 --> 00:05:54,240
+facturées au-dessus des tarifs convenus.
+
+104
+00:05:54,280 --> 00:05:58,580
+Les deux prestataires ont été informés,
+et l'échantillon du troisième mois n'en
+
+105
+00:05:58,620 --> 00:05:59,630
+a trouvé aucune.
+
+106
+00:05:59,670 --> 00:06:02,900
+C'est l'échantillon qui joue son rôle.
+
+107
+00:06:02,940 --> 00:06:08,200
+Un autre contrôle s'impose ici, car un
+seuil ne régit que le premier chiffre.
+
+108
+00:06:08,760 --> 00:06:13,360
+Enregistrez le devis autorisé sur la
+tâche et comparez-le à la facture finale.
+
+109
+00:06:13,440 --> 00:06:18,080
+Dans le parc fictif, un contrôle
+trimestriel a révélé que huit pour cent des
+
+110
+00:06:18,120 --> 00:06:21,960
+tâches autorisées étaient facturées plus
+de dix pour cent au-dessus du devis,
+
+111
+00:06:22,000 --> 00:06:24,520
+presque toutes provenant
+de deux prestataires.
+
+112
+00:06:25,180 --> 00:06:29,080
+Fixez une tolérance, par exemple
+dix pour cent ou deux cents livres,
+
+113
+00:06:29,120 --> 00:06:30,400
+au plus bas des deux.
+
+114
+00:06:30,440 --> 00:06:34,920
+Au-delà, l'écart nécessite sa propre
+autorisation avant le paiement de la
+
+115
+00:06:34,960 --> 00:06:36,060
+facture.
+
+116
+00:06:36,260 --> 00:06:40,640
+Sans cette règle, vous autorisez
+un prix et en payez un autre.
+
+117
+00:06:40,980 --> 00:06:43,720
+Deux autres parties de
+la couche de contrôle.
+
+118
+00:06:44,240 --> 00:06:46,360
+Premièrement, les permis.
+
+119
+00:06:46,900 --> 00:06:50,700
+Considérez un permis comme une
+barrière, pas comme un document.
+
+120
+00:06:50,740 --> 00:06:54,740
+Pour les catégories à haut risque,
+telles que les travaux par points chauds,
+
+121
+00:06:54,780 --> 00:06:57,320
+les espaces confinés ou
+les travaux en hauteur,
+
+122
+00:06:57,360 --> 00:07:01,660
+la tâche ne doit pas passer en cours
+sans une référence de permis valide.
+
+123
+00:07:01,720 --> 00:07:05,100
+Si votre version ne peut
+pas l'imposer directement,
+
+124
+00:07:05,140 --> 00:07:07,680
+rendez le champ permis
+obligatoire pour ces catégories,
+
+125
+00:07:07,720 --> 00:07:12,160
+et générez un rapport d'exception
+quotidien des tâches en cours sans permis.
+
+126
+00:07:12,200 --> 00:07:16,600
+Gardez la liste des catégories de permis
+courte et sous la responsabilité du
+
+127
+00:07:16,640 --> 00:07:20,760
+responsable sécurité, afin que la barrière
+protège les travaux dangereux sans
+
+128
+00:07:20,800 --> 00:07:23,620
+ralentir chaque changement d'ampoule.
+
+129
+00:07:23,660 --> 00:07:27,120
+Deuxièmement, ce qui s'échappe
+de la maintenance planifiée.
+
+130
+00:07:27,340 --> 00:07:31,680
+Un technicien en visite planifiée trouve
+une courroie usée et l'inscrit dans les
+
+131
+00:07:31,720 --> 00:07:32,760
+notes.
+
+132
+00:07:32,800 --> 00:07:36,700
+Cette note ne reçoit jamais de
+priorité ni de niveau de service,
+
+133
+00:07:36,740 --> 00:07:40,280
+et personne ne la lit avant
+que la courroie ne casse.
+
+134
+00:07:40,460 --> 00:07:44,020
+Faites du travail consécutif
+une règle, pas une habitude :
+
+135
+00:07:44,060 --> 00:07:47,420
+un contrôle non conforme génère
+un bon de travail réactif lié,
+
+136
+00:07:47,460 --> 00:07:51,060
+afin qu'il rejoigne la file
+d'attente et l'horloge.
+
+137
+00:07:51,100 --> 00:07:54,000
+Trois autres règles pour
+le travail planifié.
+
+138
+00:07:54,380 --> 00:07:58,100
+Une visite manquée reçoit son
+propre statut et un motif,
+
+139
+00:07:58,140 --> 00:08:00,080
+jamais une clôture discrète.
+
+140
+00:08:00,580 --> 00:08:04,480
+Un certificat réglementaire est joint
+à la fois à la tâche et à l'actif,
+
+141
+00:08:04,520 --> 00:08:07,180
+pour être retrouvé des deux côtés.
+
+142
+00:08:07,220 --> 00:08:11,240
+Et un local technique verrouillé est
+enregistré comme accès impossible,
+
+143
+00:08:11,280 --> 00:08:15,060
+pas comme terminé, car une tâche terminée
+qui n'a jamais eu lieu est le pire
+
+144
+00:08:15,100 --> 00:08:16,840
+enregistrement possible.
+
+145
+00:08:17,420 --> 00:08:21,870
+Dans ce métier, la plupart des
+helpdesks reposent sur des prestataires.
+
+146
+00:08:22,110 --> 00:08:25,950
+Et la plupart des débats sur les temps
+de réponse viennent d'une question restée
+
+147
+00:08:25,990 --> 00:08:26,850
+sans réponse :
+
+148
+00:08:26,890 --> 00:08:29,620
+qui est autorisé à définir quel statut ?
+
+149
+00:08:29,660 --> 00:08:33,190
+Convenez-en avec chaque
+prestataire, par écrit,
+
+150
+00:08:33,230 --> 00:08:34,910
+lors de l'intégration.
+
+151
+00:08:35,090 --> 00:08:39,090
+Ils acceptent, interviennent et
+terminent sur le portail ou l'application
+
+152
+00:08:39,130 --> 00:08:43,450
+mobile, de sorte que l'horloge de réponse
+soit déclenchée par la personne sur
+
+153
+00:08:43,490 --> 00:08:47,550
+site, et non par un agent du
+helpdesk informé plus tard.
+
+154
+00:08:47,590 --> 00:08:51,730
+La mise en pause de l'horloge et
+l'annulation restent au helpdesk.
+
+155
+00:08:52,050 --> 00:08:55,590
+Deux parties ne devraient
+jamais définir la même étape.
+
+156
+00:08:55,630 --> 00:08:59,690
+Quand c'est le cas, l'enregistrement
+affiche la dernière mise à jour reçue,
+
+157
+00:08:59,730 --> 00:09:04,600
+et le litige sur un objectif manqué
+devient un litige sur le clic qui fait foi.
+
+158
+00:09:04,640 --> 00:09:08,380
+Et si un prestataire refuse
+d'utiliser le portail ?
+
+159
+00:09:08,420 --> 00:09:10,700
+Alors son horloge n'est pas honnête.
+
+160
+00:09:10,740 --> 00:09:14,760
+Il est utile de le préciser
+lors de la revue de contrat.
+
+161
+00:09:15,120 --> 00:09:19,020
+Présentez séparément les temps de réponse
+pour les utilisateurs du portail et
+
+162
+00:09:19,060 --> 00:09:21,080
+les mises à jour par téléphone.
+
+163
+00:09:21,230 --> 00:09:24,480
+L'écart met généralement
+fin à la discussion.
+
+164
+00:09:24,620 --> 00:09:28,910
+Une simple fiche d'évaluation mensuelle
+par prestataire fait le reste :
+
+165
+00:09:28,950 --> 00:09:32,940
+accepté dans les délais, intervention
+dans les délais et terminé dès la première
+
+166
+00:09:32,980 --> 00:09:34,080
+visite.
+
+167
+00:09:34,280 --> 00:09:39,240
+Dans un exemple fictif, le seul prestataire
+mettant encore à jour par téléphone
+
+168
+00:09:39,280 --> 00:09:41,360
+affichait le taux
+d'intervention le plus bas,
+
+169
+00:09:41,400 --> 00:09:45,000
+mais personne ne pouvait dire s'il
+s'agissait de techniciens lents ou d'appels
+
+170
+00:09:45,040 --> 00:09:46,780
+téléphoniques lents.
+
+171
+00:09:46,900 --> 00:09:50,040
+Six semaines sur le portail
+ont apporté la réponse.
+
+172
+00:09:50,590 --> 00:09:53,190
+Maintenant, la question du début.
+
+173
+00:09:53,230 --> 00:09:57,020
+Comment mesurer un système quand
+on ne peut pas voir ses tables ?
+
+174
+00:09:57,060 --> 00:10:01,580
+Si le schéma n'est pas public, comment
+pouvons-nous mesurer quoi que ce soit ?
+
+175
+00:10:01,620 --> 00:10:04,420
+Concevez votre propre
+extrait et gardez-le stable :
+
+176
+00:10:04,460 --> 00:10:08,300
+une ligne par bon de travail, une
+ligne par changement de statut,
+
+177
+00:10:08,340 --> 00:10:10,200
+une ligne par autorisation.
+
+178
+00:10:10,410 --> 00:10:14,000
+Tirez-le des rapports ou exportations
+fournis par votre version,
+
+179
+00:10:14,040 --> 00:10:17,480
+et chargez-le dans n'importe
+quelle base de données.
+
+180
+00:10:17,620 --> 00:10:22,200
+Ensuite, une fonction de fenêtrage
+répond à la première grande question.
+
+181
+00:10:22,240 --> 00:10:26,240
+Pour chaque changement de statut, le
+changement suivant vous dit quand il s'est
+
+182
+00:10:26,280 --> 00:10:27,380
+terminé.
+
+183
+00:10:27,940 --> 00:10:31,660
+Additionnez les heures par statut, et
+vous verrez exactement où passe la vie
+
+184
+00:10:31,700 --> 00:10:33,020
+d'une tâche.
+
+185
+00:10:33,100 --> 00:10:37,080
+Sur le parc logistique, cette seule
+requête a produit le graphique vu
+
+186
+00:10:37,120 --> 00:10:40,940
+précédemment, et sa construction
+a pris une après-midi.
+
+187
+00:10:41,180 --> 00:10:43,560
+Personne n'a eu à deviner où
+passaient les trois jours,
+
+188
+00:10:43,600 --> 00:10:48,080
+et personne n'a eu à en débattre lors
+de la réunion de contrat suivante.
+
+189
+00:10:48,720 --> 00:10:50,880
+Analysez ensuite les tendances.
+
+190
+00:10:51,040 --> 00:10:55,220
+Un temps long en assigné signifie
+généralement que les prestataires n'acceptent
+
+191
+00:10:55,260 --> 00:10:55,760
+pas.
+
+192
+00:10:55,720 --> 00:11:00,240
+Un temps long en attente d'autorisation
+signifie que le seuil ou l'approbateur
+
+193
+00:11:00,280 --> 00:11:01,620
+est inadapté.
+
+194
+00:11:01,920 --> 00:11:06,240
+Les dépassements concentrés le lundi
+pointent vers le calendrier de travail,
+
+195
+00:11:06,280 --> 00:11:08,000
+pas vers les techniciens.
+
+196
+00:11:08,180 --> 00:11:11,760
+La table d'autorisation
+répond à la deuxième question.
+
+197
+00:11:11,800 --> 00:11:16,140
+Groupez le temps écoulé entre la demande
+et la décision par rôle d'approbateur
+
+198
+00:11:16,180 --> 00:11:19,860
+et niveau de seuil, et comptez
+les demandes encore ouvertes.
+
+199
+00:11:20,020 --> 00:11:23,940
+Un rôle avec une moyenne longue et une
+longue liste d'attente a généralement
+
+200
+00:11:23,980 --> 00:11:27,500
+besoin d'un premier seuil plus
+élevé, ou d'un remplaçant.
+
+201
+00:11:27,540 --> 00:11:30,340
+Et comme les changements
+sont faciles à faire,
+
+202
+00:11:30,380 --> 00:11:33,060
+traitez la configuration comme du code.
+
+203
+00:11:33,520 --> 00:11:35,420
+Journalisez chaque modification.
+
+204
+00:11:35,740 --> 00:11:40,180
+Testez-la à chaque fois avec le
+même petit jeu de tâches fictives.
+
+205
+00:11:40,400 --> 00:11:45,500
+Le module workflow peut exporter en XML,
+alors conservez les exports avant et
+
+206
+00:11:45,540 --> 00:11:46,520
+après.
+
+207
+00:11:46,560 --> 00:11:51,200
+Et puisque la documentation publique
+indique qu'il n'y a pas de bac à sable API,
+
+208
+00:11:51,240 --> 00:11:55,080
+planifiez les tests d'interface
+dans une instance hors production.
+
+209
+00:11:55,650 --> 00:11:59,030
+Si vous passez d'une ancienne
+version de Concept à MRI Evolution,
+
+210
+00:11:59,070 --> 00:12:02,480
+ou si vous réimplémentez
+après des années de dérive,
+
+211
+00:12:02,520 --> 00:12:06,410
+l'essentiel de ce que nous avons bâti
+aujourd'hui se transfère sous forme de
+
+212
+00:12:06,450 --> 00:12:08,430
+données, pas d'écrans.
+
+213
+00:12:08,470 --> 00:12:10,750
+Quatre éléments voyagent bien.
+
+214
+00:12:10,790 --> 00:12:14,930
+La table des seuils, avec ses
+responsables et remplaçants.
+
+215
+00:12:15,010 --> 00:12:19,030
+La matrice des droits de statut
+convenue avec chaque prestataire.
+
+216
+00:12:19,290 --> 00:12:22,610
+La liste des motifs de pause
+et leurs justificatifs.
+
+217
+00:12:23,190 --> 00:12:27,430
+Et la structure de l'extrait, pour que
+votre historique de temps par statut
+
+218
+00:12:27,470 --> 00:12:30,690
+survive au transfert au
+lieu de repartir de zéro.
+
+219
+00:12:30,730 --> 00:12:34,270
+Ce qui ne doit pas voyager,
+ce sont les habitudes.
+
+220
+00:12:34,470 --> 00:12:37,790
+Une règle qui existait à cause
+d'une ancienne limitation,
+
+221
+00:12:37,830 --> 00:12:41,750
+comme une mise à jour manuelle car
+l'ancien portail ne savait pas le faire,
+
+222
+00:12:41,790 --> 00:12:43,090
+doit disparaître.
+
+223
+00:12:43,750 --> 00:12:47,470
+Partez des tables, ne reconstruisez
+que ce qui a encore sa place,
+
+224
+00:12:47,510 --> 00:12:51,090
+et lancez les mêmes tâches de test
+fictives sur les deux systèmes avant de
+
+225
+00:12:51,130 --> 00:12:52,230
+basculer.
+
+226
+00:12:52,730 --> 00:12:56,060
+Voici la couche de contrôle
+résumée sur une fiche.
+
+227
+00:12:56,280 --> 00:12:59,840
+Autorisez les dépenses, la
+sécurité et la conformité,
+
+228
+00:12:59,880 --> 00:13:01,900
+et échantillonnez le reste.
+
+229
+00:13:01,940 --> 00:13:06,260
+Les permis sont des barrières, et
+les défauts deviennent des tâches.
+
+230
+00:13:06,300 --> 00:13:09,260
+Les prestataires définissent
+leurs propres statuts,
+
+231
+00:13:09,300 --> 00:13:11,140
+pour une horloge honnête.
+
+232
+00:13:11,260 --> 00:13:14,720
+Et mesurez le temps par statut
+via votre propre extrait,
+
+233
+00:13:14,760 --> 00:13:17,820
+pour que l'historique survive
+au prochain transfert.
+
+234
+00:13:17,940 --> 00:13:22,000
+L'article sur le site SCAITECHS
+contient la table des seuils,
+
+235
+00:13:22,040 --> 00:13:25,500
+la matrice des droits de
+statut et la requête pour DB2,
+
+236
+00:13:25,540 --> 00:13:27,580
+ORACLE et SQL SERVER.
+
+237
+00:13:28,200 --> 00:13:30,660
+Prochainement, l'autre
+moitié de l'histoire :
+
+238
+00:13:30,700 --> 00:13:34,880
+les règles d'automatisation, les
+escalades et les notifications dans MRI
+
+239
+00:13:34,920 --> 00:13:36,020
+Evolution.
+
+240
+00:13:36,360 --> 00:13:38,420
+Merci de nous avoir suivis.
+
+241
+00:13:38,750 --> 00:13:42,660
+La présentatrice et la voix sont
+créées par intelligence artificielle.
+
+242
+00:13:43,460 --> 00:13:47,500
+Vérifiez toujours le comportement
+sur votre propre version.
