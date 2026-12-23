@@ -1,0 +1,1132 @@
+1
+00:00:01,100 --> 00:00:02,800
+Deux cent cinquante gigaoctets de données.
+
+2
+00:00:02,840 --> 00:00:06,760
+La fin de mois exigeait
+sept mille huit cents IOPS.
+
+3
+00:00:07,020 --> 00:00:09,580
+Le volume de la base en
+fournissait trois mille,
+
+4
+00:00:09,620 --> 00:00:11,440
+impossible de monter.
+
+5
+00:00:11,480 --> 00:00:15,580
+Je suis Mark, un présentateur créé
+par intelligence artificielle.
+
+6
+00:00:16,000 --> 00:00:20,540
+Sur AWS, les cœurs sont rarement la
+partie difficile du dimensionnement de
+
+7
+00:00:20,580 --> 00:00:21,500
+Maximo.
+
+8
+00:00:21,540 --> 00:00:26,420
+Seuils de stockage, quotas du compte
+et modèle tarifaire pèsent tout autant.
+
+9
+00:00:26,460 --> 00:00:27,560
+Au programme :
+
+10
+00:00:27,600 --> 00:00:33,160
+stockage, IOPS, quotas et coût, pour le
+même parc que dans la vidéo précédente.
+
+11
+00:00:33,560 --> 00:00:37,760
+Une minute pour rappeler la méthode,
+puis les nœuds de travail sur AWS,
+
+12
+00:00:37,800 --> 00:00:40,740
+les seuils de stockage qui
+ont piégé notre base du début,
+
+13
+00:00:40,780 --> 00:00:44,680
+les limites des instances, les
+quotas, le curseur des coûts,
+
+14
+00:00:44,720 --> 00:00:49,260
+les sauvegardes et la croissance, et enfin
+le test de charge qui prouve le tout.
+
+15
+00:00:49,300 --> 00:00:52,260
+La méthode ne change pas avec le cloud.
+
+16
+00:00:52,540 --> 00:00:55,300
+Mesurez quatre semaines,
+fin de mois comprise,
+
+17
+00:00:55,340 --> 00:00:57,580
+par intervalles de quinze minutes.
+
+18
+00:00:57,640 --> 00:01:01,820
+Dans ce parc fictif, le calendrier
+thermique raconte la même histoire chaque
+
+19
+00:01:01,860 --> 00:01:02,360
+mois :
+
+20
+00:01:02,340 --> 00:01:05,680
+des matinées de semaine tièdes, et une
+bande rouge sur les trois derniers jours
+
+21
+00:01:05,720 --> 00:01:09,560
+ouvrés, avec un pic à cinq cent
+vingt utilisateurs simultanés.
+
+22
+00:01:10,040 --> 00:01:12,960
+Relevez aussi la charge de la base
+elle-même sur les mêmes semaines :
+
+23
+00:01:13,000 --> 00:01:16,800
+opérations par seconde et débit, via
+les vues de supervision de la base ou la
+
+24
+00:01:16,840 --> 00:01:19,620
+couche de stockage,
+toujours par quinze minutes,
+
+25
+00:01:19,660 --> 00:01:23,020
+pour que les pics de calcul
+et de stockage s'alignent.
+
+26
+00:01:23,060 --> 00:01:24,690
+Rappel de la vidéo précédente :
+
+27
+00:01:24,730 --> 00:01:28,500
+cinq cent vingt utilisateurs en pointe
+deviennent dix-neuf pods Manage,
+
+28
+00:01:28,540 --> 00:01:31,550
+environ soixante-treize cœurs avec
+la marge et le socle de la suite,
+
+29
+00:01:31,590 --> 00:01:35,380
+six nœuds de travail de seize cœurs, et
+neuf pour survivre à la perte d'une zone
+
+30
+00:01:35,420 --> 00:01:36,680
+de disponibilité.
+
+31
+00:01:37,240 --> 00:01:40,500
+Maintenant, posons tout cela sur AWS.
+
+32
+00:01:41,280 --> 00:01:44,440
+Même parc, mêmes pods, autre facture.
+
+33
+00:01:44,480 --> 00:01:48,600
+Et trois détails propres à AWS peuvent
+chacun casser l'architecture si personne
+
+34
+00:01:48,640 --> 00:01:50,000
+ne les vérifie.
+
+35
+00:01:50,040 --> 00:01:52,960
+Le seuil de stockage
+de la base de données.
+
+36
+00:01:53,000 --> 00:01:56,100
+La limite de stockage
+de l'instance elle-même.
+
+37
+00:01:56,140 --> 00:01:58,540
+Et les quotas de votre compte.
+
+38
+00:01:58,600 --> 00:02:01,040
+Dans cet ordre, puis les coûts.
+
+39
+00:02:01,080 --> 00:02:05,790
+Sur AWS, les neuf nœuds de travail
+deviennent des instances à usage général de
+
+40
+00:02:05,830 --> 00:02:08,540
+seize CPU virtuels et
+soixante-quatre gigaoctets,
+
+41
+00:02:08,580 --> 00:02:12,400
+trois par zone de disponibilité,
+d'une génération actuelle.
+
+42
+00:02:12,660 --> 00:02:15,560
+Chaque nœud reçoit au moins
+trois cents gigaoctets de disque,
+
+43
+00:02:15,600 --> 00:02:19,720
+comme IBM le recommande, parce que la
+suite construit ses images applicatives
+
+44
+00:02:19,760 --> 00:02:20,940
+sur ces nœuds.
+
+45
+00:02:20,980 --> 00:02:23,700
+Prenez le stockage à usage
+général pour ces disques,
+
+46
+00:02:23,740 --> 00:02:26,540
+et répartissez les nœuds
+avec un machine set par zone,
+
+47
+00:02:26,580 --> 00:02:30,480
+pour qu'un contrôle de santé remplace
+un nœud en panne dans sa zone.
+
+48
+00:02:30,620 --> 00:02:34,100
+Ajoutez des nœuds d'infrastructure pour
+les journaux et la supervision si votre
+
+49
+00:02:34,140 --> 00:02:36,120
+équipe plateforme en utilise.
+
+50
+00:02:36,220 --> 00:02:39,840
+Ne rognez pas ces disques pour
+économiser quelques livres.
+
+51
+00:02:39,880 --> 00:02:43,300
+Un nœud à court de disque pendant la
+construction d'une image fait échouer la
+
+52
+00:02:43,340 --> 00:02:47,640
+mise à jour, et toujours au pire moment,
+en pleine fenêtre de maintenance.
+
+53
+00:02:48,000 --> 00:02:52,720
+Avec le service OpenShift managé, le
+plan de contrôle du cluster est géré pour
+
+54
+00:02:52,760 --> 00:02:53,260
+vous :
+
+55
+00:02:53,140 --> 00:02:56,850
+votre dimensionnement couvre donc les
+nœuds de travail et d'infrastructure.
+
+56
+00:02:57,200 --> 00:03:01,580
+En autogestion sur EC2, vous dimensionnez
+et payez aussi les instances du plan
+
+57
+00:03:01,620 --> 00:03:02,860
+de contrôle.
+
+58
+00:03:02,980 --> 00:03:06,760
+Dans les deux cas, le calcul
+pour Manage est le même.
+
+59
+00:03:06,800 --> 00:03:11,200
+Si vous utilisez l'inspection visuelle,
+ses nœuds GPU forment un groupe à part,
+
+60
+00:03:11,240 --> 00:03:13,270
+avec leur famille
+d'instances et leur quota :
+
+61
+00:03:13,310 --> 00:03:15,860
+dimensionnez-les et demandez-les à part.
+
+62
+00:03:15,900 --> 00:03:18,160
+Un point souvent absent
+du premier budget :
+
+63
+00:03:18,200 --> 00:03:22,580
+si vous utilisez OpenShift Data Foundation
+pour le stockage dans le cluster,
+
+64
+00:03:22,620 --> 00:03:27,080
+IBM préconise pour lui trois nœuds de
+seize cœurs et soixante-quatre gigaoctets.
+
+65
+00:03:27,120 --> 00:03:29,400
+C'est un tiers de nœuds en plus.
+
+66
+00:03:29,900 --> 00:03:34,080
+Décidez donc tôt si votre stockage
+vient du cluster ou des services AWS.
+
+67
+00:03:34,960 --> 00:03:37,180
+Voici l'explication du début.
+
+68
+00:03:37,220 --> 00:03:41,760
+Sur Amazon RDS, le stockage
+à usage général a un seuil.
+
+69
+00:03:41,800 --> 00:03:44,680
+Pour DB2, en dessous de
+quatre cents gibioctets,
+
+70
+00:03:44,720 --> 00:03:48,740
+vous avez un socle de trois mille
+IOPS, et impossible d'en provisionner
+
+71
+00:03:48,780 --> 00:03:49,880
+davantage.
+
+72
+00:03:50,060 --> 00:03:53,500
+À partir de quatre cents, le
+socle bondit à douze mille,
+
+73
+00:03:53,540 --> 00:03:56,060
+et vous pouvez en ajouter par-dessus.
+
+74
+00:03:56,100 --> 00:03:59,360
+Pour ORACLE, le seuil est de deux cents.
+
+75
+00:03:59,600 --> 00:04:02,180
+SQL SERVER n'a pas de seuil.
+
+76
+00:04:02,220 --> 00:04:05,620
+Notre base contenait deux cent
+cinquante gibioctets de données.
+
+77
+00:04:05,660 --> 00:04:09,770
+Quelqu'un en a donc alloué trois cents,
+et elle est restée coincée à trois
+
+78
+00:04:09,810 --> 00:04:10,320
+mille.
+
+79
+00:04:10,360 --> 00:04:13,340
+La fin de mois en demandait
+presque huit mille.
+
+80
+00:04:13,380 --> 00:04:16,240
+En allouer quatre cents,
+cent de plus qu'avant,
+
+81
+00:04:16,280 --> 00:04:17,000
+a quadruplé le socle.
+
+82
+00:04:18,040 --> 00:04:21,920
+Le stockage supplémentaire a coûté une
+petite fraction d'une seule mauvaise fin
+
+83
+00:04:21,960 --> 00:04:23,200
+de mois.
+
+84
+00:04:23,240 --> 00:04:25,900
+Personne ne s'était
+trompé sur les gigaoctets.
+
+85
+00:04:25,940 --> 00:04:26,940
+L'erreur :
+
+86
+00:04:26,980 --> 00:04:30,780
+ne parler que de gigaoctets, sans que
+personne ait lu le tableau de stockage du
+
+87
+00:04:30,820 --> 00:04:31,920
+moteur.
+
+88
+00:04:32,600 --> 00:04:35,780
+Dimensionnez donc le stockage de
+la base en opérations par seconde,
+
+89
+00:04:35,820 --> 00:04:38,340
+mesurées en fin de mois
+sur le système actuel,
+
+90
+00:04:38,380 --> 00:04:39,990
+et non en gigaoctets.
+
+91
+00:04:40,030 --> 00:04:43,430
+Pourquoi ne pas acheter du stockage à
+IOPS provisionnées dès le premier jour,
+
+92
+00:04:43,470 --> 00:04:45,080
+et ne plus y penser ?
+
+93
+00:04:45,120 --> 00:04:48,740
+Parce que pour la plupart des bases
+Maximo, franchir le seuil du stockage à
+
+94
+00:04:48,780 --> 00:04:51,180
+usage général donne déjà
+quatre fois le socle,
+
+95
+00:04:51,220 --> 00:04:52,820
+à un prix modeste.
+
+96
+00:04:52,920 --> 00:04:56,920
+Ne payez de la performance provisionnée
+que si la demande mesurée dépasse ce que
+
+97
+00:04:56,960 --> 00:04:58,260
+donne le seuil.
+
+98
+00:04:58,300 --> 00:05:00,880
+Et vérifiez le débit
+autant que les opérations :
+
+99
+00:05:00,920 --> 00:05:04,380
+lui aussi passe d'environ cent vingt-cinq
+à cinq cents mébioctets par seconde,
+
+100
+00:05:04,420 --> 00:05:07,440
+ce qui compte pour les
+sauvegardes et les gros rapports.
+
+101
+00:05:07,700 --> 00:05:09,520
+Ce chiffre est dans la base actuelle :
+
+102
+00:05:09,560 --> 00:05:13,160
+lectures et écritures par seconde,
+par intervalles de quinze minutes,
+
+103
+00:05:13,200 --> 00:05:16,780
+sur les mêmes quatre semaines,
+en pic et non en moyenne.
+
+104
+00:05:17,140 --> 00:05:20,940
+Ajoutez la même marge que pour le calcul,
+puis choisissez la taille de volume et
+
+105
+00:05:20,980 --> 00:05:23,520
+le type de stockage qui passent la barre.
+
+106
+00:05:23,560 --> 00:05:27,720
+Pour une demande très élevée, le stockage
+à IOPS provisionnées va beaucoup plus
+
+107
+00:05:27,760 --> 00:05:30,020
+loin, à un prix plus élevé.
+
+108
+00:05:30,080 --> 00:05:33,240
+Le deuxième détail, c'est l'instance.
+
+109
+00:05:33,280 --> 00:05:36,810
+Chaque classe d'instance a sa propre
+limite de bande passante de stockage et
+
+110
+00:05:36,850 --> 00:05:38,660
+d'opérations par seconde.
+
+111
+00:05:39,120 --> 00:05:41,340
+Attachez un volume rapide
+à une petite instance,
+
+112
+00:05:41,380 --> 00:05:44,310
+et vous obtenez le chiffre de l'instance.
+
+113
+00:05:44,350 --> 00:05:47,620
+C'est le même piège que le plafond
+des machines virtuelles Azure,
+
+114
+00:05:47,660 --> 00:05:49,120
+sous d'autres noms.
+
+115
+00:05:49,160 --> 00:05:53,440
+Dans un exemple fictif, un volume de
+douze mille IOPS se trouvait derrière une
+
+116
+00:05:53,480 --> 00:05:56,800
+classe d'instance donnée pour bien
+moins, et au test de fin de mois,
+
+117
+00:05:56,840 --> 00:05:59,940
+ce plafond dessinait une
+ligne parfaitement plate.
+
+118
+00:06:00,040 --> 00:06:02,920
+Une taille au-dessus dans la même
+famille l'a fait disparaître,
+
+119
+00:06:02,960 --> 00:06:05,240
+pour moins d'une journée de conseil.
+
+120
+00:06:05,680 --> 00:06:09,420
+Et partez de la génération actuelle
+proposée pour votre moteur.
+
+121
+00:06:09,940 --> 00:06:14,120
+RDS pour DB2 offre des classes de
+septième génération à côté de la sixième,
+
+122
+00:06:14,160 --> 00:06:15,220
+plus ancienne :
+
+123
+00:06:15,260 --> 00:06:18,560
+comparez donc le prix par cœur avant de
+recopier une classe d'un vieux document
+
+124
+00:06:18,600 --> 00:06:19,900
+de dimensionnement.
+
+125
+00:06:20,260 --> 00:06:23,140
+Donc quatre contrôles pour
+l'instance de base de données :
+
+126
+00:06:23,180 --> 00:06:25,880
+des opérations de stockage
+au-dessus du pic de fin de mois,
+
+127
+00:06:25,920 --> 00:06:29,700
+avec de la marge ; une bande passante
+de stockage au moins égale à celle du
+
+128
+00:06:29,740 --> 00:06:32,480
+volume ; assez de mémoire pour
+les buffer pools de la base ;
+
+129
+00:06:32,520 --> 00:06:35,060
+et une instance de secours
+dans une deuxième zone,
+
+130
+00:06:35,100 --> 00:06:38,280
+de taille strictement identique,
+car après une bascule,
+
+131
+00:06:38,320 --> 00:06:40,700
+le secours, c'est la production.
+
+132
+00:06:40,800 --> 00:06:42,920
+La mémoire mérite sa propre ligne :
+
+133
+00:06:42,960 --> 00:06:45,720
+les buffer pools doivent contenir
+les données les plus sollicitées,
+
+134
+00:06:45,760 --> 00:06:48,580
+pour que les lectures de fin
+de mois viennent de la mémoire,
+
+135
+00:06:48,620 --> 00:06:50,080
+pas du disque.
+
+136
+00:06:50,140 --> 00:06:54,780
+Un secours plus petit, pour économiser,
+transforme une panne de zone en panne au
+
+137
+00:06:54,820 --> 00:06:55,880
+ralenti.
+
+138
+00:06:55,920 --> 00:06:59,820
+Le troisième détail, ce sont
+les quotas de votre compte.
+
+139
+00:07:00,220 --> 00:07:02,800
+Comptez les CPU virtuels comme AWS.
+
+140
+00:07:02,840 --> 00:07:07,460
+Neuf nœuds de travail à seize,
+cela fait cent quarante-quatre.
+
+141
+00:07:07,500 --> 00:07:10,460
+Trois nœuds d'infrastructure
+en ajoutent vingt-quatre.
+
+142
+00:07:10,500 --> 00:07:14,460
+Un environnement de répétition grandeur
+nature à côté de la production double
+
+143
+00:07:14,500 --> 00:07:15,000
+les nœuds de travail.
+
+144
+00:07:16,040 --> 00:07:19,520
+Vous dépassez trois cents CPU virtuels
+avant même la base de données,
+
+145
+00:07:19,560 --> 00:07:22,960
+et les quotas par défaut d'un
+compte neuf sont bien plus bas.
+
+146
+00:07:23,000 --> 00:07:26,620
+Avant tout ticket, inscrivez ce
+nombre sur la demande de quota,
+
+147
+00:07:26,660 --> 00:07:28,890
+avec la région et la date voulue.
+
+148
+00:07:28,930 --> 00:07:31,970
+On ne peut pas simplement augmenter
+les quotas quand on les atteint ?
+
+149
+00:07:32,010 --> 00:07:34,570
+Si, mais une approbation
+peut prendre des jours,
+
+150
+00:07:34,610 --> 00:07:37,890
+et une installation arrêtée à soixante-dix
+pour cent laisse des ressources à
+
+151
+00:07:37,930 --> 00:07:39,930
+moitié construites à nettoyer.
+
+152
+00:07:40,210 --> 00:07:44,490
+Demandez les quotas de calcul, de
+stockage, d'adresses et d'équilibreurs de
+
+153
+00:07:44,530 --> 00:07:47,650
+charge une semaine avant l'installation,
+pour chaque région et chaque
+
+154
+00:07:47,690 --> 00:07:50,950
+environnement, et gardez les
+approbations avec le plan.
+
+155
+00:07:50,990 --> 00:07:54,290
+La console Service Quotas
+affiche les valeurs par région :
+
+156
+00:07:54,330 --> 00:07:57,270
+vérifiez aussi la région
+de reprise après sinistre.
+
+157
+00:07:57,880 --> 00:08:01,360
+Trois réglages font bouger la
+facture plus que tout le reste.
+
+158
+00:08:01,400 --> 00:08:03,220
+La façon d'acheter le calcul :
+
+159
+00:08:03,260 --> 00:08:06,790
+à la demande, ou avec un engagement
+d'un à trois ans par savings plans ou
+
+160
+00:08:06,830 --> 00:08:10,540
+réservations, ce qui convient aux
+nœuds qui tournent à toute heure.
+
+161
+00:08:10,580 --> 00:08:12,880
+La façon de licencier la base de données :
+
+162
+00:08:12,920 --> 00:08:16,700
+vos propres licences, ou des
+licences à l'heure via le service.
+
+163
+00:08:16,880 --> 00:08:21,200
+Et le prix de la performance du
+stockage, assurance parfois bon marché,
+
+164
+00:08:21,240 --> 00:08:21,990
+on l'a vu.
+
+165
+00:08:22,030 --> 00:08:25,460
+Engagez-vous sur ce qui tourne à
+toute heure pendant des années :
+
+166
+00:08:25,500 --> 00:08:28,900
+les nœuds de production, la base
+de production et son secours,
+
+167
+00:08:28,940 --> 00:08:30,940
+et le hors-production stable.
+
+168
+00:08:31,280 --> 00:08:33,400
+Gardez à la demande ce
+que vous allez supprimer :
+
+169
+00:08:33,440 --> 00:08:37,740
+l'environnement de répétition, la capacité
+de test de charge et l'outillage de
+
+170
+00:08:37,780 --> 00:08:38,750
+migration.
+
+171
+00:08:38,790 --> 00:08:40,740
+Engagez-vous par étapes :
+
+172
+00:08:40,780 --> 00:08:44,280
+achetez pour le niveau de base de la
+production après le test de charge,
+
+173
+00:08:44,320 --> 00:08:47,600
+pas avant, et complétez quand les deux
+premières fins de mois ont confirmé
+
+174
+00:08:47,640 --> 00:08:49,060
+l'usage réel.
+
+175
+00:08:49,100 --> 00:08:53,520
+Et n'oubliez pas qu'une base Multi-AZ,
+ce sont deux instances sur la facture,
+
+176
+00:08:53,560 --> 00:08:54,850
+à chaque heure.
+
+177
+00:08:54,890 --> 00:08:58,220
+C'est le prix d'une reprise en une
+minute au lieu de plusieurs heures,
+
+178
+00:08:58,260 --> 00:09:01,250
+à afficher clairement dans
+le dossier d'investissement.
+
+179
+00:09:01,300 --> 00:09:04,320
+Le réseau est la ligne
+discrète de la facture.
+
+180
+00:09:04,500 --> 00:09:07,480
+Le trafic entre zones de
+disponibilité est payant,
+
+181
+00:09:07,520 --> 00:09:10,960
+et un cluster réparti sur plusieurs zones
+appelle sa base d'une zone à l'autre
+
+182
+00:09:11,000 --> 00:09:14,960
+toute la journée, même si RDS ne facture
+pas la copie des données vers son
+
+183
+00:09:15,000 --> 00:09:16,380
+propre secours.
+
+184
+00:09:16,420 --> 00:09:20,900
+C'est généralement peu à côté du calcul,
+mais mesurez-le dès le premier mois,
+
+185
+00:09:20,940 --> 00:09:22,600
+avant la facture.
+
+186
+00:09:22,740 --> 00:09:25,640
+Le stockage continue de
+grossir après le go-live,
+
+187
+00:09:25,680 --> 00:09:27,820
+et pas seulement dans la base.
+
+188
+00:09:27,920 --> 00:09:31,600
+Les instantanés, les journaux d'archive
+et les pièces jointes grossissent chaque
+
+189
+00:09:31,640 --> 00:09:32,720
+jour.
+
+190
+00:09:32,760 --> 00:09:36,620
+Dans beaucoup de parcs, les pièces jointes
+dépassent la base de données en moins
+
+191
+00:09:36,660 --> 00:09:37,940
+de deux ans.
+
+192
+00:09:37,980 --> 00:09:41,620
+Des équipes de terrain qui photographient
+chaque travail terminé peuvent ajouter
+
+193
+00:09:41,660 --> 00:09:44,580
+plus de données en un an que les tables
+des bons de travail n'en contiennent
+
+194
+00:09:44,620 --> 00:09:45,980
+après dix.
+
+195
+00:09:46,060 --> 00:09:50,100
+Des règles de cycle de vie, qui déplacent
+les sauvegardes et documents anciens
+
+196
+00:09:50,140 --> 00:09:53,680
+vers des niveaux moins chers,
+gardent cette courbe sous contrôle.
+
+197
+00:09:54,080 --> 00:09:57,540
+Décidez avec le métier quels documents
+restent disponibles immédiatement :
+
+198
+00:09:57,580 --> 00:10:00,880
+en pleine panne, un plan ne peut pas
+attendre des heures de sortir d'une
+
+199
+00:10:00,920 --> 00:10:02,020
+archive.
+
+200
+00:10:02,320 --> 00:10:06,440
+Concevez le flux de sauvegarde une fois,
+avec une conservation convenue avec le
+
+201
+00:10:06,480 --> 00:10:08,120
+métier et les auditeurs.
+
+202
+00:10:08,160 --> 00:10:11,860
+Instantanés automatiques et journaux
+d'archive pour restaurer à un instant
+
+203
+00:10:11,900 --> 00:10:16,080
+précis, anciennes copies en archive, et
+copies dans une deuxième région si la
+
+204
+00:10:16,120 --> 00:10:17,800
+reprise l'exige.
+
+205
+00:10:17,840 --> 00:10:20,860
+Chaque flèche de ce schéma est
+du stockage payé tous les mois :
+
+206
+00:10:20,900 --> 00:10:23,640
+la conservation est aussi
+un choix budgétaire.
+
+207
+00:10:24,160 --> 00:10:27,780
+Ajoutez les plafonds AWS au
+registre de la vidéo précédente :
+
+208
+00:10:27,820 --> 00:10:32,200
+le seuil de stockage et le plafond
+d'IOPS, la bande passante des instances,
+
+209
+00:10:32,240 --> 00:10:35,760
+les quotas du compte par région,
+la croissance des pièces jointes,
+
+210
+00:10:35,800 --> 00:10:39,180
+et les limites de cœurs et de mémoire
+de votre édition de base de données,
+
+211
+00:10:39,220 --> 00:10:42,280
+chacun avec l'année où
+vous pensez l'atteindre.
+
+212
+00:10:42,360 --> 00:10:46,360
+Lancez le test de charge sur AWS avec
+une base de la taille de la production,
+
+213
+00:10:46,400 --> 00:10:49,040
+et surveillez le stockage
+d'aussi près que les écrans :
+
+214
+00:10:49,080 --> 00:10:53,280
+opérations par seconde, profondeur de
+file et latence sur le volume de la base,
+
+215
+00:10:53,320 --> 00:10:56,060
+à la charge de fin de mois plus la marge.
+
+216
+00:10:56,120 --> 00:11:00,170
+Dans notre test fictif, la fin de mois
+plus la marge demandait environ huit
+
+217
+00:11:00,210 --> 00:11:03,340
+mille six cents IOPS, pour
+un plan de presque dix mille,
+
+218
+00:11:03,380 --> 00:11:06,080
+bien à l'aise sous le
+socle de douze mille.
+
+219
+00:11:06,120 --> 00:11:10,100
+Le plan a tenu, et la preuve
+est maintenant rangée à côté.
+
+220
+00:11:10,260 --> 00:11:14,080
+Gardez les scripts de test et les
+résultats, avec la date et la version du
+
+221
+00:11:14,120 --> 00:11:15,100
+catalogue.
+
+222
+00:11:15,140 --> 00:11:17,960
+Relancez-les avant chaque
+mise à jour majeure :
+
+223
+00:11:18,000 --> 00:11:21,160
+ils diront si le registre
+des plafonds reste juste.
+
+224
+00:11:21,460 --> 00:11:23,340
+Quatre choses à retenir.
+
+225
+00:11:23,940 --> 00:11:27,820
+Dimensionnez le stockage de la base en
+IOPS, et connaissez le seuil de votre
+
+226
+00:11:27,860 --> 00:11:28,960
+moteur.
+
+227
+00:11:29,460 --> 00:11:32,660
+Vérifiez la limite de stockage
+propre à chaque instance.
+
+228
+00:11:32,750 --> 00:11:35,590
+Faites relever les quotas
+une semaine à l'avance.
+
+229
+00:11:35,630 --> 00:11:39,790
+Et ne vous engagez que sur ce qui
+tourne à toute heure pendant des années.
+
+230
+00:11:39,830 --> 00:11:44,450
+Voilà le parcours complet, de la
+découverte au cluster dimensionné.
+
+231
+00:11:44,490 --> 00:11:47,610
+La découverte, la conversion
+de la base de données,
+
+232
+00:11:47,650 --> 00:11:50,710
+les rapports, la mise à
+niveau, la plateforme,
+
+233
+00:11:50,750 --> 00:11:52,690
+le choix de la base et
+le dimensionnement :
+
+234
+00:11:52,730 --> 00:11:55,110
+chaque étape s'appuie sur la précédente.
+
+235
+00:11:55,450 --> 00:11:58,350
+La suite, c'est notre
+série sur l'intégration :
+
+236
+00:11:58,390 --> 00:12:02,960
+ce qui casse entre Maximo 7.6.1 et la
+suite, de l'authentification aux files
+
+237
+00:12:03,000 --> 00:12:06,070
+d'attente, et comment le
+trouver avant vos partenaires.
+
+238
+00:12:06,110 --> 00:12:07,890
+Merci d'avoir regardé.
+
+239
+00:12:07,930 --> 00:12:11,630
+Tous les chiffres étaient des valeurs de
+planification fictives et je suis créé
+
+240
+00:12:11,670 --> 00:12:13,200
+par intelligence artificielle :
+
+241
+00:12:13,240 --> 00:12:16,510
+validez donc avec la
+documentation d'AWS et d'IBM,
+
+242
+00:12:16,550 --> 00:12:19,170
+et avec vos propres tests.
