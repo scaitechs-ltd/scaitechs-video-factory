@@ -5,49 +5,25 @@ on:
 permissions:
   contents: read
 jobs:
-  db2:
+  ddl_sorter:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with: {sparse-checkout: sqltest}
-      - name: DB2 Community Edition in a throw-away container
-        run: |
-          docker run -d --name db2 --privileged=true -e LICENSE=accept -e DB2INST1_PASSWORD=Test_12345 -e DBNAME=testdb -v "$PWD/sqltest:/sql" icr.io/db2_community/db2:latest
-          for _ in $(seq 1 100); do docker logs db2 2>&1 | grep -q "Setup has completed" && break; sleep 10; done
-          docker exec db2 su - db2inst1 -c "db2 connect to testdb && db2 -tvf /sql/ind_db2.sql" || true
-  oracle:
+      - name: Unit tests of the DDL sorter
+        run: cd sqltest/tool_ddl && python3 -m unittest discover -s tests
+      - name: ORACLE sample on ORACLE, converted output on DB2, throw-away containers
+        run: cd sqltest/tool_ddl && python3 dbtest/run_ddl_test.py
+  measure_kit:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [oracle, db2, mssql]
     steps:
       - uses: actions/checkout@v4
         with: {sparse-checkout: sqltest}
-      - name: ORACLE Database Free in a throw-away container
-        run: |
-          docker run -d --name ora -e ORACLE_PASSWORD=Test_12345 -v "$PWD/sqltest:/sql" gvenzl/oracle-free:slim
-          for _ in $(seq 1 60); do docker logs ora 2>&1 | grep -q "DATABASE IS READY TO USE" && break; sleep 5; done
-          docker exec ora sqlplus -s / as sysdba @/sql/ind_oracle.sql || true
-  links:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with: {sparse-checkout: sqltest}
-      - name: Open each source link with a full GET
-        run: |
-          while read -r u; do
-            c=$(curl -sL --compressed -m 40 --retry 1 -o /tmp/b -w '%{http_code}' -A 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/141.0 Safari/537.36' "$u" || true)
-            echo "LINK $c $(stat -c %s /tmp/b 2>/dev/null) $u | $(grep -aoiPm1 '<title[^>]*>\K[^<]*' /tmp/b | head -1 | cut -c1-110)"; rm -f /tmp/b; sleep .4
-          done < sqltest/urls.txt
-          bash sqltest/facts.sh
-  mssql:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with: {sparse-checkout: sqltest}
-      - name: SQL SERVER Developer edition in a throw-away container
-        run: |
-          docker run -d --name ms -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=Test_12345 -v "$PWD/sqltest:/sql" mcr.microsoft.com/mssql/server:2022-latest
-          for _ in $(seq 1 40); do docker logs ms 2>&1 | grep -q "Recovery is complete" && break; sleep 3; done; sleep 5
-          docker exec ms /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Test_12345 -d tempdb -i /sql/ind_mssql.sql || true
+      - name: Source measurement kit on a real database, invented tables only
+        run: bash sqltest/measure/run_db_test.sh ${{ matrix.db }}

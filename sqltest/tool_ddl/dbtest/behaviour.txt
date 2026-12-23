@@ -1,0 +1,25 @@
+# The same statements on ORACLE and on DB2. OK | statement, or FAIL | SQLSTATE of DB2 | error of ORACLE | statement, or SHOW | query
+OK|INSERT INTO zz_parent (parentid, code) VALUES (101, 'P101')
+FAIL|23505|ORA-00001|INSERT INTO zz_parent (parentid, code) VALUES (101, 'P102')
+FAIL|23505|ORA-00001|INSERT INTO zz_parent (parentid, code) VALUES (102, 'P101')
+FAIL|23513|ORA-02290|INSERT INTO zz_parent (parentid, code, flag) VALUES (103, 'P103', 'X')
+FAIL|23513|ORA-02290|INSERT INTO zz_parent (parentid, code, rate) VALUES (104, 'P104', 1000)
+OK|INSERT INTO zz_parent (parentid, code, rate) VALUES (9999999999, 'éééééééééééé', NULL)
+SHOW|SELECT parentid, "ORDER", "Mixed Name", flag FROM zz_parent WHERE parentid > 100 AND empty_default IS NULL ORDER BY parentid
+OK|INSERT INTO zz_child (childid, parentid) VALUES (999999999999999999, 101)
+OK|INSERT INTO zz_child (childid, parentid) VALUES (2, 101)
+OK|INSERT INTO zz_child (childid, extsys) VALUES (3, 'S')
+FAIL|23505|ORA-00001|INSERT INTO zz_child (childid, extsys) VALUES (4, 'S')
+FAIL|23503|ORA-02291|INSERT INTO zz_child (childid, parentid) VALUES (5, 555)
+FAIL|23502|ORA-01400|INSERT INTO zz_child (childid, seen) VALUES (6, NULL)
+FAIL|23505|ORA-00001|INSERT INTO zz_child (childid) VALUES (2)
+OK|DELETE FROM zz_parent WHERE parentid = 101
+SHOW|SELECT childid, extsys FROM zz_child ORDER BY childid
+OK|INSERT INTO zz_reading_stage (stageid, reading) VALUES (1, 5)
+OK|INSERT INTO zz_reading_stage (stageid, reading) VALUES (2, 6)
+OK|INSERT INTO zz_reading_stage (stageid, assetnum, reading, loaddate) VALUES (3, 'P1', 1234567890123.45, TIMESTAMP '2026-12-23 14:30:59')
+FAIL|23505|ORA-00001|INSERT INTO zz_reading_stage (stageid, assetnum) VALUES (4, 'P1')
+OK|INSERT INTO zz_reading_stage (stageid, assetnum, reading) VALUES (5, 'P5', 0)
+SHOW|SELECT stage, asset, TO_CHAR(taken, 'YYYY-MM-DD HH24:MI:SS') FROM zz_reading_v ORDER BY stage
+SHOW|SELECT s, asset FROM zz_reading_v2 ORDER BY s
+SHOW|SELECT COUNT(*) FROM zz_reading_stage WHERE loaddate IS NOT NULL

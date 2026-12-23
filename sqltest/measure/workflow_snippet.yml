@@ -1,0 +1,13 @@
+# Paste into sql_examples_test.yml under "jobs:". It expects the folder dbtest/ of this tool as sqltest/measure/.
+  measure_kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        db: [oracle, db2, mssql]
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: sqltest}
+      - name: Source measurement kit on a real database, invented tables only
+        run: bash sqltest/measure/run_db_test.sh ${{ matrix.db }}

@@ -1,0 +1,12 @@
+# Add this job under "jobs:" in .github/workflows/sql_examples_test.yml, and copy the folder
+# tool_ddl to sqltest/tool_ddl on the branch claude/sql-examples-test.
+  ddl_sorter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: sqltest}
+      - name: Unit tests of the DDL sorter
+        run: cd sqltest/tool_ddl && python3 -m unittest discover -s tests
+      - name: ORACLE sample on ORACLE, converted output on DB2, throw-away containers
+        run: cd sqltest/tool_ddl && python3 dbtest/run_ddl_test.py
