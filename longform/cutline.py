@@ -75,8 +75,8 @@ def grab(f,n,c=1):
     r=subprocess.run(['ffmpeg','-v','error','-ss',f'{max(0,n-.5)/FPS:.5f}','-i',f,'-frames:v',str(c),'-f','rawvideo','-pix_fmt','yuv420p','-'],capture_output=True,check=True).stdout
     if len(r)!=WH*c: raise SystemExit(f'{f}: picture {n} could not be read')
     return np.frombuffer(r,np.uint8).reshape(c,WH)
-def bar(y):   # title, dots, "AI-generated voice": left and right edge of each group in the bottom bar
-    b=y[:WW].reshape(1080,1920)[1032:1076].astype(int); x=np.where((np.abs(b-np.median(b))>24).any(0))[0]; g=np.split(x,np.where(np.diff(x)>90)[0]+1); return [(int(v[0]),int(v[-1])) for v in g]
+def bar(y,gap=90):   # title, dots, "AI-generated voice": left and right edge of each group in the bottom bar
+    b=y[:WW].reshape(1080,1920)[1032:1076].astype(int); x=np.where((np.abs(b-np.median(b))>24).any(0))[0]; g=np.split(x,np.where(np.diff(x)>gap)[0]+1); return [(int(v[0]),int(v[-1])) for v in g]
 def mask(p,shape):  # part of the picture that already shows the new scene, the same three shapes as r/types.js
     if shape==3: return np.full((1080,1920),p)     # same scene before and after: a short cross-fade
     X,Y=np.meshgrid(np.arange(1920)+.5,np.arange(1080)+.5); q=(1-p)
@@ -121,7 +121,7 @@ def picture(key,src,dst,limit=None,vf=''):
     if n1!=want: raise SystemExit(f'{key}: {n1} pictures, expected {want}')
     for s,e in zip([0]+[out(x) for x in ends[:-1]],[out(x) for x in ends]):
         if (s+e)//2<n1:
-            g=bar(grab(dst,(s+e)//2)[0])
+            g=bar(grab(dst,(s+e)//2)[0],28)   # films with 12 chapters or more: the dots end close to the note, 28 px is enough
             if len(g)!=3 or not 1262<=g[2][0]<=1270 or g[2][0]-g[1][1]<20: raise SystemExit(f'{key}: the note is not right at picture {(s+e)//2}: {g}')
     print(key,'picture done:',n1,'pictures,',n0-out(n0),'taken out, note in',len(G),'chapters')
 if __name__=='__main__':
