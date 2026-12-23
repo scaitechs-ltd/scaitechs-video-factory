@@ -16,7 +16,7 @@ if any(u.get('faults') for u in D['units']): print('WARNING text faults still op
 SIG=__import__('hashlib').sha1('|'.join(u['tr'] for u in D['units']).encode()).hexdigest()[:12]
 bad=[u for u in D['units'] if re.search('flavio',u['tr'],re.I)]
 if bad: sys.exit('the name Flavio is in the text: nothing recorded')
-GEM=D['presenter']=='Mei' and os.environ.get('GEMINI_API_KEY') and not a.azure
+GEM=False   # 23 Dec 2026: the free Gemini voice read its own directions aloud in eight recordings, so Mei speaks with her Azure voice everywhere
 GV=['gemini-3.8-flash-tts','gemini-3.1-flash-tts-preview','gemini-3.8-flash-lite-tts','gemini-2.5-flash-preview-tts']; gone=set()
 NAME={'it':'Italian as spoken in Italy','es':'Spanish as spoken in Spain','fr':'French as spoken in France'}[L]
 def gem(u,n):
