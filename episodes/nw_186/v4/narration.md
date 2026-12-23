@@ -56,7 +56,7 @@ They weren't IT people, and other courts may see the details differently. But th
 
 ### A person who only clicks
 
-**MEI:** And then there are decisions about people. New UK rules on automated decisions have been in force since February 2026. In December 2026, the Information Commissioner's Office published its final guidance on important decisions that are made only by a system. In hiring, for example. It describes four protections. You get information. You can give your view. A human can step in. And you can challenge the result.
+**MEI:** And then there are decisions about people. New UK rules on automated decisions have been in force since February 2026. In December 2026, the Information Commission's Office published its final guidance on important decisions that are made only by a system. In hiring, for example. It describes four protections. You get information. You can give your view. A human can step in. And you can challenge the result.
 
 **CHALLENGER:** We've got a human. He clicks "approve".
 

@@ -80,7 +80,7 @@ These are ideas to discuss. A safer design still needs a check.
 
 **CHALLENGER:** Isn't that just your taste, dressed up as a principle?
 
-**ADA:** It's close to public guidance. The Information Commissioner's Office, the UK data protection regulator, says that employers should choose the least intrusive way to reach a clear purpose. And it gives keystroke monitoring as an example of high-risk processing. That guidance is under review at the moment. In 2023, together with the Competition and Markets Authority, it also warned about designs that push people towards one choice.
+**ADA:** It's close to public guidance. The Information Commission's Office, the UK data protection regulator, says that employers should choose the least intrusive way to reach a clear purpose. And it gives keystroke monitoring as an example of high-risk processing. That guidance is under review at the moment. In 2023, together with the Competition and Markets Authority, it also warned about designs that push people towards one choice.
 
 ## Part 4 (245 words, about 1.6 min)
 

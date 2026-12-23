@@ -124,7 +124,7 @@ It pays back in year five. And by then, Maximo 7.6 may be gone.
 
 **ADA:** Then there's the law, and here I'll be careful. This is general information, checked on 22 December 2026. Ask your data protection lead and a legal adviser about your own case.
 
-In the United Kingdom, the Information Commissioner's Office publishes guidance on AI and data protection. The Data Use and Access Act 2025 changed parts of the law, including automated decisions. So read the current version.
+In the United Kingdom, the Information Commission's Office publishes guidance on AI and data protection. The Data Use and Access Act 2025 changed parts of the law, including automated decisions. So read the current version.
 
 In the European Union, there's the AI Act. A second regulation changed it, and that has been in force since 27 July 2026. So older summaries may show old dates. Its transparency duties, in Article 50, apply from 2 August 2026. The rules for the high-risk uses listed in Annex Three apply from 2 December 2027. Whether your tool belongs to one of those groups is a question for a lawyer, not for a film. If your AI touches safety, or the evaluation of workers, ask that question early. The article has the other dates.
 
