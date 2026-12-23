@@ -1,0 +1,2781 @@
+{
+ "title": "From CSV to Maximo: Load Data With Pentaho, SSIS and the Integration Framework",
+ "next": "Load Sequence in Maximo: Calculate the Order Instead of Guessing It",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Use the front door",
+   "scene": 13
+  },
+  {
+   "title": "Four lanes",
+   "scene": 25
+  },
+  {
+   "title": "Know your file",
+   "scene": 33
+  },
+  {
+   "title": "Translate the words",
+   "scene": 43
+  },
+  {
+   "title": "Send it twice",
+   "scene": 51
+  },
+  {
+   "title": "Pentaho or SSIS?",
+   "scene": 59
+  },
+  {
+   "title": "Parents first",
+   "scene": 68
+  },
+  {
+   "title": "Before a large load",
+   "scene": 77
+  },
+  {
+   "title": "Did it work?",
+   "scene": 84
+  },
+  {
+   "title": "Which one is best?",
+   "scene": 95
+  },
+  {
+   "title": "One small thing this week",
+   "scene": 99
+  },
+  {
+   "title": "And our pump?",
+   "scene": 104
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "From CSV to Maximo",
+   "sub": "A load you can run again",
+   "sub_at": "metal label",
+   "kicker": "IBM Maximo integration",
+   "icon": "file-spreadsheet",
+   "media": "media/pixabay_3212503.jpg",
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "It says zero zero",
+   "icon": "flag",
+   "lines": [
+    {
+     "text": "The label says",
+     "at": "It says"
+    },
+    {
+     "text": "00417",
+     "at": "zero zero four",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow",
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "On Friday afternoon",
+   "title": "A quick look on Friday",
+   "nodes": [
+    {
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "label": "Asset file",
+     "icon": "file-spreadsheet",
+     "at": "On Friday",
+     "color": "blue"
+    },
+    {
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "label": "Excel",
+     "icon": "table",
+     "at": "in Excel",
+     "color": "coral"
+    },
+    {
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "label": "Looks",
+     "icon": "eye",
+     "at": "He looks",
+     "color": "teal"
+    },
+    {
+     "id": "n3",
+     "x": 3,
+     "y": 0,
+     "label": "Saves",
+     "icon": "download",
+     "at": "he saves it",
+     "color": "purple"
+    }
+   ],
+   "bg": "light",
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "On Monday the file",
+   "left": {
+    "title": "The label",
+    "icon": "flag",
+    "color": "blue",
+    "items": [
+     {
+      "text": "00417",
+      "at": "On Monday"
+     }
+    ]
+   },
+   "right": {
+    "title": "The file",
+    "icon": "file-spreadsheet",
+    "color": "coral",
+    "items": [
+     {
+      "text": "417",
+      "at": "four one seven",
+      "state": "bad"
+     }
+    ],
+    "at": "the file says"
+   },
+   "ill": 1,
+   "vs": "vs",
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "The pump hasn't moved",
+   "media": "media/pixabay_94486.jpg",
+   "lines": [
+    {
+     "text": "The pump has not moved",
+     "at": "The pump"
+    },
+    {
+     "text": "The file sees another pump",
+     "at": "a different pump",
+     "accent": 1
+    }
+   ],
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "I'm Mark an AI",
+   "icon": "headphones",
+   "lines": [
+    {
+     "text": "I'm Mark",
+     "at": "I'm Mark"
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "AI generated presenter",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "columns",
+   "from": "This is general information",
+   "cols": [
+    {
+     "title": "General information",
+     "icon": "book-open",
+     "color": "blue"
+    },
+    {
+     "title": "Not advice",
+     "icon": "scale",
+     "at": "not advice",
+     "color": "coral"
+    },
+    {
+     "title": "Sources",
+     "icon": "file-text",
+     "at": "the sources are",
+     "color": "teal",
+     "sub": "in the article",
+     "sub_at": "in the article"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "The pump the label",
+   "title": "Invented for this film",
+   "items": [
+    {
+     "label": "The pump",
+     "icon": "settings",
+     "at": "The pump"
+    },
+    {
+     "label": "The label",
+     "icon": "flag",
+     "at": "the label"
+    },
+    {
+     "label": "The Excel user",
+     "icon": "user",
+     "at": "the man"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "code",
+   "from": "But the trap is",
+   "title": "The trap is real",
+   "file": "one code, before and after Excel",
+   "code": [
+    {
+     "text": "before:  00417",
+     "at": "the trap is"
+    },
+    {
+     "text": "after:     417",
+     "at": "removes the zeros",
+     "state": "bad"
+    }
+   ],
+   "ill": 1,
+   "bg": "dark",
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "And a lot of",
+   "icon": "file-spreadsheet",
+   "lines": [
+    {
+     "text": "Data for Maximo",
+     "at": "the data that"
+    },
+    {
+     "text": "often starts as a CSV file",
+     "at": "a CSV file",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "photo",
+   "from": "So today we take",
+   "media": "media/pixabay_575085.jpg",
+   "lines": [
+    {
+     "text": "We take that file",
+     "at": "we take that"
+    },
+    {
+     "text": "all the way in",
+     "at": "all the way in",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "By the end you'll",
+   "title": "What you will have",
+   "items": [
+    {
+     "label": "A load",
+     "icon": "upload",
+     "at": "a load",
+     "color": "blue"
+    },
+    {
+     "label": "Run it again",
+     "icon": "repeat",
+     "at": "run again safely",
+     "color": "coral"
+    },
+    {
+     "label": "A count",
+     "icon": "chart-column",
+     "at": "a count",
+     "color": "teal"
+    },
+    {
+     "label": "Signed",
+     "icon": "pencil",
+     "at": "happy to sign",
+     "color": "purple"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "The file might be",
+   "title": "Use the front door",
+   "icon": "shield-check",
+   "n": 1,
+   "bg": "blue"
+  },
+  {
+   "type": "grid",
+   "from": "Or a contractor's export",
+   "title": "More files, same idea",
+   "items": [
+    {
+     "label": "Contractor's export",
+     "icon": "building",
+     "at": "a contractors export",
+     "color": "blue"
+    },
+    {
+     "label": "List of spare parts",
+     "icon": "boxes",
+     "at": "a suppliers list",
+     "color": "coral"
+    },
+    {
+     "label": "The same idea",
+     "icon": "lightbulb",
+     "at": "the same idea",
+     "color": "teal"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "question",
+   "from": "Why don't we just",
+   "text": "Why not insert it into the tables?",
+   "bg": "yellow"
+  },
+  {
+   "type": "photo",
+   "from": "Because the tables aren't",
+   "media": "media/pixabay_3129730.jpg",
+   "lines": [
+    {
+     "text": "The tables are not Maximo",
+     "at": "the tables"
+    },
+    {
+     "text": "Only where it keeps things",
+     "at": "Maximo keeps its",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "If you write straight",
+   "title": "Writing straight into the tables",
+   "items": [
+    {
+     "label": "Business rules skipped",
+     "icon": "shield",
+     "at": "skip the business rules",
+     "state": "bad"
+    },
+    {
+     "label": "Key values out of step",
+     "icon": "key",
+     "at": "The key values",
+     "state": "bad"
+    },
+    {
+     "label": "Status history out of step",
+     "icon": "clock",
+     "at": "status history",
+     "state": "bad"
+    },
+    {
+     "label": "Records that will not open",
+     "icon": "lock",
+     "at": "you can create",
+     "state": "bad"
+    }
+   ],
+   "rows": true,
+   "bg": "light"
+  },
+  {
+   "type": "pitfall",
+   "from": "So don't climb in",
+   "wrong": "In through the window",
+   "wrong_at": "the window",
+   "right": "Use the front door",
+   "right_at": "Use the front door"
+  },
+  {
+   "type": "flow",
+   "from": "It's called the Maximo",
+   "title": "The front door",
+   "nodes": [
+    {
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "label": "Your record",
+     "icon": "file-text",
+     "at": "Its called",
+     "color": "blue"
+    },
+    {
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "label": "Integration Framework",
+     "icon": "network",
+     "at": "Integration Framework",
+     "color": "coral",
+     "sub": "Maximo"
+    },
+    {
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "label": "Every record checked",
+     "icon": "shield-check",
+     "at": "checks every record",
+     "color": "teal"
+    },
+    {
+     "id": "n3",
+     "x": 3,
+     "y": 0,
+     "label": "As if typed",
+     "icon": "user",
+     "at": "a user had",
+     "color": "purple"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "Before that door you",
+   "cols": [
+    {
+     "title": "A tool first",
+     "icon": "wrench",
+     "color": "blue"
+    },
+    {
+     "title": "Prepares the data",
+     "icon": "cog",
+     "at": "prepares the data",
+     "color": "coral"
+    },
+    {
+     "title": "ETL tool",
+     "icon": "workflow",
+     "at": "an ETL tool",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "It extracts it transforms",
+   "title": "What ETL means",
+   "items": [
+    {
+     "label": "Extract",
+     "icon": "file-text",
+     "at": "It extracts",
+     "color": "blue"
+    },
+    {
+     "label": "Transform",
+     "icon": "shuffle",
+     "at": "it transforms",
+     "color": "coral"
+    },
+    {
+     "label": "Load",
+     "icon": "upload",
+     "at": "it loads",
+     "color": "teal"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "And between the file",
+   "title": "A place in between",
+   "nodes": [
+    {
+     "id": "a",
+     "x": 0,
+     "y": 0,
+     "label": "The file",
+     "icon": "file-spreadsheet",
+     "color": "coral",
+     "at": "between the file"
+    },
+    {
+     "id": "b",
+     "x": 1,
+     "y": 0,
+     "label": "Staging area",
+     "icon": "database",
+     "color": "teal",
+     "at": "a staging area"
+    },
+    {
+     "id": "c",
+     "x": 2,
+     "y": 0,
+     "label": "The front door",
+     "icon": "shield-check",
+     "color": "blue",
+     "at": "the door"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "Think of it as",
+   "media": "media/pixabay_550405.jpg",
+   "lines": [
+    {
+     "text": "A table in the hallway",
+     "at": "a table in"
+    },
+    {
+     "text": "Unpack before you go in",
+     "at": "you unpack everything",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "The raw rows go",
+   "title": "Kept in staging",
+   "items": [
+    {
+     "label": "Raw rows",
+     "icon": "table",
+     "at": "The raw rows",
+     "color": "blue"
+    },
+    {
+     "label": "Translations",
+     "icon": "shuffle",
+     "at": "the translations",
+     "color": "coral"
+    },
+    {
+     "label": "Rejects",
+     "icon": "circle-x",
+     "at": "the rejects",
+     "color": "teal",
+     "sub": "each with its reason"
+    },
+    {
+     "label": "Your evidence",
+     "icon": "clipboard-check",
+     "at": "its your evidence",
+     "color": "purple"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "The front door has",
+   "title": "Four lanes",
+   "icon": "git-branch",
+   "n": 2,
+   "bg": "purple"
+  },
+  {
+   "type": "checks",
+   "from": "The rules are the",
+   "title": "How to choose a lane",
+   "items": [
+    {
+     "label": "Same rules",
+     "icon": "shield-check",
+     "at": "The rules"
+    },
+    {
+     "label": "Volume",
+     "icon": "chart-column",
+     "at": "by volume"
+    },
+    {
+     "label": "Order",
+     "icon": "list-checks",
+     "at": "by order"
+    },
+    {
+     "label": "Who runs it",
+     "icon": "user",
+     "at": "whos going to"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "If you have high",
+   "title": "Lane 1: XML messages",
+   "nodes": [
+    {
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "label": "Volume or order",
+     "icon": "chart-column",
+     "at": "high volume",
+     "color": "blue"
+    },
+    {
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "label": "XML messages",
+     "icon": "file-code",
+     "at": "XML messages",
+     "color": "coral"
+    },
+    {
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "label": "Web or folder",
+     "icon": "cloud",
+     "at": "over the web",
+     "color": "teal"
+    },
+    {
+     "id": "n3",
+     "x": 3,
+     "y": 0,
+     "label": "A queue",
+     "icon": "layers",
+     "at": "wait in a queue",
+     "color": "purple"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "One kind of queue",
+   "left": {
+    "title": "Continuous queue",
+    "icon": "zap",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Speed",
+      "at": "you speed",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Sequential queue",
+    "icon": "list-checks",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Keeps the order",
+      "at": "keeps the order",
+      "state": "ok"
+     }
+    ],
+    "at": "The other"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "columns",
+   "from": "If it's a one-off",
+   "cols": [
+    {
+     "title": "Lane 2: a one-off load",
+     "icon": "import",
+     "color": "blue"
+    },
+    {
+     "title": "Direct file import",
+     "icon": "file-text",
+     "at": "import the file directly",
+     "color": "coral",
+     "sub": "by an administrator"
+    },
+    {
+     "title": "Flat file",
+     "icon": "table",
+     "at": "A flat file",
+     "color": "teal",
+     "sub": "needs a definition for it",
+     "sub_at": "a definition",
+     "ok": "Check first",
+     "ok_at": "check that first"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "If you want an",
+   "title": "Lane 3: the JSON interface",
+   "file": "shortened from the article",
+   "code": [
+    {
+     "text": "POST /maximo/oslc/os/mxasset?lean=1",
+     "at": "you want"
+    },
+    {
+     "text": "x-method-override: BULK",
+     "at": "each record"
+    },
+    {
+     "text": "[ {\"_data\": {\"assetnum\": \"PMP-1001\"}},",
+     "at": "the JSON interface"
+    },
+    {
+     "text": "  {\"_data\": {\"assetnum\": \"PMP-1002\"}} ]",
+     "at": "It suits"
+    }
+   ],
+   "note": "Suits scheduled jobs",
+   "note_at": "scheduled jobs",
+   "ill": 1,
+   "bg": "dark",
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "And for small loads",
+   "icon": "file-spreadsheet",
+   "lines": [
+    {
+     "text": "Small loads, quick fixes",
+     "at": "small loads"
+    },
+    {
+     "text": "MxLoader",
+     "at": "theres MxLoader"
+    },
+    {
+     "text": "Free community Excel tool",
+     "at": "a free Excel tool",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "checks",
+   "from": "It isn't an IBM",
+   "title": "MxLoader is not",
+   "items": [
+    {
+     "label": "An IBM product",
+     "icon": "building-2",
+     "at": "an IBM product",
+     "state": "bad"
+    },
+    {
+     "label": "For large loads",
+     "icon": "truck",
+     "at": "large loads",
+     "state": "bad"
+    },
+    {
+     "label": "For scheduled loads",
+     "icon": "calendar",
+     "at": "scheduled ones",
+     "state": "bad"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "Now back to our",
+   "title": "Know your file",
+   "icon": "search",
+   "n": 3,
+   "bg": "coral"
+  },
+  {
+   "type": "photo",
+   "from": "Before you map anything",
+   "media": "media/pixabay_3758275.jpg",
+   "lines": [
+    {
+     "text": "Before you map",
+     "at": "Before you map"
+    },
+    {
+     "text": "get to know the file",
+     "at": "get to know it",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Count the rows Look",
+   "title": "Profile the file",
+   "items": [
+    {
+     "label": "Count the rows",
+     "icon": "table",
+     "at": "Count the rows",
+     "color": "blue"
+    },
+    {
+     "label": "Different values",
+     "icon": "columns-3",
+     "at": "the different values",
+     "color": "coral"
+    },
+    {
+     "label": "Blanks",
+     "icon": "search",
+     "at": "Look for blanks",
+     "color": "teal"
+    },
+    {
+     "label": "Duplicates",
+     "icon": "files",
+     "at": "look for duplicates",
+     "color": "purple"
+    },
+    {
+     "label": "On the business key",
+     "icon": "key",
+     "at": "the business key",
+     "color": "blue"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "That's the number people",
+   "cols": [
+    {
+     "title": "Business key",
+     "icon": "key",
+     "color": "blue",
+     "sub": "the number people use"
+    },
+    {
+     "title": "Asset number",
+     "icon": "box",
+     "at": "the asset number",
+     "color": "coral"
+    },
+    {
+     "title": "Its site",
+     "icon": "map-pin",
+     "at": "its site",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "A CSV file also",
+   "icon": "file-spreadsheet",
+   "lines": [
+    {
+     "text": "A CSV has bad habits",
+     "at": "A CSV file"
+    },
+    {
+     "text": "One: lost zeros",
+     "at": "the zeros"
+    },
+    {
+     "text": "And three more",
+     "at": "three more",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "code",
+   "from": "A comma inside a",
+   "title": "One comma too many",
+   "file": "assets.csv",
+   "code": [
+    {
+     "text": "assetnum,description,installed,maker",
+     "at": "A comma"
+    },
+    {
+     "text": "00417,Pump, chilled water,2019-04-03,Maker A",
+     "at": "a piece of text"
+    },
+    {
+     "text": "installed = chilled water",
+     "at": "one step",
+     "state": "bad"
+    },
+    {
+     "text": "maker     = 2019-04-03",
+     "at": "the manufacturer",
+     "state": "bad"
+    }
+   ],
+   "ill": 1,
+   "bg": "dark",
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "And dates are worse",
+   "left": {
+    "title": "3 April",
+    "icon": "calendar",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Day first",
+      "at": "The third of"
+     }
+    ]
+   },
+   "right": {
+    "title": "4 March",
+    "icon": "calendar",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Month first",
+      "at": "of March"
+     }
+    ],
+    "at": "the fourth of"
+   },
+   "vs": "or",
+   "code_tag": "03/04: the file will not tell you",
+   "code_tag_at": "The file wont",
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "code",
+   "from": "And then there's the",
+   "title": "The encoding",
+   "file": "how letters are stored",
+   "code": [
+    {
+     "text": "stored:   José",
+     "at": "the encoding"
+    },
+    {
+     "text": "decoded:  with a guess",
+     "at": "guess it wrong"
+    },
+    {
+     "text": "arrives:  JosÃ©",
+     "at": "somebodys name",
+     "state": "bad"
+    }
+   ],
+   "ill": 1,
+   "note": "Strange symbols",
+   "note_at": "strange symbols",
+   "bg": "dark",
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "Fix each of these",
+   "left": {
+    "title": "Inside the job",
+    "icon": "cog",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Fixed once",
+      "at": "once",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "In the file",
+    "icon": "file-spreadsheet",
+    "color": "coral",
+    "items": [
+     {
+      "text": "By hand",
+      "at": "in the file",
+      "state": "bad"
+     }
+    ],
+    "at": "Not by hand"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "cycle",
+   "from": "Then every rerun reads",
+   "title": "Every rerun",
+   "items": [
+    {
+     "label": "Rerun",
+     "icon": "repeat",
+     "at": "every rerun",
+     "color": "blue"
+    },
+    {
+     "label": "Read the file",
+     "icon": "file-text",
+     "at": "reads the file",
+     "color": "coral"
+    },
+    {
+     "label": "In the same way",
+     "icon": "check",
+     "at": "the same way",
+     "color": "teal"
+    }
+   ],
+   "bg": "dark",
+   "center": "The job"
+  },
+  {
+   "type": "chapter",
+   "from": "Next the words",
+   "title": "Translate the words",
+   "icon": "shuffle",
+   "n": 4,
+   "bg": "teal"
+  },
+  {
+   "type": "code",
+   "from": "The source says running",
+   "title": "Two words for one thing",
+   "file": "a status, translated",
+   "code": [
+    {
+     "text": "source:  running",
+     "at": "The source says"
+    },
+    {
+     "text": "Maximo:  OPERATING",
+     "at": "its own value",
+     "state": "ok"
+    }
+   ],
+   "ill": 1,
+   "bg": "dark",
+   "illustrative": true
+  },
+  {
+   "type": "grid",
+   "from": "Status type of work",
+   "title": "What needs a translation",
+   "items": [
+    {
+     "label": "Status",
+     "icon": "flag",
+     "at": "Status",
+     "color": "blue"
+    },
+    {
+     "label": "Type of work",
+     "icon": "wrench",
+     "at": "type of work",
+     "color": "coral"
+    },
+    {
+     "label": "Classification",
+     "icon": "boxes",
+     "at": "classification",
+     "color": "teal"
+    },
+    {
+     "label": "Unit of measure",
+     "icon": "scale",
+     "at": "unit of measure",
+     "color": "purple"
+    }
+   ],
+   "code_tag": "They all need a translation",
+   "code_tag_at": "They all need",
+   "bg": "light"
+  },
+  {
+   "type": "columns",
+   "from": "Put it in staging",
+   "cols": [
+    {
+     "title": "In staging",
+     "icon": "database",
+     "color": "blue",
+     "sub": "where people can read it",
+     "sub_at": "people can read"
+    },
+    {
+     "title": "A business owner",
+     "icon": "user",
+     "at": "give it an owner",
+     "color": "coral"
+    },
+    {
+     "title": "Not the developer",
+     "icon": "code",
+     "at": "Not the developer",
+     "color": "teal",
+     "bad": "Not this person",
+     "bad_at": "the developer"
+    },
+    {
+     "title": "Knows the site",
+     "icon": "map-pin",
+     "at": "Somebody who knows",
+     "color": "purple",
+     "sub": "and what the word means",
+     "sub_at": "the word means"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "What if a value",
+   "text": "Can we use a default?",
+   "text_at": "Cant we",
+   "kicker": "A value is not in the list",
+   "bg": "yellow"
+  },
+  {
+   "type": "lines",
+   "from": "Please don't The error",
+   "icon": "octagon-alert",
+   "lines": [
+    {
+     "text": "Please don't",
+     "at": "Please dont"
+    },
+    {
+     "text": "The error goes away",
+     "at": "The error"
+    },
+    {
+     "text": "The problem moves in",
+     "at": "the problem",
+     "accent": 1
+    }
+   ],
+   "bg": "coral"
+  },
+  {
+   "type": "flow",
+   "from": "A value without a",
+   "title": "Stop the record instead",
+   "nodes": [
+    {
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "label": "No translation",
+     "icon": "circle-x",
+     "at": "A value without",
+     "color": "blue"
+    },
+    {
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "label": "Record stops",
+     "icon": "octagon-alert",
+     "at": "should stop",
+     "color": "coral"
+    },
+    {
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "label": "A clear reason",
+     "icon": "message-circle",
+     "at": "a clear reason",
+     "color": "teal"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "A silent default is",
+   "media": "media/pixabay_3972387.jpg",
+   "lines": [
+    {
+     "text": "A silent default",
+     "at": "A silent"
+    },
+    {
+     "text": "is the hardest error to find",
+     "at": "the hardest error",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now we build the",
+   "title": "Send it twice",
+   "icon": "repeat",
+   "n": 5,
+   "bg": "blue"
+  },
+  {
+   "type": "columns",
+   "from": "And you should be",
+   "cols": [
+    {
+     "title": "Send it",
+     "icon": "upload",
+     "color": "blue"
+    },
+    {
+     "title": "Send it again",
+     "icon": "repeat",
+     "at": "send it twice",
+     "color": "coral"
+    },
+    {
+     "title": "Rehearsals",
+     "icon": "calendar-check",
+     "at": "Rehearsals",
+     "color": "teal",
+     "sub": "mean reruns",
+     "sub_at": "mean reruns"
+    }
+   ]
+  },
+  {
+   "type": "cycle",
+   "from": "Something fails halfway you",
+   "title": "A rehearsal",
+   "items": [
+    {
+     "label": "It fails halfway",
+     "icon": "circle-x",
+     "at": "fails halfway",
+     "color": "blue"
+    },
+    {
+     "label": "Correct it",
+     "icon": "wrench",
+     "at": "you correct it",
+     "color": "coral"
+    },
+    {
+     "label": "Start again",
+     "icon": "play",
+     "at": "you start again",
+     "color": "teal"
+    }
+   ],
+   "bg": "dark",
+   "center": "The load"
+  },
+  {
+   "type": "question",
+   "from": "What happens to the",
+   "text": "And the records already in?",
+   "bg": "sky"
+  },
+  {
+   "type": "code",
+   "from": "With an XML message",
+   "title": "Add or change",
+   "file": "shortened from the article",
+   "code": [
+    {
+     "text": "<SyncMXASSET>",
+     "at": "With an"
+    },
+    {
+     "text": "  <ASSET action=\"AddChange\">",
+     "at": "you can tell",
+     "state": "ok"
+    },
+    {
+     "text": "    <ASSETNUM>PMP-1001</ASSETNUM>",
+     "at": "add or change"
+    }
+   ],
+   "ill": 1,
+   "bg": "dark",
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "If the asset is",
+   "title": "One message, two cases",
+   "nodes": [
+    {
+     "id": "a",
+     "x": 0,
+     "y": 0,
+     "label": "The asset",
+     "icon": "box",
+     "color": "blue",
+     "at": "If the asset"
+    },
+    {
+     "id": "b",
+     "x": 1,
+     "y": -1,
+     "label": "Create it",
+     "icon": "plus",
+     "color": "teal",
+     "sub": "it is new",
+     "at": "create it"
+    },
+    {
+     "id": "c",
+     "x": 1,
+     "y": 1,
+     "label": "Update it",
+     "icon": "refresh-cw",
+     "color": "purple",
+     "sub": "it exists",
+     "at": "update it"
+    },
+    {
+     "id": "d",
+     "x": 2,
+     "y": 0,
+     "label": "Still one pump",
+     "icon": "check",
+     "color": "coral",
+     "at": "still have one"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "a",
+     "to": "c"
+    },
+    {
+     "from": "b",
+     "to": "d"
+    },
+    {
+     "from": "c",
+     "to": "d"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "matrix",
+   "from": "The JSON interface can",
+   "title": "One call, many records",
+   "cols": [
+    "Status"
+   ],
+   "rows": [
+    {
+     "label": "PMP-1001",
+     "cells": [
+      "yes"
+     ],
+     "at": "many records"
+    },
+    {
+     "label": "PMP-1002",
+     "cells": [
+      "yes"
+     ],
+     "at": "in one call"
+    },
+    {
+     "label": "PMP-1003",
+     "cells": [
+      "no"
+     ],
+     "at": "a status for"
+    }
+   ],
+   "code_tag": "Write the answers back into staging",
+   "code_tag_at": "Write those answers",
+   "bg": "sky",
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "steps",
+   "from": "But be careful The",
+   "title": "Before you rely on it",
+   "items": [
+    {
+     "label": "Careful",
+     "icon": "triangle-alert",
+     "at": "be careful",
+     "color": "blue"
+    },
+    {
+     "label": "Example: new records",
+     "icon": "file-code",
+     "at": "The JSON example",
+     "color": "coral"
+    },
+    {
+     "label": "Test a second run",
+     "icon": "repeat",
+     "at": "test a second",
+     "color": "teal"
+    },
+    {
+     "label": "On existing records",
+     "icon": "database",
+     "at": "records that already exist",
+     "color": "purple"
+    },
+    {
+     "label": "Then rely on it",
+     "icon": "check",
+     "at": "before you rely",
+     "color": "blue"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "So which tool do",
+   "title": "Pentaho or SSIS?",
+   "icon": "wrench",
+   "n": 6,
+   "bg": "purple"
+  },
+  {
+   "type": "compare",
+   "from": "Pentaho or SSIS That's",
+   "left": {
+    "title": "Pentaho",
+    "icon": "workflow",
+    "color": "blue",
+    "items": [
+     {
+      "text": "An ETL tool",
+      "at": "Pentaho"
+     }
+    ]
+   },
+   "right": {
+    "title": "SSIS",
+    "icon": "database",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Microsoft's tool",
+      "at": "Microsofts integration tool"
+     },
+     {
+      "text": "for SQL SERVER",
+      "at": "for SQL SERVER"
+     }
+    ],
+    "at": "SSIS"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "lines",
+   "from": "Here's the relaxing part",
+   "icon": "book-open",
+   "lines": [
+    {
+     "text": "The relaxing part",
+     "at": "the relaxing part"
+    },
+    {
+     "text": "The recipe is the same",
+     "at": "The recipe",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "steps",
+   "from": "Read the file and",
+   "title": "The recipe",
+   "items": [
+    {
+     "label": "Read and tidy",
+     "icon": "file-text",
+     "at": "Read the file",
+     "color": "blue"
+    },
+    {
+     "label": "Translate codes",
+     "icon": "shuffle",
+     "at": "Translate the codes",
+     "color": "coral"
+    },
+    {
+     "label": "Check every row",
+     "icon": "clipboard-check",
+     "at": "Check every row",
+     "color": "teal"
+    },
+    {
+     "label": "Build message",
+     "icon": "code",
+     "at": "Build the message",
+     "color": "purple"
+    },
+    {
+     "label": "Send it",
+     "icon": "upload",
+     "at": "Send it",
+     "color": "blue"
+    }
+   ],
+   "code_tag": "Only the names of the pieces change",
+   "code_tag_at": "Only the names",
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "The check matters most",
+   "title": "The check matters most",
+   "nodes": [
+    {
+     "id": "a",
+     "x": 0,
+     "y": 0,
+     "label": "Every row",
+     "icon": "table",
+     "color": "blue",
+     "at": "The check"
+    },
+    {
+     "id": "b",
+     "x": 1,
+     "y": 0,
+     "label": "The check",
+     "icon": "clipboard-check",
+     "color": "purple",
+     "at": "matters most"
+    },
+    {
+     "id": "c",
+     "x": 2,
+     "y": 1,
+     "label": "Bad rows leave",
+     "icon": "circle-x",
+     "color": "coral",
+     "sub": "with a reason",
+     "at": "bad rows leave"
+    },
+    {
+     "id": "d",
+     "x": 2,
+     "y": -1,
+     "label": "Maximo",
+     "icon": "shield-check",
+     "color": "teal",
+     "at": "reach Maximo"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "c"
+    },
+    {
+     "from": "b",
+     "to": "d"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "layers",
+   "from": "In Pentaho you build",
+   "title": "In Pentaho",
+   "items": [
+    {
+     "label": "One flow for locations",
+     "icon": "map-pin",
+     "at": "one flow",
+     "color": "blue"
+    },
+    {
+     "label": "One flow for assets",
+     "icon": "box",
+     "at": "each kind of",
+     "color": "coral"
+    },
+    {
+     "label": "A job runs them in order",
+     "icon": "play",
+     "at": "a job runs",
+     "color": "teal"
+    }
+   ],
+   "bg": "light",
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "With SSIS there's one",
+   "icon": "database",
+   "lines": [
+    {
+     "text": "SSIS: one thing to know",
+     "at": "one thing"
+    },
+    {
+     "text": "No built-in way",
+     "at": "no built in way"
+    },
+    {
+     "text": "to call a web interface",
+     "at": "call a web interface",
+     "accent": 1
+    }
+   ],
+   "bg": "coral"
+  },
+  {
+   "type": "compare",
+   "from": "So you call it",
+   "left": {
+    "title": "A script",
+    "icon": "file-code",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Makes the call",
+      "at": "call it from"
+     }
+    ]
+   },
+   "right": {
+    "title": "SQL SERVER",
+    "icon": "database",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Builds the message",
+      "at": "build the message"
+     },
+     {
+      "text": "Sends it in batches",
+      "at": "in batches"
+     }
+    ],
+    "at": "let SQL SERVER"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "code",
+   "from": "And if you build",
+   "title": "See it before you send it",
+   "file": "a database view, simplified",
+   "code": [
+    {
+     "text": "SELECT message",
+     "at": "build the message"
+    },
+    {
+     "text": "FROM   assets_to_send",
+     "at": "with a view"
+    },
+    {
+     "text": "-- anybody can look",
+     "at": "anybody can see"
+    }
+   ],
+   "note": "Exactly what will be sent",
+   "note_at": "what will be sent",
+   "ill": 1,
+   "bg": "dark",
+   "illustrative": true
+  },
+  {
+   "type": "chapter",
+   "from": "When a record arrives",
+   "title": "Parents first",
+   "icon": "git-branch",
+   "n": 7,
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "Maximo checks what it",
+   "title": "Who has to be there?",
+   "nodes": [
+    {
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "label": "Maximo checks",
+     "icon": "shield-check",
+     "at": "Maximo checks",
+     "color": "blue"
+    },
+    {
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "label": "Parent",
+     "icon": "building-2",
+     "at": "a parent has",
+     "color": "coral",
+     "sub": "already there"
+    },
+    {
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "label": "Child",
+     "icon": "box",
+     "at": "its child",
+     "color": "teal",
+     "sub": "comes after"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "layers",
+   "from": "That means loading in",
+   "title": "Loading in waves",
+   "items": [
+    {
+     "label": "Locations",
+     "icon": "map-pin",
+     "at": "Locations",
+     "color": "blue"
+    },
+    {
+     "label": "Assets",
+     "icon": "box",
+     "at": "assets go early",
+     "color": "coral"
+    },
+    {
+     "label": "Many other records",
+     "icon": "files",
+     "at": "many other records",
+     "color": "teal",
+     "sub": "they point at them"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "The exact order depends",
+   "media": "media/pixabay_8411524.jpg",
+   "lines": [
+    {
+     "text": "The exact order",
+     "at": "The exact order"
+    },
+    {
+     "text": "depends on your scope",
+     "at": "depends on your",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "And use the business",
+   "left": {
+    "title": "Connect with",
+    "icon": "key",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Asset number",
+      "at": "The asset number",
+      "state": "ok"
+     },
+     {
+      "text": "Its site",
+      "at": "with the site",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Never with",
+    "icon": "circle-x",
+    "color": "coral",
+    "items": [
+     {
+      "text": "The internal number",
+      "at": "internal number",
+      "state": "bad"
+     }
+    ],
+    "at": "Never the"
+   },
+   "code_tag": "Maximo makes its own internal number",
+   "code_tag_at": "Maximo makes its",
+   "vs": "vs"
+  },
+  {
+   "type": "flow",
+   "from": "Families of locations need",
+   "title": "A family of locations",
+   "nodes": [
+    {
+     "id": "a",
+     "x": 0,
+     "y": 0,
+     "label": "Building",
+     "icon": "building",
+     "color": "blue",
+     "at": "A building"
+    },
+    {
+     "id": "b",
+     "x": 1,
+     "y": -1,
+     "label": "Floor 1",
+     "icon": "layers",
+     "color": "teal",
+     "at": "has floors"
+    },
+    {
+     "id": "c",
+     "x": 1,
+     "y": 1,
+     "label": "Floor 2",
+     "icon": "layers",
+     "color": "teal",
+     "at": "has floors"
+    },
+    {
+     "id": "d",
+     "x": 2,
+     "y": -1,
+     "label": "Rooms",
+     "icon": "box",
+     "color": "coral",
+     "at": "has rooms"
+    },
+    {
+     "id": "e",
+     "x": 2,
+     "y": 1,
+     "label": "Rooms",
+     "icon": "box",
+     "color": "coral",
+     "at": "has rooms"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "a",
+     "to": "c"
+    },
+    {
+     "from": "b",
+     "to": "d"
+    },
+    {
+     "from": "c",
+     "to": "e"
+    }
+   ],
+   "bg": "light",
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "columns",
+   "from": "You can load each",
+   "cols": [
+    {
+     "title": "One wave per level",
+     "icon": "layers",
+     "color": "blue"
+    },
+    {
+     "title": "Or sort them",
+     "icon": "list-checks",
+     "at": "you can sort",
+     "color": "coral",
+     "sub": "parents first",
+     "sub_at": "parents first"
+    },
+    {
+     "title": "Queue that keeps order",
+     "icon": "route",
+     "at": "use the queue",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Either way look before",
+   "title": "Look before you send",
+   "items": [
+    {
+     "label": "Look first",
+     "icon": "eye",
+     "at": "look before",
+     "color": "blue"
+    },
+    {
+     "label": "Parent there?",
+     "icon": "search",
+     "at": "Is the parent",
+     "color": "coral"
+    },
+    {
+     "label": "If not, hold the child",
+     "icon": "hourglass",
+     "at": "hold the child",
+     "color": "teal"
+    },
+    {
+     "label": "Give a reason",
+     "icon": "message-circle",
+     "at": "with a reason",
+     "color": "purple"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "lines",
+   "from": "Don't let it go",
+   "icon": "octagon-alert",
+   "lines": [
+    {
+     "text": "Do not let it go",
+     "at": "Dont let"
+    },
+    {
+     "text": "and fail in the queue",
+     "at": "fail inside",
+     "accent": 1
+    }
+   ],
+   "bg": "coral"
+  },
+  {
+   "type": "chapter",
+   "from": "And before a large",
+   "title": "Before a large load",
+   "icon": "bell",
+   "n": 8,
+   "bg": "teal"
+  },
+  {
+   "type": "photo",
+   "from": "talk to the people",
+   "media": "media/pixabay_2160321.jpg",
+   "lines": [
+    {
+     "text": "Talk to the people",
+     "at": "talk to"
+    },
+    {
+     "text": "who run the system",
+     "at": "who run",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "It's only data What",
+   "text": "It is only data. What could it disturb?",
+   "bg": "yellow"
+  },
+  {
+   "type": "grid",
+   "from": "A new record can",
+   "title": "A new record can wake",
+   "items": [
+    {
+     "label": "A message out",
+     "icon": "mail",
+     "at": "A message",
+     "color": "blue",
+     "sub": "to another system"
+    },
+    {
+     "label": "An escalation",
+     "icon": "bell",
+     "at": "An escalation",
+     "color": "coral"
+    },
+    {
+     "label": "A workflow",
+     "icon": "workflow",
+     "at": "A workflow",
+     "color": "teal"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "They were all designed",
+   "left": {
+    "title": "Designed for",
+    "icon": "file-text",
+    "color": "blue",
+    "items": [
+     {
+      "text": "One record",
+      "at": "one record"
+     }
+    ]
+   },
+   "right": {
+    "title": "You will send",
+    "icon": "files",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Thousands",
+      "at": "send thousands",
+      "state": "bad"
+     }
+    ],
+    "at": "youre about to"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "columns",
+   "from": "So check together what",
+   "cols": [
+    {
+     "title": "Check together",
+     "icon": "users",
+     "color": "blue"
+    },
+    {
+     "title": "What would react?",
+     "icon": "bell",
+     "at": "would react",
+     "color": "coral"
+    },
+    {
+     "title": "Agree to pause it",
+     "icon": "clock",
+     "at": "agree whether",
+     "color": "teal",
+     "sub": "or not"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "And if order doesn't",
+   "title": "If order does not matter",
+   "nodes": [
+    {
+     "id": "a",
+     "x": 0,
+     "y": 0,
+     "label": "One queue",
+     "icon": "layers",
+     "color": "blue",
+     "at": "if order"
+    },
+    {
+     "id": "b",
+     "x": 1,
+     "y": -1,
+     "label": "Worker 1",
+     "icon": "cog",
+     "color": "teal",
+     "at": "several workers"
+    },
+    {
+     "id": "c",
+     "x": 1,
+     "y": 0,
+     "label": "Worker 2",
+     "icon": "cog",
+     "color": "teal",
+     "at": "workers share"
+    },
+    {
+     "id": "d",
+     "x": 1,
+     "y": 1,
+     "label": "Worker 3",
+     "icon": "cog",
+     "color": "teal",
+     "at": "share the queue"
+    },
+    {
+     "id": "e",
+     "x": 2,
+     "y": 0,
+     "label": "Done in time",
+     "icon": "clock",
+     "color": "coral",
+     "sub": "inside your window",
+     "at": "you finish"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "a",
+     "to": "c"
+    },
+    {
+     "from": "a",
+     "to": "d"
+    },
+    {
+     "from": "b",
+     "to": "e"
+    },
+    {
+     "from": "c",
+     "to": "e"
+    },
+    {
+     "from": "d",
+     "to": "e"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "The load has finished",
+   "title": "Did it work?",
+   "icon": "circle-check",
+   "n": 9,
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "Messages that fail inside",
+   "title": "When Maximo says no",
+   "nodes": [
+    {
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "label": "A message fails",
+     "icon": "circle-x",
+     "at": "Messages that fail",
+     "color": "blue"
+    },
+    {
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "label": "Message Reprocessing",
+     "icon": "monitor",
+     "at": "called Message Reprocessing",
+     "color": "coral"
+    },
+    {
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "label": "Correct it",
+     "icon": "pencil",
+     "at": "correct them",
+     "color": "teal"
+    },
+    {
+     "id": "n3",
+     "x": 3,
+     "y": 0,
+     "label": "Send it again",
+     "icon": "repeat",
+     "at": "send them again",
+     "color": "purple"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "But don't rely on",
+   "media": "media/pixabay_6856557.jpg",
+   "lines": [
+    {
+     "text": "Do not rely",
+     "at": "dont rely"
+    },
+    {
+     "text": "on that screen alone",
+     "at": "that screen alone",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "After each wave ask",
+   "left": {
+    "title": "Maximo",
+    "icon": "shield-check",
+    "color": "blue",
+    "items": [
+     {
+      "text": "The keys you loaded",
+      "at": "the keys that"
+     }
+    ]
+   },
+   "right": {
+    "title": "Staging",
+    "icon": "database",
+    "color": "teal",
+    "items": [
+     {
+      "text": "The keys you sent",
+      "at": "with staging"
+     }
+    ],
+    "at": "compare them"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "lines",
+   "from": "Every row of the",
+   "icon": "table",
+   "lines": [
+    {
+     "text": "Every source row",
+     "at": "Every row"
+    },
+    {
+     "text": "is in one of three places",
+     "at": "one of three",
+     "accent": 1
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "columns",
+   "from": "It's loaded because you",
+   "cols": [
+    {
+     "title": "Loaded",
+     "icon": "circle-check",
+     "color": "teal",
+     "sub": "its key is in Maximo",
+     "sub_at": "its key"
+    },
+    {
+     "title": "Rejected",
+     "icon": "circle-x",
+     "at": "its rejected",
+     "color": "coral",
+     "sub": "in your report",
+     "sub_at": "in your report",
+     "bad": "With a reason",
+     "bad_at": "with a reason"
+    },
+    {
+     "title": "Waiting",
+     "icon": "hourglass",
+     "at": "its waiting",
+     "color": "teal",
+     "sub": "on that screen",
+     "sub_at": "on that screen",
+     "ok": "Until corrected",
+     "ok_at": "somebody corrects it"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Let's use invented numbers",
+   "icon": "table",
+   "lines": [
+    {
+     "text": "Invented numbers",
+     "at": "invented numbers"
+    },
+    {
+     "text": "1,000 rows in the file",
+     "at": "one thousand",
+     "accent": 1
+    }
+   ],
+   "bg": "blue",
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "bars",
+   "from": "Nine hundred and seventy",
+   "title": "Where the rows are",
+   "max": 1000,
+   "items": [
+    {
+     "label": "Loaded",
+     "value": 970,
+     "unit": "",
+     "color": "blue",
+     "at": "Nine hundred"
+    },
+    {
+     "label": "Rejected",
+     "value": 22,
+     "unit": "",
+     "color": "coral",
+     "at": "Twenty two"
+    },
+    {
+     "label": "Waiting",
+     "value": 8,
+     "unit": "",
+     "color": "teal",
+     "at": "Eight are"
+    }
+   ],
+   "code_tag": "970 + 22 + 8 = 1,000",
+   "code_tag_at": "Thats one thousand",
+   "bg": "light",
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "Then the data owner",
+   "media": "media/pixabay_5710164.jpg",
+   "lines": [
+    {
+     "text": "The data owner signs",
+     "at": "the data owner"
+    },
+    {
+     "text": "The load is closed",
+     "at": "the load is",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "If it adds up",
+   "items": [
+    {
+     "value": "999",
+     "unit": "rows",
+     "label": "not closed",
+     "at": "nine hundred and"
+    }
+   ],
+   "bg": "coral",
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "Somewhere there's a pump",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "Somewhere, a pump",
+     "at": "theres a pump"
+    },
+    {
+     "text": "has no home",
+     "at": "with no home",
+     "accent": 1
+    }
+   ],
+   "bg": "dark",
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "chapter",
+   "from": "So which one is",
+   "title": "Which one is best?",
+   "icon": "scale",
+   "n": 10,
+   "bg": "blue"
+  },
+  {
+   "type": "lines",
+   "from": "The one that your",
+   "icon": "users",
+   "lines": [
+    {
+     "text": "The one your team can run",
+     "at": "The one"
+    },
+    {
+     "text": "when you are on holiday",
+     "at": "on holiday",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "columns",
+   "from": "MxLoader suits small changes",
+   "cols": [
+    {
+     "title": "MxLoader",
+     "icon": "file-spreadsheet",
+     "color": "blue",
+     "sub": "small changes by the business",
+     "sub_at": "small changes"
+    },
+    {
+     "title": "Pentaho",
+     "icon": "workflow",
+     "at": "Pentaho suits",
+     "color": "coral",
+     "sub": "mixed platforms, open source",
+     "sub_at": "mixed platforms",
+     "ok": "Runs anywhere",
+     "ok_at": "run anywhere"
+    },
+    {
+     "title": "SSIS",
+     "icon": "database",
+     "at": "SSIS suits",
+     "color": "teal",
+     "sub": "you already run SQL SERVER",
+     "sub_at": "already run"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "And three things stay",
+   "title": "Always the same",
+   "items": [
+    {
+     "label": "Whatever you choose",
+     "icon": "check",
+     "at": "whatever you choose",
+     "color": "blue"
+    },
+    {
+     "label": "The front door",
+     "icon": "shield-check",
+     "at": "the front door",
+     "color": "coral"
+    },
+    {
+     "label": "Words in staging",
+     "icon": "shuffle",
+     "at": "The translations live",
+     "color": "teal"
+    },
+    {
+     "label": "People review them",
+     "icon": "users",
+     "at": "people can review",
+     "color": "purple"
+    },
+    {
+     "label": "Run it again",
+     "icon": "repeat",
+     "at": "run the job",
+     "color": "blue"
+    }
+   ],
+   "code_tag": "As often as the rehearsals need",
+   "code_tag_at": "as often as",
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "Here's one small thing",
+   "title": "One small thing this week",
+   "icon": "calendar-check",
+   "n": 11,
+   "bg": "teal"
+  },
+  {
+   "type": "pitfall",
+   "from": "Take one CSV file",
+   "wrong": "Open it in Excel",
+   "wrong_at": "open it in",
+   "right": "A plain text editor",
+   "right_at": "a plain text"
+  },
+  {
+   "type": "checks",
+   "from": "Count the rows Then",
+   "title": "Look at the file",
+   "items": [
+    {
+     "label": "Count the rows",
+     "icon": "table",
+     "at": "Count the rows"
+    },
+    {
+     "label": "Zeros still there?",
+     "icon": "eye",
+     "at": "Do the codes"
+    },
+    {
+     "label": "Day or month?",
+     "icon": "calendar",
+     "at": "the day from"
+    },
+    {
+     "label": "How many values?",
+     "icon": "columns-3",
+     "at": "in one column"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "question",
+   "from": "Then ask who owns",
+   "text": "Who owns the translation?",
+   "code_tag": "A long silence: your first task",
+   "code_tag_at": "silence means",
+   "bg": "purple"
+  },
+  {
+   "type": "grid",
+   "from": "The article is on",
+   "title": "In the article",
+   "items": [
+    {
+     "label": "SCAITECHS website",
+     "icon": "book-open",
+     "at": "the SCAITECHS website",
+     "color": "blue"
+    },
+    {
+     "label": "Two message examples",
+     "icon": "file-code",
+     "at": "the two message",
+     "color": "coral"
+    },
+    {
+     "label": "Pentaho steps",
+     "icon": "workflow",
+     "at": "for Pentaho",
+     "color": "teal"
+    },
+    {
+     "label": "SSIS steps",
+     "icon": "database",
+     "at": "for SSIS",
+     "color": "purple"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "And our pump The",
+   "title": "And our pump?",
+   "icon": "settings",
+   "n": 12,
+   "bg": "blue"
+  },
+  {
+   "type": "compare",
+   "from": "compared the codes with",
+   "left": {
+    "title": "The file",
+    "icon": "file-spreadsheet",
+    "color": "blue",
+    "items": [
+     {
+      "text": "417",
+      "at": "the codes"
+     }
+    ]
+   },
+   "right": {
+    "title": "Asset register",
+    "icon": "clipboard-list",
+    "color": "coral",
+    "items": [
+     {
+      "text": "417 is not there",
+      "at": "wasnt there",
+      "state": "bad"
+     }
+    ],
+    "at": "the asset register"
+   },
+   "ill": 1,
+   "vs": "vs",
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "So the row stopped",
+   "title": "How the zeros came home",
+   "nodes": [
+    {
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "label": "Stopped in staging",
+     "icon": "database",
+     "at": "the row stopped",
+     "color": "blue",
+     "sub": "with a reason"
+    },
+    {
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "label": "Original file",
+     "icon": "file-text",
+     "at": "the original file",
+     "color": "coral"
+    },
+    {
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "label": "Reading rule fixed",
+     "icon": "wrench",
+     "at": "fixed the reading",
+     "color": "teal"
+    }
+   ],
+   "bg": "light",
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "The zeros came home",
+   "media": "media/pixabay_2616457.jpg",
+   "lines": [
+    {
+     "text": "The zeros came home",
+     "at": "The zeros"
+    },
+    {
+     "text": "The label stays",
+     "at": "nobody had",
+     "accent": 1
+    }
+   ],
+   "ill": 1,
+   "illustrative": true
+  },
+  {
+   "type": "columns",
+   "from": "Thanks for watching",
+   "cols": [
+    {
+     "title": "Thank you",
+     "icon": "play",
+     "color": "blue"
+    },
+    {
+     "title": "Pump and file",
+     "icon": "settings",
+     "at": "The pump",
+     "color": "coral",
+     "sub": "invented"
+    },
+    {
+     "title": "Numbers",
+     "icon": "chart-column",
+     "at": "the numbers",
+     "color": "teal",
+     "sub": "invented"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Check the documentation for",
+   "title": "Before a real load",
+   "items": [
+    {
+     "label": "Read your version",
+     "icon": "book-open",
+     "at": "Check the documentation"
+    },
+    {
+     "label": "Test on a copy",
+     "icon": "files",
+     "at": "test every load"
+    },
+    {
+     "label": "Then run it",
+     "icon": "play",
+     "at": "before you run"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "end",
+   "title": "From CSV to Maximo: Load Data With Pentaho, SSIS and the Integration Framework",
+   "next": "Load Sequence in Maximo: Calculate the Order Instead of Guessing It"
+  }
+ ]
+}
