@@ -1,0 +1,182 @@
+p1s1	Two people walk into the monthly meeting.
+p1s2	Each one has a sheet of paper.
+p1s3	The first sheet says that ninety-four per cent of the jobs were completed on time.
+p1s4	The second one says eighty-nine.
+p1s5	It's the same month.
+p1s6	The same buildings.
+p1s7	The same hundred jobs.
+p1s8	The meeting was planned for one hour, to talk about the service.
+p1s9	After fifty minutes, they're still talking about the paper.
+p1s10	I'm Mei, an AI-generated presenter.
+p1s11	This is general information, not advice, and the sources are in the article.
+p1s12	The meeting and its numbers are invented.
+p1s13	I'll mention MRI Evolution today, so you should know that MRI Software isn't affiliated with SCAITECHS.
+p1s14	By the end, you'll know where those five jobs went.
+p1s15	And you'll know how to build one model, between your maintenance system and your reports, so that "completed on time" means the same thing on every sheet of paper.
+p2s1	When two reports disagree, people look at the chart.
+p2s2	Perhaps the colour's wrong.
+p2s3	Perhaps somebody clicked something.
+p2s4	It's almost never the chart.
+p2s5	The usual cause sits underneath.
+p2s6	Each report reads the tables of the live system directly, with its own filters, and with its own private idea of the word "completed".
+p2s7	Is a job completed when the technician leaves?
+p2s8	When somebody closes it in the office?
+p2s9	Do we count the cancelled ones?
+p2s10	Every person who builds a report answers those questions alone, on a Tuesday, and tells nobody.
+p2s11	So the idea is simple.
+p2s12	The reports stop reading the live tables.
+p2s13	They all read one shared model.
+p2s14	The rules are applied once, before the data gets there.
+p2s15	And every number can be traced back to its record.
+p2s16	This works for any CAFM or asset management system.
+p2s17	IBM Maximo and MRI Evolution are two examples.
+p2s18	The shape of that model has a pretty name.
+p2s19	A star schema.
+p2s20	In the middle, there's a table with what happened.
+p2s21	One job, one row.
+p2s22	That's called a fact table.
+p2s23	Around it, like the points of a star, are the tables that describe it.
+p2s24	Where was it?
+p2s25	Which asset?
+p2s26	What was the status, and the priority?
+p2s27	On which date?
+p2s28	Under which contract?
+p2s29	Those are the dimensions.
+p2s30	[challenger] The live system already has all of that.
+p2s31	[challenger] Why copy it into another shape?
+p2s32	Because the live system was designed for entering work.
+p2s33	It has many tables, many joins, and its history is spread all over the place.
+p2s34	It's a very good kitchen.
+p2s35	But you don't seat your guests between the oven and the sink.
+p2s36	Power BI is designed for the star, and Microsoft's own guidance recommends it.
+p2s37	The data compresses well, and the formulas stay short, because the filters flow in one direction.
+p3s1	Now the first real decision, and it isn't technical.
+p3s2	What does one row mean?
+p3s3	That's called the grain.
+p3s4	You write it down, for each fact table, in one sentence.
+p3s5	In the task table, one row is one job, with the dates when it was reported, when it was due, and when it was completed.
+p3s6	That table tells you whether you were on time.
+p3s7	In the second table, one row is one change of status.
+p3s8	It tells you how long jobs wait.
+p3s9	In the third, one row is one planned visit.
+p3s10	It tells you whether the maintenance that was due was also done.
+p3s11	And in the fourth, one row is one line of cost, linked to its job.
+p3s12	If you can't finish the sentence, stop there.
+p3s13	A table where one row means "well, it depends" will hurt you later.
+p3s14	And give the backlog a table of its own.
+p3s15	Every day, take a photograph of the open jobs, and keep it.
+p3s16	It's much easier than asking every report to calculate what was open last March.
+p3s17	The second decision is about words.
+p3s18	In Maximo, a finished job has one status.
+p3s19	In MRI Evolution, it has another.
+p3s20	The people in the building don't care.
+p3s21	They want to know whether it's finished.
+p3s22	So you make a mapping.
+p3s23	Each word from each system gets one reporting value.
+p3s24	Two systems, one language.
+p4s1	Here are three small rules that save a lot of trouble.
+p4s2	First, the keys.
+p4s3	Give each record a new key, made by the warehouse, so records from two systems can live in one table.
+p4s4	But keep the name of the old system and the old key beside it.
+p4s5	Then anybody can take a strange number, and follow it back to the original job.
+p4s6	Second, the history.
+p4s7	Imagine that a building moves to another contract in January.
+p4s8	What should last year's jobs say?
+p4s9	They should still belong to the old contract.
+p4s10	So for that kind of change, you add a new row, with dates that say when it was valid.
+p4s11	But if somebody only corrects a spelling mistake, write over it.
+p4s12	Nobody needs a history of spelling.
+p4s13	And third, my favourite.
+p4s14	The unknown.
+p4s15	Some jobs have no asset.
+p4s16	Some have a status that nobody has mapped yet.
+p4s17	What happens to them?
+p4s18	[challenger] We leave them out, until somebody fixes the data.
+p4s19	And then the total is too small, and nobody knows why.
+p4s20	The job disappears without a sound.
+p4s21	So give them a place.
+p4s22	It's called "unknown", and it stays in the totals, where everybody can see it.
+p4s23	It's a little embarrassing.
+p4s24	That's the point.
+p4s25	Things that everybody can see get fixed.
+p4s26	And the dates.
+p4s27	A job has at least three.
+p4s28	Reported, due and completed.
+p4s29	They all connect to one date table, but only one of those connections is active.
+p4s30	The others wait until a measure asks for them.
+p4s31	That one table also knows the financial year, the reporting periods of the contract, the first day of the week that you agreed, and the public holidays.
+p5s1	So now we can go back to our two sheets of paper.
+p5s2	A hundred jobs.
+p5s3	Ninety-four, or eighty-nine.
+p5s4	Five jobs had been waiting for somebody to open a locked door.
+p5s5	In the contract of our invented example, that waiting time stops the clock.
+p5s6	The first report took the pause away.
+p5s7	The second one didn't know about the pause.
+p5s8	For the second one, those five jobs were late.
+p5s9	Neither person was careless.
+p5s10	They had two different clocks, and nobody had told them.
+p5s11	So decide it once.
+p5s12	The rules live in one place, between the source and the star.
+p5s13	That place is called staging.
+p5s14	Which statuses count as completed?
+p5s15	Which kinds of work belong to the contract?
+p5s16	And for each job, you do four steps.
+p5s17	Start the clock at the agreed moment.
+p5s18	Take out the agreed pauses, and the hours when nobody works.
+p5s19	Compare the result with the target.
+p5s20	And write a flag on the row.
+p5s21	On time, or not on time.
+p5s22	After that, the measure in Power BI is almost boring.
+p5s23	It counts the flags.
+p5s24	And if somebody doesn't believe it, you open one row, and you look.
+p5s25	[challenger] I can do the pauses in a formula in Power BI.
+p5s26	[challenger] It's quicker.
+p5s27	For that report, yes.
+p5s28	And then somebody does it again in the next report, slightly differently.
+p5s29	That's how we got two sheets of paper.
+p5s30	Build the rules in SQL, in a reporting database.
+p5s31	SQL can be reviewed, it can keep its versions, and other tools can use it too.
+p5s32	Then Power BI only reads tables that are ready.
+p5s33	And one more thing, which isn't software at all.
+p5s34	Write down each measure in plain words.
+p5s35	When does the clock start?
+p5s36	What stops it?
+p5s37	What's excluded?
+p5s38	Then ask the contract team to sign it.
+p5s39	The article calls this a measure catalogue.
+p5s40	A signature today is much cheaper than a debate every month.
+p6s1	Now you have one model, and many readers.
+p6s2	Each customer, and each area team, should see only its own part.
+p6s3	Power BI can do that with row-level security.
+p6s4	You filter by contract, and everybody uses the same model.
+p6s5	But please remember this one.
+p6s6	It works for people who have the Viewer role, or who use an app.
+p6s7	The admins, the members and the contributors of a workspace see every row.
+p6s8	So test it with real accounts for each audience, and don't make somebody a member because it was easier.
+p6s9	And for speed, load the large tables in steps.
+p6s10	The recent periods, not the whole history, every time.
+p6s11	And before anything goes live, compare.
+p6s12	Count the jobs by month, by status and by building.
+p6s13	Do it in the model, and do it directly in the source system.
+p6s14	[challenger] And if we're only three jobs apart?
+p6s15	Then go and find the three jobs.
+p6s16	Publish only when the numbers agree, at that level.
+p6s17	Not "nearly".
+p6s18	A dashboard has one first day, and people remember it.
+p7s1	Here's one small thing to do this week.
+p7s2	Ask three people, separately, what "completed on time" means.
+p7s3	When does the clock start?
+p7s4	What stops it?
+p7s5	Write down the three answers, word for word.
+p7s6	If they're the same, congratulations.
+p7s7	Put it on one page, and get it signed.
+p7s8	If they aren't, don't open Power BI yet.
+p7s9	You've just found the real work.
+p7s10	The article is on the SCAITECHS website, with the star, the four fact tables, the two example measures and the checklist.
+p7s11	And our meeting?
+p7s12	The next month, there was one sheet of paper.
+p7s13	It had one number, and a page behind it that said what the number meant.
+p7s14	They talked about the locked door for ten minutes, and then they gave somebody a key.
+p7s15	Thanks for watching.
+p7s16	The meeting and its numbers were invented, and your own contract decides what counts.
+p7s17	Check the vendors' documentation for the versions that you use.

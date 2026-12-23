@@ -1,0 +1,176 @@
+p1s1	A couple are moving house.
+p1s2	The lorry is outside.
+p1s3	Nearly everything is in it.
+p1s4	There's only the wardrobe left.
+p1s5	It's a beautiful wardrobe.
+p1s6	A carpenter built it for them, inside the bedroom, years ago.
+p1s7	Four people lift it.
+p1s8	They turn it left.
+p1s9	They turn it right.
+p1s10	And then somebody says it, very quietly.
+p1s11	"It was never going to fit through the door, was it?"
+p1s12	I'm Mei, an AI-generated presenter.
+p1s13	This is general information, not advice, and the sources are in the article.
+p1s14	The couple and the wardrobe are invented, and so are the small numbers in my examples.
+p1s15	Many Maximo reports are like that wardrobe.
+p1s16	They look perfect in the room where they were built.
+p1s17	Then one day, you want to upgrade, or you want to move to Power BI, and you find out what they're made of.
+p1s18	So let's look at how to build a report that comes apart, goes through the door, and stands up again on the other side.
+p2s1	Maximo reports run on BIRT.
+p2s2	Inside each report, there's a data set, and in Maximo that data set is a script.
+p2s3	It has two halves.
+p2s4	One half opens the query and runs it.
+p2s5	The other half takes each row, and puts it into the columns of the report.
+p2s6	And with those two halves, people build in two very different ways.
+p2s7	In the first way, there's one complete query.
+p2s8	The joins are in it, the filters are in it, the totals are in it.
+p2s9	The second half of the script does almost nothing.
+p2s10	It only says that this value goes into that column.
+p2s11	In the second way, the logic is everywhere.
+p2s12	A value is calculated in JavaScript, one row at a time.
+p2s13	For each row, there's another small query.
+p2s14	Some values come from Maximo's business objects.
+p2s15	And the text of the query changes each time the report runs.
+p2s16	On the screen, you can't see any difference.
+p2s17	Both reports show the same lines, with the same logo.
+p2s18	But the first one comes apart with a screwdriver.
+p2s19	The second one was built inside the bedroom.
+p2s20	[challenger] Ours work.
+p2s21	[challenger] Why should I care how they're built?
+p2s22	As long as nobody moves, you don't have to.
+p2s23	But Maximo gets upgraded.
+p2s24	Databases change.
+p2s25	And one morning, somebody important says "Power BI".
+p2s26	On that morning, you'll care.
+p3s1	So what do you get, when the whole query is plain SQL?
+p3s2	Four things.
+p3s3	You can test it alone.
+p3s4	You take the query, you run it in any SQL tool, and you compare the result with the report, row by row.
+p3s5	You can upgrade with less worry.
+p3s6	If the script only fills columns, there's very little in it that can break.
+p3s7	The upgrade becomes a test, not an adventure.
+p3s8	You can change the database.
+p3s9	DB2, ORACLE and SQL SERVER have different ways to handle dates, or to join two pieces of text.
+p3s10	In one query, you can see those differences, all in one place.
+p3s11	In JavaScript, they're scattered like socks.
+p3s12	And you can use it again.
+p3s13	The same query can become a view in the database, a data set in Reporting Services, or a source for Power BI.
+p3s14	The article has a short example of this style, for work orders with their locations.
+p3s15	It's an example, provided as it is.
+p3s16	So review it, make a backup, and test it outside production, with the approval of the system owner.
+p3s17	There's one detail in it that's worth knowing.
+p3s18	When somebody filters a list in Maximo and then starts the report, Maximo passes that filter along.
+p3s19	The query adds it to its own conditions.
+p3s20	So the report can respect what the user chose.
+p3s21	Test that part with real filters, because this is where the two pieces have to fit together.
+p3s22	Keep that in mind.
+p3s23	We'll miss it later.
+p4s1	Now, a rule that's easy to remember.
+p4s2	Rules about the data go into the query.
+p4s3	Everything about the appearance stays in the report.
+p4s4	A colour isn't data.
+p4s5	A label isn't data.
+p4s6	If you put them in the SQL, the next tool gets a query with paint on it.
+p4s7	And there are a few habits in Maximo that make a query last longer.
+p4s8	Don't filter on the word that a site uses for its status.
+p4s9	Each site can add a word, or rename one.
+p4s10	Use the internal value underneath, because that one stays the same.
+p4s11	Don't read everything in the work order table.
+p4s12	It also holds tasks, activities and changes.
+p4s13	So say clearly which ones you want.
+p4s14	And when you join an asset or a location, join on the site as well as on the number.
+p4s15	Two sites can have a pump with the same number, and they've never met.
+p4s16	[challenger] And if people work in two languages?
+p4s17	Then decide early whether the report reads the base description or the translation.
+p4s18	It's a small question at the beginning.
+p4s19	At the end, it's a big one.
+p5s1	So you have your clean query, and you take it to Power BI.
+p5s2	Finished?
+p5s3	Not quite.
+p5s4	In the old house, there were things that you never noticed, because they were always there.
+p5s5	The heating.
+p5s6	The light in the hall.
+p5s7	Maximo did three things for BIRT, and Power BI doesn't inherit them.
+p5s8	The first is that filter.
+p5s9	In Maximo, it arrived with the report.
+p5s10	In Power BI, you design it yourself, with slicers, parameters or fixed views.
+p5s11	The second is security, and please take this one seriously.
+p5s12	Maximo decides which sites a person may see.
+p5s13	In Power BI, you have to build that again, with row-level security and a map that says which user belongs to which site.
+p5s14	If you forget, a person can see sites that Maximo would never have shown them.
+p5s15	And they won't complain.
+p5s16	The third is the way to the data.
+p5s17	BIRT reads the live database.
+p5s18	Power BI needs a gateway, or a replica, or extracts.
+p5s19	A gateway lets the Power BI cloud read a database that's on your own site.
+p5s20	And sometimes, there's no direct access at all, for example when somebody else hosts your Maximo Application Suite.
+p5s21	Then you need extracts, through the REST API or another agreed feed.
+p5s22	There's also a change in how you think.
+p5s23	In BIRT, each report usually has its own query.
+p5s24	In Power BI, please don't build forty small models.
+p5s25	Build one that everybody shares.
+p5s26	The facts, such as the work orders and the labour.
+p5s27	The things that describe them, such as assets, locations, sites and dates.
+p5s28	And the measures, each one defined once.
+p5s29	Your clean queries are the quickest road to that model.
+p5s30	Their joins and their filters have already been proved, on your own data.
+p5s31	[challenger] But the old report was live.
+p5s32	[challenger] Will this one be live too?
+p5s33	Usually, it shows the data from the last refresh.
+p5s34	The heavy work happens on a schedule, once, for everybody.
+p5s35	So ask how fresh each subject really has to be, and match the refresh to it.
+p5s36	There's a way to read the source live, called DirectQuery.
+p5s37	Keep it for the few cases that need it.
+p5s38	And load only the history that the model uses.
+p6s1	Now, how do you move forty reports without losing your weekends?
+p6s2	First, count.
+p6s3	Which reports run, who runs them, and how often?
+p6s4	Second, retire the ones that nobody runs.
+p6s5	You don't pay the lorry for things that you're going to throw away.
+p6s6	Third, move the reports with clean SQL.
+p6s7	They're ready.
+p6s8	And fourth, the difficult ones.
+p6s9	The wardrobes.
+p6s10	Here's the important part.
+p6s11	Rewrite the logic in SQL, but do it in BIRT first.
+p6s12	Prove it there.
+p6s13	And only then, move it.
+p6s14	[challenger] That's twice the work.
+p6s15	[challenger] Why not rewrite it directly in Power BI?
+p6s16	Because if the numbers differ, you won't know who did it.
+p6s17	Was it the rewrite, or was it the new model?
+p6s18	In BIRT, you compare the old version with the new version, in the same tool.
+p6s19	When they agree, you move.
+p6s20	After that, if something's different, you know where to look.
+p6s21	And the fifth step is the comparison.
+p6s22	Run the BIRT report and the Power BI page with the same parameters, on the same copy of the database.
+p6s23	Compare the totals, and a sample of the rows.
+p6s24	For each difference, write down the cause.
+p6s25	It sounds dry.
+p6s26	But people accept a new tool much faster when it shows them the numbers that they already know.
+p6s27	And you don't have to move everything.
+p6s28	Work packs, printed forms, a document that starts from one Maximo record.
+p6s29	Those are happy in BIRT, and Maximo Application Suite still includes it.
+p6s30	Power BI is the better home for dashboards, for trends, and for questions that go across several systems.
+p6s31	So leaving a report where it is can be a decision too.
+p6s32	Just make sure that it's a decision.
+p7s1	Here's one small thing to do this week.
+p7s2	Choose one report that many people use.
+p7s3	Open it, and look for logic that isn't in the query.
+p7s4	A calculation in a script.
+p7s5	A small extra query for each row.
+p7s6	A lookup through a business object.
+p7s7	Count what you find.
+p7s8	If it's zero, that report is ready for the lorry.
+p7s9	If it's twelve, you've found a wardrobe.
+p7s10	And it's much better to find it now than on moving day.
+p7s11	The article is on the SCAITECHS website, with the example, the five habits and the order of the move.
+p7s12	And our couple?
+p7s13	They called a carpenter.
+p7s14	He took the wardrobe apart, very carefully, and he put it together again with screws.
+p7s15	It's in the new bedroom now.
+p7s16	It looks exactly the same.
+p7s17	But this time, it can leave whenever it likes.
+p7s18	Thanks for watching.
+p7s19	The couple and the wardrobe were invented.
+p7s20	Review every script before you use it, test outside production, and check who can see what before you share a new report.
