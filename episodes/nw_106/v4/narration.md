@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1506. Estimated runtime at 150 wpm: 10:02 plus a 20 s end card.
+Spoken words: 1528. Estimated runtime at 150 wpm: 10:11 plus a 20 s end card.
 
 ## Part 1 (133 words, about 0.9 min)
 
@@ -40,17 +40,17 @@ It doesn't end when the date in the plan arrives. It ends when it passes a test.
 
 It's the smallest thing that proves that the road goes all the way through. Do it before you spend months on the scenery.
 
-## Part 3 (186 words, about 1.2 min)
+## Part 3 (208 words, about 1.4 min)
 
 ### Give the tool nothing to say
 
 **MARK:** Now, the database. Maximo has a tool that looks for problems in its own structure. It's called Integrity Checker. And most of the preparation has one aim, to give it nothing to report.
 
-So you run it in report mode. You fix things. You run it again. And you go on, until it's bored.
+So you run it in report mode, on a copy of production. You fix things. You run it again. And you go on, until it's bored.
 
-You also apply the configuration changes that are still pending, or you throw them away. And you switch off the custom triggers in the database, and write down each one. That was our red line on Tuesday, by the way. One trigger, that nobody had mentioned.
+You also apply the configuration changes that are still pending, or you throw them away. And you switch off the custom triggers in the database, and write down each one, so that you can decide later whether it comes back or retires. That was our red line on Tuesday, by the way. One trigger, that nobody had mentioned.
 
-Then check where you start. An IBM guide names Maximo 7.6.0.10, or 7.6.1.2 and later. But that guide was written for version 8 of the suite. So for 9.2, confirm your level with IBM's requirements matrix, and check every add-on, too.
+Then check where you start. An IBM guide names Maximo 7.6.0.10, or 7.6.1.2 and later. But that guide was written for version 8 of the suite. So for 9.2, confirm your level with IBM's requirements matrix. Check the version of your database, and every add-on, too.
 
 And before you change anything, measure. How many rows in each table? Which fifty queries are the slowest? How long do the scheduled jobs take? One day, somebody will say that the new system is slower. It would be nice to know whether it's true.
 

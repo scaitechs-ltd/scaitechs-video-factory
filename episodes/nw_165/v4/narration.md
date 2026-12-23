@@ -2,9 +2,9 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1648. Estimated runtime at 150 wpm: 10:59 plus a 20 s end card.
+Spoken words: 1672. Estimated runtime at 150 wpm: 11:09 plus a 20 s end card.
 
-## Part 1 (129 words, about 0.9 min)
+## Part 1 (131 words, about 0.9 min)
 
 ### Hook
 
@@ -12,7 +12,7 @@ Spoken words: 1648. Estimated runtime at 150 wpm: 10:59 plus a 20 s end card.
 
 One of them runs and jumps. The other one goes down the steps. One foot. A long pause. The other foot.
 
-Each of them is quite sure that the other one is mad.
+Each of them is quite sure that the other one is doing it wrong.
 
 **ADA:** I'm Ada, an AI-generated presenter. I don't swim, but I can do the sums.
 
@@ -32,7 +32,7 @@ And the third is in the middle. One or two sites go first, as a real test. Then 
 
 And a step doesn't have to be a site. It can be a contract, or a function, or a group of users. Cut where the two halves share the least. If all your sites use one helpdesk and one store, that cut will hurt.
 
-## Part 3 (417 words, about 2.8 min)
+## Part 3 (440 words, about 2.9 min)
 
 ### The price of the steps
 
@@ -68,7 +68,7 @@ And that's your answer. In this example, if you think there's more than a twenty
 
 **ADA:** No, you can't. So ask each of your leads to write down their own number, with a reason. Not aloud. On paper. If one says five per cent, and another says sixty, don't take the average. Find out what the second one knows. That's what you test next.
 
-And there's a limit to this sum. It assumes that the first two sites find the fault. But some faults only appear when three hundred people work at once. So test at full volume, whichever way you go.
+And there's a limit to this sum. It assumes that the first two sites find the fault. But some faults only appear when three hundred people work at once. So test at full volume, whichever way you go. And it only counts money. If a fault could hurt somebody, that's not a question for a sum. It's for a competent person.
 
 ## Part 4 (180 words, about 1.2 min)
 
@@ -88,7 +88,7 @@ The most important rule is the first one. Never let two systems change the same 
 
 So on the day of every move, a competent person should confirm that each task that's due sits in one system. And only in one.
 
-## Part 5 (307 words, about 2.0 min)
+## Part 5 (306 words, about 2.0 min)
 
 ### The way back
 
@@ -98,7 +98,7 @@ With twenty sites, ten changes a day and three days of freeze, that's six hundre
 
 And you need a way back. Agree three things, in writing. When is the last safe moment to turn round? What does it cost? And who decides, including the name of the person who decides when the first one is asleep?
 
-After five days, twenty sites have created a thousand changes in the new system. Two sites have created a hundred. One of those you can type in again. The other one, you'll have to live with.
+After five days, twenty sites have created a thousand changes in the new system. Two sites have created a hundred. The hundred, you can type in again. The thousand, you'll probably have to live with.
 
 ### Not the easy one
 

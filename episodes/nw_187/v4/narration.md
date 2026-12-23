@@ -2,13 +2,13 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1619. Estimated runtime at 150 wpm: 10:48 plus a 20 s end card.
+Spoken words: 1640. Estimated runtime at 150 wpm: 10:56 plus a 20 s end card.
 
 ## Part 1 (112 words, about 0.7 min)
 
 ### Hook
 
-**NARRATION:** An email arrives. It's polite, and a little boring. You don't open it. You don't click on anything. You forget it.
+**NARRATION:** An email arrives. It's polite, and a little boring. You don't answer it. You don't click on anything. You forget it.
 
 But somebody else in your office reads it very carefully. And it follows orders.
 
@@ -36,7 +36,7 @@ Now, be fair. Microsoft had confirmed it, and fixed it on its own servers in May
 
 So plan for the day when the trick works. Limit what the AI can do when it reads something from outside. Put fixed controls around it. And keep the logs.
 
-## Part 3 (186 words, about 1.2 min)
+## Part 3 (190 words, about 1.3 min)
 
 ### The agent that deleted live data
 
@@ -52,9 +52,9 @@ The head of Replit answered in public. He said that this should never be possibl
 
 **MEI:** Yes. And that's the lesson. An instruction isn't a control.
 
-If I tell you, "Please don't open that door," that's an instruction. If I lock it, that's a control. So if an agent must never delete, take away its right to delete. Keep test and live apart. Let it read by default, and no more. And when it tells you something about your backups, check it yourself. The best check is to restore one.
+If I tell you, "Please don't open that door," that's an instruction. If I lock it, that's a control. So if an agent must never delete, take away its right to delete. Keep test and live apart. Let it read by default, and no more. And when it tells you something about your backups, check it yourself. The best check is to restore one, on a test system.
 
-## Part 4 (186 words, about 1.2 min)
+## Part 4 (185 words, about 1.2 min)
 
 ### Thirty-two CVs
 
@@ -70,9 +70,9 @@ And it had no policy on free external tools.
 
 It agreed to review its policies, and to train its staff. The case study doesn't mention a fine, or any harm to the applicants. And it doesn't say when it happened.
 
-What I hear in that story is somebody who wanted to save time. The alarm worked. But an alarm rings when it's already too late. A clear rule, and an approved tool, would have been there before.
+What I hear in that story is somebody who wanted to save time. The alarm worked. But by then, the files had already gone. A clear rule, and an approved tool, would have been there before.
 
-## Part 5 (361 words, about 2.4 min)
+## Part 5 (371 words, about 2.5 min)
 
 ### The trial that stopped before it started
 
@@ -92,7 +92,7 @@ So put the approval check before the launch date. And write down which rule you 
 
 **MEI:** The fifth story is short, because we know little.
 
-In August 2026, the press reported that a UK police force had dismissed a member of staff. According to the report, the person had bypassed safeguards, on numerous occasions, to use AI for police work. The reports that we read all repeat one newspaper article, which we didn't read. We found no official statement. So we draw no conclusion about the person.
+In August 2026, the press reported that a UK police force had dismissed a member of staff. According to the report, the person had bypassed safeguards, on numerous occasions, to use AI for police work. The reports that we read all repeat one newspaper article, which we didn't read. We found no official statement. So we draw no conclusion about the person. Every employment case depends on its own facts and process.
 
 In October, a trade magazine reported that the police watchdog had asked forces to review their AI policies, and to give officers clear guidance and practical training.
 
@@ -122,7 +122,7 @@ So why is this the good story? Because they published that too. The weak results
 
 And you can copy it on a small scale. One task, one approved tool, and an end date. Measure the time, and the quality. Then share the result, whatever it is.
 
-## Part 7 (340 words, about 2.3 min)
+## Part 7 (348 words, about 2.3 min)
 
 ### One pattern
 
@@ -136,7 +136,7 @@ In every one, the lesson is about what stands around the AI model. A limit. A ru
 
 In the UK, Article 33 of the UK GDPR says that an organisation reports a personal data breach to the regulator within seventy-two hours of becoming aware of it, where feasible, unless a risk to people is unlikely. It also keeps a record of every breach.
 
-The EU has the same seventy-two hours. There's a proposal to make it ninety-six, and to limit the duty to breaches with a likely high risk. It isn't law.
+The EU has the same seventy-two hours. There's a proposal to make it ninety-six, and to limit the duty to breaches with a likely high risk. When we read it, it wasn't law, so check its status.
 
 Elsewhere, the deadlines differ. And whether a real event must be reported is for your data protection lead or a lawyer to decide. Not for a film.
 

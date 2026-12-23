@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1541. Estimated runtime at 150 wpm: 10:16 plus a 20 s end card.
+Spoken words: 1552. Estimated runtime at 150 wpm: 10:21 plus a 20 s end card.
 
 ## Part 1 (121 words, about 0.8 min)
 
@@ -10,7 +10,7 @@ Spoken words: 1541. Estimated runtime at 150 wpm: 10:16 plus a 20 s end card.
 
 **NARRATION:** Two people stand in a corridor, each with a coffee.
 
-"By the way," says the project manager, "may we use AI for the meeting notes?"
+"By the way," says the project manager, "may we use AI for the training notes?"
 
 "Sure," says the client. "Why not?" And the lift doors close.
 
@@ -126,7 +126,7 @@ Have you? A yes to one task isn't a yes to everything. If the task changes, or t
 
 Our project manager went back to his desk with his yes. And he did one small thing. He sent one line by email, on the same day.
 
-"Thank you. I understood that we may use the tool for the meeting notes, without client data. Please correct me if that's wrong."
+"Thank you. I understood that we may use the tool for the training notes, without client data. Please correct me if that's wrong."
 
 Nobody answered. Nobody corrected him. He forgot about it.
 
@@ -146,15 +146,15 @@ That's what I like about that little line. It wasn't there to win an argument. I
 
 So your small message isn't a nuisance. It may be the first line of the rule that everybody's waiting for.
 
-## Part 7 (277 words, about 1.8 min)
+## Part 7 (288 words, about 1.9 min)
 
 ### What the law says
 
 **MEI:** A short look at the law, as we read it on the twenty-third of December 2026.
 
-In the United Kingdom, the data protection regulator publishes guidance on AI and personal data. Some uses need a formal assessment of the impact on data protection. Your data protection lead can tell you which.
+In the United Kingdom, the ICO, which is the data protection regulator, publishes guidance on AI and personal data. Some uses need a formal assessment of the impact on data protection. Your data protection lead can tell you which.
 
-In the European Union, Article 4 of the AI Act asks organisations to support AI knowledge among their staff. And in Germany and France, the representatives of the staff may need to be involved before a new tool starts.
+In the European Union, Article 4 of the AI Act, in its new text of July 2026, asks organisations to support AI knowledge among their staff. And in Germany and France, the representatives of the staff may need to be involved before a new tool starts.
 
 In the rest of the world, the rules differ, by country and sometimes by state. So an international company often needs one basic rule, and some local additions.
 

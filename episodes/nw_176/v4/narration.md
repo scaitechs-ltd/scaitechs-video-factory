@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1569. Estimated runtime at 150 wpm: 10:28 plus a 20 s end card.
+Spoken words: 1589. Estimated runtime at 150 wpm: 10:36 plus a 20 s end card.
 
 ## Part 1 (162 words, about 1.1 min)
 
@@ -52,7 +52,7 @@ But her earlier study, from 1996, in hospitals, had a surprise. The units with b
 
 One explanation is that their staff reported more. It was a small study, with only eight units, so read it with care. But remember it, when somebody proudly shows you a chart with zero reports. Zero can mean that nothing went wrong. It can also mean that nobody feels able to say so.
 
-## Part 3 (218 words, about 1.5 min)
+## Part 3 (219 words, about 1.5 min)
 
 ### No blame isn't no responsibility
 
@@ -64,7 +64,7 @@ For an IT team, we made a simple version, with three groups. It isn't a legal te
 
 The first is an honest mistake. Somebody followed the rule, and missed something. Thank them, support them, and repair the process.
 
-The second is a risky habit. Somebody took a shortcut, and it felt normal, because the others take it, too. So talk, and coach. And ask why the shortcut exists. Usually, there's a hole in the fence.
+The second is a risky habit. Somebody took a shortcut, and it felt normal, because the others take it, too. So talk, and coach. And ask why the shortcut exists. There may be a hole in the fence.
 
 And the third is a deliberate act. Somebody knew the rule, and broke it. Hear the person first. Then use a fair, formal process, with HR.
 
@@ -132,7 +132,7 @@ And then his colleagues gave him small bonuses, and there was applause at a comp
 
 The same book describes the blameless review. The team writes down what happened, its effect, its causes and the next actions. It assumes that people meant well, and acted on what they knew. But it still ends with actions. So somebody has to own each one.
 
-## Part 6 (161 words, about 1.1 min)
+## Part 6 (180 words, about 1.2 min)
 
 ### The clock and the law
 
@@ -140,7 +140,7 @@ The same book describes the blameless review. The team writes down what happened
 
 The European Union has the same limit of seventy-two hours. There's a proposal to change it to ninety-six, for high-risk breaches only. It's a proposal, not law.
 
-The European AI Act also has an article on serious incidents with high-risk AI, reported by the providers. How it works before the main high-risk rules begin isn't confirmed, and our reading may be wrong. So check it carefully, and check each country.
+Article 73 of the European AI Act covers serious incidents with high-risk AI, reported by the providers. Its general start date was the second of August 2026. But the main high-risk rules have moved to December 2027 and August 2028. How Article 73 works before then isn't confirmed, and our reading may be wrong. So check it carefully, and check each country.
 
 In a real case, the data protection lead or a lawyer decides. But they can only decide about something that they've heard about. And that brings us back to the person who speaks.
 

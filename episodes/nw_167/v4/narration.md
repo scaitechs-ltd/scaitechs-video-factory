@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1601. Estimated runtime at 150 wpm: 10:40 plus a 20 s end card.
+Spoken words: 1605. Estimated runtime at 150 wpm: 10:42 plus a 20 s end card.
 
 ## Part 1 (126 words, about 0.8 min)
 
@@ -44,7 +44,7 @@ In Great Britain, the Health and Safety Executive publishes guidance on maintain
 
 And begin with the actions that you can reverse. If you stop a server and you were wrong, you can usually start it again quickly. If you delete a backup and you were wrong, you can't bring it back. You just have a very quiet meeting.
 
-## Part 3 (246 words, about 1.6 min)
+## Part 3 (250 words, about 1.7 min)
 
 ### A week has one hundred and sixty-eight hours
 
@@ -52,7 +52,7 @@ And begin with the actions that you can reverse. If you stop a server and you we
 
 A week has one hundred and sixty-eight hours. Your testers need the system for twelve hours a day, on five days. That's sixty. For the other one hundred and eight hours, it costs money and helps nobody. That's sixty-four percent of the week.
 
-So give each test system four things. An owner, a purpose, a timetable and an end date. If nobody can tell you the purpose, it can go.
+So give each test system four things. An owner, a purpose, a timetable and an end date. If it has no purpose, it can go, once its owner has approved that.
 
 **CHALLENGER:** What if somebody wants to test on a Saturday?
 

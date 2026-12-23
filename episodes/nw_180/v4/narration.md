@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1631. Estimated runtime at 150 wpm: 10:52 plus a 20 s end card.
+Spoken words: 1642. Estimated runtime at 150 wpm: 10:57 plus a 20 s end card.
 
 ## Part 1 (132 words, about 0.9 min)
 
@@ -94,7 +94,7 @@ First, the junior tries, and writes down a guess. Even a bad one. Then he asks t
 
 That's the step that matters. You can copy an answer without understanding it. It's very hard to explain it without understanding it. The hole appears exactly where the sentence stops.
 
-And last, the senior adds what the AI can't know. The history. The risk. The reason why we do it in this strange way here. And then you do it again, with the next real task.
+And last, the senior adds what the AI doesn't know. The history. The risk. The reason why we do it in this strange way here. And then you do it again, with the next real task.
 
 ### What a lead can do
 
@@ -134,7 +134,7 @@ One week, the AI had suggested a restart. It was a perfectly possible fix. But t
 
 The senior knew. She explained the import. And the junior wrote a short note, so now the whole team knows.
 
-## Part 6 (295 words, about 2.0 min)
+## Part 6 (306 words, about 2.0 min)
 
 ### If you're the junior
 
@@ -152,7 +152,7 @@ If worry about work stays with you, speak to somebody you trust. The NHS has a p
 
 In England, the apprenticeship guidance of August 2026 puts off-the-job training inside normal working hours. Mentoring counts only if it teaches new skills for the apprenticeship. The other UK nations have their own schemes.
 
-Under the Employment Rights Act 1996, in England, Wales and Scotland, employees with twenty-six weeks of service may ask for time to train, if the organisation has at least two hundred and fifty people. The time is usually unpaid. Northern Ireland has to be checked separately. And the Health and Safety Executive says that new or inexperienced workers may need more supervision.
+Under the Employment Rights Act 1996, in England, Wales and Scotland, employees with twenty-six weeks of service may ask for time to train, if the organisation has at least two hundred and fifty people. The time is usually unpaid. Northern Ireland has to be checked separately. And the Health and Safety Executive says that new or inexperienced workers may need more supervision. Its counterpart in Northern Ireland advises close supervision for young workers.
 
 In the European Union, Article 4 of the AI Act asks organisations that provide or use AI systems to support the AI knowledge of their staff. It was amended in July 2026, it's in force, and it sets no fixed level.
 

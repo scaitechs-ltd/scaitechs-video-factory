@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1586. Estimated runtime at 150 wpm: 10:34 plus a 20 s end card.
+Spoken words: 1597. Estimated runtime at 150 wpm: 10:39 plus a 20 s end card.
 
 ## Part 1 (169 words, about 1.1 min)
 
@@ -78,7 +78,7 @@ A tool answers the question that you typed. A person may notice that it was the 
 
 The test is simple. Ask a junior, "Who's your person?" If you get a name, and there's a fixed time in both calendars, the promise is kept.
 
-## Part 4 (252 words, about 1.7 min)
+## Part 4 (263 words, about 1.8 min)
 
 ### The Friday script
 
@@ -92,7 +92,7 @@ Three words. The next mistake was reported three days late.
 
 The team had learned something. Speaking early is dangerous.
 
-To his credit, the manager repaired it. He apologised in the same chat, where everybody could see it. He thanked her. And he added a test step for everyone.
+To his credit, the manager repaired it. He apologised in the same chat, where everybody could see it. He thanked her. And he added a test step for everyone. A script that changes data should run on a copy first.
 
 **CHALLENGER:** So nobody's responsible for anything?
 

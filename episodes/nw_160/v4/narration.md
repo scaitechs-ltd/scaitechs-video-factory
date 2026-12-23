@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1616. Estimated runtime at 150 wpm: 10:46 plus a 20 s end card.
+Spoken words: 1622. Estimated runtime at 150 wpm: 10:49 plus a 20 s end card.
 
 ## Part 1 (141 words, about 0.9 min)
 
@@ -80,13 +80,13 @@ This is European Union law, for customers in the Union. Customers in the United 
 
 And wherever you are, the practical work is the same. A known format, a tested export, a clear price, and enough time.
 
-## Part 5 (232 words, about 1.5 min)
+## Part 5 (238 words, about 1.6 min)
 
 ### Two ways to leave
 
 **ADA:** Let's put some numbers on it. Two invented teams leave the same system. Both have four integrations, and both pay nine hundred pounds a day for help.
 
-The first team never prepared. Fifteen days to get the data out. Twelve days to connect the attachments to their records. Forty days to rebuild the integrations. Ten days to find out how the whole thing was configured. And four months with both systems running.
+The first team never prepared. Fifteen days to get the data out. Twelve days to connect the attachments to their records. Forty days to rebuild the integrations. Ten days to find out how the whole thing was configured. And four months with both systems running, at three thousand pounds a month.
 
 That's eighty-one thousand, three hundred pounds.
 

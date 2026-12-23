@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1571. Estimated runtime at 150 wpm: 10:28 plus a 20 s end card.
+Spoken words: 1603. Estimated runtime at 150 wpm: 10:41 plus a 20 s end card.
 
 ## Part 1 (153 words, about 1.0 min)
 
@@ -34,7 +34,7 @@ Now, which of the two matters more? People look at the job plans, because they'r
 
 **MARK:** So take them out of Maximo in pieces. The heading, the steps, the labour, the materials, the tools, the safety links. Then check that each piece still knows which plan it belongs to. A safety note that has lost its plan isn't very safe.
 
-## Part 3 (276 words, about 1.8 min)
+## Part 3 (287 words, about 1.9 min)
 
 ### Two hundred ways to change a filter
 
@@ -42,7 +42,7 @@ Now, which of the two matters more? People look at the job plans, because they'r
 
 If you bring them all, you'll look after all of them, for years. And your compliance report will have eleven names for one job.
 
-So before you map anything, reduce. Take only the current revision of each plan. Clean the text, so that a capital letter or an extra space doesn't look like a difference. Then make a kind of fingerprint, from the steps, the labour and the frequency. And group the ones that match, or nearly match.
+So before you map anything, reduce. Take only the current revision of each plan, and send the older ones to the archive, with their history. Clean the text, so that a capital letter or an extra space doesn't look like a difference. Then make a kind of fingerprint, from the steps, the labour and the frequency. And group the ones that match, or nearly match.
 
 A computer is very good at that part. Then it has to stop.
 
@@ -106,7 +106,7 @@ Safety notes, above all. Don't carry an old list of hazards into a new system be
 
 And if a visit is every six weeks because it's always been every six weeks, ask the library, or the manufacturer.
 
-## Part 6 (265 words, about 1.8 min)
+## Part 6 (278 words, about 1.9 min)
 
 ### The date that you shouldn't copy
 
@@ -114,7 +114,7 @@ And if a visit is every six weeks because it's always been every six weeks, ask 
 
 **MARK:** You could. But it belongs to Maximo's way of counting. Some calendars count from the planned date. Others count from the day when the work was really finished. And some of them sleep in the winter.
 
-So don't copy the answer. Copy the last completed visit, and let the new system's rules give you the next one.
+So don't copy the answer. Take the last completed visit, and the way that this calendar counts, and calculate the next one in the new system.
 
 First, check that every frequency exists over there. Evolution added daily frequencies for planned maintenance in a 6.3 release. So it depends on your version. If it can't hold a season, you could make a separate schedule for the active months. And if a visit depends on a meter, and the new system can't do that in the same way, you agree on a fixed period, or you keep the meter in another tool, or somebody plans it by hand for a while.
 
@@ -122,7 +122,7 @@ First, check that every frequency exists over there. Evolution added daily frequ
 
 **MARK:** Then the order. And the order is everything.
 
-Stop Maximo from making new planned jobs. Take out the last completed visits. Calculate the next dates. And load the schedules asleep. Inactive. They're in the new system, but they don't do anything yet.
+Stop Maximo from making new planned jobs, at a moment that you've agreed with operations. Take out the last completed visits. Calculate the next dates. And load the schedules asleep. Inactive. They're in the new system, but they don't do anything yet.
 
 Now compare. How many visits were planned for each month in the old system? And how many in the new one?
 
@@ -132,7 +132,7 @@ If they agree, wake them up. If they don't, let them sleep, and find out why. It
 
 **MARK:** Then it won't take long to find them. And you'd like to know which few.
 
-## Part 7 (195 words, about 1.3 min)
+## Part 7 (203 words, about 1.4 min)
 
 ### Read two of them
 
@@ -140,7 +140,7 @@ If they agree, wake them up. If they don't, let them sleep, and find out why. It
 
 Find two job plans that look like twins. Every system has some. Print them, and give them to a person who really does that work. Ask for one thing. "Show me the difference."
 
-If they say that there isn't one, you can probably lose a plan. If they go quiet, and put a finger on one line, you've just understood why the computer mustn't decide.
+If they say that there isn't one, you may have found a real duplicate, and your technical owner can confirm it. If they go quiet, and put a finger on one line, you've just understood why the computer mustn't decide.
 
 ### Close
 

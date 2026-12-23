@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1505. Estimated runtime at 150 wpm: 10:02 plus a 20 s end card.
+Spoken words: 1532. Estimated runtime at 150 wpm: 10:13 plus a 20 s end card.
 
 ## Part 1 (130 words, about 0.9 min)
 
@@ -110,7 +110,7 @@ One more thing. A call isn't easy for everybody. A colleague may be deaf, or may
 
 That's the step that we skip. Then talk, and share the screen if it helps. And then write the result in the ticket, so that everybody can find it.
 
-## Part 6 (273 words, about 1.8 min)
+## Part 6 (298 words, about 2.0 min)
 
 ### The ticket that travelled for nine days
 
@@ -128,13 +128,13 @@ So they wrote the definition in the ticket. And the next person didn't have to a
 
 ### What the law and the guidance say
 
-**ADA:** A few signposts on the law. In the United Kingdom, employers must assess the risk of stress at work, and act on it. In Great Britain, the Health and Safety Executive says that this covers people who work at home, equally. It advises regular contact, with the team and one to one. Northern Ireland has its own regulations and its own regulator. And Acas suggests that you agree how and when you communicate, and that you leave gaps between online meetings.
+**ADA:** A few signposts on the law. In the United Kingdom, employers must assess the risk of stress at work, and act on it. In Great Britain, the Health and Safety Executive says that this covers people who work at home, equally. It advises regular contact, with the team and one to one. Northern Ireland has its own regulations and its own regulator. And Acas, in guidance updated in May 2025, suggests that you agree how and when you communicate, and that you leave gaps between online meetings.
 
-In the European Union, employers assess the risks to health and safety at work. That's in force. A right to disconnect is only proposed. The Commission presented it on the fifteenth of December 2026, and Parliament and Council will now discuss it.
+In the European Union, the framework directive on health and safety is in force, and employers assess the risks at work. A right to disconnect is only proposed. Workers could decline work messages outside working hours. The Commission presented it on the fifteenth of December 2026, as part of the Quality Jobs Act, and Parliament and Council will now discuss it.
 
 Other countries have other rules. For your own case, ask somebody competent, or a lawyer.
 
-## Part 7 (158 words, about 1.1 min)
+## Part 7 (160 words, about 1.1 min)
 
 ### One question this week
 
@@ -150,7 +150,7 @@ The aim isn't to type less. It's to notice when a person needs a voice, and when
 
 And our two desks? The next morning, there's another question. One message. Two messages. Three.
 
-Then a chair turns around. "Which report?" he asks. She points at the screen.
+Then he gets up, and walks over. "Which report?" he asks. She points at the screen.
 
 "Ah," he says. "That one."
 

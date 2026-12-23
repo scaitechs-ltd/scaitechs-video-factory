@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1636. Estimated runtime at 150 wpm: 10:54 plus a 20 s end card.
+Spoken words: 1641. Estimated runtime at 150 wpm: 10:56 plus a 20 s end card.
 
 ## Part 1 (136 words, about 0.9 min)
 
@@ -38,7 +38,7 @@ Those points come from our reviews of IBM's pages. They showed the AI service in
 
 ### Choose a job where mistakes are cheap
 
-**ADA:** So what should the AI do first? Look for a job where a person can check the answer in seconds, and where a mistake doesn't hurt anybody.
+**ADA:** So what should the AI do first? Look for a job where a person can check the answer in seconds, and where a mistake does little harm.
 
 Sorting requests from a fixed list is a good one. Finding duplicates is another. You look at two requests side by side, and you know.
 
@@ -50,7 +50,7 @@ And a forecast for next month? You may not need a language model at all. Take th
 
 **ADA:** Because one day, that priority will be about safety. The AI doesn't change a status. It doesn't touch a safety priority, a permit, an isolation or a legal date. A competent person decides those. And it's not enough to tell the AI politely. The AI step never writes to those fields, so a wrong answer can't change them by itself.
 
-## Part 4 (291 words, about 1.9 min)
+## Part 4 (293 words, about 2.0 min)
 
 ### A sticky note, not a signature
 
@@ -70,7 +70,7 @@ That one choice gives you three gifts. You can see later who decided what. You c
 
 What I like about it is its bad moods. If the answer isn't on the list, it throws it away. If the service doesn't reply, it tries again later, and after three tries it stops. And it never runs while a user is saving. If the AI is down, the request simply waits for a person, exactly as it does today.
 
-But do the time sum. One bad call can take about eleven seconds. Two hundred bad calls in a row, and that's about thirty-seven minutes of a machine staring at a wall. So limit the batch, and stop the job when several calls fail together.
+But do the time sum. One bad call can take about eleven seconds, or more. Two hundred bad calls in a row, and that's about thirty-seven minutes of a machine staring at a wall. So limit the batch, and stop the job when several calls fail together.
 
 And results never go into Maximo tables through SQL. They go through the proper interfaces.
 
@@ -98,7 +98,7 @@ So they removed the default. And now, every week, a supervisor checks fifty rand
 
 Decide your switch-off rule now, while you're calm. For example, if fewer than eighty-five per cent of the answers are right in two weekly checks, you stop it. People can still sort requests by hand. They've had years of practice.
 
-## Part 6 (444 words, about 3.0 min)
+## Part 6 (447 words, about 3.0 min)
 
 ### The lady at the back
 
@@ -126,7 +126,7 @@ It pays back in year five. And by then, Maximo 7.6 may be gone.
 
 In the United Kingdom, the Information Commissioner's Office publishes guidance on AI and data protection. The Data Use and Access Act 2025 changed parts of the law, including automated decisions. So read the current version.
 
-In the European Union, there's the AI Act. A second regulation changed it, and that has been in force since 27 July 2026. So older summaries may show old dates. Its transparency duties, in Article 50, apply from 2 August 2026. The high-risk uses listed in Annex Three come on 2 December 2027. Whether your tool belongs to one of those groups is a question for a lawyer, not for a film. If your AI touches safety, or the evaluation of workers, ask that question early. The article has the other dates.
+In the European Union, there's the AI Act. A second regulation changed it, and that has been in force since 27 July 2026. So older summaries may show old dates. Its transparency duties, in Article 50, apply from 2 August 2026. The rules for the high-risk uses listed in Annex Three apply from 2 December 2027. Whether your tool belongs to one of those groups is a question for a lawyer, not for a film. If your AI touches safety, or the evaluation of workers, ask that question early. The article has the other dates.
 
 **CHALLENGER:** So which AI service may we send our requests to?
 

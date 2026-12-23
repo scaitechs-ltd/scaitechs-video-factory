@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1485. Estimated runtime at 150 wpm: 9:54 plus a 20 s end card.
+Spoken words: 1519. Estimated runtime at 150 wpm: 10:08 plus a 20 s end card.
 
 ## Part 1 (139 words, about 0.9 min)
 
@@ -68,7 +68,7 @@ So write the new procedure, and rehearse it. The first stuck message always arri
 
 And in every copy of production, switch off outbound sending. Do it first, before any scheduled job starts.
 
-## Part 4 (252 words, about 1.7 min)
+## Part 4 (286 words, about 1.9 min)
 
 ### A key for every caller
 
@@ -80,7 +80,7 @@ In 7.6, many of them used a Maximo user name and a password. IBM's guide lists t
 
 **MARK:** You can also have one front door key for the whole street. It's very convenient, until somebody loses it.
 
-One caller, one user, one key. If a partner has a problem, you cancel that key, and all the others keep working. And decide now who creates the keys, how often they change, and how you tell a partner. Practise it once before go-live.
+One caller, one user, one key. And the key lives in a secret store, not in a script or a shared document. If a partner has a problem, you cancel that key, and all the others keep working. And decide now who creates the keys, how often they change, and how you tell a partner. Practise it once before go-live.
 
 There's one more point to confirm. No public statement was found on whether basic authentication for integrations is off by default in Manage 9.2. So check the 9.2 documentation, and test each caller early.
 
@@ -90,7 +90,7 @@ There's one more point to confirm. No public statement was found on whether basi
 
 The third is remote Java calls. Those callers move to the REST interface.
 
-The fourth is Maximo Archiving. So agree what you keep and what you delete, and do it before the upgrade. It also makes the database conversion shorter.
+The fourth is Maximo Archiving. So agree what you keep and what you delete, and do it before the upgrade. Deleting is final, so try it on a copy first, and have a backup that you can restore. It also makes the database conversion shorter.
 
 And the fifth is changing the brand of your database during the upgrade. If you want that, make it a separate project, before or after.
 

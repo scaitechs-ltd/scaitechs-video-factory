@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1564. Estimated runtime at 150 wpm: 10:26 plus a 20 s end card.
+Spoken words: 1588. Estimated runtime at 150 wpm: 10:35 plus a 20 s end card.
 
 ## Part 1 (139 words, about 0.9 min)
 
@@ -68,7 +68,7 @@ The overall score is seventy-eight point seven. And that's red. It's the scoreca
 
 **ADA:** The point isn't today's number. The point is that in three months, you can do it again, and see whether it moved.
 
-## Part 4 (178 words, about 1.2 min)
+## Part 4 (202 words, about 1.3 min)
 
 ### Clean it where people can see it
 
@@ -78,7 +78,7 @@ You could take the data out of Maximo, and clean it on the way across, in a clev
 
 So this team does the repairs in the old system, in Maximo 7.6, before the extract. Everybody can see each change, and approve it. The people who know the buildings can say, "No, that boiler moved to the sports hall."
 
-An asset without a location gets the right place, or it's retired. For duplicates, there's a written rule about which record survives. And the assets without a class are sorted in bulk, by looking for words in the description. And after that, a person reviews them.
+An asset without a location gets the right place, or it's retired. For duplicates, there's a written rule about which record survives. And the assets without a class are sorted in bulk, by looking for words in the description. And after that, a person reviews them. If you change data in bulk like that, try it on a copy first, and have a backup that you know you can restore.
 
 You need that person. A computer reads "pump room door", and thinks that it's a pump.
 

@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1487. Estimated runtime at 150 wpm: 9:55 plus a 20 s end card.
+Spoken words: 1486. Estimated runtime at 150 wpm: 9:54 plus a 20 s end card.
 
 ## Part 1 (122 words, about 0.8 min)
 
@@ -24,7 +24,7 @@ Nobody had told him the rules. So was he allowed to press that key?
 
 Give me ten minutes, and you'll be able to answer that kind of question in two.
 
-## Part 2 (213 words, about 1.4 min)
+## Part 2 (212 words, about 1.4 min)
 
 ### You're not the only one guessing
 
@@ -34,7 +34,7 @@ Deloitte asked workers in the UK, in 2026. Among the people who use generative A
 
 And you might think, "Ah, the young ones." No. In another study, reported in May 2026, sixty-five per cent of the decision-makers used AI tools without approval. Among the other employees, it was thirty-one per cent.
 
-So the people who should write the rule are about twice as likely to be using a tool without approval.
+So the people who make the decisions are about twice as likely to be using a tool without approval.
 
 I don't tell you this to make you feel better. Well, a little. I tell you because it changes the question. People aren't bad. They've been left alone, with a tool that's very easy to use, and a question that nobody has answered.
 

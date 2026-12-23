@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1554. Estimated runtime at 150 wpm: 10:22 plus a 20 s end card.
+Spoken words: 1561. Estimated runtime at 150 wpm: 10:24 plus a 20 s end card.
 
 ## Part 1 (151 words, about 1.0 min)
 
@@ -140,7 +140,7 @@ In our story, the team lead now reads every decision back to the specialist befo
 
 One more thing comes before all that. Tell everybody before a tool records or summarises a meeting. And use only a tool that your company has approved.
 
-## Part 6 (193 words, about 1.3 min)
+## Part 6 (200 words, about 1.3 min)
 
 ### What the rules say
 
@@ -150,7 +150,7 @@ In the United Kingdom, the data protection regulator answers a question about AI
 
 In the European Union, Article 50 of the AI Act has applied since the second of August 2026. People must be told when they deal directly with an AI system, unless it's obvious. Deepfakes need a notice. So does AI text that's published on matters of public interest, unless a person has reviewed it and somebody takes editorial responsibility.
 
-Systems that were already on the market had until the second of December 2026 to add marks that a machine can read.
+And for systems that were on the market before that August date, the providers had until the second of December 2026 to add marks that a machine can read.
 
 **CHALLENGER:** And my internal emails?
 

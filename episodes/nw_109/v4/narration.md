@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1610. Estimated runtime at 150 wpm: 10:44 plus a 20 s end card.
+Spoken words: 1623. Estimated runtime at 150 wpm: 10:49 plus a 20 s end card.
 
 ## Part 1 (128 words, about 0.9 min)
 
@@ -112,7 +112,7 @@ It sounds obvious. But there's always somebody with a budget and a date. So say 
 
 And keep the evidence next to the archive. Not in somebody's mailbox. We've seen what happens with Peter.
 
-## Part 6 (298 words, about 2.0 min)
+## Part 6 (311 words, about 2.1 min)
 
 ### The walk to the switch
 
@@ -122,9 +122,9 @@ First, the reports. Some people still open an old report, on the last Friday of 
 
 Then the legal side. Every kind of record has a retention period that somebody has agreed to. And if a record is on hold because of a case, that hold moves with it. How long you must keep something, and what may be deleted, is a question for your records manager and your lawyer. Not for a film.
 
-Then check the attachments. Not only that they were copied. Open some, from the archive, and look.
+Then check the attachments. Were they copied? Do the checksums match? And then open some, from the archive, and look.
 
-Then one final backup. Encrypted, with instructions for how to restore it. Write those instructions for somebody who's never seen Maximo 7.6. Because by then, that's who it will be.
+Then one final backup. Keep it for as long as your retention policy says. Encrypted, with instructions for how to restore it. Write those instructions for somebody who's never seen Maximo 7.6. Because by then, that's who it will be.
 
 ### Really off
 

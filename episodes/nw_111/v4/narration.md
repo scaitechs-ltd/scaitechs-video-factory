@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1501. Estimated runtime at 150 wpm: 10:00 plus a 20 s end card.
+Spoken words: 1506. Estimated runtime at 150 wpm: 10:02 plus a 20 s end card.
 
 ## Part 1 (136 words, about 0.9 min)
 
@@ -46,7 +46,7 @@ Inside Manage, the old Go To menu now lives behind the icon with three lines, on
 
 And if people get lost, the Help menu has guided tours. They used to be called "Take a tour". Now it's "Show me how".
 
-## Part 3 (241 words, about 1.6 min)
+## Part 3 (246 words, about 1.6 min)
 
 ### Three places for one administrator
 
@@ -68,7 +68,7 @@ From version 9.1, a new person is created in suite administration, under Securit
 
 **MARK:** Now a warning. Security groups exist in two places. The suite has groups that work across its applications. But the permissions for applications, sites and data are still in the groups inside Manage.
 
-If your groups come from a company directory, map them before the first synchronisation. And agree in writing which list is the master. With two masters, somebody gets access that nobody approved.
+If your groups come from a company directory, map them to the groups in Manage before the first synchronisation. And agree in writing which list is the master. With two masters, somebody gets access that nobody approved.
 
 There's a change between versions, too. In 9.1, user records are copied between Manage and the suite. In 9.2, the agents that did the copying are removed, and the users are in the Manage database only. The user pages from IBM that the article lists still describe 9.1. So on 9.2, test this one yourself.
 

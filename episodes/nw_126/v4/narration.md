@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1630. Estimated runtime at 150 wpm: 10:52 plus a 20 s end card.
+Spoken words: 1639. Estimated runtime at 150 wpm: 10:56 plus a 20 s end card.
 
 ## Part 1 (132 words, about 0.9 min)
 
@@ -104,7 +104,7 @@ So copy the files to managed storage. Then build an index. Which record owns thi
 
 And check it in both directions. Every line in the index has a file. And every file has a line. Then let people open them only through the viewer, with access by role, and a log of every visit.
 
-## Part 6 (403 words, about 2.7 min)
+## Part 6 (412 words, about 2.7 min)
 
 ### Three duties that stay
 
@@ -118,7 +118,7 @@ And the third is retention. The storage limitation principle in UK GDPR says tha
 
 **CHALLENGER:** Can't we just keep all of it, in case?
 
-**MARK:** "Just in case" isn't a reason. What applies to your own records is for your data protection lead, and your lawyers. But you can make their work easier. If your files are divided by category and by year, then deleting means removing some files. In a database, you remove the rows, and then wait for the old backups to expire. And at the very end, the last backups go too, and you keep a record of what was destroyed.
+**MARK:** "Just in case" isn't a reason. What applies to your own records is for your data protection lead, and your lawyers. But you can make their work easier. If your files are divided by category and by year, then deleting means removing some files. In a database, you remove the rows, and then wait for the old backups to expire. And at the very end, the last backups go too, in a way that nobody can read them again. And you keep a record of what was destroyed.
 
 ### Six gates before the switch
 

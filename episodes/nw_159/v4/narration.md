@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1651. Estimated runtime at 150 wpm: 11:00 plus a 20 s end card.
+Spoken words: 1653. Estimated runtime at 150 wpm: 11:01 plus a 20 s end card.
 
 ## Part 1 (121 words, about 0.8 min)
 
@@ -90,7 +90,7 @@ And finally, it says that the caller's text is only data. Because sooner or late
 
 One more detail. The AI never sees the call number. Your own code keeps it, and joins it to the answer. So the AI can't mix up two calls.
 
-## Part 5 (347 words, about 2.3 min)
+## Part 5 (349 words, about 2.3 min)
 
 ### Why seven out of ten?
 
@@ -104,7 +104,7 @@ But ten emergencies are too few to prove anything. Collect at least fifty from y
 
 **CHALLENGER:** And if it finds all fifty, can it decide alone?
 
-**ADA:** No. Even then, it could still miss about six in a hundred. There's a rule of thumb for that. Divide three by the number of tests.
+**ADA:** No. Even then, it could still miss up to about six in a hundred. There's a rule of thumb for that. Divide three by the number of tests.
 
 So there's no test result that lets you take the person away from an emergency. None.
 

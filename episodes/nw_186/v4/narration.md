@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1650. Estimated runtime at 150 wpm: 11:00 plus a 20 s end card.
+Spoken words: 1667. Estimated runtime at 150 wpm: 11:07 plus a 20 s end card.
 
 ## Part 1 (138 words, about 0.9 min)
 
@@ -38,7 +38,7 @@ They all apply together. And the strictest one decides. So a company can forbid 
 
 **MEI:** Silence isn't permission. If nobody has given you a rule, ask, and keep the answer.
 
-## Part 3 (372 words, about 2.5 min)
+## Part 3 (385 words, about 2.6 min)
 
 ### The UK has no AI Act
 
@@ -56,7 +56,7 @@ They weren't IT people, and other courts may see the details differently. But th
 
 ### A person who only clicks
 
-**MEI:** And then there are decisions about people. In December 2026, the Information Commissioner's Office published its final guidance on important decisions that are made only by a system. In hiring, for example. It describes four protections. You get information. You can give your view. A human can step in. And you can challenge the result.
+**MEI:** And then there are decisions about people. New UK rules on automated decisions have been in force since February 2026. In December 2026, the Information Commissioner's Office published its final guidance on important decisions that are made only by a system. In hiring, for example. It describes four protections. You get information. You can give your view. A human can step in. And you can challenge the result.
 
 **CHALLENGER:** We've got a human. He clicks "approve".
 
@@ -64,7 +64,7 @@ They weren't IT people, and other courts may see the details differently. But th
 
 Two things in the UK aren't finished. The government has proposed to remove the copyright protection for some works that a computer makes without a human author. Work that a person makes with the help of AI would stay protected. It's only proposed, and the Act hasn't changed. And a cyber security bill was agreed by both Houses in December 2026. It would bring many managed IT service providers under security rules. On the eighteenth, Royal Assent was still in progress, so check it.
 
-## Part 4 (357 words, about 2.4 min)
+## Part 4 (361 words, about 2.4 min)
 
 ### Europe, in stages
 
@@ -92,7 +92,7 @@ In France, the staff committee is often consulted before new technology arrives.
 
 In Germany, the works council has strong rights when technology can monitor the staff.
 
-And Spain has had a bill in Congress since June 2026. We found no sign that it's law yet.
+And Spain has had a bill in Congress since June 2026. We found no sign that it's law yet, so check its status.
 
 ## Part 5 (319 words, about 2.1 min)
 

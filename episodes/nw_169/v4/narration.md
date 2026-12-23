@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1543. Estimated runtime at 150 wpm: 10:17 plus a 20 s end card.
+Spoken words: 1554. Estimated runtime at 150 wpm: 10:22 plus a 20 s end card.
 
 ## Part 1 (136 words, about 0.9 min)
 
@@ -38,13 +38,13 @@ There's also a peer-reviewed study with seven hundred and ninety-one professiona
 
 **ADA:** That's not what it says. It was one day, at one company, mostly with people who didn't know each other. It can't tell you what happens to a team after a year.
 
-## Part 3 (273 words, about 1.8 min)
+## Part 3 (284 words, about 1.9 min)
 
 ### The answer that nobody else sees
 
 **ADA:** Now the other side. Think of the last time that you found a solution online. Somebody had asked your question in public, years ago, and somebody had answered. You never met either of them.
 
-A study from 2024 looked at Stack Overflow, where programmers help each other in public. Six months after ChatGPT arrived, there were an estimated twenty-five percent fewer posts than expected. The comparison was with similar sites, where ChatGPT was less available or less useful. The average quality, measured by votes, didn't clearly change.
+A study from 2024 looked at Stack Overflow, where programmers help each other in public. Six months after ChatGPT arrived, there were an estimated twenty-five percent fewer posts than expected. The comparison was with similar sites, where ChatGPT was less available or less useful. The average quality, measured by votes, didn't clearly change. The study can't tell us what teams do inside a company.
 
 A public answer helps the next person. A private chat usually doesn't.
 

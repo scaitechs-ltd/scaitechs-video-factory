@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1491. Estimated runtime at 150 wpm: 9:56 plus a 20 s end card.
+Spoken words: 1492. Estimated runtime at 150 wpm: 9:57 plus a 20 s end card.
 
 ## Part 1 (132 words, about 0.9 min)
 
@@ -22,7 +22,7 @@ This is general information, not advice, and the sources are in the article. The
 
 What do those two words cover? And how do you deliver good work, on time, without breaking them?
 
-## Part 2 (179 words, about 1.2 min)
+## Part 2 (177 words, about 1.2 min)
 
 ### Whose rule is it?
 
@@ -38,7 +38,7 @@ Then the hidden ones. A lot of software now has AI built in. The office programs
 
 Then the tool on your own computer. Does the ban cover that as well?
 
-Then learning. May somebody use AI to learn a general skill, in general, away from the project?
+Then learning. May somebody use AI to learn a general skill, away from the project?
 
 Then the documents. Is it only about the product, or also about the notes and the plans?
 
@@ -168,7 +168,7 @@ In the rest of the world, the contract usually names the law that applies. Read 
 
 What your own contract means is a question for a lawyer.
 
-## Part 7 (161 words, about 1.1 min)
+## Part 7 (164 words, about 1.1 min)
 
 ### One email this week
 
@@ -180,7 +180,7 @@ Then keep the answer with the project documents. And make sure that your subcont
 
 **MEI:** The article is on the SCAITECHS website, with the six questions, and the message for a small test.
 
-And our five people, who all nodded? They sent the email. The answer came back the same afternoon, with six short lines. The editor had to be switched off. The old templates were welcome.
+And our five people, who all nodded? They sent the email. The answer came back the same afternoon, with six short lines. The AI in the editor had to be switched off. The old templates were welcome.
 
 They read it again, all five of them. And this time, before anybody nodded, one of them said, "Wait. Let me tell you what I think it means."
 

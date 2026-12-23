@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1632. Estimated runtime at 150 wpm: 10:53 plus a 20 s end card.
+Spoken words: 1653. Estimated runtime at 150 wpm: 11:01 plus a 20 s end card.
 
 ## Part 1 (143 words, about 1.0 min)
 
@@ -84,7 +84,7 @@ So before the router creates a ticket, it asks a question. Is there already an o
 
 One fault, one ticket. And then somebody adds the calendar.
 
-## Part 5 (375 words, about 2.5 min)
+## Part 5 (396 words, about 2.6 min)
 
 ### Let the machine read first
 
@@ -106,13 +106,13 @@ And be careful with what you feed it. The code, the workflow, the step, the mess
 
 Some things may run on their own. Trying again after a temporary failure, for example, with a limit. Or a short list of corrections, that somebody approved and tested beforehand. And each of them must be safe to do twice. If you press the button for the lift twice, you still get one lift. That's the idea.
 
-Some things need a person with a name. Anything with money or contracts. Anything that changes many rows. And every idea that comes from the AI.
+Some things need a person with a name. Any change to the data that isn't on that short list. Anything with money or contracts. Anything that changes many rows. And every idea that comes from the AI.
 
 And some things are never automatic. The dead letters, the queued messages, the configuration, and the structure of the database.
 
 **CHALLENGER:** And if an approved repair goes wrong?
 
-**ADA:** Then you'll be glad of the boring parts. A limit on the number of rows. A practice mode. A copy of each row, before anything changes. A record of who approved it. And one switch that stops everything. One. Everybody should know where it is.
+**ADA:** Then you'll be glad of the boring parts. A limit on the number of rows. A practice mode. A login that can run those repairs and nothing else. A copy of each row, before anything changes. A record of who approved it. And one switch that stops everything. One. Everybody should know where it is.
 
 ### A repair that's too busy
 

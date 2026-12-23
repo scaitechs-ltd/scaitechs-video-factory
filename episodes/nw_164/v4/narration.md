@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1573. Estimated runtime at 150 wpm: 10:29 plus a 20 s end card.
+Spoken words: 1586. Estimated runtime at 150 wpm: 10:34 plus a 20 s end card.
 
 ## Part 1 (122 words, about 0.8 min)
 
@@ -20,7 +20,7 @@ This is general information, not advice, and the sources are in the article. Geo
 
 Nobody did anything wrong here. People leave, people change jobs, and a project adds fifty users for a test. And nobody removes them, because nothing breaks when they stay. So today, once a year, we go and look for George.
 
-## Part 2 (268 words, about 1.8 min)
+## Part 2 (270 words, about 1.8 min)
 
 ### Two lists
 
@@ -40,7 +40,7 @@ The third is people who only open reports. Maybe a scheduled report or a dashboa
 
 The fourth is the test environment. It's often a full copy of production, with all the users. Ask whether they count.
 
-The fifth is the short peak, when you've bought capacity for a few hours a week.
+The fifth is the short peak, when you've bought capacity that you need for only a few hours.
 
 And the sixth is the shared account. Four people, one name, one password.
 
@@ -144,13 +144,13 @@ When HR records that somebody leaves, the account should close on the same day. 
 
 There are other signs too. The list grows, but the company doesn't. One account works day and night, so it's either shared, or it's a machine. And nobody can tell you the renewal date. Then the supplier will choose the moment, and they'll choose well.
 
-## Part 7 (144 words, about 1.0 min)
+## Part 7 (155 words, about 1.0 min)
 
 ### This week
 
-**ADA:** So, your small job for this week. Find out whether your system records logins. If it doesn't, ask your administrator to switch it on. You can't look back at what nobody wrote down.
+**ADA:** So, your small job for this week. Find out whether your system records logins. If it doesn't, speak to your data protection lead, and ask your administrator to switch it on. You can't look back at what nobody wrote down.
 
-And if it does, look for just one name. The first person you remember who left. See if they're still there.
+And if it does, look for just one name. The first person you remember who left. Ask your administrator whether that account is still open.
 
 ### Close
 

@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1506. Estimated runtime at 150 wpm: 10:02 plus a 20 s end card.
+Spoken words: 1540. Estimated runtime at 150 wpm: 10:16 plus a 20 s end card.
 
 ## Part 1 (145 words, about 1.0 min)
 
@@ -118,7 +118,7 @@ And be fair, in both directions. To people who can't travel, and to people who a
 
 So if you like to write late, schedule the message for the morning. And for urgent faults, use a clear on-call list.
 
-## Part 6 (196 words, about 1.3 min)
+## Part 6 (230 words, about 1.5 min)
 
 ### When somebody tells you
 
@@ -128,9 +128,9 @@ In the UK and Ireland, Samaritans answer at any hour, free, on 116 123. If someb
 
 ### What the law says
 
-**ADA:** Now the law, very briefly. In England, Wales and Scotland, employees have a right to ask for flexible working, from their first day. It's a right to ask. An employer can refuse, for certain business reasons. Under the Employment Rights Act 2025, a refusal in Great Britain will have to be reasonable, and the government plans that for autumn 2027. In Northern Ireland, the official guide says after twenty-six weeks, but it was last updated in 2019, so check it.
+**ADA:** Now the law, very briefly, as we read it on the twenty-third of December 2026. In England, Wales and Scotland, employees have a right to ask for flexible working, from their first day. It's a right to ask. An employer can refuse, for certain business reasons. Under the Employment Rights Act 2025, a refusal in Great Britain will have to be reasonable, and the government plans that for autumn 2027. In Northern Ireland, the official guide says after twenty-six weeks, but it was last updated in 2019, so check it. And the Health and Safety Executive says that the duty to protect workers from stress covers people who work at home, too.
 
-We found no specific right to disconnect in UK law. In the European Union, thirteen member states have rules, and in December 2026, the Commission proposed one. That's only a proposal. For your own case, ask HR or a lawyer.
+We found no specific right to disconnect in UK law. In the European Union, thirteen member states have rules, and in December 2026, the Commission proposed such a right. That's only a proposal. For your own case, ask HR or a lawyer.
 
 ## Part 7 (149 words, about 1.0 min)
 

@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1421. Estimated runtime at 150 wpm: 9:28 plus a 20 s end card.
+Spoken words: 1429. Estimated runtime at 150 wpm: 9:32 plus a 20 s end card.
 
 ## Part 1 (136 words, about 0.9 min)
 
@@ -108,7 +108,7 @@ The tickets stayed the same. The week didn't.
 
 And another invented team has a nice habit. After each big release, they have a call for fifteen minutes. No tickets, no slides, and nobody has to speak. They say thank you, by name, and they say for what. Not "great job, team". "Thank you for staying with that import until it worked."
 
-## Part 6 (219 words, about 1.5 min)
+## Part 6 (227 words, about 1.5 min)
 
 ### What the law says, and what it doesn't yet
 
@@ -122,7 +122,7 @@ If you have a question about your own case, ask a lawyer.
 
 **ADA:** And one thing that I want to say slowly. Feeling lonely is common. You can ask for help early. You don't have to be in a crisis.
 
-In the UK, Samaritans listen at any hour, free, on 116 123. For urgent help, call 111, and choose the mental health option. In Northern Ireland, there's Lifeline. In Italy, Telefono Amico listens every day. Spain and France have free lines, day and night. All the numbers are in the article.
+In the UK, Samaritans listen at any hour, free, on 116 123. For urgent help, call 111, and choose the mental health option. In Northern Ireland, there's Lifeline. In Italy, Telefono Amico listens every day. Spain and France have free suicide prevention lines, day and night, and families can call them too. All the numbers are in the article.
 
 If somebody is in immediate danger, call 999 in the UK, or 112 in the European Union.
 

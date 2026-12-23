@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1560. Estimated runtime at 150 wpm: 10:24 plus a 20 s end card.
+Spoken words: 1582. Estimated runtime at 150 wpm: 10:33 plus a 20 s end card.
 
 ## Part 1 (163 words, about 1.1 min)
 
@@ -94,7 +94,7 @@ So she wrote again. She got the same article. And then a third time. The same ar
 
 So they added a simple rule. The second contact goes to a person. An analyst phoned her, and found a wrong site setting, in ten minutes. And on the same day, they checked the other tablets.
 
-## Part 5 (299 words, about 2.0 min)
+## Part 5 (321 words, about 2.1 min)
 
 ### Count what's solved
 
@@ -118,7 +118,7 @@ Show them separately for the AI and for the humans, because a good average can h
 
 **ADA:** And please think of the team. When AI takes the easy questions, the difficult ones may be what's left for people. All day. That isn't confirmed, and it may be wrong. So check it carefully in your own team, and ask your staff.
 
-If it does, mix the work, and keep some easy requests for people. Give more time for the hard cases. Let the agents stop a bad AI answer. And after a difficult call, a break, and a colleague.
+If it does, mix the work, and keep some easy requests for people. Give more time for the hard cases. Let the agents stop a bad AI answer. And after a difficult call, a break, and a colleague. If work stress stays with somebody, the NHS has a page with places to find help. The link is in the article.
 
 ## Part 6 (298 words, about 2.0 min)
 
