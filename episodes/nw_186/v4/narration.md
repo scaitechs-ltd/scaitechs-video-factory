@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1667. Estimated runtime at 150 wpm: 11:07 plus a 20 s end card.
+Spoken words: 1675. Estimated runtime at 150 wpm: 11:10 plus a 20 s end card.
 
 ## Part 1 (138 words, about 0.9 min)
 
@@ -64,13 +64,13 @@ They weren't IT people, and other courts may see the details differently. But th
 
 Two things in the UK aren't finished. The government has proposed to remove the copyright protection for some works that a computer makes without a human author. Work that a person makes with the help of AI would stay protected. It's only proposed, and the Act hasn't changed. And a cyber security bill was agreed by both Houses in December 2026. It would bring many managed IT service providers under security rules. On the eighteenth, Royal Assent was still in progress, so check it.
 
-## Part 4 (361 words, about 2.4 min)
+## Part 4 (369 words, about 2.5 min)
 
 ### Europe, in stages
 
 **MEI:** Now we cross the Channel. The European Union does have an AI Act. It arrives in stages, and it was changed in July 2026. So many older articles on the internet still show the old dates. If you remember one thing from this stop, remember that.
 
-What applies already? The banned practices, since February 2025. Article 4, about AI knowledge. Organisations that provide or use AI take measures to support what their staff know about it. The new text doesn't ask them to guarantee a level for each person. And since August 2026, transparency, for example for chatbots, and for some content made by AI.
+What applies already? The first banned practices, since February 2025, and a newer ban since December 2026. Article 4, about AI knowledge. Organisations that provide or use AI take measures to support what their staff know about it. The new text doesn't ask them to guarantee a level for each person. And since August 2026, transparency, for example for chatbots, and for some content made by AI.
 
 What's still to come? The big date for employers is the second of December 2027. That's when most duties start for high-risk uses. Tools that select candidates, share out tasks, or judge performance.
 
@@ -92,7 +92,7 @@ In France, the staff committee is often consulted before new technology arrives.
 
 In Germany, the works council has strong rights when technology can monitor the staff.
 
-And Spain has had a bill in Congress since June 2026. We found no sign that it's law yet, so check its status.
+And Spain has had a bill in parliament since June 2026. We found no sign that it's law yet, so check its status.
 
 ## Part 5 (319 words, about 2.1 min)
 
