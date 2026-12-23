@@ -1,9 +1,9 @@
 """Independent Gemini review of the finished reels in review/ (picture and sound). One request for each film; waits and tries again on 429, 500, 503.
 review/run.txt: the films to review, one line. Result: review/<KEY>.json"""
 import base64, datetime, json, os, re, time, urllib.error, urllib.request
-KEY = os.environ["GEMINI_API_KEY"]; MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
+KEY = os.environ["GEMINI_API_KEY"]; MODELS = os.environ.get("MODELS", "gemini-flash-latest,gemini-flash-lite-latest").split(",")
 PROMPT = """You are the independent peer reviewer of a finished vertical reel (YouTube Shorts, LinkedIn, Instagram) by SCAITECHS LTD, series "People First in IT", for IT staff in the UK. Be strict and honest. Watch every second and LISTEN to the voice with full attention. It is a small copy (540x960) of the final film, with music and effects. The voice is AI-generated and labelled; this is allowed. The article itself is not part of this review.
-First do this: write down word for word what you HEAR (do not copy the script), and five moments that prove you watched and listened, each with time, what is on screen, and what is said.
+First do this: write down word for word only what the VOICE SAYS (do not copy the script or text that is only on screen; list a word under "pronunciation" only if it is spoken, with the true time), and five moments that prove you watched and listened, each with time, what is on screen, and what is said.
 Then check:
 1. Pronunciation: SCAITECHS must sound like "sky tecks". Numbers, years, "AI", "UK" and, if they are spoken, "Acas", "APA", "ONS". Say how each one sounds and at what time.
 2. Voice: natural, warm and calm? Clicks, cut words, wrong stress, robotic or too cheerful parts? Is the music too loud under the voice?
