@@ -76,8 +76,9 @@ def mix(name):
     ts=lambda t:'%02d:%02d:%02d,%03d'%(t//3600,t//60%60,t%60,round(t%1*1000)%1000); o=[];n=0
     for a,b,x in d['caps']:             # subtitles: at most about 84 characters each
         x=x.replace('Sky Tecks','SCAITECHS').replace('CAF-M','CAFM'); W_=x.split(); g_=[[]]
-        for q in W_:
-            if len(' '.join(g_[-1]+[q]))>84: g_.append([])
+        lim=84 if len(x)<=84 else len(x)/(-(-len(x)//84))
+        for q in W_:                    # even pieces, no single word left alone
+            if g_[-1] and len(' '.join(g_[-1]))+len(q)/2>lim and len(g_)<-(-len(x)//84): g_.append([])
             g_[-1].append(q)
         L=len(x);p=0
         for z in g_:

@@ -4,6 +4,22 @@ from xml.sax.saxutils import escape
 VOICE,RATE='en-GB-OliviaNeural','-5%'
 END='General information only, not professional advice.'
 R={
+'L01':['200 messages today. How many conversations?',
+ 'Imagine a support analyst on a normal Tuesday. Chats, tickets, alerts, and two calls with the camera off.',
+ 'In the evening, somebody asks: who did you talk to today? She has to think about it.',
+ 'Connected is not the same as close. A person can have 200 messages, and still feel lonely.',
+ 'In the UK, about one adult in sixteen felt lonely often or always, in April 2026.',
+ 'Are the tools to blame? The research points both ways: they can help, and they can hurt.',
+ 'So start small. This week, contact one colleague who has been quiet, with no task attached.',
+ END+' The article, with places to find help, is on the SCAITECHS website.'],
+'L03':['When did you last ask a colleague, not the AI?',
+ 'The AI answers in seconds, and nobody is interrupted. That is a real gain.',
+ 'But a colleague may know the history of your system. Two people learn, and you have a short talk.',
+ 'In an invented example, one developer solved an import error with AI, and told nobody. The next day, a second developer lost three hours on the same error.',
+ 'The research is mixed. In one study, frequent AI use was linked to loneliness, but that is not proof of a cause.',
+ 'So use both. Ask the tool, check the answer, then talk to a person.',
+ 'This week, take one AI answer to a colleague, and ask: what did I miss?',
+ END+' The article, with places to find help, is on the SCAITECHS website.'],
 'L12':['Ten promises. Which one is the hardest?',
  'About the work: a person answers for every AI result, we check it, and we say when AI helped.',
  'About each other: we ask before we struggle alone, juniors get a person, we do not blame the first person who reports a mistake, and we talk when it is difficult.',

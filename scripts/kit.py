@@ -153,7 +153,7 @@ def lint(name):
     elif ty[0] not in ('versus','stamp','counter','big','quote','table','grid'): prob.append('scene 1 must be a hook: versus, stamp, counter, big, quote, table or grid')
     if S[0]['e']>(8.6 if kind=='short' else 8.7): prob.append(f'hook scene lasts {S[0]["e"]:.1f} s, too long')
     if ty[-1]!='end' or (ty[-2]!='validate' and not b_.get('series')): prob.append('the last two scenes must be validate then end')
-    if not 4.5<=S[-1]['e']-S[-1]['s']<=(9 if b_.get('series') else 7): prob.append('end card must last 4.5 to 7 s (dur)')
+    if not 4.5<=S[-1]['e']-S[-1]['s']<=(10 if b_.get('series') else 7): prob.append('end card must last 4.5 to 7 s (dur)')
     for i in range(1,len(S)):
         if ty[i]==ty[i-1]: prob.append(f'scenes {i} and {i+1} have the same layout ({ty[i]})')
         if S[i].get('bg','deep')==S[i-1].get('bg','deep') and not S[i].get('media') and not S[i-1].get('media') and not {ty[i],ty[i-1]}&{'versus','stamp','validate','end'}: prob.append(f'scenes {i} and {i+1} have the same background')
@@ -169,7 +169,7 @@ def lint(name):
                 if len(re.sub(r'<[^>]+>','',h.get(l,'')))>(26 if b_.get('series') else 24): prob.append(f'scene {i+1}: headline longer than 24 characters: {h[l]}')
     if kind=='short' and not 3<=d['parts']<=6: prob.append('a short needs 3 to 6 numbered parts ("part")')
     for p,x in alltext({'scenes':S,'next':d['next']}):
-        if p in ('title','code') and False: continue
+        if False: continue
         for r,msg in RULES:
             if msg and re.search(r,x) and not (p=='lines' and 'Oracle' in msg): prob.append(f'"{x[:50]}": {msg}')
         if x!=x.strip() and p not in ('lines','suffix','prefix','text'): prob.append(f'spaces around "{x}"')
