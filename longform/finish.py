@@ -9,7 +9,8 @@ API='https://generativelanguage.googleapis.com'; KEY=os.environ.get('GEMINI_API_
 k,pic,snd,out=sys.argv[1:5]; H=os.path.dirname(os.path.abspath(__file__)); os.makedirs(out,exist_ok=True); W=json.load(open(f'{H}/ep/{k}/words.json')); sb=json.load(open(f'{H}/ep/{k}/sb.json')); META=json.load(open(f'{H}/ep/{k}/meta.json')); json.dump(META,open(out+'/meta.json','w'),indent=1,ensure_ascii=False); NAME=json.load(open(H+'/filmnames.json'))[k]
 def sh(*a): r=subprocess.run(a,capture_output=True,text=True); return r.stdout+r.stderr
 film=f'{out}/{NAME}.mp4'; subprocess.run(['ffmpeg','-v','error','-y','-i',pic,'-i',snd,'-map','0:v','-map','1:a','-c','copy','-movflags','+faststart','-metadata','artist=Flavio Negri','-metadata','title='+sb['title'],'-metadata','copyright=SCAITECHS LTD',film],check=True)
-subprocess.run(['ffmpeg','-v','error','-y','-ss','4.2','-i',film,'-frames:v','1','-q:v','3',f'{out}/{NAME}.jpg'],check=True)
+from build import resolve; cover=resolve(k)[3][0]['end']+.7-.15   # just before the first scene change, when the first scene is complete (0.7 s = lead-in)
+subprocess.run(['ffmpeg','-v','error','-y','-ss',f'{cover:.3f}','-i',film,'-frames:v','1','-q:v','3',f'{out}/{NAME}.jpg'],check=True)
 # captions: whole phrases, two lines of 42 characters at most
 cues=[];cur=[];L=.7
 def flush():
@@ -51,7 +52,8 @@ for t,i,j,x,y in m.get_opcodes():
     r=max(r,sum(z in g for z in c)/max(1,len(c)))   # numbers and spelled codes are written differently, so the plain words decide
     if r<.7 and j-i>=6: keep.append((' '.join(a[i:j]),' '.join(g)))
 gaps=keep
-FL=[r'\bgo leave\b',r'\bdib (two|2)\b',r'\bdeb (two|2)\b',r'\bscai ?techs?\b',r'\bmaxi mow\b']; red=[p for p in FL if re.search(p,' '.join(b))]
+FL=[r'\bgo leave\b',r'\bdib (two|2)\b',r'\bdeb (two|2)\b',r'\bscai ?techs?\b',r'\bmaxi mow\b']; FL+=[r'\bgenerated presenter\b']*('cutline' in W)   # this spoken sentence was cut out by cutline.py and must not be heard
+red=[p for p in FL if re.search(p,' '.join(b))]
 lc=dict(match=round(hit,3),gaps=gaps[:12],red_flags=red); lc['pass']=hit>=.86 and not red and not gaps; print('listening',lc)
 CP=[dur*q_ for q_ in (.06,.17,.29,.41,.53,.66,.78,.9)]
 P1='''You are an independent reviewer of explainer videos by SCAITECHS LTD about IBM Maximo, MRI Evolution, data migration and integration. Watch and LISTEN to the whole film (review copy: small, 4 pictures a second, 4 pictures a second). Judge:
@@ -60,7 +62,7 @@ P1='''You are an independent reviewer of explainer videos by SCAITECHS LTD about
 3 Text: spelling (British English), cut off, overlapping, unreadable or empty boxes, leftover production notes.
 4 Voice: mispronounced technical terms, glitches, cut words. "Maximo" is MAX-ih-mo, DB2 is dee-bee-two, SQL Server may be sequel server, SCAITECHS is spoken Sky Teck.
 5 Rhythm: any part that is static, boring, confusing or too crowded.
-Do not report: the absence of music, low picture quality, the wipe between two scenes, items that appear one by one, "AI-generated voice" labels, examples marked Illustrative, the missing name of the product owner logo. Only real, specific problems, each with its time. Severity: high = a viewer would be misled or could not read or understand; medium = should be fixed; low = taste. verdict GREEN only if nothing is high. score = 1 to 10 for how engaging and clear it is. Before judging, prove that you watched: for the moments listed under CHECK POINTS give the exact on-screen text you see and the words you hear. A review with no remarks is rarely honest: name the three weakest moments as low issues even when the film is good. JSON only.'''
+Do not report: the absence of music, low picture quality, the wipe between two scenes, items that appear one by one, "AI-generated voice" and "AI-generated presenter" labels, examples marked Illustrative, the missing name of the product owner logo. Only real, specific problems, each with its time. Severity: high = a viewer would be misled or could not read or understand; medium = should be fixed; low = taste. verdict GREEN only if nothing is high. score = 1 to 10 for how engaging and clear it is. Before judging, prove that you watched: for the moments listed under CHECK POINTS give the exact on-screen text you see and the words you hear. A review with no remarks is rarely honest: name the three weakest moments as low issues even when the film is good. JSON only.'''
 S1={'type':'OBJECT','properties':{'verdict':{'type':'STRING','enum':['GREEN','NOT_GREEN']},'score':{'type':'NUMBER'},'best':{'type':'STRING'},'proof':{'type':'ARRAY','items':{'type':'OBJECT','properties':{x:{'type':'STRING'} for x in('time','seen','heard')},'required':['time','seen','heard']}},'issues':{'type':'ARRAY','items':{'type':'OBJECT','properties':{x:{'type':'STRING'} for x in('time','type','detail','severity')},'required':['time','type','detail','severity']}}},'required':['proof','verdict','score','issues']}
 def gen(parts,cfg,tools=None):
     why=[]

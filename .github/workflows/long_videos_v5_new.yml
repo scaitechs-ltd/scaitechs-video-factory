@@ -1,4 +1,6 @@
 # New films: picture (long_videos_v5.yml) + voice (narrate_v4.yml) + music and effects, then the same checks as the other films.
+# The spoken sentence "I'm NAME, an AI-generated presenter." (and the cuts listed in longform/cuts.json) is taken out before the mix, then the same
+# pictures are taken out and the note "AI-generated presenter" is drawn in the bottom bar (longform/cutline.py).
 # Nothing is published. The licensed music is opened only inside this job and never stored.
 name: Long videos, sound and checks of new films (nothing published)
 on:
@@ -49,15 +51,20 @@ jobs:
           for p in w['parts']: p[0]=have[os.path.basename(p[0])]
           json.dump(w,open(f,'w'))
           import build; from mix import mix
-          d,w,sb,S,ch,err=build.resolve(k); mix(d,w,S,S[-1]['end']+.7)
+          from cutline import sound
+          d,w,sb,S,ch,err=build.resolve(k); w,sb,S=sound(k,d,w,sb,S); mix(d,w,S,S[-1]['end']+.7)
           subprocess.run(['ffmpeg','-v','error','-y','-i',d+'/mix.wav','-c:a','aac','-b:a','160k',T+'/s.m4a'],check=True)
           P
           rm -f audio/music.mp3
         env: { VAULT_SEED: "${{ secrets.AZURE_SPEECH_KEY }}" }
+      - name: Picture without the cut sentences, with the note
+        run: |
+          EPDIR="$PWD/longform/ep" python longform/cutline.py picture "$KEY" "$RUNNER_TEMP/pic/$KEY.mp4" "$RUNNER_TEMP/p.mp4"
+          rm -rf "$RUNNER_TEMP/pic"
       - name: Captions, thumbnail and checks
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          python longform/finish.py "$KEY" "$RUNNER_TEMP/pic/$KEY.mp4" "$RUNNER_TEMP/s.m4a" "$RUNNER_TEMP/out" || echo "::warning::the review ended early"
+          python longform/finish.py "$KEY" "$RUNNER_TEMP/p.mp4" "$RUNNER_TEMP/s.m4a" "$RUNNER_TEMP/out" || echo "::warning::the review ended early"
           rm -f "$RUNNER_TEMP/out/small.mp4"; f=$(ls "$RUNNER_TEMP"/out/*.mp4 | head -1); test -n "$f"
           ffmpeg -v error -y -i "$f" -vf "fps=1/6,scale=480:-2,tile=6x6" -q:v 4 "$RUNNER_TEMP/out/look_%02d.jpg" || true
         env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
