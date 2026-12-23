@@ -6,15 +6,38 @@ file (video or captions) is a path in this repo, or the https address of a file 
 ai_label true switches on YouTube's own "altered or synthetic content" label after the upload.
 Items already in uploads/uploaded.json are skipped, so a re-run never duplicates a video.
 Reuses the auth, resumable upload and playlist code of tools/youtube_upload.py.
+A job with "channel": "it", "es" or "fr" goes to that language channel. It signs in with YT_REFRESH_TOKEN_IT, _ES or _FR,
+and stops before any upload when the sign-in does not belong to the expected channel.
+{{url:NAME}} in a description becomes the address of the video NAME uploaded earlier.
 usage: python3 tools/youtube_upload_direct.py academy/cafm-eam-welcome/job.json
 """
-import json, os, sys, tempfile
+import json, os, re, sys, tempfile
 import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import youtube_upload as yu
 
 ROOT = yu.ROOT
 STORAGE = "https://scaitechsvideos.blob.core.windows.net/videos/"
+
+
+HANDLES = {"it": "@scaitechsltd-it", "es": "@scaitechsltd-es", "fr": "@scaitechsltd-fr"}
+
+
+def right_channel(tok, code):
+    r = yu.check(requests.get(f"{yu.YT}/channels", params={"part": "snippet", "mine": "true"}, timeout=60,
+                              headers={"Authorization": f"Bearer {tok}"}), "Read own channel").json()
+    found = [c["snippet"].get("customUrl", "").lower() for c in r.get("items", [])]
+    if found != [HANDLES[code]]:
+        sys.exit(f"The sign-in belongs to {found or 'no channel'}, not to {HANDLES[code]}: nothing uploaded.")
+
+
+def fill_links(text, state):
+    def one(m):
+        rec = state["uploaded"].get(m.group(1))
+        if not rec:
+            raise RuntimeError(f"the linked video {m.group(1)} is not uploaded yet")
+        return rec["url"]
+    return re.sub(r"\{\{url:([^}]+)\}\}", one, text)
 
 
 def local(ref, dest):
@@ -52,14 +75,26 @@ def captions(tok, vid, path, lang, name):
 
 
 def main(job_path):
+    job = json.load(open(os.path.join(ROOT, job_path), encoding="utf-8"))
+    channel = job.get("channel", "")
+    if channel:
+        if channel not in HANDLES:
+            sys.exit(f"Unknown channel {channel}: nothing uploaded.")
+        secret = f"YT_REFRESH_TOKEN_{channel.upper()}"
+        if not os.environ.get(secret):
+            sys.exit(f"Secret {secret} is not set: nothing uploaded.")
+        os.environ["YT_REFRESH_TOKEN"] = os.environ[secret]
     for s in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"):
         if not os.environ.get(s):
             sys.exit(f"Secret {s} is not set: nothing uploaded.")
-    job = json.load(open(os.path.join(ROOT, job_path), encoding="utf-8"))
     state = json.load(open(yu.STATE, encoding="utf-8")) if os.path.exists(yu.STATE) else {}
     state.setdefault("uploaded", {}); state.setdefault("state", {})
     privacy = job.get("privacy", "public")
     tok = yu.access_token()
+    lists = state
+    if channel:
+        right_channel(tok, channel)
+        lists = state.setdefault("channels", {}).setdefault(channel, {})  # each channel has its own playlists
     failed = False
     dest = tempfile.mkdtemp()
     for it in job["items"]:
@@ -69,7 +104,7 @@ def main(job_path):
             yu.say(f"- {name}: already uploaded ({rec['url']}), not uploaded again")
             if it.get("playlist") and not rec.get("playlist"):  # finish a playlist step that failed last time
                 try:
-                    yu.add_to_playlist(tok, yu.playlist_id(tok, it["playlist"], state, privacy), rec["video_id"])
+                    yu.add_to_playlist(tok, yu.playlist_id(tok, it["playlist"], lists, privacy), rec["video_id"])
                     rec["playlist"] = it["playlist"]; yu.save(state)
                     yu.say(f"  added to playlist '{it['playlist']}'")
                 except Exception as e:
@@ -79,11 +114,11 @@ def main(job_path):
             # fetch everything first, so a missing file never leaves a half-finished video on the channel
             video = local(it["file"], dest)
             subs = [(c, local(c["file"], dest)) for c in it.get("captions", [])]
-            v = yu.upload_video(tok, video, it["title"], it["description"], it.get("tags", []), privacy)
+            v = yu.upload_video(tok, video, it["title"], fill_links(it["description"], state), it.get("tags", []), privacy, it.get("language") or "en-GB")
             vid = v["id"]
             rec = {"video_id": vid, "url": f"https://youtu.be/{vid}", "title": it["title"], "uploaded_at": yu.NOW(),
                    "privacy_requested": privacy, "privacy_now": v.get("status", {}).get("privacyStatus", ""),
-                   "review": "direct upload, job " + job_path, "captions": False, "playlist": ""}
+                   "review": "direct upload, job " + job_path, "captions": False, "playlist": "", **({"channel": channel} if channel else {})}
             state["uploaded"][name] = rec; yu.save(state)
             yu.say(f"- {name}: uploaded {rec['url']} ({rec['privacy_now'] or privacy})")
             if it.get("ai_label"):
@@ -100,7 +135,7 @@ def main(job_path):
                     failed = True; yu.say(f"  captions {c['lang']} FAILED: {e}")
             if it.get("playlist"):
                 try:
-                    pid = yu.playlist_id(tok, it["playlist"], state, privacy)
+                    pid = yu.playlist_id(tok, it["playlist"], lists, privacy)
                     try:
                         yu.add_to_playlist(tok, pid, vid)
                     except Exception:

@@ -188,10 +188,10 @@ def captions_for(name, folder, dest):
 
 
 # ---------------- YouTube calls ----------------
-def upload_video(tok, path, title, desc, tags, privacy):
+def upload_video(tok, path, title, desc, tags, privacy, lang="en-GB"):
     size = os.path.getsize(path)
     body = {"snippet": {"title": title[:100], "description": desc[:5000], "tags": tags, "categoryId": "28",
-                        "defaultLanguage": "en-GB", "defaultAudioLanguage": "en-GB"},
+                        "defaultLanguage": lang, "defaultAudioLanguage": lang},
             "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False, "embeddable": True}}
     r = check(requests.post(f"{YT_UP}/videos", params={"uploadType": "resumable", "part": "snippet,status"},
                             json=body, timeout=60, headers={
