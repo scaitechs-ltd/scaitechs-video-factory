@@ -207,7 +207,7 @@ def youtube(vdir):
 
 
 def pending():
-    """Films still to do: first those not on the website (25 a run), then those waiting for YouTube (10 a run), in queue order."""
+    """Films still to do: first those not on the website (60 a run), then those waiting for YouTube (10 a run), in queue order."""
     U = load("uploads/uploaded.json", {}).get("uploaded", {}); W = load("uploads/web_uploaded.json", {}).get("uploaded", {}); web_, yt = [], []
     for it in load(QUEUE, {}).get("items", []):
         r = U.get(it["name"], {}); k = f"{it['key']}:{it['run']}"
@@ -219,7 +219,7 @@ def pending():
     held = on_hold()
     if held is not None:
         yt = [k for k in yt if any(k.split(":")[0] == i["key"] and i["name"] in held for i in load(QUEUE, {}).get("items", []))]
-    print(" ".join(web_[:25] + yt[:10]))
+    print(" ".join(web_[:60] + yt[:10]))
 
 
 if __name__ == "__main__":
