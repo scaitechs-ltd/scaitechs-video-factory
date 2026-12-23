@@ -1,0 +1,2155 @@
+{
+ "title": "From Java 8 to Java 25: Get Custom Code Ready for Manage 9.2",
+ "next": "Test Scenarios That Catch Real Defects in a Maximo Application Suite Upgrade",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Four Java versions",
+   "scene": 9
+  },
+  {
+   "title": "If it starts, does it work?",
+   "scene": 18
+  },
+  {
+   "title": "A new way to pack",
+   "scene": 24
+  },
+  {
+   "title": "Never patch a running pod",
+   "scene": 31
+  },
+  {
+   "title": "Who does what",
+   "scene": 37
+  },
+  {
+   "title": "Three kinds of bad news",
+   "scene": 44
+  },
+  {
+   "title": "Scripts wake up on a new Java",
+   "scene": 52
+  },
+  {
+   "title": "What does it touch?",
+   "scene": 59
+  },
+  {
+   "title": "Files behind the screens",
+   "scene": 63
+  },
+  {
+   "title": "The test plan",
+   "scene": 68
+  },
+  {
+   "title": "Reports and records",
+   "scene": 73
+  },
+  {
+   "title": "Begin with one class",
+   "scene": 80
+  },
+  {
+   "title": "Back to our little script",
+   "scene": 87
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "illustrative": true,
+   "title": "From Java 8 to Java 25",
+   "sub": "Get custom code ready for Manage 9.2",
+   "sub_at": "It's been tested",
+   "kicker": "Moving to Maximo Application Suite",
+   "icon": "code",
+   "media": "media/pixabay_4333398.jpg"
+  },
+  {
+   "type": "flow",
+   "from": "and it passed every time",
+   "illustrative": true,
+   "title": "One small script",
+   "nodes": [
+    {
+     "label": "Tests pass",
+     "icon": "circle-check",
+     "at": "it passed",
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "color": "coral"
+    },
+    {
+     "label": "The new system goes live",
+     "icon": "rocket",
+     "at": "goes live",
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "color": "teal"
+    },
+    {
+     "label": "Failing by lunchtime",
+     "icon": "circle-x",
+     "at": "by lunchtime",
+     "state": "bad",
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "color": "purple",
+     "state_at": "failing"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "The check was fine",
+   "illustrative": true,
+   "cols": [
+    {
+     "title": "The check: fine",
+     "icon": "circle-check",
+     "color": "teal"
+    },
+    {
+     "title": "A line in a log",
+     "icon": "file-text",
+     "at": "wrote a line",
+     "color": "purple"
+    },
+    {
+     "title": "On the old server",
+     "icon": "server",
+     "at": "on the old server",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "And that folder doesn't",
+   "illustrative": true,
+   "media": "media/pixabay_1538863.jpg",
+   "lines": [
+    {
+     "text": "That folder",
+     "at": "that folder"
+    },
+    {
+     "text": "does not exist",
+     "at": "exist any more",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "I'm Mark, an AI-generated",
+   "icon": "headphones",
+   "lines": [
+    {
+     "text": "I'm Mark",
+     "at": "I'm Mark"
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "an AI-generated",
+     "accent": 1
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "This is general information",
+   "items": [
+    {
+     "label": "General information",
+     "icon": "book-open",
+     "at": "general information"
+    },
+    {
+     "label": "Not advice",
+     "icon": "scale",
+     "at": "not advice"
+    },
+    {
+     "label": "Sources in the article",
+     "icon": "file-text",
+     "at": "the sources"
+    },
+    {
+     "label": "An invented team",
+     "icon": "users",
+     "at": "That team"
+    }
+   ],
+   "title": "Before we start",
+   "bg": "blue"
+  },
+  {
+   "type": "compare",
+   "from": "When you move from Maximo",
+   "code_tag": "moving to: Maximo Manage 9.2",
+   "code_tag_at": "Maximo Manage",
+   "left": {
+    "title": "Your configuration",
+    "icon": "settings",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Arrives with the database",
+      "at": "most of your",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Your custom code",
+    "icon": "code",
+    "at": "Your custom code",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Does not",
+      "at": "doesn't",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "but"
+  },
+  {
+   "type": "steps",
+   "from": "So today we'll follow",
+   "items": [
+    {
+     "label": "Follow the code",
+     "icon": "route",
+     "at": "follow the code",
+     "color": "coral"
+    },
+    {
+     "label": "What to rebuild",
+     "icon": "hammer",
+     "at": "to be rebuilt",
+     "color": "purple"
+    },
+    {
+     "label": "How to pack it",
+     "icon": "package",
+     "at": "how it's packed",
+     "color": "yellow"
+    },
+    {
+     "label": "What to test",
+     "icon": "list-checks",
+     "at": "must test",
+     "color": "blue"
+    }
+   ],
+   "title": "We follow the code",
+   "bg": "teal"
+  },
+  {
+   "type": "chapter",
+   "from": "Maximo 7.6 runs on",
+   "title": "Four Java versions",
+   "icon": "layers",
+   "n": 1,
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "Manage 9.2 runs on Java",
+   "icon": "rocket",
+   "lines": [
+    {
+     "text": "Manage 9.2",
+     "at": "Manage 9.2"
+    },
+    {
+     "text": "Java 25 only",
+     "at": "only on Java",
+     "accent": 1
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "In between, IBM went step",
+   "items": [
+    {
+     "label": "Java 8",
+     "icon": "flag",
+     "at": "In between",
+     "color": "blue"
+    },
+    {
+     "label": "Java 11",
+     "icon": "code",
+     "at": "there was Java 11",
+     "color": "coral"
+    },
+    {
+     "label": "It still took Java 8 code",
+     "icon": "circle-check",
+     "at": "still accepted",
+     "color": "teal"
+    }
+   ],
+   "climb": true,
+   "title": "IBM went step by step",
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "It was a comfortable cushion",
+   "media": "media/pixabay_v14900.mp4",
+   "lines": [
+    {
+     "text": "A comfortable cushion",
+     "at": "comfortable cushion"
+    },
+    {
+     "text": "ended February 2025",
+     "at": "ended with",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Then came Java 17",
+   "items": [
+    {
+     "label": "Java 17",
+     "icon": "code",
+     "at": "Java 17",
+     "color": "teal"
+    },
+    {
+     "label": "Java 25",
+     "icon": "rocket",
+     "at": "Java 25",
+     "color": "purple"
+    }
+   ],
+   "title": "Then two more steps",
+   "bg": "sky"
+  },
+  {
+   "type": "compare",
+   "from": "A customer who already runs",
+   "left": {
+    "title": "Already on the suite",
+    "icon": "cloud",
+    "color": "purple",
+    "items": [
+     {
+      "text": "One step at a time",
+      "at": "one at a time",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Coming from 7.6",
+    "icon": "server",
+    "at": "from 7.6",
+    "color": "teal",
+    "items": [
+     {
+      "text": "All steps at once",
+      "at": "all of them"
+     },
+     {
+      "text": "No cushion",
+      "at": "there's no",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "lines",
+   "from": "So IBM's instructions for",
+   "icon": "book-open",
+   "lines": [
+    {
+     "text": "IBM's instructions",
+     "at": "instructions"
+    },
+    {
+     "text": "for both jumps",
+     "at": "both jumps"
+    },
+    {
+     "text": "apply together",
+     "at": "apply to you",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "checks",
+   "from": "Recompile your custom classes",
+   "items": [
+    {
+     "label": "Recompile your classes",
+     "icon": "code",
+     "at": "Recompile"
+    },
+    {
+     "label": "Upgrade old libraries",
+     "icon": "package",
+     "at": "Upgrade the libraries"
+    },
+    {
+     "label": "Move your add-ons",
+     "icon": "plug",
+     "at": "Move your add-ons"
+    },
+    {
+     "label": "Test again",
+     "icon": "list-checks",
+     "at": "test again"
+    }
+   ],
+   "rows": true,
+   "title": "The list for both jumps",
+   "bg": "light"
+  },
+  {
+   "type": "grid",
+   "from": "Customisations, reports, scripts",
+   "items": [
+    {
+     "label": "Customisations",
+     "icon": "code",
+     "at": "Customisations",
+     "color": "coral"
+    },
+    {
+     "label": "Reports",
+     "icon": "chart-column",
+     "at": "reports",
+     "color": "teal"
+    },
+    {
+     "label": "Scripts",
+     "icon": "terminal",
+     "at": "scripts",
+     "color": "purple"
+    },
+    {
+     "label": "Web services",
+     "icon": "network",
+     "at": "web services",
+     "color": "yellow"
+    }
+   ],
+   "title": "Test again",
+   "bg": "blue"
+  },
+  {
+   "type": "chapter",
+   "from": "If it starts, it works",
+   "code_tag": "our answer: not always",
+   "code_tag_at": "I wish",
+   "title": "If it starts, does it work?",
+   "icon": "message-circle-question-mark",
+   "n": 2,
+   "bg": "coral"
+  },
+  {
+   "type": "compare",
+   "from": "Some classes fail when",
+   "left": {
+    "title": "Fail at the start",
+    "icon": "zap",
+    "color": "blue",
+    "items": [
+     {
+      "text": "The kind way",
+      "at": "the kind way",
+      "state": "ok"
+     },
+     {
+      "text": "You see it at once",
+      "at": "at once"
+     }
+    ]
+   },
+   "right": {
+    "title": "Start perfectly",
+    "icon": "play",
+    "at": "Others start",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Fail later",
+      "at": "They fail only",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "or"
+  },
+  {
+   "type": "steps",
+   "from": "when one particular path",
+   "illustrative": true,
+   "items": [
+    {
+     "label": "One path in the code",
+     "icon": "route",
+     "at": "one particular path",
+     "color": "yellow"
+    },
+    {
+     "label": "A cancelled order",
+     "icon": "circle-x",
+     "at": "a cancelled order",
+     "color": "blue"
+    },
+    {
+     "label": "The last day of the year",
+     "icon": "calendar",
+     "at": "the last day",
+     "color": "teal"
+    }
+   ],
+   "title": "The hidden path",
+   "bg": "coral"
+  },
+  {
+   "type": "pitfall",
+   "from": "So opening every screen",
+   "wrong": "Open every screen",
+   "wrong_at": "opening every screen",
+   "right": "Test the paths in the code",
+   "right_at": "test the paths"
+  },
+  {
+   "type": "question",
+   "from": "And before all of that",
+   "text": "Do you still need this class?",
+   "kicker": "A cheaper question",
+   "text_at": "Do you still",
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "The easiest code to recompile",
+   "icon": "trash-2",
+   "lines": [
+    {
+     "text": "The easiest code",
+     "at": "The easiest"
+    },
+    {
+     "text": "is the code you retired",
+     "at": "that you retired",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "chapter",
+   "from": "On 7.6, you copied your",
+   "title": "A new way to pack",
+   "icon": "archive",
+   "n": 3,
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "into a folder, built",
+   "title": "The old way: Maximo 7.6",
+   "nodes": [
+    {
+     "label": "A folder",
+     "icon": "files",
+     "at": "into a folder",
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "color": "yellow"
+    },
+    {
+     "label": "Big application files",
+     "icon": "package",
+     "at": "the big application",
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "color": "blue"
+    },
+    {
+     "label": "WebSphere",
+     "icon": "server",
+     "at": "deployed them",
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "color": "coral"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "Now they go into a",
+   "media": "media/pixabay_852936.jpg",
+   "lines": [
+    {
+     "text": "Your classes go into",
+     "at": "Now they go"
+    },
+    {
+     "text": "a customisation archive",
+     "at": "a customisation archive",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "The folders inside look like",
+   "left": {
+    "title": "Inside",
+    "icon": "files",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Folders like the old ones",
+      "at": "the old ones",
+      "state": "ok"
+     },
+     {
+      "text": "Developers feel at home",
+      "at": "feel at home"
+     }
+    ]
+   },
+   "right": {
+    "title": "Outside",
+    "icon": "cloud",
+    "at": "But the archive",
+    "color": "blue",
+    "items": [
+     {
+      "text": "The cluster must reach it",
+      "at": "the OpenShift cluster"
+     }
+    ]
+   },
+   "vs": "but"
+  },
+  {
+   "type": "flow",
+   "from": "Manage pulls it in",
+   "title": "Manage does the rest",
+   "nodes": [
+    {
+     "label": "The archive",
+     "icon": "archive",
+     "at": "pulls it",
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "color": "teal"
+    },
+    {
+     "label": "Manage",
+     "icon": "boxes",
+     "at": "builds it",
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "color": "purple"
+    },
+    {
+     "label": "Its own images",
+     "icon": "container",
+     "at": "its own images",
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "color": "yellow"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "IBM describes the order",
+   "items": [
+    {
+     "label": "Clone production",
+     "icon": "database",
+     "at": "Clone the production",
+     "color": "purple"
+    },
+    {
+     "label": "Build the archive",
+     "icon": "archive",
+     "at": "Build the archive",
+     "color": "yellow"
+    },
+    {
+     "label": "Development and test",
+     "icon": "list-checks",
+     "at": "Try it in",
+     "color": "teal"
+    },
+    {
+     "label": "Deploy both",
+     "icon": "upload",
+     "at": "Deploy Manage",
+     "color": "coral"
+    },
+    {
+     "label": "Activate",
+     "icon": "zap",
+     "at": "activate",
+     "color": "teal"
+    }
+   ],
+   "title": "The order that IBM describes",
+   "bg": "blue"
+  },
+  {
+   "type": "lines",
+   "from": "And correct every error",
+   "icon": "octagon-alert",
+   "lines": [
+    {
+     "text": "Correct every error",
+     "at": "correct every"
+    },
+    {
+     "text": "before production",
+     "at": "before you get",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "chapter",
+   "from": "There's one old habit",
+   "title": "Never patch a running pod",
+   "icon": "triangle-alert",
+   "n": 4,
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "On the old server, when",
+   "title": "The old habit",
+   "nodes": [
+    {
+     "label": "Something is wrong",
+     "icon": "circle-x",
+     "at": "something was wrong",
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "color": "coral"
+    },
+    {
+     "label": "Somebody logs in",
+     "icon": "key",
+     "at": "somebody logged in",
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "color": "teal"
+    },
+    {
+     "label": "Fixes the file",
+     "icon": "wrench",
+     "at": "fixed the file",
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "color": "purple"
+    },
+    {
+     "label": "Quickly, quietly",
+     "icon": "clock",
+     "at": "Quickly",
+     "id": "n3",
+     "x": 3,
+     "y": 0,
+     "color": "yellow"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "In the new world, never",
+   "media": "media/pixabay_v141044.mp4",
+   "lines": [
+    {
+     "text": "In the new world",
+     "at": "the new world"
+    },
+    {
+     "text": "never patch a running pod",
+     "at": "never patch",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "A pod is a copy",
+   "title": "What happens to your fix",
+   "nodes": [
+    {
+     "label": "A pod is a copy",
+     "icon": "container",
+     "at": "A pod",
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "color": "purple"
+    },
+    {
+     "label": "Thrown away",
+     "icon": "trash-2",
+     "at": "throw away",
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "color": "yellow"
+    },
+    {
+     "label": "Created again",
+     "icon": "refresh-cw",
+     "at": "create again",
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "color": "blue"
+    },
+    {
+     "label": "Your fix is gone",
+     "icon": "circle-x",
+     "at": "your fix",
+     "id": "n3",
+     "x": 3,
+     "y": 0,
+     "color": "coral"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "cycle",
+   "from": "Correct the source, rebuild",
+   "items": [
+    {
+     "label": "Correct the source",
+     "icon": "code",
+     "at": "Correct the source",
+     "color": "yellow"
+    },
+    {
+     "label": "Rebuild",
+     "icon": "archive",
+     "at": "rebuild the archive",
+     "color": "blue"
+    },
+    {
+     "label": "Deploy again",
+     "icon": "upload",
+     "at": "deploy again",
+     "color": "coral"
+    }
+   ],
+   "center": "Every fix",
+   "center_icon": "wrench",
+   "title": "The right way",
+   "bg": "sky"
+  },
+  {
+   "type": "layers",
+   "from": "And keep one archive for",
+   "code_tag": "source: not one line changed",
+   "code_tag_at": "even if",
+   "items": [
+    {
+     "label": "This release",
+     "icon": "archive",
+     "at": "one archive",
+     "color": "blue"
+    },
+    {
+     "label": "A new Manage",
+     "icon": "boxes",
+     "at": "A new version",
+     "color": "coral"
+    },
+    {
+     "label": "Or a new Java",
+     "icon": "code",
+     "at": "or of Java",
+     "color": "teal"
+    },
+    {
+     "label": "New build, new tests",
+     "icon": "list-checks",
+     "at": "a new build",
+     "color": "yellow"
+    }
+   ],
+   "title": "One archive for each release",
+   "bg": "purple"
+  },
+  {
+   "type": "chapter",
+   "from": "So who does what",
+   "title": "Who does what",
+   "icon": "users",
+   "n": 5,
+   "bg": "coral"
+  },
+  {
+   "type": "grid",
+   "from": "IBM brings Java 25",
+   "items": [
+    {
+     "label": "Java 25",
+     "icon": "code",
+     "at": "Java 25",
+     "color": "teal"
+    },
+    {
+     "label": "The web server",
+     "icon": "server",
+     "at": "the web server",
+     "color": "purple"
+    },
+    {
+     "label": "The product itself",
+     "icon": "boxes",
+     "at": "the product itself",
+     "color": "yellow"
+    }
+   ],
+   "title": "IBM brings",
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "IBM also delivers its add-ons",
+   "left": {
+    "title": "IBM",
+    "icon": "truck",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Delivers the add-ons",
+      "at": "add-ons"
+     }
+    ]
+   },
+   "right": {
+    "title": "You",
+    "icon": "user",
+    "at": "installing the",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Install the right version",
+      "at": "the right version"
+     }
+    ]
+   },
+   "vs": "then"
+  },
+  {
+   "type": "columns",
+   "from": "And two things are entirely",
+   "cols": [
+    {
+     "title": "Entirely yours",
+     "icon": "user",
+     "color": "yellow"
+    },
+    {
+     "title": "Classes, scripts, reports",
+     "icon": "code",
+     "at": "Your own classes",
+     "color": "blue"
+    },
+    {
+     "title": "Extra libraries",
+     "icon": "package",
+     "at": "the extra libraries",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "IBM notes that another supplier's",
+   "title": "Another supplier's changes",
+   "nodes": [
+    {
+     "label": "Supplier's changes",
+     "icon": "truck",
+     "at": "another supplier's",
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "color": "purple"
+    },
+    {
+     "label": "Extract completely",
+     "icon": "search",
+     "at": "extract them completely",
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "color": "coral"
+    },
+    {
+     "label": "The archive",
+     "icon": "archive",
+     "at": "into the archive",
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "color": "teal"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "matrix",
+   "from": "You need the source code",
+   "title": "What do you have?",
+   "cols": [
+    "Enough?"
+   ],
+   "rows": [
+    {
+     "label": "The source code",
+     "cells": [
+      "yes"
+     ],
+     "at": "the source code"
+    },
+    {
+     "label": "Compiled Java 8 files",
+     "cells": [
+      "no"
+     ],
+     "at": "Files that were"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "If some source is missing",
+   "media": "media/pixabay_1998078.jpg",
+   "lines": [
+    {
+     "text": "Source missing?",
+     "at": "is missing"
+    },
+    {
+     "text": "Recover it first",
+     "at": "recover it",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "When you recompile, the",
+   "title": "Three kinds of bad news",
+   "icon": "bug",
+   "n": 6,
+   "bg": "coral"
+  },
+  {
+   "type": "columns",
+   "from": "First, parts of Java",
+   "cols": [
+    {
+     "title": "1: parts of Java have gone",
+     "icon": "circle-x",
+     "color": "yellow"
+    },
+    {
+     "title": "Internal functions",
+     "icon": "cog",
+     "at": "something internal",
+     "color": "blue"
+    },
+    {
+     "title": "Old security and XML",
+     "icon": "shield",
+     "at": "an old security",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "it won't compile until",
+   "icon": "octagon-alert",
+   "lines": [
+    {
+     "text": "It won't compile",
+     "at": "won't compile"
+    },
+    {
+     "text": "until you change it",
+     "at": "you change it",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "flow",
+   "from": "Second, the product has changed",
+   "title": "2: the product has changed",
+   "nodes": [
+    {
+     "label": "Your class",
+     "icon": "code",
+     "at": "Your class",
+     "sub": "built on top",
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "color": "coral"
+    },
+    {
+     "label": "IBM's class",
+     "icon": "boxes",
+     "at": "IBM's classes",
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "color": "teal"
+    },
+    {
+     "label": "It moved on",
+     "icon": "arrow-right",
+     "at": "has moved on",
+     "sub": "since 7.6",
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "color": "purple"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "checks",
+   "from": "Third, your libraries are",
+   "items": [
+    {
+     "label": "IBM names ant.jar",
+     "icon": "package",
+     "at": "IBM names one"
+    },
+    {
+     "label": "Check what you bring",
+     "icon": "list-checks",
+     "at": "every library"
+    },
+    {
+     "label": "Check what your code expects",
+     "icon": "search",
+     "at": "quietly expects"
+    }
+   ],
+   "rows": true,
+   "title": "3: your libraries are too old",
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "Prepare the workshop first",
+   "media": "media/pixabay_3958351.jpg",
+   "lines": [
+    {
+     "text": "First of all",
+     "at": "Prepare the"
+    },
+    {
+     "text": "the workshop",
+     "at": "the workshop",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Developers need a Java 25",
+   "title": "The workshop",
+   "nodes": [
+    {
+     "label": "Java 25 kit",
+     "icon": "code",
+     "at": "a Java 25 kit",
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "color": "yellow"
+    },
+    {
+     "label": "Manage 9.2 libraries",
+     "icon": "package",
+     "at": "libraries",
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "color": "purple"
+    },
+    {
+     "label": "One build script",
+     "icon": "terminal",
+     "at": "one script",
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "color": "coral"
+    },
+    {
+     "label": "The archive",
+     "icon": "archive",
+     "at": "the archive",
+     "sub": "in a single step",
+     "id": "n3",
+     "x": 3,
+     "y": 0,
+     "color": "teal"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "pitfall",
+   "from": "And everybody uses the",
+   "wrong": "\"It compiled on my laptop\"",
+   "wrong_at": "It compiled",
+   "right": "One build for everybody",
+   "right_at": "a release"
+  },
+  {
+   "type": "chapter",
+   "from": "Automation scripts are easier",
+   "title": "Scripts wake up on a new Java",
+   "icon": "terminal",
+   "n": 7,
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "The upgrade brings them across",
+   "title": "Scripts travel by themselves",
+   "nodes": [
+    {
+     "label": "The database",
+     "icon": "database",
+     "at": "The upgrade",
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "color": "blue"
+    },
+    {
+     "label": "A new Java",
+     "icon": "rocket",
+     "at": "on a new Java",
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "color": "purple"
+    },
+    {
+     "label": "Some call Java",
+     "icon": "code",
+     "at": "call Java directly",
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "color": "yellow"
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "grid",
+   "from": "Scripts in Jython usually",
+   "items": [
+    {
+     "label": "Most move as they are",
+     "icon": "circle-check",
+     "at": "usually move",
+     "color": "purple"
+    },
+    {
+     "label": "Test: Java imports",
+     "icon": "code",
+     "at": "import Java classes",
+     "color": "yellow"
+    },
+    {
+     "label": "Test: product calls",
+     "icon": "boxes",
+     "at": "call product functions",
+     "color": "blue"
+    },
+    {
+     "label": "Test: files",
+     "icon": "files",
+     "at": "use files",
+     "color": "coral"
+    },
+    {
+     "label": "Test: outside calls",
+     "icon": "network",
+     "at": "call an outside",
+     "color": "teal"
+    }
+   ],
+   "title": "Jython scripts",
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "JavaScript needs a closer look",
+   "items": [
+    {
+     "label": "A closer look",
+     "icon": "eye",
+     "at": "a closer look",
+     "color": "yellow"
+    },
+    {
+     "label": "Rhino",
+     "icon": "cog",
+     "at": "Rhino",
+     "color": "blue"
+    },
+    {
+     "label": "Nashorn",
+     "icon": "repeat",
+     "at": "Nashorn",
+     "color": "coral"
+    },
+    {
+     "label": "Removed in Java 15",
+     "icon": "trash-2",
+     "at": "was removed",
+     "color": "teal"
+    }
+   ],
+   "title": "JavaScript: a closer look",
+   "bg": "dark"
+  },
+  {
+   "type": "question",
+   "from": "So which engine runs our",
+   "code_tag": "send this question to: IBM",
+   "code_tag_at": "exactly the question",
+   "text": "Which engine runs our JavaScript?",
+   "kicker": "A question for IBM",
+   "text_at": "which engine",
+   "bg": "sky"
+  },
+  {
+   "type": "lines",
+   "from": "We couldn't confirm it",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "Not confirmed",
+     "at": "confirm it"
+    },
+    {
+     "text": "in public material",
+     "at": "public material",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "pitfall",
+   "from": "So don't assume that your",
+   "wrong": "It runs unchanged",
+   "wrong_at": "runs unchanged",
+   "right": "Test each script on 9.2",
+   "right_at": "Test each script"
+  },
+  {
+   "type": "chapter",
+   "from": "And remember the script",
+   "title": "What does it touch?",
+   "icon": "search",
+   "n": 8,
+   "bg": "teal"
+  },
+  {
+   "type": "compare",
+   "from": "The check was perfect",
+   "illustrative": true,
+   "left": {
+    "title": "The check",
+    "icon": "circle-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Perfect",
+      "at": "was perfect",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "The side effect",
+    "icon": "file-text",
+    "at": "The side effect",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Broke it",
+      "at": "broke it",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "but"
+  },
+  {
+   "type": "code",
+   "from": "So for each script",
+   "illustrative": true,
+   "title": "Two notes for each script",
+   "file": "one script",
+   "code": [
+    {
+     "text": "decides:",
+     "at": "write down what it decides"
+    },
+    {
+     "text": "- is the date valid?",
+     "at": "what it decides"
+    },
+    {
+     "text": "touches:",
+     "at": "Write down what it touches"
+    },
+    {
+     "text": "- files, emails, web services",
+     "at": "Files emails"
+    },
+    {
+     "text": "- mail settings",
+     "at": "The mail settings"
+    },
+    {
+     "text": "- folders and network routes",
+     "at": "the folders"
+    }
+   ],
+   "note": "Most surprises are here",
+   "note_at": "most of the surprises",
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "And if nobody can explain",
+   "media": "media/pixabay_594148.jpg",
+   "lines": [
+    {
+     "text": "Nobody can explain it?",
+     "at": "nobody can"
+    },
+    {
+     "text": "Don't guess",
+     "at": "don't guess"
+    },
+    {
+     "text": "Ask the inventory team",
+     "at": "the people who",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Next, the files behind",
+   "title": "Files behind the screens",
+   "icon": "monitor",
+   "n": 9,
+   "bg": "purple"
+  },
+  {
+   "type": "code",
+   "from": "There's one called web",
+   "illustrative": true,
+   "title": "A file called web.xml",
+   "file": "web.xml, in plain words",
+   "code": [
+    {
+     "text": "how the application behaves",
+     "at": "which tells"
+    },
+    {
+     "text": "changed, years ago",
+     "at": "Somebody may",
+     "state": "bad"
+    },
+    {
+     "text": "+ a filter",
+     "at": "A filter"
+    },
+    {
+     "text": "+ a servlet",
+     "at": "a servlet"
+    },
+    {
+     "text": "+ a session timeout",
+     "at": "a session timeout"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "pitfall",
+   "from": "It's tempting to copy it",
+   "wrong": "Copy the old file across",
+   "wrong_at": "to copy it",
+   "right": "The new system needs its own",
+   "right_at": "The new system"
+  },
+  {
+   "type": "steps",
+   "from": "IBM's guide shows the way",
+   "items": [
+    {
+     "label": "Install clean",
+     "icon": "download",
+     "at": "Install Manage clean",
+     "color": "blue"
+    },
+    {
+     "label": "Copy its file",
+     "icon": "file-code",
+     "at": "Copy the file",
+     "color": "purple"
+    },
+    {
+     "label": "Apply your changes",
+     "icon": "pencil",
+     "at": "Apply your changes",
+     "color": "teal"
+    },
+    {
+     "label": "Into the archive",
+     "icon": "archive",
+     "at": "into the archive",
+     "color": "purple"
+    },
+    {
+     "label": "Rebuild, deploy",
+     "icon": "refresh-cw",
+     "at": "rebuild and deploy",
+     "color": "yellow"
+    }
+   ],
+   "title": "The way round",
+   "bg": "coral"
+  },
+  {
+   "type": "flow",
+   "from": "Do the same for custom",
+   "title": "Custom web pages",
+   "nodes": [
+    {
+     "label": "Manage's own page",
+     "icon": "monitor",
+     "at": "Start from the page",
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "color": "coral"
+    },
+    {
+     "label": "Add your change",
+     "icon": "plus",
+     "at": "add your change",
+     "id": "n1",
+     "x": 1,
+     "y": 0,
+     "color": "teal"
+    },
+    {
+     "label": "Read the old ones",
+     "icon": "eye",
+     "at": "read the old ones",
+     "id": "n2",
+     "x": 2,
+     "y": 0,
+     "color": "purple"
+    },
+    {
+     "label": "Find hidden rules",
+     "icon": "search",
+     "at": "people hid",
+     "id": "n3",
+     "x": 3,
+     "y": 0,
+     "color": "yellow"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "Now the test plan",
+   "title": "The test plan",
+   "icon": "clipboard-list",
+   "n": 10,
+   "bg": "coral"
+  },
+  {
+   "type": "lines",
+   "from": "For the move to Java",
+   "icon": "book-open",
+   "lines": [
+    {
+     "text": "Java 25",
+     "at": "Java 25"
+    },
+    {
+     "text": "IBM gives two lists",
+     "at": "two lists",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "layers",
+   "from": "The first one is mandatory",
+   "items": [
+    {
+     "label": "Customisations",
+     "icon": "code",
+     "at": "Your customisations",
+     "color": "yellow"
+    },
+    {
+     "label": "Jython scripts",
+     "icon": "terminal",
+     "at": "the Jython scripts",
+     "color": "blue"
+    },
+    {
+     "label": "Automation functions",
+     "icon": "cog",
+     "at": "the automation functions",
+     "color": "coral"
+    },
+    {
+     "label": "BIRT reports",
+     "icon": "chart-column",
+     "at": "Your BIRT",
+     "color": "teal"
+    },
+    {
+     "label": "SOAP web services",
+     "icon": "network",
+     "at": "your SOAP",
+     "color": "purple"
+    }
+   ],
+   "title": "Mandatory, says IBM",
+   "bg": "dark"
+  },
+  {
+   "type": "grid",
+   "from": "The second one is recommended",
+   "items": [
+    {
+     "label": "Message queues",
+     "icon": "mail",
+     "at": "Message queues",
+     "color": "blue"
+    },
+    {
+     "label": "Kafka",
+     "icon": "activity",
+     "at": "Kafka",
+     "color": "coral"
+    },
+    {
+     "label": "Print and attachments",
+     "icon": "file-text",
+     "at": "the formats",
+     "color": "teal"
+    },
+    {
+     "label": "Incoming messages",
+     "icon": "download",
+     "at": "incoming messages",
+     "color": "purple"
+    },
+    {
+     "label": "Cloud file storage",
+     "icon": "cloud",
+     "at": "file storage",
+     "color": "yellow"
+    }
+   ],
+   "title": "Recommended, says IBM",
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "we'd add a third list",
+   "items": [
+    {
+     "label": "Custom scheduled tasks",
+     "icon": "clock",
+     "at": "Scheduled tasks"
+    },
+    {
+     "label": "Custom escalations",
+     "icon": "bell",
+     "at": "escalations"
+    },
+    {
+     "label": "Custom workflow actions",
+     "icon": "workflow",
+     "at": "Workflows"
+    },
+    {
+     "label": "The web files",
+     "icon": "monitor",
+     "at": "the web files"
+    }
+   ],
+   "rows": true,
+   "title": "Our third list, from 7.6",
+   "bg": "blue"
+  },
+  {
+   "type": "chapter",
+   "from": "A word about reports",
+   "title": "Reports and records",
+   "icon": "chart-column",
+   "n": 11,
+   "bg": "teal"
+  },
+  {
+   "type": "matrix",
+   "from": "BIRT moves to a newer version",
+   "title": "BIRT moves to 4.21",
+   "cols": [
+    "Work"
+   ],
+   "rows": [
+    {
+     "label": "Logic in SQL",
+     "cells": [
+      "usually little"
+     ],
+     "at": "with their logic"
+    },
+    {
+     "label": "Scripts or Java inside",
+     "cells": [
+      "more"
+     ],
+     "at": "Reports with scripts"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "question",
+   "from": "Ask IBM which version",
+   "code_tag": "published guide: names an earlier one",
+   "code_tag_at": "published guide",
+   "text": "Which report designer for 9.2?",
+   "kicker": "A question for IBM",
+   "text_at": "report designer",
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "Test every format that people",
+   "cols": [
+    {
+     "title": "Every format in use",
+     "icon": "file-text",
+     "color": "blue"
+    },
+    {
+     "title": "Sent by email",
+     "icon": "mail",
+     "at": "the report that",
+     "color": "coral"
+    },
+    {
+     "title": "Monday morning",
+     "icon": "calendar",
+     "at": "Monday morning",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "Write down each test",
+   "illustrative": true,
+   "title": "A test somebody can find",
+   "file": "test record",
+   "code": [
+    {
+     "text": "archive build   3.2",
+     "at": "Which build"
+    },
+    {
+     "text": "Manage version  9.2",
+     "at": "which version"
+    },
+    {
+     "text": "steps           1 to 6",
+     "at": "which steps"
+    },
+    {
+     "text": "result          passed",
+     "at": "what happened",
+     "state": "ok"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "cycle",
+   "from": "When the archive is rebuilt",
+   "items": [
+    {
+     "label": "The archive is rebuilt",
+     "icon": "archive",
+     "at": "When the archive",
+     "color": "teal"
+    },
+    {
+     "label": "The tests run again",
+     "icon": "list-checks",
+     "at": "affected tests",
+     "color": "blue"
+    },
+    {
+     "label": "With recent data",
+     "icon": "database",
+     "at": "recent data",
+     "color": "yellow"
+    }
+   ],
+   "center": "Each build",
+   "center_icon": "repeat",
+   "title": "Tests come back",
+   "bg": "purple"
+  },
+  {
+   "type": "compare",
+   "from": "A copy that's a year",
+   "left": {
+    "title": "Copy: a year old",
+    "icon": "calendar",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Hides the faults",
+      "at": "hides the faults",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Today's data",
+    "icon": "database",
+    "at": "today's data",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Shows them",
+      "at": "will show",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "chapter",
+   "from": "So where do you begin",
+   "title": "Begin with one class",
+   "icon": "target",
+   "n": 12,
+   "bg": "teal"
+  },
+  {
+   "type": "pitfall",
+   "from": "Not with all of it",
+   "wrong": "All of it",
+   "wrong_at": "all of it",
+   "right": "One class that you will keep",
+   "right_at": "one custom class"
+  },
+  {
+   "type": "lines",
+   "from": "A typical one",
+   "icon": "code",
+   "lines": [
+    {
+     "text": "A typical one",
+     "at": "A typical one"
+    },
+    {
+     "text": "not the easiest",
+     "at": "not the easiest",
+     "accent": 1
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "Find its source",
+   "items": [
+    {
+     "label": "Find its source",
+     "icon": "search",
+     "at": "Find its",
+     "color": "teal"
+    },
+    {
+     "label": "Compile for Java 25",
+     "icon": "code",
+     "at": "Compile it",
+     "color": "purple"
+    },
+    {
+     "label": "With 9.2 libraries",
+     "icon": "package",
+     "at": "with the Manage",
+     "color": "yellow"
+    },
+    {
+     "label": "Pack it",
+     "icon": "archive",
+     "at": "Pack it",
+     "color": "teal"
+    },
+    {
+     "label": "Deploy to test",
+     "icon": "upload",
+     "at": "deploy it",
+     "color": "coral"
+    },
+    {
+     "label": "Run its tests",
+     "icon": "circle-check",
+     "at": "run its tests",
+     "color": "teal"
+    }
+   ],
+   "title": "One class, all the way",
+   "bg": "blue"
+  },
+  {
+   "type": "checks",
+   "from": "One class, all the way",
+   "items": [
+    {
+     "label": "The source",
+     "icon": "code",
+     "at": "the source"
+    },
+    {
+     "label": "The tools",
+     "icon": "wrench",
+     "at": "the tools"
+    },
+    {
+     "label": "The access",
+     "icon": "key",
+     "at": "the access"
+    },
+    {
+     "label": "How long it takes",
+     "icon": "clock",
+     "at": "how long"
+    }
+   ],
+   "rows": true,
+   "title": "What you find out",
+   "bg": "coral"
+  },
+  {
+   "type": "photo",
+   "from": "before anybody asks you",
+   "media": "media/pixabay_1255953.jpg",
+   "lines": [
+    {
+     "text": "A real number",
+     "at": "before anybody"
+    },
+    {
+     "text": "before a date",
+     "at": "for a date",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "The article is on",
+   "items": [
+    {
+     "label": "The website",
+     "icon": "laptop",
+     "at": "The article",
+     "color": "blue"
+    },
+    {
+     "label": "The Java levels",
+     "icon": "layers",
+     "at": "the list of Java",
+     "color": "coral"
+    },
+    {
+     "label": "Three groups of tests",
+     "icon": "list-checks",
+     "at": "the three groups",
+     "color": "teal"
+    },
+    {
+     "label": "Links to IBM",
+     "icon": "book-open",
+     "at": "the links",
+     "color": "purple"
+    }
+   ],
+   "title": "In the article",
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "As for our little script",
+   "illustrative": true,
+   "title": "Back to our little script",
+   "icon": "terminal",
+   "n": 13,
+   "bg": "purple"
+  },
+  {
+   "type": "metric",
+   "from": "the team fixed it in",
+   "items": [
+    {
+     "value": "10",
+     "unit": "min",
+     "label": "to fix it",
+     "at": "ten minutes"
+    },
+    {
+     "value": "1",
+     "unit": "day",
+     "label": "to find out why",
+     "at": "Finding out why",
+     "accent": 1
+    }
+   ],
+   "illustrative": true,
+   "bg": "yellow"
+  },
+  {
+   "type": "pitfall",
+   "from": "Next time, they'll ask",
+   "wrong": "Only: what does it check?",
+   "wrong_at": "a script what",
+   "right": "Also: what does it touch?",
+   "right_at": "not only"
+  },
+  {
+   "type": "lines",
+   "from": "Thanks for watching",
+   "icon": "book-open",
+   "lines": [
+    {
+     "text": "Thanks for watching",
+     "at": "Thanks for"
+    },
+    {
+     "text": "Team and script: invented",
+     "at": "The team",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "checks",
+   "from": "Check IBM's current documentation",
+   "items": [
+    {
+     "label": "IBM's current documentation",
+     "icon": "book-open",
+     "at": "current documentation"
+    },
+    {
+     "label": "Test on a copy",
+     "icon": "database",
+     "at": "test on a copy"
+    },
+    {
+     "label": "Then production",
+     "icon": "server",
+     "at": "change production"
+    }
+   ],
+   "title": "Before you change anything",
+   "bg": "light"
+  },
+  {
+   "type": "end",
+   "title": "From Java 8 to Java 25: Get Custom Code Ready for Manage 9.2",
+   "next": "Test Scenarios That Catch Real Defects in a Maximo Application Suite Upgrade"
+  }
+ ]
+}
