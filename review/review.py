@@ -17,9 +17,12 @@ Severity: critical or high = wrong fact, misleading claim, unreadable text, wron
 Verdict GREEN only if there is no critical or high issue.
 Answer with JSON only: {"verdict":"GREEN"|"NOT_GREEN","heard":"...","proof":[{"time":"mm:ss","screen":"...","said":"..."}],"pronunciation":[{"word":"...","time":"mm:ss","sounds_like":"...","ok":true}],"checks":{"voice":"...","captions":"...","facts":"...","screen_text":"...","logo":"...","safe_area":"...","tone":"..."},"scores":{"hook":n,"voice":n,"clarity":n,"tone":n},"issues":[{"time":"mm:ss","type":"...","detail":"...","severity":"low|medium|high|critical"}]}
 """
+# films K..: series "Palantir Foundry and AI in IT", same checks with the rules of that series
+PK = PROMPT.replace('series "People First in IT"', 'series "Palantir Foundry and AI in IT"').replace('"Acas", "APA", "ONS"', '"Palantir", "Foundry", "Maximo", "lineage", "API"')
+PK = re.sub(r"8\. Tone:.*", '8. Tone and independence: calm, no hype, no fear. The words "SCAITECHS is independent and not a partner of Palantir." must be readable on the last screen. No Palantir logo, product screen or diagram. What the vendor says is named as the vendor\'s claim; invented examples are labelled; no price, no forecast; nothing suggests that the author worked with the product.', PK)
 def ask(k):
     v = base64.b64encode(open(f"review/{k}.mp4", "rb").read()).decode()
-    t = PROMPT + "\n\nSCRIPT:\n" + open(f"review/{k}.txt", encoding="utf-8").read() + "\n\nCAPTIONS:\n" + open(f"review/{k}.srt", encoding="utf-8").read()
+    t = (PK if k[0] == "K" else PROMPT) + "\n\nSCRIPT:\n" + open(f"review/{k}.txt", encoding="utf-8").read() + "\n\nCAPTIONS:\n" + open(f"review/{k}.srt", encoding="utf-8").read()
     body = json.dumps({"contents": [{"role": "user", "parts": [{"inline_data": {"mime_type": "video/mp4", "data": v}}, {"text": t}]}],
                        "generationConfig": {"responseMimeType": "application/json", "temperature": .2}}).encode()
     why = []
