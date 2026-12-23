@@ -16,7 +16,7 @@ R={
  'But last night, only half of the work orders arrived. Nobody saw it.',
  'Three things help. A pipeline moves the data, a check tests it, and lineage shows where it came from.',
  'The vendor says that Palantir Foundry has all three. The ideas also exist in other tools.',
- 'Could wrong data send a person to the wrong pump? Stop the load. Is only a phone number missing? A warning is enough.',
+ 'Could wrong data send a person to the wrong pump? Stop the load. Is only a phone number missing? A warning may be enough.',
  'And give every alarm to one person. A tool runs the rule, but people own it.',
  END+' The full article is on the SCAITECHS website.'],
 'K06':['Would you let another system write into your Maximo tables?',
