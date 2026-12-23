@@ -1,0 +1,651 @@
+{
+ "key": "nw_40",
+ "presenter": "Mark",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "Before you upgrade to Maximo Application Suite, IBM's migration guide asks you to disable your custom triggers, procedures, views and synonyms. Afterwards, you apply them again. The upgrade won't create them for you, and it won't remove them.",
+   "h": "73f2d69462",
+   "t": {
+    "it": "Prima dell'upgrade a Maximo Application Suite, la guida di migrazione di IBM vi chiede di disabilitare trigger, procedure, viste e sinonimi personalizzati. Dopo, li riapplicate. L'upgrade non li creerà per voi, e non li eliminerà."
+   }
+  },
+  {
+   "id": "p1_02",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "Fair enough. But how do you switch off something you don't know you have?",
+   "h": "74cdadc4e4",
+   "t": {
+    "it": "Giusto. Ma come si spegne una cosa che non sapete di avere?"
+   }
+  },
+  {
+   "id": "p1_03",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "I'm Mark, an AI-generated presenter.",
+   "h": "a5a9131e8f",
+   "t": {
+    "it": "Sono Mark, un presentatore creato con l'intelligenza artificiale."
+   }
+  },
+  {
+   "id": "p1_04",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "This is general information, not advice, and the sources are in the article.",
+   "h": "a267412024",
+   "t": {
+    "it": "Queste sono informazioni generali, non una consulenza, e le fonti sono nell'articolo."
+   }
+  },
+  {
+   "id": "p1_05",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "You'll see how to find the logic that lives only in the database, how to choose what each piece becomes, and how to get it through the upgrade without a rule quietly disappearing.",
+   "h": "7970c4f516",
+   "t": {
+    "it": "Vedrete come trovare la logica che vive solo nel database, come scegliere che cosa diventa ogni pezzo, e come portarla oltre l'upgrade senza che una regola sparisca in silenzio."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "Maximo keeps its business rules in the application. You can open a screen and see them.",
+   "h": "486a0d9825",
+   "t": {
+    "it": "Maximo tiene le sue regole di business nell'applicazione. Aprite una schermata e le vedete."
+   }
+  },
+  {
+   "id": "p2_02",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "But a database accepts code of its own. One year somebody adds a trigger to stamp a date. Another year, a view for a report. It works, so nobody writes it down. Good code is dangerous like that. Bad code at least gets talked about.",
+   "h": "e6ae85ceb8",
+   "t": {
+    "it": "Ma un database accetta anche codice suo. Un anno qualcuno aggiunge un trigger per timbrare una data. Un altro anno, una vista per un report. Funziona, quindi nessuno lo scrive da nessuna parte. Il codice buono è pericoloso proprio per questo. Di quello cattivo, almeno, si parla."
+   }
+  },
+  {
+   "id": "p2_03",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "There are four kinds to look for, and each one has its own way of hurting you.",
+   "h": "ab4d339a40",
+   "t": {
+    "it": "Ci sono quattro tipi da cercare, e ognuno ha il suo modo di farvi male."
+   }
+  },
+  {
+   "id": "p2_04",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "A table holds data. If it's outside Maximo, no Maximo process checks it or archives it.",
+   "h": "ec90182be4",
+   "t": {
+    "it": "Una tabella contiene dati. Se è fuori da Maximo, nessun processo di Maximo la controlla o la archivia."
+   }
+  },
+  {
+   "id": "p2_05",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "A view is a stored question, usually behind a report. Change a column, and the report breaks.",
+   "h": "fc9f2d3474",
+   "t": {
+    "it": "Una vista è una domanda memorizzata, di solito dietro un report. Cambiate una colonna, e il report si rompe."
+   }
+  },
+  {
+   "id": "p2_06",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "A trigger is a rule that fires on every write to a table. When it's missing, nothing complains. The rule just stops.",
+   "h": "7715cf2d53",
+   "t": {
+    "it": "Un trigger è una regola che scatta a ogni scrittura su una tabella. Quando manca, nessuno si lamenta. La regola smette e basta."
+   }
+  },
+  {
+   "id": "p2_07",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "And a procedure is a stored job, often run at night. It can change records without any of Maximo's own checks.",
+   "h": "3be14dd5b3",
+   "t": {
+    "it": "E una procedura è un lavoro memorizzato, spesso lanciato di notte. Può modificare i record senza nessuno dei controlli di Maximo."
+   }
+  },
+  {
+   "id": "p2_08",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "The first question for each object is simple. Does Maximo know about it?",
+   "h": "c69c8567fb",
+   "t": {
+    "it": "La prima domanda, per ogni oggetto, è semplice. Maximo sa che esiste?"
+   }
+  },
+  {
+   "id": "p2_09",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "If somebody created it through Database Configuration, it's registered. Maximo holds its description, and manages it when the configuration changes.",
+   "h": "429120e466",
+   "t": {
+    "it": "Se qualcuno l'ha creato con Database Configuration, è registrato. Maximo ne conserva la descrizione, e lo gestisce quando la configurazione cambia."
+   }
+  },
+  {
+   "id": "p2_10",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "If somebody created it straight in the database, it's unknown. No screen shows it, and nobody in Maximo is protecting it.",
+   "h": "804cebc6bb",
+   "t": {
+    "it": "Se qualcuno l'ha creato direttamente nel database, è sconosciuto. Nessuna schermata lo mostra, e in Maximo nessuno lo protegge."
+   }
+  },
+  {
+   "id": "p2_11",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "The article has discovery scripts for DB2, for ORACLE and for SQL SERVER. They compare the database's own catalogue with Maximo's tables, and list what doesn't match. They change nothing. They were tested on empty stand-in tables, not on a real Maximo database, so run them on a restored copy first.",
+   "h": "b9ceb47251",
+   "t": {
+    "it": "Nell'articolo ci sono script di ricerca per DB2, per ORACLE e per SQL SERVER. Confrontano il catalogo del database con le tabelle di Maximo, ed elencano quello che non corrisponde. Non modificano nulla. Sono stati provati su tabelle sostitutive vuote, non su un vero database Maximo, quindi lanciateli prima su una copia ripristinata."
+   }
+  },
+  {
+   "id": "p2_12",
+   "part": 2,
+   "spk": "C",
+   "sect": false,
+   "en": "So everything on that list is ours?",
+   "h": "987606f1f8",
+   "t": {
+    "it": "Quindi tutto quello che c'è in quell'elenco è nostro?"
+   }
+  },
+  {
+   "id": "p2_13",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "No, and this matters. Maximo has triggers of its own. On some databases they maintain a column called row stamp, which Maximo uses to notice that a record has changed. Those can appear on your list too.",
+   "h": "a5747765ca",
+   "t": {
+    "it": "No, ed è importante. Maximo ha i suoi trigger. Su alcuni database tengono aggiornata una colonna chiamata row stamp, che Maximo usa per accorgersi che un record è cambiato. Nel vostro elenco possono comparire anche quelli."
+   }
+  },
+  {
+   "id": "p2_14",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "So run the same script on a clean installation at the same level. Whatever appears in both belongs to the product. Take it off the list, and keep your hands off it.",
+   "h": "180f553fc6",
+   "t": {
+    "it": "Quindi lanciate lo stesso script su un'installazione pulita, allo stesso livello. Quello che compare in entrambe appartiene al prodotto. Toglietelo dall'elenco, e teneteci le mani lontane."
+   }
+  },
+  {
+   "id": "p2_15",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "And be suspicious of an empty result. On ORACLE and SQL SERVER, you only see what your login is allowed to see. An empty list may mean a clean database. It may also mean you were looking through a keyhole.",
+   "h": "4da175189f",
+   "t": {
+    "it": "E diffidate di un risultato vuoto. Su ORACLE e SQL SERVER, vedete solo quello che il vostro account ha il permesso di vedere. Un elenco vuoto può significare un database pulito. Può anche significare che stavate guardando dal buco della serratura."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "Let's put numbers on it, with an invented team. Their scripts report sixty-four objects. Twenty-six triggers, eighteen tables, twelve views and eight procedures.",
+   "h": "686eeb8e63",
+   "t": {
+    "it": "Mettiamoci dei numeri, con un team inventato. I suoi script segnalano sessantaquattro oggetti. Ventisei trigger, diciotto tabelle, dodici viste e otto procedure."
+   }
+  },
+  {
+   "id": "p3_02",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "The room goes quiet. Then they compare with a clean system. Twelve of the triggers and eight of the tables turn out to be standard product. That leaves forty-four.",
+   "h": "af361937a4",
+   "t": {
+    "it": "Nella stanza cala il silenzio. Poi confrontano con un sistema pulito. Dodici dei trigger e otto delle tabelle risultano prodotto standard. Ne restano quarantaquattro."
+   }
+  },
+  {
+   "id": "p3_03",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "For each one, they write a single line. What it does, in plain words. What calls it. And who'd notice if it disappeared.",
+   "h": "5a4220ebc2",
+   "t": {
+    "it": "Per ognuno, scrivono una sola riga. Che cosa fa, in parole semplici. Che cosa lo chiama. E chi se ne accorgerebbe, se sparisse."
+   }
+  },
+  {
+   "id": "p3_04",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "That last question is the useful one. To answer it, they look at reports, scheduled tasks and integration jobs. They also search the source text, because the database's list of dependencies misses names that are put together while the code is running.",
+   "h": "ce04690ccb",
+   "t": {
+    "it": "Quest'ultima è la domanda utile. Per rispondere, guardano i report, le attività programmate e le elaborazioni di integrazione. Cercano anche nel testo dei sorgenti, perché all'elenco delle dipendenze del database sfuggono i nomi composti mentre il codice è in esecuzione."
+   }
+  },
+  {
+   "id": "p3_05",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "And they look for signs of life. A date column, a job history, a counter. If a table was last touched nine years ago, that's a clue.",
+   "h": "3767d4a89f",
+   "t": {
+    "it": "E cercano segni di vita. Una colonna con una data, lo storico di un'elaborazione, un contatore. Se una tabella è stata toccata l'ultima volta nove anni fa, è un indizio."
+   }
+  },
+  {
+   "id": "p3_06",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "Then each object gets one of four destinations.",
+   "h": "237366c63c",
+   "t": {
+    "it": "Poi ogni oggetto riceve una di quattro destinazioni."
+   }
+  },
+  {
+   "id": "p3_07",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Nineteen have no caller and no owner, so they're retired. The team keeps the source text, exports the data, and tries it in a rehearsal first.",
+   "h": "f4dbf2b0c2",
+   "t": {
+    "it": "Diciannove non hanno né chi li chiama né un responsabile, quindi vengono ritirati. Il team conserva il testo sorgente, esporta i dati, e prima fa un tentativo in una prova generale."
+   }
+  },
+  {
+   "id": "p3_08",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Twelve hold a rule about Maximo records. Those move into Maximo.",
+   "h": "5a885ebfb3",
+   "t": {
+    "it": "Dodici contengono una regola sui record di Maximo. Quelli si spostano dentro Maximo."
+   }
+  },
+  {
+   "id": "p3_09",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Five are tables or views that a Maximo screen really uses. Those get registered, so Maximo manages them.",
+   "h": "b95368012e",
+   "t": {
+    "it": "Cinque sono tabelle o viste che una schermata di Maximo usa davvero. Quelle vengono registrate, così le gestisce Maximo."
+   }
+  },
+  {
+   "id": "p3_10",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "And eight stay in the database, in a schema of their own. A schema is a separate area with its own owner. Those are mostly for reports, and for staging, where data waits before it's loaded.",
+   "h": "86b76fa7e3",
+   "t": {
+    "it": "E otto restano nel database, in uno schema tutto loro. Uno schema è un'area separata con il suo proprietario. Servono soprattutto per i report, e per lo staging, dove i dati aspettano prima di essere caricati."
+   }
+  },
+  {
+   "id": "p3_11",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Nineteen, twelve, five and eight. Forty-four, and every one has a home.",
+   "h": "86bf50ef2b",
+   "t": {
+    "it": "Diciannove, dodici, cinque e otto. Quarantaquattro, e ognuno ha una casa."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "The twelve that move into Maximo need a word of warning. Don't translate the code. Ask what it was for.",
+   "h": "80391ae849",
+   "t": {
+    "it": "Sui dodici che si spostano in Maximo serve un avvertimento. Non traducete il codice. Chiedete a che cosa serviva."
+   }
+  },
+  {
+   "id": "p4_02",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "A trigger that keeps a history of changes? Maximo has electronic audit records. A trigger that feeds another system? That's a publish channel. A nightly job that changes a status? Look at an escalation, which is Maximo's way of acting on records on a schedule, or a scheduled script.",
+   "h": "556ee5b5c8",
+   "t": {
+    "it": "Un trigger che tiene uno storico delle modifiche? Maximo ha i record di audit elettronici. Un trigger che alimenta un altro sistema? Quello è un publish channel. Un'elaborazione notturna che cambia uno stato? Guardate una escalation, il modo in cui Maximo agisce sui record a orari programmati, oppure uno script pianificato."
+   }
+  },
+  {
+   "id": "p4_03",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "And a trigger that fills in a field usually becomes a script that runs on save.",
+   "h": "e89250694b",
+   "t": {
+    "it": "E un trigger che compila un campo di solito diventa uno script che gira al salvataggio."
+   }
+  },
+  {
+   "id": "p4_04",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Our invented team has one of those. When an asset is decommissioned, a trigger writes the date. It becomes a short automation script. The script checks that the status has really changed, and that the date is still empty. Then it fills it in.",
+   "h": "18548cd15d",
+   "t": {
+    "it": "Il nostro team inventato ne ha uno così. Quando un asset viene dismesso, un trigger scrive la data. Diventa un breve script di automazione. Lo script controlla che lo stato sia cambiato davvero, e che la data sia ancora vuota. Poi la compila."
+   }
+  },
+  {
+   "id": "p4_05",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "It also looks at Maximo's internal status instead of the word on the screen. So it still works on the site that prefers to call it \"scrapped\".",
+   "h": "11a8270423",
+   "t": {
+    "it": "Guarda anche lo stato interno di Maximo, invece della parola sullo schermo. Così funziona anche nel sito che preferisce chiamarlo «rottamato»."
+   }
+  },
+  {
+   "id": "p4_06",
+   "part": 4,
+   "spk": "C",
+   "sect": false,
+   "en": "So the script does exactly what the trigger did?",
+   "h": "e97cfe53fb",
+   "t": {
+    "it": "Quindi lo script fa esattamente quello che faceva il trigger?"
+   }
+  },
+  {
+   "id": "p4_07",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Almost, and the \"almost\" catches people. A trigger fires on every write, whoever does the writing. A script runs only when Maximo saves the record.",
+   "h": "bd875ca32b",
+   "t": {
+    "it": "Quasi, ed è quel «quasi» che inganna. Un trigger scatta a ogni scrittura, chiunque scriva. Uno script gira solo quando è Maximo a salvare il record."
+   }
+  },
+  {
+   "id": "p4_08",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "So if some other program writes directly to that table, your rule stops for that program. No error, no message, just dates that aren't there. Move the program to a proper interface first. Then retire the trigger.",
+   "h": "b2d9e0f8cd",
+   "t": {
+    "it": "Quindi, se un altro programma scrive direttamente in quella tabella, per quel programma la vostra regola si ferma. Nessun errore, nessun messaggio, solo date che non ci sono. Prima spostate il programma su una vera interfaccia. Poi ritirate il trigger."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "Now the upgrade itself. Six steps, and you practise them on a copy.",
+   "h": "7f08519686",
+   "t": {
+    "it": "Ora l'upgrade vero e proprio. Sei passi, e si provano su una copia."
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Save the source and the access rights of every custom object. Disable or drop them. Run the upgrade. Apply only the approved ones again. Check that they're valid. Then test the business rule itself.",
+   "h": "92e86b9b8e",
+   "t": {
+    "it": "Salvate il sorgente e i diritti di accesso di ogni oggetto personalizzato. Disabilitateli o eliminateli. Eseguite l'upgrade. Riapplicate solo quelli approvati. Controllate che siano validi. Poi testate la regola di business."
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "That last step is the one that proves something. An object can be valid and still be wrong. The upgrade changes table columns, so a view may run perfectly and return a different total. Compare the row counts and the totals of each report view, before and after.",
+   "h": "ce9aa86af6",
+   "t": {
+    "it": "È quest'ultimo passo che dimostra qualcosa. Un oggetto può essere valido ed essere comunque sbagliato. L'upgrade cambia le colonne delle tabelle, quindi una vista può girare perfettamente e restituire un totale diverso. Confrontate il numero di righe e i totali di ogni vista dei report, prima e dopo."
+   }
+  },
+  {
+   "id": "p5_04",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The databases differ here. ORACLE and SQL SERVER let you disable one trigger, and enable it again later. In DB2 for Linux, Unix and Windows, you can't. You drop the trigger, and create it again from your saved source.",
+   "h": "4816dd0793",
+   "t": {
+    "it": "Qui i database sono diversi. ORACLE e SQL SERVER vi permettono di disabilitare un singolo trigger, e di riabilitarlo più tardi. In DB2 per Linux, Unix e Windows, non si può. Il trigger lo eliminate, e lo ricreate dal sorgente che avete salvato."
+   }
+  },
+  {
+   "id": "p5_05",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "So on DB2, the saved source isn't paperwork. It's the only way back. A tool called DB2 look writes it to a file for you.",
+   "h": "6619da067a",
+   "t": {
+    "it": "Quindi su DB2 il sorgente salvato non è burocrazia. È l'unica via del ritorno. Uno strumento chiamato DB2 look ve lo scrive in un file."
+   }
+  },
+  {
+   "id": "p5_06",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "These commands change the database. Keep them on a copy until the full rehearsal has passed.",
+   "h": "3917541d88",
+   "t": {
+    "it": "Questi comandi modificano il database. Teneteli su una copia finché la prova generale completa non è superata."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "Three mistakes I'd like you to skip.",
+   "h": "7d35649915",
+   "t": {
+    "it": "Tre errori che vorrei farvi saltare."
+   }
+  },
+  {
+   "id": "p6_02",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "The first is one command that disables every trigger. It's quick, and it can take the product's own triggers with it. When a row stamp trigger is missing, Maximo's Integrity Checker reports an error. Work from your approved list, name by name.",
+   "h": "b3a156c12b",
+   "t": {
+    "it": "Il primo è un comando unico che disabilita tutti i trigger. È veloce, e può portarsi via anche quelli del prodotto. Quando manca un trigger del row stamp, l'Integrity Checker di Maximo segnala un errore. Lavorate dal vostro elenco approvato, nome per nome."
+   }
+  },
+  {
+   "id": "p6_03",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "The second is leaving your own objects in Maximo's schema. Give them a separate one. Its owner may look at Maximo's tables, and never change them. Keep each create statement in version control, with a drop script beside it. And name the columns in every view. \"Select star\" means something new each time a column is added.",
+   "h": "52291bdd47",
+   "t": {
+    "it": "Il secondo è lasciare i vostri oggetti nello schema di Maximo. Dategliene uno separato. Il suo proprietario può guardare le tabelle di Maximo, e mai modificarle. Tenete ogni istruzione di creazione sotto controllo di versione, con accanto uno script di eliminazione. E in ogni vista scrivete i nomi delle colonne. «Select star» significa una cosa nuova ogni volta che si aggiunge una colonna."
+   }
+  },
+  {
+   "id": "p6_04",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "The third is asking about the platform too late. If your database will run inside the cluster, or as a managed service, find out early who's allowed to create objects there. That answer can choose the destination for you.",
+   "h": "098f9d9ac7",
+   "t": {
+    "it": "Il terzo è chiedere della piattaforma troppo tardi. Se il vostro database girerà dentro il cluster, o come servizio gestito, scoprite presto chi ha il permesso di crearci oggetti. Quella risposta può scegliere la destinazione al posto vostro."
+   }
+  },
+  {
+   "id": "p6_05",
+   "part": 6,
+   "spk": "C",
+   "sect": false,
+   "en": "And how do we stop this list growing back?",
+   "h": "fab2329684",
+   "t": {
+    "it": "E come evitiamo che questo elenco ricresca?"
+   }
+  },
+  {
+   "id": "p6_06",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "With dull rules. Only the database administrator creates objects in the Maximo schema. Everything of yours has a clear prefix. Nothing exists without a file and an owner. And the discovery script runs every quarter, so a new arrival is three months old at most, not nine years.",
+   "h": "10d9b7f103",
+   "t": {
+    "it": "Con regole noiose. Solo l'amministratore del database crea oggetti nello schema di Maximo. Tutto quello che è vostro ha un prefisso chiaro. Niente esiste senza un file e un responsabile. E lo script di ricerca gira ogni trimestre, così un nuovo arrivato ha al massimo tre mesi, non nove anni."
+   }
+  },
+  {
+   "id": "p7_01",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Tomorrow morning, ask your database administrator for two things: a restored copy, and the right to read definitions.",
+   "h": "a7af1741f6",
+   "t": {
+    "it": "Domani mattina, chiedete due cose all'amministratore del database: una copia ripristinata, e il diritto di leggere le definizioni."
+   }
+  },
+  {
+   "id": "p7_02",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Run the discovery script on the copy. Then run it on a clean installation, and take out what appears in both.",
+   "h": "5ca24604e2",
+   "t": {
+    "it": "Lanciate lo script di ricerca sulla copia. Poi lanciatelo su un'installazione pulita, e togliete quello che compare in entrambe."
+   }
+  },
+  {
+   "id": "p7_03",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "From what's left, take the triggers first. They're the ones that go missing without a sound. For each, write that one line: what it does, what calls it, and who'd notice.",
+   "h": "c53d662e7f",
+   "t": {
+    "it": "Di quello che resta, prendete per primi i trigger. Sono quelli che spariscono senza fare rumore. Per ognuno, scrivete quella riga: che cosa fa, che cosa lo chiama, e chi se ne accorgerebbe."
+   }
+  },
+  {
+   "id": "p7_04",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "If you get to the end of the list and nobody would notice any of them, congratulations. That's the cheapest part of your upgrade.",
+   "h": "6533064d62",
+   "t": {
+    "it": "Se arrivate in fondo all'elenco e nessuno si accorgerebbe di nulla, congratulazioni. È la parte più economica del vostro upgrade."
+   }
+  },
+  {
+   "id": "p7_05",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "The three discovery scripts and the example script are in the article on the SCAITECHS website.",
+   "h": "6a6288f07a",
+   "t": {
+    "it": "I tre script di ricerca e lo script di esempio sono nell'articolo sul sito SCAITECHS."
+   }
+  },
+  {
+   "id": "p7_06",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "The code in your database has been working quietly for years. Give it an hour of your attention before the upgrade does.",
+   "h": "2cb13f17cf",
+   "t": {
+    "it": "Il codice nel vostro database lavora in silenzio da anni. Dedicategli un'ora di attenzione, prima che lo faccia l'upgrade."
+   }
+  },
+  {
+   "id": "p7_07",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Thanks for watching. The team and its numbers were invented. Test everything outside production, and check IBM's documentation for your release.",
+   "h": "615279ad01",
+   "t": {
+    "it": "Grazie per averci seguito. Il team e i suoi numeri erano inventati. Testate tutto fuori dalla produzione, e verificate la documentazione di IBM per la vostra versione."
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "model": "independent editor"
+  }
+ ],
+ "remarks": [],
+ "faults": []
+}
