@@ -123,6 +123,8 @@ def topic(key):
                 if D:
                     f0,s0,L0=next(z for z in D['parts'] if f'part{p}.' in z[0]); WW=[z for z in D['words'] if s0<=z[1]<s0+L0]; c0=sum(len(r[1]) for r in R[:k]); T=[q for r in R for q in r[1]]
                     if len(WW)==len(T): n=len(R); a=[(z[1]-s0-pos,(WW[h+1][1]-s0 if h+1<len(WW) else L0-.4)-pos-.03) for h,z in enumerate(WW) if h>=c0]; print('  film engine times from',R[k][0])
+            if not a and k==len(R)-1:      # only the last sentence of the part: spread its words to the end of the recording
+                n=len(R); w=R[k][1]; e0=len(x)/16000-.4-pos; a=[(e0*h/len(w),e0*(h+1)/len(w)-.02) for h in range(len(w))]; print('  last sentence spread evenly:',R[k][0])
             if not a: raise SystemExit(f'{key} part {p} {R[k][0]} cannot align')
             c=0
             for m in range(k,n):
