@@ -100,8 +100,11 @@ def picture(key,src,dst,limit=None,vf=''):
         m=next(v for v in range((s+e)//2,e) if all(not x['frames'][0]-2<=v<=x['frames'][1]+15 for x in C)); g=bar(grab(src,m)[0])
         if len(g)!=3 or not 1610<=g[2][0]<=1630: raise SystemExit(f'{key}: the bottom bar is not as expected at picture {m}: {g}')
         l,r=g[1]; l-=l%2
-        if l-g[0][1]<SHIFT+30 or r-SHIFT>NX-10: raise SystemExit(f'{key}: no room for the note in the bar of "{t}": {g}')
-        G.append((l,r))
+        G.append((l,r,g,t))
+    SHIFT=max(110,max(x[1] for x in G)-NX+100); SHIFT+=SHIFT%2      # 13 or more chapters: a wider row of dots moves further left
+    for l,r,g,t in G:
+        if l-g[0][1]<SHIFT+30: raise SystemExit(f'{key}: no room for the note in the bar of "{t}": {g}')
+    G=[x[:2] for x in G]
     w=max(r-l for l,r in G)+SHIFT+20; w+=w%2
     ex=str(G[-1][0]-10)
     for (l,_),e in list(zip(G,ends))[-2::-1]: ex=f'if(lt(n,{out(e)}),{l-10},{ex})'
