@@ -48,7 +48,7 @@ def plan(w,S,d,x_=None):
         wipe=dict(start=S[s]['start'] if s is not None else round(p1,4),shape=s%3 if s is not None else 1 if any(p0-.06<=z['start']<p1 for z in S) else 3))
 def plans(key,w,S,d):   # all cuts of a film, the last one first, so that earlier times stay true
     if w.get('cutline'): raise Unsafe('already cut')
-    c=sorted([plan(w,S,d,x) for x in [None]*key.startswith('nw_')+extra(key)],key=lambda c:-c['frames'][0])
+    c=sorted([plan(w,S,d,x) for x in [None]*(key.startswith('nw_') or 'generated presenter' in ' '.join(sum([nz(z[0]) for z in w['words']],[])))+extra(key)],key=lambda c:-c['frames'][0])
     if any(b['frames'][1]+15>a['frames'][0] for a,b in zip(c,c[1:])): raise Unsafe('two cuts are too close to each other')
     return c
 def sound(key,d,w,sb,S):
