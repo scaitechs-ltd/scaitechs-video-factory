@@ -2,7 +2,7 @@ name: AI series reels, voice (nothing published)
 on:
   push:
     branches: [ai-series-reels]
-    paths: ["ssml/**"]
+    paths: ["ssml/**", ".github/workflows/ai_series_voice.yml"]
 permissions:
   contents: write
 concurrency:
@@ -22,7 +22,7 @@ jobs:
       - env:
           AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
           AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
-        run: python3 voice.py > audio/log.txt 2>&1 || echo "stopped" >> audio/log.txt
+        run: mkdir -p audio; python3 voice.py > audio/log.txt 2>&1 || echo "stopped" >> audio/log.txt
       - run: |
           cat audio/log.txt
           git config user.name "Flavio Negri"
