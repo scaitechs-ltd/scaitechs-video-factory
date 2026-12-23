@@ -136,6 +136,8 @@ def topic(key):
             o['a']=round(o['a'],3);o['b']=round(o['b'],3)
             if not pa or not pb: bad.append(i)
     for i in [i for i in out if i[0]=='x']: del out[i]
+    for i,(u,v) in json.load(open(f'{kit.H}/edges.json')).get(key,{}).items():       # set by hand from the pauses in the recording
+        o=out[i]; ws,T=kit.est(' '.join(w[0] for w in o['w'])); z=(v-u-.18)/T; o['a'],o['b']=u,v; o['w']=[[w,round(u+.06+p*z,2),round(u+.06+q*z,2)] for w,p,q in ws]
     bad=[i for i in bad if i[0]!='x']
     json.dump(out,open(f'{kit.H}/words/{key}.json','w'))
     print(key,len(out),'sentences, unclear edges:',len(bad),bad[:6],f'{time.time()-t0:.0f}s',flush=True)
