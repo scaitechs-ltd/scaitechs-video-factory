@@ -21,6 +21,14 @@ UNLIST_OK = set()  # YouTube ids of older versions that Flavio Negri confirmed o
 YT_PER_DAY = 8     # long films a day on YouTube (a day starts at 08:00 UTC, when the allowance is renewed); the rest of the places is for shorts and reels
 
 
+# subjects that are not for YouTube until Flavio Negri says so; the website is not affected
+YT_NOT_YET = {"GTR_Ep03", "GTR_Ep04", "GTR_Ep08", "GTR_Ep09", "GTR_Ep11", "UPG92_Ep08"}
+
+
+def not_yet(name, title=""):
+    return re.sub(r"_v[\d.]+.*$", "", name) in YT_NOT_YET or name.startswith("BSAD_") or bool(re.search(r"golden thread|building safety|aviation|nuclear", title or "", re.I))
+
+
 def youtube_places():
     """how many long films may still go to YouTube now: none between 08:00 and 12:00 UTC, when shorts and reels go first"""
     now = datetime.datetime.now(datetime.timezone.utc)
@@ -155,6 +163,8 @@ def youtube(vdir):
         n = j["name"]; b, v = split(n)
         if held is not None and n not in held:
             print(f"- {n}: YouTube on hold"); continue
+        if n not in U and not_yet(n, meta.get("title", "")):
+            print(f"- {n}: website only for now"); continue
         if n not in U:
             if places < 1:
                 print(f"- {n}: YouTube later, today's places for long films are used"); continue
@@ -233,7 +243,7 @@ def pending():
         w = W.get(it["name"], {})
         if str(w.get("mp4_status")) not in ("200", "201") or (it.get("replace") and w.get("long_run") != it["run"]):
             web_.append(k)
-        elif not all(r.get(x) for x in ("video_id", "ai_label", "captions", "playlist", "replaced")):
+        elif not (not r and not_yet(it["name"], it.get("title", ""))) and not all(r.get(x) for x in ("video_id", "ai_label", "captions", "playlist", "replaced")):
             yt.append(k)
     held = on_hold()
     if held is not None:
