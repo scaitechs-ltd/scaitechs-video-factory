@@ -140,7 +140,7 @@ What's left is six thousand, two hundred. It's still positive. But it's a differ
 
 So put those days in the plan, with a name beside them. And keep the things that you can carry away. The test calls, the prompt, the lists and the scores. If MRI's own feature wins on the same five hundred calls, retire yours, and be happy about it.
 
-Data protection needs its own review, before the first week ends. In the United Kingdom, start with the guidance from the Information Commissioner's Office, and let your specialist decide. Your client contracts may ask for more.
+Data protection needs its own review, before the first week ends. In the United Kingdom, start with the guidance from the Information Commission's Office, and let your specialist decide. Your client contracts may ask for more.
 
 ## Part 7 (143 words, about 1.0 min)
 

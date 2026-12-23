@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1688. Estimated runtime at 150 wpm: 11:15 plus a 20 s end card.
+Spoken words: 1710. Estimated runtime at 150 wpm: 11:24 plus a 20 s end card.
 
 ## Part 1 (149 words, about 1.0 min)
 
@@ -24,7 +24,7 @@ The database did exactly what it promised. It had moved. But nobody had told Max
 
 That's what this film is about. You're moving from Maximo 7.6 to Maximo Application Suite 9.2, on Red Hat OpenShift, with DB2, on Azure or on AWS. We'll look at the choices that you can't change later, the defaults that cause trouble, and what to test before you go live.
 
-## Part 2 (278 words, about 1.9 min)
+## Part 2 (300 words, about 2.0 min)
 
 ### The same furniture, a new house
 
@@ -42,7 +42,7 @@ For a middle-sized organisation with moderate customisation, the article plans f
 
 ### The road, and the door that closes
 
-**MARK:** The road is short, if you start in the right place. You can go directly from Maximo 7.6.0.10, 7.6.1.2 or 7.6.1.3. If you're on an earlier level of 7.6.1, go to one of those last two first.
+**MARK:** The road is short, if you start in the right place. IBM's migration guide names three starting levels: Maximo 7.6.0.10, 7.6.1.2 and 7.6.1.3. But that guide was written for version 8 of the suite. So for 9.2, confirm your level with IBM. And if you're on an earlier level of 7.6.1, go to one of those last two first.
 
 And the database stays the same kind. DB2 to DB2, ORACLE to ORACLE, SQL SERVER to SQL SERVER. If you want to change from ORACLE to DB2, that's a separate project. Before, or after. Not in the same step.
 
