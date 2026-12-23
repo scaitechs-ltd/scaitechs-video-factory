@@ -1,0 +1,1208 @@
+1
+00:00:01,100 --> 00:00:02,660
+Coûts de main-d'œuvre en
+baisse de sept pour cent,
+
+2
+00:00:02,700 --> 00:00:04,140
+du jour au lendemain.
+
+3
+00:00:04,180 --> 00:00:06,420
+Le rapport s'est exécuté jusqu'au bout.
+
+4
+00:00:06,460 --> 00:00:07,440
+Aucune erreur.
+
+5
+00:00:07,480 --> 00:00:09,020
+Et le chiffre est faux.
+
+6
+00:00:09,060 --> 00:00:12,900
+Je suis Mei, une présentatrice
+créée par intelligence artificielle.
+
+7
+00:00:12,980 --> 00:00:16,160
+Quand les rapports passent sur DB2,
+les plus dangereux ne sont pas ceux qui
+
+8
+00:00:16,200 --> 00:00:16,740
+échouent.
+
+9
+00:00:16,780 --> 00:00:19,600
+Ce sont ceux qui s'exécutent et
+renvoient les mauvaises lignes.
+
+10
+00:00:19,640 --> 00:00:22,540
+Voici comment migrer les
+rapports BIRT et Cognos vers DB2,
+
+11
+00:00:22,580 --> 00:00:25,800
+depuis ORACLE ou SQL SERVER,
+et prouver chacun d'eux.
+
+12
+00:00:25,840 --> 00:00:28,640
+Nous commençons par ce qu'IBM a
+réellement dit sur BIRT et Cognos,
+
+13
+00:00:28,680 --> 00:00:31,600
+puis le guide pratique, trois
+conversions qui mentent,
+
+14
+00:00:31,640 --> 00:00:34,600
+ce qui se cache dans un data set
+BIRT, Cognos en quatre couches,
+
+15
+00:00:34,640 --> 00:00:37,060
+et une chaîne de production qui
+fait passer quatre cents rapports,
+
+16
+00:00:37,100 --> 00:00:38,760
+preuves à l'appui.
+
+17
+00:00:39,050 --> 00:00:42,610
+BIRT n'est-il pas en train de
+disparaître de toute façon ?
+
+18
+00:00:42,650 --> 00:00:46,360
+Pourquoi convertir des rapports
+que nous allons jeter ?
+
+19
+00:00:46,400 --> 00:00:48,910
+Il n'y a pas d'avis
+d'obsolescence d'IBM pour BIRT.
+
+20
+00:00:48,950 --> 00:00:52,080
+C'est toujours le moteur de rapports
+à l'intérieur de Maximo Manage,
+
+21
+00:00:52,120 --> 00:00:55,380
+et le runtime BIRT a été
+mis à jour dans Manage 9.1.
+
+22
+00:00:55,420 --> 00:00:58,240
+Ce qui a changé, c'est
+le choix qui l'entoure.
+
+23
+00:00:58,280 --> 00:01:02,630
+Depuis Manage 9.0, vous pouvez connecter
+votre propre Cognos Analytics 12
+
+24
+00:01:02,670 --> 00:01:03,600
+autonome.
+
+25
+00:01:03,640 --> 00:01:06,880
+Le droit d'utilisation Cognos fourni
+avec la suite est plus restreint,
+
+26
+00:01:06,920 --> 00:01:09,500
+limité aux données de la suite
+et à un petit nombre d'auteurs.
+
+27
+00:01:09,540 --> 00:01:13,160
+Et de nombreuses organisations utilisent
+déjà Power BI sur une copie de la base
+
+28
+00:01:13,200 --> 00:01:15,080
+de données, dédiée aux rapports.
+
+29
+00:01:15,120 --> 00:01:18,720
+C'est une voie légitime pour l'analytique,
+mais c'est une reconstruction,
+
+30
+00:01:18,760 --> 00:01:22,300
+pas une conversion, et cela nécessite
+son propre responsable pour le modèle de
+
+31
+00:01:22,340 --> 00:01:22,980
+données.
+
+32
+00:01:23,020 --> 00:01:25,300
+La décision se prend donc
+rapport par rapport :
+
+33
+00:01:25,340 --> 00:01:28,760
+le convertir, le retirer ou le
+reconstruire dans un autre outil.
+
+34
+00:01:28,800 --> 00:01:31,820
+Tout ce qui survit doit renvoyer
+les mêmes réponses sur DB2.
+
+35
+00:01:31,860 --> 00:01:35,420
+Et un rapport sans propriétaire et sans
+exécution depuis un an n'est pas du tout
+
+36
+00:01:35,460 --> 00:01:37,220
+un candidat à la conversion.
+
+37
+00:01:37,260 --> 00:01:40,220
+DB2 possède un profil
+de compatibilité ORACLE.
+
+38
+00:01:40,260 --> 00:01:44,040
+Il active ROWNUM, DUAL et CONNECT BY.
+
+39
+00:01:44,080 --> 00:01:47,060
+Le DB2 actuel accepte la
+jointure avec le signe plus,
+
+40
+00:01:47,100 --> 00:01:50,560
+NVL et DECODE même sans ce profil,
+ce qui signifie seulement que toute
+
+41
+00:01:50,600 --> 00:01:52,960
+différence apparaîtra plus
+tard, dans les résultats.
+
+42
+00:01:53,000 --> 00:01:55,140
+Mais le comportement
+d'ORACLE pour les nombres,
+
+43
+00:01:55,180 --> 00:01:57,740
+les chaînes et les dates ne s'applique
+qu'à une base de données créée avec ce
+
+44
+00:01:57,780 --> 00:02:01,480
+paramètre, et une base de données
+Maximo est normalement créée sans lui.
+
+45
+00:02:01,520 --> 00:02:04,820
+Les rapports SQL SERVER n'ont
+aucun mode de compatibilité.
+
+46
+00:02:05,100 --> 00:02:09,620
+ISNULL, TOP, GETDATE, DATEDIFF et la
+concaténation par le signe plus échouent
+
+47
+00:02:09,660 --> 00:02:12,520
+tout simplement, et DATEDIFF en
+jours devient DAYS moins DAYS.
+
+48
+00:02:12,560 --> 00:02:15,260
+Pour les deux sources, la
+réponse est donc la même :
+
+49
+00:02:15,300 --> 00:02:17,920
+réécrivez chaque data set en SQL portable.
+
+50
+00:02:17,960 --> 00:02:21,120
+Les rapports écrits de cette manière
+survivent également à la prochaine mise à
+
+51
+00:02:21,160 --> 00:02:21,840
+niveau.
+
+52
+00:02:21,880 --> 00:02:24,080
+Le guide pratique tient en trois colonnes.
+
+53
+00:02:24,120 --> 00:02:26,390
+NVL et ISNULL deviennent COALESCE.
+
+54
+00:02:26,430 --> 00:02:29,190
+SYSDATE et GETDATE
+deviennent CURRENT TIMESTAMP.
+
+55
+00:02:29,230 --> 00:02:32,200
+ROWNUM et TOP deviennent
+FETCH FIRST, tout à la fin,
+
+56
+00:02:32,240 --> 00:02:33,720
+après l'ORDER BY.
+
+57
+00:02:33,760 --> 00:02:35,840
+Et LOCATE prend la chaîne
+de recherche en premier,
+
+58
+00:02:35,880 --> 00:02:38,340
+comme CHARINDEX, l'inverse d'INSTR.
+
+59
+00:02:38,380 --> 00:02:40,090
+Les dates ont leur propre règle.
+
+60
+00:02:40,130 --> 00:02:42,780
+L'ajout de jours ou d'heures
+utilise des durées libellées,
+
+61
+00:02:42,820 --> 00:02:44,020
+écrites en toutes lettres :
+
+62
+00:02:44,060 --> 00:02:46,000
+plus trente DAYS, plus douze HOURS.
+
+63
+00:02:46,040 --> 00:02:48,920
+Une fraction de jour sur
+ORACLE, plus zéro virgule cinq,
+
+64
+00:02:48,960 --> 00:02:52,600
+devient plus douze HOURS, et DATEADD
+sur SQL SERVER prend la même forme
+
+65
+00:02:52,640 --> 00:02:53,560
+libellée.
+
+66
+00:02:53,600 --> 00:02:54,710
+Et surveillez les types :
+
+67
+00:02:54,750 --> 00:02:58,340
+COALESCE sur DB2 exige des types
+compatibles pour ses arguments,
+
+68
+00:02:58,380 --> 00:03:01,660
+donc convertissez explicitement un nombre
+en texte lorsque vous les mélangez.
+
+69
+00:03:01,700 --> 00:03:04,880
+Une habitude héritée de SQL
+SERVER piège en silence.
+
+70
+00:03:04,920 --> 00:03:08,240
+De nombreuses bases de données SQL
+SERVER ne sont pas sensibles à la casse,
+
+71
+00:03:08,280 --> 00:03:10,780
+donc un filtre sur comp en
+minuscules trouvait COMP.
+
+72
+00:03:10,820 --> 00:03:12,860
+DB2 est sensible à la casse.
+
+73
+00:03:12,900 --> 00:03:15,700
+Normalisez le texte utilisateur
+avec UPPER des deux côtés,
+
+74
+00:03:15,740 --> 00:03:18,790
+et n'oubliez pas qu'envelopper une
+colonne indexée dans UPPER peut empêcher
+
+75
+00:03:18,830 --> 00:03:20,500
+l'utilisation de l'index.
+
+76
+00:03:20,540 --> 00:03:24,080
+Vérifiez également chaque motif LIKE,
+car une recherche qui ignorait la casse
+
+77
+00:03:24,120 --> 00:03:27,200
+auparavant rate désormais
+des lignes sans rien dire.
+
+78
+00:03:27,520 --> 00:03:30,800
+Trois conversions produisent du
+SQL valide et la mauvaise réponse.
+
+79
+00:03:30,840 --> 00:03:34,580
+Aucun compilateur ne les intercepte
+et aucun journal ne les signale.
+
+80
+00:03:34,620 --> 00:03:37,100
+Seule une comparaison
+des résultats les révèle.
+
+81
+00:03:37,140 --> 00:03:38,500
+Mensonge numéro un.
+
+82
+00:03:38,540 --> 00:03:41,700
+Vous réécrivez le signe plus d'ORACLE
+sous forme de LEFT OUTER JOIN,
+
+83
+00:03:41,740 --> 00:03:45,200
+et le filtre sur la table optionnelle
+atterrit dans la clause WHERE.
+
+84
+00:03:45,240 --> 00:03:48,240
+La jointure externe devient
+silencieusement une jointure interne,
+
+85
+00:03:48,280 --> 00:03:50,900
+et chaque ligne sans
+correspondance disparaît.
+
+86
+00:03:50,940 --> 00:03:52,950
+Le filtre doit être dans la clause ON.
+
+87
+00:03:52,990 --> 00:03:54,620
+C'était l'exemple du début.
+
+88
+00:03:54,660 --> 00:03:58,540
+Le rapport de coût mensuel d'une compagnie
+régionale de bus fictive montrait une
+
+89
+00:03:58,580 --> 00:04:01,560
+baisse de sept pour cent de la main-d'œuvre
+après la première répétition sur
+
+90
+00:04:01,600 --> 00:04:02,360
+DB2.
+
+91
+00:04:02,400 --> 00:04:05,320
+Les bons de travail sans
+emplacement avaient disparu.
+
+92
+00:04:05,360 --> 00:04:09,020
+Une comparaison des jeux de résultats
+l'a découvert en quelques minutes.
+
+93
+00:04:09,060 --> 00:04:10,470
+Mensonge numéro deux.
+
+94
+00:04:10,510 --> 00:04:12,600
+DECODE traite deux NULL comme égaux.
+
+95
+00:04:12,640 --> 00:04:15,600
+Un CASE simple qui dit when
+NULL ne correspondra jamais,
+
+96
+00:04:15,640 --> 00:04:17,640
+car NULL égal NULL est inconnu.
+
+97
+00:04:17,680 --> 00:04:21,680
+Utilisez toujours la forme à
+conditions, case when status is null.
+
+98
+00:04:21,720 --> 00:04:24,640
+Mensonge numéro trois, le plus subtil.
+
+99
+00:04:24,680 --> 00:04:28,720
+Sur DB2, soustraire une date d'une autre
+renvoie une durée de date compactée,
+
+100
+00:04:28,760 --> 00:04:30,100
+pas un nombre de jours.
+
+101
+00:04:30,140 --> 00:04:33,020
+Un travail vieux de quarante-cinq
+jours ressort à cent quinze :
+
+102
+00:04:33,060 --> 00:04:34,490
+un mois, quinze jours.
+
+103
+00:04:34,530 --> 00:04:38,190
+Utilisez DAYS de l'un moins DAYS de
+l'autre, et des durées libellées comme moins
+
+104
+00:04:38,230 --> 00:04:39,100
+quatre-vingt-dix DAYS.
+
+105
+00:04:39,140 --> 00:04:42,540
+Deux autres cas de figure apparaissent
+dans presque toutes les bibliothèques.
+
+106
+00:04:42,580 --> 00:04:46,300
+Les hiérarchies écrites avec CONNECT BY
+deviennent une jointure avec la table
+
+107
+00:04:46,340 --> 00:04:49,800
+des ancêtres d'emplacements ou d'actifs,
+qui contient déjà chaque parent de
+
+108
+00:04:49,840 --> 00:04:53,340
+chaque enregistrement, ou une requête
+récursive avec une limite de profondeur
+
+109
+00:04:53,380 --> 00:04:54,900
+pour les arbres personnalisés.
+
+110
+00:04:54,940 --> 00:04:59,700
+Et « dernier relevé de compteur par
+actif » devient ROW_NUMBER dans une
+
+111
+00:04:59,740 --> 00:05:03,660
+expression de table commune, partitionnée
+par site et actif et ordonnée par date
+
+112
+00:05:03,700 --> 00:05:07,180
+de relevé décroissante, en gardant la
+première ligne de chaque partition.
+
+113
+00:05:07,220 --> 00:05:09,640
+La plupart des guides s'arrêtent au SQL.
+
+114
+00:05:09,680 --> 00:05:13,560
+Dans un rapport BIRT Maximo, le SQL
+réside généralement dans un data set
+
+115
+00:05:13,600 --> 00:05:15,900
+scripté, écrit en JavaScript.
+
+116
+00:05:15,940 --> 00:05:19,740
+L'instruction est construite comme une
+chaîne de texte dans la méthode open,
+
+117
+00:05:19,780 --> 00:05:23,140
+souvent à partir de plusieurs morceaux,
+puis lue ligne par ligne dans la méthode
+
+118
+00:05:23,180 --> 00:05:23,000
+fetch.
+
+119
+00:05:24,040 --> 00:05:26,420
+Recherchez select dans
+le fichier de conception,
+
+120
+00:05:26,460 --> 00:05:29,740
+puis lisez toute la méthode open, et
+listez chaque endroit où la chaîne est
+
+121
+00:05:29,780 --> 00:05:30,340
+étendue.
+
+122
+00:05:30,380 --> 00:05:33,720
+Et le paramètre where peut arriver
+de la liste de l'application,
+
+123
+00:05:33,760 --> 00:05:37,480
+transportant n'importe quelle requête
+sauvegardée appliquée par l'utilisateur.
+
+124
+00:05:37,520 --> 00:05:41,300
+Chez un exploitant de flotte fictif, un
+rapport fonctionnait parfaitement depuis
+
+125
+00:05:41,340 --> 00:05:44,720
+Report Administration et échouait
+depuis la liste des bons de travail.
+
+126
+00:05:44,760 --> 00:05:46,080
+Le rapport était propre.
+
+127
+00:05:46,120 --> 00:05:50,100
+La requête publique enregistrée parcourait
+encore la hiérarchie des emplacements
+
+128
+00:05:50,140 --> 00:05:51,920
+avec CONNECT BY.
+
+129
+00:05:52,100 --> 00:05:54,990
+Pourquoi les alias de
+colonne sont-ils importants,
+
+130
+00:05:55,030 --> 00:05:57,230
+si la requête s'exécute déjà ?
+
+131
+00:05:57,270 --> 00:06:00,860
+Parce que le pilote DB2 renvoie les noms
+de colonnes et les alias différemment.
+
+132
+00:06:00,900 --> 00:06:05,060
+Le bon de travail, l'actif et l'emplacement
+ont tous une colonne DESCRIPTION.
+
+133
+00:06:05,100 --> 00:06:07,860
+Sans alias uniques, les liaisons
+dans fetch entrent en conflit,
+
+134
+00:06:07,900 --> 00:06:10,820
+et le rapport génère une erreur
+ou affiche le mauvais champ.
+
+135
+00:06:10,860 --> 00:06:14,320
+Tant que vous y êtes, supprimez
+les noms de schéma codés en dur.
+
+136
+00:06:14,360 --> 00:06:17,760
+Un data set qui indique MAXIMO point
+WORKORDER fonctionne jusqu'à ce que le
+
+137
+00:06:17,800 --> 00:06:20,680
+schéma cible ait un propriétaire
+différent, puis il échoue sur tous les
+
+138
+00:06:20,720 --> 00:06:23,040
+environnements sauf
+celui où il a été écrit.
+
+139
+00:06:23,080 --> 00:06:25,680
+Donnez à chaque colonne répétée
+ou calculée son propre alias,
+
+140
+00:06:25,720 --> 00:06:27,900
+et liez-la exactement à ce nom.
+
+141
+00:06:27,940 --> 00:06:30,500
+Voici un rapport fictif sur
+les coûts des bons de travail,
+
+142
+00:06:30,540 --> 00:06:32,120
+avant et après.
+
+143
+00:06:32,160 --> 00:06:32,660
+Avant :
+
+144
+00:06:32,560 --> 00:06:36,980
+NVL sur les coûts, DECODE sur le statut,
+âge calculé par SYSDATE tronqué moins
+
+145
+00:06:37,020 --> 00:06:40,500
+date du rapport, jointures avec
+signe plus vers les emplacements,
+
+146
+00:06:40,540 --> 00:06:42,820
+et ROWNUM cinq cents avant l'ORDER BY.
+
+147
+00:06:42,860 --> 00:06:43,510
+Après :
+
+148
+00:06:43,550 --> 00:06:47,180
+COALESCE, un CASE à conditions,
+DAYS moins DAYS pour un âge réel,
+
+149
+00:06:47,220 --> 00:06:49,800
+un LEFT OUTER JOIN avec la
+correspondance du site dans la clause ON,
+
+150
+00:06:49,840 --> 00:06:52,540
+et FETCH FIRST cinq cents
+lignes après le tri.
+
+151
+00:06:52,580 --> 00:06:55,110
+Dites une chose au propriétaire
+du rapport à l'avance.
+
+152
+00:06:55,150 --> 00:06:57,960
+L'ancienne version prenait cinq
+cents lignes puis les triait.
+
+153
+00:06:58,000 --> 00:07:00,280
+La nouvelle renvoie les
+cinq cents plus récentes,
+
+154
+00:07:00,320 --> 00:07:02,040
+comme le titre l'a toujours promis.
+
+155
+00:07:02,080 --> 00:07:06,360
+Le résultat change, et ce changement,
+c'est justement la correction.
+
+156
+00:07:06,870 --> 00:07:09,810
+Si les données Maximo alimentent
+également Cognos Analytics,
+
+157
+00:07:09,850 --> 00:07:11,650
+travaillez en quatre couches.
+
+158
+00:07:11,690 --> 00:07:14,170
+Premièrement, la connexion
+à la source de données :
+
+159
+00:07:14,210 --> 00:07:18,210
+créez la connexion DB2 sous le même nom,
+afin que les packages continuent de la
+
+160
+00:07:18,250 --> 00:07:19,130
+trouver.
+
+161
+00:07:19,170 --> 00:07:21,240
+Deuxièmement, le framework model :
+
+162
+00:07:21,280 --> 00:07:25,850
+revérifiez le choix entre date et
+timestamp, précision décimale et relations.
+
+163
+00:07:25,890 --> 00:07:29,350
+Troisièmement, le SQL natif et les
+query subjects en pass-through.
+
+164
+00:07:29,390 --> 00:07:32,150
+Ils portent le dialecte
+ORACLE ou SQL SERVER,
+
+165
+00:07:32,190 --> 00:07:36,210
+alors réécrivez-les ou, mieux, remplacez-les
+par des query subjects de modèle et
+
+166
+00:07:36,250 --> 00:07:38,370
+laissez Cognos générer le dialecte.
+
+167
+00:07:38,490 --> 00:07:41,970
+Quatrièmement, republiez les packages et
+exécutez chaque rapport avec les mêmes
+
+168
+00:07:42,010 --> 00:07:43,590
+invites sur les deux bases de données.
+
+169
+00:07:43,630 --> 00:07:46,130
+Les modules de données
+suivent la même logique :
+
+170
+00:07:46,170 --> 00:07:49,890
+repointez la connexion, rechargez les
+métadonnées et retestez chaque calcul de
+
+171
+00:07:49,930 --> 00:07:50,450
+date.
+
+172
+00:07:50,490 --> 00:07:53,830
+Si vous utilisez le droit Cognos fourni
+avec la suite au lieu de votre propre
+
+173
+00:07:53,870 --> 00:07:56,310
+licence, vérifiez d'abord son étendue.
+
+174
+00:07:56,350 --> 00:07:59,090
+Il est limité aux données de la
+suite et à un petit nombre d'auteurs,
+
+175
+00:07:59,130 --> 00:08:02,850
+et il s'exécute sur Cloud Pak for Data,
+ce qui demande de vraies ressources
+
+176
+00:08:02,890 --> 00:08:03,850
+matérielles.
+
+177
+00:08:03,890 --> 00:08:05,470
+Convertir un rapport est facile.
+
+178
+00:08:05,510 --> 00:08:09,070
+En livrer quatre cents dans les temps
+demande une chaîne de production.
+
+179
+00:08:09,110 --> 00:08:12,790
+Inventoriez chaque fichier de conception
+BIRT et chaque spécification Cognos
+
+180
+00:08:12,830 --> 00:08:17,070
+avec son propriétaire, sa dernière
+date d'exécution et ses consommateurs.
+
+181
+00:08:17,110 --> 00:08:20,590
+La table REPORT liste chaque fichier
+BIRT enregistré avec son application,
+
+182
+00:08:20,630 --> 00:08:24,070
+et le journal d'utilisation ajoute
+l'historique des exécutions,
+
+183
+00:08:24,110 --> 00:08:27,250
+de sorte que l'inventaire est
+une requête, pas une enquête.
+
+184
+00:08:27,290 --> 00:08:29,510
+Ensuite, retirez avant de convertir :
+
+185
+00:08:29,550 --> 00:08:31,490
+les rapports que personne
+n'a lancés depuis un an,
+
+186
+00:08:31,530 --> 00:08:34,550
+et dont personne n'a besoin pour
+l'audit, partent les premiers.
+
+187
+00:08:34,590 --> 00:08:38,850
+Dans la plupart des bibliothèques,
+cela représente un tiers du travail.
+
+188
+00:08:38,890 --> 00:08:40,750
+Classez le reste en trois couleurs.
+
+189
+00:08:40,790 --> 00:08:41,390
+Vert :
+
+190
+00:08:41,430 --> 00:08:42,890
+déjà portable.
+
+191
+00:08:42,930 --> 00:08:43,810
+Orange :
+
+192
+00:08:43,850 --> 00:08:45,650
+réécriture mécanique.
+
+193
+00:08:45,690 --> 00:08:46,290
+Rouge :
+
+194
+00:08:46,330 --> 00:08:48,970
+changement de logique, comme
+l'arithmétique des dates,
+
+195
+00:08:49,010 --> 00:08:51,570
+les hiérarchies ou les limites
+de lignes avant le tri.
+
+196
+00:08:51,610 --> 00:08:53,970
+Convertissez par lots
+par domaine applicatif,
+
+197
+00:08:54,010 --> 00:08:55,870
+avec un réviseur par lot.
+
+198
+00:08:55,910 --> 00:08:57,910
+Incluez ce qui entoure le SQL.
+
+199
+00:08:57,950 --> 00:09:00,350
+Dans la suite, la
+planification des rapports,
+
+200
+00:09:00,390 --> 00:09:03,270
+les emplacements de sortie et les
+bibliothèques fonctionnent différemment d'un
+
+201
+00:09:03,310 --> 00:09:06,390
+serveur WebSphere, alors
+listez chaque rapport planifié,
+
+202
+00:09:06,430 --> 00:09:08,630
+où sa sortie est allée et qui l'a reçue.
+
+203
+00:09:08,670 --> 00:09:11,950
+Faites correspondre la version du
+designer BIRT au runtime de votre version
+
+204
+00:09:11,990 --> 00:09:15,450
+cible, sinon les fichiers enregistrés
+avec un designer plus récent ne se
+
+205
+00:09:15,490 --> 00:09:16,390
+déploieront pas.
+
+206
+00:09:16,430 --> 00:09:19,790
+Les outils d'IA peuvent préparer les
+réécritures orange et économiser des
+
+207
+00:09:19,830 --> 00:09:21,250
+semaines de saisie.
+
+208
+00:09:21,290 --> 00:09:23,990
+Gardez les données et les schémas
+clients hors des services publics,
+
+209
+00:09:24,030 --> 00:09:27,330
+faites réviser chaque réécriture par une
+personne et laissez la comparaison des
+
+210
+00:09:27,370 --> 00:09:28,610
+résultats décider.
+
+211
+00:09:28,650 --> 00:09:31,250
+La preuve, c'est une
+comparaison des résultats,
+
+212
+00:09:31,290 --> 00:09:32,690
+pas une capture d'écran.
+
+213
+00:09:32,730 --> 00:09:35,770
+Restaurez la même sauvegarde des deux
+côtés, pour que les données soient
+
+214
+00:09:35,810 --> 00:09:39,090
+identiques, et lancez les deux
+rapports avec les mêmes paramètres.
+
+215
+00:09:39,130 --> 00:09:43,250
+Exécutez chaque rapport converti face
+à l'original sur un instantané figé des
+
+216
+00:09:43,290 --> 00:09:44,050
+mêmes données.
+
+217
+00:09:44,090 --> 00:09:46,870
+Comparez le nombre de
+lignes, les clés manquantes,
+
+218
+00:09:46,910 --> 00:09:48,990
+les valeurs des colonnes et les
+NULL face aux chaînes vides.
+
+219
+00:09:49,030 --> 00:09:52,280
+Neuf cent douze lignes contre huit cent
+quarante-sept n'est pas un problème
+
+220
+00:09:52,320 --> 00:09:52,830
+d'arrondi.
+
+221
+00:09:52,870 --> 00:09:55,670
+Ce sont soixante-cinq
+enregistrements à expliquer.
+
+222
+00:09:55,710 --> 00:09:58,930
+La comparaison la plus rapide passe
+par les opérations ensemblistes :
+
+223
+00:09:58,970 --> 00:10:02,850
+exportez les deux jeux de résultats dans
+des tables et exécutez EXCEPT ALL dans
+
+224
+00:10:02,890 --> 00:10:03,750
+les deux sens.
+
+225
+00:10:03,790 --> 00:10:07,030
+Tout ce qui reste est une différence
+réelle, avec une clé que vous pouvez
+
+226
+00:10:07,070 --> 00:10:08,110
+rechercher.
+
+227
+00:10:08,150 --> 00:10:11,930
+Et chronométrez chaque rapport lourd
+sur DB2 avec des données réalistes.
+
+228
+00:10:11,970 --> 00:10:14,970
+Un rapport qui renvoie les bonnes lignes
+en vingt minutes tout en maintenant des
+
+229
+00:10:15,010 --> 00:10:16,710
+verrous est toujours un défaut.
+
+230
+00:10:16,750 --> 00:10:19,410
+Déplacez les plus lourds vers une
+base de secours en lecture seule,
+
+231
+00:10:19,450 --> 00:10:22,270
+afin que les rapports de fin de mois ne
+soient jamais en concurrence avec les
+
+232
+00:10:22,310 --> 00:10:24,450
+personnes qui clôturent
+les bons de travail.
+
+233
+00:10:24,490 --> 00:10:26,410
+Suivez quatre indicateurs chaque semaine :
+
+234
+00:10:26,450 --> 00:10:30,370
+rapports retirés, rapports convertis,
+la part avec zéro écart dès la première
+
+235
+00:10:30,410 --> 00:10:33,290
+tentative, en visant quatre-vingts
+pour cent après le premier lot,
+
+236
+00:10:33,330 --> 00:10:35,890
+et les écarts ouverts depuis
+plus de cinq jours ouvrés.
+
+237
+00:10:35,930 --> 00:10:38,670
+La validation se fait avec
+le propriétaire du rapport,
+
+238
+00:10:38,710 --> 00:10:41,870
+sur les totaux et quelques
+enregistrements vérifiés au hasard,
+
+239
+00:10:41,910 --> 00:10:44,370
+jamais sur l'aspect
+visuel de la mise en page.
+
+240
+00:10:44,410 --> 00:10:45,870
+Conservez le dossier de preuves :
+
+241
+00:10:45,910 --> 00:10:48,630
+la date de l'instantané,
+les deux nombres de lignes,
+
+242
+00:10:48,670 --> 00:10:51,340
+le résultat de la comparaison
+et le nom du propriétaire.
+
+243
+00:10:51,380 --> 00:10:54,570
+Lorsqu'un auditeur demandera comment
+vous savez que les chiffres ont survécu à
+
+244
+00:10:54,610 --> 00:10:57,430
+la migration, ce dossier sera la réponse.
+
+245
+00:10:57,990 --> 00:10:59,220
+Trois choses à retenir.
+
+246
+00:10:59,260 --> 00:11:02,700
+Un SQL portable, pas des
+indicateurs de compatibilité,
+
+247
+00:11:02,740 --> 00:11:05,540
+que les rapports proviennent
+d'ORACLE ou de SQL SERVER.
+
+248
+00:11:05,580 --> 00:11:08,580
+Des requêtes sauvegardées converties
+en même temps que les rapports,
+
+249
+00:11:08,620 --> 00:11:11,980
+car les utilisateurs les
+introduisent via le paramètre where.
+
+250
+00:11:12,020 --> 00:11:15,440
+Et chaque rapport prouvé sur un
+instantané figé avant que les utilisateurs
+
+251
+00:11:15,480 --> 00:11:16,490
+métier ne le voient.
+
+252
+00:11:16,530 --> 00:11:19,670
+Le guide complet, avec
+chaque syntaxe côte à côte,
+
+253
+00:11:19,710 --> 00:11:21,350
+est sur scaitechs.com.
+
+254
+00:11:21,390 --> 00:11:23,790
+Ensuite, Mark s'attaque à la plateforme :
+
+255
+00:11:23,830 --> 00:11:27,270
+ce que Maximo Application
+Suite 9.2 change réellement,
+
+256
+00:11:27,310 --> 00:11:29,470
+en commençant par Java 25.
+
+257
+00:11:29,600 --> 00:11:30,930
+Merci d'avoir regardé.
+
+258
+00:11:30,970 --> 00:11:34,610
+Les entreprises étaient fictives et je
+suis créée par intelligence artificielle,
+
+259
+00:11:34,650 --> 00:11:38,970
+alors validez avec la documentation
+du fournisseur et vos propres tests.
