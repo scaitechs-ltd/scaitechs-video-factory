@@ -21,4 +21,5 @@ def mix(d,w,S,D):
         n=SFX.get(s['type']); t=s['start']+.12
         if not n or t-last<11: continue
         x=load(f'{H}/audio/{n}.wav',2)*10**(-9.5/20); i=int((t+LEAD-sy.get(n,0))*SR); i=max(0,i); k=min(len(x),N-i); out[i:i+k]+=x[:k]; last=t; used.append([round(t,1),n])
-    out*=10**(-1.3/20); wavfile.write(d+'/mix.wav',SR,(np.clip(out,-1,1)*32767).astype(np.int16)); json.dump(used,open(d+'/sfx.json','w'))
+    out*=10**(-1.3/20); K=10**(-2/20); a=np.abs(out); h=a>K*.85; out[h]=np.sign(out[h])*(K*.85+K*.15*np.tanh((a[h]-K*.85)/(K*.15)))   # voice and sound effect together never pass the ceiling
+    wavfile.write(d+'/mix.wav',SR,(np.clip(out,-1,1)*32767).astype(np.int16)); json.dump(used,open(d+'/sfx.json','w'))

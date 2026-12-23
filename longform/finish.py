@@ -51,6 +51,8 @@ for t,i,j,x,y in m.get_opcodes():
     r=sum(z.size for z in difflib.SequenceMatcher(None,a2,g,autojunk=False).get_matching_blocks())/max(1,len(a2)); print('listened again',round(t0),round(t1),round(r,2),' '.join(g)[:160])
     NUM=set('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand oh percent point and'.split()); c=[z for z in a2 if len(z)>1 and z not in NUM and not z.isdigit()]
     r=max(r,sum(z in g for z in c)/max(1,len(c)))   # numbers and spelled codes are written differently, so the plain words decide
+    DG=dict(zip('zero oh one two three four five six seven eight nine'.split(),'00123456789')); q1=''.join(DG.get(z,'') for z in a[i:j]); q2=''.join(DG.get(z,''.join(filter(str.isdigit,z))) for z in g)
+    if len(q1)>=4 and all(z in DG or z in('point','to','and','dot') for z in a[i:j]) and q1 in q2: r=1   # a run of version numbers: 'four point one eight' is heard as 4.18
     if r<.7 and j-i>=6: keep.append((' '.join(a[i:j]),' '.join(g)))
 gaps=keep
 FL=[r'\bgo leave\b',r'\bdib (two|2)\b',r'\bdeb (two|2)\b',r'\bscai ?techs?\b',r'\bmaxi mow\b']; FL+=[r'\bgenerated presenter\b']*('cutline' in W)   # this spoken sentence was cut out by cutline.py and must not be heard
