@@ -1,0 +1,809 @@
+{
+"title": "Five checks before you trust a date",
+"theme": "maximo",
+"next": "Maximo for Nuclear Power: How to Assess and Upgrade an Industry Solution",
+"scenes": [
+{
+"type": "versus",
+"say": [
+"p5s4",
+"p5s5"
+],
+"a": {
+"label": "Schedules before",
+"value": "2,400",
+"tone": "good",
+"count": false,
+"icon": "calendar"
+},
+"b": {
+"label": "Schedules after",
+"value": "2,400",
+"tone": "good",
+"count": false
+},
+"ask": "31 dates differ",
+"ask_at": "thirty-one"
+},
+{
+"type": "title",
+"say": [],
+"dur": 2.5,
+"n": "5",
+"words": "checks to make",
+"band": {
+"text": "Before you trust a date"
+},
+"icons": [
+"list-checks",
+"code",
+"calendar-check",
+"files",
+"eye"
+],
+"bg": "yellow"
+},
+{
+"type": "diagram",
+"say": [
+"p5s6",
+"p5s7",
+"p5s8",
+"p5s9"
+],
+"nodes": [
+{
+"id": "o",
+"label": "Old system",
+"icon": "server",
+"x": 0,
+"y": 0,
+"at": 0.3
+},
+{
+"id": "t",
+"label": "Load template",
+"icon": "file-spreadsheet",
+"x": 2,
+"y": 0,
+"at": "template"
+},
+{
+"id": "n",
+"label": "New system",
+"icon": "server",
+"x": 1,
+"y": 1.2,
+"at": "system",
+"w": 420
+},
+{
+"id": "d",
+"label": "31 dates",
+"icon": "calendar",
+"x": 1,
+"y": 2.35,
+"at": "schedules",
+"w": 420
+}
+],
+"links": [
+{
+"a": "o",
+"b": "t",
+"at": "column"
+},
+{
+"a": "t",
+"b": "n",
+"at": "system"
+},
+{
+"a": "n",
+"b": "d",
+"at": "schedules"
+}
+],
+"events": [
+{
+"node": "t",
+"state": "bad",
+"at": "missing"
+},
+{
+"link": "t-n",
+"state": "bad",
+"at": "used"
+},
+{
+"node": "n",
+"state": "wait",
+"at": "default"
+},
+{
+"link": "n-d",
+"state": "bad",
+"at": "other"
+},
+{
+"node": "d",
+"state": "bad",
+"at": "way"
+}
+],
+"pills": [
+{
+"text": "Missing: how to count",
+"tone": "warn",
+"icon": "x",
+"at": "says",
+"until": "complain"
+},
+{
+"text": "No warning",
+"tone": "white",
+"icon": "bell",
+"at": "complain",
+"until": "default"
+},
+{
+"text": "Default value used",
+"tone": "bad",
+"icon": "triangle-alert",
+"at": "default"
+}
+],
+"bg": "navy",
+"heads": [
+{
+"at": 0.1,
+"l1": "1. Look at",
+"l2": "every column",
+"l2_at": "looks"
+},
+{
+"at": "template",
+"l1": "One column",
+"l2": "was missing",
+"l2_at": "missing",
+"tone": "bad"
+},
+{
+"at": "complain",
+"l1": "The template",
+"l2": "did not complain",
+"l2_at": "complain"
+},
+{
+"at": "used",
+"l1": "Default used:",
+"l2": "counted the other way",
+"l2_at": "other",
+"tone": "bad"
+}
+],
+"part": 1
+},
+{
+"type": "grid",
+"say": [
+"p5s12",
+"p5s13"
+],
+"cols": 2,
+"late": true,
+"cells": [
+{
+"text": "Status",
+"icon": "check",
+"at": "compared",
+"tone": "good"
+},
+{
+"text": "Interval",
+"icon": "repeat",
+"at": "column",
+"tone": "good"
+},
+{
+"text": "Next date",
+"icon": "calendar",
+"at": "table",
+"tone": "good"
+},
+{
+"text": "Last done",
+"icon": "calendar-check",
+"at": "people",
+"tone": "good"
+},
+{
+"text": "Extended date",
+"icon": "arrow-right",
+"at": "remembered",
+"tone": "good"
+},
+{
+"text": "How to count",
+"icon": "x",
+"at": "missing",
+"tone": "bad"
+}
+],
+"bg": "light",
+"heads": [
+{
+"at": 0.1,
+"l1": "Compare every",
+"l2": "column",
+"l2_at": "column"
+},
+{
+"at": "only",
+"l1": "Not only those",
+"l2": "you remember",
+"l2_at": "remembered"
+},
+{
+"at": "missing",
+"l1": "Nobody remembered",
+"l2": "this one",
+"l2_at": "nobody",
+"tone": "bad"
+}
+],
+"part": 1
+},
+{
+"type": "code",
+"say": [
+"p5s14",
+"p5s16",
+"p5s17",
+"p5s18",
+"p5s19",
+"p5s20"
+],
+"title": "It only reads",
+"lines": [
+"SELECT siteid, usetargetdate,",
+"       COUNT(*) AS schedules",
+"FROM   pm",
+"WHERE  status = 'ACTIVE'",
+"GROUP  BY siteid, usetargetdate",
+"ORDER  BY siteid, usetargetdate;"
+],
+"at": 0.4,
+"cps": 21,
+"hi": [
+{
+"text": "usetargetdate",
+"tone": "warn"
+},
+{
+"text": "COUNT(*)",
+"tone": "good"
+}
+],
+"verdicts": [
+{
+"text": "Same numbers: go on",
+"icon": "check",
+"at": "both",
+"tone": "good"
+},
+{
+"text": "Different: stop",
+"icon": "octagon-alert",
+"at": "stop",
+"tone": "bad"
+}
+],
+"bg": "deep",
+"heads": [
+{
+"at": 0.1,
+"l1": "2. Count",
+"l2": "the ways of counting",
+"l2_at": "queries"
+},
+{
+"at": "counts",
+"l1": "How many schedules",
+"l2": "count each way?",
+"l2_at": "way"
+},
+{
+"at": "Run",
+"l1": "Run it on",
+"l2": "both systems",
+"l2_at": "both"
+},
+{
+"at": "If",
+"l1": "Different numbers?",
+"l2": "Stop",
+"l2_at": "stop",
+"tone": "bad"
+},
+{
+"at": "No",
+"l1": "No later date",
+"l2": "can be trusted",
+"l2_at": "trusted",
+"tone": "bad"
+}
+],
+"part": 2
+},
+{
+"type": "lanes",
+"say": [
+"p4s7",
+"p4s8",
+"p4s9"
+],
+"rows": [
+{
+"label": "Planned every",
+"chip": "90 days",
+"icon": "calendar",
+"tone": "main",
+"at": "ninety"
+},
+{
+"label": "Always done",
+"chip": "4 days late",
+"icon": "clock",
+"tone": "warn",
+"at": "four"
+},
+{
+"label": "First date",
+"chip": "Day 90",
+"icon": "check",
+"tone": "good",
+"at": "ninety#2"
+}
+],
+"bg": "purple",
+"heads": [
+{
+"at": 0.1,
+"l1": "3. Calculate",
+"l2": "four dates",
+"l2_at": "planned"
+},
+{
+"at": "always",
+"l1": "Always done",
+"l2": "four days late",
+"l2_at": "late"
+},
+{
+"at": "first",
+"l1": "The first date",
+"l2": "agrees both ways",
+"l2_at": "both"
+}
+],
+"part": 3
+},
+{
+"type": "table",
+"say": [
+"p4s11",
+"p4s12",
+"p4s14",
+"p4s15"
+],
+"head": [
+"Test",
+"Plan",
+"Completion"
+],
+"widths": [
+0.32,
+0.28,
+0.4
+],
+"rows": [
+[
+"First",
+"90",
+"90"
+],
+[
+"Second",
+"180",
+"184"
+],
+[
+"Third",
+"270",
+"278"
+],
+[
+"Fourth",
+"360",
+"372"
+]
+],
+"marks": [
+{
+"r": 1,
+"c": 1,
+"tone": "good",
+"at": "eighty"
+},
+{
+"r": 1,
+"c": 2,
+"tone": "warn",
+"at": "eighty-four"
+},
+{
+"r": 3,
+"c": 1,
+"tone": "good",
+"at": "sixty"
+},
+{
+"r": 3,
+"c": 2,
+"tone": "bad",
+"at": "seventy-two"
+}
+],
+"pills": [
+{
+"text": "Day of the test",
+"tone": "white",
+"icon": "calendar",
+"at": "day",
+"until": "fourth"
+},
+{
+"text": "12 days of difference",
+"tone": "bad",
+"icon": "triangle-alert",
+"at": "twelve"
+}
+],
+"hold": 1.1,
+"bg": "light",
+"heads": [
+{
+"at": 0.1,
+"l1": "The second date:",
+"l2": "180 or 184",
+"l2_at": "eighty"
+},
+{
+"at": "fourth",
+"l1": "The fourth date:",
+"l2": "360 or 372",
+"l2_at": "seventy-two"
+},
+{
+"at": "Twelve",
+"l1": "12 days",
+"l2": "apart",
+"l2_at": "days",
+"tone": "bad"
+}
+],
+"part": 3
+},
+{
+"type": "big",
+"say": [
+"p4s18"
+],
+"media": "network",
+"lines": [
+{
+"text": "4 cycles",
+"size": "xl",
+"at": 0.1,
+"tone": "warn"
+},
+{
+"text": "in both systems",
+"size": "m",
+"at": "both"
+},
+{
+"text": "for every required test",
+"size": "m",
+"at": "every"
+}
+],
+"hold": 0.5,
+"part": 3
+},
+{
+"type": "steps",
+"say": [
+"p6s2",
+"p6s3",
+"p6s4",
+"p6s5",
+"p6s6",
+"p6s7"
+],
+"rows": [
+{
+"text": "Requirement: why",
+"icon": "book-open",
+"at": "requirement"
+},
+{
+"text": "Schedule: when",
+"icon": "calendar",
+"at": "schedule"
+},
+{
+"text": "Work order: who",
+"icon": "clipboard-list",
+"at": "work"
+},
+{
+"text": "Result: values",
+"icon": "circle-check",
+"at": "result",
+"tone": "good"
+},
+{
+"text": "Condition report",
+"icon": "triangle-alert",
+"at": "condition",
+"tone": "warn"
+}
+],
+"bg": "navy",
+"heads": [
+{
+"at": 0.1,
+"l1": "4. Follow",
+"l2": "the chain of proof",
+"l2_at": "chain"
+},
+{
+"at": "requirement",
+"l1": "Why it exists,",
+"l2": "and when",
+"l2_at": "when"
+},
+{
+"at": "work",
+"l1": "Who did it,",
+"l2": "and the result",
+"l2_at": "result"
+},
+{
+"at": "something",
+"l1": "If it was wrong:",
+"l2": "a report",
+"l2_at": "report"
+}
+],
+"part": 4
+},
+{
+"type": "pages",
+"say": [
+"p6s8",
+"p6s11"
+],
+"n": 5,
+"at": 0.3,
+"tone": "main",
+"stamp": {
+"text": "Still signed",
+"tone": "good",
+"icon": "pencil",
+"at": "signed"
+},
+"pills": [
+{
+"text": "Even after they left",
+"tone": "warn",
+"icon": "user",
+"at": "left"
+}
+],
+"hold": 0.7,
+"bg": "teal",
+"heads": [
+{
+"at": 0.1,
+"l1": "Take a sample",
+"l2": "of finished tests",
+"l2_at": "completed"
+},
+{
+"at": "follow",
+"l1": "Follow the chain",
+"l2": "in the new system",
+"l2_at": "new"
+},
+{
+"at": "signature",
+"l1": "A signature from",
+"l2": "ten years ago",
+"l2_at": "ago"
+},
+{
+"at": "show",
+"l1": "Must still show",
+"l2": "the person",
+"l2_at": "person"
+}
+],
+"part": 4
+},
+{
+"type": "buckets",
+"say": [
+"p6s22",
+"p6s23",
+"p6s26",
+"p6s27"
+],
+"a": {
+"title": "The builders",
+"at": "build",
+"tone": "warn"
+},
+"b": {
+"title": "The checkers",
+"at": "repeat",
+"tone": "good"
+},
+"items": [
+{
+"text": "Load template",
+"to": "a",
+"icon": "file-spreadsheet",
+"at": "build"
+},
+{
+"text": "Own queries",
+"to": "b",
+"icon": "code",
+"at": "queries"
+},
+{
+"text": "Forgot a column",
+"to": "a",
+"icon": "x",
+"at": "forgot"
+},
+{
+"text": "Notices it",
+"to": "b",
+"icon": "eye",
+"at": "notice"
+}
+],
+"bg": "light",
+"heads": [
+{
+"at": 0.1,
+"l1": "5. Independent",
+"l2": "verification",
+"l2_at": "verification"
+},
+{
+"at": "People",
+"l1": "Other people",
+"l2": "repeat the check",
+"l2_at": "repeat"
+},
+{
+"at": "own",
+"l1": "With their",
+"l2": "own queries",
+"l2_at": "queries",
+"tone": "good"
+},
+{
+"at": "Whoever",
+"l1": "The builder forgets",
+"l2": "the same thing twice",
+"l2_at": "test",
+"tone": "bad"
+},
+{
+"at": "Somebody",
+"l1": "Somebody else",
+"l2": "can notice",
+"l2_at": "notice",
+"tone": "good"
+}
+],
+"part": 5
+},
+{
+"type": "checklist",
+"say": [
+"p7s10",
+"p7s11",
+"p7s14"
+],
+"rows": [
+{
+"text": "Take one schedule",
+"icon": "calendar",
+"at": "schedule",
+"tone": "good"
+},
+{
+"text": "From plan or completion?",
+"icon": "message-circle-question-mark",
+"at": "plan",
+"tone": "good"
+},
+{
+"text": "Four dates by hand",
+"icon": "pencil",
+"at": "four",
+"tone": "good"
+}
+],
+"hold": 0.6,
+"bg": "deep",
+"heads": [
+{
+"at": 0.1,
+"l1": "Start tomorrow",
+"l2": "with one schedule",
+"l2_at": "schedule"
+},
+{
+"at": "Find",
+"l1": "How does it",
+"l2": "count?",
+"l2_at": "counts"
+},
+{
+"at": "work",
+"l1": "Work out",
+"l2": "four dates",
+"l2_at": "four",
+"tone": "good"
+}
+]
+},
+{
+"type": "validate",
+"say": [
+"p7s24",
+"p7s25",
+"p7s26"
+],
+"rows": [
+{
+"text": "Invented plant and figures",
+"icon": "lightbulb",
+"at": 0.2
+},
+{
+"text": "No real plant details",
+"icon": "lock",
+"at": "share"
+},
+{
+"text": "Use the licence holder's rules",
+"icon": "clipboard-check",
+"at": "licence"
+}
+]
+},
+{
+"type": "end",
+"dur": 5
+}
+]
+}
