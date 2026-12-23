@@ -1,0 +1,33 @@
+name: AI series reels, voice (nothing published)
+on:
+  push:
+    branches: [ai-series-reels]
+    paths: ["ssml/**"]
+permissions:
+  contents: write
+concurrency:
+  group: ai-series-voice
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+          sparse-checkout: status
+          filter: blob:none
+      - env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: python3 voice.py > audio/log.txt 2>&1 || echo "stopped" >> audio/log.txt
+      - run: |
+          cat audio/log.txt
+          git config user.name "Flavio Negri"
+          git config user.email "info@scaitechs.com"
+          git add audio
+          git diff --cached --quiet && exit 0
+          git commit -qm "Voice recorded for the AI series reels"
+          git pull -q --rebase origin ai-series-reels && git push -q origin HEAD:ai-series-reels
