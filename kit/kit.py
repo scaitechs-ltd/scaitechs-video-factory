@@ -72,6 +72,10 @@ def beats(s,gap):
         o+=[round(a+(z-a)*(j+1)/(n+1),2) for j in range(n)]
     return o
 class Bad(Exception): pass
+def cap(x,first,last):
+    """subtitle of a sentence that was cut: starts with a capital, ends with a full stop"""
+    if first: x=x[0].upper()+x[1:]
+    return re.sub(r'[,;:]$','.',x) if last else x
 def load(name): 
     key,kind=name.rsplit('_',1); return key,kind,json.load(open(f'{H}/boards/{name}.json',encoding='utf-8'))
 def compile_(name):
@@ -81,14 +85,15 @@ def compile_(name):
     for si,sc in enumerate(b['scenes']):
         c=dict(sc); start=max(0,t-(0.12 if si==0 else c.pop('lead',.32))) if si else 0; c.pop('lead',None)
         if si: t=start+(sc.get('lead',.32))
-        ws=[]
-        for j,u in enumerate(c.pop('say',[])):
+        ws=[]; say=c.pop('say',[]); half=lambda u,k:0<=k<len(say) and isinstance(say[k],dict) and say[k]['id']==u['id']   # the other half of the sentence is next to it
+        for j,u in enumerate(say):
             u=u if isinstance(u,dict) else {'id':u}
             if u['id'] not in S: raise Bad(f'scene {si+1}: no sentence {u["id"]}')
             sp,x,part=S[u['id']]
             if sp!='PRESENTER': prob.append(f'scene {si+1}: {u["id"]} is the challenger voice, do not use')
             if RW: w=[list(q) for q in RW[u['id']]['w']]; a0,a1=RW[u['id']]['a'],RW[u['id']]['b']
             else: w,d=est(x); a0,a1=0,d
+            n0=len(w)
             if 'from' in u or 'to' in u:
                 nw=[nz(q[0]) for q in w]
                 def find(p,st=0):
@@ -102,7 +107,7 @@ def compile_(name):
                 a0=(w[i0-1][2]+w[i0][1])/2 if i0 else a0; a1=(w[i1-1][2]+w[i1][1])/2 if i1<len(w) else a1; w=w[i0:i1]
             if j: t+=u.get('gap',.38)
             o=t-a0; ws+=[[q[0],round(q[1]+o,2),round(q[2]+o,2)] for q in w]
-            cuts.append({'part':part,'a':round(a0,3),'b':round(a1,3),'at':round(t,3)}); caps.append([round(t,2),round(t+a1-a0,2),' '.join(q[0] for q in w)]); t+=a1-a0
+            cuts.append({'part':part,'a':round(a0,3),'b':round(a1,3),'at':round(t,3)}); caps.append([round(t,2),round(t+a1-a0,2),cap(' '.join(q[0] for q in w),'from' in u and i0>0 and not half(u,j-1),'to' in u and i1<n0 and not half(u,j+1))]); t+=a1-a0
         end=t+c.pop('hold',.38)
         if 'dur' in c: end=max(end,start+c.pop('dur'))
         c['s'],c['e']=round(start,3),round(end,3); t=end

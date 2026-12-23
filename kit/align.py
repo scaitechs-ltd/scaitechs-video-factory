@@ -69,6 +69,14 @@ def full(key,p):
             for x in re.split(r'(?<=[.!?])\s+(?=[A-Z0-9“"\'])',t):
                 if x: i,y=next(ids); assert x==y; o.append((i,kit.words(x)))
     assert next(ids,None) is None; return o
+def hand(key,out):
+    """edges.json: [start, end] spreads the words evenly between the edges; [start, end, 1] keeps the word times and only moves the outer words"""
+    for i,(u,v,*keep) in json.load(open(f'{kit.H}/edges.json')).get(key,{}).items():       # set by hand from the pauses in the recording
+        o=out[i]; o['a'],o['b']=u,v
+        if keep:
+            w=o['w']; w[0][1]=round(max(w[0][1],u+.06),2); w[-1][2]=round(v-.12,2)
+            if w[0][2]<w[0][1]+.1: w[0][2]=round(min(w[0][1]+.3,w[1][1] if len(w)>1 else v-.12),2)
+        else: ws,T=kit.est(' '.join(w[0] for w in o['w'])); z=(v-u-.18)/T; o['w']=[[w,round(u+.06+p*z,2),round(u+.06+q*z,2)] for w,p,q in ws]
 def topic(key):
     t0=time.time(); S=[q for q in kit.sentences(key) if q[4]<90 or key.startswith('nw_')]; out={}; bad=[]
     for p in sorted({s[4] for s in S}):
@@ -136,8 +144,7 @@ def topic(key):
             o['a']=round(o['a'],3);o['b']=round(o['b'],3)
             if not pa or not pb: bad.append(i)
     for i in [i for i in out if i[0]=='x']: del out[i]
-    for i,(u,v) in json.load(open(f'{kit.H}/edges.json')).get(key,{}).items():       # set by hand from the pauses in the recording
-        o=out[i]; ws,T=kit.est(' '.join(w[0] for w in o['w'])); z=(v-u-.18)/T; o['a'],o['b']=u,v; o['w']=[[w,round(u+.06+p*z,2),round(u+.06+q*z,2)] for w,p,q in ws]
+    hand(key,out)
     bad=[i for i in bad if i[0]!='x']
     json.dump(out,open(f'{kit.H}/words/{key}.json','w'))
     print(key,len(out),'sentences, unclear edges:',len(bad),bad[:6],f'{time.time()-t0:.0f}s',flush=True)
