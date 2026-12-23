@@ -27,3 +27,12 @@ jobs:
         with: {sparse-checkout: sqltest}
       - name: Source measurement kit on a real database, invented tables only
         run: bash sqltest/measure/run_db_test.sh ${{ matrix.db }}
+  sql_checker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: sqltest}
+      - name: SQL checker, converted statements compared on ORACLE and DB2, throw-away containers
+        run: cd sqltest/sqltest_tool && bash run_db_test.sh; r=$?; cat result.txt; exit $r
+        shell: bash {0}
