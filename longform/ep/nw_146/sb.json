@@ -1,0 +1,2409 @@
+{
+ "title": "Model Maximo Work Orders With dbt: A Practical Starting Point",
+ "next": "A Star Schema for CAFM Reporting: The Model Behind Dashboards People Trust",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Four rooms",
+   "scene": 10
+  },
+  {
+   "title": "Say what comes in",
+   "scene": 22
+  },
+  {
+   "title": "Clean, and nothing else",
+   "scene": 29
+  },
+  {
+   "title": "The words on the screen",
+   "scene": 36
+  },
+  {
+   "title": "Friday at five",
+   "scene": 43
+  },
+  {
+   "title": "The key that isn't unique",
+   "scene": 51
+  },
+  {
+   "title": "How long did it wait?",
+   "scene": 56
+  },
+  {
+   "title": "What does one row mean?",
+   "scene": 67
+  },
+  {
+   "title": "Tests that earn their keep",
+   "scene": 74
+  },
+  {
+   "title": "Quiet changes",
+   "scene": 88
+  },
+  {
+   "title": "This week",
+   "scene": 96
+  },
+  {
+   "title": "One line, one test",
+   "scene": 101
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "illustrative": true,
+   "title": "Model Maximo Work Orders With dbt",
+   "sub": "400 open work orders on Friday",
+   "sub_at": "four hundred",
+   "kicker": "A practical starting point",
+   "icon": "chart-column",
+   "media": "media/pixabay_1836990.jpg"
+  },
+  {
+   "type": "bars",
+   "from": "On Monday morning it says",
+   "illustrative": true,
+   "title": "Open work orders",
+   "items": [
+    {
+     "label": "Friday",
+     "value": 400,
+     "color": "blue",
+     "at": "On Monday"
+    },
+    {
+     "label": "Monday",
+     "value": 800,
+     "color": "coral",
+     "at": "eight hundred"
+    }
+   ],
+   "max": 900,
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "Nothing broke during",
+   "illustrative": true,
+   "title": "What happened at the weekend?",
+   "items": [
+    {
+     "label": "No breakdown",
+     "icon": "wrench",
+     "color": "blue",
+     "at": "Nothing broke"
+    },
+    {
+     "label": "No storm",
+     "icon": "cloud",
+     "color": "teal",
+     "at": "No storm"
+    },
+    {
+     "label": "No flood",
+     "icon": "droplets",
+     "color": "purple",
+     "at": "no flood"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "The technicians are looking at",
+   "illustrative": true,
+   "left": {
+    "title": "Technicians",
+    "icon": "users",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Looking at each other",
+      "at": "each other"
+     }
+    ]
+   },
+   "right": {
+    "title": "Manager",
+    "icon": "user-cog",
+    "color": "navy",
+    "at": "The manager",
+    "items": [
+     {
+      "text": "Looking at them",
+      "at": "at the technicians"
+     }
+    ]
+   },
+   "vs": "and"
+  },
+  {
+   "type": "photo",
+   "from": "And somewhere in the building",
+   "illustrative": true,
+   "media": "media/pixabay_1280537.jpg",
+   "lines": [
+    {
+     "text": "A data analyst",
+     "at": "a data analyst"
+    },
+    {
+     "text": "A forgotten coffee",
+     "at": "her coffee"
+    },
+    {
+     "text": "What changed on Friday?",
+     "accent": 1,
+     "at": "what she changed"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "I'm Mei an AI-generated",
+   "icon": "headphones",
+   "lines": [
+    {
+     "text": "I'm Mei",
+     "at": "I'm Mei"
+    },
+    {
+     "text": "AI-generated presenter",
+     "accent": 1,
+     "at": "an AI-generated"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "checks",
+   "from": "This is general information",
+   "title": "Before we start",
+   "items": [
+    {
+     "label": "General information",
+     "icon": "book-open",
+     "color": "blue",
+     "at": "general information"
+    },
+    {
+     "label": "Not advice",
+     "icon": "scale",
+     "color": "teal",
+     "at": "not advice"
+    },
+    {
+     "label": "Sources in the article",
+     "icon": "file-text",
+     "color": "purple",
+     "at": "the sources"
+    },
+    {
+     "label": "Invented office",
+     "icon": "building",
+     "color": "coral",
+     "at": "The office"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "grid",
+   "from": "But the mistake is a",
+   "title": "A very ordinary mistake",
+   "items": [
+    {
+     "label": "One filter",
+     "icon": "filter",
+     "color": "blue",
+     "at": "one missing filter"
+    },
+    {
+     "label": "One join",
+     "icon": "git-merge",
+     "color": "teal",
+     "at": "in one join"
+    },
+    {
+     "label": "One table",
+     "icon": "table",
+     "color": "purple",
+     "at": "on one Maximo"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "flow",
+   "from": "We'll find it together",
+   "title": "What we will do",
+   "nodes": [
+    {
+     "label": "Find it",
+     "icon": "search",
+     "color": "blue",
+     "at": "find it",
+     "id": "n0"
+    },
+    {
+     "label": "Build reports",
+     "icon": "hammer",
+     "color": "teal",
+     "at": "build work order",
+     "id": "n1"
+    },
+    {
+     "label": "With dbt",
+     "icon": "database",
+     "color": "purple",
+     "at": "called dbt",
+     "id": "n2"
+    },
+    {
+     "label": "Catch it early",
+     "icon": "shield-check",
+     "color": "coral",
+     "at": "catches this",
+     "id": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "So what's dbt",
+   "title": "Four rooms",
+   "icon": "warehouse",
+   "n": 1,
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "builds tables in a data",
+   "title": "dbt builds tables",
+   "nodes": [
+    {
+     "label": "SQL files",
+     "sub": "called models",
+     "icon": "file-code",
+     "color": "blue",
+     "at": "builds tables",
+     "id": "n0"
+    },
+    {
+     "label": "dbt",
+     "icon": "cog",
+     "color": "purple",
+     "at": "Each file",
+     "id": "n1"
+    },
+    {
+     "label": "Tables",
+     "sub": "in a data warehouse",
+     "icon": "table",
+     "color": "teal",
+     "at": "called a model",
+     "id": "n2"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "grid",
+   "from": "And it does two more",
+   "title": "Two things people skip",
+   "items": [
+    {
+     "label": "Tests",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "It tests"
+    },
+    {
+     "label": "Documents",
+     "icon": "file-text",
+     "color": "blue",
+     "at": "documents them"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "photo",
+   "from": "Think of a workshop with",
+   "media": "media/pixabay_3958351.jpg",
+   "lines": [
+    {
+     "text": "4 rooms",
+     "at": "four rooms"
+    },
+    {
+     "text": "One job each",
+     "accent": 1,
+     "at": "one job"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "In the first room are",
+   "cols": [
+    {
+     "title": "Room 1",
+     "sub": "raw Maximo tables",
+     "icon": "database",
+     "color": "navy"
+    },
+    {
+     "title": "Untouched",
+     "sub": "just as they arrived",
+     "icon": "table-2",
+     "color": "purple",
+     "at": "just as they"
+    },
+    {
+     "title": "Sources",
+     "sub": "this is their name",
+     "icon": "download",
+     "color": "blue",
+     "at": "Those are the"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "checks",
+   "from": "In the second room you clean",
+   "title": "Room 2: staging",
+   "items": [
+    {
+     "label": "Clear names",
+     "icon": "pencil",
+     "color": "blue",
+     "at": "Clear names"
+    },
+    {
+     "label": "Correct types",
+     "icon": "list-checks",
+     "color": "teal",
+     "at": "correct types"
+    },
+    {
+     "label": "Safe keys",
+     "icon": "key",
+     "color": "purple",
+     "at": "safe keys"
+    },
+    {
+     "label": "This is staging",
+     "icon": "filter",
+     "color": "coral",
+     "at": "staging"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "In the third room you work",
+   "title": "Room 3: intermediate",
+   "items": [
+    {
+     "label": "Work things out",
+     "icon": "cog",
+     "color": "blue",
+     "at": "work things"
+    },
+    {
+     "label": "How long it waited",
+     "icon": "hourglass",
+     "color": "teal",
+     "at": "how long"
+    },
+    {
+     "label": "Intermediate layer",
+     "icon": "layers",
+     "color": "purple",
+     "at": "intermediate layer"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "And in the last room",
+   "media": "media/pixabay_767776.jpg",
+   "lines": [
+    {
+     "text": "Finished tables",
+     "at": "finished tables"
+    },
+    {
+     "text": "People report from them",
+     "at": "people report"
+    },
+    {
+     "text": "Called marts",
+     "accent": 1,
+     "at": "called marts"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "For work orders there are",
+   "title": "Three marts",
+   "items": [
+    {
+     "label": "Work orders",
+     "icon": "clipboard-list",
+     "color": "blue",
+     "at": "The work orders"
+    },
+    {
+     "label": "Status periods",
+     "icon": "clock",
+     "color": "teal",
+     "at": "their periods"
+    },
+    {
+     "label": "Costs",
+     "icon": "scale",
+     "color": "purple",
+     "at": "their costs"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "question",
+   "from": "Four rooms for one report",
+   "text": "Why not one query?",
+   "kicker": "A fair objection",
+   "text_at": "I could write",
+   "bg": "yellow"
+  },
+  {
+   "type": "flow",
+   "from": "You could And for a week",
+   "title": "One very long query",
+   "nodes": [
+    {
+     "label": "One week",
+     "sub": "beautiful",
+     "icon": "star",
+     "color": "teal",
+     "at": "for a week",
+     "id": "n0"
+    },
+    {
+     "label": "A question",
+     "sub": "why is it wrong?",
+     "icon": "message-circle-question-mark",
+     "color": "yellow",
+     "at": "somebody asks",
+     "id": "n1"
+    },
+    {
+     "label": "One long query",
+     "icon": "file-code",
+     "color": "purple",
+     "at": "one very long",
+     "id": "n2"
+    },
+    {
+     "label": "Nowhere to look",
+     "icon": "circle-x",
+     "color": "coral",
+     "at": "nowhere to look",
+     "id": "n3"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "layers",
+   "from": "With four rooms you",
+   "title": "You know which door to open",
+   "items": [
+    {
+     "label": "Sources",
+     "icon": "database",
+     "color": "blue",
+     "at": "With four"
+    },
+    {
+     "label": "Staging",
+     "icon": "filter",
+     "color": "teal",
+     "at": "rooms"
+    },
+    {
+     "label": "Intermediate",
+     "icon": "timer",
+     "color": "purple",
+     "at": "you know"
+    },
+    {
+     "label": "Marts",
+     "icon": "chart-column",
+     "color": "coral",
+     "at": "which door"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "Start with the first room",
+   "title": "Say what comes in",
+   "icon": "clipboard-list",
+   "n": 2,
+   "bg": "teal"
+  },
+  {
+   "type": "flow",
+   "from": "Before you write any model",
+   "title": "Before the first model",
+   "nodes": [
+    {
+     "label": "Raw tables",
+     "icon": "database",
+     "color": "navy",
+     "at": "Before you",
+     "id": "n0"
+    },
+    {
+     "label": "Declare them",
+     "icon": "clipboard-list",
+     "color": "blue",
+     "at": "declare which",
+     "id": "n1"
+    },
+    {
+     "label": "First model",
+     "icon": "file-code",
+     "color": "teal",
+     "at": "you use",
+     "id": "n2"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "code",
+   "from": "For work orders the first set",
+   "title": "Declare the raw tables",
+   "file": "sources",
+   "code": [
+    {
+     "text": "Work",
+     "at": "For work"
+    },
+    {
+     "text": "  WORKORDER, WOSTATUS",
+     "at": "The work orders"
+    },
+    {
+     "text": "  JOBPLAN, PM",
+     "at": "The job plans"
+    },
+    {
+     "text": "Assets and places",
+     "at": "The assets"
+    },
+    {
+     "text": "  ASSET, LOCATIONS",
+     "at": "the locations"
+    },
+    {
+     "text": "Costs",
+     "at": "The labour"
+    },
+    {
+     "text": "  LABTRANS, MATUSETRANS",
+     "at": "material transactions"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "And one more table with",
+   "icon": "table-2",
+   "lines": [
+    {
+     "text": "One more table",
+     "at": "one more"
+    },
+    {
+     "text": "Not an exciting name",
+     "at": "nobody finds"
+    },
+    {
+     "text": "SYNONYMDOMAIN",
+     "accent": 1,
+     "at": "synonym domain"
+    },
+    {
+     "text": "Remember it",
+     "at": "Remember it"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "Then add a freshness check",
+   "title": "A freshness check",
+   "nodes": [
+    {
+     "label": "Last load",
+     "icon": "clock",
+     "color": "blue",
+     "at": "freshness check",
+     "id": "n0"
+    },
+    {
+     "id": "m",
+     "label": "dbt looks",
+     "icon": "eye",
+     "color": "purple",
+     "at": "which looks"
+    },
+    {
+     "label": "Data still fresh?",
+     "icon": "refresh-cw",
+     "color": "teal",
+     "at": "was last loaded",
+     "id": "n1"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "pitfall",
+   "from": "And here's a small trap",
+   "wrong": "Relying on dbt build",
+   "wrong_at": "dbt build",
+   "right": "Run it as its own step",
+   "right_at": "its own step",
+   "code_tag": "dbt source freshness",
+   "code_tag_at": "scheduled job"
+  },
+  {
+   "type": "compare",
+   "from": "If you do a failed",
+   "left": {
+    "title": "With the check",
+    "icon": "shield-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Failed extract",
+      "at": "failed extract"
+     },
+     {
+      "text": "A red job",
+      "state": "ok",
+      "at": "red job"
+     }
+    ]
+   },
+   "right": {
+    "title": "Without it",
+    "icon": "circle-x",
+    "color": "coral",
+    "at": "If you don't",
+    "items": [
+     {
+      "text": "A quiet gap",
+      "state": "bad",
+      "at": "quiet gap"
+     },
+     {
+      "text": "Somebody else finds it",
+      "state": "bad",
+      "at": "somebody with"
+     }
+    ]
+   },
+   "vs": "or"
+  },
+  {
+   "type": "chapter",
+   "from": "In the second room keep",
+   "title": "Clean, and nothing else",
+   "icon": "filter",
+   "n": 3,
+   "bg": "purple"
+  },
+  {
+   "type": "steps",
+   "from": "One model for each source",
+   "title": "Staging stays simple",
+   "items": [
+    {
+     "label": "One model per source",
+     "icon": "file-code",
+     "color": "blue",
+     "at": "One model"
+    },
+    {
+     "label": "One naming style",
+     "icon": "pencil",
+     "color": "teal",
+     "at": "Rename"
+    },
+    {
+     "label": "Set the types",
+     "icon": "list-checks",
+     "color": "purple",
+     "at": "Set the"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "question",
+   "from": "Can I throw out",
+   "text": "Can I drop old work orders here?",
+   "text_at": "old work orders",
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "Not here In this room",
+   "title": "Nothing is filtered out",
+   "nodes": [
+    {
+     "label": "All rows in",
+     "icon": "download",
+     "color": "blue",
+     "at": "Not here",
+     "id": "n0"
+    },
+    {
+     "label": "Staging",
+     "sub": "no filter",
+     "icon": "filter",
+     "color": "purple",
+     "at": "In this room",
+     "id": "n1"
+    },
+    {
+     "label": "All rows out",
+     "icon": "upload",
+     "color": "teal",
+     "at": "filter anything",
+     "id": "n2"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "photo",
+   "from": "If a row goes missing",
+   "media": "media/pixabay_575085.jpg",
+   "lines": [
+    {
+     "text": "A row is missing?",
+     "at": "row goes missing"
+    },
+    {
+     "text": "Which door did it use?",
+     "accent": 1,
+     "at": "which door"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "Keep the original Maximo name",
+   "illustrative": true,
+   "title": "Keep the Maximo name",
+   "file": "staging model",
+   "code": [
+    {
+     "text": "select",
+     "at": "Keep the"
+    },
+    {
+     "text": "  siteid as site_id",
+     "at": "Maximo name"
+    },
+    {
+     "text": "  -- Maximo name: SITEID",
+     "state": "ok",
+     "at": "in a comment"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "One day somebody will read",
+   "media": "media/pixabay_1428428.jpg",
+   "lines": [
+    {
+     "text": "An IBM technical note",
+     "at": "IBM technical"
+    },
+    {
+     "text": "Which field is it?",
+     "accent": 1,
+     "at": "that field"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now two habits of Maximo",
+   "title": "The words on the screen",
+   "icon": "message-circle",
+   "n": 4,
+   "bg": "blue"
+  },
+  {
+   "type": "lines",
+   "from": "The first is about the",
+   "icon": "flag",
+   "lines": [
+    {
+     "text": "Habit 1: the status",
+     "at": "The first"
+    },
+    {
+     "text": "You can add your own words",
+     "accent": 1,
+     "at": "its own words"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "grid",
+   "from": "A work order can be",
+   "illustrative": true,
+   "title": "Words agreed in a meeting",
+   "items": [
+    {
+     "label": "Awaiting parts",
+     "icon": "package",
+     "color": "blue",
+     "at": "awaiting parts"
+    },
+    {
+     "label": "Waiting for the client",
+     "icon": "user",
+     "color": "teal",
+     "at": "waiting for the"
+    },
+    {
+     "label": "Anything else",
+     "icon": "message-circle",
+     "color": "purple",
+     "at": "anything else"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "But underneath Maximo has",
+   "title": "Each word is a synonym",
+   "nodes": [
+    {
+     "label": "Site's word",
+     "sub": "what people see",
+     "icon": "monitor",
+     "color": "blue",
+     "at": "But underneath",
+     "id": "n0"
+    },
+    {
+     "label": "Synonym",
+     "icon": "arrow-right",
+     "color": "purple",
+     "at": "each of those",
+     "id": "n1"
+    },
+    {
+     "label": "Internal value",
+     "sub": "what Maximo uses",
+     "icon": "database",
+     "color": "teal",
+     "at": "internal values",
+     "id": "n2"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "compare",
+   "from": "So you want both",
+   "left": {
+    "title": "Seen by people",
+    "icon": "eye",
+    "color": "blue",
+    "at": "So you",
+    "items": [
+     {
+      "text": "Awaiting parts",
+      "at": "The word that"
+     }
+    ]
+   },
+   "right": {
+    "title": "Internal value",
+    "icon": "database",
+    "color": "teal",
+    "at": "the internal value",
+    "items": [
+     {
+      "text": "Such as WAPPR or INPRG",
+      "at": "internal value"
+     }
+    ]
+   },
+   "vs": "+"
+  },
+  {
+   "type": "flow",
+   "from": "To get the second one",
+   "title": "The one join in staging",
+   "nodes": [
+    {
+     "label": "Work order",
+     "sub": "its status",
+     "icon": "clipboard-list",
+     "color": "blue",
+     "at": "To get",
+     "id": "n0"
+    },
+    {
+     "label": "SYNONYMDOMAIN",
+     "icon": "table-2",
+     "color": "purple",
+     "at": "synonym domain",
+     "id": "n1"
+    },
+    {
+     "label": "Both values",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "one join",
+     "id": "n2"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "Then report on the internal",
+   "icon": "chart-column",
+   "lines": [
+    {
+     "text": "Report the internal value",
+     "accent": 1,
+     "at": "Then report"
+    },
+    {
+     "text": "The other only on request",
+     "at": "unless the"
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "chapter",
+   "from": "And here's what our analyst",
+   "title": "Friday at five",
+   "icon": "clock",
+   "n": 5,
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "She made that join",
+   "illustrative": true,
+   "media": "media/pixabay_5933101.jpg",
+   "lines": [
+    {
+     "text": "She made the join",
+     "at": "She made"
+    },
+    {
+     "text": "The right idea",
+     "accent": 1,
+     "at": "right idea"
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "But that table doesn't",
+   "title": "One table, many domains",
+   "items": [
+    {
+     "label": "Work order statuses",
+     "icon": "clipboard-list",
+     "color": "blue",
+     "at": "only hold"
+    },
+    {
+     "label": "Synonyms",
+     "icon": "message-circle",
+     "color": "teal",
+     "at": "holds the synonyms"
+    },
+    {
+     "label": "Many domains",
+     "icon": "layers",
+     "color": "purple",
+     "at": "many domains"
+    },
+    {
+     "label": "All together",
+     "icon": "table-2",
+     "color": "coral",
+     "at": "all together"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "So the same word can",
+   "left": {
+    "title": "Same word",
+    "icon": "message-circle",
+    "color": "blue",
+    "at": "same word",
+    "items": [
+     {
+      "text": "One meaning",
+      "at": "more than once"
+     }
+    ]
+   },
+   "right": {
+    "title": "Same word",
+    "icon": "message-circle",
+    "color": "coral",
+    "at": "different things",
+    "items": [
+     {
+      "text": "Another meaning",
+      "at": "different things"
+     }
+    ]
+   },
+   "vs": "but"
+  },
+  {
+   "type": "code",
+   "from": "You have to tell the",
+   "title": "Tell the join which domain",
+   "file": "the join",
+   "code": [
+    {
+     "text": "join synonymdomain",
+     "at": "tell the join"
+    },
+    {
+     "text": "  on the same status word",
+     "at": "which domain"
+    },
+    {
+     "text": "  only the domain WOSTATUS",
+     "state": "ok",
+     "at": "The article gives"
+    }
+   ],
+   "note": "Without the last line: twins",
+   "note_at": "exact name",
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "Without that filter one work",
+   "illustrative": true,
+   "title": "No filter: two partners",
+   "nodes": [
+    {
+     "label": "1 work order",
+     "icon": "clipboard-list",
+     "color": "blue",
+     "at": "one work order",
+     "id": "n0"
+    },
+    {
+     "label": "2 matches",
+     "icon": "git-branch",
+     "color": "yellow",
+     "at": "two partners",
+     "id": "n1"
+    },
+    {
+     "label": "Appears twice",
+     "icon": "files",
+     "color": "coral",
+     "at": "appears twice",
+     "id": "n2"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "metric",
+   "from": "Four hundred jobs Eight",
+   "illustrative": true,
+   "title": "The effect of one join",
+   "items": [
+    {
+     "value": "400",
+     "label": "jobs",
+     "at": "Four hundred"
+    },
+    {
+     "value": "800",
+     "label": "rows",
+     "at": "Eight hundred"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "Nobody worked badly",
+   "illustrative": true,
+   "icon": "users",
+   "lines": [
+    {
+     "text": "Nobody worked badly",
+     "at": "Nobody worked"
+    },
+    {
+     "text": "No pipe was broken",
+     "at": "broke a pipe"
+    },
+    {
+     "text": "The jobs met their twins",
+     "accent": 1,
+     "at": "met their own"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "chapter",
+   "from": "The second habit is",
+   "title": "The key that isn't unique",
+   "icon": "key",
+   "n": 6,
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "In Maximo many numbers are",
+   "icon": "map-pin",
+   "lines": [
+    {
+     "text": "Many numbers",
+     "at": "many numbers"
+    },
+    {
+     "text": "Unique only inside a site",
+     "accent": 1,
+     "at": "only inside"
+    },
+    {
+     "text": "or an organisation",
+     "at": "one organisation"
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "compare",
+   "from": "Two sites can each have",
+   "illustrative": true,
+   "left": {
+    "title": "Site A",
+    "icon": "building",
+    "color": "blue",
+    "at": "Two sites",
+    "items": [
+     {
+      "text": "Same number",
+      "at": "work order"
+     }
+    ]
+   },
+   "right": {
+    "title": "Site B",
+    "icon": "building-2",
+    "color": "coral",
+    "at": "same number",
+    "items": [
+     {
+      "text": "Same number",
+      "at": "same number"
+     }
+    ]
+   },
+   "vs": "and"
+  },
+  {
+   "type": "flow",
+   "from": "So build one new key",
+   "title": "A surrogate key",
+   "nodes": [
+    {
+     "label": "Site",
+     "sub": "SITEID",
+     "icon": "map-pin",
+     "color": "blue",
+     "at": "from the site",
+     "id": "n0"
+    },
+    {
+     "label": "Number",
+     "sub": "of the work order",
+     "icon": "clipboard-list",
+     "color": "purple",
+     "at": "the number",
+     "id": "n1"
+    },
+    {
+     "label": "New key",
+     "icon": "key",
+     "color": "teal",
+     "at": "surrogate key",
+     "id": "n2"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "And after staging use",
+   "media": "media/pixabay_618726.jpg",
+   "lines": [
+    {
+     "text": "After staging",
+     "at": "after staging"
+    },
+    {
+     "text": "Use it everywhere",
+     "accent": 1,
+     "at": "everywhere"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now the third room",
+   "title": "How long did it wait?",
+   "icon": "hourglass",
+   "n": 7,
+   "bg": "purple"
+  },
+  {
+   "type": "photo",
+   "from": "When people ask about service",
+   "media": "media/pixabay_7683808.jpg",
+   "lines": [
+    {
+     "text": "“Service levels?”",
+     "at": "service levels"
+    },
+    {
+     "text": "They mean time",
+     "accent": 1,
+     "at": "about time"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "How fast did we start",
+   "title": "Four questions",
+   "items": [
+    {
+     "label": "Response time",
+     "icon": "bell",
+     "color": "blue",
+     "at": "How fast"
+    },
+    {
+     "label": "Time to complete",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "How long until"
+    },
+    {
+     "label": "Time on hold",
+     "icon": "hourglass",
+     "color": "purple",
+     "at": "How long did"
+    },
+    {
+     "label": "Reopened work",
+     "icon": "repeat",
+     "color": "coral",
+     "at": "how many jobs"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "lines",
+   "from": "Those look like four questions",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "Four questions?",
+     "at": "four questions"
+    },
+    {
+     "text": "Really one",
+     "accent": 1,
+     "at": "really one"
+    },
+    {
+     "text": "How long in each status?",
+     "at": "How long was"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "So you build one model",
+   "title": "One model of status periods",
+   "nodes": [
+    {
+     "label": "Status history",
+     "icon": "database",
+     "color": "navy",
+     "at": "status history",
+     "id": "n0"
+    },
+    {
+     "label": "In order",
+     "icon": "arrow-right",
+     "color": "blue",
+     "at": "changes in order",
+     "id": "n1"
+    },
+    {
+     "label": "Began",
+     "icon": "play",
+     "color": "purple",
+     "at": "status began",
+     "id": "n2"
+    },
+    {
+     "label": "Ended",
+     "icon": "flag",
+     "color": "teal",
+     "at": "it ended",
+     "id": "n3"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "cycle",
+   "from": "That single model answers",
+   "title": "One model",
+   "items": [
+    {
+     "label": "Response",
+     "icon": "bell",
+     "color": "blue",
+     "at": "single model"
+    },
+    {
+     "label": "Completion",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "answers"
+    },
+    {
+     "label": "Waiting",
+     "icon": "hourglass",
+     "color": "purple",
+     "at": "all four"
+    },
+    {
+     "label": "Reopening",
+     "icon": "repeat",
+     "color": "coral",
+     "at": "questions"
+    }
+   ],
+   "center": "Status periods",
+   "center_icon": "activity",
+   "bg": "purple"
+  },
+  {
+   "type": "compare",
+   "from": "As the history grows",
+   "left": {
+    "title": "Full",
+    "icon": "database",
+    "color": "navy",
+    "at": "history grows",
+    "items": [
+     {
+      "text": "Every row, each run",
+      "at": "make it"
+     }
+    ]
+   },
+   "right": {
+    "title": "Incremental",
+    "icon": "zap",
+    "color": "teal",
+    "at": "incremental",
+    "items": [
+     {
+      "text": "Only the new rows",
+      "state": "ok",
+      "at": "only the new"
+     }
+    ]
+   },
+   "vs": "or"
+  },
+  {
+   "type": "lines",
+   "from": "That works well here",
+   "icon": "circle-check",
+   "lines": [
+    {
+     "text": "It works well here",
+     "at": "works well"
+    },
+    {
+     "text": "In normal use",
+     "at": "normal use"
+    },
+    {
+     "text": "Rows are only added",
+     "accent": 1,
+     "at": "only adds rows"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "question",
+   "from": "In normal use I heard",
+   "text": "“In normal use?”",
+   "kicker": "Good ears",
+   "bg": "teal"
+  },
+  {
+   "type": "flow",
+   "from": "Sometimes somebody repairs old",
+   "title": "What an incremental run misses",
+   "nodes": [
+    {
+     "label": "Old row",
+     "sub": "repaired by hand",
+     "icon": "wrench",
+     "color": "coral",
+     "at": "repairs old",
+     "id": "n0"
+    },
+    {
+     "label": "Incremental run",
+     "sub": "looks at new rows",
+     "icon": "zap",
+     "color": "purple",
+     "at": "incremental model",
+     "id": "n1"
+    },
+    {
+     "label": "Can be missed",
+     "icon": "eye",
+     "color": "yellow",
+     "at": "can miss that",
+     "id": "n2"
+    },
+    {
+     "label": "Old rows",
+     "sub": "not looked at",
+     "icon": "archive",
+     "color": "navy",
+     "at": "old ones",
+     "id": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "So plan a full rebuild",
+   "title": "The answer",
+   "items": [
+    {
+     "label": "Plan a full rebuild",
+     "icon": "refresh-cw",
+     "color": "blue",
+     "at": "full rebuild"
+    },
+    {
+     "label": "From time to time",
+     "icon": "calendar",
+     "color": "teal",
+     "at": "time to time"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "And in the last room there's",
+   "title": "What does one row mean?",
+   "icon": "table",
+   "n": 8,
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "that saves you more trouble",
+   "icon": "table",
+   "lines": [
+    {
+     "text": "Grain",
+     "accent": 1,
+     "at": "Grain"
+    },
+    {
+     "text": "What is one row?",
+     "at": "what is one"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "In the first table one",
+   "cols": [
+    {
+     "title": "One work order",
+     "sub": "table 1",
+     "icon": "clipboard-list",
+     "color": "blue"
+    },
+    {
+     "title": "One status period",
+     "sub": "table 2",
+     "icon": "clock",
+     "color": "teal",
+     "at": "In the second",
+     "sub_at": "one status period"
+    },
+    {
+     "title": "One transaction",
+     "sub": "labour or material",
+     "icon": "scale",
+     "color": "purple",
+     "at": "In the third",
+     "sub_at": "for labour"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "flow",
+   "from": "Now imagine that you join",
+   "title": "A risky sum",
+   "nodes": [
+    {
+     "label": "Work order",
+     "sub": "planned hours",
+     "icon": "clipboard-list",
+     "color": "blue",
+     "at": "the first one",
+     "id": "n0"
+    },
+    {
+     "label": "Transactions",
+     "sub": "five rows",
+     "icon": "files",
+     "color": "yellow",
+     "at": "the third one",
+     "id": "n1"
+    },
+    {
+     "label": "Sum",
+     "icon": "plus",
+     "color": "coral",
+     "at": "add up",
+     "id": "n2"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "bars",
+   "from": "A job with five transactions",
+   "illustrative": true,
+   "title": "How often the hours are counted",
+   "items": [
+    {
+     "label": "Should be",
+     "value": 1,
+     "color": "teal",
+     "at": "A job with",
+     "unit": " time"
+    },
+    {
+     "label": "After the join",
+     "value": 5,
+     "color": "coral",
+     "at": "counted five",
+     "unit": " times"
+    }
+   ],
+   "max": 5.5,
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "It looks like a very",
+   "icon": "trending-up",
+   "lines": [
+    {
+     "text": "A very ambitious plan",
+     "accent": 1,
+     "at": "very ambitious"
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "code",
+   "from": "So write the grain at",
+   "title": "Write the grain at the top",
+   "file": "work order fact",
+   "code": [
+    {
+     "text": "-- One row = one work order",
+     "state": "ok",
+     "at": "write the grain"
+    },
+    {
+     "text": "select ...",
+     "at": "one sentence"
+    }
+   ],
+   "note": "It costs ten seconds",
+   "note_at": "ten seconds",
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "Now how would we",
+   "title": "Tests that earn their keep",
+   "icon": "shield-check",
+   "n": 9,
+   "bg": "purple"
+  },
+  {
+   "type": "photo",
+   "from": "With tests Not a hundred",
+   "media": "media/pixabay_5238324.jpg",
+   "lines": [
+    {
+     "text": "Not a hundred",
+     "at": "Not a hundred"
+    },
+    {
+     "text": "Five useful ones",
+     "accent": 1,
+     "at": "Five useful"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "First every new key",
+   "title": "Test 1: the new key",
+   "items": [
+    {
+     "label": "Unique",
+     "icon": "key",
+     "color": "blue",
+     "at": "must be unique"
+    },
+    {
+     "label": "Never empty",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "never empty"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "pitfall",
+   "from": "That alone would have",
+   "illustrative": true,
+   "wrong": "800 on Monday",
+   "wrong_at": "would have",
+   "right": "Stopped on Friday",
+   "right_at": "eight hundred"
+  },
+  {
+   "type": "flow",
+   "from": "Second every work order",
+   "title": "Test 2: the asset exists",
+   "nodes": [
+    {
+     "label": "Work order",
+     "icon": "clipboard-list",
+     "color": "blue",
+     "at": "every work order",
+     "id": "n0"
+    },
+    {
+     "label": "Points to",
+     "icon": "arrow-right",
+     "color": "purple",
+     "at": "point to",
+     "id": "n1"
+    },
+    {
+     "label": "A real asset",
+     "icon": "fan",
+     "color": "teal",
+     "at": "that exists",
+     "id": "n2"
+    }
+   ],
+   "bg": "light",
+   "code_tag": "no asset? you want to know",
+   "code_tag_at": "If it doesn't"
+  },
+  {
+   "type": "compare",
+   "from": "Third compare the site's",
+   "left": {
+    "title": "Test 3: site words",
+    "icon": "message-circle",
+    "color": "blue",
+    "at": "status words",
+    "items": [
+     {
+      "text": "Compared with...",
+      "at": "status words"
+     }
+    ]
+   },
+   "right": {
+    "title": "Accepted list",
+    "icon": "list-checks",
+    "color": "teal",
+    "at": "a list",
+    "items": [
+     {
+      "text": "Your own list",
+      "state": "ok",
+      "at": "you accept"
+     },
+     {
+      "text": "New word: a warning",
+      "at": "new word"
+     }
+    ]
+   },
+   "vs": "="
+  },
+  {
+   "type": "lines",
+   "from": "Fourth the internal status",
+   "icon": "flag",
+   "lines": [
+    {
+     "text": "Test 4: internal status",
+     "at": "Fourth"
+    },
+    {
+     "text": "Never empty",
+     "accent": 1,
+     "at": "never be empty"
+    },
+    {
+     "text": "Empty means no match",
+     "at": "no match"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "And fifth count the work",
+   "title": "Test 5: count for each site",
+   "nodes": [
+    {
+     "label": "Before",
+     "sub": "staging",
+     "icon": "filter",
+     "color": "blue",
+     "at": "count the work",
+     "id": "n0"
+    },
+    {
+     "label": "After",
+     "sub": "mart",
+     "icon": "chart-column",
+     "color": "teal",
+     "at": "before and after",
+     "id": "n1"
+    },
+    {
+     "label": "Different?",
+     "sub": "lost or doubled",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "at": "counts differ",
+     "id": "n2"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "question",
+   "from": "Can't I just test",
+   "text": "Test only the internal status?",
+   "kicker": "It is a shorter list",
+   "text_at": "internal status",
+   "bg": "sky"
+  },
+  {
+   "type": "lines",
+   "from": "It's shorter because",
+   "icon": "lock",
+   "lines": [
+    {
+     "text": "Shorter",
+     "at": "shorter"
+    },
+    {
+     "text": "Because it doesn't change",
+     "accent": 1,
+     "at": "doesn't change"
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "flow",
+   "from": "A new synonym always points",
+   "title": "Why that test stays green",
+   "nodes": [
+    {
+     "label": "New word",
+     "icon": "message-circle",
+     "color": "yellow",
+     "at": "new synonym",
+     "id": "n0"
+    },
+    {
+     "label": "Old internal value",
+     "icon": "database",
+     "color": "navy",
+     "at": "internal value",
+     "id": "n1"
+    },
+    {
+     "label": "Test: green",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "So that test",
+     "id": "n2"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "pitfall",
+   "from": "while somebody quietly invents",
+   "wrong": "A new status, unnoticed",
+   "wrong_at": "invents a new",
+   "right": "Test the site's own words too",
+   "right_at": "Test the site's"
+  },
+  {
+   "type": "compare",
+   "from": "And don't make every",
+   "left": {
+    "title": "Softer tests",
+    "icon": "bell",
+    "color": "yellow",
+    "at": "softer ones",
+    "items": [
+     {
+      "text": "Only a warning",
+      "at": "ones warn"
+     }
+    ]
+   },
+   "right": {
+    "title": "Data owner",
+    "icon": "user",
+    "color": "teal",
+    "at": "the person who",
+    "items": [
+     {
+      "text": "Gets the warning",
+      "state": "ok",
+      "at": "owns the data"
+     }
+    ]
+   },
+   "vs": "to"
+  },
+  {
+   "type": "flow",
+   "from": "If the tests block",
+   "title": "When every test is a wall",
+   "nodes": [
+    {
+     "label": "Tiny problem",
+     "icon": "bug",
+     "color": "blue",
+     "at": "every build",
+     "id": "n0"
+    },
+    {
+     "label": "Build blocked",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "at": "tiny thing",
+     "id": "n1"
+    },
+    {
+     "label": "Tests off",
+     "icon": "circle-x",
+     "color": "purple",
+     "at": "switch them",
+     "id": "n2"
+    },
+    {
+     "label": "Fast build",
+     "sub": "no tests",
+     "icon": "zap",
+     "color": "yellow",
+     "at": "very fast",
+     "id": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "One more thing Some data",
+   "title": "Quiet changes",
+   "icon": "pencil",
+   "n": 10,
+   "bg": "purple"
+  },
+  {
+   "type": "grid",
+   "from": "The attributes of an asset",
+   "title": "Changed in place",
+   "items": [
+    {
+     "label": "Asset attributes",
+     "icon": "fan",
+     "color": "blue",
+     "at": "The attributes"
+    },
+    {
+     "label": "Location tree",
+     "icon": "network",
+     "color": "teal",
+     "at": "the tree"
+    },
+    {
+     "label": "PM frequency",
+     "icon": "calendar",
+     "color": "purple",
+     "at": "how often"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "flow",
+   "from": "Maximo writes the new value",
+   "title": "The old value is lost",
+   "nodes": [
+    {
+     "label": "Old value",
+     "icon": "archive",
+     "color": "navy",
+     "at": "Maximo writes",
+     "id": "n0"
+    },
+    {
+     "label": "New value",
+     "icon": "pencil",
+     "color": "blue",
+     "at": "over the old",
+     "id": "n1"
+    },
+    {
+     "label": "Old one lost",
+     "icon": "trash-2",
+     "color": "coral",
+     "at": "is lost",
+     "id": "n2"
+    }
+   ],
+   "bg": "light",
+   "code_tag": "unless audit is switched on",
+   "code_tag_at": "unless audit"
+  },
+  {
+   "type": "layers",
+   "from": "dbt has something called",
+   "title": "A dbt snapshot",
+   "items": [
+    {
+     "label": "Version 1",
+     "icon": "files",
+     "color": "blue",
+     "at": "something called"
+    },
+    {
+     "label": "Version 2",
+     "icon": "files",
+     "color": "teal",
+     "at": "snapshot"
+    },
+    {
+     "label": "Version 3",
+     "icon": "files",
+     "color": "purple",
+     "at": "keeps each"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "Then you can show the",
+   "media": "media/pixabay_1255953.jpg",
+   "lines": [
+    {
+     "text": "The asset hierarchy",
+     "at": "asset hierarchy"
+    },
+    {
+     "text": "At the end of last quarter",
+     "accent": 1,
+     "at": "end of last"
+    }
+   ]
+  },
+  {
+   "type": "pitfall",
+   "from": "Don't snapshot everything",
+   "wrong": "Snapshot everything",
+   "wrong_at": "Don't snapshot",
+   "right": "Only where the past matters",
+   "right_at": "Take only"
+  },
+  {
+   "type": "steps",
+   "from": "And look at the models",
+   "title": "Regular reviews",
+   "items": [
+    {
+     "label": "Look again",
+     "icon": "eye",
+     "color": "blue",
+     "at": "look at the"
+    },
+    {
+     "label": "After an upgrade",
+     "icon": "arrow-up",
+     "color": "teal",
+     "at": "every Maximo upgrade"
+    },
+    {
+     "label": "After big changes",
+     "icon": "settings",
+     "color": "purple",
+     "at": "a big change"
+    },
+    {
+     "label": "Remove unused models",
+     "icon": "trash-2",
+     "color": "coral",
+     "at": "If nobody"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "Small regular reviews",
+   "left": {
+    "title": "Small reviews",
+    "icon": "leaf",
+    "color": "teal",
+    "at": "Small regular",
+    "items": [
+     {
+      "text": "Cheaper",
+      "state": "ok",
+      "at": "cheaper"
+     }
+    ]
+   },
+   "right": {
+    "title": "Large rewrite",
+    "icon": "hammer",
+    "color": "coral",
+    "at": "one large",
+    "items": [
+     {
+      "text": "Costs more",
+      "state": "bad",
+      "at": "rewrite"
+     }
+    ]
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "chapter",
+   "from": "Here's one small thing",
+   "title": "This week",
+   "icon": "calendar-check",
+   "n": 11,
+   "bg": "teal"
+  },
+  {
+   "type": "photo",
+   "from": "Take the work order report",
+   "media": "media/pixabay_1433427.jpg",
+   "lines": [
+    {
+     "text": "The most-read report",
+     "at": "people look at"
+    },
+    {
+     "text": "Count one site",
+     "accent": 1,
+     "at": "for one site"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Then count them in Maximo",
+   "left": {
+    "title": "The report",
+    "icon": "chart-column",
+    "color": "blue",
+    "at": "Then count",
+    "items": [
+     {
+      "text": "Count for one site",
+      "at": "count them"
+     }
+    ]
+   },
+   "right": {
+    "title": "Maximo",
+    "icon": "database",
+    "color": "navy",
+    "at": "in Maximo",
+    "items": [
+     {
+      "text": "Same site, same rules",
+      "at": "same rules"
+     }
+    ]
+   },
+   "vs": "="
+  },
+  {
+   "type": "checks",
+   "from": "If the numbers are the",
+   "title": "The numbers agree",
+   "items": [
+    {
+     "label": "Write down how",
+     "icon": "pencil",
+     "color": "blue",
+     "at": "write down"
+    },
+    {
+     "label": "Your first test",
+     "icon": "award",
+     "color": "teal",
+     "at": "your first test"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "question",
+   "from": "If they aren't look",
+   "text": "Which domain are you reading?",
+   "kicker": "Ask every join",
+   "text_at": "which domain",
+   "bg": "yellow"
+  },
+  {
+   "type": "chapter",
+   "from": "The article is on",
+   "title": "One line, one test",
+   "icon": "book-open",
+   "n": 12,
+   "bg": "teal"
+  },
+  {
+   "type": "grid",
+   "from": "with the list of tables",
+   "title": "In the article",
+   "items": [
+    {
+     "label": "List of tables",
+     "icon": "table-2",
+     "color": "blue",
+     "at": "list of tables"
+    },
+    {
+     "label": "Four layers",
+     "icon": "layers",
+     "color": "teal",
+     "at": "four layers"
+    },
+    {
+     "label": "Five tests",
+     "icon": "list-checks",
+     "color": "purple",
+     "at": "five tests"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "steps",
+   "from": "And our analyst",
+   "illustrative": true,
+   "title": "What she changed",
+   "items": [
+    {
+     "label": "One line in the join",
+     "icon": "filter",
+     "color": "blue",
+     "at": "one line"
+    },
+    {
+     "label": "Test for unique keys",
+     "icon": "key",
+     "color": "teal",
+     "at": "unique keys"
+    },
+    {
+     "label": "Back to 400",
+     "icon": "chart-column",
+     "color": "purple",
+     "at": "back to four"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "The technicians went back to",
+   "illustrative": true,
+   "media": "media/pixabay_2306471.jpg",
+   "lines": [
+    {
+     "text": "Back to work",
+     "at": "back to work"
+    },
+    {
+     "text": "The coffee was still warm",
+     "accent": 1,
+     "at": "second coffee"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Thanks for watching",
+   "icon": "star",
+   "lines": [
+    {
+     "text": "Thanks for watching",
+     "at": "Thanks"
+    },
+    {
+     "text": "Invented office and numbers",
+     "at": "The office and"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "Check the current dbt",
+   "title": "Before anybody relies on it",
+   "items": [
+    {
+     "label": "dbt documentation",
+     "icon": "book-open",
+     "color": "blue",
+     "at": "current dbt"
+    },
+    {
+     "label": "IBM documentation",
+     "icon": "file-text",
+     "color": "teal",
+     "at": "IBM documentation"
+    },
+    {
+     "label": "Your versions",
+     "icon": "layers",
+     "color": "purple",
+     "at": "your versions"
+    },
+    {
+     "label": "Your own data",
+     "icon": "database",
+     "color": "coral",
+     "at": "your own data"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "end",
+   "title": "Model Maximo Work Orders With dbt: A Practical Starting Point",
+   "next": "A Star Schema for CAFM Reporting: The Model Behind Dashboards People Trust"
+  }
+ ]
+}

@@ -1,0 +1,189 @@
+p1s1	Monday morning.
+p1s2	A technician is standing in a plant room, with a phone in one hand and a torch in the other.
+p1s3	The job's done.
+p1s4	The pump is running.
+p1s5	He only has to save the work order.
+p1s6	He presses the button.
+p1s7	And a small circle begins to turn.
+p1s8	It turns, and it turns.
+p1s9	He looks at the pump.
+p1s10	The pump looks fine.
+p1s11	He looks at the circle.
+p1s12	He doesn't know it, but at this exact moment, at six different sites, people have just opened the same report.
+p1s13	I'm Mei, an AI-generated presenter.
+p1s14	This is general information, not advice, and the sources are in the article.
+p1s15	The whole story today is invented.
+p1s16	The organisation, the technician, the reports and every number.
+p1s17	It describes no real place.
+p1s18	But perhaps you know that circle.
+p1s19	So let's see how our invented team made it go away.
+p1s20	They found the reports that mattered, they gave them somewhere else to read, and they proved the numbers before they switched.
+p2s1	This organisation has six sites.
+p2s2	Every Monday, the planners at all six open the weekly backlog report, at the same time.
+p2s3	It's natural.
+p2s4	It's Monday.
+p2s5	That report reads the production database.
+p2s6	The same one where the technicians save their work.
+p2s7	So the technicians wait.
+p2s8	And there's more.
+p2s9	Two Power BI reports refresh every hour, from the same place, and sometimes they block each other.
+p2s10	And the database team has a new hobby.
+p2s11	They look for reports that have been running too long, and they stop them by hand.
+p2s12	One database, and everybody needs it at nine o'clock.
+p2s13	[challenger] So buy a bigger server.
+p2s14	You could.
+p2s15	But first, answer one question.
+p2s16	Which reports are we doing this for?
+p2s17	And when somebody asked that question, the room went quiet.
+p2s18	There were forty reports.
+p2s19	And nobody could say which ones were still used.
+p3s1	So they measured, before they moved anything.
+p3s2	Maximo keeps a usage log for its reports.
+p3s3	The team read six months of it.
+p3s4	For each report, they looked at how often it ran, and how long it took on average.
+p3s5	For Power BI, the workspace has its own usage metrics, and they tell you the same thing.
+p3s6	And the forty reports fell into four groups.
+p3s7	Fourteen were run rarely.
+p3s8	Eleven were run every week or more, and they were fast.
+p3s9	Nine were run every week or more, and they were slow.
+p3s10	And six hadn't been opened by anybody, in six months.
+p3s11	Fourteen, eleven, nine and six.
+p3s12	That's our forty.
+p3s13	Now look at the problem again.
+p3s14	It isn't forty reports.
+p3s15	It's nine.
+p3s16	Nine reports that people use often, and that take a long time.
+p3s17	Those are the ones to move first.
+p3s18	The eleven fast ones?
+p3s19	Leave them alone for now.
+p3s20	They're not hurting anybody.
+p3s21	The fourteen rare ones?
+p3s22	Ask the owners.
+p3s23	If somebody has a good reason, keep it.
+p3s24	If nobody claims it, let it go.
+p3s25	And the six that nobody opened?
+p3s26	Retire them, but give notice first.
+p3s27	Somebody may have a report that they need once a year, and you'd like to hear about it before you remove it.
+p3s28	That's the nice thing about measuring.
+p3s29	The job usually becomes smaller.
+p4s1	So where do the nine reports go?
+p4s2	The team had two choices.
+p4s3	The first is a live copy.
+p4s4	SQL SERVER can keep a second copy of the database up to date, all the time, and it lets reports read from that copy.
+p4s5	It's called a readable secondary.
+p4s6	It's part of something called an Always On availability group.
+p4s7	What do you get?
+p4s8	The data is almost live.
+p4s9	And the queries hardly change, because the tables are the same.
+p4s10	But that's also its limit.
+p4s11	The tables are the same.
+p4s12	They're just as complicated as they were before.
+p4s13	And you can't write anything to it.
+p4s14	Remember that.
+p4s15	It's going to bite somebody in a minute.
+p4s16	The second choice is a separate reporting database, which you load every night.
+p4s17	Here, you can give the data a shape that's good for reports.
+p4s18	But it's up to one day old, and somebody has to build the load, and watch it.
+p4s19	[challenger] So which one is better?
+p4s20	It depends on who's reading, and what they do next.
+p4s21	The planners have a meeting in the morning.
+p4s22	They need to know what's open now, not what was open yesterday.
+p4s23	So their reports, the BIRT reports that are part of Maximo, read the live copy.
+p4s24	Power BI is different.
+p4s25	Those are trends and overviews.
+p4s26	So Power BI gets the nightly database.
+p4s27	And that one is loaded from the copy too, not from production.
+p4s28	So they used both.
+p4s29	And production can get back to its real job.
+p4s30	Helping the technicians to save their work.
+p5s1	Now, before they moved anything, they tested.
+p5s2	Outside production.
+p5s3	Maximo can run its reports against a separate data source.
+p5s4	But a report that opens from a Maximo screen depends on things that Maximo passes to it.
+p5s5	So for each one, they checked four things.
+p5s6	Does the report still get the right filter?
+p5s7	If a planner selected twelve jobs, does it show those twelve?
+p5s8	Does each person still see only the sites that they're allowed to see?
+p5s9	Is the data recent enough for the people who read it?
+p5s10	And the strange one.
+p5s11	Does the report write anything?
+p5s12	[challenger] A report that writes?
+p5s13	[challenger] A report reads.
+p5s14	[challenger] That's the whole idea.
+p5s15	You'd think so.
+p5s16	But two of these reports also updated some custom tables.
+p5s17	Quietly, every time that somebody opened them.
+p5s18	Production had always allowed it.
+p5s19	The copy is read only, so it said no.
+p5s20	The team had to redesign both of them.
+p5s21	Now imagine that you find that out on the morning of the switch.
+p5s22	So look for them early.
+p5s23	For Power BI, the nightly load builds a star schema.
+p5s24	In the middle, there are the facts.
+p5s25	The work orders, and the time that each one spent in each status.
+p5s26	Around them, there are the things that describe them.
+p5s27	The asset, the location, the site, the craft and the date.
+p5s28	The two hourly reports were rebuilt on that, with one refresh a day.
+p5s29	[challenger] From every hour to once a day?
+p5s30	[challenger] Somebody's going to be angry.
+p5s31	That's why they asked first.
+p5s32	The people who used those views confirmed that yesterday's data was enough.
+p5s33	If they'd said no, the answer would have been different.
+p5s34	Don't decide it for them.
+p5s35	And each site manager sees only their own site.
+p5s36	That's row-level security.
+p5s37	But it works only for people who have the Viewer role, or who use the app.
+p5s38	So check the roles as well.
+p6s1	Then came the part that everybody wanted to skip.
+p6s2	They didn't switch.
+p6s3	For two weeks, the old reports and the new ones ran side by side.
+p6s4	And every morning, an automatic check compared production with the reporting layer.
+p6s5	How many work orders, for each site and each status?
+p6s6	And how many hours of labour, in total, for the day before?
+p6s7	And it found three differences.
+p6s8	Three problems?
+p6s9	No.
+p6s10	One.
+p6s11	The nightly load had handled the time zones wrongly.
+p6s12	They corrected the load, and only then did they switch.
+p6s13	Think about how that would have felt the other way round.
+p6s14	The switch first, and then a planner who says, "My hours are wrong."
+p6s15	After that, every number is under suspicion, including the correct ones.
+p6s16	So what did they gain?
+p6s17	The slow reports don't run against production any more, and Power BI doesn't either.
+p6s18	The database team stopped hunting for long queries.
+p6s19	Now they watch one thing, the delay between production and the copy.
+p6s20	It's a much calmer hobby.
+p6s21	And Power BI loads faster, because it reads a model that was made for reports.
+p6s22	And of the forty reports, twenty were retired.
+p6s23	The ones that nobody had opened, and the rare ones that nobody claimed.
+p6s24	Half the catalogue, gone.
+p6s25	And that helps later as well.
+p6s26	In a move to Maximo Application Suite 9.2, that's twenty reports that nobody has to test.
+p6s27	So treat your list of reports like a garden.
+p6s28	Cut it back regularly.
+p6s29	If you never do, it only grows.
+p7s1	Here's one small thing to do this week.
+p7s2	Look at the report usage log, and read the last six months.
+p7s3	Don't change anything.
+p7s4	Just make the four groups.
+p7s5	Rare.
+p7s6	Often and fast.
+p7s7	Often and slow.
+p7s8	And never.
+p7s9	Then look at the third group.
+p7s10	That's your real project.
+p7s11	And it's probably much shorter than the list on the wall.
+p7s12	The article is on the SCAITECHS website, with the two choices side by side and the checklist for each report.
+p7s13	And our technician?
+p7s14	It's Monday again.
+p7s15	At six sites, the planners are opening their report.
+p7s16	He's standing in the plant room, with the phone and the torch.
+p7s17	He presses the button.
+p7s18	It's saved.
+p7s19	The circle didn't even have time to turn.
+p7s20	He looks at the phone, a little suspicious.
+p7s21	And then he goes to get a coffee.
+p7s22	Thanks for watching.
+p7s23	This story and all its figures were invented.
+p7s24	Test every report outside production, and check the documentation for your own versions of Maximo and of the database before you move anything.

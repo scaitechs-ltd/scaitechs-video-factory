@@ -1,0 +1,190 @@
+p1s1	The database team is very pleased.
+p1s2	They've just tested the big failure.
+p1s3	The main DB2 database went down, and the second one took over, in less than two minutes.
+p1s4	Then the phone rings.
+p1s5	And it rings again.
+p1s6	"Hello.
+p1s7	We can't get into Maximo."
+p1s8	And so on, for forty minutes.
+p1s9	I'm Mark, an AI-generated presenter.
+p1s10	This is general information, not advice, and the sources are in the article.
+p1s11	That team is invented, and so are the other stories today and their numbers.
+p1s12	The database did exactly what it promised.
+p1s13	It had moved.
+p1s14	But nobody had told Maximo the new address.
+p1s15	That's what this film is about.
+p1s16	You're moving from Maximo 7.6 to Maximo Application Suite 9.2, on Red Hat OpenShift, with DB2, on Azure or on AWS.
+p1s17	We'll look at the choices that you can't change later, the defaults that cause trouble, and what to test before you go live.
+p2s1	Let's start with the good news.
+p2s2	Your business data comes with you.
+p2s3	Maximo Manage upgrades the existing database.
+p2s4	Almost everything around it is new.
+p2s5	The WebSphere servers are gone, and small units called pods run on OpenShift.
+p2s6	The occasional fix pack becomes a regular catalogue, with a date on it.
+p2s7	And your custom code has to be built and tested again, because Manage 9.2 runs on Java 25.
+p2s8	And there's a reason to hurry a little.
+p2s9	Standard support for Maximo 7.6.1.x ended on the thirtieth of September 2025.
+p2s10	[challenger] So the big risk is OpenShift.
+p2s11	[challenger] My team has never touched it.
+p2s12	It's a risk, but not the first one.
+p2s13	The customisations and the integrations are bigger.
+p2s14	For a middle-sized organisation with moderate customisation, the article plans five to eight months.
+p2s15	You build the platform, you rehearse the upgrade at least twice, on a full copy, and then you switch.
+p2s16	With a way back.
+p2s17	The road is short, if you start in the right place.
+p2s18	IBM's migration guide names three starting levels: Maximo 7.6.0.10, 7.6.1.2 and 7.6.1.3.
+p2s19	But that guide was written for version 8 of the suite.
+p2s20	So for 9.2, confirm your level with IBM.
+p2s21	And if you're on an earlier level of 7.6.1, go to one of those last two first.
+p2s22	And the database stays the same kind.
+p2s23	DB2 to DB2, ORACLE to ORACLE, SQL SERVER to SQL SERVER.
+p2s24	If you want to change from ORACLE to DB2, that's a separate project.
+p2s25	Before, or after.
+p2s26	Not in the same step.
+p2s27	Then there's one moment to remember.
+p2s28	It's called activation.
+p2s29	It upgrades the structure of the database, and it's one way.
+p2s30	So always do it on a restored copy first.
+p2s31	Keep the original backup.
+p2s32	And keep the encryption keys from Maximo 7.6, because without them, Manage can't read the encrypted data.
+p3s1	Now, one idea that explains almost everything on OpenShift.
+p3s2	In the old world, you walked up to a server, and you changed a setting.
+p3s3	In the new one, there's a piece of software called an operator.
+p3s4	It has a document that describes what you want.
+p3s5	And all day long, it compares that document with what's really running.
+p3s6	So if you change a pod by hand, the operator notices.
+p3s7	"That's not in my document," it says.
+p3s8	And it puts everything back.
+p3s9	It's like a hotel room.
+p3s10	You can move the chair.
+p3s11	Tomorrow, it's back where it was.
+p3s12	So change the document.
+p3s13	In OpenShift, it's called a custom resource.
+p3s14	Change it there, and it lasts.
+p3s15	Versions work in the same spirit.
+p3s16	You choose a dated catalogue.
+p3s17	That's a list of versions that IBM tested together.
+p3s18	Here's another invented story.
+p3s19	At twenty past eleven on a Tuesday, production moved to a newer level.
+p3s20	Everybody was logged out, in the middle of their work.
+p3s21	Why?
+p3s22	A scheduled script took the newest catalogue, and gave it to every environment.
+p3s23	Nobody had chosen that date.
+p3s24	So give each environment its own fixed date.
+p3s25	And the date for production changes only when the same catalogue has passed in test, and somebody has approved the change.
+p3s26	[challenger] Then I'll set the operator updates to manual approval.
+p3s27	[challenger] That's safer.
+p3s28	It sounds safer.
+p3s29	But IBM strongly discourages it, and its automation supports only automatic approval.
+p3s30	Leave it on automatic.
+p3s31	Your control is the date.
+p4s1	So where should DB2 live?
+p4s2	There are three possible homes.
+p4s3	It can live inside the cluster.
+p4s4	That's IBM's standard pattern, and the operator patches it.
+p4s5	The article calls it the best choice for a new estate.
+p4s6	It can live outside, on virtual machines.
+p4s7	That suits large databases, and teams with strong database administrators.
+p4s8	It stays alive even if you rebuild the whole cluster.
+p4s9	But you patch it yourselves.
+p4s10	Or a managed service.
+p4s11	And here, be careful.
+p4s12	Amazon has RDS for DB2, but the article found no confirmation from IBM that Manage supports it.
+p4s13	And on Azure, there's no DB2 that Microsoft manages for you.
+p4s14	So until IBM confirms it, plan for one of the first two.
+p4s15	If it's in the cluster, there are two kinds of DB2 resource, and the article names them.
+p4s16	Choose the newer one.
+p4s17	The older one is deprecated, but the automation still picks it by default.
+p4s18	So change that on the first day, because moving later is a migration.
+p4s19	And check the DB2 licence before you build.
+p4s20	A new DB2 12 without its licence file runs as a trial, for thirty days.
+p4s21	And without that file, an upgrade from version 11 to 12 fails.
+p4s22	Next, the storage.
+p4s23	This is where the defaults hurt.
+p4s24	The installation gives you small volumes.
+p4s25	About fifty gigabytes for the data, and thirty for the archived logs.
+p4s26	That's fine for a quick try.
+p4s27	It isn't a production system.
+p4s28	In one invented rehearsal, the upgrade ran for five hours, and then it stopped.
+p4s29	It was two in the morning.
+p4s30	The archived logs had filled a volume that nobody had made bigger.
+p4s31	So measure the peak in your rehearsal, add fifty per cent, and set an alarm at seventy.
+p4s32	And there are two kinds of volume.
+p4s33	Some can be used by one machine only.
+p4s34	Others can be shared by many.
+p4s35	You can't change that later without building the volume again.
+p4s36	That's how some attachments disappeared, in another of our stories.
+p4s37	With one user pod, everything worked.
+p4s38	They went up to three pods, and two of them couldn't start, because the volume belonged to one machine.
+p4s39	One more trap.
+p4s40	A zone is one or more separate data centres in a cloud region.
+p4s41	Imagine that the DB2 disk is in zone one.
+p4s42	You update the machines on a Saturday.
+p4s43	Everything comes back, except DB2.
+p4s44	Because now, the only machine for DB2 is in zone two.
+p4s45	And the disk can't follow it.
+p4s46	So have a machine for DB2 in every zone where it may have to start.
+p4s47	And before each change, check that there's one next to the disk.
+p5s1	So now let's go back to our database team.
+p5s2	DB2 can keep a second database up to date.
+p5s3	The main one sends its log to a standby.
+p5s4	It's called HADR.
+p5s5	You can put the standby in another zone, and then you survive the loss of a zone.
+p5s6	Or in another region, and then you survive the loss of a region, but you may lose seconds or minutes of work.
+p5s7	If DB2 runs with the stand-alone operator in the cluster, confirm with IBM that this is supported for your release.
+p5s8	But it protects DB2 only.
+p5s9	The suite has other parts.
+p5s10	There's another database, called MongoDB.
+p5s11	There are the licences, the attachments and the keys.
+p5s12	Each one needs its own plan, and its own backup, outside the cluster.
+p5s13	And Manage must find the new database.
+p5s14	So give it one stable name that always leads to the current one.
+p5s15	That's what our team didn't have.
+p5s16	Two minutes for DB2, forty for the people.
+p5s17	[challenger] Our standby dashboard has been green for six months.
+p5s18	So was the one in our last story.
+p5s19	Every night, a job loaded some data without writing it to the log.
+p5s20	And what isn't in the log never reaches the standby.
+p5s21	Three areas of the database couldn't be used, and they found out in the yearly exercise.
+p5s22	There's a setting that blocks those loads.
+p5s23	The article names it.
+p5s24	Switch it on, but find the jobs that load data in that way first, because they'll have to be rewritten.
+p5s25	And still look at the standby every month.
+p6s1	And finally, rehearse.
+p6s2	At least two times, and time every step.
+p6s3	Here's an illustration.
+p6s4	In the first rehearsal, the database upgrade took nine hours.
+p6s5	In the second one, six.
+p6s6	Copying the attachments took thirty hours the first time.
+p6s7	The second time, two.
+p6s8	Because by then, most of them were already there, and only the changes had to move.
+p6s9	And during those rehearsals, don't just check that people can sign in.
+p6s10	Let them work.
+p6s11	Test the integrations and every report.
+p6s12	Then take a machine away while everybody's busy.
+p6s13	And agree beforehand what makes you stop.
+p6s14	[challenger] Is there anything we should still ask IBM?
+p6s15	Yes, and the article keeps a list.
+p6s16	The exact levels of OpenShift, DB2 and MongoDB for your own patch.
+p6s17	Your support for a standby in the cluster.
+p6s18	Whether your licence lets you read from it.
+p6s19	And if you're already on 9.1, look at one setting called routing mode before you upgrade.
+p6s20	With the wrong value, the home page can become unreachable.
+p6s21	IBM has published the details.
+p7s1	Here's one small thing to do this week.
+p7s2	Take a sheet of paper, and write down three things.
+p7s3	Your exact Maximo level.
+p7s4	The kind of database, and its size today.
+p7s5	And the place where your encryption keys are kept, with the name of a person who can really open it.
+p7s6	If you can fill in all three, you've started.
+p7s7	If the third line stays empty, you've found something more important than OpenShift.
+p7s8	The article is on the SCAITECHS website.
+p7s9	It's a long one, with the storage tables, the sizes, the risks and the checklist to sign.
+p7s10	And our database team?
+p7s11	They gave the database one name that never changes.
+p7s12	Then they did the test again, but this time with real users connected.
+p7s13	The phone rang once.
+p7s14	Somebody wanted to know when the test would start.
+p7s15	Thanks for watching.
+p7s16	The stories and their figures were invented.
+p7s17	Confirm every version, every size and every support question with IBM, for your own release, before you build.

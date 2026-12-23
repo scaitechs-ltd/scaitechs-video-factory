@@ -1,0 +1,177 @@
+p1s1	On Friday evening, the dashboard says that there are four hundred open work orders.
+p1s2	On Monday morning, it says eight hundred.
+p1s3	Nothing broke during the weekend.
+p1s4	No storm, no flood.
+p1s5	The technicians are looking at each other.
+p1s6	The manager is looking at the technicians.
+p1s7	And somewhere in the building, a data analyst has stopped drinking her coffee, because she remembers what she changed on Friday.
+p1s8	I'm Mei, an AI-generated presenter.
+p1s9	This is general information, not advice, and the sources are in the article.
+p1s10	The office and its numbers are invented.
+p1s11	But the mistake is a very ordinary one.
+p1s12	It's one missing filter, in one join, on one Maximo table.
+p1s13	We'll find it together.
+p1s14	And on the way, we'll build work order reports with a tool called dbt, in a way that catches this kind of thing before Monday.
+p2s1	So, what's dbt?
+p2s2	It's a tool that builds tables in a data warehouse, from files of SQL.
+p2s3	Each file is called a model.
+p2s4	And it does two more things that people often skip.
+p2s5	It tests the tables, and it documents them.
+p2s6	Think of a workshop with four rooms, and each room has one job.
+p2s7	In the first room are the raw Maximo tables, just as they arrived.
+p2s8	Those are the sources.
+p2s9	In the second room, you clean them.
+p2s10	Clear names, correct types, safe keys.
+p2s11	That's staging.
+p2s12	In the third room, you work things out, such as how long a job was waiting.
+p2s13	That's the intermediate layer.
+p2s14	And in the last room are the finished tables that people report from.
+p2s15	They're called marts.
+p2s16	For work orders, there are usually three.
+p2s17	The work orders themselves, their periods in each status, and their costs.
+p2s18	[challenger] Four rooms for one report?
+p2s19	[challenger] I could write that in one query.
+p2s20	You could.
+p2s21	And for a week, it would be beautiful.
+p2s22	Then somebody asks why a number is wrong, and you have one very long query and nowhere to look.
+p2s23	With four rooms, you know which door to open.
+p3s1	Start with the first room.
+p3s2	Before you write any model, declare which raw tables you use.
+p3s3	For work orders, the first set is small.
+p3s4	The work orders and their status history.
+p3s5	The job plans and the preventive maintenance.
+p3s6	The assets and the locations.
+p3s7	The labour and material transactions, for the costs.
+p3s8	And one more table, with a name that nobody finds exciting.
+p3s9	The synonym domain.
+p3s10	Remember it.
+p3s11	It's going to be important.
+p3s12	Then add a freshness check, which looks at when the data was last loaded.
+p3s13	And here's a small trap.
+p3s14	The usual dbt build command doesn't include that check.
+p3s15	You have to run it as its own step in the scheduled job.
+p3s16	If you do, a failed extract shows as a red job.
+p3s17	If you don't, it shows as a quiet gap in Monday's dashboard, and somebody with a tie finds it for you.
+p3s18	In the second room, keep it simple.
+p3s19	One model for each source.
+p3s20	Rename the columns in one style.
+p3s21	Set the types.
+p3s22	[challenger] Can I throw out the old work orders here, while I'm at it?
+p3s23	Not here.
+p3s24	In this room, you don't filter anything out.
+p3s25	If a row goes missing, you want to know which door it left by.
+p3s26	Keep the original Maximo name of each column in a comment.
+p3s27	One day, somebody will read an IBM technical note and look for that field.
+p3s28	Be kind to them.
+p4s1	Now, two habits of Maximo that you need to know.
+p4s2	The first is about the status.
+p4s3	An organisation can add its own words.
+p4s4	A work order can be "awaiting parts", or "waiting for the client", or anything else that somebody once agreed in a meeting.
+p4s5	But underneath, Maximo has its own internal values, and each of those words is a synonym for one of them.
+p4s6	So you want both.
+p4s7	The word that people see, and the internal value.
+p4s8	To get the second one, you join the synonym domain table.
+p4s9	And this is the one join that belongs in staging.
+p4s10	Then report on the internal value, unless the business really asks for the other one.
+p4s11	And here's what our analyst did on Friday.
+p4s12	She made that join.
+p4s13	It was the right idea.
+p4s14	But that table doesn't only hold the statuses of work orders.
+p4s15	It holds the synonyms of many domains, all together.
+p4s16	So the same word can appear more than once, for different things.
+p4s17	You have to tell the join which domain you want.
+p4s18	The article gives you the exact name.
+p4s19	Without that filter, one work order can find two partners, and then it appears twice.
+p4s20	Four hundred jobs.
+p4s21	Eight hundred rows.
+p4s22	Nobody worked badly, and nobody broke a pipe.
+p4s23	The jobs simply met their own twins.
+p4s24	The second habit is about keys.
+p4s25	In Maximo, many numbers are unique only inside one site, or one organisation.
+p4s26	Two sites can each have a work order with the same number, and both are right.
+p4s27	So build one new key, from the site and the number together.
+p4s28	It's called a surrogate key.
+p4s29	And after staging, use it everywhere.
+p5s1	Now the third room, where it gets interesting.
+p5s2	When people ask about service levels, they're nearly always asking about time.
+p5s3	How fast did we start?
+p5s4	How long until it was finished?
+p5s5	How long did it wait?
+p5s6	And how many jobs were finished, and then opened again?
+p5s7	Those look like four questions.
+p5s8	They're really one.
+p5s9	How long was each work order in each status?
+p5s10	So you build one model from the status history.
+p5s11	For each work order, you put the changes in order, and you calculate when each status began and when it ended.
+p5s12	That single model answers all four questions.
+p5s13	As the history grows, you can make it incremental, so every run handles only the new rows.
+p5s14	That works well here, because in normal use, Maximo only adds rows to the status history.
+p5s15	[challenger] In normal use.
+p5s16	[challenger] I heard that.
+p5s17	Good ears.
+p5s18	Sometimes, somebody repairs old data directly.
+p5s19	An incremental model can miss that, because it's looking at the new rows and not at the old ones.
+p5s20	So plan a full rebuild from time to time.
+p5s21	And in the last room, there's one word that saves you more trouble than any other.
+p5s22	Grain.
+p5s23	It means: what is one row?
+p5s24	In the first table, one row is one work order.
+p5s25	In the second, it's one work order in one status period.
+p5s26	In the third, it's one transaction, for labour or for material.
+p5s27	Now imagine that you join the first one to the third one, and you add up the planned hours.
+p5s28	A job with five transactions has its planned hours counted five times.
+p5s29	It looks like a very ambitious plan.
+p5s30	So write the grain at the top of each file, in one sentence.
+p5s31	It costs you ten seconds.
+p6s1	Now, how would we have caught Friday's mistake on Friday?
+p6s2	With tests.
+p6s3	Not a hundred of them.
+p6s4	Five useful ones.
+p6s5	First, every new key must be unique, and never empty.
+p6s6	That alone would have stopped our eight hundred.
+p6s7	Second, every work order must point to an asset that exists.
+p6s8	If it doesn't, you want to know.
+p6s9	Third, compare the site's own status words with a list that you accept.
+p6s10	Then a new word can't walk in without saying hello.
+p6s11	Fourth, the internal status must never be empty.
+p6s12	If it's empty, a word had no match.
+p6s13	And fifth, count the work orders for each site, before and after.
+p6s14	If the two counts differ, you've lost some, or you've doubled some.
+p6s15	[challenger] Can't I just test the internal status?
+p6s16	[challenger] It's a shorter list.
+p6s17	It's shorter because it doesn't change.
+p6s18	A new synonym always points to an internal value that already exists.
+p6s19	So that test stays green, while somebody quietly invents a new status on a Tuesday afternoon.
+p6s20	Test the site's own words too.
+p6s21	And don't make every test a wall.
+p6s22	Let the softer ones warn, and send the warning to the person who owns the data.
+p6s23	If the tests block every build for a tiny thing, somebody will switch them off.
+p6s24	Then you've got no tests, and a very fast build.
+p6s25	One more thing.
+p6s26	Some data changes in place.
+p6s27	The attributes of an asset, the tree of locations, how often a maintenance job repeats.
+p6s28	Maximo writes the new value over the old one, and the old one is lost, unless audit is switched on.
+p6s29	dbt has something called a snapshot, which keeps each version.
+p6s30	Then you can show the asset hierarchy as it was at the end of last quarter.
+p6s31	Don't snapshot everything.
+p6s32	Each one costs storage and time.
+p6s33	Take only the tables where the past really matters.
+p6s34	And look at the models again after every Maximo upgrade, or a big change of configuration.
+p6s35	If nobody uses a model, remove it.
+p6s36	Small, regular reviews are cheaper than one large rewrite.
+p7s1	Here's one small thing to do this week.
+p7s2	Take the work order report that people look at most.
+p7s3	Count the work orders for one site in that report.
+p7s4	Then count them in Maximo, with the same rules.
+p7s5	If the numbers are the same, write down how you did it.
+p7s6	You've just designed your first test.
+p7s7	If they aren't, look for a join, and ask it which domain it's reading.
+p7s8	The article is on the SCAITECHS website, with the list of tables, the four layers and the five tests.
+p7s9	And our analyst?
+p7s10	She added one line to the join, and she added the test for unique keys.
+p7s11	The dashboard went back to four hundred.
+p7s12	The technicians went back to work.
+p7s13	And her second coffee was still warm.
+p7s14	Thanks for watching.
+p7s15	The office and its numbers were invented.
+p7s16	Check the current dbt and IBM documentation for your versions, and test every model on your own data before anybody relies on it.

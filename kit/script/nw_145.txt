@@ -1,0 +1,164 @@
+p1s1	Four people share a kitchen.
+p1s2	Every evening, one of them opens the fridge and writes down what's new.
+p1s3	Milk.
+p1s4	Tomatoes.
+p1s5	A chocolate cake.
+p1s6	On Thursday, the list still says that there's a chocolate cake.
+p1s7	There's no chocolate cake.
+p1s8	I'm Mei, an AI-generated presenter.
+p1s9	This is general information, not advice, and the sources are in the article.
+p1s10	The kitchen and the four people are invented, and so are the small examples in this film.
+p1s11	The person with the list did nothing wrong.
+p1s12	They wrote down everything that was new, every single evening.
+p1s13	But nobody asked them to write down what had gone.
+p1s14	That's exactly how a copy of Maximo in Snowflake can start to lie.
+p1s15	So let's look at two ways to move the data, how each one fails, and three questions that choose between them.
+p2s1	The first way is the evening list.
+p2s2	It's called a batch extract.
+p2s3	On a schedule, usually every night or every few hours, a job reads the Maximo database.
+p2s4	It can copy whole tables.
+p2s5	That's a full extract.
+p2s6	Or it can copy only the rows that changed since last time, and that's an incremental extract.
+p2s7	To find those rows, it needs a column that moves forward with each change.
+p2s8	Maximo offers two.
+p2s9	There's the row stamp, which every persistent table has.
+p2s10	And there's the change date, which many of the main business tables have too, such as work orders and assets.
+p2s11	It's simple.
+p2s12	You need SQL, and something that runs it on time.
+p2s13	The cost comes in short bursts that you can predict.
+p2s14	The price is the delay.
+p2s15	Your data is some hours old.
+p2s16	The second way is different.
+p2s17	Imagine a notebook that hangs on the fridge door.
+p2s18	Every time somebody opens it, they write a line.
+p2s19	Cake in.
+p2s20	Milk out.
+p2s21	Cake out.
+p2s22	A database already keeps a notebook like that.
+p2s23	It's the transaction log.
+p2s24	And change data capture reads that log.
+p2s25	After the first copy, it leaves the tables alone.
+p2s26	So it sees every insert, every update and every delete, in the order in which they happened.
+p2s27	And it applies them to Snowflake, often within minutes.
+p2s28	SQL SERVER has this built in.
+p2s29	For DB2 and ORACLE, there are replication products that read the log and do the same job.
+p2s30	[challenger] Minutes instead of hours, and nothing gets lost.
+p2s31	[challenger] Why would anybody still use the evening list?
+p2s32	Because a notebook needs somebody to look after it.
+p2s33	We'll come to that.
+p2s34	First, let's go back to the cake.
+p3s1	You might say that people don't delete things in Maximo.
+p3s2	And it's true that users rarely delete business records.
+p3s3	But configuration tables change.
+p3s4	Child records disappear, such as labour transactions.
+p3s5	And when somebody repairs bad data, some rows are removed on purpose.
+p3s6	An incremental extract never sees it.
+p3s7	It follows a column that changes, and a deleted row has no columns left to change.
+p3s8	So your copy keeps the row, for ever.
+p3s9	A few hours of labour that no longer exist, still sitting in the monthly cost.
+p3s10	The repair is a weekly check.
+p3s11	You take all the primary keys from Maximo.
+p3s12	Only the keys, not the whole rows.
+p3s13	You compare them with the keys in Snowflake.
+p3s14	And when a key exists in Snowflake but no longer in Maximo, you mark that row as deleted.
+p3s15	In our kitchen, that's one person, once a week, who takes the list and really looks inside the fridge.
+p3s16	There's a second quiet mistake, and it's about those two columns.
+p3s17	The change date is set by the application.
+p3s18	So when somebody saves a work order on the screen, it moves.
+p3s19	But if somebody corrects data directly, with a SQL script, the change date may not move at all.
+p3s20	The row is different, and your extract walks straight past it.
+p3s21	The row stamp is maintained by the database, on every write.
+p3s22	So prefer the row stamp, wherever your extract tool can read it reliably.
+p3s23	And the third mistake is simply the time of day.
+p3s24	Some history tables are large.
+p3s25	The status history, for example, or the material transactions.
+p3s26	Don't read them from the live database at eight in the morning, when everybody's arriving.
+p3s27	Use a read replica, or a restored copy.
+p4s1	Now let's be just as strict with change data capture.
+p4s2	It needs to read the transaction log.
+p4s3	The database team will be careful about that, and they're right.
+p4s4	So expect a security review, a dedicated account, and a conversation about how long the log is kept.
+p4s5	That last point sounds boring.
+p4s6	It isn't.
+p4s7	Databases don't keep the log for ever.
+p4s8	At some point, the old part is cut off.
+p4s9	If your replication tool is slow, and falls behind, and the log is cut before the tool has read it, then the tool has lost its place.
+p4s10	And you must copy the whole table again.
+p4s11	It's as if somebody tore the first pages out of the notebook, before you'd read them.
+p4s12	The other problem is the opposite.
+p4s13	You get everything, including the noise.
+p4s14	One work order can be updated dozens of times in a day.
+p4s15	Somebody opens it.
+p4s16	Somebody changes the priority.
+p4s17	Somebody adds a comma.
+p4s18	In Snowflake, you pay for computing power, and that power is called a warehouse.
+p4s19	If you merge every small change at the moment it arrives, the warehouse never rests.
+p4s20	And the bill grows quickly.
+p4s21	[challenger] But we bought it because it's live.
+p4s22	You did.
+p4s23	So ask who's looking at it, minute by minute.
+p4s24	Collect the changes in small groups, and merge them every fifteen or thirty minutes.
+p4s25	The warehouse works in short bursts, and then it sleeps.
+p4s26	The business usually gets the same value, for a fraction of the computing.
+p4s27	And one warning for both routes.
+p4s28	A Maximo upgrade changes the tables.
+p4s29	A move from Maximo 7.6 to Maximo Application Suite 9.2 adds columns, and alters others.
+p4s30	Your batch queries may need the new columns.
+p4s31	Your replication may need a new first copy of the tables that changed.
+p4s32	So put this in the upgrade plan.
+p4s33	Not in the list of surprises after the go-live.
+p5s1	So which one?
+p5s2	Don't choose once, for everything.
+p5s3	Choose for each table, with three questions, in this order.
+p5s4	The first question.
+p5s5	Who needs the data, and how fresh must it be?
+p5s6	If it's a monthly report, or a trend over the year, a nightly batch is fine.
+p5s7	Nobody has ever needed last month's average within ninety seconds.
+p5s8	But if it's a live view of urgent jobs that are still open, against a promised time, then minutes may be worth the money.
+p5s9	The second question.
+p5s10	Do deletes matter for this table?
+p5s11	If they do, and you still choose batch, that's all right.
+p5s12	But put the weekly comparison of keys into the plan, with time for somebody to do it.
+p5s13	And the third question is my favourite.
+p5s14	Who will run it at two in the morning?
+p5s15	[challenger] We have a contractor who built it.
+p5s16	[challenger] He's excellent.
+p5s17	I'm sure he is.
+p5s18	And when he's on a beach with no signal?
+p5s19	A pipeline that only one person understands is a liability, however fast it is.
+p5s20	A clear batch job, that your own team can start again, is often the better asset.
+p5s21	For many organisations, the answer is a mix.
+p5s22	Batch for the large tables that change slowly, for history, and for the monthly reports.
+p5s23	Change data capture for a handful of operational tables, where somebody really does watch the screen.
+p5s24	And only if there's a team to run it.
+p5s25	That's not a compromise.
+p5s26	It's a decision.
+p5s27	As long as every table has a route that's written down, and a person who owns it.
+p6s1	Whichever route you choose, the pipeline should prove itself every day.
+p6s2	Count the rows for each site, on both sides.
+p6s3	Count them for each status.
+p6s4	Then compare a few totals that people care about, such as the actual labour hours from yesterday.
+p6s5	[challenger] And if they don't match, we'll hear about it from the users.
+p6s6	That's how most people find out.
+p6s7	It's also the most expensive way, because after that, nobody trusts the correct numbers either.
+p6s8	So write down each difference as an exception, automatically, and let your own team see it first.
+p6s9	And there's a small bonus.
+p6s10	When you count every day, you know exactly what you load, and why.
+p6s11	That keeps the Snowflake bill honest too.
+p7s1	Here's one small thing to do this week.
+p7s2	Choose one table that you already copy with an incremental extract.
+p7s3	Take its keys from Maximo, and take its keys from your copy.
+p7s4	Then compare the two lists.
+p7s5	If they're the same, very good.
+p7s6	Do it again next week.
+p7s7	If your copy has rows that Maximo doesn't have, you've just found your cake.
+p7s8	The article is on the SCAITECHS website, with the full comparison of the two routes and the daily checks.
+p7s9	And our four people?
+p7s10	They kept the evening list.
+p7s11	It's simple, and it works.
+p7s12	But now, every Sunday, somebody opens the fridge and compares.
+p7s13	The list is correct again.
+p7s14	The question of who ate the cake is still open.
+p7s15	Thanks for watching.
+p7s16	The comparison describes typical behaviour, and the kitchen was invented.
+p7s17	Check the vendors' documentation for your versions, and test on your own data before you choose.
