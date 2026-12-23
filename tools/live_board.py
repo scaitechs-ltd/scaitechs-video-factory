@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.1, 23 Dec 2026). Author: Flavio Negri.
+"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.2, 23 Dec 2026). Author: Flavio Negri.
 
 Run by .github/workflows/live_status.yml after tools/live_status.py. Writes board.csv, published on the branch
 "live-status" and loaded by the Video Master Plan sheet (tab "12 LIVE BOARD"). Read-only: it never narrates, renders,
@@ -12,7 +12,7 @@ One table, first column = kind of row:
   GAUGE  Key, Label, Group      Done, Total             State=ok|unknown   Note=how it is counted
   TOPIC  Key, Label=title       Group=presenter         A..I = 1/0 for the steps in STEPS
   JOB    Label=workflow         Done=running Total=queued  Note=start of its oldest open run  Link
-  HOLD   Key=item  Label=film   Group=who put it on hold   Note=since when     (films held back for a correction)
+  HOLD   Key=item  Label=film   Group=who put it on hold   State=film|clips (clips: only its short and reel)   Note=since when
   FAIL   Label=workflow         Note=when it failed     Link      (newest finished run of that job failed)
   EVENT  Label=item             Group=type              Note=time  Link     (published since 22 December)
   FILM   Key=job id  Label=film State=GREEN|HOLD      (newest result of the finishing and review job)
@@ -69,8 +69,15 @@ def show(name, path):
     return sh("git", "show", f"board/{name}:{path}") or ""
 
 
+FILM_NAMES = {}   # topic -> name of its film without the version (longform/filmnames.json: nw_05 -> HOST_Ep01)
+
+
 def codes(key):
-    """Names a topic is published under: mas92_ep03 -> MAS92_Ep03; a2_int_ep02 -> Episode02 or INT_Ep02."""
+    """Names a topic is published under: mas92_ep03 -> MAS92_Ep03; a2_int_ep02 -> Episode02 or INT_Ep02; nw_05 -> HOST_Ep01."""
+    return own_codes(key) | ({FILM_NAMES[key]} if key in FILM_NAMES else set())
+
+
+def own_codes(key):
     k = key[3:] if key.startswith("a2_") else key
     m = re.fullmatch(r"([a-z0-9]+?)_?(ep|video)?(\d+)", k)
     if k.startswith("nt"):
@@ -254,6 +261,10 @@ def main(out_dir):
     tr = branch("i18n-results", needed=False) or set()
     ada = branch("ada-reels", needed=False) or set()
     branch("i18n-v1", needed=False)
+    try:
+        FILM_NAMES.update({k: re.split(r"_v\d", v, maxsplit=1)[0] for k, v in json.loads(show("long-videos-v5", "longform/filmnames.json")).items()})
+    except (ValueError, AttributeError):
+        PROBLEMS.append("list of film names not readable")
     found = {b: {p.split("/")[1] for p in files or () if re.match(r"episodes/[^/]+/v4/narration\.md$", p)} for b, files in (("content-v4", content), ("ada-reels", ada))}
     keys = sorted(k for k in found["content-v4"] if not EXTRA.fullmatch(k))
     extras = {k: b for b in found for k in found[b] if EXTRA.fullmatch(k)}
@@ -370,8 +381,10 @@ def main(out_dir):
     fails = [{"Kind": "FAIL", "Label": r["name"], "Group": r["head_branch"], "Note": r["updated_at"], "Link": r["html_url"]} for r in sorted(failed, key=lambda r: r["updated_at"], reverse=True)]
     names = {x + s: t["Label"] for t in topic for x in codes(t["Key"]) for s in ("", "_60s")}
     names |= {extra_name(k): show(b, f"episodes/{k}/v4/narration.md").split("\n")[0].lstrip("# ").strip() for k, b in extras.items() if k in xlive}
-    holds = [{"Kind": "HOLD", "Key": k, "Label": names.get(k, k), "Group": h.get("reason", ""), "Note": h.get("since", "")} for k, h in sorted((held or {}).items())]
-    gauge("held", "Films held for a correction", "attention", None if held is None else len(held), T, "Items in status/content_holds.json.")
+    holds = [{"Kind": "HOLD", "Key": k, "Label": names.get(k, k), "Group": h.get("reason", ""), "State": h.get("scope", "film"), "Note": h.get("since", "")} for k, h in sorted((held or {}).items())]
+    clips = None if held is None else sum(h.get("scope") == "clips" for h in held.values())   # corrected film live, reel and short still hidden
+    gauge("held", "Films held for a correction", "attention", None if held is None else len(held) - clips, T, "Items in status/content_holds.json whose film is off the site.")
+    gauge("held_clips", "Short and reel held for a correction", "attention", clips, T, "Items in status/content_holds.json whose corrected film is live while the short and the reel stay hidden.")
     ev = [(r.get("at", ""), "Film", x, r.get("url", "")) for x, r in web.items() if new_version(x)]
     ev += [(r.get("at", ""), "Reel" if "_60s_" in x else "Short", x, r.get("url", "")) for x, r in reels.items() if new_version(x)]
     ev += [(r.get("uploaded_at", ""), "YouTube", r.get("title") or x, r.get("url", "")) for x, r in yt.items() if r.get("privacy_now") == "public"]
