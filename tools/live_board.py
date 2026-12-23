@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.2, 23 Dec 2026). Author: Flavio Negri.
+"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.3, 23 Dec 2026). Author: Flavio Negri.
 
 Run by .github/workflows/live_status.yml after tools/live_status.py. Writes board.csv, published on the branch
 "live-status" and loaded by the Video Master Plan sheet (tab "12 LIVE BOARD"). Read-only: it never narrates, renders,
@@ -244,13 +244,14 @@ def film_verdicts():
     return out
 
 
-def history(now, vals, extra_times):
-    old = [r for r in previous() if r["Kind"] == "HIST"]
-    keep = [r for r in old if r["Label"][:16] < now[:16]][-95:]
-    while keep and (datetime.datetime.fromisoformat(now[:-1]) - datetime.datetime.fromisoformat(keep[-1]["Label"][:-1])).total_seconds() < 1500 and len(keep) > 1:
-        keep.pop()   # about one point every half hour; the newest point is always the present
-    for r in keep:   # points saved before the extra series were counted: worked out from the upload times
-        r["F"] = r.get("F") or sum(t <= r["Label"] for t in extra_times)
+def history(now, vals, times):
+    """Trend points. times: column -> upload times (first new version of each topic), the evidence for the points of the past."""
+    keep = [r for r in previous() if r["Kind"] == "HIST" and r["Label"][:16] < now[:16]][-96:]
+    at = lambda r: datetime.datetime.fromisoformat(r["Label"].rstrip("Z"))
+    if len(keep) > 1 and (at(keep[-1]) - at(keep[-2])).total_seconds() < 1500:
+        keep.pop()   # the newest point is always the present; it stays once it is about half an hour after the point before it
+    for r in keep:
+        r.update({c: max(int(r.get(c) or 0), sum(bool(t) and t <= r["Label"] for t in ts)) for c, ts in times.items()})   # a later upload of the same version hides its first time, so the figure noted then stays when it is higher
     return [{c: r.get(c, "") for c in COLS} for r in keep] + [{"Kind": "HIST", "Label": now, **dict(zip("ABCDEF", vals))}]
 
 
@@ -309,6 +310,14 @@ def main(out_dir):
     live, film = {base(n) for n in reels if new_version(n)}, {base(n) for n in web if new_version(n)}
     on_yt = {n for n, r in yt.items() if new_version(n) and r.get("privacy_now") == "public"}
 
+    def first(records, names_of, topics=None):
+        """When each published topic first had a new version online."""
+        when = {}
+        for x, r in records.items():
+            if new_version(x) and r.get("at"):
+                when[base(x)] = min(r["at"], when.get(base(x), "9"))
+        return [min(t) for k in (keys if topics is None else topics) if (t := [when[x] for x in names_of(k) if x in when])]
+
     rows, topic = [], []
     for k in keys:
         c = codes(k)
@@ -323,6 +332,8 @@ def main(out_dir):
                       **dict(zip("ABCDEFGHI", (int(x) for x in v)))})
     n = {s: sum(t["ABCDEFGHI"[i]] for t in topic) for i, s in enumerate(STEPS)}
     T = len(topic)
+    plan_t = target.get("topics") or {}   # articles that must still get a film, a short and a reel count in the totals before their scripts exist
+    TF, TC = max(T, plan_t.get("films", 0)), max(T, plan_t.get("clips", 0))
 
     def gauge(key, label, group, done, total, note):
         rows.append({"Kind": "GAUGE", "Key": key, "Label": label, "Group": group, "Done": "" if done is None else done, "Total": total,
@@ -332,31 +343,38 @@ def main(out_dir):
     for lang, label in (("en", "English"), *LANGS.items()):
         gauge(f"art_{lang}", label, "articles", None if art is None else len(art[lang]), all_articles,
               "Articles, guides and tips in the new look on scaitechs.com, read from the website itself. Pages showing 'being updated' are not counted.")
-    gauge("voice", "Voice recorded", "films", n["voice"], T, "Topics with a version 4 recording kept by the factory.")
-    gauge("storyboard", "Storyboard ready", "films", n["storyboard"], T, "Topics with a storyboard in the approved look.")
-    gauge("picture", "Pictures drawn", "films", n["picture"], T, "Topics whose moving pictures have been drawn at least once; a corrected sentence can require drawing again.")
-    gauge("finished", "Finished and reviewed", "films", n["finished"], T, "Films with sound and captions that have been through both reviews, including any sent back for correction.")
-    gauge("film_ok", "Films passed review", "films", sum(bool(codes(k) & (green | film)) for k in keys), T, "Films published or released for publishing: checks without AI, listening check and Gemini review passed, with no serious remark and every medium remark checked.")
-    gauge("film_live", "Films published", "films", n["film_live"], T, "New films in the website's video storage.")
-    made = {kind: sum(f"kit/srt/{k}_{kind}.srt" in (shorts or ()) for k in keys) for kind in ("short", "reel")}
-    gauge("short_made", "Shorts assembled", "shorts", made["short"], T, "Shorts drawn and put together with sound and captions.")
-    gauge("reel_made", "Reels assembled", "shorts", made["reel"], T, "Reels drawn and put together with sound and captions.")
+    gauge("voice", "Voice recorded", "films", n["voice"], TF, "Topics with a version 4 recording kept by the factory.")
+    gauge("storyboard", "Storyboard ready", "films", n["storyboard"], TF, "Topics with a storyboard in the approved look.")
+    gauge("picture", "Pictures drawn", "films", n["picture"], TF, "Topics whose moving pictures have been drawn at least once; a corrected sentence can require drawing again.")
+    gauge("finished", "Finished and reviewed", "films", n["finished"], TF, "Films with sound and captions that have been through both reviews, including any sent back for correction.")
+    gauge("film_ok", "Films passed review", "films", sum(bool(codes(k) & (green | film)) for k in keys), TF, "Films published or released for publishing: checks without AI, listening check and Gemini review passed, with no serious remark and every medium remark checked.")
+    gauge("film_live", "Films published", "films", n["film_live"], TF, "New films in the website's video storage.")
+    passed = {t["Key"]: {"short": t["F"], "reel": t["H"]} for t in topic}   # clips made by shorts_make.yml leave no caption file on the branch: a later step proves this one
+    made = {kind: sum(f"kit/srt/{k}_{kind}.srt" in (shorts or ()) or bool(passed[k][kind]) for k in keys) for kind in ("short", "reel")}
+    gauge("short_made", "Shorts assembled", "shorts", made["short"], TC, "Shorts drawn and put together with sound and captions.")
+    gauge("reel_made", "Reels assembled", "shorts", made["reel"], TC, "Reels drawn and put together with sound and captions.")
     boards = sum(f"kit/boards/{k}_{kind}.json" in (shorts or ()) for k in keys for kind in ("short", "reel"))
-    gauge("clip_sb", "Short and reel storyboards", "shorts", boards, T * 2, "Storyboards of shorts and reels on branch shorts-render, one of each per topic.")
-    gauge("short_ok", "Shorts passed review", "shorts", n["short_ok"], T, "Shorts (2 to 3 minutes) with a GREEN result from the AI review.")
-    gauge("short_live", "Shorts published", "shorts", n["short_live"], T, "New shorts in the website's video storage.")
-    gauge("reel_ok", "Reels passed review", "shorts", n["reel_ok"], T, "Reels (40 to 60 seconds) with a GREEN result from the AI review.")
-    gauge("reel_live", "Reels published", "shorts", n["reel_live"], T, "New reels in the website's video storage.")
+    gauge("clip_sb", "Short and reel storyboards", "shorts", boards, TC * 2, "Storyboards of shorts and reels on branch shorts-render, one of each per topic.")
+    gauge("short_ok", "Shorts passed review", "shorts", n["short_ok"], TC, "Shorts (2 to 3 minutes) with a GREEN result from the AI review.")
+    gauge("short_live", "Shorts published", "shorts", n["short_live"], TC, "New shorts in the website's video storage.")
+    gauge("reel_ok", "Reels passed review", "shorts", n["reel_ok"], TC, "Reels (40 to 60 seconds) with a GREEN result from the AI review.")
+    gauge("reel_live", "Reels published", "shorts", n["reel_live"], TC, "New reels in the website's video storage.")
     xlive = {k for k in extras if extra_name(k) in live}
     gauge("extra_live", "Extra reels and shorts", "shorts", len(xlive), len(extras), "Migration Traps reels and Ada's strategy reels and shorts, without a long film, in the website's video storage.")
     # New series "AI at Work" and "People First in IT" (23 December 2026): lists and totals are in status/board_targets.json.
     plan = target.get("ai_series") or {}
     if plan:
         pages = None if art is None else sum(x in plan["slugs"] or bool(re.search(plan["pattern"], x)) for x in art["en"])
-        gauge("ai_art", "New AI series articles", "ai", pages, plan["articles"], "Pages of the seven ready AI articles and of the twelve People First articles found on the live website. A People First page is known by its address or by the list in status/board_targets.json.")
+        gauge("ai_art", "New AI series articles", "ai", pages, max(plan["articles"], pages or 0), "Pages of the AI series found on the live website, against those written and reviewed so far. A page is known by its address or by the list in status/board_targets.json.")
         for key, label, pat, how in (("ai_reel_sb", "First AI reels: storyboards", r"boards/\w+_reel\.json", "Storyboards"), ("ai_reel_vo", "First AI reels: voice", r"audio/\w+\.mp3", "Voice recordings")):
             gauge(key, label, "ai", None if ai is None else sum(bool(re.fullmatch(pat, x)) for x in ai), plan["reels"], f"{how} of the first twelve AI reels on branch ai-series-reels.")
-    gauge("youtube", "Public on YouTube", "youtube", len(on_yt), T * 3 + len(extras), "New films, shorts and reels that are public on YouTube.")
+        def ai_green(x):
+            try:
+                return json.loads(show("ai-series-reels", x)).get("verdict") == "GREEN"
+            except ValueError:
+                return False
+        gauge("ai_reel_ok", "First AI reels: passed review", "ai", None if ai is None else sum(ai_green(x) for x in ai if re.fullmatch(r"review/\w+\.json", x)), plan["reels"], "First twelve AI reels with a GREEN result from the Gemini review on branch ai-series-reels. Publishing comes after it.")
+    gauge("youtube", "Public on YouTube", "youtube", len(on_yt), TF + TC * 2 + len(extras), "New films, shorts and reels that are public on YouTube.")
     done_tr = {l: sum(translated(k, l) for k in keys) for l in LANGS}
     for l, label in LANGS.items():
         gauge(f"tr_{l}", f"{label} scripts", "languages", done_tr[l], T, "Spoken scripts translated in full and reviewed at least once. Recording follows.")
@@ -402,7 +420,8 @@ def main(out_dir):
     events = [{"Kind": "EVENT", "Label": names.get(base(x), x), "Group": g, "Note": at, "Link": u} for at, g, x, u in ev]
     arts_live = sum(map(len, art.values())) if art else ""
     hist = history(now, [n["film_live"], n["short_live"], n["reel_live"], arts_live, sum(done_tr.values()), len(xlive)],
-                   [r.get("at", "") for x, r in reels.items() if new_version(x) and base(x) in {extra_name(k) for k in xlive}])
+                   {"A": first(web, codes), "B": first(reels, codes), "C": first(reels, lambda k: {x + "_60s" for x in codes(k)}),
+                    "F": first(reels, lambda k: {extra_name(k)}, xlive)})
     meta = {"Kind": "META", "Key": "checked", "Label": now, "Done": T, "Note": "; ".join(PROBLEMS)}
 
     os.makedirs(out_dir, exist_ok=True)
