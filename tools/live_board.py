@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.0, 22 Dec 2026). Author: Flavio Negri.
+"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.1, 23 Dec 2026). Author: Flavio Negri.
 
 Run by .github/workflows/live_status.yml after tools/live_status.py. Writes board.csv, published on the branch
 "live-status" and loaded by the Video Master Plan sheet (tab "12 LIVE BOARD"). Read-only: it never narrates, renders,
@@ -11,12 +11,16 @@ One table, first column = kind of row:
   META   Key=checked            Label=time (UTC)        Note=sources that could not be read, if any
   GAUGE  Key, Label, Group      Done, Total             State=ok|unknown   Note=how it is counted
   TOPIC  Key, Label=title       Group=presenter         A..I = 1/0 for the steps in STEPS
-  JOB    Label=workflow         Done=running Total=queued  Link
+  JOB    Label=workflow         Done=running Total=queued  Note=start of its oldest open run  Link
+  HOLD   Key=item  Label=film   Group=who put it on hold   Note=since when     (films held back for a correction)
   FAIL   Label=workflow         Note=when it failed     Link      (newest finished run of that job failed)
   EVENT  Label=item             Group=type              Note=time  Link     (published since 22 December)
   FILM   Key=job id  Label=film State=GREEN|HOLD      (newest result of the finishing and review job)
   PAGES  Key=language           Note=translated pages confirmed on the website (memory for the next run)
-  HIST   Label=time             A=films B=shorts C=reels D=articles E=scripts translated, all counted as finished or live
+  HIST   Label=time             A=films B=shorts C=reels D=articles E=scripts translated F=extra reels and shorts, all counted as finished or live
+
+Topics have a long film, a short and a reel. The extra series (Migration Traps reels, Ada's strategy reels and shorts) have
+no long film: they are counted together in one gauge and never in the totals of the topics.
 
 Totals that are decisions, not evidence, are in status/board_targets.json.
 usage: python3 tools/live_board.py OUT_DIR     env: GH_TOKEN, GITHUB_REPOSITORY
@@ -32,6 +36,7 @@ COLS = ["Kind", "Key", "Label", "Group", "Done", "Total", "State", "Note", "Link
 STEPS = ["voice", "storyboard", "picture", "finished", "film_live", "short_ok", "short_live", "reel_ok", "reel_live"]
 LANGS = {"es": "Spanish", "fr": "French", "it": "Italian"}
 PROBLEMS = []
+EXTRA = re.compile(r"(trap|ada)_(r|s)?(\d+)")   # keys of the extra series: trap_01, ada_r01 (reel), ada_s01 (short)
 
 
 def sh(*a, check=False):
@@ -75,6 +80,34 @@ def codes(key):
     out = {f"{fam}_{(kind or '').title()}{n}"}
     if fam == "INT":
         out.add(f"Video{n}" if kind == "video" else f"Episode{n}")
+    return out
+
+
+def extra_name(key):
+    """Published name of an extra: trap_03 -> TRAP_R03_60s, ada_r01 -> ADA_R01_60s, ada_s01 -> ADA_S01."""
+    fam, kind, n = EXTRA.fullmatch(key).groups()
+    kind = (kind or "r").upper()
+    return f"{fam.upper()}_{kind}{n}" + ("_60s" if kind == "R" else "")
+
+
+def show_many(name, paths):
+    """path -> text of many files of a branch, read in one go."""
+    paths, out, i = sorted(paths), {}, 0
+    if not paths:
+        return out
+    ids = [l.split()[2] for l in (sh("git", "ls-tree", "-r", f"board/{name}", *sorted({x.rsplit("/", 1)[0] + "/" for x in paths})) or "").splitlines() if l.split("\t")[1] in set(paths)]
+    subprocess.run(["git", "-c", "fetch.negotiationAlgorithm=noop", "fetch", "-q", "origin", "--no-tags", "--no-write-fetch-head", "--filter=blob:none", "--stdin"],
+                   input="\n".join(ids).encode(), capture_output=True, cwd=ROOT)   # one download instead of one per file; what is missing is fetched below
+    raw = subprocess.run(["git", "cat-file", "--batch"], input="".join(f"board/{name}:{x}\n" for x in paths).encode(),
+                         capture_output=True, cwd=ROOT).stdout
+    for x in paths:
+        j = raw.find(b"\n", i)
+        head = raw[i:j].split()
+        if j < 0 or head[-1] == b"missing":
+            raise SystemExit(f"{name}: {x} not readable")
+        n = int(head[2])
+        out[x] = raw[j + 1:j + 1 + n].decode("utf-8")
+        i = j + 2 + n
     return out
 
 
@@ -155,7 +188,9 @@ def runs():
     for st in ("in_progress", "queued", "waiting", "pending"):
         seen += gh(f"actions/runs?status={st}&per_page=100")["workflow_runs"]
     for r in {r["id"]: r for r in seen}.values():
-        a = active.setdefault(r["name"], [0, 0, r["html_url"]])
+        a = active.setdefault(r["name"], [0, 0, r["html_url"], r["created_at"]])
+        if r["created_at"] < a[3]:
+            a[2], a[3] = r["html_url"], r["created_at"]
         a[0 if r["status"] == "in_progress" else 1] += 1
     for page in (1, 2, 3):
         for r in gh(f"actions/runs?status=completed&per_page=100&page={page}")["workflow_runs"]:  # newest first
@@ -202,12 +237,14 @@ def film_verdicts():
     return out
 
 
-def history(now, vals):
+def history(now, vals, extra_times):
     old = [r for r in previous() if r["Kind"] == "HIST"]
     keep = [r for r in old if r["Label"][:16] < now[:16]][-95:]
     while keep and (datetime.datetime.fromisoformat(now[:-1]) - datetime.datetime.fromisoformat(keep[-1]["Label"][:-1])).total_seconds() < 1500 and len(keep) > 1:
         keep.pop()   # about one point every half hour; the newest point is always the present
-    return [{c: r.get(c, "") for c in COLS} for r in keep] + [{"Kind": "HIST", "Label": now, **dict(zip("ABCDE", vals))}]
+    for r in keep:   # points saved before the extra series were counted: worked out from the upload times
+        r["F"] = r.get("F") or sum(t <= r["Label"] for t in extra_times)
+    return [{c: r.get(c, "") for c in COLS} for r in keep] + [{"Kind": "HIST", "Label": now, **dict(zip("ABCDEF", vals))}]
 
 
 def main(out_dir):
@@ -215,7 +252,11 @@ def main(out_dir):
     target = json.load(open(os.path.join(ROOT, "status", "board_targets.json"), encoding="utf-8"))
     content, films, shorts = branch("content-v4"), branch("long-videos-v5"), branch("shorts-render")
     tr = branch("i18n-results", needed=False) or set()
-    keys = sorted({p.split("/")[1] for p in content or () if re.match(r"episodes/[^/]+/v4/narration\.md$", p)})
+    ada = branch("ada-reels", needed=False) or set()
+    branch("i18n-v1", needed=False)
+    found = {b: {p.split("/")[1] for p in files or () if re.match(r"episodes/[^/]+/v4/narration\.md$", p)} for b, files in (("content-v4", content), ("ada-reels", ada))}
+    keys = sorted(k for k in found["content-v4"] if not EXTRA.fullmatch(k))
+    extras = {k: b for b in found for k in found[b] if EXTRA.fullmatch(k)}
     if not keys:
         raise SystemExit("no topics found: the last good file stays up")
     titles = dict((l.split("\t")[0], l.split("\t")[-1].strip()) for l in show("shorts-render", "kit/TITLES.tsv").splitlines() if "\t" in l)
@@ -275,8 +316,9 @@ def main(out_dir):
         rows.append({"Kind": "GAUGE", "Key": key, "Label": label, "Group": group, "Done": "" if done is None else done, "Total": total,
                      "State": "unknown" if done is None else "ok", "Note": note})
     art = site_articles()
+    all_articles = max(target["articles"], *(len(x) for x in art.values())) if art else target["articles"]   # every article is due in every language
     for lang, label in (("en", "English"), *LANGS.items()):
-        gauge(f"art_{lang}", label, "articles", None if art is None else len(art[lang]), max(target["articles"], len(art[lang]) if art else 0),
+        gauge(f"art_{lang}", label, "articles", None if art is None else len(art[lang]), all_articles,
               "Articles, guides and tips in the new look on scaitechs.com, read from the website itself. Pages showing 'being updated' are not counted.")
     gauge("voice", "Voice recorded", "films", n["voice"], T, "Topics with a version 4 recording kept by the factory.")
     gauge("storyboard", "Storyboard ready", "films", n["storyboard"], T, "Topics with a storyboard in the approved look.")
@@ -291,38 +333,60 @@ def main(out_dir):
     gauge("short_live", "Shorts published", "shorts", n["short_live"], T, "New shorts in the website's video storage.")
     gauge("reel_ok", "Reels passed review", "shorts", n["reel_ok"], T, "Reels (40 to 60 seconds) with a GREEN result from the AI review.")
     gauge("reel_live", "Reels published", "shorts", n["reel_live"], T, "New reels in the website's video storage.")
-    gauge("youtube", "Public on YouTube", "youtube", len(on_yt), T * 3, "New films, shorts and reels that are public on YouTube.")
+    xlive = {k for k in extras if extra_name(k) in live}
+    gauge("extra_live", "Extra reels and shorts", "shorts", len(xlive), len(extras), "Migration Traps reels and Ada's strategy reels and shorts, without a long film, in the website's video storage.")
+    gauge("youtube", "Public on YouTube", "youtube", len(on_yt), T * 3 + len(extras), "New films, shorts and reels that are public on YouTube.")
     done_tr = {l: sum(translated(k, l) for k in keys) for l in LANGS}
     for l, label in LANGS.items():
         gauge(f"tr_{l}", f"{label} scripts", "languages", done_tr[l], T, "Spoken scripts translated in full and reviewed at least once. Recording follows.")
 
+    # Voices: only recordings in the voice Flavio chose for that presenter count (i18n/cast.json, decision of 22 Dec 2026 19:29).
+    cast = json.loads(show("i18n-v1", "i18n/cast.json") or "{}")
+    if not cast:
+        PROBLEMS.append("list of chosen voices not readable")
     for l, label in LANGS.items():
-        good = 0
-        for k in keys:
-            if f"voice/{l}/{k}_{l}.json" in tr:
-                try:
-                    good += json.loads(show("i18n-results", f"voice/{l}/{k}_{l}.json")).get("status") == "GREEN"
-                except ValueError:
-                    pass
-        gauge(f"vo_{l}", f"{label} recordings", "languages", good, T, "Voice recordings of the long films that passed their automatic listening check. Recordings still being checked are not counted.")
+        rec = {p.split("/")[2][:-8]: json.loads(x) for p, x in show_many("i18n-results", [f"voice/{l}/{k}_{l}.json" for k in keys if f"voice/{l}/{k}_{l}.json" in tr]).items()}
+        rec = {k: j for k, j in rec.items() if j.get("voice") and j["voice"] == cast.get(l, {}).get(j.get("presenter"), {}).get("voice")}
+        rec = {k: j for k, j in rec.items() if j.get("status") == "GREEN"}
+        good = len(rec) if cast else None
+        gauge(f"vo_{l}", f"{label} recordings", "languages", good, T, "Voice recordings of the long films in the chosen voice that passed their automatic listening check. Recordings in an earlier voice, or still being checked, are not counted.")
+        film = {p.split("/")[2][:-15]: json.loads(x) for p, x in show_many("i18n-results", [f"films/{l}/{k}_{l}.result.json" for k in rec if f"films/{l}/{k}_{l}.result.json" in tr]).items()}
+        ready = sum(bool((j.get("automatic") or {}).get("pass")) and j.get("voice_sig") == rec[k].get("sig") for k, j in film.items()) if cast else None
+        gauge(f"fi_{l}", f"{label} films", "languages", ready, T, "Long films drawn with sound and captions, in the chosen voice, whose recording and automatic checks passed. Not yet reviewed or published.")
+
+    try:   # recordings in English: characters sent to Azure this month against the limit in force
+        cap, used = (json.load(open(os.path.join(ROOT, "status", f), encoding="utf-8")) for f in ("azure_budget.json", "tts_usage.json"))
+        if now[:10] <= cap["credit"]["until"]:
+            gauge("azure_en", "English recording limit used", "limits", used[now[:7]]["azure_chars"], cap["credit"]["ceiling"], f"Characters recorded in English this month against the limit, valid until {cap['credit']['until']}.")
+    except (OSError, ValueError, KeyError):
+        PROBLEMS.append("recording limit not readable")
+    try:
+        held = json.load(open(os.path.join(ROOT, "status", "content_holds.json"), encoding="utf-8"))["holds"]
+    except (OSError, ValueError, KeyError):
+        held = None
+        PROBLEMS.append("list of held films not readable")
     active, failed = runs()
-    jobs = [{"Kind": "JOB", "Label": k, "Done": a[0], "Total": a[1], "Link": a[2]} for k, a in sorted(active.items(), key=lambda x: (-x[1][0], x[0]))]
+    jobs = [{"Kind": "JOB", "Label": k, "Done": a[0], "Total": a[1], "Link": a[2], "Note": a[3]} for k, a in sorted(active.items(), key=lambda x: (-x[1][0], x[0]))]
     fails = [{"Kind": "FAIL", "Label": r["name"], "Group": r["head_branch"], "Note": r["updated_at"], "Link": r["html_url"]} for r in sorted(failed, key=lambda r: r["updated_at"], reverse=True)]
     names = {x + s: t["Label"] for t in topic for x in codes(t["Key"]) for s in ("", "_60s")}
+    names |= {extra_name(k): show(b, f"episodes/{k}/v4/narration.md").split("\n")[0].lstrip("# ").strip() for k, b in extras.items() if k in xlive}
+    holds = [{"Kind": "HOLD", "Key": k, "Label": names.get(k, k), "Group": h.get("reason", ""), "Note": h.get("since", "")} for k, h in sorted((held or {}).items())]
+    gauge("held", "Films held for a correction", "attention", None if held is None else len(held), T, "Items in status/content_holds.json.")
     ev = [(r.get("at", ""), "Film", x, r.get("url", "")) for x, r in web.items() if new_version(x)]
     ev += [(r.get("at", ""), "Reel" if "_60s_" in x else "Short", x, r.get("url", "")) for x, r in reels.items() if new_version(x)]
     ev += [(r.get("uploaded_at", ""), "YouTube", r.get("title") or x, r.get("url", "")) for x, r in yt.items() if r.get("privacy_now") == "public"]
     ev = sorted((e for e in ev if e[0] >= SINCE), reverse=True)[:40]
     events = [{"Kind": "EVENT", "Label": names.get(base(x), x), "Group": g, "Note": at, "Link": u} for at, g, x, u in ev]
     arts_live = sum(map(len, art.values())) if art else ""
-    hist = history(now, [n["film_live"], n["short_live"], n["reel_live"], arts_live, sum(done_tr.values())])
+    hist = history(now, [n["film_live"], n["short_live"], n["reel_live"], arts_live, sum(done_tr.values()), len(xlive)],
+                   [r.get("at", "") for x, r in reels.items() if new_version(x) and base(x) in {extra_name(k) for k in xlive}])
     meta = {"Kind": "META", "Key": "checked", "Label": now, "Done": T, "Note": "; ".join(PROBLEMS)}
 
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "board.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, COLS, restval=""); w.writeheader(); w.writerow(meta)
         pages = [{"Kind": "PAGES", "Key": l, "Note": " ".join(sorted(art[l]))} for l in LANGS] if art else []
-        for part in (rows, topic, jobs, fails, events, hist, pages):
+        for part in (rows, topic, jobs, fails, holds, events, hist, pages):
             w.writerows(part)
         w.writerows({"Kind": "FILM", "Key": v[0], "Label": x, "State": v[1]} for x, v in sorted(verdicts.items()))
     print(now, {r["Key"]: f"{r['Done']}/{r['Total']}" for r in rows}, "| jobs", len(jobs), "| failed", len(fails), "| events", len(events), "|", meta["Note"] or "all sources read")
