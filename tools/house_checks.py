@@ -29,9 +29,16 @@ VERSION = "house_checks v1.0"
 COMPANY_EMAILS = {"info@scaitechs.com", "noreply@scaitechs.com", "privacy@scaitechs.com"}
 COMPANY_PHONES = {"+442045770568", "02045770568"}
 
-DISCLAIMER_RX = re.compile(r"general information|not (?:constitute )?professional advice|accepts? no (?:responsibility|liability)|no responsibility", re.I)
-AI_NOTICE_RX = re.compile(r"AI[- ]generated|synthetic voice|AI presenter|AI voice|voice (?:is|was) (?:generated|synthetic)", re.I)
-INDEPENDENT_RX = re.compile(r"not affiliated|independent of|is independent|no affiliation|not endorsed", re.I)
+DISCLAIMER_RX = re.compile(r"general information|not (?:constitute )?professional advice|accepts? no (?:responsibility|liability)|no responsibility"
+                           r"|(?:scopo informativo|informazioni) (?:solo )?general|non (?:costituisc\w+ )?(?:una )?consulenza professionale|non si assume alcuna responsabilit"
+                           r"|informaci[oó]n (?:de car[aá]cter )?general|no (?:constituye )?asesoramiento profesional|no asume ninguna responsabilidad"
+                           r"|information g[eé]n[eé]rale|(?:ne constitue|et non|pas) (?:pas )?(?:un )?conseil professionnel|d[eé]cline toute responsabilit", re.I)
+AI_NOTICE_RX = re.compile(r"AI[- ]generated|synthetic voice|AI presenter|AI voice|voice (?:is|was) (?:generated|synthetic)"
+                          r"|generat[aeio] (?:interamente )?(?:con|da|dall|tramite) ?.{0,3}(?:l.)?(?:IA|AI|intelligenza artificiale)\b|intelligenza artificiale"
+                          r"|generad[ao]s? (?:con|por|mediante) (?:una |la )?(?:IA|AI|inteligencia artificial)\b|inteligencia artificial"
+                          r"|g[eé]n[eé]r[eé]e?s? par (?:une |l.)?(?:IA|AI|intelligence artificielle)\b|intelligence artificielle", re.I)
+INDEPENDENT_RX = re.compile(r"not affiliated|independent of|is independent|no affiliation|not endorsed"
+                            r"|[eè] indipendente|non [eè] affiliata|es independiente|no est[aá] afiliad|est ind[eé]pendante?|n.est affili", re.I)
 MRI_RX = re.compile(r"\bMRI\b")
 
 STD_DISCLAIMER = ("Disclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for "
@@ -46,7 +53,7 @@ PUBLIC_TEXT = {"title", "description", "captions", "narration", "short", "reel",
 ON_SCREEN = {"title", "description", "captions", "article", "linkedin", "short", "reel"}   # written, not only spoken
 LEGAL_LINES = {"description", "article"}
 
-PROFANITY = re.compile(r"\b(fuck\w*|shit\w*|bastard\w*|bollocks|wank\w*|cunt\w*|retard\w*)\b", re.I)
+PROFANITY = re.compile(r"\b(fuck\w*|shit\w*|bastard\w*|bollocks|wank\w*|cunt\w*|retarded\w*)\b", re.I)
 
 RULES = [
     # rule id, severity, surfaces (None = all public), regex, fixable deterministically

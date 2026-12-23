@@ -44,7 +44,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import house_checks as hc  # noqa: E402
 
-VERSION = "post_publish_review v1.2"
+VERSION = "post_publish_review v1.3"
 API = "https://generativelanguage.googleapis.com/v1beta"
 MAX_ATTEMPTS = 2
 YT_AUTO_UNLIST = False   # Flavio, 22 Dec 2026: this review never changes a video's visibility by itself
@@ -306,6 +306,9 @@ def gather(item, live=None):
     if live is not None and live.get("web", True):
         for u in re.findall(r"https://(?:www\.)?scaitechs\.com/[^\s)\"'>]+", s.get("description", "")):
             if re.search(r"/(?:videos/?|terms|privacy|contact)?$", u) or "sub_confirmation" in u:
+                continue
+            u = u.split("#")[0]
+            if re.search(r"/(?:(?:it|es|fr)/)?(?:videos|academy)?/?$", u):      # an index page is not the article of this video
                 continue
             txt = fetch_page_text(u)
             if txt:
@@ -818,6 +821,8 @@ def review_once(item, surf, deny, ai, ai_due):
     det = []
     for k, t in surf.items():
         det += hc.check(t, k, deny, legacy)
+    if not item.get("youtube_ids"):      # not on YouTube: the description on file is an old draft that nobody can read
+        det = [f for f in det if not (f.get("surface") == "description" and f.get("rule") in LEGAL_RULES)]
     tdiff, tstats = transcript_check(item, surf)
     det += tdiff
     ai_info, agreed, _ = ai_review(ai, item, surf) if ai_due else ({"ran": False, "why": "content unchanged since last AI review"}, [], 0)
