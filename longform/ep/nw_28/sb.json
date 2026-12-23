@@ -1,0 +1,2277 @@
+{
+ "title": "Bronze to Gold for an EAM Archive: A Small Pipeline You Can Run",
+ "next": "AWS Glue and Amazon S3 for Maximo Data: Loads That Do Not Lose Rows",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "One archive, two readers",
+   "scene": 7
+  },
+  {
+   "title": "One example, start to finish",
+   "scene": 14
+  },
+  {
+   "title": "Bronze: copy it as text",
+   "scene": 20
+  },
+  {
+   "title": "The manifest",
+   "scene": 28
+  },
+  {
+   "title": "Silver: give it meaning",
+   "scene": 34
+  },
+  {
+   "title": "Four traps in Maximo data",
+   "scene": 39
+  },
+  {
+   "title": "The ledger",
+   "scene": 48
+  },
+  {
+   "title": "Add up hours and money",
+   "scene": 55
+  },
+  {
+   "title": "Rejected isn’t deleted",
+   "scene": 61
+  },
+  {
+   "title": "Gold: plain names",
+   "scene": 67
+  },
+  {
+   "title": "What tends to go wrong",
+   "scene": 73
+  },
+  {
+   "title": "Half an hour tomorrow",
+   "scene": 83
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "Perfect Proof of a Broken Copy",
+   "sub": "From bronze to gold: an archive that holds",
+   "sub_at": "one character",
+   "kicker": "Maximo archive",
+   "icon": "archive",
+   "media": "media/pixabay_v349087.mp4"
+  },
+  {
+   "type": "compare",
+   "from": "It can't tell you that",
+   "left": {
+    "title": "The checksum",
+    "icon": "shield-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Nothing was changed",
+      "at": "tell you that",
+      "state": "ok"
+     },
+     {
+      "text": "Perfect proof",
+      "at": "perfect proof",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "The copy",
+    "icon": "database",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Half the rows missing",
+      "at": "on the day",
+      "state": "bad"
+     },
+     {
+      "text": "Incomplete",
+      "at": "incomplete copy",
+      "state": "bad"
+     }
+    ],
+    "at": "half the rows"
+   },
+   "vs": "but"
+  },
+  {
+   "type": "lines",
+   "from": "I'm Mark, an AI-generated",
+   "icon": "headphones",
+   "lines": [
+    {
+     "text": "I'm Mark."
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "AI-generated presenter",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "checks",
+   "from": "This is general information",
+   "title": "Before we start",
+   "items": [
+    {
+     "label": "General information, not advice",
+     "icon": "shield-check",
+     "at": "general information"
+    },
+    {
+     "label": "Sources in the article",
+     "icon": "book-open",
+     "at": "the sources are"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "You'll see how to build",
+   "title": "What you will build",
+   "nodes": [
+    {
+     "label": "Your archive",
+     "icon": "archive",
+     "color": "yellow",
+     "at": "an archive that",
+     "x": 0,
+     "id": "n0",
+     "y": 0
+    },
+    {
+     "label": "People can read it",
+     "icon": "eye",
+     "color": "blue",
+     "at": "people can read",
+     "x": 1.6,
+     "y": -0.5,
+     "id": "n1"
+    },
+    {
+     "label": "Auditors can check it",
+     "icon": "clipboard-check",
+     "color": "teal",
+     "at": "auditors can check",
+     "x": 1.6,
+     "y": 0.5,
+     "id": "n2"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "And you can run the",
+   "media": "media/pixabay_2425303.jpg",
+   "lines": [
+    {
+     "text": "Run it on a laptop",
+     "at": "on a laptop"
+    },
+    {
+     "text": "The script is included",
+     "at": "the script comes",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "An old asset management system",
+   "title": "One archive, two readers",
+   "icon": "users",
+   "n": 1,
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "about to be switched off",
+   "media": "media/pixabay_2402637.jpg",
+   "lines": [
+    {
+     "text": "Switched off soon",
+     "at": "switched off"
+    },
+    {
+     "text": "Who comes back?",
+     "at": "Who comes back",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "First, an engineer. Engineers",
+   "media": "media/pixabay_3212503.jpg",
+   "lines": [
+    {
+     "text": "First, an engineer",
+     "at": "First"
+    },
+    {
+     "text": "The repair history of a pump",
+     "at": "the repair history"
+    },
+    {
+     "text": "in words they understand",
+     "at": "in words they",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Then an auditor. Auditors want",
+   "title": "Then an auditor wants proof",
+   "items": [
+    {
+     "label": "Nothing was changed",
+     "icon": "lock",
+     "at": "nothing was changed"
+    },
+    {
+     "label": "Nothing was lost",
+     "icon": "database",
+     "at": "or lost"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "One copy can't serve them",
+   "left": {
+    "title": "Engineer",
+    "icon": "wrench",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Clear names",
+      "at": "clear names"
+     },
+     {
+      "text": "Joined tables",
+      "at": "joined tables"
+     }
+    ]
+   },
+   "right": {
+    "title": "Auditor",
+    "icon": "scale",
+    "color": "purple",
+    "items": [
+     {
+      "text": "The original",
+      "at": "the original"
+     },
+     {
+      "text": "Untouched",
+      "at": "untouched"
+     }
+    ],
+    "at": "The auditor needs"
+   },
+   "vs": "≠"
+  },
+  {
+   "type": "lines",
+   "from": "So a good archive has",
+   "icon": "layers",
+   "lines": [
+    {
+     "text": "An archive has layers",
+     "at": "has layers"
+    },
+    {
+     "text": "Each makes one promise",
+     "at": "each layer makes",
+     "accent": 1
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "layers",
+   "from": "Bronze promises that nothing changed",
+   "title": "Three layers, three promises",
+   "items": [
+    {
+     "label": "Bronze",
+     "icon": "lock",
+     "color": "coral",
+     "at": "Bronze promises",
+     "sub": "nothing changed"
+    },
+    {
+     "label": "Silver",
+     "icon": "key",
+     "color": "sky",
+     "at": "Silver promises",
+     "sub": "the meaning is right"
+    },
+    {
+     "label": "Gold",
+     "icon": "eye",
+     "color": "yellow",
+     "at": "Gold promises",
+     "sub": "people understand it"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "We'll follow one invented example",
+   "title": "One example, start to finish",
+   "icon": "play",
+   "n": 2,
+   "bg": "purple"
+  },
+  {
+   "type": "photo",
+   "from": "the one in the script",
+   "media": "media/pixabay_4333398.jpg",
+   "lines": [
+    {
+     "text": "The example is in the script",
+     "at": "in the script"
+    },
+    {
+     "text": "Check every figure",
+     "at": "check every figure",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "metric",
+   "from": "One thousand work orders",
+   "title": "The invented data",
+   "items": [
+    {
+     "value": "1,000",
+     "label": "work orders, two sites",
+     "at": "One thousand"
+    },
+    {
+     "value": "2,000",
+     "label": "status changes",
+     "at": "Two thousand"
+    },
+    {
+     "value": "250",
+     "label": "long descriptions",
+     "at": "Two hundred"
+    }
+   ],
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "grid",
+   "from": "Three faults are planted in",
+   "title": "Three planted faults",
+   "items": [
+    {
+     "label": "Fault 1",
+     "icon": "bug",
+     "color": "coral",
+     "at": "Three faults"
+    },
+    {
+     "label": "Fault 2",
+     "icon": "bug",
+     "color": "coral",
+     "at": "planted in there"
+    },
+    {
+     "label": "Fault 3",
+     "icon": "bug",
+     "color": "coral",
+     "at": "an egg hunt"
+    }
+   ],
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "code",
+   "from": "The script uses Python and",
+   "title": "Python and DuckDB",
+   "file": "terminal, on your laptop",
+   "code": [
+    {
+     "text": "pip install duckdb",
+     "at": "uses Python"
+    },
+    {
+     "text": "python SCAITECHS_EAM_Archive_Bronze_Gold_v1.0.py",
+     "at": "a free database"
+    }
+   ],
+   "note": "Free, and no server",
+   "note_at": "needs no server",
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "It creates its own data",
+   "title": "Nothing of yours to break",
+   "nodes": [
+    {
+     "label": "The script",
+     "icon": "terminal",
+     "at": "It creates",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Its own data",
+     "icon": "database",
+     "at": "its own data",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Your systems",
+     "icon": "server",
+     "color": "navy",
+     "at": "connects to nothing",
+     "state": "bad",
+     "state_at": "to nothing",
+     "sub": "not connected",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "connects to nothing",
+     "state": "bad"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "Bronze first. Export the",
+   "title": "Bronze: copy it as text",
+   "icon": "lock",
+   "n": 3,
+   "bg": "coral"
+  },
+  {
+   "type": "code",
+   "from": "and load every column",
+   "title": "Every column as text",
+   "file": "DuckDB (extract)",
+   "code": [
+    {
+     "text": "read_csv('source/WORKORDER.csv',",
+     "at": "and load every"
+    },
+    {
+     "text": "  header = true, all_varchar = true)",
+     "at": "as text",
+     "state": "ok"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "question",
+   "from": "Text? Dates and numbers too",
+   "text": "Dates and numbers too?",
+   "text_at": "Dates and numbers",
+   "code_tag": "a step backwards?",
+   "code_tag_at": "a step backwards",
+   "bg": "sky"
+  },
+  {
+   "type": "lines",
+   "from": "It feels wrong, and it's",
+   "icon": "lightbulb",
+   "lines": [
+    {
+     "text": "It feels wrong",
+     "at": "It feels"
+    },
+    {
+     "text": "And it’s right",
+     "at": "and it's right",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "Suppose a date says the",
+   "title": "What a typed load does",
+   "nodes": [
+    {
+     "label": "31 February",
+     "icon": "calendar",
+     "color": "yellow",
+     "at": "the thirty first",
+     "sub": "as text",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "“Real dates only”",
+     "icon": "filter",
+     "color": "blue",
+     "at": "ask for real dates",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Value lost",
+     "icon": "x",
+     "color": "coral",
+     "at": "that value is lost",
+     "x": 2.1,
+     "y": -0.5,
+     "state": "bad",
+     "state_at": "value is lost",
+     "id": "n2"
+    },
+    {
+     "label": "Or the load stops",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "at": "or the load",
+     "x": 2.1,
+     "y": 0.5,
+     "state": "bad",
+     "state_at": "load stops",
+     "id": "n3"
+    }
+   ],
+   "illustrative": true,
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "Text keeps what was really",
+   "cols": [
+    {
+     "title": "Text keeps it",
+     "icon": "file-text",
+     "color": "teal",
+     "ok": true,
+     "ok_at": "really there"
+    },
+    {
+     "title": "Even the nonsense",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "at": "even when what"
+    },
+    {
+     "title": "An auditor prefers it",
+     "icon": "scale",
+     "color": "purple",
+     "at": "An auditor would",
+     "sub": "evidence, not a guess",
+     "sub_at": "rather see"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "There's one exception. If you",
+   "title": "The one exception",
+   "nodes": [
+    {
+     "label": "Source database",
+     "icon": "database",
+     "color": "blue",
+     "at": "If you read",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Direct read",
+     "icon": "arrow-right",
+     "color": "yellow",
+     "at": "directly from",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Parquet files",
+     "icon": "file-text",
+     "color": "teal",
+     "at": "into files",
+     "sub": "types kept",
+     "state": "ok",
+     "state_at": "keep the types",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "pitfall",
+   "from": "What matters is that no",
+   "wrong": "A value changed or dropped",
+   "wrong_at": "no value is",
+   "right": "Every value arrives",
+   "right_at": "on the way"
+  },
+  {
+   "type": "chapter",
+   "from": "Next, write a manifest",
+   "title": "The manifest",
+   "icon": "clipboard-list",
+   "n": 4,
+   "bg": "teal"
+  },
+  {
+   "type": "code",
+   "from": "That's a small list with",
+   "title": "One entry for each file",
+   "file": "manifest.json (simplified)",
+   "code": [
+    {
+     "text": "{ \"file\": \"WORKORDER.parquet\",",
+     "at": "one entry"
+    },
+    {
+     "text": "  \"table\": \"WORKORDER\",",
+     "at": "Which table"
+    },
+    {
+     "text": "  \"run\": \"RUN-0001\",",
+     "at": "which run"
+    },
+    {
+     "text": "  \"source_frozen\": \"date and time\",",
+     "at": "when the source"
+    },
+    {
+     "text": "  \"rows\": 1000,",
+     "at": "how many rows"
+    },
+    {
+     "text": "  \"sha256\": \"cb6308e73442...\" }",
+     "at": "And a checksum",
+     "state": "ok"
+    }
+   ],
+   "note": "The checksum is a fingerprint",
+   "note_at": "a fingerprint calculated",
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "compare",
+   "from": "Change one character, and the",
+   "left": {
+    "title": "…1241",
+    "icon": "file-text",
+    "color": "teal",
+    "items": [
+     {
+      "text": "cb6308e73442…",
+      "at": "one character"
+     }
+    ]
+   },
+   "right": {
+    "title": "…1242",
+    "icon": "file-text",
+    "color": "coral",
+    "items": [
+     {
+      "text": "217a084893a6…",
+      "at": "the fingerprint no",
+      "state": "bad"
+     }
+    ],
+    "at": "and the fingerprint"
+   },
+   "vs": "≠",
+   "illustrative": true
+  },
+  {
+   "type": "steps",
+   "from": "Now remember the opening. The",
+   "title": "What the fingerprint protects",
+   "items": [
+    {
+     "label": "Export",
+     "icon": "download",
+     "color": "coral",
+     "at": "remember the opening"
+    },
+    {
+     "label": "Fingerprint",
+     "icon": "shield-check",
+     "color": "yellow",
+     "at": "The fingerprint"
+    },
+    {
+     "label": "Protected from here",
+     "icon": "lock",
+     "color": "teal",
+     "at": "from that moment"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "So compare the row count",
+   "title": "Compare with the source too",
+   "nodes": [
+    {
+     "label": "Source count",
+     "icon": "database",
+     "color": "blue",
+     "at": "the row count",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Archive count",
+     "icon": "archive",
+     "color": "teal",
+     "at": "the source database",
+     "x": 0,
+     "y": 1,
+     "id": "n1"
+    },
+    {
+     "label": "Keep both results",
+     "icon": "files",
+     "color": "yellow",
+     "at": "keep both results",
+     "x": 1.6,
+     "y": 0.5,
+     "state": "ok",
+     "state_at": "both results",
+     "id": "n2"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "And store the manifest away",
+   "left": {
+    "title": "The files",
+    "icon": "database",
+    "color": "blue",
+    "items": [
+     {
+      "text": "One set of rights",
+      "at": "the manifest away"
+     }
+    ]
+   },
+   "right": {
+    "title": "The manifest",
+    "icon": "clipboard-list",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Different access rights",
+      "at": "with different access",
+      "state": "ok"
+     },
+     {
+      "text": "One person with both",
+      "at": "A person who"
+     },
+     {
+      "text": "can hide a change",
+      "at": "can hide a",
+      "state": "bad"
+     }
+    ],
+    "at": "from the files"
+   },
+   "vs": "≠"
+  },
+  {
+   "type": "chapter",
+   "from": "Silver turns text into real",
+   "title": "Silver: give it meaning",
+   "icon": "key",
+   "n": 5,
+   "bg": "teal"
+  },
+  {
+   "type": "columns",
+   "from": "dates and numbers, and codes",
+   "cols": [
+    {
+     "title": "Dates",
+     "icon": "calendar",
+     "color": "blue"
+    },
+    {
+     "title": "Numbers",
+     "icon": "chart-column",
+     "color": "purple",
+     "at": "and numbers"
+    },
+    {
+     "title": "Meaning",
+     "icon": "lightbulb",
+     "color": "yellow",
+     "at": "codes into meaning"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "The big decision is what",
+   "media": "media/pixabay_2801522.jpg",
+   "lines": [
+    {
+     "text": "A value doesn’t fit",
+     "at": "a value that"
+    },
+    {
+     "text": "Which way now?",
+     "at": "doesn't fit",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "The script follows two rules",
+   "title": "Two rules",
+   "items": [
+    {
+     "label": "Never drop a row",
+     "icon": "database",
+     "at": "Never drop"
+    },
+    {
+     "label": "Never guess",
+     "icon": "message-circle-question-mark",
+     "at": "Never guess"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "The row moves to a",
+   "title": "Where a bad row goes",
+   "nodes": [
+    {
+     "label": "Bad row",
+     "icon": "table-2",
+     "color": "coral",
+     "at": "The row moves",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Reject table",
+     "icon": "filter",
+     "color": "yellow",
+     "at": "a reject table",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "With the reason",
+     "icon": "message-circle",
+     "color": "teal",
+     "at": "with the reason",
+     "state": "ok",
+     "state_at": "beside it",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "Then come four traps that",
+   "title": "Four traps in Maximo data",
+   "icon": "triangle-alert",
+   "n": 6,
+   "bg": "coral"
+  },
+  {
+   "type": "code",
+   "from": "Keys repeat. The same work",
+   "title": "1. Keys repeat",
+   "file": "work order keys",
+   "code": [
+    {
+     "text": "NORTH  1001",
+     "at": "Keys repeat"
+    },
+    {
+     "text": "SOUTH  1001",
+     "at": "at two sites",
+     "state": "bad"
+    },
+    {
+     "text": "key = SITEID | WONUM",
+     "at": "so join the",
+     "state": "ok"
+    },
+    {
+     "text": "NORTH|1001   SOUTH|1001",
+     "at": "and the number",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "Sites invent their own statuses",
+   "left": {
+    "title": "2. The site’s word",
+    "icon": "message-circle",
+    "color": "blue",
+    "items": [
+     {
+      "text": "“Awaiting parts”",
+      "at": "their own statuses"
+     },
+     {
+      "text": "What people saw",
+      "at": "the word people"
+     }
+    ]
+   },
+   "right": {
+    "title": "Internal value",
+    "icon": "settings",
+    "color": "teal",
+    "items": [
+     {
+      "text": "What Maximo uses",
+      "at": "behind it"
+     }
+    ],
+    "at": "and the internal"
+   },
+   "vs": "+",
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "In ten years an old",
+   "media": "media/pixabay_4487083.jpg",
+   "lines": [
+    {
+     "text": "An email, ten years on",
+     "at": "In ten years"
+    },
+    {
+     "text": "“Awaiting parts”",
+     "at": "awaiting parts"
+    },
+    {
+     "text": "Meaning what?",
+     "at": "nobody will remember",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "code",
+   "from": "Long text lives in a",
+   "title": "3. Long text lives apart",
+   "file": "LONGDESCRIPTION, invented text",
+   "code": [
+    {
+     "text": "<p>Pump is <b>noisy</b>.<br>",
+     "at": "a table of"
+    },
+    {
+     "text": "Bearing replaced.</p>",
+     "at": "formatting tags"
+    }
+   ],
+   "bg": "purple",
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "And the one that's easy",
+   "icon": "eye",
+   "lines": [
+    {
+     "text": "4. Easy to miss",
+     "at": "easy to miss"
+    },
+    {
+     "text": "Words are shared",
+     "at": "words are shared",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "flow",
+   "from": "In our example, the code",
+   "title": "One word, two lists",
+   "nodes": [
+    {
+     "label": "CLOSE",
+     "icon": "circle-check",
+     "color": "yellow",
+     "at": "the code for",
+     "sub": "a closed record",
+     "y": 0,
+     "id": "n0",
+     "x": 0
+    },
+    {
+     "label": "WOSTATUS",
+     "icon": "clipboard-list",
+     "color": "blue",
+     "at": "one for work",
+     "sub": "work orders",
+     "x": 1.6,
+     "y": -0.5,
+     "id": "n1"
+    },
+    {
+     "label": "PRSTATUS",
+     "icon": "file-text",
+     "color": "purple",
+     "at": "one for purchase",
+     "sub": "purchase requests",
+     "x": 1.6,
+     "y": 0.5,
+     "id": "n2"
+    }
+   ],
+   "illustrative": true,
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "bars",
+   "from": "Join without saying which list",
+   "title": "Join on the word alone",
+   "items": [
+    {
+     "label": "Work order",
+     "color": "teal",
+     "at": "which list you",
+     "value": 1,
+     "unit": "×"
+    },
+    {
+     "label": "After the join",
+     "color": "coral",
+     "at": "appears twice",
+     "value": 2,
+     "unit": "×"
+    },
+    {
+     "label": "Its cost",
+     "color": "coral",
+     "at": "So does its",
+     "value": 2,
+     "unit": "×"
+    }
+   ],
+   "max": 2.4,
+   "code_tag": "fix: DOMAINID = 'WOSTATUS'",
+   "code_tag_at": "you mean",
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "It's a very quick way",
+   "media": "media/pixabay_385506.jpg",
+   "lines": [
+    {
+     "text": "A quick way",
+     "at": "very quick"
+    },
+    {
+     "text": "to double your budget",
+     "at": "double your maintenance",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now the part I like",
+   "title": "The ledger",
+   "icon": "scale",
+   "n": 7,
+   "bg": "coral"
+  },
+  {
+   "type": "flow",
+   "from": "Every row in bronze must",
+   "title": "Only two places to go",
+   "nodes": [
+    {
+     "label": "Bronze row",
+     "icon": "lock",
+     "color": "coral",
+     "at": "Every row in",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Silver",
+     "icon": "key",
+     "color": "sky",
+     "at": "be in silver",
+     "x": 1.5,
+     "y": -0.5,
+     "id": "n1"
+    },
+    {
+     "label": "Reject table",
+     "icon": "filter",
+     "color": "yellow",
+     "at": "or in the",
+     "x": 1.5,
+     "y": 0.5,
+     "id": "n2"
+    },
+    {
+     "label": "A third place",
+     "icon": "x",
+     "color": "navy",
+     "at": "There's no third",
+     "x": 3,
+     "y": 0,
+     "state": "bad",
+     "state_at": "third place",
+     "id": "n3"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "bars",
+   "from": "In our example, one thousand",
+   "title": "1,000 rows went in",
+   "items": [
+    {
+     "label": "Bronze",
+     "color": "coral",
+     "at": "one thousand rows",
+     "value": 1000
+    },
+    {
+     "label": "Silver",
+     "color": "sky",
+     "at": "Nine hundred",
+     "value": 997
+    },
+    {
+     "label": "Rejected",
+     "color": "yellow",
+     "at": "Three were rejected",
+     "value": 3
+    }
+   ],
+   "max": 1100,
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "metric",
+   "from": "The gap is zero",
+   "title": "Bronze − silver − rejected",
+   "items": [
+    {
+     "value": "0",
+     "label": "rows without a home",
+     "at": "is zero",
+     "accent": 1
+    }
+   ],
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "grid",
+   "from": "Two work orders have a",
+   "title": "The three we planted",
+   "items": [
+    {
+     "label": "Unknown status",
+     "icon": "message-circle-question-mark",
+     "color": "coral",
+     "at": "Two work",
+     "sub": "work order 1241"
+    },
+    {
+     "label": "Unknown status",
+     "icon": "message-circle-question-mark",
+     "color": "coral",
+     "at": "that nobody recognises",
+     "sub": "work order 1278"
+    },
+    {
+     "label": "Impossible date",
+     "icon": "calendar",
+     "color": "purple",
+     "at": "one has an",
+     "sub": "one work order"
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "question",
+   "from": "So the row count matches",
+   "text": "Can we go home?",
+   "text_at": "Can we go",
+   "code_tag": "1,000 = 997 + 3",
+   "code_tag_at": "count matches",
+   "bg": "purple"
+  },
+  {
+   "type": "matrix",
+   "from": "Not yet. Lose one row",
+   "title": "A perfect count can lie",
+   "cols": [
+    "Count",
+    "Cost"
+   ],
+   "rows": [
+    {
+     "label": "Lose one row",
+     "cells": [
+      "−1",
+      "too low"
+     ],
+     "at": "Lose one row"
+    },
+    {
+     "label": "Double another",
+     "cells": [
+      "+1",
+      "too high"
+     ],
+     "at": "double another"
+    },
+    {
+     "label": "Result",
+     "cells": [
+      "yes",
+      "no"
+     ],
+     "at": "still perfect"
+    }
+   ],
+   "code_tag": "and nothing tells you",
+   "code_tag_at": "nothing tells you",
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "So add up the hours",
+   "title": "Add up hours and money",
+   "icon": "plus",
+   "n": 8,
+   "bg": "blue"
+  },
+  {
+   "type": "metric",
+   "from": "Bronze holds two thousand six",
+   "title": "Labour hours",
+   "items": [
+    {
+     "value": "2,669",
+     "label": "hours in bronze",
+     "at": "two thousand"
+    },
+    {
+     "value": "11.25",
+     "label": "fewer in silver",
+     "at": "eleven and a"
+    },
+    {
+     "value": "11.25",
+     "label": "in the reject table",
+     "at": "sitting in the",
+     "accent": 1
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "bars",
+   "from": "The total cost is one",
+   "title": "Total cost",
+   "items": [
+    {
+     "label": "Bronze",
+     "color": "coral",
+     "at": "one hundred and",
+     "value": 169747,
+     "pre": "£"
+    },
+    {
+     "label": "Silver",
+     "color": "sky",
+     "at": "one hundred and sixty-eight",
+     "value": 168752,
+     "pre": "£"
+    }
+   ],
+   "max": 190000,
+   "code_tag": "every work order, both sites",
+   "code_tag_at": "forty-seven pounds",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "The other nine hundred and",
+   "title": "Where the missing £995 is",
+   "nodes": [
+    {
+     "label": "£995",
+     "icon": "scale",
+     "color": "yellow",
+     "at": "nine hundred and",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Three rows",
+     "icon": "table-2",
+     "color": "coral",
+     "at": "our three",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Reject table",
+     "icon": "filter",
+     "color": "teal",
+     "at": "rejected rows",
+     "state": "ok",
+     "state_at": "rejected rows",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "checks",
+   "from": "Every gap is zero. The",
+   "title": "The ledger closes",
+   "items": [
+    {
+     "label": "Rows: gap 0",
+     "icon": "table-2",
+     "at": "Every gap"
+    },
+    {
+     "label": "Hours: gap 0",
+     "icon": "clock",
+     "at": "is zero"
+    },
+    {
+     "label": "Cost: gap 0",
+     "icon": "scale",
+     "at": "The script"
+    },
+    {
+     "label": "Keys are unique",
+     "icon": "key",
+     "at": "each key is"
+    }
+   ],
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "If anything doesn't balance",
+   "title": "If it doesn’t balance",
+   "nodes": [
+    {
+     "label": "Ledger",
+     "icon": "scale",
+     "color": "yellow",
+     "at": "If anything",
+     "state": "bad",
+     "state_at": "doesn't balance",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Exit code 1",
+     "icon": "terminal",
+     "color": "coral",
+     "at": "an error code",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Scheduler",
+     "icon": "calendar-check",
+     "color": "blue",
+     "at": "so a scheduler",
+     "sub": "sees a failure",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Load stops",
+     "icon": "octagon-alert",
+     "color": "navy",
+     "at": "doesn't carry on",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "Rejected doesn't mean deleted",
+   "title": "Rejected isn’t deleted",
+   "icon": "filter",
+   "n": 9,
+   "bg": "purple"
+  },
+  {
+   "type": "photo",
+   "from": "A named owner looks at",
+   "media": "media/pixabay_1837242.jpg",
+   "lines": [
+    {
+     "text": "A named owner",
+     "at": "A named owner"
+    },
+    {
+     "text": "looks at each reason",
+     "at": "at each reason"
+    },
+    {
+     "text": "and decides",
+     "at": "and decides",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "Take the two with the",
+   "title": "An old code came back",
+   "file": "reject table (from the script)",
+   "code": [
+    {
+     "text": "WONUM  SITE   STATUS   REASON",
+     "at": "Take the two",
+     "dim": 1
+    },
+    {
+     "text": "1241   NORTH  OLDCODE  no synonym",
+     "at": "the unknown status",
+     "state": "bad"
+    },
+    {
+     "text": "1278   SOUTH  OLDCODE  no synonym",
+     "at": "called old code",
+     "state": "bad"
+    }
+   ],
+   "note": "Removed from the list, still in old records",
+   "note_at": "while old records",
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "steps",
+   "from": "The data owner confirms that",
+   "title": "Decide, record, run again",
+   "items": [
+    {
+     "label": "It meant “closed”",
+     "icon": "user",
+     "color": "blue",
+     "at": "data owner"
+    },
+    {
+     "label": "One line in a mapping table",
+     "icon": "table-2",
+     "color": "yellow",
+     "at": "adds one line"
+    },
+    {
+     "label": "Name, date, reason",
+     "icon": "pencil",
+     "color": "purple",
+     "at": "with the name"
+    },
+    {
+     "label": "Run silver again",
+     "icon": "refresh-cw",
+     "color": "teal",
+     "at": "run silver again"
+    }
+   ],
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "Bronze stays exactly as it",
+   "media": "media/pixabay_428549.jpg",
+   "lines": [
+    {
+     "text": "Bronze stays as it was",
+     "at": "Bronze stays"
+    },
+    {
+     "text": "The gift of layers",
+     "at": "great gift",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "cycle",
+   "from": "You can correct the meaning",
+   "title": "As often as you like",
+   "items": [
+    {
+     "label": "Correct the meaning",
+     "icon": "pencil",
+     "color": "blue",
+     "at": "correct the meaning"
+    },
+    {
+     "label": "Run silver",
+     "icon": "refresh-cw",
+     "color": "teal",
+     "at": "as often as"
+    },
+    {
+     "label": "Close the ledger",
+     "icon": "scale",
+     "color": "purple",
+     "at": "because the original"
+    }
+   ],
+   "center": "Bronze never moves",
+   "center_icon": "lock",
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "Gold is for people who",
+   "title": "Gold: plain names",
+   "icon": "eye",
+   "n": 10,
+   "bg": "yellow"
+  },
+  {
+   "type": "question",
+   "from": "In five years, who will",
+   "text": "What is ACTLABHRS?",
+   "kicker": "In five years",
+   "text_at": "a column called",
+   "bg": "purple"
+  },
+  {
+   "type": "grid",
+   "from": "So give every column a",
+   "title": "Names anyone can read",
+   "items": [
+    {
+     "label": "Site",
+     "icon": "map-pin",
+     "at": "Site",
+     "color": "blue"
+    },
+    {
+     "label": "Asset",
+     "icon": "settings",
+     "at": "Asset",
+     "color": "teal"
+    },
+    {
+     "label": "Year",
+     "icon": "calendar",
+     "at": "Year",
+     "color": "yellow"
+    },
+    {
+     "label": "Labour hours",
+     "icon": "clock",
+     "at": "Labour hours",
+     "color": "coral"
+    },
+    {
+     "label": "Total cost",
+     "icon": "scale",
+     "at": "Total cost",
+     "color": "purple"
+    },
+    {
+     "label": "One question per view",
+     "icon": "eye",
+     "at": "Let each view",
+     "color": "navy"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "bars",
+   "from": "And start with five or",
+   "title": "How many views to start with",
+   "items": [
+    {
+     "label": "Good start",
+     "color": "teal",
+     "at": "five or six",
+     "value": 6
+    },
+    {
+     "label": "Too many",
+     "color": "coral",
+     "at": "not fifty",
+     "value": 50
+    }
+   ],
+   "max": 58,
+   "bg": "dark"
+  },
+  {
+   "type": "layers",
+   "from": "Work order history, asset history",
+   "title": "The first gold views",
+   "items": [
+    {
+     "label": "Work order history",
+     "icon": "clipboard-list",
+     "at": "Work order history",
+     "sub": "what was done",
+     "color": "blue"
+    },
+    {
+     "label": "Asset history",
+     "icon": "settings",
+     "at": "asset history",
+     "sub": "each machine’s story",
+     "color": "teal"
+    },
+    {
+     "label": "Cost by asset and year",
+     "icon": "chart-column",
+     "at": "cost by asset",
+     "sub": "what it cost",
+     "color": "yellow"
+    },
+    {
+     "label": "Purchase orders",
+     "icon": "file-text",
+     "at": "purchase orders",
+     "sub": "what was bought",
+     "color": "coral"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "question",
+   "from": "How do you choose? Ask",
+   "text": "What do you type first?",
+   "text_at": "Ask the people",
+   "kicker": "How do you choose?",
+   "code_tag": "ask the people who search it today",
+   "code_tag_at": "search the old",
+   "bg": "yellow"
+  },
+  {
+   "type": "chapter",
+   "from": "A real archive needs more",
+   "title": "What tends to go wrong",
+   "icon": "triangle-alert",
+   "n": 11,
+   "bg": "coral"
+  },
+  {
+   "type": "lines",
+   "from": "A few things tend to",
+   "icon": "list-checks",
+   "lines": [
+    {
+     "text": "Beyond a thousand rows",
+     "at": "A few things"
+    },
+    {
+     "text": "Four things go wrong",
+     "at": "to go wrong",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "flow",
+   "from": "People export the tables and",
+   "title": "1. The forgotten dictionary",
+   "nodes": [
+    {
+     "label": "Your tables",
+     "icon": "table-2",
+     "color": "blue",
+     "at": "export the tables",
+     "y": 0.5,
+     "id": "n0",
+     "x": 0
+    },
+    {
+     "label": "MAXOBJECT",
+     "icon": "book-open",
+     "color": "teal",
+     "at": "the title and",
+     "sub": "tables: title, remarks",
+     "x": 1.5,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "MAXATTRIBUTE",
+     "icon": "book-open",
+     "color": "purple",
+     "at": "table and column",
+     "sub": "columns: title, remarks",
+     "x": 1.5,
+     "y": 1,
+     "id": "n2"
+    }
+   ],
+   "code_tag": "IBM Docs: data dictionary tables",
+   "code_tag_at": "forget the dictionary",
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "the title and"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "at": "table and column"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "Take them along. Without them",
+   "media": "media/pixabay_v21941.mp4",
+   "lines": [
+    {
+     "text": "Take them along",
+     "at": "Take them"
+    },
+    {
+     "text": "or keep a crossword",
+     "at": "archived a crossword"
+    },
+    {
+     "text": "without the clues",
+     "at": "thrown away",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "People forget the attachments. Those",
+   "title": "2. The forgotten attachments",
+   "nodes": [
+    {
+     "label": "Attachments",
+     "icon": "files",
+     "color": "coral",
+     "at": "the attachments",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Their own path",
+     "icon": "route",
+     "color": "blue",
+     "at": "their own path",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "An index",
+     "icon": "list-checks",
+     "color": "teal",
+     "at": "and an index",
+     "state": "ok",
+     "state_at": "an index",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "checks",
+   "from": "People forget the oddities of",
+   "title": "3. What breaks a text export",
+   "items": [
+    {
+     "label": "Character sets",
+     "icon": "file-text",
+     "at": "Character sets",
+     "state": "bad"
+    },
+    {
+     "label": "Line breaks",
+     "icon": "arrow-down",
+     "at": "line breaks inside",
+     "state": "bad"
+    },
+    {
+     "label": "Images",
+     "icon": "box",
+     "at": "and images",
+     "state": "bad"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "pitfall",
+   "from": "all break an export",
+   "wrong": "Text export",
+   "wrong_at": "break an export",
+   "right": "Direct read from the database",
+   "right_at": "A direct read"
+  },
+  {
+   "type": "columns",
+   "from": "And people lock the storage",
+   "cols": [
+    {
+     "title": "4. Locked too soon",
+     "icon": "lock",
+     "color": "coral",
+     "bad": true,
+     "bad_at": "too soon"
+    },
+    {
+     "title": "Names inside",
+     "icon": "user",
+     "color": "purple",
+     "at": "Bronze holds names"
+    },
+    {
+     "title": "Comments too",
+     "icon": "message-circle",
+     "color": "blue",
+     "at": "and comments as"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Decide how long each table",
+   "title": "Decide first",
+   "items": [
+    {
+     "label": "How long each table stays",
+     "icon": "hourglass",
+     "at": "how long each"
+    },
+    {
+     "label": "How a record is removed",
+     "icon": "trash-2",
+     "at": "how a record"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "Do that before you make",
+   "title": "In this order",
+   "items": [
+    {
+     "label": "Decide",
+     "icon": "scale",
+     "color": "teal",
+     "at": "Do that"
+    },
+    {
+     "label": "Write-protect",
+     "icon": "lock",
+     "color": "yellow",
+     "at": "the storage write"
+    },
+    {
+     "label": "Later may be too late",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "at": "because afterwards"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "chapter",
+   "from": "Tomorrow morning, give this half",
+   "title": "Half an hour tomorrow",
+   "icon": "calendar-check",
+   "n": 12,
+   "bg": "teal"
+  },
+  {
+   "type": "steps",
+   "from": "Run the script. Look at",
+   "title": "Break a checksum yourself",
+   "items": [
+    {
+     "label": "Run the script",
+     "icon": "play",
+     "at": "Run the script",
+     "color": "blue"
+    },
+    {
+     "label": "Three rejects",
+     "icon": "filter",
+     "at": "the three rejected",
+     "color": "teal"
+    },
+    {
+     "label": "Open a text file",
+     "icon": "file-text",
+     "at": "Then open one",
+     "color": "yellow"
+    },
+    {
+     "label": "Change one character",
+     "icon": "pencil",
+     "at": "change one character",
+     "color": "coral"
+    },
+    {
+     "label": "Checksum again",
+     "icon": "shield",
+     "at": "calculate its checksum",
+     "color": "purple"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "It no longer matches the",
+   "icon": "circle-x",
+   "lines": [
+    {
+     "text": "No match",
+     "at": "no longer matches"
+    },
+    {
+     "text": "Oddly satisfying",
+     "at": "oddly satisfying",
+     "accent": 1
+    }
+   ],
+   "bg": "coral"
+  },
+  {
+   "type": "checks",
+   "from": "After that, choose one real",
+   "title": "One real table, three questions",
+   "items": [
+    {
+     "label": "How many rows today?",
+     "icon": "table-2",
+     "at": "How many rows"
+    },
+    {
+     "label": "Which sum proves nothing was lost?",
+     "icon": "plus",
+     "at": "Which sum would"
+    },
+    {
+     "label": "Who will own the rejects?",
+     "icon": "user",
+     "at": "who will own"
+    }
+   ],
+   "rows": true,
+   "code_tag": "choose one real table",
+   "code_tag_at": "one real table",
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "If the third answer is",
+   "media": "media/pixabay_2181977.jpg",
+   "lines": [
+    {
+     "text": "A long silence?",
+     "at": "a long silence"
+    },
+    {
+     "text": "Start there",
+     "at": "start there",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "When the real archive exists",
+   "cols": [
+    {
+     "title": "Test with real people",
+     "icon": "users",
+     "color": "blue"
+    },
+    {
+     "title": "One search",
+     "icon": "search",
+     "color": "purple",
+     "at": "One search"
+    },
+    {
+     "title": "One restore",
+     "icon": "refresh-cw",
+     "color": "teal",
+     "at": "and one restore"
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "Bronze keeps the truth, silver",
+   "title": "What each layer does",
+   "items": [
+    {
+     "label": "Bronze keeps the truth",
+     "icon": "lock",
+     "color": "coral",
+     "at": "Bronze keeps"
+    },
+    {
+     "label": "Silver explains it",
+     "icon": "key",
+     "color": "sky",
+     "at": "silver explains"
+    },
+    {
+     "label": "Gold makes it useful",
+     "icon": "eye",
+     "color": "yellow",
+     "at": "gold makes"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "The ledger is what lets",
+   "media": "media/pixabay_5061596.jpg",
+   "lines": [
+    {
+     "text": "The ledger",
+     "at": "The ledger"
+    },
+    {
+     "text": "lets you say so",
+     "at": "lets you say"
+    },
+    {
+     "text": "to an auditor",
+     "at": "of an auditor",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "The script is with the",
+   "title": "Take it further",
+   "items": [
+    {
+     "label": "The script",
+     "icon": "terminal",
+     "color": "blue",
+     "at": "The script is",
+     "sub": "www.scaitechs.com"
+    },
+    {
+     "label": "Same logic",
+     "icon": "layers",
+     "color": "teal",
+     "at": "the same logic",
+     "sub": "on larger platforms"
+    },
+    {
+     "label": "Other names",
+     "icon": "code",
+     "color": "purple",
+     "at": "have other names",
+     "sub": "for some functions"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "checks",
+   "from": "Thanks for watching. All the",
+   "title": "Before you go",
+   "items": [
+    {
+     "label": "All data was invented",
+     "icon": "database",
+     "at": "All the data"
+    },
+    {
+     "label": "Three mistakes too",
+     "icon": "bug",
+     "at": "the three mistakes"
+    },
+    {
+     "label": "Find your real ones early",
+     "icon": "search",
+     "at": "go and find"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "end",
+   "title": "Bronze to Gold for an EAM Archive: A Small Pipeline You Can Run",
+   "next": "AWS Glue and Amazon S3 for Maximo Data: Loads That Do Not Lose Rows"
+  }
+ ]
+}

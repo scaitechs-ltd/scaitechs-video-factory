@@ -1,0 +1,2538 @@
+{
+ "title": "Streaming Maximo Application Suite 9.2 Events With Kafka: Topics, Keys and Safe Consumers",
+ "next": "IBM DataStage on Cloud Pak for Data With Maximo: Reusable Loads That Restart",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "A queue or a stream?",
+   "scene": 8
+  },
+  {
+   "title": "Two jobs for Kafka",
+   "scene": 14
+  },
+  {
+   "title": "Where an event is born",
+   "scene": 21
+  },
+  {
+   "title": "What an event says",
+   "scene": 30
+  },
+  {
+   "title": "The key decides the order",
+   "scene": 39
+  },
+  {
+   "title": "Let’s do the sum",
+   "scene": 49
+  },
+  {
+   "title": "A reader that sees it twice",
+   "scene": 56
+  },
+  {
+   "title": "Try it: the simulator",
+   "scene": 62
+  },
+  {
+   "title": "The reader with no past",
+   "scene": 67
+  },
+  {
+   "title": "Questions only IBM can settle",
+   "scene": 75
+  },
+  {
+   "title": "Tomorrow morning",
+   "scene": 85
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "Do You Really Need Kafka?",
+   "sub": "Maximo events, keys and safe readers",
+   "sub_at": "ten minutes",
+   "kicker": "Maximo Application Suite 9.2",
+   "icon": "network",
+   "media": "media/pixabay_v14906.mp4"
+  },
+  {
+   "type": "compare",
+   "from": "If only one system needs",
+   "left": {
+    "title": "One system",
+    "icon": "monitor",
+    "color": "teal",
+    "items": [
+     {
+      "text": "A normal queue",
+      "at": "A normal queue",
+      "state": "ok"
+     },
+     {
+      "text": "Your team knows it",
+      "at": "your team already",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Kafka",
+    "icon": "network",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Not needed",
+      "at": "don't need Kafka",
+      "state": "bad"
+     }
+    ],
+    "at": "needs your Maximo"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "question",
+   "from": "Still here? Then you have",
+   "text": "Several systems waiting?",
+   "kicker": "Still here?",
+   "bg": "sky"
+  },
+  {
+   "type": "flow",
+   "from": "One day, one of them",
+   "title": "One of them may be wrong",
+   "nodes": [
+    {
+     "label": "Maximo",
+     "icon": "database",
+     "color": "blue",
+     "at": "One day",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Reporting",
+     "icon": "chart-column",
+     "color": "teal",
+     "at": "one of them",
+     "x": 1.6,
+     "y": -1,
+     "id": "n1"
+    },
+    {
+     "label": "Finance",
+     "icon": "file-text",
+     "color": "purple",
+     "at": "may miss",
+     "x": 1.6,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "Portal",
+     "icon": "monitor",
+     "color": "coral",
+     "at": "most of your",
+     "sub": "most open jobs missing",
+     "x": 1.6,
+     "y": 1,
+     "state": "bad",
+     "state_at": "no error",
+     "id": "n3"
+    }
+   ],
+   "illustrative": true,
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n0",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "I'm Mark, an AI-generated",
+   "icon": "headphones",
+   "lines": [
+    {
+     "text": "I’m Mark."
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "AI-generated presenter",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "checks",
+   "from": "This is general information",
+   "title": "Before we start",
+   "items": [
+    {
+     "label": "General information, not advice",
+     "icon": "shield-check",
+     "at": "general information"
+    },
+    {
+     "label": "Sources in the article",
+     "icon": "book-open",
+     "at": "the sources are"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "grid",
+   "from": "You'll learn how to design",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Design an event",
+     "icon": "pencil",
+     "at": "design an event",
+     "color": "blue"
+    },
+    {
+     "label": "Keep the order",
+     "icon": "list-checks",
+     "at": "keep events in",
+     "color": "teal"
+    },
+    {
+     "label": "Size it",
+     "icon": "gauge",
+     "at": "size the thing",
+     "color": "yellow"
+    },
+    {
+     "label": "Survive repeats",
+     "icon": "repeat",
+     "at": "survives seeing",
+     "sub": "a safe reader",
+     "color": "coral"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "A queue delivers a message",
+   "title": "A queue or a stream?",
+   "icon": "arrow-right-left",
+   "n": 1,
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "one receiver. Once",
+   "title": "A queue: one receiver",
+   "nodes": [
+    {
+     "label": "Sender",
+     "icon": "upload",
+     "color": "blue",
+     "at": "one receiver",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Queue",
+     "icon": "mail",
+     "color": "yellow",
+     "at": "Once",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "One receiver",
+     "icon": "user",
+     "color": "teal",
+     "at": "it's handled",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Message gone",
+     "icon": "trash-2",
+     "color": "navy",
+     "at": "it's gone",
+     "state": "wait",
+     "state_at": "gone",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "cycle",
+   "from": "A stream keeps events in",
+   "title": "A stream: many readers",
+   "items": [
+    {
+     "label": "Reporting",
+     "icon": "chart-column",
+     "color": "blue",
+     "at": "for a set time"
+    },
+    {
+     "label": "Finance",
+     "icon": "file-text",
+     "color": "purple",
+     "at": "many systems"
+    },
+    {
+     "label": "Portal",
+     "icon": "monitor",
+     "color": "teal",
+     "at": "at its own speed"
+    }
+   ],
+   "center": "Events in order",
+   "center_icon": "list-checks",
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "Think of a newspaper archive",
+   "media": "media/pixabay_2531415.jpg",
+   "lines": [
+    {
+     "text": "A newspaper archive",
+     "at": "a newspaper archive"
+    },
+    {
+     "text": "not a letter",
+     "at": "with a letter",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Apache Kafka is the best-known",
+   "title": "Topics and partitions",
+   "nodes": [
+    {
+     "label": "Kafka",
+     "icon": "network",
+     "color": "navy",
+     "at": "Apache Kafka",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Topic",
+     "icon": "layers",
+     "color": "blue",
+     "at": "events in topics",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "Partition 0",
+     "icon": "columns-3",
+     "color": "teal",
+     "at": "splits each topic",
+     "x": 2.1,
+     "y": -1,
+     "id": "n2"
+    },
+    {
+     "label": "Partition 1",
+     "icon": "columns-3",
+     "color": "yellow",
+     "at": "into partitions",
+     "x": 2.1,
+     "y": 0,
+     "id": "n3"
+    },
+    {
+     "label": "Partition 2",
+     "icon": "columns-3",
+     "color": "coral",
+     "at": "partitions",
+     "x": 2.1,
+     "y": 1,
+     "id": "n4"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n3"
+    },
+    {
+     "from": "n1",
+     "to": "n4"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "Think of lanes on a",
+   "media": "media/pixabay_2278471.jpg",
+   "lines": [
+    {
+     "text": "Like lanes",
+     "at": "lanes"
+    },
+    {
+     "text": "on a motorway",
+     "at": "on a motorway",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "In Maximo Application Suite, Kafka",
+   "title": "Two jobs for Kafka",
+   "icon": "workflow",
+   "n": 2,
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "and mixing them up causes",
+   "icon": "triangle-alert",
+   "lines": [
+    {
+     "text": "Don’t mix them up",
+     "at": "mixing them up"
+    },
+    {
+     "text": "It causes grief",
+     "at": "causes grief",
+     "accent": 1
+    }
+   ],
+   "bg": "coral"
+  },
+  {
+   "type": "columns",
+   "from": "The first is internal. Maximo",
+   "cols": [
+    {
+     "title": "1. Internal",
+     "icon": "lock",
+     "color": "blue"
+    },
+    {
+     "title": "Queues",
+     "icon": "mail",
+     "color": "purple",
+     "at": "to hold the queues",
+     "sub": "of the integration framework",
+     "sub_at": "integration framework"
+    },
+    {
+     "title": "The Maximo team",
+     "icon": "users",
+     "color": "teal",
+     "at": "The Maximo team",
+     "sub": "owns it",
+     "sub_at": "owns that"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "The second is a company",
+   "title": "2. A company event stream",
+   "nodes": [
+    {
+     "label": "Job completed",
+     "icon": "circle-check",
+     "color": "yellow",
+     "at": "A job is",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Reporting",
+     "icon": "chart-column",
+     "color": "blue",
+     "at": "and reporting",
+     "x": 1.6,
+     "y": -1,
+     "id": "n1"
+    },
+    {
+     "label": "Contractor portal",
+     "icon": "monitor",
+     "color": "purple",
+     "at": "a contractor portal",
+     "x": 1.6,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "Finance",
+     "icon": "file-text",
+     "color": "teal",
+     "at": "and finance",
+     "x": 1.6,
+     "y": 1,
+     "id": "n3"
+    }
+   ],
+   "code_tag": "today's subject",
+   "code_tag_at": "today's subject",
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n0",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "question",
+   "from": "If Manage already writes to",
+   "text": "Can’t they read those topics?",
+   "text_at": "can't the others",
+   "kicker": "Already in Kafka",
+   "bg": "purple"
+  },
+  {
+   "type": "columns",
+   "from": "Please don't. IBM describes them",
+   "cols": [
+    {
+     "title": "Please don’t",
+     "icon": "octagon-alert",
+     "color": "coral"
+    },
+    {
+     "title": "Point-to-point",
+     "icon": "arrow-right",
+     "color": "navy",
+     "at": "point-to-point queues"
+    },
+    {
+     "title": "Compressed",
+     "icon": "package",
+     "color": "purple",
+     "at": "with compressed content"
+    },
+    {
+     "title": "Private post",
+     "icon": "mail",
+     "color": "blue",
+     "at": "private post"
+    }
+   ],
+   "code_tag": "IBM Docs, Maximo Manage and Kafka",
+   "code_tag_at": "IBM describes"
+  },
+  {
+   "type": "lines",
+   "from": "Give the company stream its",
+   "icon": "network",
+   "lines": [
+    {
+     "text": "The company stream",
+     "at": "the company stream"
+    },
+    {
+     "text": "gets its own topics",
+     "at": "its own topics",
+     "accent": 1
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "chapter",
+   "from": "You have three ways to",
+   "title": "Where an event is born",
+   "icon": "route",
+   "n": 3,
+   "bg": "teal"
+  },
+  {
+   "type": "flow",
+   "from": "Manage can publish straight to",
+   "title": "1. Straight to Kafka",
+   "nodes": [
+    {
+     "label": "Manage",
+     "icon": "database",
+     "color": "blue",
+     "at": "Manage can",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Kafka endpoint",
+     "icon": "plug",
+     "color": "purple",
+     "at": "publish straight",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Kafka",
+     "icon": "network",
+     "color": "teal",
+     "at": "to Kafka",
+     "state": "ok",
+     "state_at": "shortest route",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "code",
+   "from": "But IBM's page lists four",
+   "title": "Four settings, no key",
+   "file": "Kafka endpoint handler (simplified)",
+   "code": [
+    {
+     "text": "topic",
+     "at": "topic servers"
+    },
+    {
+     "text": "servers",
+     "at": "servers user"
+    },
+    {
+     "text": "user name",
+     "at": "user name"
+    },
+    {
+     "text": "password",
+     "at": "password"
+    },
+    {
+     "text": "message key: not on the page",
+     "at": "no setting for",
+     "state": "bad"
+    }
+   ],
+   "code_tag": "IBM Docs: Kafka handler and properties",
+   "code_tag_at": "IBM's page lists",
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "Remember that, because the key",
+   "media": "media/pixabay_432669.jpg",
+   "lines": [
+    {
+     "text": "Remember the key",
+     "at": "Remember that"
+    },
+    {
+     "text": "It’s about to matter",
+     "at": "about to matter",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Or Manage can send the",
+   "title": "2. Through a small bridge",
+   "nodes": [
+    {
+     "label": "Manage",
+     "icon": "database",
+     "color": "blue",
+     "at": "Manage can",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Your bridge",
+     "icon": "shuffle",
+     "color": "yellow",
+     "at": "service of your",
+     "sub": "adds key and format",
+     "state": "ok",
+     "state_at": "adds the key",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Kafka",
+     "icon": "network",
+     "color": "teal",
+     "at": "writes to Kafka",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "It's one more part to",
+   "cols": [
+    {
+     "title": "One more part",
+     "icon": "wrench",
+     "color": "coral",
+     "sub": "to run",
+     "sub_at": "to run"
+    },
+    {
+     "title": "You’re in control",
+     "icon": "user-cog",
+     "color": "teal",
+     "at": "and you're in",
+     "ok": true,
+     "ok_at": "in control"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Or a tool can read",
+   "title": "3. From the database log",
+   "nodes": [
+    {
+     "label": "Database log",
+     "icon": "file-text",
+     "color": "blue",
+     "at": "the database log",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A tool",
+     "icon": "scan-search",
+     "color": "purple",
+     "at": "It sees",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Every change",
+     "icon": "list-checks",
+     "color": "teal",
+     "at": "every change",
+     "sub": "deletions too",
+     "state": "ok",
+     "state_at": "deletions included",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "But it sends you table",
+   "title": "The price of the log",
+   "items": [
+    {
+     "label": "Table rows, not events",
+     "icon": "table-2",
+     "at": "table rows",
+     "state": "bad"
+    },
+    {
+     "label": "An upgrade can change the tables",
+     "icon": "layers",
+     "at": "can change the",
+     "state": "bad"
+    }
+   ],
+   "code_tag": "not business events",
+   "code_tag_at": "not business events",
+   "bg": "purple"
+  },
+  {
+   "type": "compare",
+   "from": "As a rule of thumb",
+   "left": {
+    "title": "Start here",
+    "icon": "flag",
+    "color": "teal",
+    "items": [
+     {
+      "text": "A filtered channel",
+      "at": "a filtered channel",
+      "state": "ok"
+     },
+     {
+      "text": "A small bridge",
+      "at": "a small bridge",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Direct can do",
+    "icon": "zap",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Order doesn’t matter",
+      "at": "If order doesn't"
+     },
+     {
+      "text": "Or one partition",
+      "at": "or one partition"
+     }
+    ],
+    "at": "If order"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "chapter",
+   "from": "An event says what happened",
+   "title": "What an event says",
+   "icon": "message-circle",
+   "n": 4,
+   "bg": "coral"
+  },
+  {
+   "type": "photo",
+   "from": "Agree the format before anyone",
+   "media": "media/pixabay_4858797.jpg",
+   "lines": [
+    {
+     "text": "Agree the format",
+     "at": "Agree the format"
+    },
+    {
+     "text": "before any code",
+     "at": "before anyone writes",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "There's an open specification called",
+   "title": "CloudEvents: common names",
+   "file": "event, shortened, invented values",
+   "code": [
+    {
+     "text": "{ \"type\": \"workorder.status.changed\",",
+     "at": "an open specification"
+    },
+    {
+     "text": "  \"source\": \"/manage/demo\",",
+     "at": "called Cloud"
+    },
+    {
+     "text": "  \"time\": \"2026-01-12T10:02:07Z\",",
+     "at": "gives you common"
+    },
+    {
+     "text": "  \"data\": { \"status\": \"COMP\" } }",
+     "at": "for the fields"
+    }
+   ],
+   "note": "Four more fields save you later",
+   "note_at": "Four fields will",
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "An ID, so that a",
+   "cols": [
+    {
+     "title": "id",
+     "icon": "flag",
+     "color": "blue",
+     "sub": "spots a second copy",
+     "sub_at": "a second copy"
+    },
+    {
+     "title": "subject",
+     "icon": "key",
+     "color": "purple",
+     "at": "A subject",
+     "sub": "NORTH|1001",
+     "sub_at": "the site and the"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "A row stamp, the value",
+   "left": {
+    "title": "rowstamp 110",
+    "icon": "clock",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Status INPRG",
+      "at": "on every write"
+     }
+    ]
+   },
+   "right": {
+    "title": "rowstamp 112",
+    "icon": "clock",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Status COMP",
+      "at": "can tell"
+     },
+     {
+      "text": "The newer one",
+      "at": "is newer",
+      "state": "ok"
+     }
+    ],
+    "at": "so that a reader"
+   },
+   "vs": "<",
+   "illustrative": true
+  },
+  {
+   "type": "steps",
+   "from": "Check that your integration really",
+   "title": "Is the row stamp sent?",
+   "items": [
+    {
+     "label": "Check your integration",
+     "icon": "search",
+     "color": "blue",
+     "at": "Check that your"
+    },
+    {
+     "label": "Not sent?",
+     "icon": "circle-x",
+     "color": "coral",
+     "at": "If it doesn't"
+    },
+    {
+     "label": "Use the change date",
+     "icon": "calendar",
+     "color": "yellow",
+     "at": "the change date"
+    },
+    {
+     "label": "plus a revision number",
+     "icon": "git-branch",
+     "color": "teal",
+     "at": "a revision number"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "grid",
+   "from": "And a version for the",
+   "title": "Four fields that save you",
+   "items": [
+    {
+     "label": "id",
+     "icon": "flag",
+     "color": "blue",
+     "at": "And a version",
+     "sub": "second copy?"
+    },
+    {
+     "label": "subject",
+     "icon": "key",
+     "color": "purple",
+     "at": "for the format",
+     "sub": "which record?"
+    },
+    {
+     "label": "rowstamp",
+     "icon": "clock",
+     "color": "teal",
+     "at": "so that a",
+     "sub": "which is newer?"
+    },
+    {
+     "label": "schemaversion",
+     "icon": "git-branch",
+     "color": "yellow",
+     "at": "what to expect",
+     "sub": "which format?"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "Keep the event small. Send",
+   "left": {
+    "title": "Small event",
+    "icon": "zap",
+    "color": "teal",
+    "items": [
+     {
+      "text": "The new status",
+      "at": "the new status",
+      "state": "ok"
+     },
+     {
+      "text": "More? Ask the REST API",
+      "at": "ask the REST"
+     }
+    ]
+   },
+   "right": {
+    "title": "Whole work order",
+    "icon": "file-text",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Don’t send it",
+      "at": "not the whole",
+      "state": "bad"
+     }
+    ],
+    "at": "not the whole"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "checks",
+   "from": "It also keeps names and",
+   "title": "Kept out of the stream",
+   "items": [
+    {
+     "label": "Names",
+     "icon": "user",
+     "at": "keeps names"
+    },
+    {
+     "label": "Phone numbers",
+     "icon": "phone",
+     "at": "and phone numbers"
+    }
+   ],
+   "code_tag": "half the company can read it",
+   "code_tag_at": "half the company",
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "Now, that key",
+   "title": "The key decides the order",
+   "icon": "key",
+   "n": 5,
+   "bg": "coral"
+  },
+  {
+   "type": "flow",
+   "from": "Kafka keeps order inside one",
+   "title": "Same key, same partition",
+   "nodes": [
+    {
+     "label": "Key",
+     "icon": "key",
+     "color": "yellow",
+     "at": "Kafka keeps order",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Partition 0",
+     "icon": "columns-3",
+     "color": "teal",
+     "at": "inside one partition",
+     "sub": "in order",
+     "x": 1.5,
+     "y": -1,
+     "state": "ok",
+     "state_at": "partition only",
+     "id": "n1"
+    },
+    {
+     "label": "Partition 1",
+     "icon": "columns-3",
+     "color": "navy",
+     "at": "Not across",
+     "x": 1.5,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "Partition 2",
+     "icon": "columns-3",
+     "color": "navy",
+     "at": "the whole topic",
+     "x": 1.5,
+     "y": 1,
+     "id": "n3"
+    }
+   ],
+   "code_tag": "order is kept in one lane, not across lanes",
+   "code_tag_at": "same partition",
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "Events with the same"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "code",
+   "from": "So use the site and",
+   "title": "The key is the record",
+   "file": "message key, invented record",
+   "code": [
+    {
+     "text": "key = SITEID|WONUM",
+     "at": "the site and"
+    },
+    {
+     "text": "key = NORTH|1001",
+     "at": "as the key",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "All the events of one",
+   "title": "One job, one lane",
+   "nodes": [
+    {
+     "label": "NORTH|1001",
+     "icon": "clipboard-list",
+     "color": "blue",
+     "at": "All the events",
+     "x": 0,
+     "y": -0.5,
+     "id": "n0"
+    },
+    {
+     "label": "Approved",
+     "icon": "check",
+     "color": "blue",
+     "at": "of one job",
+     "x": 1,
+     "y": -0.5,
+     "id": "n1"
+    },
+    {
+     "label": "Completed",
+     "icon": "circle-check",
+     "color": "blue",
+     "at": "in one lane",
+     "x": 2,
+     "y": -0.5,
+     "state": "ok",
+     "state_at": "in order",
+     "id": "n2"
+    },
+    {
+     "label": "SOUTH|1001",
+     "icon": "clipboard-list",
+     "color": "teal",
+     "at": "and different jobs",
+     "x": 0,
+     "y": 0.5,
+     "id": "n3"
+    },
+    {
+     "label": "Approved",
+     "icon": "check",
+     "color": "teal",
+     "at": "different jobs",
+     "x": 1,
+     "y": 0.5,
+     "id": "n4"
+    },
+    {
+     "label": "In progress",
+     "icon": "play",
+     "color": "teal",
+     "at": "in parallel",
+     "x": 2,
+     "y": 0.5,
+     "id": "n5"
+    }
+   ],
+   "illustrative": true,
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n3",
+     "to": "n4"
+    },
+    {
+     "from": "n4",
+     "to": "n5"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "There are two easy ways",
+   "icon": "triangle-alert",
+   "lines": [
+    {
+     "text": "Two easy ways",
+     "at": "two easy ways"
+    },
+    {
+     "text": "to spoil it",
+     "at": "to spoil it",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "matrix",
+   "from": "Use only the work order",
+   "title": "Two bad keys",
+   "cols": [
+    "What goes wrong"
+   ],
+   "rows": [
+    {
+     "label": "Only WONUM",
+     "cells": [
+      "jobs from two sites mix"
+     ],
+     "at": "you mix jobs"
+    },
+    {
+     "label": "Only SITEID",
+     "cells": [
+      "a large site fills one lane"
+     ],
+     "at": "one large site"
+    }
+   ],
+   "code_tag": "numbers can repeat at different sites",
+   "code_tag_at": "numbers can repeat",
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "You've built a motorway, and",
+   "media": "media/pixabay_9599102.jpg",
+   "lines": [
+    {
+     "text": "You built a motorway",
+     "at": "built a motorway"
+    },
+    {
+     "text": "all behind one lorry",
+     "at": "behind the same",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Choose the number of partitions",
+   "title": "Leave some room",
+   "items": [
+    {
+     "label": "Choose with room",
+     "icon": "columns-3",
+     "color": "teal",
+     "at": "with some room"
+    },
+    {
+     "label": "Add more later",
+     "icon": "plus",
+     "color": "yellow",
+     "at": "add more later"
+    },
+    {
+     "label": "Keys move",
+     "icon": "shuffle",
+     "color": "purple",
+     "at": "keys can move"
+    },
+    {
+     "label": "Order can break",
+     "icon": "x",
+     "color": "coral",
+     "at": "order can break"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "And be fair to Kafka",
+   "icon": "scale",
+   "lines": [
+    {
+     "text": "Be fair to Kafka",
+     "at": "be fair"
+    },
+    {
+     "text": "It keeps the order",
+     "at": "It keeps the"
+    },
+    {
+     "text": "of publishing",
+     "at": "were published",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "If they were sent in",
+   "title": "Wrong order in, wrong order out",
+   "nodes": [
+    {
+     "label": "Sent wrong",
+     "icon": "upload",
+     "color": "coral",
+     "at": "sent in the",
+     "state": "bad",
+     "state_at": "wrong order",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Key can’t help",
+     "icon": "key",
+     "color": "navy",
+     "at": "key can't help",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Row stamp can",
+     "icon": "clock",
+     "color": "teal",
+     "at": "carries the row",
+     "state": "ok",
+     "state_at": "row stamp",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "People expect big numbers here",
+   "title": "Let’s do the sum",
+   "icon": "gauge",
+   "n": 6,
+   "bg": "blue"
+  },
+  {
+   "type": "metric",
+   "from": "Let's do the sum, with",
+   "title": "Status events, invented company",
+   "items": [
+    {
+     "value": "3,100",
+     "label": "events a day",
+     "at": "Three thousand one"
+    },
+    {
+     "value": "2",
+     "label": "for each event",
+     "at": "two kilobytes",
+     "unit": "KB",
+     "accent": 1
+    }
+   ],
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "code",
+   "from": "We keep them for seven",
+   "title": "Storage for one week",
+   "file": "worked example",
+   "code": [
+    {
+     "text": "3,100 events x 2 KB",
+     "at": "We keep them"
+    },
+    {
+     "text": "x 7 days",
+     "at": "seven days"
+    },
+    {
+     "text": "x 3 copies",
+     "at": "three copies"
+    },
+    {
+     "text": "= about 130 MB",
+     "at": "a hundred and thirty",
+     "state": "ok"
+    }
+   ],
+   "note": "A few holiday videos",
+   "note_at": "few holiday videos",
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "metric",
+   "from": "The peak comes after the",
+   "title": "The busiest ten minutes",
+   "items": [
+    {
+     "value": "600",
+     "label": "events in ten minutes",
+     "at": "Six hundred"
+    },
+    {
+     "value": "1",
+     "label": "each second",
+     "at": "One each",
+     "accent": 1
+    }
+   ],
+   "code_tag": "after the morning meeting",
+   "code_tag_at": "the morning meeting",
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "steps",
+   "from": "Now a reader stops for",
+   "title": "Catching up",
+   "items": [
+    {
+     "label": "Stops for 8 hours",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "at": "stops for eight"
+    },
+    {
+     "label": "1,400 events wait",
+     "icon": "hourglass",
+     "color": "yellow",
+     "at": "one thousand four"
+    },
+    {
+     "label": "10 a second faster",
+     "icon": "zap",
+     "color": "blue",
+     "at": "ten more each"
+    },
+    {
+     "label": "Up to date in 140 s",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "up to date"
+    }
+   ],
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "columns",
+   "from": "Three partitions are plenty",
+   "cols": [
+    {
+     "title": "Partition 0",
+     "icon": "columns-3",
+     "color": "teal"
+    },
+    {
+     "title": "Partition 1",
+     "icon": "columns-3",
+     "color": "blue",
+     "at": "partitions are"
+    },
+    {
+     "title": "Partition 2",
+     "icon": "columns-3",
+     "color": "purple",
+     "at": "plenty"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "checks",
+   "from": "So the reason to run",
+   "title": "Why run Kafka for Maximo?",
+   "items": [
+    {
+     "label": "Rarely volume",
+     "icon": "gauge",
+     "at": "rarely volume",
+     "state": "bad"
+    },
+    {
+     "label": "Independent readers",
+     "icon": "users",
+     "at": "several independent readers"
+    },
+    {
+     "label": "Reading again",
+     "icon": "repeat",
+     "at": "being able to"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "And read again it will",
+   "title": "A reader that sees it twice",
+   "icon": "repeat",
+   "n": 7,
+   "bg": "teal"
+  },
+  {
+   "type": "flow",
+   "from": "Kafka normally delivers each event",
+   "title": "At least once",
+   "nodes": [
+    {
+     "label": "Event",
+     "icon": "mail",
+     "color": "blue",
+     "at": "Kafka normally",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Delivered",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "at least once",
+     "x": 1.4,
+     "y": -0.5,
+     "id": "n1"
+    },
+    {
+     "label": "Crash",
+     "icon": "zap",
+     "color": "coral",
+     "at": "After a crash",
+     "x": 1.4,
+     "y": 0.5,
+     "state": "bad",
+     "state_at": "a crash",
+     "id": "n2"
+    },
+    {
+     "label": "Delivered again",
+     "icon": "repeat",
+     "color": "yellow",
+     "at": "some come back",
+     "x": 2.8,
+     "y": 0,
+     "id": "n3"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "So a good reader gives",
+   "icon": "eye",
+   "lines": [
+    {
+     "text": "Seen twice",
+     "at": "a good reader"
+    },
+    {
+     "text": "Same result",
+     "at": "the same result"
+    },
+    {
+     "text": "Five things for each event",
+     "at": "For each event",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "code",
+   "from": "Check that the fields are",
+   "title": "Things 1 to 3",
+   "file": "reader, simplified",
+   "code": [
+    {
+     "text": "if fields_missing(event):",
+     "at": "Check that the"
+    },
+    {
+     "text": "    set_aside(event)",
+     "at": "set the event",
+     "state": "bad"
+    },
+    {
+     "text": "if event.id in seen:",
+     "at": "Seen this ID"
+    },
+    {
+     "text": "    skip()",
+     "at": "Skip it"
+    },
+    {
+     "text": "if event.rowstamp < stored.rowstamp:",
+     "at": "Older than what"
+    },
+    {
+     "text": "    skip()",
+     "at": "already hold"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "grid",
+   "from": "Save the change, the ID",
+   "title": "4. One transaction: all or nothing",
+   "items": [
+    {
+     "label": "The change",
+     "icon": "database",
+     "color": "blue",
+     "at": "Save the change",
+     "state": "ok",
+     "state_at": "All of it"
+    },
+    {
+     "label": "The ID",
+     "icon": "flag",
+     "color": "purple",
+     "at": "the ID",
+     "state": "ok",
+     "state_at": "All of it"
+    },
+    {
+     "label": "The position",
+     "icon": "map-pin",
+     "color": "teal",
+     "at": "and the position",
+     "state": "ok",
+     "state_at": "All of it"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "And only then tell Kafka",
+   "icon": "circle-check",
+   "lines": [
+    {
+     "text": "5. Only then",
+     "at": "only then"
+    },
+    {
+     "text": "tell Kafka you’re done",
+     "at": "tell Kafka",
+     "accent": 1
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "chapter",
+   "from": "The article comes with a",
+   "title": "Try it: the simulator",
+   "icon": "play",
+   "n": 8,
+   "bg": "blue"
+  },
+  {
+   "type": "grid",
+   "from": "in plain Python with no",
+   "title": "A small simulator",
+   "items": [
+    {
+     "label": "Plain Python",
+     "icon": "code",
+     "color": "blue",
+     "at": "plain Python"
+    },
+    {
+     "label": "No cluster",
+     "icon": "server",
+     "color": "navy",
+     "at": "no cluster"
+    },
+    {
+     "label": "Invented events",
+     "icon": "mail",
+     "color": "purple",
+     "at": "invented events"
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "bars",
+   "from": "Seven arrive. One is a",
+   "title": "Seven events arrive",
+   "items": [
+    {
+     "label": "Arrive",
+     "color": "blue",
+     "at": "Seven arrive",
+     "value": 7
+    },
+    {
+     "label": "A copy",
+     "color": "yellow",
+     "at": "is a copy",
+     "value": 1
+    },
+    {
+     "label": "Older status",
+     "color": "purple",
+     "at": "turns up after",
+     "value": 1
+    },
+    {
+     "label": "Fields missing",
+     "color": "coral",
+     "at": "has missing fields",
+     "value": 1
+    },
+    {
+     "label": "Applied",
+     "color": "teal",
+     "at": "Four are applied",
+     "value": 4
+    }
+   ],
+   "max": 8,
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "code",
+   "from": "Then the program reads the",
+   "title": "Read everything again",
+   "file": "output of the simulator",
+   "code": [
+    {
+     "text": "Replay: 'applied': 0",
+     "at": "reads the whole"
+    },
+    {
+     "text": "'duplicate': 6",
+     "at": "topic again"
+    },
+    {
+     "text": "'set aside': 1",
+     "at": "Nothing is applied"
+    },
+    {
+     "text": "the replay changed nothing",
+     "at": "The result is",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "photo",
+   "from": "When your own reader can",
+   "media": "media/pixabay_4605198.jpg",
+   "lines": [
+    {
+     "text": "When yours can do that",
+     "at": "your own reader"
+    },
+    {
+     "text": "you can sleep",
+     "at": "you can sleep",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Here's the mistake I'd bet",
+   "title": "The reader with no past",
+   "icon": "triangle-alert",
+   "n": 9,
+   "bg": "coral"
+  },
+  {
+   "type": "photo",
+   "from": "In another invented case, a",
+   "media": "media/pixabay_273857.jpg",
+   "lines": [
+    {
+     "text": "A contractor portal",
+     "at": "a contractor portal"
+    },
+    {
+     "text": "joins the stream",
+     "at": "joins the stream"
+    },
+    {
+     "text": "in March",
+     "at": "in March",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "bars",
+   "from": "It shows four hundred open",
+   "title": "Open jobs",
+   "items": [
+    {
+     "label": "Portal",
+     "color": "coral",
+     "at": "four hundred",
+     "value": 400
+    },
+    {
+     "label": "Maximo",
+     "color": "teal",
+     "at": "two thousand nine",
+     "value": 2900
+    }
+   ],
+   "max": 3300,
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "question",
+   "from": "So Kafka lost two and",
+   "text": "Did Kafka lose 2,500 jobs?",
+   "bg": "yellow"
+  },
+  {
+   "type": "flow",
+   "from": "Kafka lost nothing. The topic",
+   "title": "No change, no event",
+   "nodes": [
+    {
+     "label": "Topic: 7 days",
+     "icon": "calendar",
+     "color": "blue",
+     "at": "holds seven days",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "2,500 quiet jobs",
+     "icon": "clipboard-list",
+     "color": "navy",
+     "at": "those jobs",
+     "sub": "no change that week",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "No event",
+     "icon": "mail",
+     "color": "yellow",
+     "at": "No change",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Portal never knew",
+     "icon": "monitor",
+     "color": "coral",
+     "at": "no event",
+     "state": "bad",
+     "state_at": "event",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "code_tag": "Kafka lost nothing",
+   "code_tag_at": "lost nothing",
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "steps",
+   "from": "So every new reader first",
+   "title": "How a new reader starts",
+   "items": [
+    {
+     "label": "Load a full list",
+     "icon": "download",
+     "color": "blue",
+     "at": "a full list"
+    },
+    {
+     "label": "By REST API",
+     "icon": "plug",
+     "color": "purple",
+     "at": "the REST API"
+    },
+    {
+     "label": "Follow the stream",
+     "icon": "play",
+     "color": "yellow",
+     "at": "follows the stream"
+    },
+    {
+     "label": "From before the list",
+     "icon": "clock",
+     "color": "coral",
+     "at": "a point before"
+    },
+    {
+     "label": "Row stamp sorts it",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "The row stamp"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "And once a day, compare",
+   "title": "Compare once a day",
+   "nodes": [
+    {
+     "label": "Maximo",
+     "icon": "database",
+     "color": "blue",
+     "at": "once a day",
+     "sub": "open jobs, by site",
+     "x": 0,
+     "y": -0.5,
+     "id": "n0"
+    },
+    {
+     "label": "Each reader",
+     "icon": "monitor",
+     "color": "purple",
+     "at": "number of open",
+     "sub": "open jobs, by site",
+     "x": 0,
+     "y": 0.5,
+     "id": "n1"
+    },
+    {
+     "label": "Same number?",
+     "icon": "git-compare",
+     "color": "yellow",
+     "at": "in Maximo",
+     "x": 1.6,
+     "y": 0,
+     "state": "ok",
+     "state_at": "in each reader",
+     "id": "n2"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "A stream that lost one",
+   "media": "media/pixabay_1853330.jpg",
+   "lines": [
+    {
+     "text": "One event lost",
+     "at": "lost one event"
+    },
+    {
+     "text": "Every screen looks healthy",
+     "at": "perfectly healthy",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Before you commit, there are",
+   "title": "Questions only IBM can settle",
+   "icon": "message-circle-question-mark",
+   "n": 10,
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "only IBM can settle. The",
+   "icon": "git-branch",
+   "lines": [
+    {
+     "text": "Only IBM can say",
+     "at": "only IBM"
+    },
+    {
+     "text": "1. The version",
+     "at": "the version"
+    },
+    {
+     "text": "No single clear answer",
+     "at": "don't give one",
+     "accent": 1
+    }
+   ],
+   "code_tag": "IBM public pages, December 2026",
+   "code_tag_at": "In December 2026",
+   "bg": "yellow"
+  },
+  {
+   "type": "flow",
+   "from": "IBM's Manage documentation speaks of",
+   "title": "What the pages say",
+   "nodes": [
+    {
+     "label": "Manage documentation",
+     "icon": "book-open",
+     "color": "blue",
+     "at": "Manage documentation",
+     "sub": "IBM",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "2.8 client libraries",
+     "icon": "plug",
+     "color": "yellow",
+     "at": "Kafka two point",
+     "state": "ok",
+     "state_at": "client libraries",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Version 4",
+     "icon": "network",
+     "color": "coral",
+     "at": "partially compatible",
+     "sub": "only partially compatible",
+     "state": "wait",
+     "state_at": "with version four",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "code_tag": "IBM Docs; Apache Kafka compatibility page",
+   "code_tag_at": "The Kafka project",
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "And IBM's own public automation",
+   "left": {
+    "title": "Version 3",
+    "icon": "circle-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Installed by default",
+      "at": "version three by",
+      "state": "ok"
+     },
+     {
+      "text": "The careful choice",
+      "at": "the careful choice",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Version 4",
+    "icon": "message-circle-question-mark",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Needs a clear yes from IBM",
+      "at": "a clear yes"
+     }
+    ],
+    "at": "and version four"
+   },
+   "vs": "vs",
+   "code_tag": "our reading, December 2026",
+   "code_tag_at": "Our reading"
+  },
+  {
+   "type": "photo",
+   "from": "The compatibility report for your",
+   "media": "media/pixabay_3554369.jpg",
+   "lines": [
+    {
+     "text": "The compatibility report",
+     "at": "compatibility report"
+    },
+    {
+     "text": "for your release decides",
+     "at": "exact release decides",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Then test a bad day",
+   "title": "2. Test a bad day",
+   "nodes": [
+    {
+     "label": "Save in Manage",
+     "icon": "database",
+     "color": "blue",
+     "at": "a save in",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Kafka is down",
+     "icon": "network",
+     "color": "coral",
+     "at": "when Kafka can't",
+     "state": "bad",
+     "state_at": "be reached",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Event waits: where?",
+     "icon": "hourglass",
+     "color": "yellow",
+     "at": "where does the",
+     "state": "wait",
+     "state_at": "event wait",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "pitfall",
+   "from": "Find out in a test",
+   "wrong": "Hear it from a technician",
+   "wrong_at": "Find out",
+   "right": "Find out in a test system",
+   "right_at": "not from a"
+  },
+  {
+   "type": "lines",
+   "from": "And ask about disaster recovery",
+   "icon": "cloud",
+   "lines": [
+    {
+     "text": "3. Disaster recovery",
+     "at": "ask about disaster"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "columns",
+   "from": "Microsoft's reference architecture, updated in",
+   "cols": [
+    {
+     "title": "Default Kafka",
+     "icon": "network",
+     "color": "blue",
+     "sub": "inside the cluster",
+     "sub_at": "updated in"
+    },
+    {
+     "title": "A disaster",
+     "icon": "zap",
+     "color": "navy",
+     "at": "the default Kafka"
+    },
+    {
+     "title": "Data likely lost",
+     "icon": "trash-2",
+     "color": "coral",
+     "at": "is likely lost",
+     "bad": true,
+     "bad_at": "in a disaster"
+    },
+    {
+     "title": "Can you live with it?",
+     "icon": "message-circle-question-mark",
+     "color": "purple",
+     "at": "Decide whether"
+    }
+   ],
+   "code_tag": "Microsoft Learn, updated August 2026",
+   "code_tag_at": "August 2026"
+  },
+  {
+   "type": "matrix",
+   "from": "If you're on Azure, Microsoft",
+   "title": "Azure Event Hubs",
+   "cols": [
+    "Possible?"
+   ],
+   "rows": [
+    {
+     "label": "As the suite’s own Kafka",
+     "cells": [
+      "no"
+     ],
+     "at": "isn't supported"
+    },
+    {
+     "label": "Behind your own bridge",
+     "cells": [
+      "yes"
+     ],
+     "at": "You can still"
+    }
+   ],
+   "code_tag": "Microsoft Learn, updated August 2026",
+   "code_tag_at": "Microsoft also says",
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "Tomorrow morning, take a sheet",
+   "title": "Tomorrow morning",
+   "icon": "calendar-check",
+   "n": 11,
+   "bg": "teal"
+  },
+  {
+   "type": "photo",
+   "from": "Write down every system that",
+   "media": "media/pixabay_620817.jpg",
+   "lines": [
+    {
+     "text": "Write down every system",
+     "at": "every system"
+    },
+    {
+     "text": "that would read your events",
+     "at": "your Maximo events",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "If the list has one",
+   "left": {
+    "title": "One name",
+    "icon": "user",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Close the laptop",
+      "at": "close the laptop"
+     },
+     {
+      "text": "Use a queue",
+      "at": "use a queue",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Three names",
+    "icon": "users",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Write one event by hand",
+      "at": "write one event"
+     }
+    ],
+    "at": "If it has three"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "code",
+   "from": "One status change, with its",
+   "title": "Your first event, by hand",
+   "file": "one status change, invented values",
+   "code": [
+    {
+     "text": "\"id\":            \"evt-0004\"",
+     "at": "with its ID"
+    },
+    {
+     "text": "\"subject\":       \"NORTH|1001\"",
+     "at": "its subject"
+    },
+    {
+     "text": "\"rowstamp\":      112",
+     "at": "its row stamp"
+    },
+    {
+     "text": "\"schemaversion\": \"1\"",
+     "at": "its version"
+    }
+   ],
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "steps",
+   "from": "Show it to the owners",
+   "title": "Then show it around",
+   "items": [
+    {
+     "label": "Show the three owners",
+     "icon": "users",
+     "color": "blue",
+     "at": "Show it to"
+    },
+    {
+     "label": "What’s missing?",
+     "icon": "message-circle-question-mark",
+     "color": "yellow",
+     "at": "what's missing"
+    },
+    {
+     "label": "Run the simulator",
+     "icon": "play",
+     "color": "teal",
+     "at": "run the simulator"
+    },
+    {
+     "label": "Break it on purpose",
+     "icon": "hammer",
+     "color": "coral",
+     "at": "break it on"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "checks",
+   "from": "And ask IBM the two",
+   "title": "Two questions for IBM",
+   "items": [
+    {
+     "label": "How does 9.2 fill the message key?",
+     "icon": "key",
+     "at": "fill the message"
+    },
+    {
+     "label": "Which Kafka version for my release?",
+     "icon": "git-branch",
+     "at": "which Kafka version"
+    }
+   ],
+   "rows": true,
+   "code_tag": "the two open questions",
+   "code_tag_at": "open questions",
+   "bg": "dark"
+  },
+  {
+   "type": "grid",
+   "from": "Give the stream its own",
+   "title": "Three things to keep",
+   "items": [
+    {
+     "label": "Own topics",
+     "icon": "layers",
+     "color": "blue",
+     "at": "its own topics",
+     "sub": "for the stream"
+    },
+    {
+     "label": "Record = key",
+     "icon": "key",
+     "color": "yellow",
+     "at": "Make the record",
+     "sub": "site and number"
+    },
+    {
+     "label": "Ready for twice",
+     "icon": "repeat",
+     "color": "teal",
+     "at": "build every reader",
+     "sub": "every reader",
+     "state": "ok",
+     "state_at": "one day it"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "The simulator, the event format",
+   "title": "Free with the article",
+   "items": [
+    {
+     "label": "Simulator",
+     "icon": "play",
+     "color": "blue",
+     "at": "The simulator"
+    },
+    {
+     "label": "Event format",
+     "icon": "file-text",
+     "color": "purple",
+     "at": "the event format"
+    },
+    {
+     "label": "Commands",
+     "icon": "terminal",
+     "color": "teal",
+     "at": "the commands"
+    },
+    {
+     "label": "www.scaitechs.com",
+     "icon": "book-open",
+     "color": "yellow",
+     "at": "on the Sky"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "We haven't run those commands",
+   "media": "media/pixabay_2160321.jpg",
+   "lines": [
+    {
+     "text": "Commands not run by us",
+     "at": "haven't run"
+    },
+    {
+     "text": "Start with a test cluster",
+     "at": "start with a",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Thanks for watching. The examples",
+   "title": "Before you go",
+   "items": [
+    {
+     "label": "Examples were invented",
+     "icon": "chart-column",
+     "at": "The examples"
+    },
+    {
+     "label": "Version facts will age",
+     "icon": "hourglass",
+     "at": "will age"
+    },
+    {
+     "label": "Check the date first",
+     "icon": "calendar",
+     "at": "check the date"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "end",
+   "title": "Streaming Maximo Application Suite 9.2 Events With Kafka: Topics, Keys and Safe Consumers",
+   "next": "IBM DataStage on Cloud Pak for Data With Maximo: Reusable Loads That Restart"
+  }
+ ]
+}

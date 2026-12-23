@@ -1,0 +1,2408 @@
+{
+ "title": "AWS Glue and Amazon S3 for Maximo Data: Loads That Do Not Lose Rows",
+ "next": "Streaming Maximo Application Suite 9.2 Events With Kafka: Topics, Keys and Safe Consumers",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Three services",
+   "scene": 7
+  },
+  {
+   "title": "Three ways out of Maximo",
+   "scene": 11
+  },
+  {
+   "title": "The bookmark trap",
+   "scene": 22
+  },
+  {
+   "title": "Follow the row stamp",
+   "scene": 28
+  },
+  {
+   "title": "How big is the damage?",
+   "scene": 31
+  },
+  {
+   "title": "A hole seconds wide",
+   "scene": 37
+  },
+  {
+   "title": "The cure: a margin",
+   "scene": 44
+  },
+  {
+   "title": "One safe run",
+   "scene": 51
+  },
+  {
+   "title": "Where it all goes",
+   "scene": 54
+  },
+  {
+   "title": "A lock you can’t undo",
+   "scene": 60
+  },
+  {
+   "title": "What it costs",
+   "scene": 65
+  },
+  {
+   "title": "The small files problem",
+   "scene": 73
+  },
+  {
+   "title": "Four mistakes to avoid",
+   "scene": 77
+  },
+  {
+   "title": "Tomorrow morning",
+   "scene": 84
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "The Job That Never Finished",
+   "sub": "AWS Glue and Amazon S3 for Maximo data",
+   "sub_at": "completed on Friday",
+   "kicker": "Maximo and AWS",
+   "icon": "cloud",
+   "media": "media/pixabay_v14900.mp4"
+  },
+  {
+   "type": "flow",
+   "from": "Your nightly job copies it",
+   "title": "Copied once, never again",
+   "nodes": [
+    {
+     "label": "Monday",
+     "icon": "plus",
+     "color": "blue",
+     "at": "copies it on",
+     "sub": "work order created",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Nightly job",
+     "icon": "play",
+     "color": "purple",
+     "at": "on Monday",
+     "sub": "every run is green",
+     "state": "ok",
+     "state_at": "run is green",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Friday",
+     "icon": "circle-check",
+     "color": "coral",
+     "at": "never looks at",
+     "sub": "completed, not copied",
+     "state": "bad",
+     "state_at": "at it again",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "illustrative": true,
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "never looks at",
+     "state": "bad"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "And in your reports, that",
+   "media": "media/pixabay_2717014.jpg",
+   "lines": [
+    {
+     "text": "In your reports",
+     "at": "in your reports"
+    },
+    {
+     "text": "never finished",
+     "at": "is never finished",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "I'm Ada, an AI-generated",
+   "icon": "headphones",
+   "lines": [
+    {
+     "text": "I’m Ada."
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "AI-generated presenter",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "checks",
+   "from": "This is general information",
+   "title": "Before we start",
+   "items": [
+    {
+     "label": "General information, not advice",
+     "icon": "shield-check",
+     "at": "general information"
+    },
+    {
+     "label": "Sources in the article",
+     "icon": "book-open",
+     "at": "the sources are"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "grid",
+   "from": "You'll learn how to copy",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Copy to Amazon S3",
+     "icon": "database",
+     "at": "copy Maximo tables",
+     "sub": "no late change lost",
+     "state": "ok",
+     "state_at": "late changes",
+     "color": "blue"
+    },
+    {
+     "label": "Lay out the storage",
+     "icon": "layers",
+     "at": "lay out the",
+     "sub": "three areas",
+     "color": "teal"
+    },
+    {
+     "label": "Keep the bill sensible",
+     "icon": "scale",
+     "at": "keep the bill",
+     "sub": "before you build",
+     "color": "yellow"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "Three Amazon services do most",
+   "title": "Three services",
+   "icon": "cloud",
+   "n": 1,
+   "bg": "blue"
+  },
+  {
+   "type": "columns",
+   "from": "S3 stores files. Glue runs",
+   "cols": [
+    {
+     "title": "Amazon S3",
+     "icon": "hard-drive",
+     "color": "teal",
+     "sub": "stores files",
+     "sub_at": "stores files"
+    },
+    {
+     "title": "AWS Glue",
+     "icon": "shuffle",
+     "color": "purple",
+     "at": "Glue runs the",
+     "sub": "moves the data",
+     "sub_at": "that move data"
+    },
+    {
+     "title": "No servers",
+     "icon": "server-cog",
+     "color": "blue",
+     "at": "on servers you",
+     "sub": "for you to manage",
+     "sub_at": "never have to"
+    },
+    {
+     "title": "A catalogue",
+     "icon": "book-open",
+     "color": "coral",
+     "at": "keeps a catalogue",
+     "sub": "of your tables",
+     "sub_at": "of your tables"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "Athena lets you ask questions",
+   "title": "Athena: SQL on files",
+   "file": "Amazon Athena (invented table)",
+   "code": [
+    {
+     "text": "SELECT siteid, wonum, status",
+     "at": "Athena lets"
+    },
+    {
+     "text": "FROM   raw_workorder",
+     "at": "those files"
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "steps",
+   "from": "Glue moves, S3 keeps, Athena",
+   "title": "Remember it like this",
+   "items": [
+    {
+     "label": "Glue moves",
+     "icon": "shuffle",
+     "color": "purple",
+     "at": "Glue moves"
+    },
+    {
+     "label": "S3 keeps",
+     "icon": "hard-drive",
+     "color": "teal",
+     "at": "S3 keeps"
+    },
+    {
+     "label": "Athena reads",
+     "icon": "search",
+     "color": "blue",
+     "at": "Athena reads"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "There are other ways to",
+   "title": "Three ways out of Maximo",
+   "icon": "route",
+   "n": 2,
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "let's place them. A Glue",
+   "title": "1. A Glue job",
+   "nodes": [
+    {
+     "label": "DB2",
+     "icon": "database",
+     "color": "blue",
+     "at": "with DB2",
+     "y": -1,
+     "id": "n0",
+     "x": 0
+    },
+    {
+     "label": "ORACLE",
+     "icon": "database",
+     "color": "coral",
+     "at": "DB2 Oracle",
+     "y": 0,
+     "x": 0,
+     "id": "n1"
+    },
+    {
+     "label": "SQL SERVER",
+     "icon": "database",
+     "color": "navy",
+     "at": "and SQL SERVER",
+     "x": 0,
+     "y": 1,
+     "id": "n2"
+    },
+    {
+     "label": "Glue job",
+     "icon": "play",
+     "color": "purple",
+     "at": "A Glue job",
+     "sub": "on a schedule",
+     "x": 1.5,
+     "y": 0,
+     "id": "n3"
+    },
+    {
+     "label": "Your copy",
+     "icon": "hard-drive",
+     "color": "teal",
+     "at": "reads your tables",
+     "x": 3,
+     "y": 0,
+     "id": "n4"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n3",
+     "at": "with DB2"
+    },
+    {
+     "from": "n1",
+     "to": "n3",
+     "at": "DB2 Oracle"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "and SQL SERVER"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "at": "reads your tables"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "It doesn't see deleted rows",
+   "icon": "trash-2",
+   "lines": [
+    {
+     "text": "One blind spot",
+     "at": "It doesn't"
+    },
+    {
+     "text": "Deleted rows",
+     "at": "deleted rows",
+     "accent": 1
+    }
+   ],
+   "bg": "coral"
+  },
+  {
+   "type": "flow",
+   "from": "The Database Migration Service reads",
+   "title": "2. Database Migration Service",
+   "nodes": [
+    {
+     "label": "Database log",
+     "icon": "file-text",
+     "color": "blue",
+     "at": "the database log",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "DMS",
+     "icon": "activity",
+     "color": "teal",
+     "at": "It catches",
+     "sub": "within minutes",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Changes",
+     "icon": "refresh-cw",
+     "color": "yellow",
+     "at": "within minutes",
+     "x": 2,
+     "y": -0.5,
+     "id": "n2"
+    },
+    {
+     "label": "Deletions too",
+     "icon": "trash-2",
+     "color": "coral",
+     "at": "deletions included",
+     "x": 2,
+     "y": 0.5,
+     "state": "ok",
+     "state_at": "included",
+     "id": "n3"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "In return, it needs access",
+   "title": "What it asks in return",
+   "items": [
+    {
+     "label": "Access to the log",
+     "icon": "file-text",
+     "at": "access to that"
+    },
+    {
+     "label": "For DB2: very strong rights",
+     "icon": "key",
+     "at": "very strong rights",
+     "state": "bad"
+    }
+   ],
+   "code_tag": "AWS DMS documentation, DB2 source",
+   "code_tag_at": "for DB2",
+   "bg": "purple"
+  },
+  {
+   "type": "photo",
+   "from": "Show those to your security",
+   "media": "media/pixabay_1591018.jpg",
+   "lines": [
+    {
+     "text": "Ask security first",
+     "at": "your security team"
+    },
+    {
+     "text": "then promise a date",
+     "at": "promise anyone",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "And then there's zero-ETL",
+   "cols": [
+    {
+     "title": "3. Zero-ETL",
+     "icon": "zap",
+     "color": "blue"
+    },
+    {
+     "title": "Amazon runs the copy",
+     "icon": "cloud-cog",
+     "color": "purple",
+     "at": "Amazon runs"
+    },
+    {
+     "title": "No pipeline",
+     "icon": "workflow",
+     "color": "teal",
+     "at": "no pipeline",
+     "sub": "for you to build",
+     "sub_at": "pipeline"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "No pipeline to build? Then",
+   "text": "Then why are we still talking?",
+   "text_at": "Then why are",
+   "kicker": "No pipeline?",
+   "bg": "sky"
+  },
+  {
+   "type": "flow",
+   "from": "Because of where it lands",
+   "title": "Where zero-ETL can write",
+   "nodes": [
+    {
+     "label": "Your own database",
+     "icon": "database",
+     "color": "blue",
+     "at": "databases you run",
+     "sub": "run by you",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Zero-ETL",
+     "icon": "zap",
+     "color": "purple",
+     "at": "the position in",
+     "sub": "run by Amazon",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Redshift",
+     "icon": "warehouse",
+     "color": "teal",
+     "at": "it can only",
+     "sub": "the only target",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "code_tag": "AWS Glue documentation, December 2026",
+   "code_tag_at": "Amazon says",
+   "bg": "dark"
+  },
+  {
+   "type": "checks",
+   "from": "You won't get files in",
+   "title": "What you don’t get",
+   "items": [
+    {
+     "label": "Files in your own bucket",
+     "icon": "files",
+     "at": "files in your",
+     "state": "bad"
+    },
+    {
+     "label": "DB2 as a source",
+     "icon": "database",
+     "at": "DB2 isn't on",
+     "state": "bad"
+    }
+   ],
+   "code_tag": "AWS Glue documentation, December 2026",
+   "code_tag_at": "list of sources",
+   "bg": "light"
+  },
+  {
+   "type": "matrix",
+   "from": "So for this film, we",
+   "title": "Our choice for this film",
+   "cols": [
+    "Files in S3",
+    "Reads DB2"
+   ],
+   "rows": [
+    {
+     "label": "Zero-ETL",
+     "cells": [
+      "no",
+      "no"
+     ],
+     "at": "So for this"
+    },
+    {
+     "label": "Database Migration",
+     "cells": [
+      "yes",
+      "yes"
+     ],
+     "at": "for this film"
+    },
+    {
+     "label": "Nightly Glue job",
+     "cells": [
+      "yes",
+      "yes"
+     ],
+     "at": "the nightly Glue"
+    }
+   ],
+   "code_tag": "a simple way to start",
+   "code_tag_at": "a simple way",
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "Glue has a feature called",
+   "title": "The bookmark trap",
+   "icon": "flag",
+   "n": 3,
+   "bg": "coral"
+  },
+  {
+   "type": "cycle",
+   "from": "It remembers what was processed",
+   "title": "Good for files",
+   "items": [
+    {
+     "label": "Run the job",
+     "icon": "play",
+     "color": "purple",
+     "at": "It remembers"
+    },
+    {
+     "label": "Remember the place",
+     "icon": "flag",
+     "color": "yellow",
+     "at": "what was processed"
+    },
+    {
+     "label": "Carry on from there",
+     "icon": "arrow-right",
+     "color": "teal",
+     "at": "carries on"
+    }
+   ],
+   "center": "Job bookmark",
+   "center_icon": "flag",
+   "code_tag": "for files, it works well",
+   "code_tag_at": "For files",
+   "bg": "dark"
+  },
+  {
+   "type": "code",
+   "from": "For a database table, it",
+   "title": "For tables: a key column",
+   "file": "WORKORDERID, invented values",
+   "code": [
+    {
+     "text": "501   502   503   504",
+     "at": "follows a key"
+    },
+    {
+     "text": "no gaps: Glue uses the primary key",
+     "at": "the primary key",
+     "state": "ok"
+    },
+    {
+     "text": "501   502   509   511",
+     "at": "If they do have"
+    },
+    {
+     "text": "gaps: you name the key yourself",
+     "at": "you name the",
+     "state": "bad"
+    }
+   ],
+   "code_tag": "AWS Glue, using job bookmarks",
+   "code_tag_at": "By default",
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "matrix",
+   "from": "Now think about what a",
+   "title": "When does the key grow?",
+   "cols": [
+    "Primary key"
+   ],
+   "rows": [
+    {
+     "label": "Row created",
+     "cells": [
+      "grows"
+     ],
+     "at": "It grows when"
+    },
+    {
+     "label": "Row changed",
+     "cells": [
+      "no"
+     ],
+     "at": "It doesn't grow"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "That's our Monday work order",
+   "title": "What the bookmark saw",
+   "items": [
+    {
+     "label": "Monday: new",
+     "icon": "plus",
+     "color": "blue",
+     "at": "It was new"
+    },
+    {
+     "label": "Copied",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "it was copied"
+    },
+    {
+     "label": "Friday: changed",
+     "icon": "pencil",
+     "color": "yellow",
+     "at": "On Friday it"
+    },
+    {
+     "label": "Same old key",
+     "icon": "key",
+     "color": "navy",
+     "at": "same old key"
+    },
+    {
+     "label": "Already gone past",
+     "icon": "x",
+     "color": "coral",
+     "at": "already gone past"
+    }
+   ],
+   "bg": "purple",
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "Amazon's page doesn't warn you",
+   "media": "media/pixabay_704252.jpg",
+   "lines": [
+    {
+     "text": "Amazon’s page has no warning",
+     "at": "doesn't warn"
+    },
+    {
+     "text": "It compares keys",
+     "at": "It follows from"
+    },
+    {
+     "text": "Changes don’t count",
+     "at": "bookmark compares keys",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "The repair is to follow",
+   "title": "Follow the row stamp",
+   "icon": "refresh-cw",
+   "n": 4,
+   "bg": "teal"
+  },
+  {
+   "type": "code",
+   "from": "Maximo keeps a row stamp",
+   "title": "A stamp for every write",
+   "file": "work order 1001, invented stamps",
+   "code": [
+    {
+     "text": "Mon  WAPPR   rowstamp 4,310",
+     "at": "a row stamp"
+    },
+    {
+     "text": "Wed  INPRG   rowstamp 4,702",
+     "at": "on every write"
+    },
+    {
+     "text": "Fri  COMP    rowstamp 5,008",
+     "at": "a fresh, higher",
+     "state": "ok"
+    }
+   ],
+   "note": "Higher stamp = newer change",
+   "note_at": "higher stamp",
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "Then keep your own watermark",
+   "title": "Your own watermark",
+   "nodes": [
+    {
+     "label": "Highest stamp read",
+     "icon": "arrow-up",
+     "color": "yellow",
+     "at": "the highest stamp",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A small file",
+     "icon": "file-text",
+     "color": "blue",
+     "at": "saved in a",
+     "sub": "workorder.json",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Anyone can open it",
+     "icon": "eye",
+     "color": "teal",
+     "at": "Anyone can open",
+     "state": "ok",
+     "state_at": "how far",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "How big is the damage",
+   "title": "How big is the damage?",
+   "icon": "search",
+   "n": 5,
+   "bg": "purple"
+  },
+  {
+   "type": "bars",
+   "from": "Here's an invented example. The",
+   "title": "Completed work orders, one month",
+   "items": [
+    {
+     "label": "Reports",
+     "color": "coral",
+     "at": "nine thousand",
+     "value": 9962
+    },
+    {
+     "label": "Maximo",
+     "color": "teal",
+     "at": "ten thousand",
+     "value": 10000
+    }
+   ],
+   "max": 11000,
+   "code_tag": "one month, by status",
+   "code_tag_at": "for a month",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "metric",
+   "from": "Thirty-eight are missing. All",
+   "title": "Copied before they were completed",
+   "items": [
+    {
+     "value": "38",
+     "label": "work orders missing",
+     "at": "Thirty-eight",
+     "accent": 1
+    }
+   ],
+   "code_tag": "10,000 − 9,962",
+   "code_tag_at": "All of them",
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "It's such a small difference",
+   "media": "media/pixabay_1433427.jpg",
+   "lines": [
+    {
+     "text": "Such a small difference",
+     "at": "such a small"
+    },
+    {
+     "text": "Blame the other filter",
+     "at": "to blame somebody",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "steps",
+   "from": "The team loaded the table",
+   "title": "How the team repaired it",
+   "items": [
+    {
+     "label": "Full reload",
+     "icon": "database",
+     "color": "blue",
+     "at": "loaded the table"
+    },
+    {
+     "label": "Follow the row stamp",
+     "icon": "flag",
+     "color": "yellow",
+     "at": "the row stamp"
+    },
+    {
+     "label": "Compare every morning",
+     "icon": "git-compare",
+     "color": "teal",
+     "at": "compares the counts"
+    }
+   ],
+   "climb": true,
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "question",
+   "from": "So, follow the row stamp",
+   "text": "So we’re safe now?",
+   "code_tag": "Almost.",
+   "code_tag_at": "Almost",
+   "bg": "yellow"
+  },
+  {
+   "type": "chapter",
+   "from": "There's one more hole, and",
+   "title": "A hole seconds wide",
+   "icon": "timer",
+   "n": 6,
+   "bg": "coral"
+  },
+  {
+   "type": "flow",
+   "from": "A database hands out the",
+   "title": "Stamped first, visible later",
+   "nodes": [
+    {
+     "label": "Row written",
+     "icon": "pencil",
+     "color": "blue",
+     "at": "A database hands",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Gets its stamp",
+     "icon": "flag",
+     "color": "yellow",
+     "at": "the stamp when",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Invisible",
+     "icon": "eye",
+     "color": "navy",
+     "at": "other people can't",
+     "sub": "to everybody else",
+     "state": "wait",
+     "state_at": "see that row",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Committed",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "is committed",
+     "sub": "finished and official",
+     "state": "ok",
+     "state_at": "made official",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "Watch the clock. Just before",
+   "media": "media/pixabay_v7549.mp4",
+   "lines": [
+    {
+     "text": "Watch the clock",
+     "at": "Watch the clock"
+    },
+    {
+     "text": "01:59:50",
+     "at": "Just before two",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "transaction writes a row with",
+   "title": "Two transactions",
+   "nodes": [
+    {
+     "label": "Long one: 5,010",
+     "icon": "hourglass",
+     "color": "coral",
+     "at": "stamp five thousand and ten",
+     "sub": "01:59:50",
+     "y": -0.5,
+     "x": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Not visible yet",
+     "icon": "eye",
+     "color": "navy",
+     "at": "It isn't finished",
+     "x": 1.5,
+     "y": -0.5,
+     "state": "wait",
+     "state_at": "nobody can see",
+     "id": "n1"
+    },
+    {
+     "label": "Short one: 5,020",
+     "icon": "zap",
+     "color": "blue",
+     "at": "a short transaction",
+     "sub": "01:59:58",
+     "x": 0,
+     "y": 0.5,
+     "id": "n2"
+    },
+    {
+     "label": "Commits at once",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "commits at once",
+     "x": 1.5,
+     "y": 0.5,
+     "state": "ok",
+     "state_at": "at once",
+     "id": "n3"
+    }
+   ],
+   "illustrative": true,
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "code",
+   "from": "At two o'clock, your job",
+   "title": "02:00:00, your job runs",
+   "file": "the nightly load, simplified",
+   "code": [
+    {
+     "text": "highest visible stamp = 5,020",
+     "at": "The highest stamp"
+    },
+    {
+     "text": "read everything up to 5,020",
+     "at": "reads up to"
+    },
+    {
+     "text": "watermark = 5,020",
+     "at": "writes that down",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "matrix",
+   "from": "Twenty seconds later, the long",
+   "title": "02:00:20, behind your back",
+   "cols": [
+    "Stamp",
+    "In your copy"
+   ],
+   "rows": [
+    {
+     "label": "Short one",
+     "cells": [
+      "5,020",
+      "yes"
+     ],
+     "at": "Twenty seconds"
+    },
+    {
+     "label": "Long one",
+     "cells": [
+      "5,010",
+      "no"
+     ],
+     "at": "five thousand and ten"
+    }
+   ],
+   "code_tag": "it commits after your job has finished",
+   "code_tag_at": "transaction commits",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "Tomorrow you start after five",
+   "title": "The next run starts too late",
+   "nodes": [
+    {
+     "label": "5,010",
+     "icon": "x",
+     "color": "coral",
+     "at": "Tomorrow you",
+     "sub": "below the line",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Watermark 5,020",
+     "icon": "flag",
+     "color": "yellow",
+     "at": "start after",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Next run reads",
+     "icon": "play",
+     "color": "blue",
+     "at": "five thousand and twenty",
+     "sub": "5,021 and higher",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "No error",
+     "icon": "message-circle",
+     "color": "navy",
+     "at": "no error will",
+     "sub": "the row is lost",
+     "state": "bad",
+     "state_at": "ever mention",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "illustrative": true,
+   "links": [
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "The cure is a margin",
+   "title": "The cure: a margin",
+   "icon": "shield-check",
+   "n": 7,
+   "bg": "teal"
+  },
+  {
+   "type": "code",
+   "from": "Go back a little, and",
+   "title": "Step back 500 stamps",
+   "file": "the same night, with a margin",
+   "code": [
+    {
+     "text": "watermark        5,020",
+     "at": "Go back"
+    },
+    {
+     "text": "margin         -   500",
+     "at": "a margin of"
+    },
+    {
+     "text": "start after      4,520",
+     "at": "start after"
+    },
+    {
+     "text": "5,010 is above 4,520: found",
+     "at": "hundred and twenty",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "question",
+   "from": "But then we load some",
+   "text": "Some rows twice?",
+   "code_tag": "yes, and it does no harm",
+   "code_tag_at": "Yes",
+   "bg": "yellow"
+  },
+  {
+   "type": "flow",
+   "from": "The next layer keeps only",
+   "title": "Twice in, once out",
+   "nodes": [
+    {
+     "label": "First copy",
+     "icon": "file-text",
+     "color": "blue",
+     "at": "The next layer",
+     "x": 0,
+     "y": -0.5,
+     "id": "n0"
+    },
+    {
+     "label": "Second copy",
+     "icon": "file-text",
+     "color": "purple",
+     "at": "keeps only",
+     "x": 0,
+     "y": 0.5,
+     "id": "n1"
+    },
+    {
+     "label": "Next layer",
+     "icon": "filter",
+     "color": "yellow",
+     "at": "the latest version",
+     "x": 1.4,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "One record",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "of each record",
+     "sub": "latest version",
+     "x": 2.8,
+     "y": 0,
+     "state": "ok",
+     "state_at": "each record",
+     "id": "n3"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "How big should the margin",
+   "left": {
+    "title": "Your margin",
+    "icon": "shield",
+    "color": "teal",
+    "items": [
+     {
+      "text": "How big?",
+      "at": "How big"
+     }
+    ]
+   },
+   "right": {
+    "title": "Stamps handed out",
+    "icon": "flag",
+    "color": "purple",
+    "items": [
+     {
+      "text": "in your longest transaction",
+      "at": "longest transaction"
+     }
+    ],
+    "at": "Larger than"
+   },
+   "vs": ">"
+  },
+  {
+   "type": "photo",
+   "from": "A big import can use",
+   "media": "media/pixabay_v360823.mp4",
+   "lines": [
+    {
+     "text": "A big import",
+     "at": "A big import"
+    },
+    {
+     "text": "uses many stamps",
+     "at": "a lot of them"
+    },
+    {
+     "text": "Ask your database team",
+     "at": "ask your database",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "And if your Oracle database",
+   "title": "ORACLE on a cluster",
+   "nodes": [
+    {
+     "label": "Server A",
+     "icon": "server",
+     "color": "blue",
+     "at": "a cluster of",
+     "sub": "its own block",
+     "x": 0,
+     "y": -0.5,
+     "id": "n0"
+    },
+    {
+     "label": "Server B",
+     "icon": "server",
+     "color": "purple",
+     "at": "ask them one",
+     "sub": "another block",
+     "x": 0,
+     "y": 0.5,
+     "id": "n1"
+    },
+    {
+     "label": "Stamps",
+     "icon": "flag",
+     "color": "yellow",
+     "at": "Do the stamps",
+     "x": 1.4,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "The clock?",
+     "icon": "clock",
+     "color": "coral",
+     "at": "follow the clock",
+     "sub": "order may differ",
+     "x": 2.8,
+     "y": 0,
+     "state": "wait",
+     "state_at": "They may not",
+     "id": "n3"
+    }
+   ],
+   "code_tag": "each server takes its own block of numbers",
+   "code_tag_at": "each server takes",
+   "links": [
+    {
+     "from": "n0",
+     "to": "n2",
+     "at": "Do the stamps"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "Do the stamps"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "That gives you one safe",
+   "title": "One safe run",
+   "icon": "list-checks",
+   "n": 8,
+   "bg": "teal"
+  },
+  {
+   "type": "steps",
+   "from": "Read the last watermark. Fix",
+   "title": "Five steps, in this order",
+   "items": [
+    {
+     "label": "Read the watermark",
+     "icon": "flag",
+     "color": "yellow",
+     "at": "Read the last"
+    },
+    {
+     "label": "Fix the highest stamp",
+     "icon": "search",
+     "color": "blue",
+     "at": "Fix the highest"
+    },
+    {
+     "label": "Read, with a margin",
+     "icon": "download",
+     "color": "purple",
+     "at": "Read everything"
+    },
+    {
+     "label": "Write and compare",
+     "icon": "scale",
+     "color": "teal",
+     "at": "Write it"
+    },
+    {
+     "label": "Move the watermark",
+     "icon": "circle-check",
+     "color": "coral",
+     "at": "move the watermark"
+    }
+   ],
+   "code_tag": "last, and only when all went well",
+   "code_tag_at": "only when all",
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "If the job fails halfway",
+   "title": "And if it fails?",
+   "nodes": [
+    {
+     "label": "Job fails",
+     "icon": "x",
+     "color": "coral",
+     "at": "the job fails",
+     "state": "bad",
+     "state_at": "fails halfway",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Watermark stays",
+     "icon": "flag",
+     "color": "yellow",
+     "at": "watermark hasn't moved",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Next run tries again",
+     "icon": "refresh-cw",
+     "color": "teal",
+     "at": "The next run",
+     "state": "ok",
+     "state_at": "tries again",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "Now, where does it all",
+   "title": "Where it all goes",
+   "icon": "layers",
+   "n": 9,
+   "bg": "purple"
+  },
+  {
+   "type": "layers",
+   "from": "Use three areas. Raw, for",
+   "title": "Three areas in S3",
+   "items": [
+    {
+     "label": "Raw",
+     "icon": "lock",
+     "color": "coral",
+     "at": "Raw, for",
+     "sub": "what arrived"
+    },
+    {
+     "label": "Curated",
+     "icon": "filter",
+     "color": "sky",
+     "at": "Curated, for",
+     "sub": "one clean version"
+    },
+    {
+     "label": "Published",
+     "icon": "eye",
+     "color": "yellow",
+     "at": "Published, for",
+     "sub": "for reports"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "Report users read the published",
+   "left": {
+    "title": "Published",
+    "icon": "eye",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Report users read here",
+      "at": "the published area",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Raw and curated",
+    "icon": "lock",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Not for reports",
+      "at": "nothing else",
+      "state": "bad"
+     }
+    ],
+    "at": "and nothing"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "code",
+   "from": "In raw, give each run",
+   "title": "One folder for each run",
+   "file": "s3://example-maximo-raw/raw/workorder/",
+   "code": [
+    {
+     "text": "run_id=jr_0001/part-0000.parquet",
+     "at": "give each run",
+     "state": "ok"
+    },
+    {
+     "text": "run_id=jr_0002/part-0000.parquet",
+     "at": "When a run fails",
+     "state": "bad"
+    },
+    {
+     "text": "run_id=jr_0003/part-0000.parquet",
+     "at": "touch nothing good",
+     "state": "ok"
+    }
+   ],
+   "note": "Delete one folder, nothing else",
+   "note_at": "you delete one",
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "columns",
+   "from": "For curated, use an open",
+   "cols": [
+    {
+     "title": "Curated tables",
+     "icon": "filter",
+     "color": "sky"
+    },
+    {
+     "title": "Open table format",
+     "icon": "table-2",
+     "color": "purple",
+     "at": "open table format"
+    },
+    {
+     "title": "Apache Iceberg",
+     "icon": "layers",
+     "color": "teal",
+     "at": "Apache Iceberg",
+     "ok": true,
+     "ok_at": "Iceberg"
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "It allows updates and deletions",
+   "title": "What you can do on files",
+   "cols": [
+    "Iceberg",
+    "Plain files"
+   ],
+   "rows": [
+    {
+     "label": "Update",
+     "cells": [
+      "yes",
+      "no"
+     ],
+     "at": "allows updates"
+    },
+    {
+     "label": "Delete",
+     "cells": [
+      "yes",
+      "no"
+     ],
+     "at": "and deletions"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "And one warning, because it",
+   "title": "A lock you can’t undo",
+   "icon": "lock",
+   "n": 10,
+   "bg": "coral"
+  },
+  {
+   "type": "photo",
+   "from": "S3 has a feature called",
+   "media": "media/pixabay_428549.jpg",
+   "lines": [
+    {
+     "text": "S3 Object Lock",
+     "at": "called Object Lock"
+    },
+    {
+     "text": "Compliance mode",
+     "at": "In compliance mode"
+    },
+    {
+     "text": "No deletion until the date",
+     "at": "nobody can delete",
+     "accent": 1
+    }
+   ],
+   "code_tag": "Amazon S3 documentation: Object Lock",
+   "code_tag_at": "until the date"
+  },
+  {
+   "type": "photo",
+   "from": "Not even the root account",
+   "media": "media/pixabay_2160321.jpg",
+   "lines": [
+    {
+     "text": "Not even root",
+     "at": "Not even"
+    },
+    {
+     "text": "your most powerful account",
+     "at": "the most powerful",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "For some archives, that's exactly",
+   "left": {
+    "title": "Some archives",
+    "icon": "archive",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Exactly right",
+      "at": "exactly right",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Personal data",
+    "icon": "user",
+    "color": "coral",
+    "items": [
+     {
+      "text": "May have to be removed",
+      "at": "have to be removed"
+     },
+     {
+      "text": "A trap",
+      "at": "a trap",
+      "state": "bad"
+     }
+    ],
+    "at": "For files with"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "photo",
+   "from": "Agree the period with your",
+   "media": "media/pixabay_2561217.jpg",
+   "lines": [
+    {
+     "text": "Agree the period first",
+     "at": "Agree the period"
+    },
+    {
+     "text": "Records and legal teams",
+     "at": "records and legal",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now for the bill. Glue",
+   "title": "What it costs",
+   "icon": "scale",
+   "n": 11,
+   "bg": "coral"
+  },
+  {
+   "type": "compare",
+   "from": "for capacity over time. The",
+   "left": {
+    "title": "1 unit",
+    "icon": "cpu",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Data processing unit",
+      "at": "one data processing"
+     }
+    ]
+   },
+   "right": {
+    "title": "1 hour",
+    "icon": "clock",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Capacity over time",
+      "at": "one hour"
+     }
+    ],
+    "at": "for one hour"
+   },
+   "vs": "×"
+  },
+  {
+   "type": "metric",
+   "from": "Prices differ by region, so",
+   "title": "An invented, round rate",
+   "items": [
+    {
+     "value": "0.50",
+     "label": "for one unit-hour",
+     "at": "at a round",
+     "pre": "$",
+     "accent": 1
+    }
+   ],
+   "code_tag": "real prices differ by region",
+   "code_tag_at": "differ by region",
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "code",
+   "from": "Twelve tables, loaded every night",
+   "title": "The nightly load",
+   "file": "worked example",
+   "code": [
+    {
+     "text": "12 tables, every night",
+     "at": "Twelve tables"
+    },
+    {
+     "text": "4 units x 6 minutes = 0.4 unit-hours",
+     "at": "four units"
+    },
+    {
+     "text": "12 x 0.4 x 30 nights = 144 unit-hours",
+     "at": "Over thirty nights"
+    },
+    {
+     "text": "144 x $0.50 = $72 a month",
+     "at": "Seventy-two dollars",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "question",
+   "from": "Then a colleague asks a",
+   "text": "Could we have it every hour?",
+   "text_at": "reasonable question",
+   "kicker": "A reasonable question",
+   "bg": "sky"
+  },
+  {
+   "type": "matrix",
+   "from": "Let's say each run now",
+   "title": "Half as long, but…",
+   "cols": [
+    "Nightly",
+    "Hourly"
+   ],
+   "rows": [
+    {
+     "label": "Minutes per run",
+     "cells": [
+      "6",
+      "3"
+     ],
+     "at": "only three minutes"
+    },
+    {
+     "label": "Runs a day",
+     "cells": [
+      "1",
+      "24"
+     ],
+     "at": "twenty-four of them"
+    }
+   ],
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "bars",
+   "from": "The month comes to eight",
+   "title": "Dollars a month",
+   "items": [
+    {
+     "label": "Every night",
+     "color": "teal",
+     "at": "The month",
+     "value": 72,
+     "pre": "$"
+    },
+    {
+     "label": "Every hour",
+     "color": "coral",
+     "at": "eight hundred",
+     "value": 864,
+     "pre": "$"
+    }
+   ],
+   "max": 1000,
+   "code_tag": "twelve times the price",
+   "code_tag_at": "Twelve times",
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "So ask, kindly, who'll be",
+   "media": "media/pixabay_1853330.jpg",
+   "lines": [
+    {
+     "text": "Who will be looking",
+     "at": "be looking"
+    },
+    {
+     "text": "at three in the morning?",
+     "at": "at three in",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Hourly loads have a second",
+   "title": "The small files problem",
+   "icon": "files",
+   "n": 12,
+   "bg": "teal"
+  },
+  {
+   "type": "flow",
+   "from": "They leave lots of small",
+   "title": "Small files, slow answers",
+   "nodes": [
+    {
+     "label": "Hourly loads",
+     "icon": "clock",
+     "color": "purple",
+     "at": "They leave",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Many small files",
+     "icon": "files",
+     "color": "yellow",
+     "at": "small files behind",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Slow Athena",
+     "icon": "hourglass",
+     "color": "coral",
+     "at": "make Athena slow",
+     "state": "bad",
+     "state_at": "Athena slow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "bars",
+   "from": "One table can go from",
+   "title": "Files a day, one table",
+   "items": [
+    {
+     "label": "Every night",
+     "color": "teal",
+     "at": "four files",
+     "value": 4
+    },
+    {
+     "label": "Every hour",
+     "color": "coral",
+     "at": "ninety-six",
+     "value": 96
+    }
+   ],
+   "max": 110,
+   "code_tag": "4 files for each run",
+   "code_tag_at": "a day to",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "Join them together once a",
+   "media": "media/pixabay_762555.jpg",
+   "lines": [
+    {
+     "text": "Join them",
+     "at": "Join them"
+    },
+    {
+     "text": "once a day",
+     "at": "once a day",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Before you build, four mistakes",
+   "title": "Four mistakes to avoid",
+   "icon": "triangle-alert",
+   "n": 13,
+   "bg": "coral"
+  },
+  {
+   "type": "matrix",
+   "from": "Trusting the type of the",
+   "title": "1. The type of the row stamp",
+   "cols": [
+    "As a number",
+    "As text"
+   ],
+   "rows": [
+    {
+     "label": "First",
+     "cells": [
+      "999",
+      "1000"
+     ],
+     "at": "stored as text"
+    },
+    {
+     "label": "Then",
+     "cells": [
+      "1000",
+      "999"
+     ],
+     "at": "sorts after"
+    }
+   ],
+   "code_tag": "text sorts 999 after 1000",
+   "code_tag_at": "after one thousand",
+   "bg": "dark"
+  },
+  {
+   "type": "code",
+   "from": "The article has a query",
+   "title": "Check the type",
+   "file": "DB2 version, read-only, untested",
+   "code": [
+    {
+     "text": "SELECT TYPENAME, LENGTH",
+     "at": "has a query"
+    },
+    {
+     "text": "FROM SYSCAT.COLUMNS",
+     "at": "for each database"
+    },
+    {
+     "text": "WHERE TABNAME = 'WORKORDER'",
+     "at": "shows you"
+    },
+    {
+     "text": "  AND COLNAME = 'ROWSTAMP'",
+     "at": "the type"
+    }
+   ],
+   "note": "Converting it? Test the speed too",
+   "note_at": "test the speed",
+   "bg": "purple"
+  },
+  {
+   "type": "pitfall",
+   "from": "Forgetting deleted rows. A deleted",
+   "wrong": "2. Forgetting deleted rows",
+   "wrong_at": "Forgetting deleted",
+   "right": "Compare all keys once a week",
+   "right_at": "compare all the",
+   "code_tag": "a deleted row has no stamp",
+   "code_tag_at": "has no stamp"
+  },
+  {
+   "type": "matrix",
+   "from": "Expecting a DB2 driver in",
+   "title": "3. Drivers in the box",
+   "cols": [
+    "In Glue 5.1"
+   ],
+   "rows": [
+    {
+     "label": "ORACLE",
+     "cells": [
+      "yes"
+     ],
+     "at": "Amazon names"
+    },
+    {
+     "label": "SQL SERVER",
+     "cells": [
+      "yes"
+     ],
+     "at": "SQL SERVER"
+    },
+    {
+     "label": "DB2",
+     "cells": [
+      "no"
+     ],
+     "at": "none for DB2"
+    }
+   ],
+   "code_tag": "AWS Glue 5.1 list, December 2026",
+   "code_tag_at": "Glue five point",
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "You add that file yourself",
+   "title": "For DB2, bring your own",
+   "items": [
+    {
+     "label": "Add the driver file",
+     "icon": "upload",
+     "color": "blue",
+     "at": "You add"
+    },
+    {
+     "label": "--extra-jars",
+     "icon": "settings",
+     "color": "purple",
+     "at": "that file yourself"
+    },
+    {
+     "label": "Licence checked first",
+     "icon": "file-text",
+     "color": "yellow",
+     "at": "check its licence"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "pitfall",
+   "from": "And typing the password into",
+   "wrong": "4. Password in a job setting",
+   "wrong_at": "typing the password",
+   "right": "Keep it in Secrets Manager",
+   "right_at": "It belongs in"
+  },
+  {
+   "type": "chapter",
+   "from": "Tomorrow morning, do one comparison",
+   "title": "Tomorrow morning",
+   "icon": "calendar-check",
+   "n": 14,
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "Take last month. Count the",
+   "title": "One comparison",
+   "nodes": [
+    {
+     "label": "Last month",
+     "icon": "calendar",
+     "color": "yellow",
+     "at": "last month",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Count in Maximo",
+     "icon": "database",
+     "color": "blue",
+     "at": "work orders in",
+     "x": 1.4,
+     "y": -0.5,
+     "id": "n1"
+    },
+    {
+     "label": "Count in your copy",
+     "icon": "hard-drive",
+     "color": "teal",
+     "at": "in your copy",
+     "x": 1.4,
+     "y": 0.5,
+     "id": "n2"
+    },
+    {
+     "label": "Equal?",
+     "icon": "git-compare",
+     "color": "purple",
+     "at": "copy",
+     "x": 2.8,
+     "y": 0,
+     "id": "n3"
+    }
+   ],
+   "code_tag": "completed work orders only",
+   "code_tag_at": "the completed work",
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n3"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "If the numbers match, enjoy",
+   "media": "media/pixabay_2306471.jpg",
+   "lines": [
+    {
+     "text": "They match?",
+     "at": "numbers match"
+    },
+    {
+     "text": "Enjoy your coffee",
+     "at": "enjoy your coffee",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "If the copy is a",
+   "media": "media/pixabay_5933101.jpg",
+   "lines": [
+    {
+     "text": "A little low?",
+     "at": "a little low"
+    },
+    {
+     "text": "Open the job",
+     "at": "open the job"
+    },
+    {
+     "text": "Which column does it follow?",
+     "at": "which column",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "If you haven't built anything",
+   "title": "Starting from zero",
+   "items": [
+    {
+     "label": "One table",
+     "icon": "table-2",
+     "color": "blue",
+     "at": "start with one"
+    },
+    {
+     "label": "Type of its row stamp",
+     "icon": "flag",
+     "color": "yellow",
+     "at": "Check the type"
+    },
+    {
+     "label": "Longest transaction",
+     "icon": "hourglass",
+     "color": "purple",
+     "at": "ask how long"
+    }
+   ],
+   "climb": true,
+   "bg": "dark"
+  },
+  {
+   "type": "checks",
+   "from": "The article has a Glue",
+   "title": "The Glue script",
+   "items": [
+    {
+     "label": "Syntax checked",
+     "icon": "code",
+     "at": "checked its syntax"
+    },
+    {
+     "label": "Row logic tested",
+     "icon": "filter",
+     "at": "tested the logic"
+    }
+   ],
+   "bg": "purple",
+   "code_tag": "a script to adapt",
+   "code_tag_at": "script to adapt"
+  },
+  {
+   "type": "columns",
+   "from": "We haven't run the job",
+   "cols": [
+    {
+     "title": "Not run on AWS",
+     "icon": "triangle-alert",
+     "color": "coral"
+    },
+    {
+     "title": "Test first",
+     "icon": "server-cog",
+     "color": "teal",
+     "at": "a test environment",
+     "sub": "in a test environment",
+     "sub_at": "environment first"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Follow the change, not the",
+   "title": "Three things to keep",
+   "items": [
+    {
+     "label": "Follow the change",
+     "icon": "refresh-cw",
+     "at": "Follow the change",
+     "sub": "not the birth",
+     "color": "blue"
+    },
+    {
+     "label": "Step back a little",
+     "icon": "shield",
+     "at": "Always step back",
+     "sub": "before you read",
+     "color": "teal"
+    },
+    {
+     "label": "Move the watermark last",
+     "icon": "flag",
+     "at": "move the watermark",
+     "sub": "when all went well",
+     "color": "yellow"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "steps",
+   "from": "The script, the queries and",
+   "title": "Free with the article",
+   "items": [
+    {
+     "label": "Glue script",
+     "icon": "terminal",
+     "color": "purple",
+     "at": "The script"
+    },
+    {
+     "label": "Queries",
+     "icon": "search",
+     "color": "blue",
+     "at": "the queries"
+    },
+    {
+     "label": "Bucket layout",
+     "icon": "layers",
+     "color": "teal",
+     "at": "the bucket layout"
+    },
+    {
+     "label": "www.scaitechs.com",
+     "icon": "book-open",
+     "color": "yellow",
+     "at": "on the Sky"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "Thanks for watching. The figures",
+   "title": "Before you go",
+   "items": [
+    {
+     "label": "Figures were invented",
+     "icon": "chart-column",
+     "at": "The figures"
+    },
+    {
+     "label": "So was the rate",
+     "icon": "scale",
+     "at": "the hourly rate"
+    },
+    {
+     "label": "Check your own region",
+     "icon": "map-pin",
+     "at": "your own region"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "end",
+   "title": "AWS Glue and Amazon S3 for Maximo Data: Loads That Do Not Lose Rows",
+   "next": "Streaming Maximo Application Suite 9.2 Events With Kafka: Topics, Keys and Safe Consumers"
+  }
+ ]
+}
