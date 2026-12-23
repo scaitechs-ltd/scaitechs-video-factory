@@ -1,0 +1,67 @@
+name: Shorts and reels in English, complete (nothing published)
+# One job per topic: word times from the recording, storyboard check, drawing, photo scenes, sound, captions, automatic checks, Gemini review.
+# The licensed music and photos are opened only inside the job (encrypted store of the languages team) and never stored here.
+# Start: list the videos in kit/make.json, for example ["nw_01_reel nw_01_short"], and push.
+on:
+  push:
+    branches: [shorts-render]
+    paths: ["kit/make.json"]
+permissions: { contents: read, actions: read }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { names: "${{ steps.l.outputs.names }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "names=$(jq -c . kit/make.json)" >> "$GITHUB_OUTPUT"
+  make:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, max-parallel: 8, matrix: { names: "${{ fromJSON(needs.list.outputs.names) }}" } }
+    env: { NAMES: "${{ matrix.names }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: src }
+      - uses: actions/checkout@v4
+        with: { ref: content-v4, path: src/f, sparse-checkout: episodes }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, sparse-checkout: vault }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-v1, path: tl, sparse-checkout: i18n/film }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null
+          pip install -q pocketsphinx numpy scipy soundfile opencv-python-headless cryptography requests playwright==1.63.0 imageio-ffmpeg==0.6.0
+          git clone -q --depth 1 https://github.com/wyzowl/sfx-kit sfx
+          mkdir -p src/open/sound_effects src/m src/kit/{work,out,reviews,rev,timed,seg}; find sfx/sounds -name '*.wav' -exec cp {} src/open/sound_effects/ \;
+          python3 -c "import json;s=json.load(open('sfx/sounds.json'));json.dump([dict(id=x['id'],sync=x['sync']) for x in s['sounds']],open('src/open/sound_effects/sync_points.json','w'))"
+      - name: Licensed music and photos, for this job only
+        env: { VAULT_SEED: "${{ secrets.AZURE_SPEECH_KEY }}" }
+        run: |
+          K=src/kit; python3 tl/i18n/film/vault.py open res/vault/pack.enc /tmp/pack.tar; tar xf /tmp/pack.tar -C /tmp
+          mv /tmp/pack/music2.mp3 src/m/audiodollar.mp3; mv /tmp/pack/*.jpg $K/r/
+          for c in hdd net; do mkdir -p $K/r/$c; ffmpeg -v error -i /tmp/pack/$c.mp4 -frames:v 126 -q:v 4 $K/r/$c/%03d.jpg; done; rm -rf /tmp/pack /tmp/pack.tar
+      - name: Videos
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", CONTENT: ../f }
+        run: |
+          cd src/kit; mkdir -p /tmp/out; bad=0
+          for n in $NAMES; do
+            k=${n%_*}; echo "== $n"; mkdir -p ../f/episodes/$k/v4; cp articles/$k.md ../f/episodes/$k/v4/article.md
+            if [ ! -d ../a4/$k ]; then
+              r=$(python3 -c "import json;print(json.load(open('voice_runs.json'))['$k'])"); mkdir -p ../a4 audio
+              gh run download $r -R $GITHUB_REPOSITORY -n v4-audio-$k -D /tmp/a/$k; mkdir -p ../a4/$k; find /tmp/a/$k -name '*.mp3' -exec cp {} ../a4/$k/ \;; ln -sfn ../../a4/$k audio/$k
+              rm -f words/$k.json; python3 -u align.py $k && [ -f words/$k.json ] || { bad=1; continue; }
+            fi
+            python3 -u kit.py check $n | tee /tmp/out/$n.check.txt
+            python3 -u render.py $n public && python3 -u assemble.py $n | tee /tmp/out/$n.txt || { bad=1; continue; }
+            python3 -c "import kit,json; d=json.load(open('timed/$n.json')); f=kit.visual('$n',d); json.dump(f,open('/tmp/out/$n.layout.json','w'),indent=1,ensure_ascii=False); print('layout faults:',len(f)); print('\n'.join(map(str,f[:20])))" || true
+            cp out/$n.srt timed/$n.json /tmp/out/; cp out/$n.mp4 /tmp/out/ || bad=1
+            ffmpeg -v error -y -i out/$n.mp4 -vf "fps=1/$( [[ $n == *reel ]] && echo 2 || echo 5 ),scale=270:-2,tile=8x4" -frames:v 1 -q:v 3 /tmp/out/$n.jpg
+            python3 -u review.py $n || echo "$n: no review"; cp reviews/$n.json /tmp/out/$n.review.json 2>/dev/null || true
+          done; exit $bad
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "short-en-${{ strategy.job-index }}", path: /tmp/out, retention-days: 30, compression-level: 0 }
