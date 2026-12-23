@@ -1,0 +1,1255 @@
+1
+00:00:01,100 --> 00:00:04,730
+Le script de profilage indiquait que ce
+service d'eau n'avait aucune donnée de
+
+2
+00:00:04,770 --> 00:00:05,860
+vibration.
+
+3
+00:00:05,900 --> 00:00:08,230
+Elle avait quarante et un mille relevés.
+
+4
+00:00:08,290 --> 00:00:12,860
+Ils étaient dans une table différente,
+et le script n'y a jamais regardé.
+
+5
+00:00:12,900 --> 00:00:16,860
+Je suis Ada, une présentatrice
+créée par intelligence artificielle.
+
+6
+00:00:17,250 --> 00:00:19,850
+Aujourd'hui, on passe à la pratique.
+
+7
+00:00:19,890 --> 00:00:23,840
+Huit requêtes en lecture seule que vous
+pouvez exécuter sur Maximo sept point
+
+8
+00:00:23,880 --> 00:00:28,170
+six, avant la mise à niveau, pour savoir
+si Condition Insight aurait quelque
+
+9
+00:00:28,210 --> 00:00:31,010
+chose d'intéressant à lire sur vos pompes.
+
+10
+00:00:31,370 --> 00:00:32,690
+Six étapes.
+
+11
+00:00:32,730 --> 00:00:35,250
+Ce que Condition Insight lit.
+
+12
+00:00:35,290 --> 00:00:38,340
+Les deux endroits où se cachent
+les relevés de compteurs.
+
+13
+00:00:38,380 --> 00:00:40,870
+Un seul périmètre pour chaque requête.
+
+14
+00:00:40,910 --> 00:00:43,660
+Comment trouver des trous
+silencieux dans un flux.
+
+15
+00:00:43,700 --> 00:00:46,340
+Les codes de défaillance et la hiérarchie.
+
+16
+00:00:46,380 --> 00:00:50,700
+Ensuite une grille d'évaluation, un site
+pilote et un nettoyage qui passe par le
+
+17
+00:00:50,740 --> 00:00:53,400
+processus, pas par les scripts.
+
+18
+00:00:53,850 --> 00:00:55,100
+Voici Demo Water :
+
+19
+00:00:55,140 --> 00:00:58,370
+quarante mille actifs sur
+Maximo sept point six,
+
+20
+00:00:58,410 --> 00:01:02,290
+une mise à niveau d'ici dix-huit mois et
+le souhait d'utiliser Condition Insight
+
+21
+00:01:02,330 --> 00:01:03,530
+sur ses pompes.
+
+22
+00:01:03,570 --> 00:01:05,630
+D'abord, un état des lieux honnête.
+
+23
+00:01:05,670 --> 00:01:11,430
+La documentation IBM de l'AI Service
+répertorie le gabarit Condition Insight
+
+24
+00:01:11,470 --> 00:01:14,510
+comme une fonctionnalité du
+canal de fonctionnalités :
+
+25
+00:01:14,550 --> 00:01:18,190
+aperçu sur les environnements hors
+production pour les installations gérées par
+
+26
+00:01:18,230 --> 00:01:19,430
+le client.
+
+27
+00:01:19,470 --> 00:01:21,470
+Et il ne traite que l'anglais.
+
+28
+00:01:21,510 --> 00:01:24,710
+Rien de tout cela ne change
+le travail d'aujourd'hui.
+
+29
+00:01:24,750 --> 00:01:28,630
+Les données propres sont payantes dans
+les rapports et les scores de santé,
+
+30
+00:01:28,670 --> 00:01:30,080
+quoi qu'il arrive.
+
+31
+00:01:30,120 --> 00:01:34,480
+La moitié de notre région Est écrit
+ses journaux de travail en espagnol.
+
+32
+00:01:34,520 --> 00:01:36,550
+Est-ce un problème ?
+
+33
+00:01:36,590 --> 00:01:38,770
+Pour le texte libre, oui.
+
+34
+00:01:38,810 --> 00:01:40,860
+Pour les codes, non.
+
+35
+00:01:40,900 --> 00:01:44,760
+Les codes de défaillance, les relevés
+de compteurs et les valeurs d'inspection
+
+36
+00:01:44,800 --> 00:01:48,720
+sont indépendants de la langue, donc
+chaque champ structuré que vous corrigez
+
+37
+00:01:48,760 --> 00:01:50,580
+fonctionne pour chaque site.
+
+38
+00:01:50,620 --> 00:01:54,230
+C'est une raison de plus pour sortir
+les contrôles du texte libre et les
+
+39
+00:01:54,270 --> 00:01:55,940
+transformer en valeurs.
+
+40
+00:01:55,980 --> 00:01:59,960
+La question de la langue étant réglée,
+revenons aux données elles-mêmes.
+
+41
+00:02:00,000 --> 00:02:03,560
+IBM indique que Condition
+Insight lit les bons de travail,
+
+42
+00:02:03,600 --> 00:02:07,040
+les compteurs, les séries
+temporelles, les alertes,
+
+43
+00:02:07,080 --> 00:02:11,200
+les analyses de défaillance, les
+inspections et les stratégies.
+
+44
+00:02:11,240 --> 00:02:13,920
+Reliez chacun à une table existante.
+
+45
+00:02:14,150 --> 00:02:17,440
+L'historique du travail réside
+dans la table des bons de travail,
+
+46
+00:02:17,480 --> 00:02:21,680
+et les codes de problème, de cause
+et de remède sont rattachés à chaque
+
+47
+00:02:21,720 --> 00:02:24,460
+enregistrement dans la
+table failure report.
+
+48
+00:02:24,500 --> 00:02:27,630
+Les compteurs d'heures de fonctionnement
+sont des compteurs continus,
+
+49
+00:02:27,670 --> 00:02:29,430
+lus dans meter reading.
+
+50
+00:02:29,470 --> 00:02:33,990
+Mais les compteurs de type jauge, comme
+la vibration et le courant du moteur,
+
+51
+00:02:34,030 --> 00:02:35,650
+stockent leurs relevés ailleurs :
+
+52
+00:02:35,690 --> 00:02:37,410
+la table measurement.
+
+53
+00:02:37,450 --> 00:02:40,930
+Et les études de modes de défaillance
+ne sont généralement pas du tout dans
+
+54
+00:02:40,970 --> 00:02:42,070
+Maximo.
+
+55
+00:02:42,210 --> 00:02:46,770
+Elles sont dans des tableurs, en attendant
+Reliability Strategies après la mise
+
+56
+00:02:46,810 --> 00:02:48,010
+à niveau.
+
+57
+00:02:48,370 --> 00:02:50,770
+C'est l'erreur derrière l'introduction.
+
+58
+00:02:50,810 --> 00:02:54,190
+La plupart des scripts de
+profilage comptent meter reading,
+
+59
+00:02:54,230 --> 00:02:58,660
+ne voient rien pour les vibrations et
+déclarent le site pauvre en données.
+
+60
+00:02:58,700 --> 00:03:01,610
+La vibration se trouve dans measurement.
+
+61
+00:03:01,800 --> 00:03:05,000
+Profilez les deux chemins avant de
+dire que les données de quelqu'un sont
+
+62
+00:03:05,040 --> 00:03:06,140
+manquantes.
+
+63
+00:03:06,190 --> 00:03:07,670
+Un autre comportement.
+
+64
+00:03:08,010 --> 00:03:12,050
+Un compteur sur un actif suit
+l'actif lorsqu'il est déplacé.
+
+65
+00:03:12,270 --> 00:03:16,770
+Pour suivre l'usure de cette unité,
+c'est exactement ce que vous voulez.
+
+66
+00:03:16,810 --> 00:03:20,650
+Mais si votre question porte sur la
+position de service dans une station,
+
+67
+00:03:20,690 --> 00:03:24,270
+il vous faut des compteurs d'emplacement,
+ou une règle écrite pour lire
+
+68
+00:03:24,310 --> 00:03:26,410
+l'historique après un remplacement.
+
+69
+00:03:26,450 --> 00:03:30,480
+Gérer des données désordonnées
+n'est-il pas tout l'intérêt de l'IA ?
+
+70
+00:03:30,520 --> 00:03:32,270
+Elle lit ce que vous lui donnez.
+
+71
+00:03:32,310 --> 00:03:35,350
+Donnez-lui des relevés périmés
+et des défaillances non codées,
+
+72
+00:03:35,390 --> 00:03:37,790
+et elle écrira quand même
+un paragraphe fluide,
+
+73
+00:03:37,830 --> 00:03:40,020
+basé sur moins de preuves.
+
+74
+00:03:40,060 --> 00:03:43,470
+C'est pire qu'un vide,
+car les gens y croient.
+
+75
+00:03:43,780 --> 00:03:47,450
+Demo Water commence par cinq
+questions, pas par des données.
+
+76
+00:03:47,490 --> 00:03:51,190
+Quelles pompes en service
+vibrent davantage chaque mois ?
+
+77
+00:03:51,230 --> 00:03:55,080
+Qu'est-ce qui casse sans cesse la pompe
+qui est tombée en panne trois fois cette
+
+78
+00:03:55,120 --> 00:03:55,840
+année ?
+
+79
+00:03:55,880 --> 00:03:59,530
+Et qu'en est-il de l'augmentation
+du courant du moteur ?
+
+80
+00:03:59,570 --> 00:04:02,790
+Quelles stations ont leurs
+deux pompes en mauvais état ?
+
+81
+00:04:02,830 --> 00:04:05,360
+Et quelles pompes ne sont
+pas mesurées du tout ?
+
+82
+00:04:05,400 --> 00:04:09,060
+Ensuite, on fixe le périmètre
+une fois pour toutes.
+
+83
+00:04:09,100 --> 00:04:11,840
+Chaque actif opérationnel
+de la classe des pompes,
+
+84
+00:04:11,880 --> 00:04:16,040
+ou de toute classe enfant, trouvé
+via la table class ancestor.
+
+85
+00:04:16,180 --> 00:04:19,060
+Toutes les requêtes suivantes
+partent de cette liste unique,
+
+86
+00:04:19,100 --> 00:04:22,700
+de sorte que chaque pourcentage
+partage le même dénominateur.
+
+87
+00:04:23,200 --> 00:04:26,100
+Et chaque requête
+s'exécute en lecture seule,
+
+88
+00:04:26,140 --> 00:04:29,180
+sur une réplique, en
+dehors du pic du matin.
+
+89
+00:04:29,220 --> 00:04:31,510
+Quatre comptages sur les compteurs.
+
+90
+00:04:32,090 --> 00:04:32,790
+Couverture :
+
+91
+00:04:32,830 --> 00:04:36,490
+quelle proportion de pompes dispose
+d'au moins un compteur d'état.
+
+92
+00:04:36,530 --> 00:04:37,320
+Fraîcheur :
+
+93
+00:04:37,360 --> 00:04:40,680
+dernier relevé datant de plus
+de quatre-vingt-dix jours.
+
+94
+00:04:40,720 --> 00:04:41,540
+Densité :
+
+95
+00:04:41,580 --> 00:04:44,840
+combien de relevés chaque
+compteur reçoit par an.
+
+96
+00:04:44,880 --> 00:04:48,350
+Quatre points sur un graphique
+ne font pas une tendance.
+
+97
+00:04:48,390 --> 00:04:49,770
+Et les unités.
+
+98
+00:04:50,090 --> 00:04:54,130
+La vibration enregistrée dans deux unités
+différentes est un problème qu'aucun
+
+99
+00:04:54,170 --> 00:04:56,480
+modèle ne devrait avoir à deviner.
+
+100
+00:04:56,520 --> 00:04:58,350
+Un piège sur DB2.
+
+101
+00:04:58,750 --> 00:05:01,990
+Soustraire deux horodatages
+ne donne pas des jours.
+
+102
+00:05:02,030 --> 00:05:03,930
+Cela donne une durée condensée :
+
+103
+00:05:03,970 --> 00:05:07,190
+années, mois, jours et
+heure en un seul nombre.
+
+104
+00:05:07,230 --> 00:05:10,570
+Du coup, le test « maintenant
+moins le dernier relevé,
+
+105
+00:05:10,610 --> 00:05:14,570
+supérieur à quatre-vingt-dix » classe
+un relevé d'il y a deux minutes au-delà
+
+106
+00:05:14,610 --> 00:05:18,040
+des quatre-vingt-dix, et
+chaque compteur semble périmé.
+
+107
+00:05:18,080 --> 00:05:20,200
+Gardez l'arithmétique d'un seul côté :
+
+108
+00:05:20,240 --> 00:05:24,130
+dernier relevé antérieur à maintenant,
+moins quatre-vingt-dix jours.
+
+109
+00:05:24,170 --> 00:05:28,880
+L'article contient les variantes
+pour ORACLE et SQL SERVER.
+
+110
+00:05:29,580 --> 00:05:33,290
+Un compteur peut sembler correct sur la
+fraîcheur et présenter tout de même des
+
+111
+00:05:33,330 --> 00:05:34,430
+trous.
+
+112
+00:05:34,530 --> 00:05:38,250
+Voici une station dont les relevés se
+sont arrêtés pendant neuf semaines après
+
+113
+00:05:38,290 --> 00:05:41,350
+le remplacement d'une
+passerelle, puis ont repris.
+
+114
+00:05:41,390 --> 00:05:45,310
+Le dernier relevé est récent,
+donc la fraîcheur est au vert.
+
+115
+00:05:45,350 --> 00:05:48,860
+Mais toute tendance sur ces
+neuf semaines est une fiction.
+
+116
+00:05:48,900 --> 00:05:52,740
+Alors, comment trouver de tels trous
+sur des milliers de compteurs ?
+
+117
+00:05:52,780 --> 00:05:54,910
+La requête six les trouve.
+
+118
+00:05:54,950 --> 00:05:59,750
+Pour chaque compteur, comparez la date
+de chaque relevé avec celle du précédent,
+
+119
+00:05:59,790 --> 00:06:03,680
+à l'aide d'une fonction de fenêtrage,
+et listez les trous de plus de trente
+
+120
+00:06:03,720 --> 00:06:04,820
+jours.
+
+121
+00:06:05,060 --> 00:06:09,260
+Triez ensuite par station, car les trous
+se regroupent généralement là où une
+
+122
+00:06:09,300 --> 00:06:11,700
+seule passerelle dessert tout un site.
+
+123
+00:06:11,740 --> 00:06:16,560
+Cela fonctionne de la même manière
+sur DB2, ORACLE et SQL SERVER,
+
+124
+00:06:16,600 --> 00:06:19,220
+à l'exception de la différence de date.
+
+125
+00:06:19,260 --> 00:06:21,560
+Et attention au problème inverse.
+
+126
+00:06:21,760 --> 00:06:25,390
+Certaines pompes affichent
+quatre mille relevés par an.
+
+127
+00:06:25,430 --> 00:06:29,310
+Cela semble parfait, jusqu'à ce que
+vous remarquiez que deux interfaces
+
+128
+00:06:29,350 --> 00:06:33,120
+distinctes écrivent sur le même compteur,
+l'une envoyant des incréments et
+
+129
+00:06:33,160 --> 00:06:35,070
+l'autre le total cumulé.
+
+130
+00:06:35,570 --> 00:06:39,440
+Convenez d'une source par
+compteur, et désactivez l'autre.
+
+131
+00:06:39,840 --> 00:06:42,230
+Passons à l'historique des réparations.
+
+132
+00:06:42,710 --> 00:06:46,710
+Prenez trois ans de travaux de
+dépannage terminés sur les pompes.
+
+133
+00:06:46,950 --> 00:06:49,670
+Quelle proportion possède
+une classe de défaillance,
+
+134
+00:06:49,710 --> 00:06:53,660
+un problème, une cause et un
+remède, les quatre à la fois ?
+
+135
+00:06:53,700 --> 00:06:57,410
+Vérifiez ensuite combien d'entre eux
+utilisent un code de problème comme autre
+
+136
+00:06:57,450 --> 00:06:58,580
+ou inconnu.
+
+137
+00:06:58,620 --> 00:07:01,600
+Ceux-là semblent complets
+mais ne disent rien.
+
+138
+00:07:01,640 --> 00:07:06,380
+Chez Demo Water, environ un enregistrement
+entièrement codé sur six utilisait un
+
+139
+00:07:06,420 --> 00:07:07,640
+code générique.
+
+140
+00:07:07,680 --> 00:07:10,800
+Retirez-les et le chiffre réel chute.
+
+141
+00:07:10,840 --> 00:07:12,240
+Puis la hiérarchie.
+
+142
+00:07:12,560 --> 00:07:16,660
+La table location ancestor vous permet
+de lister chaque pompe qui n'a aucune
+
+143
+00:07:16,700 --> 00:07:19,600
+station à quelque niveau que
+ce soit au-dessus d'elle.
+
+144
+00:07:19,640 --> 00:07:23,490
+Dans la plupart des installations, il
+s'agit de pompes créées à la hâte lors
+
+145
+00:07:23,530 --> 00:07:28,130
+d'un projet, laissées dans un emplacement
+de premier niveau et jamais déplacées.
+
+146
+00:07:28,190 --> 00:07:31,620
+Les tables d'ancêtres contiennent
+chaque parent de chaque emplacement,
+
+147
+00:07:31,660 --> 00:07:35,680
+ce qui ne nécessite donc pas de SQL
+récursif et fonctionne de la même manière
+
+148
+00:07:35,720 --> 00:07:37,540
+sur les trois bases de données.
+
+149
+00:07:37,960 --> 00:07:42,630
+Chez Demo Water, quatre-vingt-sept
+pompes n'avaient aucune station au-dessus
+
+150
+00:07:42,670 --> 00:07:43,410
+d'elles.
+
+151
+00:07:43,450 --> 00:07:46,990
+Condition Insight ne peut pas comparer
+la pompe en service et la pompe de
+
+152
+00:07:47,030 --> 00:07:50,270
+secours s'il ne peut pas dire
+qu'ils partagent une station.
+
+153
+00:07:50,760 --> 00:07:54,630
+Deux entrées de la liste d'IBM n'existent
+généralement pas sous une forme
+
+154
+00:07:54,670 --> 00:07:57,030
+utilisable sur la sept point six.
+
+155
+00:07:57,070 --> 00:08:00,970
+Les inspections et les études
+de modes de défaillance.
+
+156
+00:08:01,050 --> 00:08:04,760
+Pour les inspections, lisez deux cents
+journaux de travail de pompes et trouvez
+
+157
+00:08:04,800 --> 00:08:07,220
+les contrôles dont les
+gens parlent réellement.
+
+158
+00:08:07,260 --> 00:08:11,400
+Chez Demo Water, dix contrôles
+couvraient la majeure partie du texte :
+
+159
+00:08:11,440 --> 00:08:16,310
+fuites de garniture, bruit de roulement,
+vibration ressentie à la main,
+
+160
+00:08:16,350 --> 00:08:19,180
+température du presse-étoupe, etc.
+
+161
+00:08:19,220 --> 00:08:22,600
+Transformez chacune d'elles en une
+question avec une réponse fixe,
+
+162
+00:08:22,640 --> 00:08:25,740
+comme aucune, goutte à
+goutte ou filet continu.
+
+163
+00:08:25,780 --> 00:08:29,240
+Puis reconstruisez-les sous forme de
+formulaires d'inspection dans le nouveau
+
+164
+00:08:29,280 --> 00:08:33,520
+système, afin que chaque résultat soit
+une valeur qu'un modèle peut comparer,
+
+165
+00:08:33,560 --> 00:08:35,930
+et non une phrase qu'il doit deviner.
+
+166
+00:08:35,970 --> 00:08:38,360
+Une valeur, pas une phrase.
+
+167
+00:08:38,600 --> 00:08:40,330
+Tout le changement est là.
+
+168
+00:08:40,370 --> 00:08:44,440
+Pour les études de modes de défaillance,
+listez chaque tableur existant,
+
+169
+00:08:44,480 --> 00:08:48,580
+son propriétaire, et mappez ses colonnes
+sur les champs de stratégie que vous
+
+170
+00:08:48,620 --> 00:08:50,810
+utiliserez après la mise à niveau.
+
+171
+00:08:50,850 --> 00:08:53,230
+Ne chargez rien pour l'instant.
+
+172
+00:08:53,270 --> 00:08:57,450
+Sachez simplement ce que vous avez, afin
+que le travail de stratégie après le
+
+173
+00:08:57,490 --> 00:08:59,910
+Go-Live parte des connaissances
+de vos ingénieurs,
+
+174
+00:08:59,950 --> 00:09:02,030
+et non d'une page blanche.
+
+175
+00:09:02,530 --> 00:09:05,760
+Les chiffres ne sont utiles que
+s'ils mènent à une décision.
+
+176
+00:09:05,800 --> 00:09:08,270
+L'équipe construit donc
+une grille de préparation,
+
+177
+00:09:08,310 --> 00:09:11,970
+et fixe les coefficients et les seuils
+de réussite avant même qu'un seul
+
+178
+00:09:12,010 --> 00:09:14,040
+résultat ne soit sur la table.
+
+179
+00:09:14,080 --> 00:09:17,690
+Les compteurs continus à jour et la
+déclaration complète des défaillances
+
+180
+00:09:17,730 --> 00:09:19,710
+comptent pour un quart chacun.
+
+181
+00:09:19,750 --> 00:09:23,910
+Les relevés de jauges et la hiérarchie
+pour quinze pour cent chacun.
+
+182
+00:09:23,950 --> 00:09:27,920
+Les unités et les inspections
+structurées pour dix chacun.
+
+183
+00:09:27,960 --> 00:09:32,280
+Demo North finit en orange au global, et
+deux de ses cases racontent l'histoire
+
+184
+00:09:32,320 --> 00:09:32,820
+:
+
+185
+00:09:32,450 --> 00:09:35,380
+quatre-vingt-un pour cent des
+pompes avec un compteur à jour,
+
+186
+00:09:35,420 --> 00:09:37,920
+et des relevés de jauges réguliers.
+
+187
+00:09:38,280 --> 00:09:41,720
+Mais seulement quarante-neuf pour cent
+de ses réparations sont entièrement
+
+188
+00:09:41,760 --> 00:09:42,660
+codées.
+
+189
+00:09:42,700 --> 00:09:45,770
+Demo South affiche du rouge
+dans quatre des six colonnes,
+
+190
+00:09:45,810 --> 00:09:48,070
+avec trente-huit pour cent
+et vingt et un pour cent.
+
+191
+00:09:48,110 --> 00:09:50,240
+Demo East se situe entre les deux.
+
+192
+00:09:50,280 --> 00:09:54,960
+Une moyenne sur l'ensemble de l'entreprise
+aurait masqué ces trois histoires.
+
+193
+00:09:55,020 --> 00:09:59,040
+Est-ce que cette grille
+d'évaluation est fournie par IBM ?
+
+194
+00:09:59,080 --> 00:10:02,890
+Non, c'est une méthode que nous
+utilisons, et vous pouvez modifier les
+
+195
+00:10:02,930 --> 00:10:04,030
+coefficients.
+
+196
+00:10:04,350 --> 00:10:08,650
+La règle d'or est de les fixer d'abord,
+pour que personne ne puisse changer les
+
+197
+00:10:08,690 --> 00:10:11,230
+règles du jeu une fois
+les scores affichés.
+
+198
+00:10:11,270 --> 00:10:14,170
+Après cela, plus personne ne discute.
+
+199
+00:10:14,490 --> 00:10:18,610
+Demo North accueille le pilote, et
+Demo South rejoint la deuxième vague,
+
+200
+00:10:18,650 --> 00:10:21,710
+une fois que ses compteurs
+seront lus correctement.
+
+201
+00:10:21,750 --> 00:10:24,350
+Et l'équipe ne nettoie pas chaque pompe.
+
+202
+00:10:24,470 --> 00:10:27,690
+Elle classe par criticité et
+nettoie les deux premiers niveaux :
+
+203
+00:10:27,730 --> 00:10:29,560
+huit cent soixante pompes.
+
+204
+00:10:29,600 --> 00:10:31,930
+Huit cent soixante, c'est un projet.
+
+205
+00:10:31,970 --> 00:10:35,680
+Quarante mille actifs, c'est une carrière.
+
+206
+00:10:36,270 --> 00:10:40,330
+Le nettoyage est délibérément classique,
+et passe par les propres applications
+
+207
+00:10:40,370 --> 00:10:41,630
+de Maximo.
+
+208
+00:10:41,670 --> 00:10:44,430
+Jamais de mises à jour
+directes en base de données.
+
+209
+00:10:44,470 --> 00:10:48,810
+Elles contournent les règles métier,
+ne laissent aucune piste d'audit et ne
+
+210
+00:10:48,850 --> 00:10:52,060
+changent pas les habitudes qui ont
+créé les mauvais enregistrements.
+
+211
+00:10:52,320 --> 00:10:54,720
+Désactivez les compteurs en double.
+
+212
+00:10:54,760 --> 00:10:58,660
+Convenez d'une fréquence de
+lecture minimale par criticité.
+
+213
+00:10:59,160 --> 00:11:01,600
+Une seule unité par grandeur.
+
+214
+00:11:01,650 --> 00:11:04,320
+Une hiérarchie des défaillances
+de pompes plus courte,
+
+215
+00:11:04,360 --> 00:11:08,820
+avec un rappel de dix minutes pour les
+superviseurs qui clôturent le travail.
+
+216
+00:11:08,860 --> 00:11:12,490
+Les dix contrôles en texte libre les
+plus courants reconstruits sous forme de
+
+217
+00:11:12,530 --> 00:11:16,040
+formulaires d'inspection
+structurés pour le nouveau système.
+
+218
+00:11:16,340 --> 00:11:19,190
+Et les pompes déplacées
+vers la bonne station.
+
+219
+00:11:19,230 --> 00:11:23,540
+Une fois la mise à niveau en service,
+l'équipe pilote répète ses cinq questions
+
+220
+00:11:23,580 --> 00:11:27,680
+chaque semaine, et enregistre ce que
+l'ingénieur a fait de chaque recommandation
+
+221
+00:11:27,720 --> 00:11:28,220
+:
+
+222
+00:11:27,890 --> 00:11:31,490
+l'a acceptée, modifiée
+ou rejetée, et pourquoi.
+
+223
+00:11:31,530 --> 00:11:34,680
+Mesurez l'acceptation, pas l'utilisation.
+
+224
+00:11:35,130 --> 00:11:39,530
+Une recommandation rejetée avec un
+motif, comme un compteur pas à jour,
+
+225
+00:11:39,570 --> 00:11:42,510
+pointe directement vers le travail
+sur les données que vous devez encore
+
+226
+00:11:42,550 --> 00:11:43,650
+effectuer.
+
+227
+00:11:43,700 --> 00:11:47,970
+Dans notre exemple de résultat, la
+proportion de pompes critiques avec un relevé
+
+228
+00:11:48,010 --> 00:11:51,380
+d'heures de fonctionnement à jour grimpe
+de quatre-vingt-un à quatre-vingt-seize
+
+229
+00:11:51,420 --> 00:11:52,280
+pour cent.
+
+230
+00:11:52,320 --> 00:11:55,300
+Les travaux correctifs entièrement
+codés passent de quarante-neuf à
+
+231
+00:11:55,340 --> 00:11:57,020
+quatre-vingt-trois pour cent.
+
+232
+00:11:57,060 --> 00:12:00,940
+Et chaque pompe pilote a enfin
+une station au-dessus d'elle.
+
+233
+00:12:01,260 --> 00:12:04,880
+Tout cela tient en une semaine,
+et rien ne touche la production.
+
+234
+00:12:04,920 --> 00:12:07,110
+Voici le déroulement de la semaine.
+
+235
+00:12:07,150 --> 00:12:10,630
+Lundi, convenez des cinq
+questions et fixez le périmètre,
+
+236
+00:12:10,670 --> 00:12:14,650
+puis envoyez la requête du périmètre
+à tous ceux qui liront les résultats,
+
+237
+00:12:14,690 --> 00:12:18,310
+afin que personne ne conteste plus
+tard les pompes comptabilisées.
+
+238
+00:12:18,470 --> 00:12:21,650
+Mardi, profilez les deux
+chemins de compteurs.
+
+239
+00:12:21,690 --> 00:12:25,020
+Mercredi, trous, densité et unités.
+
+240
+00:12:25,060 --> 00:12:28,200
+Jeudi, codes de défaillance et hiérarchie.
+
+241
+00:12:28,240 --> 00:12:32,480
+Vendredi, la grille d'évaluation et un
+site pilote sur lequel tout le monde
+
+242
+00:12:32,520 --> 00:12:34,520
+s'est mis d'accord avant le déjeuner.
+
+243
+00:12:34,560 --> 00:12:37,730
+Un analyste et une réplique
+pour les rapports suffisent.
+
+244
+00:12:37,770 --> 00:12:40,620
+Le plus coûteux, ce ne
+sont pas les requêtes.
+
+245
+00:12:40,660 --> 00:12:44,870
+C'est la réunion où un responsable de
+site voit une ligne rouge pour la première
+
+246
+00:12:44,910 --> 00:12:45,720
+fois.
+
+247
+00:12:45,760 --> 00:12:49,270
+Réservez donc cette réunion
+tôt, et apportez la requête,
+
+248
+00:12:49,310 --> 00:12:51,010
+pas seulement la couleur.
+
+249
+00:12:51,050 --> 00:12:53,810
+Un responsable peut contester une couleur.
+
+250
+00:12:53,970 --> 00:12:57,470
+Il est beaucoup plus difficile de
+contester une liste de quatre-vingt-sept
+
+251
+00:12:57,510 --> 00:12:59,050
+pompes nommées.
+
+252
+00:12:59,380 --> 00:13:01,450
+Cinq habitudes à garder.
+
+253
+00:13:01,950 --> 00:13:05,590
+Vérifiez les deux tables de compteurs
+avant de déclarer qu'un site n'a pas de
+
+254
+00:13:05,630 --> 00:13:06,690
+données.
+
+255
+00:13:06,730 --> 00:13:09,490
+Un seul périmètre pour chaque requête.
+
+256
+00:13:09,530 --> 00:13:12,800
+Cherchez les trous dans le flux, pas
+seulement les derniers relevés trop
+
+257
+00:13:12,840 --> 00:13:13,940
+anciens.
+
+258
+00:13:14,160 --> 00:13:17,340
+Convenez des coefficients
+avant de voir les résultats.
+
+259
+00:13:17,380 --> 00:13:22,160
+Et corrigez via le processus, jamais
+par des scripts sur la base de données.
+
+260
+00:13:22,200 --> 00:13:25,850
+La mise à niveau transférera vos
+données exactement telles qu'elles sont,
+
+261
+00:13:25,890 --> 00:13:29,530
+le meilleur moment pour les corriger
+est donc avant le transfert.
+
+262
+00:13:29,600 --> 00:13:33,710
+Ensuite, ces études de modes de
+défaillance sur tableur trouvent enfin une
+
+263
+00:13:33,750 --> 00:13:34,670
+place.
+
+264
+00:13:34,710 --> 00:13:37,270
+Reliability Strategies
+dans la neuf point deux :
+
+265
+00:13:37,310 --> 00:13:39,830
+une pompe avec cent dix-neuf
+modes de défaillance,
+
+266
+00:13:39,870 --> 00:13:42,610
+et comment décider des
+quatre qui comptent.
+
+267
+00:13:42,650 --> 00:13:46,820
+Les huit requêtes, avec les variantes
+de date pour chaque base de données,
+
+268
+00:13:46,860 --> 00:13:49,760
+sont dans le guide sur
+le site web de SCAITECHS.
+
+269
+00:13:49,980 --> 00:13:51,780
+Merci d'avoir regardé.
+
+270
+00:13:52,040 --> 00:13:55,920
+Validez toujours avec la documentation
+d'IBM pour votre version,
+
+271
+00:13:55,960 --> 00:13:59,700
+et testez chaque requête
+sur une copie d'abord.
