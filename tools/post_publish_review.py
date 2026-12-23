@@ -44,7 +44,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import house_checks as hc  # noqa: E402
 
-VERSION = "post_publish_review v1.1"
+VERSION = "post_publish_review v1.2"
 API = "https://generativelanguage.googleapis.com/v1beta"
 MAX_ATTEMPTS = 2
 YT_AUTO_UNLIST = False   # Flavio, 22 Dec 2026: this review never changes a video's visibility by itself
@@ -62,6 +62,8 @@ MAX_TAKEDOWNS = int(os.environ.get("REVIEW_MAX_TAKEDOWNS", "3"))
 MAX_WAIT = int(os.environ.get("REVIEW_MAX_WAIT", "90"))
 RUN_MINUTES = float(os.environ.get("REVIEW_RUN_MINUTES", "40"))
 STARTED = time.time()
+# the checks without AI cover every item in every run; the AI passes get their own share of the time and stop after two failures in a row
+AI_MINUTES = float(os.environ.get("REVIEW_AI_MINUTES", "20"))
 MAX_LIVE_EDITS = int(os.environ.get("REVIEW_MAX_EDITS", "10"))     # text edits to live items per run (blast radius)
 # legacy = first published, and not updated, on/after this time; legacy items are reviewed and logged only (default, no
 # repository variable needed). Only a HIGH privacy/confidentiality finding takes a legacy item offline (needs-human).
@@ -427,7 +429,7 @@ class Gemma:
 
     def _call(self, model, prompt):
         import requests
-        if time.time() - STARTED > RUN_MINUTES * 60 or model in self.spent:
+        if time.time() - STARTED > AI_MINUTES * 60 or model in self.spent:
             raise RuntimeError(f"{model}: time or free allowance used up for this run")
         # Gemma free tier: about 15,000 input tokens a minute; pace calls by size (4 characters ~ 1 token)
         need = 60.0 * (len(prompt) / 4) / 14000
@@ -435,8 +437,8 @@ class Gemma:
         if wait > 0:
             time.sleep(wait)
         body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.1}}
-        for attempt in range(4):
-            r = requests.post(f"{API}/models/{model}:generateContent", json=body, headers={"x-goog-api-key": self.key}, timeout=(20, 180))
+        for attempt in range(2):
+            r = requests.post(f"{API}/models/{model}:generateContent", json=body, headers={"x-goog-api-key": self.key}, timeout=(20, 120))
             self._last = time.time()
             if r.status_code in (429, 500, 502, 503, 504):
                 ra = str(r.headers.get("Retry-After") or "")
@@ -867,7 +869,10 @@ def main():
         log_rows.append(row)
 
     # least recently reviewed first, so that a run cut short by the time limit never leaves the same items out twice
-    items = sorted(items, key=lambda i: str(state["items"].get(i["key"], {}).get("reviewed_at") or state["items"].get(i["key"], {}).get("updated_at") or ""))
+    # (items whose AI review was tried longest ago come first, because only the first ones get an AI pass)
+    seen = lambda i, k: str(state["items"].get(i["key"], {}).get(k) or "")
+    items = sorted(items, key=lambda i: (seen(i, "ai_try_at"), seen(i, "reviewed_at") or seen(i, "updated_at")))
+    ai_fails = 0
     for item in items:
         if time.time() - STARTED > RUN_MINUTES * 60:
             summary["left_for_next_run"] = len(items) - items.index(item)
@@ -881,16 +886,22 @@ def main():
         chash = sha(json.dumps(surf, sort_keys=True))
         stale = (not st.get("last_ai_at")) or (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(st["last_ai_at"].replace("Z", "+00:00"))).days >= AI_STALE_DAYS
         changed = st.get("content_hash") != chash
+        ai_changed = st.get("ai_hash", st.get("content_hash")) != chash   # text not yet seen by the AI, also when an earlier run had no time for it
         if st.get("status") == "needs-human" and not changed and not a.report_only:
             log(item, "skip", "needs-human, unchanged"); continue
-        ai_due = bool(ai) and (a.force_ai or changed or stale or st.get("status") in ("offline-fixing",)) and ai_items < a.max_ai_items
+        ai_due = bool(ai) and (a.force_ai or ai_changed or stale or st.get("status") in ("offline-fixing",)) and ai_items < a.max_ai_items and ai_fails < 2 and time.time() - STARTED < AI_MINUTES * 60
         if ai_due:
             ai_items += 1
+            st["ai_try_at"] = now()
+        elif "ai_hash" not in st:
+            st["ai_hash"] = st.get("content_hash", "")   # what the AI saw last, before this run changes content_hash
         st["status"] = "reviewing"
         st["reviewed_at"] = now()
         det, tstats, ai_info, agreed = review_once(item, surf, deny, ai, ai_due)
         if ai_info.get("ran"):
-            st["last_ai_at"] = now()
+            st["last_ai_at"] = now(); st["ai_hash"] = chash; ai_fails = 0
+        elif ai_due:
+            ai_fails += 1; st.setdefault("ai_hash", "")
         acts, takedown, verify, priv = classify(item, det, agreed)
         counts = {}
         for x in acts:
@@ -1073,6 +1084,7 @@ def main():
              {"schema": "scaitechs.postpub_review/1", "version": VERSION, "item": item["key"], "name": item["name"], "reviewed_at": now(),
               "status": st["status"], "transcript": tstats, "ai": ai_info,
               "findings": [{k: v for k, v in x.items() if not k.startswith("_")} for x in acts]})
+    summary["ai_items_tried"] = ai_items; summary["ai_not_answered"] = ai_fails
     summary["ai_calls"] = ai.calls if ai else 0
     state["updated_at"] = now()
     state["last_run"] = {"mode": a.mode, "live": a.live, "apply": a.apply, "summary": summary,
