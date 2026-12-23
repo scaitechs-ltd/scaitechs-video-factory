@@ -16,7 +16,7 @@ R={
  'The AI answers in seconds, and nobody is interrupted. That is a real gain.',
  'But a colleague may know the history of your system. Two people learn, and you have a short talk.',
  'In an invented example, one developer solved an import error with AI, and told nobody. The next day, a second developer lost three hours on the same error.',
- 'The research is mixed. In one study, frequent AI use was linked to loneliness, but that is not proof of a cause.',
+ 'The research is mixed. In a 2023 paper, frequent AI use was linked to loneliness, but that is not proof of a cause.',
  'So use both. Ask the tool, check the answer, then talk to a person.',
  'This week, take one AI answer to a colleague, and ask: what did I miss?',
  END+' The article, with places to find help, is on the SCAITECHS website.'],

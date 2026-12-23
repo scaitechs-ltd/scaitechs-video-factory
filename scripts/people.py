@@ -9,7 +9,7 @@ def save(key,title,nxt,*sc,say=()):
     sc[0].pop('lead')
     json.dump(dict(title=title,theme='people',series=True,next=nxt,tag='Read the article',cta='Free to read on',by='SCAITECHS LTD',role='People First in IT: The Impact of AI',note='General information only',
       disc='General information only, not professional advice. Examples are invented unless a source is named. SCAITECHS LTD accepts no responsibility for errors in, or reliance on, this content.',
-      scenes=[*sc,{'type':'end','say':list(say),'dur':6,'hold':1.2}]),open(f'{H}/boards/{key}_reel.json','w'),ensure_ascii=False,indent=1)
+      scenes=[*sc,{'type':'end','say':list(say),'dur':6,'hold':.7}]),open(f'{H}/boards/{key}_reel.json','w'),ensure_ascii=False,indent=1)
 if 1:
  INV='Invented example'
  save('L01','200 messages','Always Connected, Often Alone: What Modern IT Tools Changed at Work',
