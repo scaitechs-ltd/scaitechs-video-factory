@@ -52,7 +52,18 @@ jobs:
         if: steps.p.outputs.items != ''
         env: { AZ_LOGIN: success }
         run: python3 tools/publish_long_v5.py web /tmp/films
+      - name: Record what is on the website (before YouTube, which must never hold the website back)
+        if: steps.p.outputs.items != ''
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add uploads status/listen_check.json status/pipeline.json reviews episodes
+          git diff --cached --quiet && exit 0
+          git commit -qm "Long videos v5 on the website [upload]"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*6)); done
+          echo "::error::records not pushed"; exit 1
       - name: YouTube
+        timeout-minutes: 60
+        continue-on-error: true   # the website is the master; YouTube follows and is finished by the next run
         if: steps.p.outputs.items != ''
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
