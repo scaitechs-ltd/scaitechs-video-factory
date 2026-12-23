@@ -24,7 +24,7 @@ jobs:
       - run: |
           sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null
           python3 -m venv v && v/bin/pip -q install playwright==1.63.0 imageio-ffmpeg==0.6.0 requests numpy opencv-python-headless
-      - env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", ITEM: "${{ toJSON(matrix.item) }}", CONTENT: ../f }
+      - env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", ITEM: "${{ toJSON(matrix.item) }}", CONTENT: ../f, GEMINI_MODEL: "gemini-flash-latest,gemini-3-flash-preview,gemini-3.1-flash-lite-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-flash-lite-latest" }
         run: |
           cd kit; k=$(jq -r .key <<<"$ITEM"); r=$(jq -r .run <<<"$ITEM"); a=$(jq -r .artifact <<<"$ITEM"); mkdir -p timed audio reviews ../f/episodes/$k/v4; cp articles/$k.md ../f/episodes/$k/v4/article.md
           v=$(python3 -c "import json;print(json.load(open('voice_runs.json'))['$k'])")
