@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.3, 23 Dec 2026). Author: Flavio Negri.
+"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.4, 23 Dec 2026). Author: Flavio Negri.
 
 Run by .github/workflows/live_status.yml after tools/live_status.py. Writes board.csv, published on the branch
 "live-status" and loaded by the Video Master Plan sheet (tab "12 LIVE BOARD"). Read-only: it never narrates, renders,
@@ -91,10 +91,10 @@ def own_codes(key):
 
 
 def extra_name(key):
-    """Published name of an extra: trap_03 -> TRAP_R03_60s, ada_r01 -> ADA_R01_60s, ada_s01 -> ADA_S01."""
+    """Published name of an extra: trap_03 -> TRAP_R03_60s, ada_r01 -> ADA_R01_60s, ada_s01 -> ADA_R01 (the short goes under the name of its reel)."""
     fam, kind, n = EXTRA.fullmatch(key).groups()
     kind = (kind or "r").upper()
-    return f"{fam.upper()}_{kind}{n}" + ("_60s" if kind == "R" else "")
+    return f"{fam.upper()}_R{n}" + ("_60s" if kind == "R" else "")
 
 
 def show_many(name, paths):
@@ -251,7 +251,7 @@ def history(now, vals, times):
     if len(keep) > 1 and (at(keep[-1]) - at(keep[-2])).total_seconds() < 1500:
         keep.pop()   # the newest point is always the present; it stays once it is about half an hour after the point before it
     for r in keep:
-        r.update({c: max(int(r.get(c) or 0), sum(bool(t) and t <= r["Label"] for t in ts)) for c, ts in times.items()})   # a later upload of the same version hides its first time, so the figure noted then stays when it is higher
+        r.update({c: max(0 if c == "F" else int(r.get(c) or 0), sum(bool(t) and t <= r["Label"] for t in ts)) for c, ts in times.items()})   # a later upload of the same version hides its first time, so the figure noted then stays when it is higher (not for F, noted wrongly before version 1.4: planned clips in, Ada shorts out)
     return [{c: r.get(c, "") for c in COLS} for r in keep] + [{"Kind": "HIST", "Label": now, **dict(zip("ABCDEF", vals))}]
 
 
@@ -261,6 +261,8 @@ def main(out_dir):
     content, films, shorts = branch("content-v4"), branch("long-videos-v5"), branch("shorts-render")
     tr = branch("i18n-results", needed=False) or set()
     ada = branch("ada-reels", needed=False) or set()
+    ready_tr = branch("scripts-it-es-fr-new-films", needed=False) or set()   # reviewed language scripts not yet copied to i18n-results
+    ready_sb = branch("storyboards-140-168", needed=False) or set()          # reviewed storyboards nw_140 to nw_187, some of them waiting for the voice
     ai = branch("ai-series-reels", needed=False)
     branch("i18n-v1", needed=False)
     try:
@@ -283,7 +285,7 @@ def main(out_dir):
 
     def translated(k, l):
         """Every paragraph has the language and at least one review was done (Spanish and French share one file)."""
-        if f"texts_{l}/{k}.json" in tr:
+        if f"texts_{l}/{k}.json" in tr or f"texts_{l}/{k}.json" in ready_tr:
             return True
         if f"texts/{k}.json" not in tr:
             return False
@@ -310,12 +312,18 @@ def main(out_dir):
     live, film = {base(n) for n in reels if new_version(n)}, {base(n) for n in web if new_version(n)}
     on_yt = {n for n, r in yt.items() if new_version(n) and r.get("privacy_now") == "public"}
 
+    try:   # clips already in the storage that the website shows only from their planned day
+        day_of = {base(x): r["not_before"] for x, r in json.load(open(os.path.join(ROOT, "uploads", "nw_clips_details.json"), encoding="utf-8")).items() if isinstance(r, dict) and r.get("not_before")}
+    except (OSError, ValueError, AttributeError):
+        day_of = {}
+        PROBLEMS.append("planned days of the clips not readable")
+
     def first(records, names_of, topics=None):
         """When each published topic first had a new version online."""
         when = {}
         for x, r in records.items():
             if new_version(x) and r.get("at"):
-                when[base(x)] = min(r["at"], when.get(base(x), "9"))
+                when[base(x)] = min(max(r["at"], day_of.get(base(x), "")), when.get(base(x), "9"))
         return [min(t) for k in (keys if topics is None else topics) if (t := [when[x] for x in names_of(k) if x in when])]
 
     rows, topic = [], []
@@ -324,7 +332,7 @@ def main(out_dir):
         head = show("content-v4", f"episodes/{k}/v4/narration.md")[:900]
         who = re.search(r"Presenter:\W*(Ada|Mark|Mei)\b", head)
         name = titles.get(k) or re.sub(r"\W*narration.*$", "", head.split("\n")[0].lstrip("# "), flags=re.I)
-        v = [f"v4-audio-{k}" in arts, f"longform/ep/{k}/sb.json" in (films or ()), f"picture-{k}" in arts, f"film-{k}" in arts,
+        v = [f"v4-audio-{k}" in arts, f"longform/ep/{k}/sb.json" in (films or ()) or f"longform/ep/{k}/sb.json" in ready_sb, f"picture-{k}" in arts, f"film-{k}" in arts,
              bool(c & film), verdict(k, "short"), bool(c & live), verdict(k, "reel"), bool({x + "_60s" for x in c} & live)]
         v[3] = v[3] or v[4]; v[2] = v[2] or v[3]; v[0] = v[0] or v[2];   # files expire after 30 days, later steps prove earlier ones
         v[5] = v[5] or v[6]; v[7] = v[7] or v[8]
@@ -333,6 +341,7 @@ def main(out_dir):
     n = {s: sum(t["ABCDEFGHI"[i]] for t in topic) for i, s in enumerate(STEPS)}
     T = len(topic)
     plan_t = target.get("topics") or {}   # articles that must still get a film, a short and a reel count in the totals before their scripts exist
+    early = {m.group(1) for p in ready_sb if (m := re.fullmatch(r"longform/ep/(nw_\d+)/sb\.json", p))} - set(keys)   # storyboard ready before the voice: not a topic of the table yet
     TF, TC = max(T, plan_t.get("films", 0)), max(T, plan_t.get("clips", 0))
 
     def gauge(key, label, group, done, total, note):
@@ -344,7 +353,7 @@ def main(out_dir):
         gauge(f"art_{lang}", label, "articles", None if art is None else len(art[lang]), all_articles,
               "Articles, guides and tips in the new look on scaitechs.com, read from the website itself. Pages showing 'being updated' are not counted.")
     gauge("voice", "Voice recorded", "films", n["voice"], TF, "Topics with a version 4 recording kept by the factory.")
-    gauge("storyboard", "Storyboard ready", "films", n["storyboard"], TF, "Topics with a storyboard in the approved look.")
+    gauge("storyboard", "Storyboard ready", "films", n["storyboard"] + len(early), TF, "Topics with a storyboard in the approved look, including those that still wait for their recording.")
     gauge("picture", "Pictures drawn", "films", n["picture"], TF, "Topics whose moving pictures have been drawn at least once; a corrected sentence can require drawing again.")
     gauge("finished", "Finished and reviewed", "films", n["finished"], TF, "Films with sound and captions that have been through both reviews, including any sent back for correction.")
     gauge("film_ok", "Films passed review", "films", sum(bool(codes(k) & (green | film)) for k in keys), TF, "Films published or released for publishing: checks without AI, listening check and Gemini review passed, with no serious remark and every medium remark checked.")
@@ -353,14 +362,14 @@ def main(out_dir):
     made = {kind: sum(f"kit/srt/{k}_{kind}.srt" in (shorts or ()) or bool(passed[k][kind]) for k in keys) for kind in ("short", "reel")}
     gauge("short_made", "Shorts assembled", "shorts", made["short"], TC, "Shorts drawn and put together with sound and captions.")
     gauge("reel_made", "Reels assembled", "shorts", made["reel"], TC, "Reels drawn and put together with sound and captions.")
-    boards = sum(f"kit/boards/{k}_{kind}.json" in (shorts or ()) for k in keys for kind in ("short", "reel"))
-    gauge("clip_sb", "Short and reel storyboards", "shorts", boards, TC * 2, "Storyboards of shorts and reels on branch shorts-render, one of each per topic.")
+    boards = sum(f"kit/boards/{k}_{kind}.json" in (shorts or ()) or f"kit/boards/{k}_{kind}.json" in ready_sb for k in [*keys, *early] for kind in ("short", "reel"))
+    gauge("clip_sb", "Short and reel storyboards", "shorts", boards, TC * 2, "Storyboards of shorts and reels, one of each per topic, including those that still wait for their recording.")
     gauge("short_ok", "Shorts passed review", "shorts", n["short_ok"], TC, "Shorts (2 to 3 minutes) with a GREEN result from the AI review.")
     gauge("short_live", "Shorts published", "shorts", n["short_live"], TC, "New shorts in the website's video storage.")
     gauge("reel_ok", "Reels passed review", "shorts", n["reel_ok"], TC, "Reels (40 to 60 seconds) with a GREEN result from the AI review.")
     gauge("reel_live", "Reels published", "shorts", n["reel_live"], TC, "New reels in the website's video storage.")
-    xlive = {k for k in extras if extra_name(k) in live}
-    gauge("extra_live", "Extra reels and shorts", "shorts", len(xlive), len(extras), "Migration Traps reels and Ada's strategy reels and shorts, without a long film, in the website's video storage.")
+    xlive = {k for k in extras if extra_name(k) in live and day_of.get(extra_name(k), "") <= now[:10]}
+    gauge("extra_live", "Extra reels and shorts", "shorts", len(xlive), len(extras), f"Migration Traps reels and Ada's strategy reels and shorts, without a long film, on the website. {sum(extra_name(k) in live for k in extras) - len(xlive)} more are ready and appear on their planned day.")
     # New series "AI at Work" and "People First in IT" (23 December 2026): lists and totals are in status/board_targets.json.
     plan = target.get("ai_series") or {}
     if plan:
@@ -414,7 +423,7 @@ def main(out_dir):
     gauge("held", "Films held for a correction", "attention", None if held is None else len(held) - clips, T, "Items in status/content_holds.json whose film is off the site.")
     gauge("held_clips", "Short and reel held for a correction", "attention", clips, T, "Items in status/content_holds.json whose corrected film is live while the short and the reel stay hidden.")
     ev = [(r.get("at", ""), "Film", x, r.get("url", "")) for x, r in web.items() if new_version(x)]
-    ev += [(r.get("at", ""), "Reel" if "_60s_" in x else "Short", x, r.get("url", "")) for x, r in reels.items() if new_version(x)]
+    ev += [(r.get("at", ""), "Reel" if "_60s_" in x else "Short", x, r.get("url", "")) for x, r in reels.items() if new_version(x) and day_of.get(base(x), "") <= now[:10]]
     ev += [(r.get("uploaded_at", ""), "YouTube", r.get("title") or x, r.get("url", "")) for x, r in yt.items() if r.get("privacy_now") == "public"]
     ev = sorted((e for e in ev if e[0] >= SINCE), reverse=True)[:40]
     events = [{"Kind": "EVENT", "Label": names.get(base(x), x), "Group": g, "Note": at, "Link": u} for at, g, x, u in ev]
