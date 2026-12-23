@@ -56,6 +56,7 @@ def quiet(x,win=.02):
 def full(key,p):
     """every spoken sentence of a part in order, the second voice included (id None)"""
     import html
+    if key.startswith('nw_') and os.path.exists(f'{kit.H}/script/{key}.txt'): return [(i,kit.words(x)) for i,_,x,_,q in kit.sentences(key) if q==p]
     s=open(glob.glob(f'{kit.EP}/{key}/v4/ssml/*part{p}.ssml')[0],encoding='utf-8').read(); ids=iter([(i,x) for i,_,x,_,q in kit.sentences(key) if q==p]); o=[];n=0
     # same splitting as kit.sentences, plus any text outside <prosody>; spoken forms (alias) are used for the timing
     for v,body in re.findall(r'<voice name="([^"]+)">(.*?)</voice>',s,re.S):

@@ -9,7 +9,31 @@ import sys,os,re,json,glob,html,subprocess,functools,threading,http.server
 H=os.path.dirname(os.path.abspath(__file__)); W=os.path.dirname(H); EP=f'{W}/f/episodes'; AU=f'{W}/a4'
 nz=lambda s:re.sub(r'[^a-z0-9]','',s.lower().replace('’',"'"))
 
+def recorded(key):
+    """{part: whole recorded text}, second voice included, and the set of the second voice's sentences"""
+    P={};C=''
+    for f in glob.glob(f'{EP}/{key}/v4/ssml/*.ssml'):
+        s=open(f,encoding='utf-8').read(); t=lambda x:html.unescape(re.sub(r'<[^>]+>',' ',re.sub(r'<sub alias="[^"]*">(.*?)</sub>',r'\1',x)))
+        P[int(re.search(r'part(\d+)',f)[1])]=t(s); C+=' '.join(t(b) for v,b in re.findall(r'<voice name="([^"]+)">(.*?)</voice>',s,re.S) if 'Thomas' in v)
+    return P,nz(C)
+
 def sentences(key):
+    """The storyboards of the nw_ topics are numbered by script/KEY.txt (questions of the second voice counted, halves of a sentence with a colon apart).
+    Their text must be, part by part, exactly what was recorded."""
+    f=f'{H}/script/{key}.txt'
+    if not key.startswith('nw_') or not os.path.exists(f): return sentences_ssml(key)
+    P,C=recorded(key); out=[]
+    for l in open(f,encoding='utf-8'):
+        if '\t' not in l: continue
+        i,x=l.rstrip('\n').split('\t')[:2]; ch=x.startswith('[challenger] '); x=x.replace('[challenger] ','',1).strip()
+        out.append((i,'CHALLENGER' if ch or nz(x) in C and len(nz(x))>12 else 'PRESENTER',x,x,int(re.match(r'p(\d+)',i)[1])))
+    for p,t in P.items():
+        a=''.join(nz(q[2]) for q in out if q[4]==p)
+        if a!=nz(t):
+            k=next((n for n,(u,v) in enumerate(zip(a,nz(t))) if u!=v),min(len(a),len(nz(t)))); raise Bad(f'{key} part {p}: script and recording differ at "{a[max(0,k-20):k+30]}" / "{nz(t)[max(0,k-20):k+30]}"')
+    return out
+
+def sentences_ssml(key):
     """[(id, speaker, shown text, spoken text, part)] from the SSML that was really recorded"""
     out=[]
     for f in sorted(glob.glob(f'{EP}/{key}/v4/ssml/*.ssml'),key=lambda f:int(re.search(r'part(\d+)',f)[1])):
