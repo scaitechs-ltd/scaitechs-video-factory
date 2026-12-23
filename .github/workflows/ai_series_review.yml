@@ -1,0 +1,26 @@
+name: AI series reels, Gemini review (nothing published)
+on:
+  push:
+    branches: [ai-series-reels]
+    paths: ["review/run.txt"]
+permissions:
+  contents: write
+concurrency:
+  group: ai-series-review
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 review/review.py
+      - if: always()
+        run: |
+          git config user.name "Flavio Negri"
+          git config user.email "info@scaitechs.com"
+          git add review/*.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Review results of the AI series reels"
+          git pull -q --rebase origin ai-series-reels && git push -q origin HEAD:ai-series-reels
