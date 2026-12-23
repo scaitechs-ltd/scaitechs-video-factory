@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1566. Estimated runtime at 150 wpm: 10:26 plus a 20 s end card.
+Spoken words: 1573. Estimated runtime at 150 wpm: 10:29 plus a 20 s end card.
 
 ## Part 1 (122 words, about 0.8 min)
 
@@ -48,11 +48,11 @@ And the sixth is the shared account. Four people, one name, one password.
 
 **ADA:** It can break the contract. And you can no longer say who closed a job, or who approved a cost. If you find one, give everybody a name. Even if you need more licences afterwards. A review that only ever goes down isn't an honest review.
 
-## Part 3 (308 words, about 2.1 min)
+## Part 3 (317 words, about 2.1 min)
 
 ### Ask the system, politely
 
-**ADA:** So where's the second list? If you use Maximo 7.6, it can record every login in a table. But only if somebody has switched that on. If it was off, switch it on now, and wait until you've seen a full busy period. In Maximo Manage, which is part of Maximo Application Suite, IBM says that it's always on, because the licence tracking uses it.
+**ADA:** So where's the second list? If you use Maximo 7.6, it can record every login in a table. But only if somebody has switched that on. If it was off, switch it on now, and wait until you've seen a full busy period. The table doesn't clean itself, so watch its size. In Maximo Manage, which is part of Maximo Application Suite, IBM says that it's always on, because the licence tracking uses it.
 
 The article has two queries. The first tells you what your system records, and since when. Start with that one. The second lists the active users who haven't logged in for ninety days. There's a version for ORACLE, and a small change for DB2 and SQL SERVER.
 
@@ -76,7 +76,7 @@ It's also personal data. You're looking at when people work. So speak to your da
 
 If you have another system, you can do the same with two files. One with the users, and one with the logins. The article has a small script that compares them. It only suggests what to check. A person decides.
 
-## Part 4 (172 words, about 1.1 min)
+## Part 4 (170 words, about 1.1 min)
 
 ### Go and ask
 
@@ -84,7 +84,7 @@ If you have another system, you can do the same with two files. One with the use
 
 **CHALLENGER:** If somebody hasn't logged in for ninety days, just close it. They'll call if they need it.
 
-**ADA:** Yes, they will. At three in the morning, from a flooded basement. Because one of those names is the colleague who covers emergencies. Another works only in the summer. And another one is on long leave, and would like to have a job when she comes back.
+**ADA:** Yes, they will. At three in the morning, from a flooded basement. Because one of those names is the colleague who covers emergencies. Another works only in the summer. And another one is on long leave, and will need her account when she comes back.
 
 So take the list to the team leader, and ask. In our invented organisation, there were ninety dormant users at the start. The team leaders kept twenty-two of them, for good reasons. Sixty-eight could go.
 

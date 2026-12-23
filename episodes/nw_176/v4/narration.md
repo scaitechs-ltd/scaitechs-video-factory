@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1558. Estimated runtime at 150 wpm: 10:23 plus a 20 s end card.
+Spoken words: 1569. Estimated runtime at 150 wpm: 10:28 plus a 20 s end card.
 
 ## Part 1 (162 words, about 1.1 min)
 
@@ -26,7 +26,7 @@ At the start, an AI mistake is often small. Somebody pastes a file into the wron
 
 So let's make it easy to speak early.
 
-## Part 2 (289 words, about 1.9 min)
+## Part 2 (300 words, about 2.0 min)
 
 ### Many people stay quiet
 
@@ -46,9 +46,9 @@ Now, put those together. If the use is hidden, the mistakes can be hidden, too.
 
 **ADA:** Researchers have a name for the thing that was missing in that room. Psychological safety. It means that people believe they can take a personal risk, such as admitting an error, and nobody will humiliate them.
 
-Amy Edmondson studied fifty-one teams in one manufacturing company. Where people felt safer, the teams also learned more. It's a link, not a proof of cause, and it's one company.
+In 1999, Amy Edmondson studied fifty-one teams in one manufacturing company. Where people felt safer, the teams also did more of the things that help people learn. It's a link, not a proof of cause, and it's one company.
 
-But her earlier study, in hospitals, had a surprise. The units with better coaching and better relationships had higher rates of detected medication errors. Higher! You'd expect the opposite.
+But her earlier study, from 1996, in hospitals, had a surprise. The units with better coaching and better relationships had higher rates of detected medication errors. Higher! You'd expect the opposite.
 
 One explanation is that their staff reported more. It was a small study, with only eight units, so read it with care. But remember it, when somebody proudly shows you a chart with zero reports. Zero can mean that nothing went wrong. It can also mean that nobody feels able to say so.
 

@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1387. Estimated runtime at 150 wpm: 9:15 plus a 20 s end card.
+Spoken words: 1395. Estimated runtime at 150 wpm: 9:18 plus a 20 s end card.
 
 ## Part 1 (124 words, about 0.8 min)
 
@@ -18,7 +18,7 @@ Nobody in that story was stupid. Each change sounded sensible in the meeting. Bu
 
 So today isn't about which technology is best. It's about how to choose once, and stay there.
 
-## Part 2 (196 words, about 1.3 min)
+## Part 2 (202 words, about 1.3 min)
 
 ### The surprise that wasn't
 
@@ -36,7 +36,7 @@ Skills. The people who'll support it have never used it.
 
 And advice. A new expert prefers another route. And because nobody wrote down why you chose the first one, there's nothing to weigh the advice against.
 
-Not one of those is a technology problem. Each one is a decision that was taken before the facts were collected.
+Not one of those is a technology problem. Each one is a decision that was taken before the facts were collected, or without a written reason.
 
 ### The order matters
 
@@ -44,7 +44,7 @@ Not one of those is a technology problem. Each one is a decision that was taken 
 
 **CHALLENGER:** That sounds like a few weeks of meetings, before anybody builds anything.
 
-**MARK:** A few weeks, yes. How long did the change in April cost?
+**MARK:** A few weeks, yes. And how many did the change in April cost?
 
 ## Part 3 (199 words, about 1.3 min)
 
@@ -64,7 +64,7 @@ And for the speed, don't ask, "Do you need it in real time?" Everybody says yes.
 
 If something doesn't fit any pattern, treat it on its own.
 
-## Part 4 (236 words, about 1.6 min)
+## Part 4 (238 words, about 1.6 min)
 
 ### Weights first, names later
 
@@ -74,7 +74,7 @@ Because if you know the options first, something very human happens. You adjust 
 
 So take your criteria. The volume, the speed, how errors are repaired, how it's supported, and whether your people can run it. Give each one a weight, from one to five. And write down what each score means.
 
-For example, take errors. Three points if an operator can find a failed record, correct it, and send it again, without a developer. Two, if they need some help. One, if the only way is to send everything again from the source. And zero, if the record is simply lost.
+For example, take errors. Three points if an operator can find a failed record, correct it, and send it again, without a developer. Two, if they need a developer's help. One, if the only way is to send it again from the source. And zero, if the record is simply lost.
 
 Now two people who don't like each other can still give the same score.
 
@@ -84,7 +84,7 @@ Now two people who don't like each other can still give the same score.
 
 Look at an invented example. Route A gets forty-five points. Route B gets twenty-eight. Route C fails at the security gate.
 
-**CHALLENGER:** But if C had fifty points, we'd at least have to talk about it.
+**CHALLENGER:** But if C had the most points, we'd at least have to talk about it.
 
 **MARK:** That's exactly why you keep the gate separate. A high score mustn't be able to hide a failure. C is out. Nobody has to be persuaded.
 

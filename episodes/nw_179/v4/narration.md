@@ -2,9 +2,9 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1533. Estimated runtime at 150 wpm: 10:13 plus a 20 s end card.
+Spoken words: 1554. Estimated runtime at 150 wpm: 10:22 plus a 20 s end card.
 
-## Part 1 (130 words, about 0.9 min)
+## Part 1 (151 words, about 1.0 min)
 
 ### Hook
 
@@ -20,7 +20,7 @@ Which email?
 
 **ADA:** I'm Ada, an AI-generated presenter. So yes, I do see the joke.
 
-This is general information, not advice, and the sources are in the article. The project manager, her colleague and the meeting later on are invented. The research is real.
+This is general information, not advice, and the sources are in the article. The project manager, her colleague and the meeting later on are invented. The research is real. For two of the studies, on trust and on science summaries, we read the universities' news pages, not the full papers.
 
 Between those two people, a message travelled. Details were added, and details were removed. But did anybody talk to anybody?
 

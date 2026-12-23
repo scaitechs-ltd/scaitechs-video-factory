@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1456. Estimated runtime at 150 wpm: 9:42 plus a 20 s end card.
+Spoken words: 1496. Estimated runtime at 150 wpm: 9:58 plus a 20 s end card.
 
 ## Part 1 (128 words, about 0.9 min)
 
@@ -26,7 +26,7 @@ When you move from Maximo 7.6 to Maximo Manage 9.2, most of your configuration a
 
 In between, IBM went step by step. For a while, there was Java 11, with a special mode that still accepted code from Java 8. It was a comfortable cushion. That cushion ended with the releases of February 2025. Then came Java 17. And now Java 25.
 
-A customer who already runs the suite has crossed those steps one at a time. If you come from 7.6, you cross all of them at once, and there's no cushion.
+A customer who already runs the suite could cross those steps one at a time. If you come from 7.6, you cross all of them at once, and there's no cushion.
 
 So IBM's instructions for both jumps apply to you together. Recompile your custom classes. Upgrade the libraries that don't work with the new version. Move your add-ons to compatible versions. And test again. Customisations, reports, scripts and web services.
 
@@ -62,7 +62,7 @@ In the new world, never patch a running pod. A pod is a copy that the platform c
 
 And keep one archive for each release of Manage. A new version of Manage or of Java means a new build and a new round of tests, even if you didn't change a single line.
 
-## Part 4 (210 words, about 1.4 min)
+## Part 4 (228 words, about 1.5 min)
 
 ### What's yours, and what isn't
 
@@ -70,7 +70,7 @@ And keep one archive for each release of Manage. A new version of Manage or of J
 
 IBM brings Java 25, the web server underneath, and the product itself. IBM also delivers its add-ons and industry solutions, but installing the right version is your job.
 
-And two things are entirely yours. Your own classes, scripts and reports. And the extra libraries that you brought with you.
+And two things are entirely yours. Your own classes, scripts and reports. And the extra libraries that you brought with you. IBM notes that another supplier's changes can only move if you can extract them completely into the archive.
 
 You need the source code. Files that were compiled for Java 8 aren't enough. If some source is missing, recover it before you plan this work.
 
@@ -108,7 +108,7 @@ So for each script, don't only write down what it decides. Write down what it to
 
 And if nobody can explain what a script does, don't guess. Send it back to the people who are making the inventory.
 
-## Part 6 (260 words, about 1.7 min)
+## Part 6 (282 words, about 1.9 min)
 
 ### Don't bring the old file
 
@@ -130,7 +130,7 @@ The second one is recommended. Message queues, Kafka, the formats for printing a
 
 And because you come from 7.6, we'd add a third list. Scheduled tasks and escalations that use a custom class. Workflows with custom actions. And the web files that we've just talked about.
 
-A word about reports. BIRT moves to a newer version, 4.21. Reports with their logic in SQL usually change little. Reports with scripts or custom Java inside need more work. Test every format that people really use, and don't forget the report that arrives by email on Monday morning.
+A word about reports. BIRT moves to a newer version, 4.21. Reports with their logic in SQL usually change little. Reports with scripts or custom Java inside need more work. Ask IBM which version of the report designer to use for Manage 9.2, because its published guide refers to an earlier one. Test every format that people really use, and don't forget the report that arrives by email on Monday morning.
 
 ## Part 7 (225 words, about 1.5 min)
 

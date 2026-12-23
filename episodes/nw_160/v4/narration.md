@@ -2,9 +2,9 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1604. Estimated runtime at 150 wpm: 10:42 plus a 20 s end card.
+Spoken words: 1616. Estimated runtime at 150 wpm: 10:46 plus a 20 s end card.
 
-## Part 1 (129 words, about 0.9 min)
+## Part 1 (141 words, about 0.9 min)
 
 ### Hook
 
@@ -16,7 +16,7 @@ The old contract renewed itself. In April. For another year.
 
 **ADA:** I'm Ada, an AI-generated presenter.
 
-This is general information, not advice, and the sources are in the article. The team, the pastries and all the costs in this film are invented.
+This is general information, not advice, and the sources are in the article. I'll mention MRI Evolution once, and MRI Software isn't affiliated with SCAITECHS. The team, the pastries and all the costs in this film are invented.
 
 Every contract ends, even a good one. Companies merge, buildings are sold, products reach the end of support. So let's talk about leaving, for asset systems and for facilities systems. It's much cheaper to talk about it while everybody is still smiling.
 
@@ -26,7 +26,7 @@ Every contract ends, even a good one. Companies merge, buildings are sold, produ
 
 **ADA:** People call it lock-in. It means that leaving costs so much time or money that you no longer have a real choice.
 
-And it hides in six places. Your data, when the records come out without their links. Your attachments, when you get forty thousand files, and no list that says what they are. Your history, when the old jobs stay behind. Your integrations, when everything speaks a private language. Your configuration, when nobody knows who may use it again. And your know-how, when only the supplier understands the set-up.
+And it hides in six places. Your data, when the records come out without their links. Your attachments, when you get thousands of files, and no list that says what they are. Your history, when the old jobs stay behind. Your integrations, when everything speaks a private language. Your configuration, when nobody knows who may use it again. And your know-how, when only the supplier understands the set-up.
 
 **CHALLENGER:** So we should avoid all of that, and use only standard parts.
 
@@ -34,7 +34,7 @@ And it hides in six places. Your data, when the records come out without their l
 
 The problem is the lock-in that nobody chose. So decide feature by feature. If it's valuable, and hard to replace, accept it. But write down what it would cost to leave, and look at it once a year. And if it's hard to replace, and not even valuable? Then you know what to do.
 
-## Part 3 (201 words, about 1.3 min)
+## Part 3 (192 words, about 1.3 min)
 
 ### Can we have our data, please?
 
@@ -46,7 +46,7 @@ Attachments need the same care. Every file needs a line that says its name, its 
 
 And be exact about the history. If you write "all data" in the contract, two honest people can read it in two ways. One of them thinks of today's records. The other one thinks of ten years of old jobs. Name the years, and name the kinds of record.
 
-IBM documents how to export data from Maximo Manage. For MRI Evolution, and for other products, ask the vendor which routes your release and your contract include. MRI Software isn't affiliated with SCAITECHS, by the way. And in every case, try the route yourself, with your own data and your own user rights.
+IBM documents how to export data from Maximo Manage. For MRI Evolution, and for other products, ask the vendor which routes your release and your contract include. And in every case, try the route yourself, with your own data and your own user rights.
 
 ## Part 4 (378 words, about 2.5 min)
 
@@ -102,7 +102,7 @@ And you get something else for the money. You know that you could go. That chang
 
 One caution. That table leaves out new licences, training, your own people's time, archiving and data cleaning. Add them to yours.
 
-## Part 6 (332 words, about 2.2 min)
+## Part 6 (341 words, about 2.3 min)
 
 ### A fire drill for your data
 
@@ -122,7 +122,7 @@ And remember that an export is a complete copy of sensitive things. Names, phone
 
 ### The last twelve months
 
-**ADA:** If you do decide to go, plan backwards from the last day. A year is a sensible example. Start with the contract and the notice date. Then agree the formats. Try the first export before the middle of the year. Rebuild the integrations, because that's the longest part. Rehearse the whole move. And only then, the final export and the signatures.
+**ADA:** If you do decide to go, plan backwards from the last day. A year is our example, and you need more if your notice period is longer. Start with the contract and the notice date. Then agree the formats. Try the first export before the middle of the year. Rebuild the integrations, because that's the longest part. Rehearse the whole move. And only then, the final export and the signatures.
 
 Keep your integrations simple while you wait. Describe an asset and a job in your own words, and translate at the edge. And don't let reports read the product's tables directly, or they'll all break on the same day.
 

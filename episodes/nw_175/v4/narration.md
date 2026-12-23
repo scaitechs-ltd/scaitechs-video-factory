@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1558. Estimated runtime at 150 wpm: 10:23 plus a 20 s end card.
+Spoken words: 1564. Estimated runtime at 150 wpm: 10:26 plus a 20 s end card.
 
 ## Part 1 (151 words, about 1.0 min)
 
@@ -114,7 +114,7 @@ It won't take loneliness away by itself. But it may give you a better chance of 
 
 And be careful with people that you know only online. Check who they are before a call. Never share passwords or access, and never share your screen with live data on it.
 
-## Part 6 (290 words, about 1.9 min)
+## Part 6 (297 words, about 2.0 min)
 
 ### Before you post about work
 
@@ -132,7 +132,7 @@ But that isn't advice to stay silent about something serious. For possible wrong
 
 **ADA:** On the law, briefly. In the United Kingdom, purely personal activity is outside the UK GDPR, if it has no link to professional activity. That's the guidance of the data regulator, the ICO, which is reviewing it. So a post about work may be treated differently. The European Commission describes a similar limit.
 
-And Acas says that misconduct outside work could lead to disciplinary action. It depends on how serious it is, and on whether it could affect the business. Your contract and your employer's policy matter, too. For your own case, ask a lawyer.
+And Acas says that misconduct outside work could lead to disciplinary action. It depends on how serious it is, and on whether it could affect the business. Your contract and your employer's policy matter, too. Northern Ireland has its own disciplinary code. For your own case, ask a lawyer.
 
 ### If you need somebody
 
@@ -140,7 +140,7 @@ And Acas says that misconduct outside work could lead to disciplinary action. It
 
 In the UK, Samaritans listen at any hour, free, on 116 123. The article has more numbers, also for Italy, Spain and France. If somebody is in immediate danger, call 999 in the UK, or 112 in the European Union.
 
-## Part 7 (143 words, about 1.0 min)
+## Part 7 (142 words, about 0.9 min)
 
 ### One thank you this week
 
@@ -154,8 +154,8 @@ It costs you two minutes. And you may be the only person who ever told them.
 
 It's late again. Another load has failed, because that's what loads do. He picks up his phone. He still has five thousand contacts.
 
-But he doesn't scroll. He rings the second name on a very short list.
+But he doesn't scroll. He rings somebody from a very short list.
 
 "Hi," says a voice. "Is it the date filter again?"
 
-**NARRATION:** Thanks for watching. The people in the stories were invented, and the studies show links, not causes. This is general information, not legal or medical advice. Check your employer's rules before you post about work.
+**NARRATION:** Thanks for watching. The people in the stories were invented, and the loneliness studies show links, not causes. This is general information, not legal or medical advice. Check your employer's rules before you post about work.

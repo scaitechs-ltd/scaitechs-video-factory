@@ -2,19 +2,19 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1630. Estimated runtime at 150 wpm: 10:52 plus a 20 s end card.
+Spoken words: 1650. Estimated runtime at 150 wpm: 11:00 plus a 20 s end card.
 
-## Part 1 (148 words, about 1.0 min)
+## Part 1 (138 words, about 0.9 min)
 
 ### Hook
 
-**NARRATION:** A support analyst has an error to find, and a very long log file.
+**NARRATION:** "Is it legal to use AI at work?"
 
-She pastes it into a free AI tool. Thirty seconds later, she has her answer. She's happy. The customer's happy.
+A support analyst types that question into a search engine. Not into her free AI tool. Not this time.
 
-Then she looks at the log again. There are names in it. Email addresses. The names of the servers.
+A few minutes ago, she gave that tool a customer's log file, to find an error faster. It worked. She was happy.
 
-And she types a new question. Not into the AI tool this time. Into a search engine. "Is it legal to use AI at work?"
+Then she looked at the log again. There were names in it. Email addresses. The names of the servers.
 
 **MEI:** I'm Mei, an AI-generated presenter.
 
@@ -38,7 +38,7 @@ They all apply together. And the strictest one decides. So a company can forbid 
 
 **MEI:** Silence isn't permission. If nobody has given you a rule, ask, and keep the answer.
 
-## Part 3 (358 words, about 2.4 min)
+## Part 3 (372 words, about 2.5 min)
 
 ### The UK has no AI Act
 
@@ -62,7 +62,7 @@ They weren't IT people, and other courts may see the details differently. But th
 
 **MEI:** That isn't real involvement. The person needs the knowledge, the training and the authority to change the decision.
 
-Two things in the UK aren't finished. The government has proposed to remove the copyright protection for works that a computer makes without a human author. It's only proposed, and the Act hasn't changed. And a cyber security bill was agreed by both Houses in December 2026. It would bring many managed IT service providers under security rules. On the eighteenth, Royal Assent was still in progress, so check it.
+Two things in the UK aren't finished. The government has proposed to remove the copyright protection for some works that a computer makes without a human author. Work that a person makes with the help of AI would stay protected. It's only proposed, and the Act hasn't changed. And a cyber security bill was agreed by both Houses in December 2026. It would bring many managed IT service providers under security rules. On the eighteenth, Royal Assent was still in progress, so check it.
 
 ## Part 4 (357 words, about 2.4 min)
 
@@ -86,7 +86,7 @@ One more thing, if you're in the UK and you've stopped listening. The EU Act can
 
 **MEI:** Even inside the EU, every country has its habits.
 
-Italy has its own law, in force since October 2025. Employers inform their workers. Professionals tell their clients in clear words when they use AI. And two more decrees followed in the autumn of 2026. We don't cover those, so check them.
+Italy has its own law, in force since October 2025. Employers inform their workers. Professionals tell their clients in clear words when they use AI. And two more decrees followed, in September and October 2026. We don't cover those, so check them.
 
 In France, the staff committee is often consulted before new technology arrives. Judges have stopped some AI projects until that was done. In at least one other case, a judge decided that it wasn't needed. The facts matter.
 
@@ -94,7 +94,7 @@ In Germany, the works council has strong rights when technology can monitor the 
 
 And Spain has had a bill in Congress since June 2026. We found no sign that it's law yet.
 
-## Part 5 (303 words, about 2.0 min)
+## Part 5 (319 words, about 2.1 min)
 
 ### Around the world
 
@@ -116,7 +116,7 @@ And Brazil? On the twenty-first of December 2026, the vote on its AI bill was mo
 
 So look at the state. Texas and Illinois have had rules in force since the first of January 2026. Colorado replaced its older law, and the new one starts on the first of January 2027. The state says that it won't enforce it for the first three months. And California and New York City are among the places with their own rules for hiring tools.
 
-There's also a first international treaty on AI, from the Council of Europe. The UK has signed it, but not ratified it. And it binds states and the EU, not employees.
+There's also a first international treaty on AI, from the Council of Europe. The UK has signed it, but not ratified it. The treaty database that we checked showed no date for its entry into force. And it's written for states and the EU, not for employees.
 
 ## Part 6 (172 words, about 1.1 min)
 

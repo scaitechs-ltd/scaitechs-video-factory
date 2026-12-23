@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1528. Estimated runtime at 150 wpm: 10:11 plus a 20 s end card.
+Spoken words: 1547. Estimated runtime at 150 wpm: 10:19 plus a 20 s end card.
 
 ## Part 1 (145 words, about 1.0 min)
 
@@ -92,7 +92,7 @@ The mobile app needs two special things in there. An API key, which is like a pa
 
 So Maximo knocked on the door, without a key. The door stayed shut. And everybody behind waited politely.
 
-## Part 5 (138 words, about 0.9 min)
+## Part 5 (143 words, about 1.0 min)
 
 ### The second fault
 
@@ -104,9 +104,9 @@ Yes. There's a scheduled job in the background for that. In Maximo, it's called 
 
 **ADA:** Somebody careful, probably. It can make good sense to keep things quiet while you're moving. The mistake wasn't switching it off. The mistake was that no list said, "Switch it on again."
 
-So keep these two apart in your mind. The first fault stopped the messages. The second one meant that nothing was even trying to send them again. If you correct only the first, you've repaired today, and left a surprise for another day.
+So keep these two apart in your mind. The first fault stopped the messages. The second one meant that nothing was even trying to send them again. If you correct only the first, the line may not move by itself. And the next failure will just sit there.
 
-## Part 6 (395 words, about 2.6 min)
+## Part 6 (409 words, about 2.7 min)
 
 ### Repair it, in the right order
 
@@ -114,7 +114,7 @@ So keep these two apart in your mind. The first fault stopped the messages. The 
 
 They correct the endpoint in test first, and see that it works. Then they correct it in production, as an emergency change, approved by the owner of the service. Emergency means fast. It doesn't mean secret.
 
-Then they send the first message again, the one that was blocking the road. It goes through. The next one moves. And the next. They switch the retry job back on.
+Then they send the first message again, the one that was blocking the road. It goes through. They switch the retry job back on. The next one moves. And the next.
 
 Meanwhile, somebody's still on the telephone, reading out the urgent jobs. And the supervisors have been told when to expect the devices to wake up. That costs one message, and it saves a lot of phone calls.
 
@@ -138,7 +138,7 @@ The ticket goes down to a P3, because they still have to deal with the cause. An
 
 The better answer is that an upgrade can create configuration again, and the plan didn't know that. So four things go on the plan.
 
-The settings of every endpoint, with the headers and the credentials, go on the cutover checklist. The check after the cutover gets a new line. "Are the integration tasks switched on?" There's an alert when a queue grows beyond an agreed limit, so that a machine rings you on Sunday evening, instead of a supervisor on Monday morning. And you write down which of your queues are sequential, because those are the ones where one bad message can stop everything.
+The settings of every endpoint, with the headers and the credentials, go on the cutover checklist. Not the secret key itself, of course. Just the line that says, "Check it." The check after the cutover gets a new line. "Are the integration tasks switched on?" There's an alert when a queue grows beyond an agreed limit, so that a machine rings you on Sunday evening, instead of a supervisor on Monday morning. And you write down which of your queues are sequential, because those are the ones where one bad message can stop everything.
 
 ## Part 7 (141 words, about 0.9 min)
 

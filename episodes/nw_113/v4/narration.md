@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1466. Estimated runtime at 150 wpm: 9:46 plus a 20 s end card.
+Spoken words: 1485. Estimated runtime at 150 wpm: 9:54 plus a 20 s end card.
 
 ## Part 1 (139 words, about 0.9 min)
 
@@ -22,7 +22,7 @@ The test system was a copy of production. So it had production's addresses. And 
 
 When you move from Maximo 7.6 to Maximo Application Suite, people who've done it often say that integrations take the most time. More often than custom code. So today, let's look at everything that Maximo talks to, and at what happens to those conversations when Maximo moves house.
 
-## Part 2 (278 words, about 1.9 min)
+## Part 2 (280 words, about 1.9 min)
 
 ### The letters arrive, the postman doesn't
 
@@ -42,11 +42,11 @@ And there's something to confirm with IBM. Its migration guide says that migrati
 
 Calls out of Maximo now leave from the OpenShift cluster, often from different addresses. Your partners have lists of the addresses they accept. Their firewalls have rules. And calls into Manage use new names.
 
-Those changes belong to other teams, in other companies, and they need time. So ask as soon as you know the new names. A firewall request is a ten-minute job that takes three weeks. That's my number, by the way. It isn't from IBM.
+Those changes belong to other teams, in other companies, and they need time. So ask as soon as you know the new names. A firewall request is a ten-minute job that takes three weeks. Those numbers are invented, by the way, but the waiting is real.
 
 And write a catalogue. One line for each interface. Where it goes, how it signs in, when it runs, and who owns it. Then prove that each one works today, on 7.6. Otherwise you'll spend a week repairing something that was already broken.
 
-## Part 3 (227 words, about 1.5 min)
+## Part 3 (244 words, about 1.6 min)
 
 ### A new home for the queues
 
@@ -64,7 +64,7 @@ So write the new procedure, and rehearse it. The first stuck message always arri
 
 ### Only one pair of hands
 
-**MARK:** With either choice, decide where each scheduled job runs. Manage can run as several copies at the same time, and those copies are called pods. Make sure that each job runs once across all of them.
+**MARK:** With either choice, decide where each scheduled job runs. Manage can run as several copies at the same time, and those copies are called pods. Make sure that each job runs once across all of them. And plan for the integration bundle in every environment. The article explains when IBM asks for it.
 
 And in every copy of production, switch off outbound sending. Do it first, before any scheduled job starts.
 

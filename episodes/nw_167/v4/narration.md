@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1593. Estimated runtime at 150 wpm: 10:37 plus a 20 s end card.
+Spoken words: 1601. Estimated runtime at 150 wpm: 10:40 plus a 20 s end card.
 
 ## Part 1 (126 words, about 0.8 min)
 
@@ -22,7 +22,7 @@ After go-live, something funny happens to the monthly bill. It becomes normal. N
 
 So let's walk through the house, and switch off some lights. But first, we'll put a label on the ones that nobody may touch.
 
-## Part 2 (227 words, about 1.5 min)
+## Part 2 (233 words, about 1.6 min)
 
 ### The fence comes first
 
@@ -42,7 +42,7 @@ In Great Britain, the Health and Safety Executive publishes guidance on maintain
 
 **ADA:** Then give every idea two things. A risk, and a person who approves it.
 
-And begin with the actions that you can reverse. If you stop a server and you were wrong, you can usually start it again quickly. If you delete a backup and you were wrong, you have a very quiet meeting.
+And begin with the actions that you can reverse. If you stop a server and you were wrong, you can usually start it again quickly. If you delete a backup and you were wrong, you can't bring it back. You just have a very quiet meeting.
 
 ## Part 3 (246 words, about 1.6 min)
 
@@ -64,13 +64,13 @@ Before you delete an old project system, keep its configuration, its scripts and
 
 You may also hear about autoscaling, where capacity is added and removed by itself. It's good for parts that share the load well. But don't assume that every product supports it. For Maximo Manage, our article on sizing advises a fixed size, until you've confirmed it for your release.
 
-## Part 4 (232 words, about 1.5 min)
+## Part 4 (233 words, about 1.6 min)
 
 ### One database becomes forty-five terabytes
 
 **ADA:** The next room in the house is storage. Many teams start with the attachments, because they grow every day. Photos, certificates, manuals.
 
-But look at the copies first. Here's an invented database of half a terabyte. That's not very big. Every day, somebody takes a full copy, and keeps it for ninety days. Now it's forty-five terabytes, and you pay for them every month.
+But look at the copies first. Here's an invented database of half a terabyte. That's not very big. Every day, somebody takes a full copy, and keeps it for ninety days. Without compression, that's forty-five terabytes, and you pay for them every month.
 
 If you keep thirty daily copies and twelve monthly ones, it's twenty-one.
 
@@ -86,7 +86,7 @@ The UK's National Cyber Security Centre publishes principles for backups that re
 
 But check what it costs to read from that cheaper level, or to delete early. And keep safety documents and drawings quick to open. When the plant room is flooding, nobody wants to read "your file will be available in a few hours".
 
-## Part 5 (261 words, about 1.7 min)
+## Part 5 (262 words, about 1.7 min)
 
 ### The report with no reader
 
@@ -96,7 +96,7 @@ How does that happen? Somebody asks for a report, and it's added. Then that pers
 
 And it isn't free. It uses the database at night. Somebody has to test it at every upgrade. And it may send personal data to an old address.
 
-So did they delete all hundred and ten? No. They gave each owner thirty days to answer. And two of the reports turned out to be yearly legal reports. Of course nobody had opened them for ninety days. They're yearly.
+So did they delete all one hundred and ten? No. They gave each owner thirty days to answer. And two of the reports turned out to be yearly legal reports. Of course nobody had opened them for ninety days. They're yearly.
 
 Those two stayed. The other hundred and eight were paused. The team kept the definitions for a year, and then removed them.
 

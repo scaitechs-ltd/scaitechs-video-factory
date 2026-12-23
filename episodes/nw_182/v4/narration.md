@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1496. Estimated runtime at 150 wpm: 9:58 plus a 20 s end card.
+Spoken words: 1491. Estimated runtime at 150 wpm: 9:56 plus a 20 s end card.
 
 ## Part 1 (132 words, about 0.9 min)
 
@@ -22,7 +22,7 @@ This is general information, not advice, and the sources are in the article. The
 
 What do those two words cover? And how do you deliver good work, on time, without breaking them?
 
-## Part 2 (183 words, about 1.2 min)
+## Part 2 (179 words, about 1.2 min)
 
 ### Whose rule is it?
 
@@ -44,9 +44,9 @@ Then the documents. Is it only about the product, or also about the notes and th
 
 And the last one is the one that people forget. Does it cover our subcontractors?
 
-It's six questions, in one email. It takes the client five minutes to answer. And it takes away six ways to disappoint them.
+It's six questions, in one email. It's quick to answer. And it takes away six ways to disappoint them.
 
-## Part 3 (226 words, about 1.5 min)
+## Part 3 (225 words, about 1.5 min)
 
 ### Four clever ideas
 
@@ -54,7 +54,7 @@ It's six questions, in one email. It takes the client five minutes to answer. An
 
 **CHALLENGER:** Here's mine. It runs on my own laptop. Nothing leaves the room. So it isn't really AI use.
 
-**MEI:** The place doesn't change what the tool is. If the client is worried only about their data, they may well say yes to that. But they have to say it. Not you.
+**MEI:** The place doesn't change what the tool is. If the client is worried only about their data, they might say yes to that. But they have to say it. Not you.
 
 The second idea. "I'll retype it myself." So you read what the AI wrote, and your own fingers type it again. It feels like work. But the idea, and the wording, still came from the AI.
 
@@ -96,7 +96,7 @@ So ask it kindly. Not "Why not?", with your arms crossed. More like, "Can you te
 
 **MEI:** Then comes the practical part. The work still has to be done, and the date hasn't moved.
 
-Here's the good news. "No AI" doesn't mean "no automation". Rules, templates, macros, and scripts that were written by people. All of that existed long before chat tools. Some of it is older than your colleagues.
+Here's the good news. "No AI" doesn't mean "no automation". Rules, templates, macros, and scripts that were written by people. All of that existed long before chat tools. All of it is older than I am.
 
 So ask whether it's allowed. And if it is, use it well. Many boring hours can disappear that way, and no AI has been anywhere near them.
 
@@ -152,7 +152,7 @@ The truth was expensive. It cost two chapters. A lie would have had no upper lim
 
 "We respect the rule, and we'll continue without AI. If it helps you, we can suggest one small task, with no client data, on a tool that you approve. A named person would check every line. Would you like to see a proposal on one page?"
 
-It's small. It's safe. And they can say no without feeling bad about it.
+It's small. It's careful. And they can say no without feeling bad about it.
 
 If the answer is still no, it's no. You don't ask again on Thursday.
 

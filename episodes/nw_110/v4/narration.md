@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1589. Estimated runtime at 150 wpm: 10:36 plus a 20 s end card.
+Spoken words: 1612. Estimated runtime at 150 wpm: 10:45 plus a 20 s end card.
 
 ## Part 1 (122 words, about 0.8 min)
 
@@ -20,7 +20,7 @@ This is general information, not advice, and the sources are in the article. The
 
 Maximo Application Suite is licensed with points. AppPoints. Everybody shares the same pool, and if it's empty, somebody may be left standing outside. So how many do you need? By the end of this film, you'll know how to work it out, and which questions only IBM can answer.
 
-## Part 2 (281 words, about 1.9 min)
+## Part 2 (282 words, about 1.9 min)
 
 ### Before we count anything
 
@@ -40,7 +40,7 @@ So the estimate is four small sums. The people with a reserved place. The people
 
 Somebody who only sends in requests costs nothing. Zero points.
 
-Somebody who works in up to three modules is Limited, although some modules don't count for that. For example, a technician who updates work orders.
+Somebody who works in up to three modules is Limited, although some modules aren't allowed in that tier. For example, a technician who updates work orders.
 
 Somebody who needs more than three modules, or who does planning or configuration, is Base.
 
@@ -122,19 +122,19 @@ Then somebody checked who really worked in it. Fifteen people. So fifteen stayed
 
 The same people, and the same work. Two hundred and ten points fewer, because somebody asked a question.
 
-## Part 6 (284 words, about 1.9 min)
+## Part 6 (306 words, about 2.0 min)
 
 ### What happens at the limit?
 
 **MARK:** There's a setting called enforcement. If it's on, new shared logins are blocked when the pool is empty. If it's off, people can still get in, but IBM warns that you might be charged for the extra use.
 
-So you choose your risk. People who can't work, or a bill. Whichever you choose, know which one it is, because the sources don't agree about the default. Check it on your own installed version.
+So you choose your risk. People who can't work, or a bill. Whichever you choose, know which one it is, because the sources aren't clear about the default. Check it on your own installed version.
 
 ### Things to get in writing
 
 **MARK:** And there are a few things that the public sources don't settle.
 
-Do people who only use a test system count? One partner says yes, and one community answer says that some agreements exempt them. Is OpenShift included? IBM's pricing page says that it is, when it's used within the suite. One marketplace listing says that it isn't. It depends on where you buy.
+Do people who only use a test system count? One partner says yes, and one community answer says that some agreements exempt them. Is OpenShift included? IBM's pricing page says that it is, when it's used within the suite. One marketplace listing says that it isn't. It depends on where you buy. And if you take the suite as a service, these sums are only a first estimate. Read the terms of that service.
 
 And how do your old licences convert into points? IBM doesn't publish a ratio. IBM or a partner calculates it.
 

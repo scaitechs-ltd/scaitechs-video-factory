@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1644. Estimated runtime at 150 wpm: 10:58 plus a 20 s end card.
+Spoken words: 1651. Estimated runtime at 150 wpm: 11:00 plus a 20 s end card.
 
 ## Part 1 (139 words, about 0.9 min)
 
@@ -40,7 +40,7 @@ If one is missing, somebody writes the job down by hand. The clock is wrong. And
 
 **ADA:** You can tidy up some of it. But the caller needs the building now. And mobilisation is short. The data from the outgoing provider often arrives late, and in uneven shape. So don't treat it as a pile of files. Treat it as a pack, with a structure, and rehearse it like a migration.
 
-## Part 3 (298 words, about 2.0 min)
+## Part 3 (299 words, about 2.0 min)
 
 ### Start at the bottom
 
@@ -58,7 +58,7 @@ Next, the service levels. How fast you respond, how fast you fix, which calendar
 
 **ADA:** Now the people. Users, engineers, supervisors and subcontractors, with their roles and their devices.
 
-Then planned maintenance. The schedules follow SFG20, which is the UK standard for building maintenance, or the customer's own standard. And every schedule needs its next due date. Remember that one, we'll come back to it.
+Then planned maintenance. The schedules follow SFG20, which is the UK industry standard for building maintenance, or the customer's own standard. And every schedule needs its next due date. Remember that one, we'll come back to it.
 
 Then the open work, the certificates, and enough recent history to answer a simple question. Has this broken before, and is it still under warranty?
 
@@ -150,7 +150,7 @@ A query can tell you that the access note is there. Only an engineer can tell yo
 
 Then keep the scripts from the last rehearsal, and use the same ones for the real load. Nothing should run for the first time on go-live night.
 
-## Part 7 (242 words, about 1.6 min)
+## Part 7 (248 words, about 1.7 min)
 
 ### The pack has a second life
 
@@ -170,7 +170,7 @@ Where you stop, that's the layer to work on first.
 
 **ADA:** The article is on the SCAITECHS website, with the eight layers and the readiness query.
 
-And our caller? In the rehearsal, somebody tried her building, and it wasn't there. One line was missing in the property layer. They added it. So on the first morning, the phone rang at seven minutes past eight, and the job was on a device while she was still talking.
+And our caller? Let's give her a better morning. In the rehearsal, somebody tried her building, and it wasn't there. One line was missing in the property layer. They added it. So on the first morning, the phone rang at seven minutes past eight, and the job was on a device while she was still talking.
 
 She did still need new shoes.
 

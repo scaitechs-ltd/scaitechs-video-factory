@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1538. Estimated runtime at 150 wpm: 10:15 plus a 20 s end card.
+Spoken words: 1541. Estimated runtime at 150 wpm: 10:16 plus a 20 s end card.
 
 ## Part 1 (121 words, about 0.8 min)
 
@@ -90,7 +90,7 @@ And the last question is the clever one. "What should we do until then?" A revie
 
 It works because of the last sentence. "I'd rather know." It's a small sentence, but people speak early when they feel safe. And nobody feels safe after a list of bans.
 
-## Part 5 (218 words, about 1.5 min)
+## Part 5 (221 words, about 1.5 min)
 
 ### Four answers
 
@@ -106,7 +106,7 @@ And then there's the most common answer in the world. Nothing. Silence.
 
 **CHALLENGER:** So nobody said no. Great.
 
-**MEI:** Nobody said yes, either. Don't start. Send one friendly reminder, and ask who can decide. Silence usually means that your message is in the wrong inbox, not that they love the idea.
+**MEI:** Nobody said yes, either. Don't start. Send one friendly reminder, and ask who can decide. Silence may only mean that your message is in the wrong inbox. It doesn't mean that they love the idea.
 
 ### Yes has edges
 

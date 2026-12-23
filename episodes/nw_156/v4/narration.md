@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1648. Estimated runtime at 150 wpm: 10:59 plus a 20 s end card.
+Spoken words: 1655. Estimated runtime at 150 wpm: 11:02 plus a 20 s end card.
 
 ## Part 1 (123 words, about 0.8 min)
 
@@ -124,13 +124,13 @@ The archive had been sized from an average day. The fix is simple. Separate plac
 
 **MARK:** Not if you use ORACLE. In the cloud, with multi-threading on, two virtual processors count as one licence. So there are machines with the same memory, and fewer processors. The machine costs the same. The licences don't. In the article, the same two hundred and fifty-six gigabytes need sixteen licences, or eight, or four. Confirm that with a specialist before you buy.
 
-## Part 6 (281 words, about 1.9 min)
+## Part 6 (288 words, about 1.9 min)
 
 ### A size is a theory
 
 **MARK:** So now you have a design. It's a good theory. Now try to break it.
 
-Run a load test at a quarter of the peak, at half, at three quarters, at the full peak, and then at a hundred and twenty-five per cent. Run it for eight hours at normal load. Then switch off a machine, on purpose, while everybody's watching. IBM expects a standard transaction to finish in two seconds or less.
+Build it away from production first. Then run a load test at a quarter of the peak, at half, at three quarters, at the full peak, and then at a hundred and twenty-five per cent. Run it for eight hours at normal load. Then switch off a machine, on purpose, while everybody's watching. IBM expects a standard transaction to finish in two seconds or less.
 
 Put the measured numbers back into your sums. And after go-live, look at the same peak hour as before, and at the same twenty statements.
 

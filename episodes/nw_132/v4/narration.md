@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1561. Estimated runtime at 150 wpm: 10:24 plus a 20 s end card.
+Spoken words: 1564. Estimated runtime at 150 wpm: 10:26 plus a 20 s end card.
 
 ## Part 1 (139 words, about 0.9 min)
 
@@ -42,13 +42,13 @@ And here's what they find, among thirty-eight thousand, four hundred and fifty a
 
 **ADA:** Show it to everybody. "Our data isn't great" is a feeling. "Nine hundred and forty assets have no location" is a piece of work. You can plan it, and you can pay for it. Those numbers are how the director got her data project.
 
-## Part 3 (268 words, about 1.8 min)
+## Part 3 (271 words, about 1.8 min)
 
 ### Decide what good looks like
 
 **ADA:** Now they want to start repairing. And there's one more thing to do first. What are they repairing it to?
 
-Take the classifications. There are four hundred and twelve of them. And a hundred and sixty of those are used for fewer than ten assets each. It's like a kitchen with four hundred and twelve drawers, and one spoon in most of them.
+Take the classifications. There are four hundred and twelve of them. And a hundred and sixty of those are used for fewer than ten assets each. It's like a kitchen with four hundred and twelve drawers, and just a spoon or two in many of them.
 
 They bring that down to a hundred and ninety. Every later check becomes simpler, because there's less to check.
 

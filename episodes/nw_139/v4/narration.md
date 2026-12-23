@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1571. Estimated runtime at 150 wpm: 10:28 plus a 20 s end card.
+Spoken words: 1572. Estimated runtime at 150 wpm: 10:29 plus a 20 s end card.
 
 ## Part 1 (137 words, about 0.9 min)
 
@@ -32,7 +32,7 @@ So after five rounds, you have five workbooks. And the last meeting begins with 
 
 **CHALLENGER:** So the spreadsheet was a mistake.
 
-**MEI:** No. For the first rehearsal, it's a sensible tool, because you're still finding out what to check. But once you know what to check, it's a job for a machine. The machine doesn't forget to start. It doesn't paste into the wrong column. And it doesn't go on holiday in August.
+**MEI:** No. For the first rehearsal, it's a sensible tool, because you're still finding out what to check. But once you know what to check, it's a job for a machine. The machine doesn't forget to start. It doesn't paste into the wrong column. And it doesn't get tired on a Friday.
 
 ## Part 3 (340 words, about 2.3 min)
 
@@ -106,7 +106,7 @@ So let's do the sum. Three hundred and twelve differences. Two hundred and forty
 
 That isn't a weekend. That's a cup of tea.
 
-## Part 6 (319 words, about 2.1 min)
+## Part 6 (320 words, about 2.1 min)
 
 ### The report writes itself
 
@@ -120,7 +120,7 @@ And that brings us to a hard rule. The owner never receives an edited copy. Not 
 
 **CHALLENGER:** Do we need all that before the final weekend? It's only a rehearsal.
 
-**MEI:** Especially in a rehearsal. If owners see it every time, they learn to read it. By the third one, they'll see something strange before you do. And on the last weekend, there's nothing new on the table.
+**MEI:** Especially in a rehearsal. If owners see it every time, they learn to read it. By the third one, they may see something strange before you do. And on the last weekend, there's nothing new on the table.
 
 ### One signature, one run
 

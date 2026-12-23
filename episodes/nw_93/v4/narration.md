@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1559. Estimated runtime at 150 wpm: 10:24 plus a 20 s end card.
+Spoken words: 1604. Estimated runtime at 150 wpm: 10:42 plus a 20 s end card.
 
 ## Part 1 (141 words, about 0.9 min)
 
@@ -20,17 +20,17 @@ When you move from Maximo 7.6 to Maximo Application Suite 9.2, your custom code 
 
 So before you pack, there are four questions. You'll have them in the next two minutes. The rest of the film is about answering them honestly.
 
-## Part 2 (263 words, about 1.8 min)
+## Part 2 (280 words, about 1.9 min)
 
 ### Four doors
 
-**MARK:** I'm assuming that you already have a list of everything that was customised. If you don't, there's another film about how to find it.
+**MARK:** I'm assuming that you already have a list of everything that was customised. If you don't, there's another article on our website about how to build it.
 
 Now take the first item, and ask.
 
-Is it still needed? If it isn't, retire it, and go and have a coffee.
+Is it still needed? If it isn't, retire it. Switch it off in a rehearsal first, and then remove it.
 
-If it is needed, does Maximo Manage do this by itself now? Later releases have closed many gaps. If it does, replace yours with the standard function.
+If it is needed, does Maximo Manage do this by itself now? Later releases have closed many gaps. If it does, test the standard function with the people who use yours today, and then replace yours.
 
 If it doesn't, can the logic live in an automation script? Then convert it.
 
@@ -114,7 +114,7 @@ And build it with a script, from source control, every time. Never by hand. Give
 
 Every class in there has to be recompiled, tested and supported at every release from now on. So the archive is a very honest measure. It shows the cost that you're passing on to the future. A new colleague should be able to understand it in an afternoon.
 
-## Part 6 (252 words, about 1.7 min)
+## Part 6 (280 words, about 1.9 min)
 
 ### How long will it take?
 
@@ -122,7 +122,7 @@ Every class in there has to be recompiled, tested and supported at every release
 
 Don't borrow the hours from another project. Their code isn't your code. Start with sizes, like shirts. Extra small, up to extra large. And the size includes the testing, not only the building.
 
-If there's no source code, go up one size. If there's no owner, go up one size.
+If there's no source code, go up one size. If there's no owner, go up one size. And look twice at anything that touches integrations, sign-in, attachments or the screens. Those work differently on Manage, so you'll need design work as well, and more testing.
 
 Then take a few typical items, and do them completely. Convert them, test them, get them signed. Now you've measured something, and you can turn sizes into days.
 

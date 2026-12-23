@@ -110,7 +110,7 @@ So you do it all correctly. You write the filter, you test it, and then you kind
 
 ### The safest column
 
-**MEI:** Three more habits. Share the app, and not an export, because the filter doesn't follow a file out of the door. Neither does it follow a screenshot. Leave out any sensitive column that nobody needs. The safest data is the data that you never published.
+**MEI:** Three more habits. Share the app, and not an export, because the filter doesn't follow a file out of the door. And it doesn't follow a screenshot. Leave out any sensitive column that nobody needs. The safest data is the data that you never published.
 
 And remember that the table of owners holds names and sign-in identities. That's personal data. So protect it, and at the end of each phase, look at who's still in each role.
 

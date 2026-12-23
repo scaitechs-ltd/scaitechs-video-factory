@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1471. Estimated runtime at 150 wpm: 9:48 plus a 20 s end card.
+Spoken words: 1475. Estimated runtime at 150 wpm: 9:50 plus a 20 s end card.
 
 ## Part 1 (143 words, about 1.0 min)
 
@@ -12,7 +12,7 @@ Spoken words: 1471. Estimated runtime at 150 wpm: 9:48 plus a 20 s end card.
 
 It took one second. A support engineer had a long log file, and somewhere inside it, one error. He looked at the last ten lines. They were fine. So he pasted all of it into a free AI tool.
 
-The answer was very good. He scrolled up to say thank you, in his own way. And there, at the top, were four hundred email addresses. Customers. Every one of them.
+The answer was very good. Then he scrolled up, all the way, for the first time. And there, at the top, were four hundred email addresses. Customers. Every one of them.
 
 **MEI:** I'm Mei, an AI-generated presenter.
 
@@ -108,7 +108,7 @@ A job title, a town and a date can still point to one person. That's why invente
 
 One thing comes before all of this. If your client, or your employer, doesn't allow AI, then invented data doesn't change that. The ban comes first. Ask, before you use this method.
 
-## Part 5 (292 words, about 1.9 min)
+## Part 5 (296 words, about 2.0 min)
 
 ### The first hour
 
@@ -116,7 +116,7 @@ One thing comes before all of this. If your client, or your employer, doesn't al
 
 What do most of us want to do at that moment? Delete the chat. Close the window. Go and get a coffee, and never speak of it again.
 
-Please don't. Don't delete the chat before somebody has seen it. The company needs to know what was sent. If you remove it, you've also removed the only good evidence of how small the problem was.
+Please don't. Don't delete the chat before somebody has seen it. The company needs to know what was sent. If you remove it, you've also removed good evidence of how big, or how small, the problem was.
 
 So in the first hour or two, there are three things. Stop. Write down what you pasted, when, and where. And tell somebody. Your manager, or your data protection lead.
 
@@ -132,7 +132,7 @@ And the data protection lead decides on the next steps. That's not your decision
 
 Our engineer picked up the phone within the hour. His voice wasn't very steady. And the answer was, "Good that you called."
 
-Then a colleague wrote a small script. It takes the addresses out of the logs, before anybody shares them. So the next tired person, on the next long evening, can't make the same mistake.
+Then a colleague wrote a small script. It takes the addresses out of the logs, before anybody shares them. So the next tired person, on the next long evening, is less likely to make the same mistake.
 
 That's a good end for a bad day. Nobody asked who'd been so stupid. They asked how to make it harder to do.
 

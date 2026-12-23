@@ -28,7 +28,7 @@ By the end, you'll know where you can start, whether you can go straight to the 
 
 IBM's migration guide sets a minimum. You need Maximo 7.6.0.10, or 7.6.1.2 or later. If you're below that, you have a small upgrade to do before the big one.
 
-You'll find your level in the System Information window, and in the update history of the product database. That takes five minutes.
+You'll find your level in the System Information window, and in the update history of the product database. That's the quick part.
 
 The next part takes longer. Every add-on and every industry solution has its own supported starting version. And one that's behind can hold up everything else. It's like a group at the airport. Nine people have their passports. The tenth one decides when you fly.
 

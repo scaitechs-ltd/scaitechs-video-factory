@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1492. Estimated runtime at 150 wpm: 9:57 plus a 20 s end card.
+Spoken words: 1521. Estimated runtime at 150 wpm: 10:08 plus a 20 s end card.
 
 ## Part 1 (154 words, about 1.0 min)
 
@@ -62,7 +62,7 @@ And approval fades. In the spring, the owner says yes. In the summer, another ro
 
 So agile works best inside one kind of data. A small team, with its owner, solving things directly. It's across all of them, and on the big night, that you need something firmer.
 
-## Part 4 (298 words, about 2.0 min)
+## Part 4 (326 words, about 2.2 min)
 
 ### Three gates
 
@@ -77,6 +77,8 @@ The second gate closes that period. Each owner signs for their own data. What we
 Then come at least two full rehearsals, with data of production size, and with a clock.
 
 And the third gate is the big one. Go, or no go. You don't decide it by the mood in the room. You look at the last rehearsal. The times, the comparison of the numbers, the open problems, and whether the business is ready.
+
+If it's a go, you follow the list that you rehearsed. The old system is read-only, and you've written down the point where you can still go back.
 
 ### A gate isn't a party
 
@@ -116,7 +118,7 @@ And is it one move, or several? If you go region by region, or site by site, you
 
 **MARK:** Then you're normal. That's why the hybrid fits most migrations. But don't choose it because it sounds modern and reasonable. Choose it because you can say which parts are fixed, and which parts are free.
 
-## Part 6 (167 words, about 1.1 min)
+## Part 6 (168 words, about 1.1 min)
 
 ### What the method can't do
 
@@ -126,11 +128,11 @@ A method decides how you run the work. The data is right because of habits, and 
 
 Look at the source before you write the rules. Keep a table with the old key and the new key. Check every load. The counts, the keys, and the totals that the business knows. Keep the rules and the code under version control. Follow every data problem until it's closed. And test the list of tasks for the big night. Don't write it the week before.
 
-I've put those quickly, but they're the ones that save you. You can survive the wrong method with good habits. I wouldn't try it the other way round.
+I went through those quickly, but they're the ones that save you. You can survive the wrong method with good habits. I wouldn't try it the other way round.
 
 **CHALLENGER:** So which model is the best one?
 
-**MARK:** The one that the sponsor, the owners and the team all understand, and can follow. A clever model that only the consultant can explain is a very expensive drawing.
+**MARK:** The one that the sponsor, the owners and the team all understand, and can follow. A clever model that only one person can explain is a very expensive drawing.
 
 ## Part 7 (160 words, about 1.1 min)
 

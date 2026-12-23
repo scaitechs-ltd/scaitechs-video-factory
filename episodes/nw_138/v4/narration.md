@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1600. Estimated runtime at 150 wpm: 10:40 plus a 20 s end card.
+Spoken words: 1603. Estimated runtime at 150 wpm: 10:41 plus a 20 s end card.
 
 ## Part 1 (128 words, about 0.9 min)
 
@@ -82,7 +82,7 @@ If it's mostly developers, use files in Git, next to the code. The history comes
 
 But then you have to say one sentence out loud. "This one is the truth." The other one is always made from it, and nobody ever edits it. If you skip that sentence, you haven't solved the problem. You've only moved it to a more expensive tool.
 
-## Part 5 (195 words, about 1.3 min)
+## Part 5 (197 words, about 1.3 min)
 
 ### The short road for a change
 
@@ -100,7 +100,7 @@ If you work in Git, this is a pull request. If you work with a form, it's the ap
 
 **CHALLENGER:** All that, to change one little code?
 
-**MEI:** It can be over in minutes. And think about what you get. The reason stays with the change. Six weeks later, somebody asks, "Why on earth is seven Cancelled?" And nobody has to look through old emails. It says why, it says who, and it says when.
+**MEI:** It's a short road, once you've built it. And think about what you get. The reason stays with the change. Six weeks later, somebody asks, "Why on earth is seven Cancelled?" And nobody has to look through old emails. It says why, it says who, and it says when.
 
 ## Part 6 (324 words, about 2.2 min)
 
@@ -130,7 +130,7 @@ So give them something nicer. They get a link. One page for each object, with th
 
 If they'd like a spreadsheet, they can have one. It's marked with its version, and it's read-only. Their comments go on the request, and not into an answer to everybody. And when they say yes, they say yes to one exact version.
 
-## Part 7 (293 words, about 2.0 min)
+## Part 7 (294 words, about 2.0 min)
 
 ### One object at a time
 
@@ -140,7 +140,7 @@ First, agree which workbook is the starting point. Sometimes that's a longer con
 
 Then load the dictionary. Move one object in, and make its workbook read-only. Then generate the document, and one piece of the code. And now comes the most important moment. Put them next to the ones that people wrote by hand, and compare.
 
-If they match, you've proved the method. If they don't, that's interesting too. One of the two has a mistake in it, and it isn't always the new one.
+If they match, you've proved the method. If they don't, that's interesting too. Often, one of the two has a mistake in it, and it isn't always the new one.
 
 Then send the change requests down the new road. And take the next object. Each time, one more old workbook goes into the archive, with a label on it. "Superseded."
 

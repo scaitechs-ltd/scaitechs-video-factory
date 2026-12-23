@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1488. Estimated runtime at 150 wpm: 9:55 plus a 20 s end card.
+Spoken words: 1524. Estimated runtime at 150 wpm: 10:10 plus a 20 s end card.
 
 ## Part 1 (168 words, about 1.1 min)
 
@@ -22,7 +22,7 @@ Nothing had failed. Every load had finished with a green tick. The data came fro
 
 So today, there are three ways to bring that data across, six traps on the road, and one habit that would have found this on the first day.
 
-## Part 2 (363 words, about 2.4 min)
+## Part 2 (364 words, about 2.4 min)
 
 ### Three routes, three reasons
 
@@ -30,7 +30,7 @@ So today, there are three ways to bring that data across, six traps on the road,
 
 The first route is a batch extract. Once a night, for example, you copy what you need into a waiting area. You put it in order there, and then you load it. The copy is some hours old. Microsoft's own tools, Integration Services and Azure Data Factory, can both read from the database inside IBM i. Nothing changes on the old system. It's low risk, and for reports, it's usually enough.
 
-The second route is replication. The copy follows the original all the time, and it's only seconds or minutes behind. It does that by reading the journals. On IBM i, a journal is a diary, where the system writes down every change to a table. So the journals must be switched on. And somebody has to look after the replication, every day. It's a bit like a dog. It's lovely to have, but it isn't a one-time purchase.
+The second route is replication. The copy follows the original all the time, and it's only seconds or minutes behind. It usually does that by reading the journals. On IBM i, a journal is a diary, where the system writes down every change to a table. So the journals must be switched on. And somebody has to look after the replication, every day. It's a bit like a dog. It's lovely to have, but it isn't a one-time purchase.
 
 And the third route is to rewrite or replace. Here you don't copy the data for a report. You move the whole application, and then you switch the old one off. The data goes across once, into a new shape. That's a programme, with the effort and the risk of a programme.
 
@@ -102,11 +102,11 @@ Fields have a fixed length, so short values are filled up with spaces. A custome
 
 Decide whether you cut them off. And then do it everywhere, in the same way.
 
-## Part 5 (200 words, about 1.3 min)
+## Part 5 (221 words, about 1.5 min)
 
 ### They don't shout
 
-**MARK:** What do these traps have in common? Almost none of them stops the load.
+**MARK:** What do these traps have in common? Most of them don't stop the load.
 
 If something crashed, you'd repair it before lunch. But a wrong code or a wrong decimal doesn't crash. It turns up weeks later, as a total that's a little strange. And by then, three departments have used it in a presentation.
 
@@ -116,6 +116,8 @@ So don't wait for the shout. Go and look, every time.
 
 **MARK:** On every run, count the records on IBM i, and add up the important amounts. Load. Then do exactly the same on the other side. And compare.
 
+But on IBM i, count every drawer. If you count only the first one, both sides agree, and both are wrong.
+
 If they agree, people can use the data. If they don't, look today. Start with the encoding and the decimals.
 
 **CHALLENGER:** Every run? We tested it carefully when we built it.
@@ -124,17 +126,17 @@ If they agree, people can use the data. If they don't, look today. Start with th
 
 And keep the results. When somebody asks in the spring whether the numbers were right in the autumn, you can show them, and you don't have to remember. It isn't much work, either. You can automate the whole check, and only hear from it when something's wrong.
 
-## Part 6 (177 words, about 1.2 min)
+## Part 6 (191 words, about 1.3 min)
 
 ### Two numbers before Friday
 
 **MARK:** So here's something for this week. You don't need a project for it.
 
-Choose one table that already goes from IBM i to somewhere else. Most companies have one. Count the rows on both sides, and add up one amount.
+Choose one table that already goes from IBM i to somewhere else. Most companies have one. Ask if it has more than one drawer. Then count all the rows on both sides, and add up one amount.
 
 If the numbers are the same, write them down, with the date. That's the first line of your daily check.
 
-If they aren't, ask about the drawers.
+If they aren't, you've found something before the finance director did.
 
 ### Close
 

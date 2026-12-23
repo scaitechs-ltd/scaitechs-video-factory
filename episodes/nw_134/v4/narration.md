@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1607. Estimated runtime at 150 wpm: 10:43 plus a 20 s end card.
+Spoken words: 1623. Estimated runtime at 150 wpm: 10:49 plus a 20 s end card.
 
 ## Part 1 (132 words, about 0.9 min)
 
@@ -34,7 +34,7 @@ But the open user guide has no topic on workflows. It doesn't describe the desig
 
 So I'll tell you which things are public facts, and which are general good practice. And some questions, only MRI can answer for your release. I'll tell you which ones.
 
-## Part 3 (298 words, about 2.0 min)
+## Part 3 (303 words, about 2.0 min)
 
 ### The best workflow is the one you don't build
 
@@ -56,7 +56,7 @@ Is it a warning, because a response time or a completion time is close? That's t
 
 In release 6.2.0.0, a task can create a purchase order when its status changes. In 6.4.1.0, a request takes its status and its SLA fields from its child tasks. Automatically.
 
-So if you have an old workflow that copies the status of a task up to its request, you now have two hands on the same steering wheel. Retire yours.
+So if you're on that release, and you have an old workflow that copies the status of a task up to its request, you now have two hands on the same steering wheel. Retire yours.
 
 ### Three questions for MRI
 
@@ -82,7 +82,7 @@ And here's the big one. Don't write the contract code inside the condition. Put 
 
 Use a pattern instead. The scope, the trigger, the entity, the purpose and the version. Now the list sorts itself, and you can see at a glance what's global and what belongs to one contract. Put the owner and the change ticket in the description. The article has examples that you can borrow.
 
-## Part 5 (247 words, about 1.6 min)
+## Part 5 (258 words, about 1.7 min)
 
 ### Why is it slow?
 
@@ -98,7 +98,7 @@ Do it differently. Each changed record gets a flag. Then one scheduled run colle
 
 Ask yourself how often it needs to run, too. A template can repeat in minutes, and that's a tempting little box. If once an hour is enough, choose once an hour.
 
-And look after the database. Check the indexes on the fields that you filter. Clear or archive the old logs and the run history, on a schedule.
+And look after the database. Check the indexes on the fields that you filter. Clear or archive the old logs and the run history, on a schedule, once you've agreed it with the people who support your system.
 
 ### Test it with real weight
 

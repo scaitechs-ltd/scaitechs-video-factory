@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1601. Estimated runtime at 150 wpm: 10:40 plus a 20 s end card.
+Spoken words: 1617. Estimated runtime at 150 wpm: 10:47 plus a 20 s end card.
 
 ## Part 1 (162 words, about 1.1 min)
 
@@ -22,7 +22,7 @@ Many Maximo reports are like that wardrobe. They look perfect in the room where 
 
 So let's look at how to build a report that comes apart, goes through the door, and stands up again on the other side.
 
-## Part 2 (217 words, about 1.4 min)
+## Part 2 (219 words, about 1.5 min)
 
 ### Two reports, one screen
 
@@ -32,7 +32,7 @@ And with those two halves, people build in two very different ways.
 
 In the first way, there's one complete query. The joins are in it, the filters are in it, the totals are in it. The second half of the script does almost nothing. It only says that this value goes into that column.
 
-In the second way, the logic is everywhere. A value is calculated in JavaScript, one row at a time. For each row, there's another small query. Some values come from Maximo's business objects. And the text of the query changes while it's running.
+In the second way, the logic is everywhere. A value is calculated in JavaScript, one row at a time. For each row, there's another small query. Some values come from Maximo's business objects. And the text of the query changes each time the report runs.
 
 On the screen, you can't see any difference. Both reports show the same lines, with the same logo.
 
@@ -42,7 +42,7 @@ But the first one comes apart with a screwdriver. The second one was built insid
 
 **MEI:** As long as nobody moves, you don't have to. But Maximo gets upgraded. Databases change. And one morning, somebody important says "Power BI". On that morning, you'll care.
 
-## Part 3 (231 words, about 1.5 min)
+## Part 3 (245 words, about 1.6 min)
 
 ### Four presents
 
@@ -60,7 +60,7 @@ And you can use it again. The same query can become a view in the database, a da
 
 **MEI:** The article has a short example of this style, for work orders with their locations. It's an example, provided as it is. So review it, make a backup, and test it outside production, with the approval of the system owner.
 
-There's one detail in it that's worth knowing. When somebody filters a list in Maximo and then starts the report, Maximo passes that filter along. The query simply adds it at the end. So the report respects what the user chose, without any extra code.
+There's one detail in it that's worth knowing. When somebody filters a list in Maximo and then starts the report, Maximo passes that filter along. The query adds it to its own conditions. So the report can respect what the user chose. Test that part with real filters, because this is where the two pieces have to fit together.
 
 Keep that in mind. We'll miss it later.
 

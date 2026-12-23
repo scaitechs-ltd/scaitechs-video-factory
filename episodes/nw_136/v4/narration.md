@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1588. Estimated runtime at 150 wpm: 10:35 plus a 20 s end card.
+Spoken words: 1600. Estimated runtime at 150 wpm: 10:40 plus a 20 s end card.
 
 ## Part 1 (125 words, about 0.8 min)
 
@@ -40,13 +40,13 @@ There are four signs. You have processes that differ by one single box. You have
 
 **ADA:** Because an upgrade from Maximo 7.1 to 7.5 or 7.6 needs a full regression test anyway. Every process gets tested again. The testing is the expensive part, and it's already in the plan. So if you're ever going to tidy up, this is the week when it costs the least.
 
-## Part 3 (216 words, about 1.4 min)
+## Part 3 (226 words, about 1.5 min)
 
 ### Ask the database, not the binder
 
 **ADA:** First, find out what's really running. Not what the documentation says. What's running.
 
-The article has two short queries. The first one lists the active processes, with the revision, and the kind of record that each one works on. The second one counts how many records are inside each process right now. You'll need that number later, so write it down.
+The article has two short queries. The first one lists the active processes, with the revision, and the kind of record that each one works on. The second one counts how many records are inside each process right now. Check the column names in your own version first. And you'll need that number later, so write it down.
 
 Then look at who gets the work. If a role always leads to one named person, that's a warning. If a group has no active members at all, that's a bigger one. Somewhere, approvals are arriving on a desk where nobody sits.
 
@@ -80,13 +80,13 @@ Now read the director's email again. It's one change, in one table. And nobody h
 
 And give things a name that explains itself. The kind of record, the purpose, and for a side street, the contract. In the description, say who uses it, and where its rules are kept. Your successor will think kindly of you.
 
-## Part 5 (212 words, about 1.4 min)
+## Part 5 (214 words, about 1.4 min)
 
 ### The code behind the boxes
 
 **ADA:** Behind some of those boxes, there's custom code. Often it's an old Java class, and the person who wrote it is now very good at golf.
 
-From Maximo 7.5, an automation script can run as a workflow action. A script is stored as data, so it travels together with the process.
+From Maximo 7.5, an automation script can run as a workflow action. A script is stored as data, so you can migrate it together with the process.
 
 So take each class that a workflow calls, and make one decision. Replace it with a script, if the logic can move. Keep it, if it really has to stay in Java, and write down why. Or retire it, because nobody needs it. And if you retire it, remove the call as well.
 
@@ -106,7 +106,7 @@ And send the messages to roles, not to fixed email addresses. People change jobs
 
 **ADA:** Now comes the part that people forget. On the night of the change, some records are already inside a workflow. Half approved. Waiting for somebody.
 
-In Maximo, only one revision of a process is active at a time. A record that has already started stays on the revision where it started. New records use the new one. That's kind of Maximo, and it protects the work that's running.
+In Maximo, only one revision of a process is active at a time. A record that has already started stays on the revision where it started. New records use the new one. That's thoughtful of Maximo, and it protects the work that's running.
 
 **CHALLENGER:** Then we don't need a plan.
 

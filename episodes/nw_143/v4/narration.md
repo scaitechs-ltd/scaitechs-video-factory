@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1649. Estimated runtime at 150 wpm: 10:60 plus a 20 s end card.
+Spoken words: 1645. Estimated runtime at 150 wpm: 10:58 plus a 20 s end card.
 
 ## Part 1 (128 words, about 0.9 min)
 
@@ -40,7 +40,7 @@ And still, the right person isn't there. The answer ends up in somebody's notes.
 
 **MEI:** Everybody who's there. And everybody who's listening, at that moment, and not answering an email. So here's another way to think about it. Treat a decision like a piece of data. It has an owner. It has a date. It has a status. And you can find it again.
 
-## Part 3 (247 words, about 1.6 min)
+## Part 3 (241 words, about 1.6 min)
 
 ### Who's allowed to say yes?
 
@@ -58,7 +58,7 @@ Put that on one page. There's a well-known kind of table for it, called a RACI m
 
 **MEI:** That's all right. One person can look after several kinds of data. But every kind of data has a name.
 
-And three small things make it work. Give the steward real time for it. Not "on top of everything else". Let the steward settle the routine questions alone. And name a deputy for each owner and steward. Otherwise, your whole migration goes to the seaside with Helen, for two weeks in August.
+And three small things make it work. Give the steward real time for it. Not "on top of everything else". Let the steward settle the routine questions alone. And name a deputy for each owner and steward. Otherwise, your whole migration goes on holiday with Helen.
 
 ## Part 4 (261 words, about 1.7 min)
 
@@ -86,7 +86,7 @@ And there's one rule that you mustn't break. Never edit a decision that's been a
 
 An auditor will thank you for that. And so will the new colleague, who starts in June and asks why.
 
-## Part 5 (263 words, about 1.8 min)
+## Part 5 (265 words, about 1.8 min)
 
 ### How a question travels
 
@@ -94,7 +94,7 @@ An auditor will thank you for that. And so will the new colleague, who starts in
 
 An analyst finds the empty cells. She writes the question down. She adds the list. And then she does something important. She adds her own proposal. "I recommend unknown, because nobody has ever checked them."
 
-That changes everything. Helen doesn't get a blank page. She gets something that she can say yes to. A question takes an hour. A good proposal takes a minute.
+That changes everything. Helen doesn't get a blank page. She gets something that she can say yes to. A question can take an hour. A good proposal can take a minute.
 
 The register gives it to the steward, with a date. If it's routine, the steward decides. If it isn't, the steward prepares it for the owner. Somebody decides, it's written down, the changes are created, and the analyst gets a message.
 

@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1644. Estimated runtime at 150 wpm: 10:58 plus a 20 s end card.
+Spoken words: 1651. Estimated runtime at 150 wpm: 11:00 plus a 20 s end card.
 
 ## Part 1 (121 words, about 0.8 min)
 
@@ -124,7 +124,7 @@ In week six, a few people see the suggestions. And then you decide.
 
 And stopping is one action. You switch off the mailbox rule or the export, and the helpdesk works as it did before. Practise it once.
 
-## Part 6 (210 words, about 1.4 min)
+## Part 6 (217 words, about 1.4 min)
 
 ### The puppy effect
 
@@ -140,7 +140,7 @@ What's left is six thousand, two hundred. It's still positive. But it's a differ
 
 So put those days in the plan, with a name beside them. And keep the things that you can carry away. The test calls, the prompt, the lists and the scores. If MRI's own feature wins on the same five hundred calls, retire yours, and be happy about it.
 
-Data protection needs its own review, before the first week ends. In the United Kingdom, start with the guidance from the Information Commissioner's Office, and let your specialist decide.
+Data protection needs its own review, before the first week ends. In the United Kingdom, start with the guidance from the Information Commissioner's Office, and let your specialist decide. Your client contracts may ask for more.
 
 ## Part 7 (143 words, about 1.0 min)
 

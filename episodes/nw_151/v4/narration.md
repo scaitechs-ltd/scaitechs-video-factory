@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1642. Estimated runtime at 150 wpm: 10:57 plus a 20 s end card.
+Spoken words: 1641. Estimated runtime at 150 wpm: 10:56 plus a 20 s end card.
 
 ## Part 1 (149 words, about 1.0 min)
 
@@ -134,7 +134,7 @@ In Maximo, the configuration usually travels in packages made with a tool called
 
 And where you automate, you can still keep a person in the loop. In Azure Pipelines, an approval holds the release until the right person says yes.
 
-## Part 6 (266 words, about 1.8 min)
+## Part 6 (265 words, about 1.8 min)
 
 ### The bus, not the taxi
 
@@ -150,7 +150,7 @@ Every bus has four things. Release notes, written from the tickets. A checklist 
 
 The standard ones are small and well known, like a new value in a list. They're approved in advance. The normal ones, and that's most of them, need an approval, and they wait for the next release. And the emergencies can go straight to production.
 
-But an emergency always leaves two things behind. A review afterwards. And a new ticket for the real cause. Because at three in the morning, you put a bucket under the leak. That's right, at three in the morning. But the bucket isn't the repair.
+But an emergency always leaves two things behind. A review afterwards. And a new ticket for the real cause. At three in the morning, you put a bucket under the leak, and that's the right thing to do. But the bucket isn't the repair.
 
 ### Listen to the closed ones
 

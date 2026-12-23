@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1590. Estimated runtime at 150 wpm: 10:36 plus a 20 s end card.
+Spoken words: 1598. Estimated runtime at 150 wpm: 10:39 plus a 20 s end card.
 
 ## Part 1 (150 words, about 1.0 min)
 
@@ -114,7 +114,7 @@ The repair is simple. Don't subtract the dates. Ask whether the date is earlier 
 
 It doesn't run your queries, and it doesn't compare the results. It can't look inside a view, and it doesn't convert program code. It also expects a normal DB2, without the ORACLE compatibility setting. So your administrator still runs each query on both databases, with the same data, and compares.
 
-## Part 6 (225 words, about 1.5 min)
+## Part 6 (233 words, about 1.6 min)
 
 ### What was tested, and what wasn't
 
@@ -122,7 +122,7 @@ It doesn't run your queries, and it doesn't compare the results. It can't look i
 
 **MARK:** Yes, and I want to be exact about it. Automated tests ran on the twenty-third of December, 2026, on temporary databases, with invented tables only.
 
-The measuring queries ran on ORACLE, DB2 and SQL SERVER, and all the checks passed. The article has the versions. The sorted sample ran on ORACLE, and the converted one on DB2, and they were compared. And for the third tool, seventy-seven cases were compared on both databases, and all of them behaved as expected.
+The measuring queries ran on ORACLE, DB2 and SQL SERVER, and all the checks passed. The article has the versions. For the second tool, the sample scripts ran on ORACLE, and the converted ones on DB2. The two were compared, and that passed too. And for the third tool, seventy-seven cases were compared on both databases, and all of them behaved as expected.
 
 Now the other half. Nothing was tested on a real Maximo database. The tools weren't tested on Windows. And the workbook was recalculated with LibreOffice, but never opened in Microsoft Excel.
 

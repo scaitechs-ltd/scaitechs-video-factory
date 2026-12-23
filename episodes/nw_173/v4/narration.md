@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1500. Estimated runtime at 150 wpm: 10:00 plus a 20 s end card.
+Spoken words: 1506. Estimated runtime at 150 wpm: 10:02 plus a 20 s end card.
 
 ## Part 1 (145 words, about 1.0 min)
 
@@ -26,11 +26,11 @@ There's a better question. In those three weeks, who had a real conversation wit
 
 That's what this film is about. How do you keep a team together, without watching anybody?
 
-## Part 2 (192 words, about 1.3 min)
+## Part 2 (198 words, about 1.3 min)
 
 ### It's good for many people
 
-**ADA:** Let's be fair to remote work first. In early 2025, twenty-eight percent of workers in Great Britain were hybrid, and people in the IT industry were among the most likely to work that way. It's simply normal now.
+**ADA:** Let's be fair to remote work first. In early 2025, twenty-eight percent of workers in Great Britain were hybrid, and people in the IT industry were among the most likely to work that way. For a large group of people, it's simply normal now.
 
 And there's good evidence for it. A trial in the journal Nature followed more than sixteen hundred graduates, at one technology company in China, for six months. Half of them could work from home on two days a week.
 

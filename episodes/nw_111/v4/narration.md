@@ -66,7 +66,7 @@ From version 9.1, a new person is created in suite administration, under Securit
 
 ### Two lists of groups
 
-**MARK:** Now a warning. Security groups exist in two places. The suite has groups that work across its applications. But the permissions for sites and for data are still in the groups inside Manage.
+**MARK:** Now a warning. Security groups exist in two places. The suite has groups that work across its applications. But the permissions for applications, sites and data are still in the groups inside Manage.
 
 If your groups come from a company directory, map them before the first synchronisation. And agree in writing which list is the master. With two masters, somebody gets access that nobody approved.
 

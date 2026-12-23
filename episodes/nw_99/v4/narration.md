@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1340. Estimated runtime at 150 wpm: 8:56 plus a 20 s end card.
+Spoken words: 1362. Estimated runtime at 150 wpm: 9:05 plus a 20 s end card.
 
 ## Part 1 (131 words, about 0.9 min)
 
@@ -36,7 +36,7 @@ And why is the bottom cheaper? Because configuration is only data. Maximo's own 
 
 **MARK:** It's the opposite. Most requests can be met, and low on the ladder they're met faster, because there's nothing to compile. The ladder only shows you the price today, and not in five years.
 
-## Part 3 (291 words, about 1.9 min)
+## Part 3 (310 words, about 2.1 min)
 
 ### The step that costs nothing
 
@@ -52,7 +52,7 @@ Sometimes that's the right answer. It costs nothing to maintain, and nothing to 
 
 **MARK:** If you do need something, start with the tools that need no code.
 
-You can add fields and objects in Database Configuration. Use the same prefix for all of them. Then they're easy to find, and they can't clash with a name that IBM adds later.
+You can add fields and objects in Database Configuration. Use the same prefix for all of them. Then they're easy to find, and they won't clash with a name that IBM adds later. Some of these changes need admin mode, so plan them into a release, and don't make them on demand.
 
 You can use domains. Those are lists and rules for the allowed values, and they replace a surprising amount of old validation code.
 
@@ -92,7 +92,7 @@ Give each script one job, and a name that says what the job is. Then somebody ca
 
 And scripts aren't free either. Before an upgrade, review them against the new release. The engine that runs them can change.
 
-## Part 5 (160 words, about 1.1 min)
+## Part 5 (163 words, about 1.1 min)
 
 ### The top of the ladder
 
@@ -102,7 +102,7 @@ Write down why the lower steps weren't enough. Keep the source. And know what yo
 
 ### Next to the ladder
 
-**MARK:** And there are two things that aren't on the ladder at all. Database triggers. And changing the product's tables outside Database Configuration.
+**MARK:** And there are two things that aren't on the ladder at all. Database triggers. And changing the product's tables outside Database Configuration. Don't do either.
 
 **CHALLENGER:** Our trigger has worked for eight years.
 

@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1614. Estimated runtime at 150 wpm: 10:46 plus a 20 s end card.
+Spoken words: 1636. Estimated runtime at 150 wpm: 10:54 plus a 20 s end card.
 
 ## Part 1 (136 words, about 0.9 min)
 
@@ -20,7 +20,7 @@ This is general information, not advice, and the sources are in the article. The
 
 We'll add AI to Maximo 7.6, and to Maximo Application Suite, without giving it the keys. And then we'll answer the lady at the back. Because in our example, a tool that's right nine times in ten still loses money.
 
-## Part 2 (179 words, about 1.2 min)
+## Part 2 (187 words, about 1.2 min)
 
 ### One rule for both systems
 
@@ -32,7 +32,7 @@ But look at the calendar. Dual support for 7.6 ends on 30 April 2027. So build s
 
 If you're on Maximo Application Suite, look first at what's already there. There's an AI service that can suggest problem codes and find similar work orders. There's an assistant that answers questions in plain language, and in 9.2 it can also change records. So you'd want to know exactly who may ask it what. And in 9.2, your own agents can connect too.
 
-Those points come from our reviews of IBM's pages. Some features use AppPoints, and some depend on your release. Confirm them with IBM, for your release and your agreement.
+Those points come from our reviews of IBM's pages. They showed the AI service in English only. Some features use AppPoints, and some depend on your release. Confirm them with IBM, for your release and your agreement.
 
 ## Part 3 (195 words, about 1.3 min)
 
@@ -98,7 +98,7 @@ So they removed the default. And now, every week, a supervisor checks fifty rand
 
 Decide your switch-off rule now, while you're calm. For example, if fewer than eighty-five per cent of the answers are right in two weekly checks, you stop it. People can still sort requests by hand. They've had years of practice.
 
-## Part 6 (430 words, about 2.9 min)
+## Part 6 (444 words, about 3.0 min)
 
 ### The lady at the back
 
@@ -126,7 +126,7 @@ It pays back in year five. And by then, Maximo 7.6 may be gone.
 
 In the United Kingdom, the Information Commissioner's Office publishes guidance on AI and data protection. The Data Use and Access Act 2025 changed parts of the law, including automated decisions. So read the current version.
 
-In the European Union, there's the AI Act. A second regulation changed it, and that has been in force since 27 July 2026. So older summaries may show old dates. Its transparency duties, in Article 50, apply from 2 August 2026. The high-risk uses listed in Annex Three come on 2 December 2027. Whether your tool belongs to one of those groups is a question for a lawyer, not for a film. The article has the other dates.
+In the European Union, there's the AI Act. A second regulation changed it, and that has been in force since 27 July 2026. So older summaries may show old dates. Its transparency duties, in Article 50, apply from 2 August 2026. The high-risk uses listed in Annex Three come on 2 December 2027. Whether your tool belongs to one of those groups is a question for a lawyer, not for a film. If your AI touches safety, or the evaluation of workers, ask that question early. The article has the other dates.
 
 **CHALLENGER:** So which AI service may we send our requests to?
 

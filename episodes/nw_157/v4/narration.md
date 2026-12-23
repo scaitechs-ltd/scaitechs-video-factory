@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1638. Estimated runtime at 150 wpm: 10:55 plus a 20 s end card.
+Spoken words: 1655. Estimated runtime at 150 wpm: 11:02 plus a 20 s end card.
 
 ## Part 1 (140 words, about 0.9 min)
 
@@ -88,7 +88,7 @@ And agree how the words will change. Old lists often have fifteen statuses. "Ope
 
 Look inside the descriptions too. Old lists can hold names, phone numbers, and even passwords. Remove what the new tool doesn't need. And if you find a password, change it.
 
-## Part 5 (322 words, about 2.1 min)
+## Part 5 (339 words, about 2.3 min)
 
 ### Load it twice, on purpose
 
@@ -110,7 +110,7 @@ Don't move the whole shared drive. Move a document when somebody needs it. The r
 
 ### Reminders, but no judges
 
-**ADA:** Both products can also send reminders. If an item has waited for ten days, ask its owner for a new date. If a fault is marked as done, ask the person who reported it. Start with a few rules. Too many, and people stop reading them. And leave the priority to a human being.
+**ADA:** Both products can also send reminders. If an item has waited for ten days, ask its owner for a new date. If a fault is marked as done, ask the person who reported it. The two products don't offer the same rules, above all for waiting time, so check your release. Start with a few rules. Too many, and people stop reading them. And leave the priority to a human being.
 
 ## Part 6 (343 words, about 2.3 min)
 

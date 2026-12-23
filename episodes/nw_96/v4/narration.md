@@ -2,9 +2,9 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1376. Estimated runtime at 150 wpm: 9:10 plus a 20 s end card.
+Spoken words: 1396. Estimated runtime at 150 wpm: 9:18 plus a 20 s end card.
 
-## Part 1 (127 words, about 0.8 min)
+## Part 1 (140 words, about 0.9 min)
 
 ### Hook
 
@@ -16,7 +16,7 @@ And nobody presses it. What they needed was for a supervisor to agree before the
 
 **MARK:** I'm Mark, an AI-generated presenter.
 
-This is general information, not advice. The story is invented, and the button is innocent.
+This is general information, not advice, and the sources are in the article. The story is invented, and the button is innocent. MRI Software isn't affiliated with SCAITECHS.
 
 Products like IBM Maximo and MRI Evolution already do most of what an organisation needs. The skill is to find the part that they don't do, and to choose the cheapest safe answer for it. That's what we'll do today, from the first workshop to the signature.
 
@@ -118,7 +118,7 @@ Ask for one area at a time. Walk through it with the owner. Review it with the p
 
 **MARK:** Of course it changes. A signature isn't a wall. It's a starting line. It means that from now on, every change says what's changing, why, what it does to the build and the tests, and who agreed. That's all. But it's the difference between a change and a surprise.
 
-## Part 6 (293 words, about 2.0 min)
+## Part 6 (300 words, about 2.0 min)
 
 ### One thread
 
@@ -134,7 +134,7 @@ At the end of user testing, your sponsor will ask the only question that matters
 
 **MARK:** Here's something that you can do this week, even if your project started long ago.
 
-Take one requirement from your list. Choose one that begins with "add", or with "button". And rewrite it. Who needs what to happen, and before what?
+Take one requirement from your list. Choose one that begins with "add", or one that asks for a button. And rewrite it. Who needs what to happen, and before what?
 
 Then ask which of the five answers fits it, and which test would prove it.
 
@@ -144,6 +144,6 @@ If you can't find the test, you've found something more useful. It was never a r
 
 **MARK:** The article is on the SCAITECHS website, with the five answers, the seven parts of a specification, and the checklist for the end of the design.
 
-As for the green button, they took it out in the end. The workflow now stops the job until the supervisor agrees. Nobody has to press anything, and nobody has complained.
+As for the green button, they took it out in the end. The workflow now stops the job until the supervisor agrees. Nobody has to go looking for a button, and nobody has complained.
 
 **NARRATION:** Thanks for watching. The workshop and the button were invented. Test every answer on your own release of the product before you design around it.

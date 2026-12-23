@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1555. Estimated runtime at 150 wpm: 10:22 plus a 20 s end card.
+Spoken words: 1562. Estimated runtime at 150 wpm: 10:25 plus a 20 s end card.
 
 ## Part 1 (171 words, about 1.1 min)
 
@@ -108,7 +108,7 @@ And if there are no notes? Then AI can write a first draft. Researchers at MITRE
 
 So let the AI write the draft, and correct it together. Put it on a shared page, with a date. And when the system changes, look at the page again.
 
-## Part 6 (264 words, about 1.8 min)
+## Part 6 (271 words, about 1.8 min)
 
 ### Before you switch it on
 
@@ -128,7 +128,7 @@ Live captions and a saved recording are two different choices. Ask your administ
 
 For recordings, the guidance of the UK data regulator, the ICO, says that workers must be told about monitoring, except in very rare cases. That guidance is under review. So ask whether your recordings could count as monitoring.
 
-In the European Union, the European Accessibility Act has applied since June 2025, to listed products and services. Don't assume that it covers an internal team tool. For your own case, ask a lawyer. The article has the details.
+In the European Union, the European Accessibility Act has applied since June 2025, to listed products and services. There are exemptions, and some later dates. Don't assume that it covers an internal team tool. For your own case, ask a lawyer. The article has the details.
 
 ## Part 7 (157 words, about 1.0 min)
 

@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1617. Estimated runtime at 150 wpm: 10:47 plus a 20 s end card.
+Spoken words: 1619. Estimated runtime at 150 wpm: 10:48 plus a 20 s end card.
 
 ## Part 1 (112 words, about 0.7 min)
 
@@ -54,7 +54,7 @@ The head of Replit answered in public. He said that this should never be possibl
 
 If I tell you, "Please don't open that door," that's an instruction. If I lock it, that's a control. So if an agent must never delete, take away its right to delete. Keep test and live apart. Let it read by default, and no more. And when it tells you something about your backups, check it yourself. The best check is to restore one.
 
-## Part 4 (188 words, about 1.3 min)
+## Part 4 (186 words, about 1.2 min)
 
 ### Thirty-two CVs
 
@@ -70,7 +70,7 @@ And it had no policy on free external tools.
 
 It agreed to review its policies, and to train its staff. The case study doesn't mention a fine, or any harm to the applicants. And it doesn't say when it happened.
 
-What I hear in that story is somebody who wanted to do a good job. The alarm worked. But an alarm rings when it's already too late. A clear rule, and an approved tool, would have been there before.
+What I hear in that story is somebody who wanted to save time. The alarm worked. But an alarm rings when it's already too late. A clear rule, and an approved tool, would have been there before.
 
 ## Part 5 (361 words, about 2.4 min)
 
@@ -122,7 +122,7 @@ So why is this the good story? Because they published that too. The weak results
 
 And you can copy it on a small scale. One task, one approved tool, and an end date. Measure the time, and the quality. Then share the result, whatever it is.
 
-## Part 7 (336 words, about 2.2 min)
+## Part 7 (340 words, about 2.3 min)
 
 ### One pattern
 
@@ -154,6 +154,6 @@ If nobody knows, you've found your next job. And you've found it on a quiet day.
 
 And that polite, boring email? One day, something like it may arrive again. You won't notice it. Your assistant will read it, very carefully, from the first word to the last.
 
-And then it'll try the door. If you've done your part, the door will be locked.
+And then it may try the doors. If you've done your part, there'll be very few that it can open.
 
 **NARRATION:** Thanks for watching. The cases come from public sources, and we didn't investigate them ourselves. This is general information, not legal or security advice. Test your own systems, and ask a competent person.

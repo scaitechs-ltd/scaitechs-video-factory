@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1523. Estimated runtime at 150 wpm: 10:09 plus a 20 s end card.
+Spoken words: 1525. Estimated runtime at 150 wpm: 10:10 plus a 20 s end card.
 
 ## Part 1 (135 words, about 0.9 min)
 
@@ -22,7 +22,7 @@ The person with the list did nothing wrong. They wrote down everything that was 
 
 That's exactly how a copy of Maximo in Snowflake can start to lie. So let's look at two ways to move the data, how each one fails, and three questions that choose between them.
 
-## Part 2 (273 words, about 1.8 min)
+## Part 2 (275 words, about 1.8 min)
 
 ### The evening list
 
@@ -40,7 +40,7 @@ The price is the delay. Your data is some hours old.
 
 **MEI:** The second way is different. Imagine a notebook that hangs on the fridge door. Every time somebody opens it, they write a line. Cake in. Milk out. Cake out.
 
-A database already keeps a notebook like that. It's the transaction log. And change data capture reads that log. It doesn't read the tables at all.
+A database already keeps a notebook like that. It's the transaction log. And change data capture reads that log. After the first copy, it leaves the tables alone.
 
 So it sees every insert, every update and every delete, in the order in which they happened. And it applies them to Snowflake, often within minutes.
 

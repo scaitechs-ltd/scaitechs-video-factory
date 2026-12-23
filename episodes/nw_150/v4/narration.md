@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1487. Estimated runtime at 150 wpm: 9:55 plus a 20 s end card.
+Spoken words: 1499. Estimated runtime at 150 wpm: 9:60 plus a 20 s end card.
 
 ## Part 1 (163 words, about 1.1 min)
 
@@ -66,7 +66,7 @@ And the six that nobody opened? Retire them, but give notice first. Somebody may
 
 That's the nice thing about measuring. The job usually becomes smaller.
 
-## Part 4 (247 words, about 1.6 min)
+## Part 4 (252 words, about 1.7 min)
 
 ### Two places to read from
 
@@ -88,7 +88,7 @@ The planners have a meeting in the morning. They need to know what's open now, n
 
 Power BI is different. Those are trends and overviews. So Power BI gets the nightly database. And that one is loaded from the copy too, not from production.
 
-So they used both. And look what's left on production. The technicians, saving their work.
+So they used both. And production can get back to its real job. Helping the technicians to save their work.
 
 ## Part 5 (308 words, about 2.1 min)
 
@@ -126,7 +126,7 @@ The two hourly reports were rebuilt on that, with one refresh a day.
 
 And each site manager sees only their own site. That's row-level security. But it works only for people who have the Viewer role, or who use the app. So check the roles as well.
 
-## Part 6 (242 words, about 1.6 min)
+## Part 6 (249 words, about 1.7 min)
 
 ### Two weeks, side by side
 
@@ -146,7 +146,7 @@ Think about how that would have felt the other way round. The switch first, and 
 
 **MEI:** So what did they gain?
 
-No report runs against production any more. The database team stopped hunting for long queries. Now they watch one thing, the delay between production and the copy. It's a much calmer hobby. And Power BI loads faster, because it reads a model that was made for reports.
+The slow reports don't run against production any more, and Power BI doesn't either. The database team stopped hunting for long queries. Now they watch one thing, the delay between production and the copy. It's a much calmer hobby. And Power BI loads faster, because it reads a model that was made for reports.
 
 And of the forty reports, twenty were retired. The ones that nobody had opened, and the rare ones that nobody claimed. Half the catalogue, gone. And that helps later as well. In a move to Maximo Application Suite 9.2, that's twenty reports that nobody has to test.
 

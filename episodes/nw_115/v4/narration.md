@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1469. Estimated runtime at 150 wpm: 9:48 plus a 20 s end card.
+Spoken words: 1476. Estimated runtime at 150 wpm: 9:50 plus a 20 s end card.
 
 ## Part 1 (142 words, about 0.9 min)
 
@@ -38,7 +38,7 @@ So somebody says, "Let's rewrite everything."
 
 So before that, there are four smaller moves. Keep it. Document it. Move the data. And modernise in steps.
 
-## Part 3 (176 words, about 1.2 min)
+## Part 3 (179 words, about 1.2 min)
 
 ### Keep it, but look after it
 
@@ -48,7 +48,7 @@ But "keep it" doesn't mean "don't touch it, and hope".
 
 Check that the compiler and the runtime are still supported. Put the source code under version control, as you do with everything else. Make sure that you can build it and install it in the same way every time. And write tests for the important paths, so you know when a change has broken something.
 
-And don't stop at the programs. The jobs that start them matter, and so do the schedules and the online transactions. On the mainframe, there's a whole world of job streams around the COBOL. On IBM i, there are the control programs and the job descriptions. If those live only in somebody's head, your version control is guarding half of the house.
+And don't stop at the programs. The jobs that start them matter, and so do the schedules and the online transactions. On the mainframe, there's a whole world of job streams around the COBOL. On IBM i, there are the CL programs, the job descriptions and the job scheduler. If those live only in somebody's head, your version control is guarding half of the house.
 
 This is the cheapest improvement you can make. And it makes everything else safer, whatever you decide later.
 
@@ -106,13 +106,13 @@ And the alphabet. The mainframe puts letters before digits. ASCII, the code that
 
 So run the old way and the new way next to each other. Compare the counts, the keys and the totals. And then move the programs across, one by one.
 
-## Part 6 (285 words, about 1.9 min)
+## Part 6 (289 words, about 1.9 min)
 
 ### Steps that can stop
 
 **MARK:** With the rules written down, and the data in DB2, the fourth option becomes realistic. You modernise in pieces.
 
-You can show the green screens as web pages. IBM has a product for that. You can offer one function of the old system as a service, so that a new application can call it. You can build reports directly on the new tables, and not change one line of COBOL.
+You can show the green screens as web pages. There's software for that, and the article names one product. You can offer one function of the old system as a service, so that a new application can call it. You can build reports directly on the new tables, and not change one line of COBOL.
 
 And you can replace functions, one at a time. When the new one goes live, the old program retires. No party needed.
 

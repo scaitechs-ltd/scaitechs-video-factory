@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1549. Estimated runtime at 150 wpm: 10:20 plus a 20 s end card.
+Spoken words: 1558. Estimated runtime at 150 wpm: 10:23 plus a 20 s end card.
 
 ## Part 1 (134 words, about 0.9 min)
 
@@ -108,7 +108,7 @@ Agree how many working days it takes, with a faster lane for urgent things.
 
 **MARK:** It's four questions. And the log earns its living. An auditor can read it. And it tells you what people really need. If the same question comes again and again, build a report for it. If nobody has asked about something for a long time, remember that when you review what to keep.
 
-## Part 6 (339 words, about 2.3 min)
+## Part 6 (348 words, about 2.3 min)
 
 ### Old data is still data
 
@@ -122,7 +122,7 @@ And "just in case" isn't a valid reason to keep it for ever.
 
 So design for that from the first day. Leave out what nobody needs, such as temporary tables. Set the time limit for each category, and not for the whole database. Work history may have to stay for the life of an asset. Labour records may need a much shorter time. At the agreed point, replace the names with a role.
 
-Give access by role. Engineers see assets and work. Finance sees purchasing. Only the request team goes down to the cellar.
+Give access by role, and log it. Engineers see assets and work. Finance sees purchasing. Only the request team goes down to the cellar.
 
 And when you delete, delete everywhere. The archive copy, the reporting store and the exported files. And keep a record of what was destroyed.
 
@@ -138,7 +138,7 @@ I'm giving you the principle here, not your answer. Which periods are right for 
 
 Without those two names, your neat little archive becomes the next system that nobody dares to switch off. And then we'd have to make this film again.
 
-Before the cut-over, count what's in the archive, and compare it with the source. Treat it like any other load. It's the only copy that you'll have.
+Before the cut-over, count what's in the archive, and compare it with the source. Treat it like any other load. Once Maximo has gone, it may be the only copy that you have.
 
 ## Part 7 (179 words, about 1.2 min)
 

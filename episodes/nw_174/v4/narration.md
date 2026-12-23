@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1532. Estimated runtime at 150 wpm: 10:13 plus a 20 s end card.
+Spoken words: 1560. Estimated runtime at 150 wpm: 10:24 plus a 20 s end card.
 
 ## Part 1 (163 words, about 1.1 min)
 
@@ -24,13 +24,13 @@ Nobody was unkind. The process counted the ticket, and forgot to ask the person.
 
 AI can make a service desk faster. It can also hide somebody who still needs help. So let's see how you get the first without the second.
 
-## Part 2 (285 words, about 1.9 min)
+## Part 2 (287 words, about 1.9 min)
 
 ### The good part is real
 
 **ADA:** First, some good news. Three researchers followed more than five thousand support agents at one large software company. The AI suggested answers, and a person decided what to send. The paper was published in 2025.
 
-The agents solved about fifteen percent more problems in an hour. The new ones gained most. Customers wrote more politely, and they asked for a manager less often. In the first six months, fewer agents left the job, although the authors warn that this last result is less certain.
+The agents solved about fifteen percent more problems in an hour. The new ones gained most. Customers wrote more politely, and they asked for a manager less often. And in their first six months in the job, fewer agents left, although the authors warn that this last result is less certain.
 
 **CHALLENGER:** Then why don't we let the AI answer everything?
 
@@ -120,13 +120,13 @@ Show them separately for the AI and for the humans, because a good average can h
 
 If it does, mix the work, and keep some easy requests for people. Give more time for the hard cases. Let the agents stop a bad AI answer. And after a difficult call, a break, and a colleague.
 
-## Part 6 (272 words, about 1.8 min)
+## Part 6 (298 words, about 2.0 min)
 
 ### Three short signposts on the law
 
-**ADA:** On the law, only the signposts. In the United Kingdom, new rules on automated decisions have been in force since February 2026. The data regulator, the ICO, published its final guidance in December. For important decisions that are made only by a system, it describes four safeguards. Information, a chance to give your view, human intervention, and a way to challenge.
+**ADA:** On the law, only the signposts. In the United Kingdom, new rules on automated decisions, from the Data Use and Access Act 2025, have been in force since February 2026. The data regulator, the ICO, published its final guidance in December. For important decisions that are made only by a system, it describes four safeguards. Information, a chance to give your view, human intervention, and a way to challenge.
 
-In Great Britain, the Equality Act 2010 is about access. Service providers make reasonable adjustments for disabled people, and think ahead. Northern Ireland has its own law.
+In Great Britain, the Equality Act 2010 is about access. Service providers make reasonable adjustments for disabled people, and think ahead. Employers have duties towards their own disabled staff, too, so think of the internal service desk as well. Northern Ireland has its own law.
 
 And in the European Union, Article 50 of the AI Act has applied since the second of August 2026. Providers design chatbots so that people know, from the first contact, that they're dealing with AI, unless that's obvious. For your own case, ask a lawyer.
 

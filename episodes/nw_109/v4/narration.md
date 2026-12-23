@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1569. Estimated runtime at 150 wpm: 10:28 plus a 20 s end card.
+Spoken words: 1610. Estimated runtime at 150 wpm: 10:44 plus a 20 s end card.
 
 ## Part 1 (128 words, about 0.9 min)
 
@@ -82,13 +82,15 @@ And gold is the shelf that people actually visit. One view for the history of wo
 
 An archive is quiet, but it isn't harmless. It still holds people's names, and what things cost. So treat it with the same respect as the system that it came from.
 
-## Part 5 (269 words, about 1.8 min)
+## Part 5 (310 words, about 2.1 min)
 
 ### The sum before the switch
 
 **MARK:** Now, the important part. How do you know that everything's in there?
 
-You do a sum. Everything that was in the old system, at the moment of the freeze, has to be in the archive. Every record. And each one has a label. This one was migrated to the new system. This one was left out by a rule. This one was purged, which means deleted on purpose.
+You do a sum. Everything that was in the old system, at the moment of the freeze, has to be in the archive. Every record. And each one has a label, which says what happened to it in the move. This one was migrated to the new system. This one was left out by a rule. This one was rejected, and the reason is written down. And this one was archived first, and then purged, which means deleted on purpose.
+
+So if you gave every record one bucket during the move, that bucket is now its label.
 
 Invented numbers again. There were eighty thousand purchase orders at the freeze. Fifty thousand were migrated. Thirty thousand weren't. How many are in the archive?
 

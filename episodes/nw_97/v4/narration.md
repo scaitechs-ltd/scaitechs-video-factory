@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1428. Estimated runtime at 150 wpm: 9:31 plus a 20 s end card.
+Spoken words: 1450. Estimated runtime at 150 wpm: 9:40 plus a 20 s end card.
 
 ## Part 1 (129 words, about 0.9 min)
 
@@ -46,13 +46,13 @@ So the argument about one thousand, eight hundred rows was never about one thous
 
 So count in the new system. In the tables, or through its programming interface if somebody else hosts it. Keep the tool's number as a second opinion.
 
-## Part 3 (286 words, about 1.9 min)
+## Part 3 (304 words, about 2.0 min)
 
 ### The word on the screen
 
 **MARK:** There's a small trap in the counting, and it catches good people.
 
-In Maximo, each site can use its own word for a status. One site says "waiting", another says "on hold", and underneath, they're the same internal value. If you filter on the word that people see, you miss half of them. Filter on the internal value.
+In Maximo, each site can use its own word for a status. One site says "waiting", another says "on hold", and underneath, they're the same internal value. If you filter on the word that people see, you miss some of them. Filter on the internal value.
 
 And the work order table holds more than work orders. There are tasks in there, and history, and changes. So decide exactly what you're counting. The article has the query.
 
@@ -66,11 +66,11 @@ Not yet. Imagine a library after a move. Every book has arrived. Ten thousand bo
 
 That's the second layer. Keys. Every record must find its parent. Every asset, its location. Every line, its order. A record that can't find its parent is called an orphan, and you look for orphans twice. Once before the load, and once after.
 
-Keep the old key in a field in the new system, so anybody can trace a record back in one step. And don't trust the technical number that the database generates for itself. It won't survive the move. Use the site, with the asset number or the work order number.
+Keep the old key in a field in the new system, so anybody can trace a record back in one step. And don't trust the technical number that the database generates for itself. It won't survive the move. Use the site, with the asset number or the work order number. But keep the technical number in your staging copy, because long descriptions and attachments are linked through it.
 
 Check for duplicates, too. Two sites can both have a pump number one hundred. That's fine, until the new system forgets the site. And some databases think that a capital A and a small a are the same letter.
 
-## Part 4 (251 words, about 1.7 min)
+## Part 4 (255 words, about 1.7 min)
 
 ### Did the content survive?
 
@@ -80,7 +80,7 @@ There are two ways to look, and you want both.
 
 The first is a fingerprint. You take the important fields of a record, join them into one line, and calculate a hash. The same on both sides. If one letter changed, the fingerprints differ, and you know exactly which record to open.
 
-But both sides have to build that line in exactly the same way. The same date format, the same decimals, and the same rule for an empty field. If they don't, every single record looks wrong, and you'll have a very exciting morning about nothing.
+But both sides have to build that line in exactly the same way. The same date format, the same decimals, the same character encoding, and the same rule for an empty field. If they don't, every single record looks wrong, and you'll have a very exciting morning about nothing.
 
 The second way is a summary of each column. How many values, the sum, the first date, the last date, and the total length of the text. It's cheap, and it finds a different kind of mistake. If every date moved by one hour, you see it at once. If every description was cut at one hundred characters, you see that too.
 

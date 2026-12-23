@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1648. Estimated runtime at 150 wpm: 10:59 plus a 20 s end card.
+Spoken words: 1688. Estimated runtime at 150 wpm: 11:15 plus a 20 s end card.
 
 ## Part 1 (149 words, about 1.0 min)
 
@@ -24,7 +24,7 @@ The database did exactly what it promised. It had moved. But nobody had told Max
 
 That's what this film is about. You're moving from Maximo 7.6 to Maximo Application Suite 9.2, on Red Hat OpenShift, with DB2, on Azure or on AWS. We'll look at the choices that you can't change later, the defaults that cause trouble, and what to test before you go live.
 
-## Part 2 (273 words, about 1.8 min)
+## Part 2 (278 words, about 1.9 min)
 
 ### The same furniture, a new house
 
@@ -44,13 +44,13 @@ For a middle-sized organisation with moderate customisation, the article plans f
 
 **MARK:** The road is short, if you start in the right place. You can go directly from Maximo 7.6.0.10, 7.6.1.2 or 7.6.1.3. If you're on an earlier level of 7.6.1, go to one of those last two first.
 
-And the database stays the same kind. DB2 to DB2, ORACLE to ORACLE. If you want to change from ORACLE to DB2, that's a separate project. Before, or after. Not in the same step.
+And the database stays the same kind. DB2 to DB2, ORACLE to ORACLE, SQL SERVER to SQL SERVER. If you want to change from ORACLE to DB2, that's a separate project. Before, or after. Not in the same step.
 
 Then there's one moment to remember. It's called activation. It upgrades the structure of the database, and it's one way.
 
 So always do it on a restored copy first. Keep the original backup. And keep the encryption keys from Maximo 7.6, because without them, Manage can't read the encrypted data.
 
-## Part 3 (237 words, about 1.6 min)
+## Part 3 (243 words, about 1.6 min)
 
 ### Don't touch the pod
 
@@ -70,13 +70,13 @@ So change the document. In OpenShift, it's called a custom resource. Change it t
 
 Here's another invented story. At twenty past eleven on a Tuesday, production moved to a newer level. Everybody was logged out, in the middle of their work. Why? A scheduled script took the newest catalogue, and gave it to every environment. Nobody had chosen that date.
 
-So give each environment its own fixed date. And the date for production changes only when the same catalogue has passed in test.
+So give each environment its own fixed date. And the date for production changes only when the same catalogue has passed in test, and somebody has approved the change.
 
 **CHALLENGER:** Then I'll set the operator updates to manual approval. That's safer.
 
 **MARK:** It sounds safer. But IBM strongly discourages it, and its automation supports only automatic approval. Leave it on automatic. Your control is the date.
 
-## Part 4 (420 words, about 2.8 min)
+## Part 4 (432 words, about 2.9 min)
 
 ### A home for DB2
 
@@ -90,7 +90,7 @@ Or a managed service. And here, be careful. Amazon has RDS for DB2, but the arti
 
 If it's in the cluster, there are two kinds of DB2 resource, and the article names them. Choose the newer one. The older one is deprecated, but the automation still picks it by default. So change that on the first day, because moving later is a migration.
 
-And check the DB2 licence before you build. A new DB2 12 without its licence file runs as a trial, for thirty days.
+And check the DB2 licence before you build. A new DB2 12 without its licence file runs as a trial, for thirty days. And without that file, an upgrade from version 11 to 12 fails.
 
 ### Shelves you can't move
 
@@ -112,7 +112,7 @@ Imagine that the DB2 disk is in zone one. You update the machines on a Saturday.
 
 So have a machine for DB2 in every zone where it may have to start. And before each change, check that there's one next to the disk.
 
-## Part 5 (238 words, about 1.6 min)
+## Part 5 (255 words, about 1.7 min)
 
 ### The spare that nobody tried
 
@@ -130,7 +130,7 @@ And Manage must find the new database. So give it one stable name that always le
 
 **MARK:** So was the one in our last story. Every night, a job loaded some data without writing it to the log. And what isn't in the log never reaches the standby. Three areas of the database couldn't be used, and they found out in the yearly exercise.
 
-There's a setting that blocks those loads. The article names it. Switch it on, and still look at the standby every month.
+There's a setting that blocks those loads. The article names it. Switch it on, but find the jobs that load data in that way first, because they'll have to be rewritten. And still look at the standby every month.
 
 ## Part 6 (168 words, about 1.1 min)
 

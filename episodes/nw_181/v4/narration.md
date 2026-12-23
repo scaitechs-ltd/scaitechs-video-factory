@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1478. Estimated runtime at 150 wpm: 9:51 plus a 20 s end card.
+Spoken words: 1487. Estimated runtime at 150 wpm: 9:55 plus a 20 s end card.
 
 ## Part 1 (122 words, about 0.8 min)
 
@@ -158,7 +158,7 @@ It took two minutes longer. And not one salary left the company.
 
 That's what I like about this story. He didn't have to choose between being careful and being fast. The tool never needed the salaries. It only needed the shape of the problem.
 
-## Part 7 (172 words, about 1.1 min)
+## Part 7 (181 words, about 1.2 min)
 
 ### Before you press Enter
 
@@ -166,7 +166,7 @@ That's what I like about this story. He didn't have to choose between being care
 
 Has anybody forbidden it? Is there anything personal, or secret, or from a client in there? Is the tool approved, or have I asked? And can I check the result, and explain it?
 
-If one of them makes you hesitate, that's your yellow light. Send the three sentences.
+If it's forbidden, or if there's something red in there, stop. If you're only unsure, that's your yellow light. Send the three sentences.
 
 ### Close
 
@@ -176,4 +176,4 @@ And our analyst? A few days later, somebody even newer sat down opposite him, wi
 
 He didn't say, "Everybody does it." He turned his screen towards her and said, "Let me show you my fruit shop."
 
-**NARRATION:** Thanks for watching. The people in the story were invented. This is general information, not legal advice. Your employer's rules, and your client's, always come first.
+**NARRATION:** Thanks for watching. The people in the story were invented. This is general information, not legal advice. Check your employer's rules, and your client's, before you start.

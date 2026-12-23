@@ -12,7 +12,7 @@ Spoken words: 1482. Estimated runtime at 150 wpm: 9:53 plus a 20 s end card.
 
 The company is proud of it. It took months.
 
-Two months after the launch, a woman stops her manager in the corridor. "Sorry, a quick one. Am I allowed to use AI for the meeting notes?"
+Two months after the launch, a woman stops her manager in the corridor. "Sorry, a quick one. Am I allowed to use AI for the training slides?"
 
 The manager opens his mouth. And he realises that he doesn't know, either.
 

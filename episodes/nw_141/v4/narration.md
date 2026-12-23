@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1628. Estimated runtime at 150 wpm: 10:51 plus a 20 s end card.
+Spoken words: 1634. Estimated runtime at 150 wpm: 10:54 plus a 20 s end card.
 
 ## Part 1 (151 words, about 1.0 min)
 
@@ -36,7 +36,7 @@ So the issue sheet for assets goes in, and the one for locations, too. The log o
 
 **MEI:** It solves one problem. Two people don't overwrite each other any more. But ask it a few questions. What was the state of this line last Tuesday? Who has to act now? Has anybody told them? And who said yes?
 
-A workbook is very friendly, but it can't answer that. A register can, without any extra effort from you.
+A workbook is very friendly, but it can't answer that. A register can, because that's what it's made for.
 
 And the spreadsheets don't have to leave the building. They can stay as evidence, or as a copy that somebody reviews.
 
@@ -48,7 +48,7 @@ And the spreadsheets don't have to leave the building. They can stay as evidence
 
 The article compares three. Microsoft Lists is often already in your licence, and it looks like a grid, so business people feel at home. But its workflow rules are light, and a very large list needs some care. Jira has strong workflow rules, but your business colleagues need accounts, and a short introduction. And Azure DevOps fits well if your rules already live in Azure Repos.
 
-All three can do the job. So choose the one that your data owners can open today. If they can't get in, you've built a very elegant room without a door. And then the untidy spreadsheet was better.
+All three can do the job. So choose the one that your data owners can open today. If they can't get in, you've built a very elegant room without a door. And then a tidy spreadsheet was better.
 
 ### Fields that answer questions
 
@@ -122,7 +122,7 @@ But the decision is one clear sentence, in its own field. The article has a good
 
 Do you hear it? That's the answer to our phone call. One sentence. Somebody can read it out in ten seconds.
 
-## Part 6 (212 words, about 1.4 min)
+## Part 6 (218 words, about 1.5 min)
 
 ### Bring the old files home, once
 
@@ -134,7 +134,7 @@ Then, for each object, find out which copy is the right one. If two copies disag
 
 Load the open items, and the recent decisions. The old closed ones, you don't load line by line. You attach them, as evidence. And write on every new line which file it came from, and which row. Somebody will ask.
 
-Try it on a copy first. And count. How many were open in the file, and how many arrived?
+Try it on a copy first. And count. How many were open in the file, and how many arrived? Then let the owners confirm it.
 
 **CHALLENGER:** And we keep the old files running for a few weeks, just to be safe?
 

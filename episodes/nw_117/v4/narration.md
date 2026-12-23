@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1484. Estimated runtime at 150 wpm: 9:54 plus a 20 s end card.
+Spoken words: 1477. Estimated runtime at 150 wpm: 9:51 plus a 20 s end card.
 
 ## Part 1 (130 words, about 0.9 min)
 
@@ -112,7 +112,7 @@ And every record must have an ending. It was loaded. Or it was left out, for a r
 
 And that's where your date comes from. Not from the calendar on the wall. From the hours that you measured.
 
-## Part 6 (215 words, about 1.4 min)
+## Part 6 (208 words, about 1.4 min)
 
 ### The door that closes behind you
 
@@ -122,7 +122,7 @@ In the article's example, you freeze new work, purchasing and the planned jobs i
 
 And then somebody creates the first real job in Evolution. The door closes. From now on, you repair forwards.
 
-Your point may be somewhere else. But write it down, and write down what going back means. And rehearse that, too. A way back that nobody has tried isn't a way back. It's a sentence.
+Your point may be somewhere else. But write it down, and write down what going back means. And rehearse that, too. It isn't enough to write it down.
 
 ### The people outside the room
 

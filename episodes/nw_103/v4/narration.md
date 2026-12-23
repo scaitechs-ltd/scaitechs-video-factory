@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1515. Estimated runtime at 150 wpm: 10:06 plus a 20 s end card.
+Spoken words: 1579. Estimated runtime at 150 wpm: 10:32 plus a 20 s end card.
 
 ## Part 1 (130 words, about 0.9 min)
 
@@ -116,7 +116,7 @@ You'll remember what you decided. In six months, you won't remember why. And the
 
 **MARK:** You can. But it changes how much you move, how long the move takes, and what you have to prove. And it's the subject of her question. How much did we leave behind?
 
-## Part 6 (211 words, about 1.4 min)
+## Part 6 (274 words, about 1.8 min)
 
 ### Four buckets
 
@@ -128,19 +128,21 @@ The second is for what you excluded. You left it out on purpose, and there's a r
 
 The third is for what was rejected. It should have come, but it failed. And you know why, because the reason is written down.
 
-And the fourth is for what you archived. It's kept safely, outside the new system.
+And the fourth is for what you archived instead of moving it. It's kept safely, outside the new system.
+
+One detail, because the word "archive" can confuse people. The bucket says what happened to a record in the move. It doesn't count the copies. If you switch the old system off later, the archive has to hold every record from the freeze, even the ones that you migrated. And each one carries its bucket as a label.
 
 Now, take any record. A work order from years ago. Which bucket is it in? If somebody can tell you, good. If nobody can, then the migration isn't finished. It doesn't matter how green the slide is.
 
 ### Arithmetic is a wonderful thing
 
-**MARK:** Let's try it with invented numbers. The old system has one hundred thousand work orders. We migrated seventy thousand. We excluded five thousand, by a rule that the business agreed. Two hundred were rejected, each with a reason. And twenty-four thousand, eight hundred are in the archive.
+**MARK:** Let's try it with invented numbers. The old system has one hundred thousand work orders. We migrated seventy thousand. We excluded five thousand, by a rule that the business agreed. Two hundred were rejected, each with a reason. And twenty-four thousand, eight hundred were archived instead of moved.
 
 Add them up. One hundred thousand.
 
 So the question at the end isn't a discussion any more. It's an addition. And nobody ever had to look at the ceiling during an addition.
 
-## Part 7 (280 words, about 1.9 min)
+## Part 7 (281 words, about 1.9 min)
 
 ### Where do you begin?
 
@@ -164,7 +166,7 @@ If all five are open, that's fine. Now you know what your next meeting is about.
 
 Let's go back to the board. The finance director puts down her cup. "How much did we leave behind?"
 
-"Twenty-four thousand, eight hundred in the archive. Five thousand excluded, and here's the rule that you approved. Two hundred rejected, and here are the reasons."
+"Twenty-four thousand, eight hundred archived instead of moved. Five thousand excluded, and here's the rule that you approved. Two hundred rejected, and here are the reasons."
 
 She nods. She takes another biscuit. And that's the end of the meeting.
 

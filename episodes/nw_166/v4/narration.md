@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1594. Estimated runtime at 150 wpm: 10:38 plus a 20 s end card.
+Spoken words: 1597. Estimated runtime at 150 wpm: 10:39 plus a 20 s end card.
 
 ## Part 1 (135 words, about 0.9 min)
 
@@ -98,7 +98,7 @@ In the second version, the plan became smaller. Now there are only three thousan
 
 So ask for three things with every percentage. The number before. The number after. And what exactly was counted. If one is missing, you can't tell the two versions apart.
 
-## Part 5 (261 words, about 1.7 min)
+## Part 5 (264 words, about 1.8 min)
 
 ### The cost that isn't in the story
 
@@ -106,7 +106,7 @@ So ask for three things with every percentage. The number before. The number aft
 
 So here's an invented team, with forty technicians. In the first year, they spend two hundred and twenty-five thousand pounds. Licences, the implementation, the data, hosting and training.
 
-The implementation doesn't come back. But support begins, and licences and hosting stay. So each of the next four years costs one hundred and twenty thousand. And at the very end, there's a small line that people forget. Fifteen thousand, to take the data out and archive it when they leave.
+The implementation doesn't come back. But support begins, and licences, hosting and a little training stay. So each of the next four years costs one hundred and twenty thousand. And at the very end, there's a small line that people forget. Fifteen thousand, to take the data out and archive it when they leave.
 
 Together, that's seven hundred and twenty thousand pounds.
 

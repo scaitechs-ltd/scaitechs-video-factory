@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1523. Estimated runtime at 150 wpm: 10:09 plus a 20 s end card.
+Spoken words: 1535. Estimated runtime at 150 wpm: 10:14 plus a 20 s end card.
 
 ## Part 1 (133 words, about 0.9 min)
 
@@ -104,7 +104,7 @@ And look the other way too. A building with no rooms at all isn't always wrong. 
 
 **MARK:** Good. Now check it again, in Evolution itself. Before the load, you were proving what you were going to send. Now you need to prove what's really there.
 
-## Part 5 (284 words, about 1.9 min)
+## Part 5 (296 words, about 2.0 min)
 
 ### Four boxes for every difference
 
@@ -116,7 +116,7 @@ The first box is for exclusions. The scope list said to leave it out, so there's
 
 And the fourth box is for everything else. Those are defects. You repair the script or the mapping, and you prove it in the next run.
 
-That fourth box should get smaller with every rehearsal. If the same things jump from one box to another, then your boxes need clearer rules.
+That fourth box should get smaller with every rehearsal. Before the cut-over it's empty, or somebody has clearly accepted what's left. If the same things jump from one box to another, then your boxes need clearer rules.
 
 ### Something they can sign
 

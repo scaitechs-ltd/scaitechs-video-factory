@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1473. Estimated runtime at 150 wpm: 9:49 plus a 20 s end card.
+Spoken words: 1480. Estimated runtime at 150 wpm: 9:52 plus a 20 s end card.
 
 ## Part 1 (137 words, about 0.9 min)
 
@@ -84,7 +84,7 @@ And please hear the word "draft".
 
 That's the only measure that counts. Not how much was converted. How much agrees.
 
-## Part 5 (333 words, about 2.2 min)
+## Part 5 (340 words, about 2.3 min)
 
 ### Moving the rows
 
@@ -94,7 +94,7 @@ Choose the simplest one that fits your window. Nobody gives a prize for the most
 
 Whatever you choose, make it a script, and measure it. The order is always the same. Switch off the triggers and the links between tables. Load. Switch them on again, and check the links. Rebuild the indexes, and refresh the statistics.
 
-And then, one last step. Every table that makes its own numbers has a counter. Set each counter to the highest number that you loaded.
+And then, one last step. Every table that makes its own numbers has a counter. Move each counter past the highest number that you loaded, so that the next number is free.
 
 That's what they forgot on Monday. The rows had arrived, but the counter was still at the beginning. So the new order asked for a number that an old order already had.
 

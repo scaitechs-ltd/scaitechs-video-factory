@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1562. Estimated runtime at 150 wpm: 10:25 plus a 20 s end card.
+Spoken words: 1571. Estimated runtime at 150 wpm: 10:28 plus a 20 s end card.
 
 ## Part 1 (153 words, about 1.0 min)
 
@@ -34,7 +34,7 @@ Now, which of the two matters more? People look at the job plans, because they'r
 
 **MARK:** So take them out of Maximo in pieces. The heading, the steps, the labour, the materials, the tools, the safety links. Then check that each piece still knows which plan it belongs to. A safety note that has lost its plan isn't very safe.
 
-## Part 3 (267 words, about 1.8 min)
+## Part 3 (276 words, about 1.8 min)
 
 ### Two hundred ways to change a filter
 
@@ -56,7 +56,7 @@ If it's a comma, yes. If it's a step that the law asks for, they aren't duplicat
 
 So the computer suggests the groups. A technical owner compares the steps, chooses the master, and signs it. And you keep a list that says which old plan went into which new set. Then the history still makes sense, and nobody has to ask where plan number four hundred and six went.
 
-Plans that nobody uses can go straight to the archive.
+Plans with no calendar, and no use in a period that you've agreed, can go straight to the archive.
 
 And read the long texts once, in the master. After years of copying, they contain strange formatting, and the phone number of a supplier who left long ago. Decide early whether the new system keeps formatting, or only the words.
 

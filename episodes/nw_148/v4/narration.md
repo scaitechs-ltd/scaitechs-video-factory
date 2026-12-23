@@ -54,7 +54,7 @@ And look carefully for filters. Some of them are in the SQL. Others were added l
 
 **MEI:** Now, sometimes you look for the SQL, and there isn't any.
 
-Don't panic. In many Maximo reports, the query is built by a script, at the moment when the report opens. The script takes a piece of text, adds another piece, adds a parameter, and at the end there's a query.
+Don't panic. In many Maximo reports, the query is built by a script, at the moment when the report runs. The script takes a piece of text, adds another piece, adds a parameter, and at the end there's a query.
 
 It's a letter made of words cut from a newspaper. You can't read it until somebody has glued it together.
 

@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1444. Estimated runtime at 150 wpm: 9:38 plus a 20 s end card.
+Spoken words: 1467. Estimated runtime at 150 wpm: 9:47 plus a 20 s end card.
 
 ## Part 1 (127 words, about 0.8 min)
 
@@ -18,7 +18,7 @@ This is general information, not advice, and the sources are in the article. The
 
 Before you promise a month, there are five checks. Four of them need nothing new. You can do them on the Maximo 7.6 that you have today. The fifth one proves whether the other four were right.
 
-## Part 2 (265 words, about 1.8 min)
+## Part 2 (286 words, about 1.9 min)
 
 ### The furniture stays, the building changes
 
@@ -38,13 +38,13 @@ So let's find them now.
 
 A first list comes straight from the database. The article has four short queries. They look for custom classes on objects, on fields and on scheduled tasks, and they count your automation scripts. Read the result yourself, because some add-ons use unusual names too.
 
-Then add what the queries can't show. Changed screens, launch points, escalations and workflows.
+Then add what the queries can't show. Changed screens, launch points, escalations and workflows. Automation scripts usually move as they are. But review any script that uses Java classes, writes files or calls an outside service.
 
 And give every item one of three answers. Keep it, and test it on the new Java. Replace it with configuration or a script. Or retire it.
 
 **CHALLENGER:** Most of it was written fifteen years ago. We're afraid to touch it.
 
-**MARK:** Then look at it with that in mind. Fifteen years ago, scripting was much weaker, so people wrote Java because they had to. You may not have to. And there won't be a cheaper moment to let it go.
+**MARK:** Then look at it with that in mind. Back then, scripting was weaker, so people often wrote Java because they had to. You may not have to. And there won't be a cheaper moment to let it go.
 
 At the end of step one, you have a register. Every item has an owner, and a decision.
 
@@ -136,7 +136,7 @@ Then practise going back. How long does a restore take? Which interfaces do you 
 
 They're not there to impress anybody. They're there so that when somebody asks, "When?", you can answer with something better than a month that sounds nice.
 
-## Part 7 (132 words, about 0.9 min)
+## Part 7 (134 words, about 0.9 min)
 
 ### Where to start on Monday
 
@@ -144,7 +144,7 @@ They're not there to impress anybody. They're there so that when somebody asks, 
 
 At the same time, start the Integrity Checker, in report mode.
 
-By Tuesday, you'll have two numbers. How much custom code you have, and how many errors are in your database. Take those into the next meeting, before anybody says "September".
+When both have finished, you'll have two numbers. How much custom code you have, and how many errors are in your database. Take those into the next meeting, before anybody says "September".
 
 ### Close
 

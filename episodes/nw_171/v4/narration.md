@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1420. Estimated runtime at 150 wpm: 9:28 plus a 20 s end card.
+Spoken words: 1421. Estimated runtime at 150 wpm: 9:28 plus a 20 s end card.
 
 ## Part 1 (136 words, about 0.9 min)
 
@@ -66,13 +66,13 @@ Then there's my favourite, because it surprised me. Four hundred and eleven adul
 
 And all of this is about links. "Linked to" doesn't mean "caused by". Perhaps the tools make some people lonely. Perhaps lonely people use the tools more. Most studies can't tell you which.
 
-## Part 4 (156 words, about 1.0 min)
+## Part 4 (157 words, about 1.0 min)
 
 ### The day that doesn't end
 
 **ADA:** There's another thing that the tools changed. The evening.
 
-Eurofound is the European agency for work and living conditions. In its survey from 2024, sixty-three percent of people who telework were contacted outside working hours, at least now and then. For people who work only at their employer's site, it was forty-eight.
+Eurofound is the European Union's agency for work and living conditions. In its survey from 2024, sixty-three percent of people who telework were contacted outside working hours, at least now and then. For people who work only at their employer's site, it was forty-eight.
 
 Then they looked at stress. Among people who were contacted every day, fifty-nine percent felt stress always or nearly always. Among people who were never contacted, it was seventeen.
 

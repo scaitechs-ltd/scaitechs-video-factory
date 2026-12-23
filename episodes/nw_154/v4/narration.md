@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1608. Estimated runtime at 150 wpm: 10:43 plus a 20 s end card.
+Spoken words: 1617. Estimated runtime at 150 wpm: 10:47 plus a 20 s end card.
 
 ## Part 1 (152 words, about 1.0 min)
 
@@ -70,7 +70,7 @@ It needs the licence service, with its data. The certificates, the secrets, and 
 
 If one of those is missing, the restored system doesn't start. Or worse, it does start, and everybody's happy, until somebody opens a work order and the drawing isn't there.
 
-## Part 4 (403 words, about 2.7 min)
+## Part 4 (412 words, about 2.7 min)
 
 ### Staying up
 
@@ -98,7 +98,7 @@ The first is called a warm standby. There's a second cluster, in another region,
 
 The second is to rebuild. You have no second cluster. You have the instructions. When you need it, you create everything again, and then you restore the data from the backups. It's cheaper to run. It's slower to come back.
 
-And it has one hard condition. The instructions have to be complete, and they have to be current. The whole installation is automated, and somebody updates that automation with every change.
+And it has one hard condition. The instructions have to be complete, and they have to be current. The whole installation is automated, and somebody updates that automation with every change. Keep it in source control, together with the configuration.
 
 **CHALLENGER:** We have a very good document. Eighty pages, with screenshots.
 

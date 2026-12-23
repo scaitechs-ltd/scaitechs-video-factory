@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1534. Estimated runtime at 150 wpm: 10:14 plus a 20 s end card.
+Spoken words: 1543. Estimated runtime at 150 wpm: 10:17 plus a 20 s end card.
 
 ## Part 1 (136 words, about 0.9 min)
 
@@ -98,7 +98,7 @@ That's a lovely message to receive. The first work is done, so it respects their
 
 If you're the person that others ask, your reaction matters even more. "Good question, I had to learn that too" opens the door for the next one. And if you're busy, give a time. "Not now, but at two o'clock, yes."
 
-## Part 6 (354 words, about 2.4 min)
+## Part 6 (364 words, about 2.4 min)
 
 ### The import that failed on Mondays
 
@@ -120,11 +120,11 @@ So that's the path. Ask the tool, without private data. Check the answer yoursel
 
 **ADA:** This doesn't mean more meetings. Some people prefer to ask in writing, or they need quiet to think. That's fine. And if you work alone, a former colleague or a user group can be your open door.
 
-The rules differ from country to country. In the United Kingdom, employers have a legal duty to assess and act on the risk of stress at work, says the Health and Safety Executive. Its guidance names support from colleagues and managers. In the European Union, the AI Act asks organisations that provide or use AI systems to support the AI knowledge of their staff. The details and the dates are in the article. For your own case, ask a lawyer.
+The rules differ from country to country. In the United Kingdom, employers have a legal duty to assess and act on the risk of stress at work, says the Health and Safety Executive. Its guidance names support from colleagues and managers. That's in force. So is Article 4 of the European Union's AI Act, which was changed in July 2026. Organisations that provide or use AI systems must take measures to support the AI knowledge of their staff. No fixed level is required. For your own case, ask a lawyer.
 
 And if you feel lonely, that's common, and you can ask for help early. You don't have to be in a crisis. In the UK, Samaritans listen at any hour, free, on 116 123. The article has more numbers, also for Italy, Spain and France. If somebody is in immediate danger, call 999 in the UK, or 112 in the European Union.
 
-## Part 7 (134 words, about 0.9 min)
+## Part 7 (133 words, about 0.9 min)
 
 ### One question this week
 
@@ -140,4 +140,4 @@ And at ten in the morning, on another day, another query fails. She asks the too
 
 The man looks up. "Ah," he says, "that one. Have you got five minutes?"
 
-**NARRATION:** Thanks for watching. The office scenes were invented, and the studies show links, not proof. This is general information, not legal or medical advice.
+**NARRATION:** Thanks for watching. The office scenes were invented, and every study has its limits. This is general information, not legal or medical advice.

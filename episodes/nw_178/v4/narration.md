@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1552. Estimated runtime at 150 wpm: 10:21 plus a 20 s end card.
+Spoken words: 1573. Estimated runtime at 150 wpm: 10:29 plus a 20 s end card.
 
 ## Part 1 (232 words, about 1.5 min)
 
@@ -52,7 +52,7 @@ Now, if somebody may be in danger right now, forget the categories. Tell the per
 
 The same code protects confidential information too. So take your worry to the right people. Not to social media.
 
-## Part 3 (250 words, about 1.7 min)
+## Part 3 (258 words, about 1.7 min)
 
 ### What do you need to know?
 
@@ -80,7 +80,7 @@ These are ideas to discuss. A safer design still needs a check.
 
 **CHALLENGER:** Isn't that just your taste, dressed up as a principle?
 
-**ADA:** It's close to public guidance. The Information Commissioner's Office, the UK data protection regulator, says that employers should choose the least intrusive way to reach a clear purpose. And it gives keystroke monitoring as an example of high-risk processing. In 2023, together with the Competition and Markets Authority, it also warned about designs that push people towards one choice.
+**ADA:** It's close to public guidance. The Information Commissioner's Office, the UK data protection regulator, says that employers should choose the least intrusive way to reach a clear purpose. And it gives keystroke monitoring as an example of high-risk processing. That guidance is under review at the moment. In 2023, together with the Competition and Markets Authority, it also warned about designs that push people towards one choice.
 
 ## Part 4 (245 words, about 1.6 min)
 
@@ -112,7 +112,7 @@ After the complaints came in, the page was built again. And the team added one l
 
 That line costs nothing. It gives the next person permission to speak.
 
-## Part 5 (278 words, about 1.9 min)
+## Part 5 (291 words, about 1.9 min)
 
 ### Write it down, gently
 
@@ -136,7 +136,7 @@ So before you refuse, resign, or report outside the company, talk to someone ind
 
 And ask early. Claims have time limits. In Great Britain, the limit for most tribunal claims went up from three months to six, on the first of October 2026. Older problems may still have three. In Northern Ireland, official guidance gives three months for unfair dismissal.
 
-If you're a contractor, check your status first. Agency workers are covered by whistleblowing law. Self-employed people usually aren't, though some contractors are.
+If you're a contractor, check your status first. The government's website says that agency workers are covered by whistleblowing law. Self-employed people usually aren't, though some contractors are. So ask an adviser about your own case.
 
 ## Part 6 (208 words, about 1.4 min)
 

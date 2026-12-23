@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1566. Estimated runtime at 150 wpm: 10:26 plus a 20 s end card.
+Spoken words: 1571. Estimated runtime at 150 wpm: 10:28 plus a 20 s end card.
 
 ## Part 1 (156 words, about 1.0 min)
 
@@ -92,13 +92,13 @@ Then the owners decide. This one moves. This one stays behind. And this one is c
 
 Write a rule for each one. Don't repair them by hand on the night of the load. At that hour, nobody remembers what they repaired.
 
-## Part 5 (261 words, about 1.7 min)
+## Part 5 (262 words, about 1.7 min)
 
 ### Counting, measuring, and a status in disguise
 
 **CHALLENGER:** And the meters? We have ten years of readings.
 
-**MARK:** Most of them will never change a decision again. But let's look.
+**MARK:** Most of them won't change a decision on day one. But let's look.
 
 In Maximo, there are three kinds of meter. One keeps counting, like the hours of a machine. One measures a moment, like a pressure. And one chooses a word from a list.
 
@@ -122,13 +122,13 @@ A warranty that ended years ago is a souvenir. A live one is money, because it c
 
 And a condition grade needs its date. "Good" is an opinion. "Good, in 2017" is a warning. If there's no reliable grade, leave it empty, and don't guess. And agree the new scale with the business first, because the old grades rarely match it.
 
-## Part 6 (200 words, about 1.3 min)
+## Part 6 (204 words, about 1.4 min)
 
 ### The same checks, twice
 
 **MARK:** How do you know that it worked? You run the same checks two times. Once before the load, so that people can see what will be rejected. And once after it, to prove what arrived.
 
-Is everything filled in that must be? Does every asset have a type? Does the building exist, and the location? Is there a parent, if there should be one? And is anybody their own grandfather? It happens. A computer will accept a family tree that goes in a circle.
+Is everything filled in that must be? Does every asset have a type? Does the building exist, and the location? Is there a parent, if there should be one? And is anybody their own grandfather? It can happen. Don't assume that a load will notice a family tree that goes in a circle.
 
 Do the values fit? And are the tags and serial numbers unique, where you expect it?
 

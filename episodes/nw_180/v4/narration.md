@@ -110,7 +110,7 @@ And name one person. "Ask anybody" sounds kind. It can become "ask nobody".
 
 **ADA:** In working hours, in the plan, counted as work. If teaching is invisible in the plan, the best teacher on your team looks like the slowest person on your team.
 
-## Part 5 (195 words, about 1.3 min)
+## Part 5 (196 words, about 1.3 min)
 
 ### The doubt that nobody heard
 
@@ -130,7 +130,7 @@ It's a clever question, because it takes for granted that there is one. You no l
 
 **ADA:** The second story is happier. A remote support team. Every Tuesday, a junior brought one AI answer to a short call with a senior colleague. Fifteen minutes.
 
-One week, the AI had suggested a restart. It was a perfectly possible fix. But it didn't know that a data import was running at that hour.
+One week, the AI had suggested a restart. It was a perfectly possible fix. But the AI didn't know that a data import was running at that hour.
 
 The senior knew. She explained the import. And the junior wrote a short note, so now the whole team knows.
 
@@ -142,7 +142,7 @@ The senior knew. She explained the import. And the junior wrote a short note, so
 
 Small, exact requests are easier to accept. So ask for a name. "Who can I ask this month?" Ask for a time. "Can we have fifteen minutes a week?" Ask for the reason. "Can you tell me why, and not only what to change?" And ask for a safe place to practise.
 
-Or simply say, "I understand the first part of this AI answer, but not the second. Can we look at it for ten minutes?" Very few people will say no to that.
+Or simply say, "I understand the first part of this AI answer, but not the second. Can we look at it for ten minutes?" That's an easy question to say yes to.
 
 If worry about work stays with you, speak to somebody you trust. The NHS has a page about stress at work that lists places to find help.
 
@@ -158,13 +158,13 @@ In the European Union, Article 4 of the AI Act asks organisations that provide o
 
 Elsewhere, the rules differ. And for your own case, ask a competent person.
 
-## Part 7 (134 words, about 0.9 min)
+## Part 7 (133 words, about 0.9 min)
 
 ### One question this week
 
 **ADA:** So here's one thing for this week. In one review, just one, ask, "Which part are you least sure about?"
 
-Then wait. Don't fill the silence. The answer is usually about four seconds away.
+Then wait. Don't fill the silence. A good answer may need a moment.
 
 ### Close
 

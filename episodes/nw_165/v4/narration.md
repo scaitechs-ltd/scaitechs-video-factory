@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1645. Estimated runtime at 150 wpm: 10:58 plus a 20 s end card.
+Spoken words: 1648. Estimated runtime at 150 wpm: 10:59 plus a 20 s end card.
 
 ## Part 1 (129 words, about 0.9 min)
 
@@ -88,7 +88,7 @@ The most important rule is the first one. Never let two systems change the same 
 
 So on the day of every move, a competent person should confirm that each task that's due sits in one system. And only in one.
 
-## Part 5 (304 words, about 2.0 min)
+## Part 5 (307 words, about 2.0 min)
 
 ### The way back
 
@@ -110,7 +110,7 @@ After five days, twenty sites have created a thousand changes in the new system.
 
 Choose one that can teach you something. Does it use most of the functions? Does the manager want to go first? Is its data typical? And can it work on paper for two days, if it has to?
 
-Give each site points from nought to three. In our example, one site was very keen, but it used only a few of the functions. Another was perfect on paper, but it couldn't actually work on paper. It got a zero for that question, so it was out, whatever its total. The third one won.
+Give each site points from nought to three. In our example, one site was very keen, but it used only a few of the functions. Another used most of the functions, but it couldn't work on paper for two days. It got a zero for that question, so it was out, whatever its total. The third one won.
 
 And train people in the two weeks before they move. People forget what they don't use.
 

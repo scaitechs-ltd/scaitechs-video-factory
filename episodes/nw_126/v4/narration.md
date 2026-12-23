@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1615. Estimated runtime at 150 wpm: 10:46 plus a 20 s end card.
+Spoken words: 1630. Estimated runtime at 150 wpm: 10:52 plus a 20 s end card.
 
 ## Part 1 (132 words, about 0.9 min)
 
@@ -104,7 +104,7 @@ So copy the files to managed storage. Then build an index. Which record owns thi
 
 And check it in both directions. Every line in the index has a file. And every file has a line. Then let people open them only through the viewer, with access by role, and a log of every visit.
 
-## Part 6 (388 words, about 2.6 min)
+## Part 6 (403 words, about 2.7 min)
 
 ### Three duties that stay
 
@@ -114,7 +114,7 @@ The first is audit. Log who looked at what, and when. And sometimes, read the lo
 
 The second is a legal hold. If a record may matter for a claim, a dispute or an investigation, nobody deletes it until the hold is released. It needs an owner, a scope and a review date. And it covers only those records, not the whole archive.
 
-And the third is retention. The storage limitation principle in UK GDPR says that you can't keep personal data longer than you need it. The ICO, the UK regulator, expects a documented period for each category, and a review at the end.
+And the third is retention. The storage limitation principle in UK GDPR says that you can't keep personal data longer than you need it. The ICO, the UK regulator, expects a documented period for each category, and a review at the end. Then the data is erased, or made anonymous.
 
 **CHALLENGER:** Can't we just keep all of it, in case?
 
@@ -124,7 +124,7 @@ And the third is retention. The storage limitation principle in UK GDPR says tha
 
 **MARK:** So, are you ready to turn it off? There are six gates. Each one has evidence, and a person who signs.
 
-You need final backups of the database and the attachments, taken after the application has stopped, in two separate places. You need the meaning written down. You need the attachments checked. You need the retention periods and the legal holds agreed, after real people have tested the way in.
+You need final backups of the database and the attachments, taken after the application has stopped, in two separate places. You need the meaning written down. You need the attachments checked. And you need the retention periods and the legal holds agreed, and a final signature, but only after real people have tested every way in.
 
 And two gates catch people out.
 

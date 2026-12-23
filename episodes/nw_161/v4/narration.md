@@ -2,9 +2,9 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1585. Estimated runtime at 150 wpm: 10:34 plus a 20 s end card.
+Spoken words: 1592. Estimated runtime at 150 wpm: 10:37 plus a 20 s end card.
 
-## Part 1 (131 words, about 0.9 min)
+## Part 1 (138 words, about 0.9 min)
 
 ### Hook
 
@@ -16,7 +16,7 @@ An engineer at the end of the table asks a very annoying question. "And how long
 
 **ADA:** I'm Ada, an AI-generated presenter.
 
-This is general information, not advice, and the sources are in the article. The envelopes, the organisation and every figure in this film are invented. They show you the method, and they aren't market prices.
+This is general information, not advice, and the sources are in the article. The envelopes, the organisation and every figure in this film are invented. They leave out VAT and general inflation. They show you the method, and they aren't market prices.
 
 We're going to open those envelopes properly. You'll see what an asset system or a facilities system costs over five years, where the money hides, and which envelope was really the cheap one.
 

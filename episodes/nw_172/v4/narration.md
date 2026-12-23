@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1504. Estimated runtime at 150 wpm: 10:02 plus a 20 s end card.
+Spoken words: 1505. Estimated runtime at 150 wpm: 10:02 plus a 20 s end card.
 
 ## Part 1 (130 words, about 0.9 min)
 
@@ -66,13 +66,13 @@ Many expected the call to be awkward. It wasn't. The callers felt a stronger bon
 
 Those were friends, not colleagues. So treat it as a hint. But most of us know that moment before a call, when we'd rather write a very long email.
 
-## Part 4 (216 words, about 1.4 min)
+## Part 4 (217 words, about 1.4 min)
 
 ### More calls aren't the answer
 
 **CHALLENGER:** So we should all go back to calls, with cameras on?
 
-**ADA:** Please, no. An experiment with one hundred and three employees of one American company ran for four weeks. People were more tired when their camera was on. And tired people spoke less in the meeting. So you switch the camera on, to feel closer, and then everybody goes quiet.
+**ADA:** Please, no. An experiment with one hundred and three employees of one American company ran for four weeks. People were more tired when their camera was on. And tired people spoke less in the meeting. So you switch the camera on, to feel closer, and then people may go quiet.
 
 The effect was stronger for women, and for new staff. A phone call may be enough, or a camera that's optional.
 
@@ -122,7 +122,7 @@ It went back and forth six times. Every answer was polite. And every answer was 
 
 **ADA:** Very easily. On day nine, they talked. It took ten minutes, and they found the problem. It was one word. The word "total".
 
-For one of them, it meant the open work orders. For the other, it meant all of them. If they'd been in the same room, one would have seen the other's face, and stopped. But a ticket doesn't have a face.
+For one of them, it meant the open work orders. For the other, it meant all of them. If they'd been in the same room, one might have seen the other's face, and stopped. But a ticket doesn't have a face.
 
 So they wrote the definition in the ticket. And the next person didn't have to ask.
 

@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1547. Estimated runtime at 150 wpm: 10:19 plus a 20 s end card.
+Spoken words: 1558. Estimated runtime at 150 wpm: 10:23 plus a 20 s end card.
 
 ## Part 1 (145 words, about 1.0 min)
 
@@ -22,13 +22,13 @@ But the lesson is real. Those work orders still pointed to his trade, and the tr
 
 So today, we decide what moves to Maximo Application Suite 9.2, what stays behind, and who puts their name under it.
 
-## Part 2 (300 words, about 2.0 min)
+## Part 2 (311 words, about 2.1 min)
 
 ### The whole house, or only what you love
 
 **MARK:** There are two ways to leave Maximo 7.6.
 
-The first way is normally the upgrade. You copy the database, Maximo Manage upgrades the copy, and everything comes with it. Every order, every note, every piece of history, still linked together. It's less work for the data. But the old rubbish comes too, and on a large database, the upgrade window is long. The article calls this path A.
+The first way is the normal one, the upgrade. You copy the database, Maximo Manage upgrades the copy, and everything comes with it. Every order, every note, every piece of history, still linked together. It's less work for the data. But the old rubbish comes too, and on a large database, the upgrade window is long. The article calls this path A.
 
 The second way is to build a clean, new database, and to carry over only what you choose. That's path B. You load it with MxLoader, with the integration framework, or through the programming interface. It suits a merger, or a new structure of organisations and sites, or a system with a lot of technical debt.
 
@@ -40,7 +40,7 @@ Path B can be right. But choose it because you need it, and not because it sound
 
 ### The path that most people take
 
-**MARK:** Most programmes take path A, with one important step before it. They archive the old data, and then they remove it from the source. Then they upgrade.
+**MARK:** Most programmes take path A, with one important step before it. They archive the old data, they prove that the archive is complete, and only then do they remove it from the source. Then they upgrade.
 
 The upgrade runs faster, it needs less storage, and there's less to compare at the end. And the history isn't lost. It's in the archive.
 
