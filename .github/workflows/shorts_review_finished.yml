@@ -1,0 +1,36 @@
+# Gemini review of clips that are already drawn and passed the automatic checks, with the word times of the finished clip. Nothing is published.
+name: Finished shorts and reels, Gemini review only (nothing published)
+on:
+  push:
+    branches: [shorts-render]
+    paths: [kit/review_finished.json]
+permissions: { contents: read, actions: read }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { items: "${{ steps.l.outputs.items }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: kit/review_finished.json, sparse-checkout-cone-mode: false }
+      - id: l
+        run: echo "items=$(jq -c . kit/review_finished.json)" >> "$GITHUB_OUTPUT"
+  review:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, max-parallel: 6, matrix: { item: "${{ fromJSON(needs.list.outputs.items) }}" } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null
+          python3 -m venv v && v/bin/pip -q install playwright==1.63.0 imageio-ffmpeg==0.6.0 requests numpy opencv-python-headless
+      - env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", ITEM: "${{ toJSON(matrix.item) }}", CONTENT: ../f }
+        run: |
+          cd kit; k=$(jq -r .key <<<"$ITEM"); r=$(jq -r .run <<<"$ITEM"); a=$(jq -r .artifact <<<"$ITEM"); mkdir -p timed audio reviews ../f/episodes/$k/v4; cp articles/$k.md ../f/episodes/$k/v4/article.md
+          v=$(python3 -c "import json;print(json.load(open('voice_runs.json'))['$k'])")
+          gh run download $v -R $GITHUB_REPOSITORY -n v4-audio-$k -D /tmp/a; mkdir -p audio/$k; find /tmp/a -name '*.mp3' -exec cp {} audio/$k/ \;; cp patch/${k}_part*.mp3 audio/$k/ 2>/dev/null || true
+          gh run download $r -R $GITHUB_REPOSITORY -n $a -D /tmp/c; rm -rf reviews/*
+          for n in $(jq -r '.names[]' <<<"$ITEM"); do cp /tmp/c/$n.json timed/$n.json; ../v/bin/python review.py $n || echo "$n: no review"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "clipreview-${{ strategy.job-index }}", path: kit/reviews, retention-days: 30 }
