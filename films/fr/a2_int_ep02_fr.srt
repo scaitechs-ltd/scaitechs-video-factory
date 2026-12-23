@@ -1,0 +1,1194 @@
+1
+00:00:01,100 --> 00:00:02,500
+Deux interfaces.
+
+2
+00:00:02,800 --> 00:00:06,290
+Même plateforme, même
+équipe, mêmes outils.
+
+3
+00:00:06,330 --> 00:00:08,540
+L'une est muette depuis trois ans.
+
+4
+00:00:08,580 --> 00:00:11,220
+L'autre ouvre un ticket chaque semaine.
+
+5
+00:00:11,260 --> 00:00:14,420
+Aujourd'hui, nous les cassons
+toutes les deux exprès,
+
+6
+00:00:14,460 --> 00:00:18,160
+de quatre façons, et nous
+regardons comment chacune réagit.
+
+7
+00:00:18,200 --> 00:00:21,860
+Je suis Mark, un présentateur créé
+par intelligence artificielle.
+
+8
+00:00:21,970 --> 00:00:26,120
+L'interface A envoie les commandes
+d'achat approuvées à la finance.
+
+9
+00:00:26,480 --> 00:00:28,860
+Un publish channel met chaque
+commande dans une file,
+
+10
+00:00:28,900 --> 00:00:30,630
+et un endpoint la livre.
+
+11
+00:00:30,670 --> 00:00:34,400
+L'interface B alimente un
+prestataire de maintenance.
+
+12
+00:00:34,620 --> 00:00:37,920
+Son système appelle
+l'API REST chaque minute,
+
+13
+00:00:37,960 --> 00:00:40,660
+télécharge la liste complète
+des bons de travail ouverts,
+
+14
+00:00:40,700 --> 00:00:43,040
+puis renvoie des mises à jour de statut.
+
+15
+00:00:43,080 --> 00:00:46,760
+B a été construite en une semaine,
+et en test tout allait bien :
+
+16
+00:00:46,800 --> 00:00:50,900
+cinquante bons de travail ouverts,
+téléchargés en moins d'une seconde.
+
+17
+00:00:50,940 --> 00:00:54,920
+En production, il y en a quatre
+mille, il faut quarante secondes,
+
+18
+00:00:54,960 --> 00:00:57,260
+et cela recommence chaque minute.
+
+19
+00:00:57,320 --> 00:01:01,120
+Les deux utilisent des outils
+standard, pris en charge.
+
+20
+00:01:01,160 --> 00:01:02,870
+Rien d'exotique.
+
+21
+00:01:03,080 --> 00:01:06,480
+La différence, c'est
+leur idée de la panne.
+
+22
+00:01:06,760 --> 00:01:08,670
+Construisons donc un banc d'essai.
+
+23
+00:01:08,710 --> 00:01:11,570
+L'interrupteur un met le
+partenaire hors ligne.
+
+24
+00:01:11,610 --> 00:01:15,200
+L'interrupteur deux injecte
+un enregistrement mal formé.
+
+25
+00:01:15,240 --> 00:01:19,040
+L'interrupteur trois envoie
+deux fois la même chose.
+
+26
+00:01:19,100 --> 00:01:23,100
+Et l'interrupteur quatre livre deux
+mises à jour dans le mauvais ordre.
+
+27
+00:01:23,500 --> 00:01:27,420
+Un mardi matin, le système financier et
+celui du prestataire tombent tous les
+
+28
+00:01:27,460 --> 00:01:29,020
+deux pendant quatre heures.
+
+29
+00:01:29,060 --> 00:01:32,040
+Pour l'interface A, rien de grave.
+
+30
+00:01:32,080 --> 00:01:34,800
+Les commandes continuent
+d'arriver dans la file.
+
+31
+00:01:34,840 --> 00:01:39,120
+L'endpoint échoue, Manage réessaie
+avec une pause entre les tentatives,
+
+32
+00:01:39,160 --> 00:01:43,200
+et quand la finance revient, cent vingt
+commandes s'écoulent en huit minutes.
+
+33
+00:01:43,400 --> 00:01:47,620
+Côté interface B, le prestataire
+rate quatre heures d'interrogations.
+
+34
+00:01:47,660 --> 00:01:50,880
+À son retour, il retélécharge
+la liste complète,
+
+35
+00:01:50,920 --> 00:01:54,300
+mais les statuts saisis hors ligne par
+ses techniciens entrent en collision avec
+
+36
+00:01:54,340 --> 00:01:56,030
+des changements faits dans Manage.
+
+37
+00:01:56,070 --> 00:01:59,640
+Quelqu'un passe l'après-midi
+à tout rapprocher à la main.
+
+38
+00:01:59,680 --> 00:02:03,340
+En coulisses, la file sortante
+de A a essayé l'endpoint,
+
+39
+00:02:03,380 --> 00:02:05,300
+attendu, et réessayé.
+
+40
+00:02:05,460 --> 00:02:08,280
+Si la panne avait dépassé
+la limite de tentatives,
+
+41
+00:02:08,320 --> 00:02:11,080
+les commandes seraient passées
+dans Message Reprocessing,
+
+42
+00:02:11,120 --> 00:02:14,600
+toujours en sécurité, à
+un clic d'être renvoyées.
+
+43
+00:02:14,640 --> 00:02:16,100
+Le modèle qui a tenu :
+
+44
+00:02:16,140 --> 00:02:21,160
+quelque chose de durable garde le message,
+et quelque chose de patient réessaie.
+
+45
+00:02:21,200 --> 00:02:24,780
+Dans Manage, c'est une file plus
+les tentatives de l'endpoint,
+
+46
+00:02:24,820 --> 00:02:28,520
+avec une alerte sur la profondeur, pour
+qu'une longue panne soit un événement
+
+47
+00:02:28,560 --> 00:02:30,640
+connu, pas une surprise.
+
+48
+00:02:30,960 --> 00:02:32,900
+Passons au mauvais enregistrement.
+
+49
+00:02:33,340 --> 00:02:36,960
+La description d'un bon de travail
+contient un caractère de contrôle,
+
+50
+00:02:37,000 --> 00:02:38,640
+collé depuis un e-mail.
+
+51
+00:02:38,680 --> 00:02:41,920
+L'analyseur du prestataire,
+sur l'interface B,
+
+52
+00:02:41,960 --> 00:02:43,510
+s'étrangle dessus.
+
+53
+00:02:43,550 --> 00:02:46,540
+Comme B télécharge
+toujours la liste complète,
+
+54
+00:02:46,580 --> 00:02:49,720
+le même enregistrement casse
+chaque appel, chaque minute,
+
+55
+00:02:49,760 --> 00:02:52,580
+jusqu'à ce que quelqu'un
+corrige la description.
+
+56
+00:02:52,880 --> 00:02:54,840
+Voilà le ticket hebdomadaire.
+
+57
+00:02:54,880 --> 00:02:58,320
+L'interface A n'envoie que les
+champs utiles à la finance,
+
+58
+00:02:58,360 --> 00:03:01,220
+donc la description ne
+quitte jamais Manage.
+
+59
+00:03:01,300 --> 00:03:03,700
+Et quand une commande
+vraiment mauvaise arrive,
+
+60
+00:03:03,740 --> 00:03:04,880
+la règle est écrite :
+
+61
+00:03:04,920 --> 00:03:08,560
+l'alerte part dans les cinq minutes,
+l'analyste d'astreinte met le message de
+
+62
+00:03:08,600 --> 00:03:12,060
+côté dans Message Reprocessing,
+et la file continue.
+
+63
+00:03:12,160 --> 00:03:15,680
+En pratique, on ouvre le message
+en échec, on lit l'erreur,
+
+64
+00:03:15,720 --> 00:03:17,900
+puis soit on corrige les
+données et on renvoie,
+
+65
+00:03:17,940 --> 00:03:20,560
+soit on le retire avec
+un mot au partenaire.
+
+66
+00:03:20,940 --> 00:03:23,500
+Cinq minutes, par quelqu'un
+qui en a le droit,
+
+67
+00:03:23,540 --> 00:03:25,820
+à toute heure où l'interface compte.
+
+68
+00:03:26,160 --> 00:03:27,210
+Deux leçons.
+
+69
+00:03:27,250 --> 00:03:30,660
+N'envoyez que les champs
+dont le partenaire a besoin.
+
+70
+00:03:30,700 --> 00:03:33,680
+Et décidez à l'avance qui peut
+mettre un message de côté,
+
+71
+00:03:33,720 --> 00:03:35,480
+et en combien de temps.
+
+72
+00:03:35,520 --> 00:03:39,520
+Quant au prestataire, un analyseur qui
+rejette un enregistrement devrait le
+
+73
+00:03:39,560 --> 00:03:42,830
+sauter et le signaler, pas
+faire échouer toute la page.
+
+74
+00:03:42,870 --> 00:03:44,830
+Pourquoi ne pas mettre
+une file continue partout,
+
+75
+00:03:44,870 --> 00:03:46,710
+pour que rien ne s'arrête jamais ?
+
+76
+00:03:46,750 --> 00:03:49,250
+Parce que certains flux exigent un ordre.
+
+77
+00:03:49,290 --> 00:03:52,110
+Un avoir qui arrive à la
+finance avant sa commande,
+
+78
+00:03:52,150 --> 00:03:53,570
+c'est une vraie erreur.
+
+79
+00:03:53,610 --> 00:03:57,030
+File continue si les
+enregistrements sont indépendants,
+
+80
+00:03:57,070 --> 00:03:59,890
+séquentielle si l'ordre
+est une règle métier.
+
+81
+00:04:00,210 --> 00:04:03,470
+Ensuite, rendez l'arrêt
+court, pas impossible.
+
+82
+00:04:04,070 --> 00:04:05,760
+Les doublons sont normaux.
+
+83
+00:04:05,800 --> 00:04:08,600
+Les réseaux réessaient, les
+gens cliquent deux fois,
+
+84
+00:04:08,640 --> 00:04:12,200
+et un système qui redémarre
+peut renvoyer son dernier lot.
+
+85
+00:04:12,240 --> 00:04:16,800
+La seule question, c'est ce que le
+destinataire fait de la deuxième copie.
+
+86
+00:04:16,880 --> 00:04:21,200
+Chaque message de l'interface A porte
+le numéro de commande et sa révision.
+
+87
+00:04:21,240 --> 00:04:24,540
+La finance vérifie cette
+clé avant de comptabiliser.
+
+88
+00:04:24,760 --> 00:04:27,820
+La deuxième copie est
+acquittée et ignorée.
+
+89
+00:04:27,880 --> 00:04:29,560
+Pas de double paiement.
+
+90
+00:04:29,600 --> 00:04:32,400
+L'interface B n'a pas de clé.
+
+91
+00:04:32,460 --> 00:04:35,580
+Son prestataire renvoie un lot
+de statuts après un redémarrage,
+
+92
+00:04:35,620 --> 00:04:38,420
+et l'un d'eux rouvre un
+travail déjà clôturé.
+
+93
+00:04:38,760 --> 00:04:42,180
+Le destinataire a fait
+exactement ce qu'on lui a dit.
+
+94
+00:04:42,220 --> 00:04:43,600
+Deux fois.
+
+95
+00:04:43,640 --> 00:04:45,200
+En langage Maximo :
+
+96
+00:04:45,240 --> 00:04:48,620
+en entrée, stockez la référence de
+l'appelant dans un champ qui doit être
+
+97
+00:04:48,660 --> 00:04:49,760
+unique.
+
+98
+00:04:49,840 --> 00:04:54,080
+En sortie, envoyez une clé métier plus
+une révision ou une date de modification,
+
+99
+00:04:54,120 --> 00:04:58,120
+pour que le partenaire distingue
+une répétition d'un changement.
+
+100
+00:04:58,260 --> 00:05:02,080
+Le destinataire vérifie avant d'agir,
+et acquitte un doublon au lieu de le
+
+101
+00:05:02,120 --> 00:05:05,420
+rejeter, pour que l'expéditeur
+cesse de le renvoyer.
+
+102
+00:05:05,460 --> 00:05:08,300
+Et votre propre reprise
+crée aussi des doublons :
+
+103
+00:05:08,340 --> 00:05:11,700
+renvoyer un lot depuis Message
+Reprocessing après un succès partiel,
+
+104
+00:05:11,740 --> 00:05:14,760
+c'est envoyer certains
+messages une deuxième fois.
+
+105
+00:05:15,180 --> 00:05:16,800
+Dernier interrupteur.
+
+106
+00:05:17,000 --> 00:05:20,300
+Deux changements de statut du même bon
+de travail partent dans un ordre et
+
+107
+00:05:20,340 --> 00:05:21,490
+arrivent dans l'autre :
+
+108
+00:05:21,530 --> 00:05:23,180
+terminé, puis en cours.
+
+109
+00:05:23,220 --> 00:05:26,640
+L'interface B applique les
+deux, dans l'ordre d'arrivée,
+
+110
+00:05:26,680 --> 00:05:30,080
+et un travail fini réapparaît
+sur la liste d'un technicien.
+
+111
+00:05:30,120 --> 00:05:34,060
+L'interface A transmet la date de
+modification de chaque mise à jour,
+
+112
+00:05:34,100 --> 00:05:37,260
+et le destinataire ne l'applique que
+si elle est plus récente que ce qu'il a
+
+113
+00:05:37,300 --> 00:05:38,340
+déjà.
+
+114
+00:05:38,380 --> 00:05:41,100
+Il y a trois façons de garder l'ordre.
+
+115
+00:05:41,140 --> 00:05:44,460
+Une file séquentielle, qui coûte du débit.
+
+116
+00:05:44,660 --> 00:05:48,540
+Kafka avec une clé par enregistrement,
+pour que les événements de chacun restent
+
+117
+00:05:48,580 --> 00:05:49,820
+en séquence.
+
+118
+00:05:49,980 --> 00:05:53,460
+Et un contrôle de la date de
+modification chez le destinataire,
+
+119
+00:05:53,500 --> 00:05:57,200
+qui coûte une comparaison et
+fonctionne quel que soit le transport.
+
+120
+00:05:57,860 --> 00:06:01,340
+Utilisez toujours le troisième,
+comme filet de sécurité.
+
+121
+00:06:01,640 --> 00:06:02,950
+Un détail compte :
+
+122
+00:06:02,990 --> 00:06:05,700
+comparez des dates posées
+par la même horloge.
+
+123
+00:06:05,920 --> 00:06:08,770
+Prenez la date de modification
+enregistrée par Manage,
+
+124
+00:06:08,810 --> 00:06:11,700
+pas l'heure de l'ordinateur
+de l'expéditeur.
+
+125
+00:06:11,940 --> 00:06:15,060
+Et si deux mises à jour peuvent
+tomber dans la même seconde,
+
+126
+00:06:15,100 --> 00:06:19,280
+transmettez aussi un numéro de
+révision, pour départager les ex æquo.
+
+127
+00:06:19,320 --> 00:06:22,340
+Les exposés génériques s'arrêtent là.
+
+128
+00:06:22,440 --> 00:06:26,360
+Nous, relions chaque modèle à la
+partie de Manage qui le réalise.
+
+129
+00:06:26,840 --> 00:06:29,260
+Dire à un partenaire qu'il
+s'est passé quelque chose :
+
+130
+00:06:29,300 --> 00:06:32,710
+un publish channel, avec
+un filtre d'événements.
+
+131
+00:06:32,780 --> 00:06:35,720
+Demander à Manage de faire
+quelque chose, plus tard :
+
+132
+00:06:35,760 --> 00:06:38,580
+un enterprise service
+sur une file entrante.
+
+133
+00:06:39,000 --> 00:06:40,860
+Demander et attendre la réponse :
+
+134
+00:06:40,900 --> 00:06:44,780
+l'API REST en entrée, un
+invocation channel en sortie.
+
+135
+00:06:44,820 --> 00:06:46,240
+Déplacer un lot :
+
+136
+00:06:46,280 --> 00:06:49,900
+un import de fichier, avec
+aperçu et fichier d'erreurs.
+
+137
+00:06:49,940 --> 00:06:51,740
+Et diffuser de gros volumes :
+
+138
+00:06:51,780 --> 00:06:54,640
+Kafka, avec une clé par enregistrement.
+
+139
+00:06:54,980 --> 00:06:58,060
+Les tables d'interface existent
+toujours dans le framework,
+
+140
+00:06:58,100 --> 00:07:01,700
+pour les partenaires qui ne savent
+que lire et écrire dans des tables.
+
+141
+00:07:01,740 --> 00:07:06,640
+Avec Maximo Application Suite 9, la
+base de données est derrière le cluster,
+
+142
+00:07:06,680 --> 00:07:09,710
+donc l'accès externe devient
+une question de sécurité.
+
+143
+00:07:09,750 --> 00:07:14,420
+Gardez-les là où elles fonctionnent
+déjà, et n'en créez pas de nouvelles.
+
+144
+00:07:14,840 --> 00:07:17,710
+Kafka apparaît dans les projets
+Maximo pour deux métiers différents,
+
+145
+00:07:17,750 --> 00:07:20,790
+et les confondre cause
+la plupart des ennuis.
+
+146
+00:07:20,830 --> 00:07:24,550
+Dans le premier, Kafka est simplement
+le fournisseur derrière les files du
+
+147
+00:07:24,590 --> 00:07:25,850
+framework d'intégration :
+
+148
+00:07:25,890 --> 00:07:29,930
+les messages de Manage, consommés
+par les cron tasks de Manage.
+
+149
+00:07:29,970 --> 00:07:34,010
+Dans le second, c'est une épine dorsale
+d'événements pour toute l'entreprise,
+
+150
+00:07:34,050 --> 00:07:37,170
+où de nombreux systèmes
+publient et s'abonnent.
+
+151
+00:07:37,290 --> 00:07:41,210
+Donnez aux deux des topics séparés, des
+responsables séparés et des réglages de
+
+152
+00:07:41,250 --> 00:07:44,710
+rétention séparés, même
+s'ils partagent un cluster.
+
+153
+00:07:44,990 --> 00:07:47,430
+Maintenant, l'horloge.
+
+154
+00:07:47,570 --> 00:07:49,870
+La documentation d'IBM est claire :
+
+155
+00:07:49,910 --> 00:07:53,050
+Manage ne supprime pas les
+messages Kafka après traitement.
+
+156
+00:07:53,090 --> 00:07:55,750
+Ils partent quand la
+rétention du topic expire,
+
+157
+00:07:55,790 --> 00:07:57,350
+lus ou non.
+
+158
+00:07:57,390 --> 00:08:00,170
+Imaginez donc un consommateur
+arrêté un vendredi soir,
+
+159
+00:08:00,210 --> 00:08:03,090
+avec une rétention de
+soixante-douze heures.
+
+160
+00:08:03,130 --> 00:08:07,730
+Le lundi soir, les plus anciens messages
+non lus commencent à disparaître.
+
+161
+00:08:08,090 --> 00:08:12,050
+Pas d'erreur, pas de dead-letter
+queue, rien à retraiter.
+
+162
+00:08:12,150 --> 00:08:14,870
+Kafka ne supprime pas votre message.
+
+163
+00:08:15,010 --> 00:08:16,630
+Il l'oublie.
+
+164
+00:08:16,970 --> 00:08:18,750
+Regardez la course.
+
+165
+00:08:19,050 --> 00:08:22,510
+Samedi après-midi, le
+retard est de vingt heures.
+
+166
+00:08:22,830 --> 00:08:25,530
+Dimanche après-midi, quarante-quatre.
+
+167
+00:08:25,690 --> 00:08:30,110
+Lundi soir, soixante-dix, et il
+reste deux heures au compteur.
+
+168
+00:08:30,190 --> 00:08:33,670
+Une alerte à la moitié de la
+rétention, trente-six heures,
+
+169
+00:08:33,710 --> 00:08:37,750
+se serait déclenchée le dimanche matin,
+un jour et demi avant la disparition du
+
+170
+00:08:37,790 --> 00:08:39,170
+premier message.
+
+171
+00:08:39,310 --> 00:08:42,930
+La commande consumer-groups
+de Kafka, avec describe,
+
+172
+00:08:42,970 --> 00:08:46,710
+montre le retard de chaque partition, et
+la plupart des fournisseurs le publient
+
+173
+00:08:46,750 --> 00:08:49,510
+comme une métrique sur
+laquelle poser une alerte.
+
+174
+00:08:49,990 --> 00:08:52,910
+Réglez donc une rétention plus
+longue que votre pire panne crédible,
+
+175
+00:08:52,950 --> 00:08:54,790
+avec de la marge.
+
+176
+00:08:55,170 --> 00:08:58,690
+Déclenchez l'alerte quand le retard
+atteint la moitié de la rétention.
+
+177
+00:08:59,210 --> 00:09:03,350
+Alignez la propriété de taille des
+messages de Manage sur la limite du broker.
+
+178
+00:09:03,630 --> 00:09:08,250
+Prenez un fournisseur compatible avec
+le niveau client documenté par IBM.
+
+179
+00:09:08,490 --> 00:09:10,990
+Et sachez où vivent les
+données en cas de sinistre :
+
+180
+00:09:11,030 --> 00:09:15,130
+pour Azure, Microsoft précise qu'Event
+Hubs n'est pas un endpoint Kafka pris en
+
+181
+00:09:15,170 --> 00:09:18,090
+charge pour la suite, et que
+les données du Kafka par défaut,
+
+182
+00:09:18,130 --> 00:09:22,690
+dans le cluster, seront probablement
+perdues lors d'une reprise après sinistre.
+
+183
+00:09:23,280 --> 00:09:27,200
+Encore un modèle, parce qu'il rend
+bruyantes des interfaces calmes.
+
+184
+00:09:27,340 --> 00:09:30,820
+Un publish channel se déclenche
+à chaque enregistrement en base,
+
+185
+00:09:30,860 --> 00:09:33,120
+sauf si vous lui dites le contraire.
+
+186
+00:09:33,280 --> 00:09:37,120
+Dans un parc fictif, un canal de bons
+de travail envoyait quarante-huit mille
+
+187
+00:09:37,160 --> 00:09:40,820
+messages par jour, parce que chaque
+retouche d'une description ou du journal
+
+188
+00:09:40,860 --> 00:09:42,660
+comptait comme un changement.
+
+189
+00:09:42,700 --> 00:09:46,200
+Le partenaire n'avait besoin
+que des changements de statut.
+
+190
+00:09:46,240 --> 00:09:49,320
+Un filtre d'événements a ramené
+le tout à environ trois mille,
+
+191
+00:09:49,360 --> 00:09:53,860
+un message sur seize, et le retard
+nocturne du partenaire a disparu avec.
+
+192
+00:09:53,900 --> 00:09:56,320
+Filtrez à la source.
+
+193
+00:09:56,380 --> 00:10:00,180
+Une règle de traitement ou un petit
+script d'automatisation sur le canal saute
+
+194
+00:10:00,220 --> 00:10:03,940
+le message, sauf si les champs
+utiles au partenaire ont changé.
+
+195
+00:10:03,980 --> 00:10:07,220
+C'est moins cher que tous
+les réglages en aval.
+
+196
+00:10:07,260 --> 00:10:09,840
+Et allégez le contenu au passage.
+
+197
+00:10:09,960 --> 00:10:13,980
+Pour un statut et une date de fin, inutile
+d'envoyer chaque fois la description
+
+198
+00:10:14,020 --> 00:10:17,540
+longue, tout le journal et
+la liste complète des tâches.
+
+199
+00:10:17,620 --> 00:10:20,100
+Des messages plus petits
+passent plus vite dans la file,
+
+200
+00:10:20,140 --> 00:10:22,970
+et restent sous la limite
+de taille du broker.
+
+201
+00:10:23,010 --> 00:10:26,460
+Une extraction complète chaque nuit ne
+serait-elle pas plus simple que tout cela
+
+202
+00:10:26,500 --> 00:10:27,020
+?
+
+203
+00:10:27,060 --> 00:10:29,200
+Pour les rapports, souvent oui.
+
+204
+00:10:29,240 --> 00:10:31,840
+Pour l'opérationnel, non.
+
+205
+00:10:31,880 --> 00:10:35,740
+Un prestataire qui travaille sur la liste
+d'hier soir envoie des techniciens sur
+
+206
+00:10:35,780 --> 00:10:37,620
+des travaux clôturés ce matin.
+
+207
+00:10:37,660 --> 00:10:42,130
+Accordez le modèle à la fraîcheur dont
+les décisions du partenaire ont besoin.
+
+208
+00:10:42,170 --> 00:10:44,430
+Le banc d'essai n'est pas une métaphore.
+
+209
+00:10:44,770 --> 00:10:47,190
+Vous pouvez le monter dans
+un environnement de test,
+
+210
+00:10:47,230 --> 00:10:48,850
+en une heure.
+
+211
+00:10:49,090 --> 00:10:51,670
+Pointez l'endpoint vers un port
+fermé pendant quinze minutes :
+
+212
+00:10:51,710 --> 00:10:55,470
+la file tient-elle, l'alerte
+de profondeur part-elle ?
+
+213
+00:10:55,510 --> 00:10:58,360
+Envoyez un enregistrement avec
+un caractère de contrôle :
+
+214
+00:10:58,400 --> 00:11:01,410
+est-il mis de côté pendant
+que le reste passe ?
+
+215
+00:11:01,450 --> 00:11:03,470
+Renvoyez un message déjà traité :
+
+216
+00:11:03,510 --> 00:11:05,430
+le partenaire l'ignore-t-il ?
+
+217
+00:11:05,470 --> 00:11:08,650
+Envoyez deux mises à jour aux
+dates de modification inversées :
+
+218
+00:11:08,690 --> 00:11:10,810
+la plus ancienne est-elle écartée ?
+
+219
+00:11:10,850 --> 00:11:13,790
+Quatre interrupteurs,
+une heure, chaque mois,
+
+220
+00:11:13,830 --> 00:11:16,590
+et après chaque mise à jour de Manage.
+
+221
+00:11:16,750 --> 00:11:20,630
+Alors, à quoi ressemble
+l'interface B une fois réparée ?
+
+222
+00:11:20,670 --> 00:11:23,630
+Quatre changements, aucun d'héroïque.
+
+223
+00:11:23,670 --> 00:11:26,990
+Manage pousse les changements de statut
+vers le prestataire par un publish
+
+224
+00:11:27,030 --> 00:11:30,050
+channel filtré, et les nouvelles
+arrivent en quelques secondes,
+
+225
+00:11:30,090 --> 00:11:31,890
+pas au prochain appel.
+
+226
+00:11:31,970 --> 00:11:35,590
+Le prestataire interroge toujours,
+toutes les quinze minutes,
+
+227
+00:11:35,630 --> 00:11:38,830
+mais seulement ce qui a changé
+depuis son dernier passage réussi,
+
+228
+00:11:38,870 --> 00:11:40,750
+comme filet de sécurité.
+
+229
+00:11:40,970 --> 00:11:44,430
+Ses mises à jour reviennent par
+un enterprise service avec file,
+
+230
+00:11:44,470 --> 00:11:47,050
+avec une référence et une
+date de modification :
+
+231
+00:11:47,090 --> 00:11:49,870
+doublons et mises à jour
+périmées sont écartés.
+
+232
+00:11:49,910 --> 00:11:53,450
+Et l'interface a un responsable
+nommé des deux côtés.
+
+233
+00:11:53,490 --> 00:11:57,150
+Dans cette histoire fictive, le
+ticket hebdomadaire a disparu,
+
+234
+00:11:57,190 --> 00:12:00,570
+et avec lui les quarante secondes de
+charge que Manage subissait chaque minute
+
+235
+00:12:00,610 --> 00:12:02,110
+de chaque jour.
+
+236
+00:12:02,490 --> 00:12:04,450
+Retour au banc d'essai.
+
+237
+00:12:04,490 --> 00:12:05,630
+Partenaire en panne :
+
+238
+00:12:05,670 --> 00:12:09,590
+une file garde le message, un
+mécanisme patient réessaie.
+
+239
+00:12:09,630 --> 00:12:10,850
+Mauvais message :
+
+240
+00:12:10,890 --> 00:12:13,090
+envoyez moins, écartez vite.
+
+241
+00:12:13,130 --> 00:12:14,370
+Doublon :
+
+242
+00:12:14,410 --> 00:12:18,250
+chaque message porte une clé,
+le destinataire la vérifie.
+
+243
+00:12:18,330 --> 00:12:19,670
+Ordre inversé :
+
+244
+00:12:19,710 --> 00:12:21,970
+comparez toujours les
+dates de modification.
+
+245
+00:12:22,210 --> 00:12:25,450
+Et avec Kafka, la rétention
+est une échéance :
+
+246
+00:12:25,490 --> 00:12:27,480
+alertez sur le retard bien avant.
+
+247
+00:12:27,520 --> 00:12:31,050
+L'interface A, ce
+n'était pas de la chance.
+
+248
+00:12:31,090 --> 00:12:33,870
+Elle était conçue pour les mauvais jours.
+
+249
+00:12:33,930 --> 00:12:35,270
+La prochaine fois :
+
+250
+00:12:35,310 --> 00:12:37,970
+une clé d'API de quatre
+ans, toujours valide,
+
+251
+00:12:38,010 --> 00:12:40,200
+et personne ne sait qui la détient.
+
+252
+00:12:40,240 --> 00:12:42,710
+L'échange de données sécurisé.
+
+253
+00:12:42,810 --> 00:12:44,590
+Merci d'avoir regardé.
+
+254
+00:12:44,930 --> 00:12:48,210
+Le présentateur et la voix sont
+créés par intelligence artificielle,
+
+255
+00:12:48,250 --> 00:12:50,790
+et tous les exemples sont fictifs.
+
+256
+00:12:51,350 --> 00:12:54,410
+Testez chaque modèle dans
+votre propre environnement.
