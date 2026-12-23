@@ -1,0 +1,1166 @@
+1
+00:00:01,100 --> 00:00:02,620
+Une clé d'API.
+
+2
+00:00:02,660 --> 00:00:04,900
+Créée il y a quatre ans.
+
+3
+00:00:04,940 --> 00:00:06,520
+Sans expiration.
+
+4
+00:00:06,700 --> 00:00:10,120
+Utilisée chaque nuit,
+à deux heures du matin.
+
+5
+00:00:10,160 --> 00:00:13,170
+Et personne dans la maison
+ne sait dire qui la détient.
+
+6
+00:00:13,210 --> 00:00:14,540
+Aujourd'hui :
+
+7
+00:00:14,580 --> 00:00:17,940
+comment les clés devraient vivre et
+mourir, pourquoi les certificats lâchent le
+
+8
+00:00:17,980 --> 00:00:21,700
+lundi matin, ce qu'un utilisateur
+d'intégration a le droit de voir,
+
+9
+00:00:21,740 --> 00:00:25,830
+où se cachent les secrets, et la nouvelle
+porte qu'empruntent les agents d'IA.
+
+10
+00:00:25,870 --> 00:00:29,530
+Je suis Mark, un présentateur créé
+par intelligence artificielle.
+
+11
+00:00:30,210 --> 00:00:33,550
+Voici comment c'est
+arrivé, dans un cas fictif.
+
+12
+00:00:33,730 --> 00:00:38,020
+Il y a des années, un projet de rapports
+avait besoin de données de Maximo.
+
+13
+00:00:38,060 --> 00:00:41,390
+Quelqu'un a créé une clé pour
+un compte administrateur,
+
+14
+00:00:41,430 --> 00:00:45,610
+sans expiration, et l'a collée dans
+un script sur un serveur partagé.
+
+15
+00:00:45,770 --> 00:00:47,910
+Le projet s'est terminé.
+
+16
+00:00:47,950 --> 00:00:50,050
+La personne est partie.
+
+17
+00:00:50,090 --> 00:00:52,750
+Le script a continué de tourner.
+
+18
+00:00:52,790 --> 00:00:57,070
+Quand la revue de sécurité a enfin
+regardé, la clé avait servi depuis deux
+
+19
+00:00:57,110 --> 00:00:58,190
+adresses.
+
+20
+00:00:58,230 --> 00:01:01,300
+L'une était l'ancien serveur de rapports.
+
+21
+00:01:01,340 --> 00:01:04,410
+L'autre, personne n'a pu l'identifier.
+
+22
+00:01:04,530 --> 00:01:07,370
+Et comme la clé appartenait
+à un administrateur,
+
+23
+00:01:07,570 --> 00:01:09,670
+elle pouvait tout lire et tout modifier.
+
+24
+00:01:09,910 --> 00:01:13,290
+Une clé qui n'expire jamais n'est qu'un
+mot de passe que personne ne se rappelle
+
+25
+00:01:13,330 --> 00:01:14,670
+avoir émis.
+
+26
+00:01:14,710 --> 00:01:18,310
+Ce qu'ils ont fait dans les quarante-huit
+premières heures est un bon modèle.
+
+27
+00:01:18,350 --> 00:01:21,730
+Lister toutes les clés,
+avec leur utilisateur,
+
+28
+00:01:21,770 --> 00:01:25,690
+leur date de création, leur expiration
+et leur dernière utilisation.
+
+29
+00:01:26,230 --> 00:01:29,430
+Bloquer l'adresse inconnue
+en périphérie du réseau.
+
+30
+00:01:29,530 --> 00:01:31,690
+Donner au serveur de
+rapports une nouvelle clé,
+
+31
+00:01:31,730 --> 00:01:35,150
+sur un utilisateur d'intégration
+aux droits étroits.
+
+32
+00:01:35,470 --> 00:01:38,310
+Révoquer l'ancienne, et
+regarder ce qui casse,
+
+33
+00:01:38,350 --> 00:01:40,390
+car ce qui casse s'en servait.
+
+34
+00:01:40,430 --> 00:01:44,070
+Puis inscrire un responsable
+pour chaque clé qui survit.
+
+35
+00:01:44,110 --> 00:01:48,350
+Dans ce cas, trois autres clés sont
+apparues sans aucun responsable.
+
+36
+00:01:48,750 --> 00:01:50,550
+Deux étaient mortes.
+
+37
+00:01:50,590 --> 00:01:53,990
+La troisième alimentait un tableau
+de bord au mur du responsable des
+
+38
+00:01:54,030 --> 00:01:58,240
+installations, qui s'est éteint le jeudi
+et leur a dit exactement qui appeler.
+
+39
+00:01:58,280 --> 00:02:01,260
+Commençons par ce que la
+nouvelle plateforme refuse.
+
+40
+00:02:01,400 --> 00:02:04,280
+Les anciens clients envoyaient
+un en-tête appelé max auth,
+
+41
+00:02:04,320 --> 00:02:07,910
+avec un nom d'utilisateur et
+un mot de passe en Base64.
+
+42
+00:02:07,950 --> 00:02:11,320
+C'est un encodage, pas un chiffrement.
+
+43
+00:02:11,400 --> 00:02:14,780
+Une commande suffit pour
+retrouver le mot de passe.
+
+44
+00:02:15,200 --> 00:02:19,600
+Maximo Application Suite 9 ne
+l'accepte plus pour les appels d'API.
+
+45
+00:02:19,640 --> 00:02:24,340
+À la place, les appelants envoient
+une clé d'API dans un en-tête.
+
+46
+00:02:24,380 --> 00:02:27,320
+Une clé appartient à un
+seul et unique utilisateur,
+
+47
+00:02:27,360 --> 00:02:31,200
+peut porter une date d'expiration, et se
+révoque sans toucher au mot de passe de
+
+48
+00:02:31,240 --> 00:02:32,340
+personne.
+
+49
+00:02:32,600 --> 00:02:35,220
+Trouver les anciens appelants
+demande un peu de travail,
+
+50
+00:02:35,260 --> 00:02:38,140
+car la plupart des journaux d'accès
+n'enregistrent pas les en-têtes des
+
+51
+00:02:38,180 --> 00:02:39,280
+requêtes.
+
+52
+00:02:39,780 --> 00:02:42,140
+Activez la journalisation
+des en-têtes sur le proxy,
+
+53
+00:02:42,180 --> 00:02:46,280
+pour une fenêtre courte et approuvée, ou
+demandez par écrit à chaque partenaire
+
+54
+00:02:46,320 --> 00:02:48,460
+comment il s'authentifie aujourd'hui.
+
+55
+00:02:48,930 --> 00:02:52,340
+Traitez donc chaque clé comme
+une chose qui a un cycle de vie.
+
+56
+00:02:52,380 --> 00:02:55,770
+Il commence par une demande qui
+nomme un responsable de chaque côté,
+
+57
+00:02:55,810 --> 00:02:58,610
+l'usage prévu et une date d'expiration.
+
+58
+00:02:58,700 --> 00:03:01,740
+La clé est créée pour un
+utilisateur d'intégration,
+
+59
+00:03:01,780 --> 00:03:05,220
+jamais pour une personne, et
+jamais pour un administrateur.
+
+60
+00:03:06,020 --> 00:03:09,860
+Depuis Manage neuf point un, une clé
+peut porter une expiration avec date et
+
+61
+00:03:09,900 --> 00:03:12,400
+heure, et vous pouvez lui
+attacher un certificat :
+
+62
+00:03:12,440 --> 00:03:16,060
+elle ne fonctionne alors que si
+l'appelant présente aussi ce certificat.
+
+63
+00:03:16,380 --> 00:03:18,740
+Elle est renouvelée avant d'expirer.
+
+64
+00:03:18,780 --> 00:03:21,860
+Et elle est révoquée le jour
+où elle n'a plus d'usage.
+
+65
+00:03:21,900 --> 00:03:25,240
+Les clés peuvent être créées
+par l'API comme par les écrans,
+
+66
+00:03:25,280 --> 00:03:29,000
+et les exemples de la communauté montrent
+souvent une expiration à moins un,
+
+67
+00:03:29,040 --> 00:03:30,640
+c'est-à-dire jamais.
+
+68
+00:03:30,680 --> 00:03:32,720
+Ne copiez pas cette ligne.
+
+69
+00:03:32,760 --> 00:03:34,790
+Mettez-y une date.
+
+70
+00:03:34,830 --> 00:03:37,120
+Mais si chaque utilisateur
+ne peut avoir qu'une clé,
+
+71
+00:03:37,160 --> 00:03:39,380
+comment la renouveler sans interruption ?
+
+72
+00:03:39,420 --> 00:03:42,490
+Avec deux utilisateurs d'intégration
+pour le même partenaire,
+
+73
+00:03:42,530 --> 00:03:44,710
+A et B, aux droits identiques.
+
+74
+00:03:45,270 --> 00:03:48,930
+Créez une clé pour B pendant que
+le partenaire tourne encore sur A.
+
+75
+00:03:48,970 --> 00:03:52,730
+Le partenaire bascule dans sa
+propre fenêtre de changement.
+
+76
+00:03:52,770 --> 00:03:56,090
+Les deux clés fonctionnent,
+donc aucune interruption.
+
+77
+00:03:56,270 --> 00:03:58,230
+Puis révoquez A.
+
+78
+00:03:58,270 --> 00:04:01,110
+Au cycle suivant, faites
+le chemin inverse.
+
+79
+00:04:01,150 --> 00:04:04,370
+Et prouvez que la révocation a marché.
+
+80
+00:04:04,570 --> 00:04:08,130
+Envoyez une requête avec l'ancienne
+clé après l'avoir révoquée.
+
+81
+00:04:08,190 --> 00:04:12,130
+Vous voulez un quatre cent un, non
+autorisé, dans la réponse et dans les
+
+82
+00:04:12,170 --> 00:04:13,190
+journaux.
+
+83
+00:04:13,230 --> 00:04:16,570
+Si elle fonctionne encore,
+quelque chose la garde en cache,
+
+84
+00:04:16,610 --> 00:04:18,000
+ou vous avez révoqué la mauvaise clé.
+
+85
+00:04:19,040 --> 00:04:22,090
+Les appels sortants ont leur
+propre problème de confiance.
+
+86
+00:04:22,230 --> 00:04:26,470
+Un partenaire renouvelle le
+certificat de son serveur un vendredi.
+
+87
+00:04:26,690 --> 00:04:30,450
+Le lundi, tous les appels de Manage vers
+ce partenaire échouent sur une erreur
+
+88
+00:04:30,490 --> 00:04:31,650
+de handshake.
+
+89
+00:04:31,690 --> 00:04:34,070
+Une commande montre pourquoi.
+
+90
+00:04:34,470 --> 00:04:38,070
+Ouvrez une connexion avec OpenSSL,
+demandez la chaîne complète,
+
+91
+00:04:38,110 --> 00:04:40,150
+et lisez ce qui revient.
+
+92
+00:04:40,190 --> 00:04:43,470
+Ici, le partenaire envoie
+son propre certificat,
+
+93
+00:04:43,510 --> 00:04:45,850
+mais pas l'intermédiaire qui l'a signé.
+
+94
+00:04:45,890 --> 00:04:49,530
+Les navigateurs comblent
+souvent ce trou à votre place.
+
+95
+00:04:50,010 --> 00:04:51,630
+Manage, non.
+
+96
+00:04:51,670 --> 00:04:52,850
+La solution :
+
+97
+00:04:52,890 --> 00:04:55,370
+demander au partenaire de
+fournir la chaîne complète,
+
+98
+00:04:55,410 --> 00:04:58,830
+et importer dans l'espace de
+travail Manage la chaîne émettrice,
+
+99
+00:04:58,870 --> 00:05:01,450
+pas seulement le certificat du partenaire.
+
+100
+00:05:01,890 --> 00:05:05,830
+Ensuite, inscrivez l'expiration du
+certificat de chaque partenaire dans le
+
+101
+00:05:05,870 --> 00:05:08,950
+catalogue des interfaces, avec
+une alerte trente jours avant,
+
+102
+00:05:08,990 --> 00:05:12,090
+et testez chaque renouvellement dans
+votre environnement de test avant que le
+
+103
+00:05:12,130 --> 00:05:13,810
+partenaire ne bascule.
+
+104
+00:05:13,990 --> 00:05:16,670
+Les certificats servent
+aussi dans l'autre sens,
+
+105
+00:05:16,710 --> 00:05:18,830
+à renforcer les clés entrantes.
+
+106
+00:05:19,250 --> 00:05:23,440
+Depuis neuf point un, vous pouvez attacher
+le certificat de l'appelant à sa clé
+
+107
+00:05:23,480 --> 00:05:24,390
+d'API.
+
+108
+00:05:24,430 --> 00:05:28,030
+Une clé volée, seule,
+ne vaut alors plus rien.
+
+109
+00:05:28,070 --> 00:05:32,230
+Pour cela, la chaîne du certificat doit
+être approuvée dans l'espace de travail
+
+110
+00:05:32,270 --> 00:05:36,290
+Manage, et la route doit transmettre
+le certificat client jusqu'à Manage,
+
+111
+00:05:36,330 --> 00:05:40,270
+ce qui est un réglage dans la
+configuration de l'espace de travail.
+
+112
+00:05:40,430 --> 00:05:43,750
+La clé cesse alors de fonctionner
+à la première des deux échéances :
+
+113
+00:05:43,790 --> 00:05:45,630
+la sienne ou celle du certificat.
+
+114
+00:05:45,670 --> 00:05:50,610
+C'est l'authentification à deux
+facteurs, version machines.
+
+115
+00:05:50,650 --> 00:05:53,470
+Commencez par les partenaires qui
+transportent de l'argent ou des données
+
+116
+00:05:53,510 --> 00:05:57,230
+personnelles, et par tout
+appelant extérieur à votre réseau.
+
+117
+00:05:57,550 --> 00:05:58,950
+Tenez un registre simple :
+
+118
+00:05:58,990 --> 00:06:01,870
+quelles clés sont liées, quels
+certificats elles utilisent,
+
+119
+00:06:01,910 --> 00:06:05,870
+et quand chacun expire, car désormais
+deux dates peuvent arrêter une interface,
+
+120
+00:06:05,910 --> 00:06:07,600
+au lieu d'une.
+
+121
+00:06:07,810 --> 00:06:11,850
+Le deuxième constat le plus fréquent,
+c'est l'administrateur copié.
+
+122
+00:06:11,990 --> 00:06:16,010
+Une interface de stock a besoin
+de lire les soldes d'inventaire.
+
+123
+00:06:16,050 --> 00:06:19,470
+Le plus rapide pour que ça marche
+a été de copier l'utilisateur d'un
+
+124
+00:06:19,510 --> 00:06:20,610
+administrateur.
+
+125
+00:06:21,230 --> 00:06:24,690
+La clé du partenaire de stock peut donc
+aussi lire tous les taux horaires du
+
+126
+00:06:24,730 --> 00:06:27,610
+système, et modifier tout ce qu'elle veut.
+
+127
+00:06:27,650 --> 00:06:32,410
+Le moindre privilège, pour les
+intégrations, fonctionne en trois couches.
+
+128
+00:06:32,570 --> 00:06:36,230
+Le groupe de sécurité décide quelles
+structures d'objets l'utilisateur peut
+
+129
+00:06:36,270 --> 00:06:39,070
+employer, et s'il peut lire ou écrire.
+
+130
+00:06:39,170 --> 00:06:42,830
+La structure d'objets elle-même décide
+quels champs peuvent sortir de Manage :
+
+131
+00:06:42,870 --> 00:06:46,410
+les taux de rémunération n'arrivent
+donc jamais chez un partenaire de stock,
+
+132
+00:06:46,450 --> 00:06:48,010
+même par erreur.
+
+133
+00:06:48,050 --> 00:06:52,410
+Et l'accès par site et par organisation
+limite les données qu'il peut toucher.
+
+134
+00:06:52,710 --> 00:06:57,910
+Un partenaire, un utilisateur
+d'intégration, un groupe de sécurité étroit.
+
+135
+00:06:58,450 --> 00:07:01,310
+Construisez ce groupe
+patiemment, à l'ancienne.
+
+136
+00:07:01,490 --> 00:07:04,750
+Partez de rien, dans un
+environnement de test.
+
+137
+00:07:05,030 --> 00:07:07,810
+Lancez les tests de
+régression du partenaire.
+
+138
+00:07:07,850 --> 00:07:11,550
+N'accordez que ce qui échoue,
+une structure d'objets à la fois,
+
+139
+00:07:11,590 --> 00:07:15,490
+et en lecture seule, sauf si le
+test prouve qu'il faut écrire.
+
+140
+00:07:15,690 --> 00:07:19,630
+Cela prend un après-midi par partenaire,
+et c'est sur cet après-midi que les
+
+141
+00:07:19,670 --> 00:07:21,370
+auditeurs vous interrogent.
+
+142
+00:07:21,590 --> 00:07:25,790
+Dans l'environnement fictif de ces
+exemples, le nettoyage a ramené à zéro sept
+
+143
+00:07:25,830 --> 00:07:28,410
+utilisateurs d'intégration
+de niveau administrateur,
+
+144
+00:07:28,450 --> 00:07:31,990
+trois utilisateurs partagés et
+dix-neuf clés sans expiration,
+
+145
+00:07:32,030 --> 00:07:34,810
+en six semaines, sans
+une seule interruption.
+
+146
+00:07:35,030 --> 00:07:37,750
+Les secrets se cachent à trois endroits.
+
+147
+00:07:37,790 --> 00:07:42,690
+Dans les scripts d'automatisation, sous
+forme de mot de passe tapé dans le code.
+
+148
+00:07:42,730 --> 00:07:46,490
+Dans le code des partenaires, sous forme
+d'en-tête max auth que personne n'a
+
+149
+00:07:46,530 --> 00:07:48,230
+touché depuis des années.
+
+150
+00:07:48,270 --> 00:07:52,370
+Et dans les URL, sous forme d'utilisateur
+et de mot de passe dans la chaîne de
+
+151
+00:07:52,410 --> 00:07:55,850
+requête, qui dort ensuite dans
+tous les journaux de proxy.
+
+152
+00:07:56,070 --> 00:07:58,870
+Encore un point, propre à la migration.
+
+153
+00:07:59,050 --> 00:08:02,190
+Les mots de passe des endpoints et les
+autres valeurs chiffrées dans Manage
+
+154
+00:08:02,230 --> 00:08:05,910
+dépendent des clés de chiffrement
+avec lesquelles la base a été créée.
+
+155
+00:08:05,970 --> 00:08:08,770
+Si le nouvel environnement
+n'emporte pas les mêmes clés,
+
+156
+00:08:08,810 --> 00:08:12,460
+ces valeurs sont indéchiffrables, et
+il faut ressaisir chaque mot de passe
+
+157
+00:08:12,500 --> 00:08:13,380
+d'endpoint.
+
+158
+00:08:13,420 --> 00:08:17,610
+Vérifiez-le à la première
+répétition, pas la nuit du cutover.
+
+159
+00:08:17,650 --> 00:08:21,690
+De votre côté, gardez les mots de passe
+des partenaires dans les propriétés des
+
+160
+00:08:21,730 --> 00:08:25,410
+endpoints, où Manage les stocke chiffrés,
+ou dans le coffre à secrets de la
+
+161
+00:08:25,450 --> 00:08:26,550
+plateforme.
+
+162
+00:08:26,790 --> 00:08:30,270
+Et demandez à chaque partenaire,
+poliment mais par écrit,
+
+163
+00:08:30,310 --> 00:08:31,840
+où il garde votre clé.
+
+164
+00:08:31,880 --> 00:08:33,420
+Mais TLS ne suffit pas ?
+
+165
+00:08:33,460 --> 00:08:35,800
+Le trafic est chiffré de toute façon.
+
+166
+00:08:35,840 --> 00:08:37,710
+TLS protège le tuyau.
+
+167
+00:08:37,750 --> 00:08:42,810
+Il ne décide pas de ce qui passe dedans,
+ni de qui détient la clé à chaque bout.
+
+168
+00:08:43,030 --> 00:08:45,350
+Chiffrez le transport, toujours.
+
+169
+00:08:45,750 --> 00:08:49,850
+Ensuite, réduisez le contenu,
+et contrôlez les identités.
+
+170
+00:08:50,350 --> 00:08:52,630
+Réduire compte plus qu'il n'y paraît.
+
+171
+00:08:52,670 --> 00:08:55,110
+Les demandes de service
+contiennent des noms,
+
+172
+00:08:55,150 --> 00:08:58,810
+des numéros de téléphone, et parfois
+des notes de santé sur les personnes qui
+
+173
+00:08:58,850 --> 00:09:00,230
+les ont signalées.
+
+174
+00:09:00,690 --> 00:09:03,890
+Un prestataire à qui il faut le lieu
+d'intervention et la panne n'a pas besoin
+
+175
+00:09:03,930 --> 00:09:06,490
+du portable de la personne qui appelle.
+
+176
+00:09:06,990 --> 00:09:09,270
+Retirez les champs personnels
+dans la structure d'objets,
+
+177
+00:09:09,310 --> 00:09:13,010
+et la question de ce que le
+partenaire en fait ne se pose jamais.
+
+178
+00:09:13,050 --> 00:09:16,610
+C'est aussi la mesure de protection des
+données la moins chère que vous mettrez
+
+179
+00:09:16,650 --> 00:09:18,030
+jamais en place.
+
+180
+00:09:18,070 --> 00:09:19,790
+Verrouillez trois chemins.
+
+181
+00:09:19,950 --> 00:09:22,250
+Le trafic entrant arrive
+par une seule route,
+
+182
+00:09:22,290 --> 00:09:25,290
+avec les adresses des partenaires
+sur liste d'autorisation,
+
+183
+00:09:25,330 --> 00:09:26,710
+en périphérie.
+
+184
+00:09:26,770 --> 00:09:29,630
+Les appels sortants partent
+d'adresses de sortie fixes,
+
+185
+00:09:29,670 --> 00:09:32,950
+pour que les partenaires puissent
+vous autoriser en retour.
+
+186
+00:09:32,990 --> 00:09:36,710
+Et la base de données n'est jamais
+accessible depuis le réseau d'un partenaire,
+
+187
+00:09:36,750 --> 00:09:40,590
+quoi qu'ait supposé une vieille
+conception à tables d'interface.
+
+188
+00:09:40,630 --> 00:09:42,790
+Les fichiers méritent le même soin.
+
+189
+00:09:42,830 --> 00:09:47,590
+Transférez-les par un protocole
+sécurisé, avec des connexions par clé,
+
+190
+00:09:47,630 --> 00:09:49,430
+pas en simple FTP.
+
+191
+00:09:49,910 --> 00:09:52,090
+Supprimez les fichiers
+d'import une fois traités,
+
+192
+00:09:52,130 --> 00:09:56,150
+car un dossier d'export oublié est une
+fuite de données qui attend sa date.
+
+193
+00:09:56,190 --> 00:09:59,390
+Et si des pièces jointes
+contiennent des documents sensibles,
+
+194
+00:09:59,430 --> 00:10:01,790
+Manage a un réglage de
+pièces jointes sécurisées,
+
+195
+00:10:01,830 --> 00:10:04,650
+qui vérifie les accès avant de les servir.
+
+196
+00:10:04,910 --> 00:10:08,710
+Enfin, faites en sorte que la piste
+d'audit réponde en quelques minutes à une
+
+197
+00:10:08,750 --> 00:10:09,550
+seule question :
+
+198
+00:10:09,590 --> 00:10:12,370
+qui a fait quoi, avec quelle clé ?
+
+199
+00:10:12,410 --> 00:10:16,320
+Chaque modification passée par une
+intégration porte la marque de l'utilisateur
+
+200
+00:10:16,360 --> 00:10:20,330
+d'intégration, une raison de
+plus de ne jamais en partager un.
+
+201
+00:10:20,430 --> 00:10:23,470
+Ajoutez le suivi des messages
+sur les interfaces qui comptent,
+
+202
+00:10:23,510 --> 00:10:26,130
+gardez les journaux de la passerelle
+aussi longtemps que l'exige votre
+
+203
+00:10:26,170 --> 00:10:29,390
+politique, et sortez chaque semaine
+un rapport des clés par dernière
+
+204
+00:10:29,430 --> 00:10:30,530
+utilisation.
+
+205
+00:10:30,850 --> 00:10:35,070
+Une clé inutilisée depuis quatre-vingt-dix
+jours est une clé à révoquer.
+
+206
+00:10:35,110 --> 00:10:38,970
+Dans notre environnement fictif, le
+premier rapport montrait vingt-deux clés
+
+207
+00:10:39,010 --> 00:10:42,270
+utilisées dans la semaine, et quatre
+intactes depuis plus de quatre-vingt-dix
+
+208
+00:10:42,310 --> 00:10:43,410
+jours.
+
+209
+00:10:43,610 --> 00:10:47,970
+Les quatre ont été révoquées, après
+un appel à leurs responsables.
+
+210
+00:10:48,010 --> 00:10:49,770
+Rien n'a cassé.
+
+211
+00:10:49,810 --> 00:10:53,080
+Si vous ne savez pas répondre à
+cette question en quelques minutes,
+
+212
+00:10:53,120 --> 00:10:55,490
+l'audit y répondra pour vous.
+
+213
+00:10:55,700 --> 00:10:59,780
+Les grandes organisations placent
+une passerelle d'API devant Manage.
+
+214
+00:10:59,920 --> 00:11:02,380
+Les partenaires
+s'authentifient auprès d'elle,
+
+215
+00:11:02,420 --> 00:11:05,160
+souvent avec des jetons OAuth qui
+expirent en quelques minutes :
+
+216
+00:11:05,200 --> 00:11:08,980
+le temps qu'on trouve un jeton
+fuité, il ne vaut plus grand-chose.
+
+217
+00:11:09,020 --> 00:11:11,920
+La passerelle détient une
+clé Manage par partenaire,
+
+218
+00:11:11,960 --> 00:11:14,560
+et Manage sait donc toujours qui appelle.
+
+219
+00:11:14,600 --> 00:11:17,200
+Et elle ajoute ce que Manage
+ne fait pas tout seul :
+
+220
+00:11:17,240 --> 00:11:21,320
+quotas de requêtes, journaux centralisés
+et listes d'adresses autorisées.
+
+221
+00:11:21,520 --> 00:11:24,400
+Et puis, il y a la nouvelle porte.
+
+222
+00:11:24,480 --> 00:11:28,000
+La version neuf point deux ajoute
+un serveur model context protocol,
+
+223
+00:11:28,040 --> 00:11:31,080
+pour que des agents d'IA puissent
+lire dans Manage et y agir,
+
+224
+00:11:31,120 --> 00:11:34,320
+authentifiés par une
+clé ou un jeton d'accès.
+
+225
+00:11:34,360 --> 00:11:37,240
+Traitez chaque agent
+exactement comme un partenaire.
+
+226
+00:11:37,520 --> 00:11:42,060
+Son propre utilisateur d'intégration,
+sa propre clé avec une expiration,
+
+227
+00:11:42,100 --> 00:11:45,020
+les structures d'objets les plus
+étroites qui suffisent au travail,
+
+228
+00:11:45,060 --> 00:11:47,820
+en lecture seule tant qu'il n'y a
+pas de raison d'aller plus loin,
+
+229
+00:11:47,860 --> 00:11:50,220
+et des journaux que quelqu'un lit.
+
+230
+00:11:50,440 --> 00:11:52,620
+Démarrez les agents en lecture seule.
+
+231
+00:11:52,660 --> 00:11:56,940
+Quand un agent doit écrire, par exemple
+pour créer une demande de service,
+
+232
+00:11:56,980 --> 00:12:00,900
+donnez-lui exactement cette structure-là,
+et gardez une personne pour approuver
+
+233
+00:12:00,940 --> 00:12:03,820
+tout ce qui clôture, annule ou paie.
+
+234
+00:12:04,000 --> 00:12:05,300
+Six règles.
+
+235
+00:12:05,380 --> 00:12:09,080
+Chaque clé a un responsable,
+un usage et une date.
+
+236
+00:12:09,160 --> 00:12:12,640
+Des utilisateurs d'intégration,
+jamais des personnes,
+
+237
+00:12:12,680 --> 00:12:14,300
+jamais des administrateurs.
+
+238
+00:12:15,000 --> 00:12:18,880
+Deux utilisateurs par partenaire, pour
+qu'un renouvellement ne soit jamais une
+
+239
+00:12:18,920 --> 00:12:20,020
+interruption.
+
+240
+00:12:20,180 --> 00:12:24,960
+Des chaînes de certificats complètes,
+avec les expirations au catalogue.
+
+241
+00:12:25,200 --> 00:12:28,920
+Aucun secret dans les scripts, le
+code des partenaires ou les URL,
+
+242
+00:12:28,960 --> 00:12:31,660
+et les clés de chiffrement
+qui suivent la base.
+
+243
+00:12:31,700 --> 00:12:35,240
+Et les agents d'IA traités comme
+n'importe quel autre partenaire.
+
+244
+00:12:35,580 --> 00:12:36,900
+La prochaine fois :
+
+245
+00:12:36,940 --> 00:12:40,080
+une organisation certaine d'avoir vingt
+interfaces en découvre trente-quatre,
+
+246
+00:12:40,120 --> 00:12:43,680
+et construit un catalogue que les
+gens tiennent vraiment à jour.
+
+247
+00:12:43,720 --> 00:12:45,500
+Merci d'avoir regardé.
+
+248
+00:12:45,600 --> 00:12:49,120
+Le présentateur et la voix sont
+créés par intelligence artificielle,
+
+249
+00:12:49,160 --> 00:12:51,700
+et tous les exemples sont fictifs.
+
+250
+00:12:52,260 --> 00:12:56,300
+Testez d'abord vos changements de
+sécurité dans votre propre environnement.
