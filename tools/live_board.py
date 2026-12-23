@@ -260,6 +260,7 @@ def main(out_dir):
     content, films, shorts = branch("content-v4"), branch("long-videos-v5"), branch("shorts-render")
     tr = branch("i18n-results", needed=False) or set()
     ada = branch("ada-reels", needed=False) or set()
+    ai = branch("ai-series-reels", needed=False)
     branch("i18n-v1", needed=False)
     try:
         FILM_NAMES.update({k: re.split(r"_v\d", v, maxsplit=1)[0] for k, v in json.loads(show("long-videos-v5", "longform/filmnames.json")).items()})
@@ -340,12 +341,21 @@ def main(out_dir):
     made = {kind: sum(f"kit/srt/{k}_{kind}.srt" in (shorts or ()) for k in keys) for kind in ("short", "reel")}
     gauge("short_made", "Shorts assembled", "shorts", made["short"], T, "Shorts drawn and put together with sound and captions.")
     gauge("reel_made", "Reels assembled", "shorts", made["reel"], T, "Reels drawn and put together with sound and captions.")
+    boards = sum(f"kit/boards/{k}_{kind}.json" in (shorts or ()) for k in keys for kind in ("short", "reel"))
+    gauge("clip_sb", "Short and reel storyboards", "shorts", boards, T * 2, "Storyboards of shorts and reels on branch shorts-render, one of each per topic.")
     gauge("short_ok", "Shorts passed review", "shorts", n["short_ok"], T, "Shorts (2 to 3 minutes) with a GREEN result from the AI review.")
     gauge("short_live", "Shorts published", "shorts", n["short_live"], T, "New shorts in the website's video storage.")
     gauge("reel_ok", "Reels passed review", "shorts", n["reel_ok"], T, "Reels (40 to 60 seconds) with a GREEN result from the AI review.")
     gauge("reel_live", "Reels published", "shorts", n["reel_live"], T, "New reels in the website's video storage.")
     xlive = {k for k in extras if extra_name(k) in live}
     gauge("extra_live", "Extra reels and shorts", "shorts", len(xlive), len(extras), "Migration Traps reels and Ada's strategy reels and shorts, without a long film, in the website's video storage.")
+    # New series "AI at Work" and "People First in IT" (23 December 2026): lists and totals are in status/board_targets.json.
+    plan = target.get("ai_series") or {}
+    if plan:
+        pages = None if art is None else sum(x in plan["slugs"] or bool(re.search(plan["pattern"], x)) for x in art["en"])
+        gauge("ai_art", "New AI series articles", "ai", pages, plan["articles"], "Pages of the seven ready AI articles and of the twelve People First articles found on the live website. A People First page is known by its address or by the list in status/board_targets.json.")
+        for key, label, pat, how in (("ai_reel_sb", "First AI reels: storyboards", r"boards/\w+_reel\.json", "Storyboards"), ("ai_reel_vo", "First AI reels: voice", r"audio/\w+\.mp3", "Voice recordings")):
+            gauge(key, label, "ai", None if ai is None else sum(bool(re.fullmatch(pat, x)) for x in ai), plan["reels"], f"{how} of the first twelve AI reels on branch ai-series-reels.")
     gauge("youtube", "Public on YouTube", "youtube", len(on_yt), T * 3 + len(extras), "New films, shorts and reels that are public on YouTube.")
     done_tr = {l: sum(translated(k, l) for k in keys) for l in LANGS}
     for l, label in LANGS.items():
