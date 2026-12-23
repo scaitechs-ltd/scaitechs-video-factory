@@ -1,0 +1,45 @@
+"""AI in IT, Made Simple: storyboards. python3 mk/simple.py (from kit/)"""
+import json,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+H=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from trap_dsl import *
+def p(*n,gap=.3): return [f'p1s{i}' if j==0 else {'id':f'p1s{i}','gap':gap} for j,i in enumerate(n)]
+def save(key,title,nxt,*sc,say=(),hold=.4,lead=.3):
+    for s in sc: s.setdefault('hold',hold); s.setdefault('lead',lead)
+    sc[0].pop('lead')
+    json.dump(dict(title=title,theme='people',series=True,next=nxt,tag='Read the article',cta='Free to read on',by='Flavio Negri',role='Director and Chief Architect, SCAITECHS LTD',contact='info@scaitechs.com  |  +44 (0)20 4577 0568',note='General information only',
+      disc='General information only, not professional advice. Examples are invented unless a source is named. SCAITECHS LTD accepts no responsibility for errors in, or reliance on, this content.',
+      scenes=[*sc,{'type':'end','say':list(say),'dur':6,'hold':.7}]),open(f'{H}/boards/{key}_reel.json','w'),ensure_ascii=False,indent=1)
+INV='Invented example'
+save('J01','Rule or pattern','What Is AI? The Five-Minute Answer for IT People',
+ S('counter','navy',p(1,2),[h(0,'The name AI is','70 years old','70'),h('but','But what','does it mean?','mean')],**{'from':0},to=70,at=.1,at2='old',suffix=' years',label='Since a workshop in 1956',tone='warn',note='General information only',hold=.6),
+ S('big','light',p(3),lines=[bg('AI is software','m',.05),bg('that finds patterns,','m','patterns','main'),bg('not only rules','m','rules'),bg('from a person.','m','person')],hold=.6),
+ S('compare','deep',p(4,5,6),[h(.05,'Think of','junk email','email'),h('rule','Fixed rule:','a person writes it','person'),h('pattern','Pattern: it learns','from many examples','learns','good')],note='Simplified',a=dict(title='Fixed rule',icon='pencil',tone='deep',points=[r('A person writes it',None,'person'),r('Stop the word prize',None,'prize')]),b=dict(title='Learned pattern',icon='graduation-cap',tone='good',points=[r('Many examples',None,'learns'),r('How likely is it?',None,'examples')])),
+ S('checklist','light',p(7,8),[h(.05,'Is it AI?','Not every tool','not'),h('chat','A chat tool','is AI','is','good')],note='General examples',rows=[r('Database query','database','query','bad',sub='Not AI: a person wrote the rule'),r('Page with totals','chart-column','filter','bad',sub='Not AI: it only shows data'),r('Chat tool','message-circle','writes','good',sub='AI: patterns in a lot of text')],hold=.7),
+ S('quote','navy',p(9,10),[h(.05,'It predicts the','next piece of text','next'),h('well','It writes well, and','can still be wrong','still')],text='The pump is noisy because ...',icon='bot',at=.1,cps=16,note=INV,fields=[fld('Writes well','Yes','well','good'),fld('Always true','No','wrong','bad')],hold=.7),
+ S('grid','teal',p(11),[h(.05,'Ask about any tool:','rule or pattern?','person')],note='A first test, not a legal one',cols=1,cells=[r('A person wrote every rule?','pencil','rule','warn'),r('It learned from examples?','graduation-cap','learn','warn')],hold=.8),
+ say=p(12,13))
+save('J02','Talk, help or act','Chatbot, Assistant, Agent: What Is the Difference?',
+ S('pair','navy',p(1,2),[h(0,'A chatbot was wrong.','Who had to pay?','who')],wide=1,close=330,at2=.3,note='Real case, simplified',a=dict(label='Customer',icon='user'),b=dict(label='Chatbot',icon='bot',tone='warn'),says=[dict(side='a',text='A lower fare?',at=.5),dict(side='b',row=1,text='Yes, after your trip.',at='wrong')],hold=.8),
+ S('big','light',p(3,4),lines=[bg('The airline','m',.05,'main'),bg('had to pay.','m','did'),bg('A tribunal in Canada,','s','tribunal'),bg('February 2024','s','2024')],note='Source: 2024 BCCRT 149',hold=.6),
+ S('grid','deep',p(5),[h(.05,'So ask','one question','question'),h('talk','Does it talk,','help or act?','help')],note='Our working definitions',cols=1,cells=[r('Chatbot: it talks','message-circle','talk','warn'),r('Assistant: it helps','user','help','warn'),r('Agent: it acts','workflow','act','warn')],hold=.8),
+ S('steps','light',p(6,7,8,9),[h(.05,'One noisy pump,','three results','pump')],note=INV,rows=[r('Chatbot','message-circle','chatbot',sub='Lists common causes'),r('Assistant','user','assistant',sub='Drafts a work order, you correct it'),r('Agent','workflow','agent',sub='Creates the order, books a date')],hold=.6),
+ S('table','navy',p(10),[h(.05,'How far can','a mistake travel?','further')],note=INV,head=['Tool','If it is wrong'],widths=[.36,.64],rows=[['Chatbot','You read a bad tip'],['Assistant','You correct the draft'],['Agent','The wrong order exists']],marks=[dict(r=0,tone='warn',at='more'),dict(r=1,tone='warn',at='do'),dict(r=2,tone='bad',at='mistake')],hold=1.2),
+ S('grid','teal',p(11),[h(.05,'Before you connect,','ask four questions','ask')],cells=[r('What can it read?','eye','read','warn'),r('What can it change?','pencil','change','warn'),r('Who approves?','user-cog','approves','warn'),r('How do we stop it?','octagon-alert','stop','warn')],hold=.8),
+ say=p(12,13))
+save('J03','Five parts of a prompt','What Is a Prompt? Write Your First Good One',
+ S('quote','navy',p(1,2),[h(0,'What is wrong','with this prompt?','wrong')],text='Write an email about maintenance.',icon='user',at=0,cps=40,note=INV,fields=[fld('For whom?','Not said','what','bad'),fld('When?','Not said','prompt','bad')],hold=.8),
+ S('diagram','light',p(3,4),[h(.05,'The AI','must guess','guess','bad'),h('even','It may even','invent a reason','invent','bad')],note=INV,nodes=[n('a','AI tool','bot',1,1.1,.05,w=420,tone='main'),n('d','Which day?','calendar',.1,.1,'day',tone='bad'),n('s','Which system?','server',1.9,.1,'system',tone='bad'),n('r','Which reader?','users',1,2.3,'reader',tone='bad')],links=L('d-a','s-a','r-a')),
+ S('steps','deep',p(5),[h(.05,'A good prompt','has five parts','five','good')],rows=[r('Task','target','task',sub='What do you want?'),r('Context','users','context',sub='Who is it for, and why?'),r('Material','file-text','material',sub='What should it use?'),r('Format','list-checks','format',sub='How long, which layout?'),r('Check','message-circle-question-mark','check',sub='What is it not sure about?')],hold=.6),
+ S('checklist','light',p(6,7),[h(.05,'A better prompt','leaves less to guess','notice','good')],note=INV,rows=[r('Write a short notice','target','notice','good'),r('For office staff','users','staff','good'),r('80 words','list-checks','80','good'),r('Reports closed Saturday, 8 to 11','calendar','closed','good')],hold=.6),
+ S('toggles','navy',p(8),[h(.05,'Never paste this','into an open tool','names','bad')],rows=[r('Real names','user','names',off=True),r('Passwords','key','passwords',off=True),r('Client data','database','client',off=True)],hold=.6),
+ S('big','teal',p(9,10),lines=[bg('The first answer','m',.05),bg('is a draft.','l','draft','warn'),bg('Check it','l','check'),bg('before you use it.','m','before')],hold=.6),
+ say=p(11,12))
+save('J04','Runs, but wrong','Why AI Gets Things Wrong, and How to Notice',
+ S('columns','navy',p(1,2),[h(0,'Two orders cost £300.','Why does the AI say £500?','why')],note=INV,cols=[dict(label='Right total',value=300,text='£300',at=.15,tone='good'),dict(label='AI total',value=500,text='£500',at='why',tone='bad')],hold=.9),
+ S('table','light',p(3,4,5),[h(.05,'The query ran','without an error','error'),h('two','One order was','counted twice','counted','bad')],note=INV,head=['Order','Person','Cost'],widths=[.34,.33,.33],rows=[['101','Person A','£200'],['101','Person B','£200'],['102','Person C','£100'],['Total','','£500']],marks=[dict(r=3,tone='main',at='ran'),dict(r=0,tone='warn',at='two'),dict(r=1,tone='bad',at='counted'),dict(r=3,tone='bad',at='twice')],hold=.8),
+ S('big','navy',p(6,7),lines=[bg('It predicts words.','m',.05),bg('It can be wrong,','m','wrong','bad'),bg('and still','m','still'),bg('sound sure.','l','sure','warn')],hold=.5),
+ S('grid','deep',p(8),[h(.05,'Watch for','four mistakes','mistakes')],cells=[r('False references','book-open','false','warn'),r('Old knowledge','hourglass','old','warn'),r('Wrong sums','gauge','sums','warn'),r('SQL that is wrong','database','sql','warn')],hold=.6),
+ S('compare','light',p(9,10,11),[h(.05,'Are you sure?','is not a check','sure','bad'),h('open','Use','another source','source','good')],note='General examples',a=dict(title='No check',icon='x',tone='bad',points=[r('Are you sure?',None,'sure','bad'),r('Same tool answers',None,'same','bad')]),b=dict(title='A check',icon='search',tone='good',points=[r('Open the source',None,'open','good'),r('Repeat the sum',None,'repeat','good'),r('Test with 5 rows',None,'test','good')]),hold=.6),
+ S('lanes','teal',p(12),[h(.05,'More damage?','A stronger check','stronger')],note='Our suggestion',rows=[r('',label='Meeting title',at='bigger',chip='A quick look',icon='eye'),r('',label='Finance report',at='damage',chip='An expert checks',icon='user-cog'),r('',label='Live system',at='check',chip='An expert checks',icon='user-cog')],hold=1.1),
+ say=p(13,14))
