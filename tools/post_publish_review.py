@@ -44,7 +44,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import house_checks as hc  # noqa: E402
 
-VERSION = "post_publish_review v1.0"
+VERSION = "post_publish_review v1.1"
 API = "https://generativelanguage.googleapis.com/v1beta"
 MAX_ATTEMPTS = 2
 YT_AUTO_UNLIST = False   # Flavio, 22 Dec 2026: this review never changes a video's visibility by itself
@@ -57,6 +57,11 @@ ALWAYS_TAKEDOWN_RULES = {"personal_email", "personal_phone", "uk_ni_number", "dr
 LEGACY_TAKEDOWN_RULES = {"personal_email", "personal_phone", "uk_ni_number", "drive_link", "drive_id", "confidential_term", "current_contract"}
 LEGAL_RULES = {"disclaimer_missing", "ai_notice_missing", "mri_line_missing"}
 MAX_TAKEDOWNS = int(os.environ.get("REVIEW_MAX_TAKEDOWNS", "3"))
+# 23 Dec 2026: a run always ends. No single wait is longer than MAX_WAIT seconds, no new item starts after RUN_MINUTES, and
+# the AI passes stop for the rest of the run when the free allowance is used up. What was done is always recorded.
+MAX_WAIT = int(os.environ.get("REVIEW_MAX_WAIT", "90"))
+RUN_MINUTES = float(os.environ.get("REVIEW_RUN_MINUTES", "40"))
+STARTED = time.time()
 MAX_LIVE_EDITS = int(os.environ.get("REVIEW_MAX_EDITS", "10"))     # text edits to live items per run (blast radius)
 # legacy = first published, and not updated, on/after this time; legacy items are reviewed and logged only (default, no
 # repository variable needed). Only a HIGH privacy/confidentiality finding takes a legacy item offline (needs-human).
@@ -398,6 +403,7 @@ class Gemma:
     def __init__(self, key, mock_dir=None):
         self.key, self.mock_dir, self.models, self.calls, self.errors = key, mock_dir, None, 0, []
         self._last = 0.0
+        self.spent = set()   # models whose daily allowance is used up
 
     def available(self):
         return bool(self.mock_dir) or bool(self.key)
@@ -421,6 +427,8 @@ class Gemma:
 
     def _call(self, model, prompt):
         import requests
+        if time.time() - STARTED > RUN_MINUTES * 60 or model in self.spent:
+            raise RuntimeError(f"{model}: time or free allowance used up for this run")
         # Gemma free tier: about 15,000 input tokens a minute; pace calls by size (4 characters ~ 1 token)
         need = 60.0 * (len(prompt) / 4) / 14000
         wait = self._last + need - time.time()
@@ -428,10 +436,15 @@ class Gemma:
             time.sleep(wait)
         body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0.1}}
         for attempt in range(4):
-            r = requests.post(f"{API}/models/{model}:generateContent", json=body, headers={"x-goog-api-key": self.key}, timeout=300)
+            r = requests.post(f"{API}/models/{model}:generateContent", json=body, headers={"x-goog-api-key": self.key}, timeout=(20, 180))
             self._last = time.time()
             if r.status_code in (429, 500, 502, 503, 504):
-                time.sleep(int(r.headers.get("Retry-After", 0) or 0) or 30 * (attempt + 1)); continue
+                ra = str(r.headers.get("Retry-After") or "")
+                asked = int(ra) if ra.isdigit() else 0
+                if r.status_code == 429 and (asked > MAX_WAIT or "PerDay" in r.text.replace(" ", "")):
+                    self.spent.add(model)
+                    raise RuntimeError(f"{model}: daily allowance used up")
+                time.sleep(min(asked or 30 * (attempt + 1), MAX_WAIT)); continue
             if r.status_code != 200:
                 raise RuntimeError(f"{model}: HTTP {r.status_code}")
             parts = ((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
@@ -816,6 +829,7 @@ def main():
     ap.add_argument("--folders", nargs="*", default=[])
     ap.add_argument("--live", action="store_true")
     ap.add_argument("--apply", action="store_true")
+    ap.add_argument("--report-only", action="store_true", help="read the live items and record findings; change nothing that is published")
     ap.add_argument("--mock-ai")
     ap.add_argument("--no-ai", action="store_true")
     ap.add_argument("--force-ai", action="store_true")
@@ -823,7 +837,9 @@ def main():
     ap.add_argument("--out", default=ROOT)
     ap.add_argument("--max-ai-items", type=int, default=int(os.environ.get("REVIEW_MAX_AI_ITEMS", "12")))
     a = ap.parse_args()
-    if a.live and not a.apply:
+    if a.report_only and a.apply:
+        sys.exit("--report-only and --apply exclude each other")
+    if a.live and not (a.apply or a.report_only):
         sys.exit("--live needs --apply (a live cycle must keep its records)")
     out = a.out
     deny = hc.load_deny(a.deny)
@@ -850,7 +866,13 @@ def main():
         row.update(kw)
         log_rows.append(row)
 
+    # least recently reviewed first, so that a run cut short by the time limit never leaves the same items out twice
+    items = sorted(items, key=lambda i: str(state["items"].get(i["key"], {}).get("reviewed_at") or state["items"].get(i["key"], {}).get("updated_at") or ""))
     for item in items:
+        if time.time() - STARTED > RUN_MINUTES * 60:
+            summary["left_for_next_run"] = len(items) - items.index(item)
+            say(f"::notice::time limit: {summary['left_for_next_run']} items wait for the next run")
+            break
         surf = gather(item, live)
         if not surf:
             continue
@@ -859,12 +881,13 @@ def main():
         chash = sha(json.dumps(surf, sort_keys=True))
         stale = (not st.get("last_ai_at")) or (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(st["last_ai_at"].replace("Z", "+00:00"))).days >= AI_STALE_DAYS
         changed = st.get("content_hash") != chash
-        if st.get("status") == "needs-human" and not changed:
+        if st.get("status") == "needs-human" and not changed and not a.report_only:
             log(item, "skip", "needs-human, unchanged"); continue
         ai_due = bool(ai) and (a.force_ai or changed or stale or st.get("status") in ("offline-fixing",)) and ai_items < a.max_ai_items
         if ai_due:
             ai_items += 1
         st["status"] = "reviewing"
+        st["reviewed_at"] = now()
         det, tstats, ai_info, agreed = review_once(item, surf, deny, ai, ai_due)
         if ai_info.get("ran"):
             st["last_ai_at"] = now()
@@ -874,6 +897,17 @@ def main():
             counts[f"{x['severity']}"] = counts.get(x["severity"], 0) + 1
         log(item, "review", "findings" if acts else "clean", counts=counts, ai=ai_info, transcript=tstats,
             rules=sorted({f"{x['severity']}:{x['rule']}:{x.get('surface')}" for x in acts}))
+        if a.report_only:
+            st.update(status="needs-human" if takedown else ("logged" if acts else "clean"), why="report only: HIGH finding, nothing changed" if takedown else "",
+                      version=item["version"], content_hash=chash, updated_at=now(), verify=len(verify), counts=counts)
+            summary["clean"] += 0 if acts else 1
+            summary["needs_human"] += 1 if takedown else 0
+            summary["private_risk"] = summary.get("private_risk", 0) + (1 if takedown and priv else 0)
+            save(os.path.join(out, "reviews", f"postpub_{item['key'].replace('/', '_')}.json"),
+                 {"schema": "scaitechs.postpub_review/1", "version": VERSION, "item": item["key"], "name": item["name"], "reviewed_at": now(),
+                  "status": st["status"], "report_only": True, "transcript": tstats, "ai": ai_info,
+                  "findings": [{k: v for k, v in x.items() if not k.startswith("_")} for x in acts]})
+            continue
         # ---- takedown
         was_held = item["key"] in load(os.path.join(out, HOLDS), {"holds": {}})["holds"]
         taken_now = False

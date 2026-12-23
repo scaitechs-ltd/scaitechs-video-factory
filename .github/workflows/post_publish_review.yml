@@ -61,7 +61,7 @@ jobs:
   review:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,6 +83,7 @@ jobs:
           REVIEW_DENY_TERMS: ${{ secrets.REVIEW_DENY_TERMS }}
           REVIEW_MAX_EDITS: ${{ vars.REVIEW_MAX_EDITS || '10' }}           # live text edits per run (0 = review and takedowns only)
           REVIEW_MAX_TAKEDOWNS: ${{ vars.REVIEW_MAX_TAKEDOWNS || '3' }}   # non-privacy takedowns per run (privacy is never capped)
+          APPLY: ${{ vars.REVIEW_APPLY || 'false' }}
           EVENT: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
           ITEMS: ${{ github.event.inputs.items }}
@@ -91,7 +92,9 @@ jobs:
         run: |
           mode=trigger; max_ai=8
           if [ "$EVENT" = "schedule" ] && [ "$SCHEDULE" = "41 4 * * *" ]; then mode=sweep; max_ai=25; fi
-          args="--mode $mode --live --apply --max-ai-items $max_ai"
+          args="--mode $mode --live --max-ai-items $max_ai"
+          # 23 Dec 2026: report only until the repository variable REVIEW_APPLY is "true" (it then edits and holds pages again)
+          if [ "$APPLY" = "true" ]; then args="$args --apply"; else args="$args --report-only"; fi
           [ -n "$ITEMS" ] && args="$args --items $ITEMS"
           [ -n "$FOLDERS" ] && args="$args --folders $FOLDERS"
           [ "$FORCE_AI" = "true" ] && args="$args --force-ai"
@@ -139,3 +142,9 @@ jobs:
           )
           [ -z "$msg" ] && exit 0
           curl -fsS -H "Title: SCAITECHS auto-review" -d "$msg" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null || true
+      - name: A leak or confidentiality finding makes the run fail, so that GitHub sends an email at once
+        if: always()
+        env: { SUMMARY: "${{ steps.run.outputs.summary }}" }
+        run: |
+          n=$(echo "${SUMMARY:-{\}}" | jq -r '.private_risk // 0' 2>/dev/null || echo 0)
+          [ "${n:-0}" = "0" ] || { echo "::error::$n item(s) with a privacy or confidentiality finding: see status/review_log.jsonl"; exit 1; }
