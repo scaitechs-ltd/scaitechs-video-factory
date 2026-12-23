@@ -1,0 +1,754 @@
+{
+ "key": "nw_30",
+ "presenter": "Mark",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "Let me save some of you ten minutes. If only one system needs your Maximo events, you don't need Kafka.",
+   "h": "27dbedec71",
+   "t": {
+    "es": "Permítanme ahorrarles diez minutos a algunos de ustedes. Si solo un sistema necesita sus eventos de Maximo, no necesitan Kafka."
+   }
+  },
+  {
+   "id": "p1_02",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "A normal queue is simpler, and your team already knows it.",
+   "h": "a52cd86728",
+   "t": {
+    "es": "Una cola normal es más sencilla, y su equipo ya la conoce."
+   }
+  },
+  {
+   "id": "p1_03",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "Still here? Then you have several systems waiting. One day, one of them may miss most of your open jobs, with no error anywhere. I'll show you why.",
+   "h": "7249551194",
+   "t": {
+    "es": "¿Siguen ahí? Entonces tienen varios sistemas esperando. Un día, a uno de ellos pueden faltarle la mayoría de los trabajos abiertos, sin un error en ninguna parte. Les voy a enseñar por qué."
+   }
+  },
+  {
+   "id": "p1_04",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "I'm Mark, an AI-generated presenter.",
+   "h": "a5a9131e8f",
+   "t": {
+    "es": "Soy Mark, un presentador creado con inteligencia artificial."
+   }
+  },
+  {
+   "id": "p1_05",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "This is general information, not advice, and the sources are in the article.",
+   "h": "a267412024",
+   "t": {
+    "es": "Esto es información general, no asesoramiento, y las fuentes están en el artículo."
+   }
+  },
+  {
+   "id": "p1_06",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "You'll learn how to design an event, how to keep events in order, how to size the thing, and how to write a reader that survives seeing everything twice.",
+   "h": "5d454aca72",
+   "t": {
+    "es": "Verán cómo diseñar un evento, cómo mantener los eventos en orden, cómo dimensionar todo esto y cómo escribir un lector que sobreviva a verlo todo dos veces."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "A queue delivers a message to one receiver. Once it's handled, it's gone.",
+   "h": "f07c6a6774",
+   "t": {
+    "es": "Una cola entrega un mensaje a un solo destinatario. Una vez procesado, desaparece."
+   }
+  },
+  {
+   "id": "p2_02",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "A stream keeps events in order for a set time, and many systems read them, each at its own speed. Think of a newspaper archive, compared with a letter.",
+   "h": "81300ee076",
+   "t": {
+    "es": "Un stream guarda los eventos en orden durante un tiempo fijado, y los leen muchos sistemas, cada uno a su ritmo. Piensen en una hemeroteca, comparada con una carta."
+   }
+  },
+  {
+   "id": "p2_03",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Apache Kafka is the best-known tool for this. It stores events in topics, and it splits each topic into partitions. Think of lanes on a motorway.",
+   "h": "aa8aef5288",
+   "t": {
+    "es": "Apache Kafka es la herramienta más conocida para esto. Guarda los eventos en topics, y divide cada topic en particiones. Piensen en los carriles de una autopista."
+   }
+  },
+  {
+   "id": "p2_04",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "In Maximo Application Suite, Kafka can do two different jobs, and mixing them up causes grief.",
+   "h": "7ed07e5840",
+   "t": {
+    "es": "En Maximo Application Suite, Kafka puede hacer dos trabajos distintos, y mezclarlos trae disgustos."
+   }
+  },
+  {
+   "id": "p2_05",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "The first is internal. Maximo Manage can use Kafka to hold the queues of its own integration framework. The Maximo team owns that.",
+   "h": "590d163570",
+   "t": {
+    "es": "El primero es interno. Maximo Manage puede usar Kafka para las colas de su propio marco de integración. Eso es del equipo de Maximo."
+   }
+  },
+  {
+   "id": "p2_06",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "The second is a company event stream. A job is completed, and reporting, a contractor portal and finance all hear about it. That one is today's subject.",
+   "h": "085b80cd7f",
+   "t": {
+    "es": "El segundo es un stream de eventos de toda la empresa. Se completa un trabajo, y se enteran los informes, un portal de contratistas y finanzas. De ese hablamos hoy."
+   }
+  },
+  {
+   "id": "p2_07",
+   "part": 2,
+   "spk": "C",
+   "sect": false,
+   "en": "If Manage already writes to Kafka, can't the others just read those topics?",
+   "h": "3e02a00557",
+   "t": {
+    "es": "Si Manage ya escribe en Kafka, ¿no pueden los demás leer esos topics y ya está?"
+   }
+  },
+  {
+   "id": "p2_08",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Please don't. IBM describes them as point-to-point queues, with compressed content. They're Manage's private post. Give the company stream its own topics.",
+   "h": "214f7c81ba",
+   "t": {
+    "es": "No, por favor. IBM los describe como colas punto a punto, con el contenido comprimido. Son el correo privado de Manage. Den al stream de la empresa sus propios topics."
+   }
+  },
+  {
+   "id": "p2_09",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "You have three ways to produce an event.",
+   "h": "fb81d461ae",
+   "t": {
+    "es": "Hay tres formas de producir un evento."
+   }
+  },
+  {
+   "id": "p2_10",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Manage can publish straight to Kafka. It's the shortest route. But IBM's page lists four settings for it: topic, servers, user name and password. It shows no setting for the message key. Remember that, because the key is about to matter a great deal.",
+   "h": "da66304965",
+   "t": {
+    "es": "Manage puede publicar directamente en Kafka. Es el camino más corto. Pero la página de IBM indica cuatro ajustes: topic, servidores, usuario y contraseña. No muestra ninguno para la clave del mensaje. Recuérdenlo, porque la clave está a punto de importar muchísimo."
+   }
+  },
+  {
+   "id": "p2_11",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Or Manage can send the event to a small service of your own, a bridge. The bridge adds the key and the format, then writes to Kafka. It's one more part to run, and you're in control.",
+   "h": "397e44c79c",
+   "t": {
+    "es": "O Manage puede enviar el evento a un pequeño servicio propio, un puente. El puente añade la clave y el formato, y escribe en Kafka. Es una pieza más que mantener, y el control es de ustedes."
+   }
+  },
+  {
+   "id": "p2_12",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Or a tool can read the database log. It sees every change, deletions included. But it sends you table rows, not business events, and a Maximo upgrade can change the tables.",
+   "h": "ed75322458",
+   "t": {
+    "es": "O una herramienta puede leer el log de la base de datos. Ve todos los cambios, borrados incluidos. Pero les envía filas de tablas, no eventos de negocio, y una actualización de Maximo puede cambiar las tablas."
+   }
+  },
+  {
+   "id": "p2_13",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "As a rule of thumb, start with a filtered channel from Manage, and a small bridge. If order doesn't matter, or one partition is enough, the direct route can do.",
+   "h": "cef05becfa",
+   "t": {
+    "es": "Como regla práctica, empiecen con un canal filtrado de Manage y un puente pequeño. Si el orden no importa, o basta con una partición, puede servir la vía directa."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "An event says what happened, to what, and when. Agree the format before anyone writes code. There's an open specification called Cloud Events that gives you common names for the fields.",
+   "h": "bc0a95f9fb",
+   "t": {
+    "es": "Un evento dice qué ha pasado, a qué y cuándo. Acuerden el formato antes de que nadie escriba código. Hay una especificación abierta, llamada CloudEvents, que les da nombres comunes para los campos."
+   }
+  },
+  {
+   "id": "p3_02",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Four fields will save you later.",
+   "h": "559bb47e3b",
+   "t": {
+    "es": "Cuatro campos los salvarán más adelante."
+   }
+  },
+  {
+   "id": "p3_03",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "An ID, so that a reader can spot a second copy.",
+   "h": "a219d93792",
+   "t": {
+    "es": "Un identificador, para que un lector reconozca una segunda copia."
+   }
+  },
+  {
+   "id": "p3_04",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "A subject, which is the site and the work order number together.",
+   "h": "2a7f1408d7",
+   "t": {
+    "es": "Un asunto, que es la sede y el número de orden de trabajo juntos."
+   }
+  },
+  {
+   "id": "p3_05",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "A row stamp, the value Maximo changes on every write, so that a reader can tell which of two events is newer. Check that your integration really sends it. If it doesn't, use the change date with a revision number.",
+   "h": "bd7386d70e",
+   "t": {
+    "es": "Una marca de fila, el valor que Maximo cambia en cada escritura, para que un lector sepa cuál de dos eventos es más nuevo. Comprueben que su integración la envía de verdad. Si no, usen la fecha de cambio con un número de revisión."
+   }
+  },
+  {
+   "id": "p3_06",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "And a version for the format, so that a reader knows what to expect.",
+   "h": "35e4d8bbea",
+   "t": {
+    "es": "Y una versión del formato, para que el lector sepa qué esperar."
+   }
+  },
+  {
+   "id": "p3_07",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Keep the event small. Send the new status, not the whole work order. A reader who needs more can ask the REST API. It also keeps names and phone numbers out of a store that half the company can read.",
+   "h": "3f5751ef04",
+   "t": {
+    "es": "Que el evento sea pequeño. Envíen el estado nuevo, no la orden de trabajo entera. Un lector que necesite más puede pedirlo a la API REST. Y así, además, los nombres y los teléfonos no acaban en un almacén que puede leer media empresa."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Now, that key.",
+   "h": "3861bc83f7",
+   "t": {
+    "es": "Ahora sí, esa clave."
+   }
+  },
+  {
+   "id": "p4_02",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Kafka keeps order inside one partition only. Not across the whole topic. Events with the same key go to the same partition.",
+   "h": "6c9119a73e",
+   "t": {
+    "es": "Kafka mantiene el orden solo dentro de una partición. No en todo el topic. Los eventos con la misma clave van a la misma partición."
+   }
+  },
+  {
+   "id": "p4_03",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "So use the site and the work order number as the key. All the events of one job travel in one lane, in order, and different jobs still move in parallel.",
+   "h": "d140f93399",
+   "t": {
+    "es": "Así que usen como clave la sede y el número de orden de trabajo. Todos los eventos de un trabajo viajan por un carril, en orden, y los distintos trabajos siguen avanzando en paralelo."
+   }
+  },
+  {
+   "id": "p4_04",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "There are two easy ways to spoil it.",
+   "h": "808b363f8e",
+   "t": {
+    "es": "Hay dos maneras fáciles de estropearlo."
+   }
+  },
+  {
+   "id": "p4_05",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Use only the work order number, and you mix jobs from different sites, because numbers can repeat.",
+   "h": "f90325ad31",
+   "t": {
+    "es": "Usen solo el número de orden de trabajo, y mezclarán trabajos de sedes distintas, porque los números se pueden repetir."
+   }
+  },
+  {
+   "id": "p4_06",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Use only the site, and one large site fills a single lane. You've built a motorway, and everybody is behind the same lorry.",
+   "h": "17df84b7bc",
+   "t": {
+    "es": "Usen solo la sede, y una sede grande llenará un único carril. Han construido una autopista, y todos van detrás del mismo camión."
+   }
+  },
+  {
+   "id": "p4_07",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Choose the number of partitions with some room, too. If you add more later, keys can move to other partitions, and the order can break while that happens.",
+   "h": "3cbb417822",
+   "t": {
+    "es": "Elijan también el número de particiones con algo de holgura. Si añaden más después, las claves pueden cambiar de partición, y el orden se puede romper mientras eso ocurre."
+   }
+  },
+  {
+   "id": "p4_08",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "And be fair to Kafka. It keeps the order in which events were published. If they were sent in the wrong order, the key can't help. That's why the event also carries the row stamp.",
+   "h": "818c693c0e",
+   "t": {
+    "es": "Y seamos justos con Kafka. Mantiene el orden en que se publicaron los eventos. Si se enviaron desordenados, la clave no puede hacer nada. Por eso el evento lleva también la marca de fila."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "People expect big numbers here. Let's do the sum, with an invented organisation.",
+   "h": "9b8e11167c",
+   "t": {
+    "es": "Aquí la gente espera cifras enormes. Echemos la cuenta, con una organización inventada."
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Three thousand one hundred status events a day, two kilobytes each. We keep them for seven days, in three copies. That's about a hundred and thirty megabytes. A few holiday videos.",
+   "h": "5705d84dc6",
+   "t": {
+    "es": "Tres mil cien eventos de estado al día, de dos kilobytes cada uno. Los guardamos siete días, en tres copias. Son unos ciento treinta megabytes. Unos cuantos vídeos de las vacaciones."
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The peak comes after the morning meeting. Six hundred events in ten minutes. One each second.",
+   "h": "1ee2256d53",
+   "t": {
+    "es": "El pico llega después de la reunión de la mañana. Seiscientos eventos en diez minutos. Uno por segundo."
+   }
+  },
+  {
+   "id": "p5_04",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Now a reader stops for eight hours, and one thousand four hundred events are waiting. It can process ten more each second than arrive. It's up to date again after a hundred and forty seconds.",
+   "h": "faf3ec24b5",
+   "t": {
+    "es": "Ahora un lector se para ocho horas, y le esperan mil cuatrocientos eventos. Puede procesar diez más por segundo de los que llegan. En ciento cuarenta segundos está al día."
+   }
+  },
+  {
+   "id": "p5_05",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Three partitions are plenty.",
+   "h": "51ebb1f7c2",
+   "t": {
+    "es": "Con tres particiones sobra."
+   }
+  },
+  {
+   "id": "p5_06",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "So the reason to run Kafka for Maximo is rarely volume. It's having several independent readers, and being able to read again.",
+   "h": "5c4230f691",
+   "t": {
+    "es": "Así que la razón para tener Kafka con Maximo rara vez es el volumen. Es tener varios lectores independientes, y poder leer otra vez."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "And read again it will. Kafka normally delivers each event at least once. After a crash, some come back.",
+   "h": "88ed247711",
+   "t": {
+    "es": "Y vaya si volverán a leer. Kafka normalmente entrega cada evento al menos una vez. Después de una caída, algunos vuelven."
+   }
+  },
+  {
+   "id": "p6_02",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "So a good reader gives the same result when it sees an event twice. For each event, it does five things.",
+   "h": "c29467395e",
+   "t": {
+    "es": "Por eso un buen lector da el mismo resultado cuando ve un evento dos veces. Con cada evento hace cinco cosas."
+   }
+  },
+  {
+   "id": "p6_03",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Check that the fields are there. If not, set the event aside.",
+   "h": "653185698c",
+   "t": {
+    "es": "Comprobar que los campos están. Si no, apartar el evento."
+   }
+  },
+  {
+   "id": "p6_04",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Seen this ID before? Skip it.",
+   "h": "9ad8fb041a",
+   "t": {
+    "es": "¿Ya ha visto este identificador? Se lo salta."
+   }
+  },
+  {
+   "id": "p6_05",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Older than what we already hold? Skip it.",
+   "h": "f01b4799e5",
+   "t": {
+    "es": "¿Es más antiguo que lo que ya tenemos? Se lo salta."
+   }
+  },
+  {
+   "id": "p6_06",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Save the change, the ID and the position together, in one transaction. All of it, or none of it.",
+   "h": "3b76eef915",
+   "t": {
+    "es": "Guardar el cambio, el identificador y la posición juntos, en una sola transacción. Todo, o nada."
+   }
+  },
+  {
+   "id": "p6_07",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "And only then tell Kafka that you're done.",
+   "h": "5e4fc821e3",
+   "t": {
+    "es": "Y solo entonces decirle a Kafka que ha terminado."
+   }
+  },
+  {
+   "id": "p6_08",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "The article comes with a small simulator, in plain Python with no cluster, and invented events. Seven arrive. One is a copy. One is a status that turns up after a newer one. One has missing fields. Four are applied.",
+   "h": "e332cdb009",
+   "t": {
+    "es": "El artículo trae un pequeño simulador, en Python puro, sin clúster y con eventos inventados. Llegan siete. Uno es una copia. Uno es un estado que aparece después de otro más nuevo. A uno le faltan campos. Se aplican cuatro."
+   }
+  },
+  {
+   "id": "p6_09",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Then the program reads the whole topic again. Nothing is applied. The result is the same. When your own reader can do that, you can sleep.",
+   "h": "cfe4de8a4f",
+   "t": {
+    "es": "Después, el programa vuelve a leer el topic entero. No se aplica nada. El resultado es el mismo. Cuando su propio lector sepa hacer eso, podrán dormir."
+   }
+  },
+  {
+   "id": "p6_10",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "Here's the mistake I'd bet on. In another invented case, a contractor portal joins the stream in March. It shows four hundred open jobs. Maximo has two thousand nine hundred.",
+   "h": "23560cd2c4",
+   "t": {
+    "es": "Este es el error por el que yo apostaría. En otro caso inventado, un portal de contratistas se une al stream en marzo. Muestra cuatrocientos trabajos abiertos. Maximo tiene dos mil novecientos."
+   }
+  },
+  {
+   "id": "p6_11",
+   "part": 6,
+   "spk": "C",
+   "sect": false,
+   "en": "So Kafka lost two and a half thousand jobs?",
+   "h": "943c33e41f",
+   "t": {
+    "es": "Entonces, ¿Kafka ha perdido dos mil quinientos trabajos?"
+   }
+  },
+  {
+   "id": "p6_12",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Kafka lost nothing. The topic holds seven days, and those jobs hadn't changed in that week. No change, no event.",
+   "h": "3492ee176e",
+   "t": {
+    "es": "Kafka no ha perdido nada. El topic guarda siete días, y esos trabajos no habían cambiado esa semana. Sin cambio, no hay evento."
+   }
+  },
+  {
+   "id": "p6_13",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "So every new reader first loads a full list through the REST API. Then it follows the stream, from a point before that list was made. The row stamp sorts out the overlap.",
+   "h": "ce05a7bf61",
+   "t": {
+    "es": "Así que cada lector nuevo carga primero una lista completa por la API REST. Después sigue el stream, desde un punto anterior a la creación de esa lista. Del solapamiento se encarga la marca de fila."
+   }
+  },
+  {
+   "id": "p6_14",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "And once a day, compare the number of open jobs, by site, in Maximo and in each reader. A stream that lost one event looks perfectly healthy on every technical screen.",
+   "h": "688b1af3df",
+   "t": {
+    "es": "Y una vez al día, comparen el número de trabajos abiertos, por sede, en Maximo y en cada lector. Un stream que ha perdido un evento parece perfectamente sano en todas las pantallas técnicas."
+   }
+  },
+  {
+   "id": "p7_01",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Before you commit, there are questions only IBM can settle.",
+   "h": "759c211bad",
+   "t": {
+    "es": "Antes de comprometerse, hay preguntas que solo puede resolver IBM."
+   }
+  },
+  {
+   "id": "p7_02",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "The first is the version. In December 2026, the public pages don't give one clear answer.",
+   "h": "0e34c288ea",
+   "t": {
+    "es": "La primera es la versión. En diciembre de 2026, las páginas públicas no dan una respuesta única y clara."
+   }
+  },
+  {
+   "id": "p7_03",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "IBM's Manage documentation speaks of providers compatible with the Kafka two point eight client libraries. The Kafka project says those clients are only partially compatible with version four. And IBM's own public automation installs a version three by default.",
+   "h": "a1de338a10",
+   "t": {
+    "es": "La documentación de Manage habla de proveedores compatibles con las bibliotecas cliente de Kafka dos punto ocho. El proyecto Kafka dice que esos clientes solo son compatibles en parte con la versión cuatro. Y la automatización pública de la propia IBM instala por defecto una versión tres."
+   }
+  },
+  {
+   "id": "p7_04",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Our reading is that version three is the careful choice, and version four needs a clear yes from IBM. The compatibility report for your exact release decides.",
+   "h": "e56a5e54f5",
+   "t": {
+    "es": "Nuestra lectura es que la versión tres es la elección prudente, y que la cuatro necesita un sí claro de IBM. Lo que decide es el informe de compatibilidad de su versión exacta."
+   }
+  },
+  {
+   "id": "p7_05",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Then test a bad day. What happens to a save in Manage when Kafka can't be reached, and where does the event wait? Find out in a test system, not from a technician.",
+   "h": "7528953519",
+   "t": {
+    "es": "Después, prueben un mal día. ¿Qué pasa al guardar en Manage cuando no se puede llegar a Kafka, y dónde espera el evento? Averígüenlo en un sistema de pruebas, no por boca de un técnico."
+   }
+  },
+  {
+   "id": "p7_06",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "And ask about disaster recovery. Microsoft's reference architecture, updated in August 2026, says that data in the default Kafka inside the cluster is likely lost in a disaster. Decide whether you can live with that.",
+   "h": "64398d2f1f",
+   "t": {
+    "es": "Y pregunten por la recuperación ante desastres. La arquitectura de referencia de Microsoft, actualizada en agosto de 2026, dice que, en un desastre, lo probable es que se pierdan los datos del Kafka que viene por defecto dentro del clúster. Decidan si pueden vivir con eso."
+   }
+  },
+  {
+   "id": "p7_07",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "If you're on Azure, Microsoft also says that Event Hubs isn't supported as the suite's own Kafka. You can still use it behind a bridge that you own.",
+   "h": "65b5990293",
+   "t": {
+    "es": "Si están en Azure, Microsoft dice además que Event Hubs no tiene soporte como el Kafka propio de la suite. Aun así, lo pueden usar detrás de un puente que sea de ustedes."
+   }
+  },
+  {
+   "id": "p8_01",
+   "part": 8,
+   "spk": "P",
+   "sect": true,
+   "en": "Tomorrow morning, take a sheet of paper. Write down every system that would read your Maximo events. If the list has one name on it, close the laptop and use a queue.",
+   "h": "4a18850cde",
+   "t": {
+    "es": "Mañana por la mañana, tomen una hoja de papel. Escriban todos los sistemas que leerían sus eventos de Maximo. Si en la lista hay un solo nombre, cierren el portátil y usen una cola."
+   }
+  },
+  {
+   "id": "p8_02",
+   "part": 8,
+   "spk": "P",
+   "sect": false,
+   "en": "If it has three, write one event by hand. One status change, with its ID, its subject, its row stamp and its version. Show it to the owners of those three systems, and ask what's missing.",
+   "h": "8c5c521338",
+   "t": {
+    "es": "Si hay tres, escriban un evento a mano. Un cambio de estado, con su identificador, su asunto, su marca de fila y su versión. Enséñenselo a los responsables de esos tres sistemas, y pregunten qué falta."
+   }
+  },
+  {
+   "id": "p8_03",
+   "part": 8,
+   "spk": "P",
+   "sect": false,
+   "en": "Then run the simulator, and break it on purpose.",
+   "h": "7dfb9acc05",
+   "t": {
+    "es": "Después, ejecuten el simulador, y rómpanlo a propósito."
+   }
+  },
+  {
+   "id": "p8_04",
+   "part": 8,
+   "spk": "P",
+   "sect": false,
+   "en": "And ask IBM the two open questions. How does suite nine point two fill the message key, and which Kafka version does your release support?",
+   "h": "f5f11617ec",
+   "t": {
+    "es": "Y hagan a IBM las dos preguntas pendientes. ¿Cómo rellena la suite nueve punto dos la clave del mensaje, y qué versión de Kafka admite su versión?"
+   }
+  },
+  {
+   "id": "p8_05",
+   "part": 8,
+   "spk": "P",
+   "sect": true,
+   "en": "Give the stream its own topics. Make the record the key. And build every reader as if it will see everything twice, because one day it will.",
+   "h": "bd4d244e36",
+   "t": {
+    "es": "Den al stream sus propios topics. Hagan que la clave sea el registro. Y construyan cada lector como si fuera a verlo todo dos veces, porque un día lo hará."
+   }
+  },
+  {
+   "id": "p8_06",
+   "part": 8,
+   "spk": "P",
+   "sect": false,
+   "en": "The simulator, the event format and the commands are with the article on the SCAITECHS website. We haven't run those commands on a cluster, so start with a test one.",
+   "h": "c3977f483b",
+   "t": {
+    "es": "El simulador, el formato del evento y los comandos están con el artículo, en la web de SCAITECHS. No hemos ejecutado esos comandos en un clúster, así que empiecen con uno de pruebas."
+   }
+  },
+  {
+   "id": "p8_07",
+   "part": 8,
+   "spk": "P",
+   "sect": false,
+   "en": "Thanks for watching. The examples were invented, and the version facts will age, so check the date before you quote me.",
+   "h": "0ae96c52fa",
+   "t": {
+    "es": "Gracias por su atención. Los ejemplos eran inventados, y los datos sobre versiones envejecerán, así que miren la fecha antes de citarme."
+   }
+  }
+ ]
+}

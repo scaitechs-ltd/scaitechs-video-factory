@@ -1,0 +1,765 @@
+{
+ "key": "nw_32",
+ "presenter": "Mark",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "An old work order was closed in Maximo yesterday. Your Power BI report refreshed perfectly overnight. And it may show that job as open for ever.",
+   "h": "c8fef1b1db",
+   "t": {
+    "es": "Ayer se cerró en Maximo una orden de trabajo antigua. Su informe de Power BI se actualizó anoche a la perfección. Y puede que muestre ese trabajo como abierto para siempre."
+   }
+  },
+  {
+   "id": "p1_02",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "No error, no warning. The refresh did exactly what it was told.",
+   "h": "ff203f83f3",
+   "t": {
+    "es": "Ni un error, ni un aviso. La actualización hizo exactamente lo que le habían pedido."
+   }
+  },
+  {
+   "id": "p1_03",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "I'm Mark, an AI-generated presenter.",
+   "h": "a5a9131e8f",
+   "t": {
+    "es": "Soy Mark, un presentador creado con inteligencia artificial."
+   }
+  },
+  {
+   "id": "p1_04",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "This is general information, not advice, and the sources are in the article.",
+   "h": "a267412024",
+   "t": {
+    "es": "Esto es información general, no asesoramiento, y las fuentes están en el artículo."
+   }
+  },
+  {
+   "id": "p1_05",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "By the end you'll know where Power BI should read Maximo data, how often it can refresh, and how to catch the rows a refresh never sees.",
+   "h": "f7929b9177",
+   "t": {
+    "es": "Al terminar sabrán de dónde debe leer Power BI los datos de Maximo, con qué frecuencia puede actualizarse, y cómo cazar las filas que una actualización nunca ve."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "Most teams open with one question. Every hour, or in real time?",
+   "h": "bdaac0c8cc",
+   "t": {
+    "es": "La mayoría de los equipos empieza con una pregunta. ¿Cada hora, o en tiempo real?"
+   }
+  },
+  {
+   "id": "p2_02",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "It's the wrong first question. Choose the source, because the source decides what refresh is possible, who carries the load, and which data goes missing.",
+   "h": "3715004cb0",
+   "t": {
+    "es": "Como primera pregunta, no sirve. Elijan el origen, porque el origen decide qué actualización es posible, quién soporta la carga y qué datos se pierden."
+   }
+  },
+  {
+   "id": "p2_03",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "You have four places to read from.",
+   "h": "18300eaf8a",
+   "t": {
+    "es": "Hay cuatro sitios de donde leer."
+   }
+  },
+  {
+   "id": "p2_04",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "The production database is always current. But every query competes with somebody trying to save a work order. Keep it for small, rare queries.",
+   "h": "b800e96e6a",
+   "t": {
+    "es": "La base de datos de producción siempre está al día. Pero cada consulta compite con alguien que intenta guardar una orden de trabajo. Resérvenla para consultas pequeñas y poco frecuentes."
+   }
+  },
+  {
+   "id": "p2_05",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "A replica is a read-only copy that follows production. Production stays quiet, though you still face the same complicated tables. For most teams it's the first step.",
+   "h": "f943e7fa79",
+   "t": {
+    "es": "Una réplica es una copia de solo lectura que va siguiendo a producción. Producción se queda tranquila, aunque ustedes siguen ante las mismas tablas complicadas. Para la mayoría de los equipos, es el primer paso."
+   }
+  },
+  {
+   "id": "p2_06",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "A reporting store is a separate database, shaped for reports. It keeps history and serves many reports. In return, somebody has to run the load.",
+   "h": "b209b3089a",
+   "t": {
+    "es": "Un almacén de informes es una base de datos aparte, con la forma que piden los informes. Guarda el histórico y sirve a muchos informes. A cambio, alguien tiene que ocuparse de la carga."
+   }
+  },
+  {
+   "id": "p2_07",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "And the REST API is the door Maximo opens for other software. You need no database access, and Maximo's own security applies. For years of history, it's slow.",
+   "h": "d1e9d3ca64",
+   "t": {
+    "es": "Y la API REST es la puerta que Maximo abre a otros programas. No hace falta acceso a la base de datos, y se aplica la seguridad del propio Maximo. Para años de histórico, es lenta."
+   }
+  },
+  {
+   "id": "p2_08",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "Often your hosting has already narrowed that list.",
+   "h": "4f5022816f",
+   "t": {
+    "es": "Muchas veces, el alojamiento ya ha recortado esa lista."
+   }
+  },
+  {
+   "id": "p2_09",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "If you run the database yourself, all four are open.",
+   "h": "504653e834",
+   "t": {
+    "es": "Si la base de datos la gestionan ustedes, tienen las cuatro opciones."
+   }
+  },
+  {
+   "id": "p2_10",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "If a provider runs it, ask for a replica or a scheduled extract, and get the answer in writing. Direct access is a contract question before it's a technical one.",
+   "h": "8b4e42df67",
+   "t": {
+    "es": "Si la gestiona un proveedor, pidan una réplica o una extracción programada, y que les respondan por escrito. El acceso directo es una cuestión de contrato antes que una cuestión técnica."
+   }
+  },
+  {
+   "id": "p2_11",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "If IBM hosts Maximo for you, its security page describes an optional VPN, a private tunnel, typically used for direct read-only access. That page carries no date, so confirm what your subscription includes, and what it costs.",
+   "h": "8ea2f56034",
+   "t": {
+    "es": "Si es IBM quien les aloja Maximo, su página de seguridad describe una VPN opcional, un túnel privado, que se suele usar para acceso directo de solo lectura. Esa página no lleva fecha, así que confirmen qué incluye su suscripción, y cuánto cuesta."
+   }
+  },
+  {
+   "id": "p2_12",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Check the licence too. IBM's published licensing information says that technical means of reaching Maximo data outside its own screens need a Maximo entitlement. What that means for people who only read reports depends on your agreement. Ask IBM.",
+   "h": "b01adc1c00",
+   "t": {
+    "es": "Miren también la licencia. La información de licencias que publica IBM dice que los medios técnicos para llegar a los datos de Maximo fuera de sus propias pantallas necesitan un derecho de uso de Maximo. Qué significa eso para quien solo lee informes depende de su acuerdo. Pregunten a IBM."
+   }
+  },
+  {
+   "id": "p2_13",
+   "part": 2,
+   "spk": "C",
+   "sect": true,
+   "en": "If we have a replica, aren't we finished?",
+   "h": "5d8164ecde",
+   "t": {
+    "es": "Si ya tenemos una réplica, ¿no hemos terminado?"
+   }
+  },
+  {
+   "id": "p2_14",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Nearly. Read the small print first.",
+   "h": "39e57db7b2",
+   "t": {
+    "es": "Casi. Antes, lean la letra pequeña."
+   }
+  },
+  {
+   "id": "p2_15",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "On a DB2 standby, a report can see a change that is later cancelled. For a trend, that's fine. For a financial return, it isn't.",
+   "h": "e2f716e687",
+   "t": {
+    "es": "En una base de datos DB2 de reserva, un informe puede ver un cambio que después se anula. Para una tendencia, no importa. Para una declaración financiera, sí."
+   }
+  },
+  {
+   "id": "p2_16",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "ORACLE's Active Data Guard is an extra-cost option on your own servers. And in SQL SERVER Standard Edition, the basic availability groups give you no read access at all.",
+   "h": "89bc68eddd",
+   "t": {
+    "es": "Active Data Guard, de ORACLE, es una opción de pago adicional en sus propios servidores. Y en SQL SERVER Standard Edition, los grupos de disponibilidad básicos no dan ningún acceso de lectura."
+   }
+  },
+  {
+   "id": "p2_17",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "A copy you can't read is a very tidy backup.",
+   "h": "33335e841e",
+   "t": {
+    "es": "Una copia que no se puede leer es una copia de seguridad muy aseada."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "Next, how should Power BI hold the data?",
+   "h": "2b7cf1412c",
+   "t": {
+    "es": "Siguiente punto. ¿Cómo debe guardar Power BI los datos?"
+   }
+  },
+  {
+   "id": "p3_02",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Import keeps a copy inside the model. It's as fresh as the last refresh, and the source only works at refresh time. For most management reports on Maximo, that's the safe default.",
+   "h": "828291e62a",
+   "t": {
+    "es": "Import guarda una copia dentro del modelo. Está tan al día como la última actualización, y el origen solo trabaja en ese momento. Para la mayoría de los informes de gestión sobre Maximo, es la opción segura por defecto."
+   }
+  },
+  {
+   "id": "p3_03",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "DirectQuery keeps no copy. Every click sends a question to the source. Use it for one small operational page, against a replica or a store, and never against production.",
+   "h": "a3c8bb7b3b",
+   "t": {
+    "es": "DirectQuery no guarda copia. Cada clic envía una pregunta al origen. Úsenlo para una sola página operativa, pequeña, contra una réplica o un almacén, y nunca contra producción."
+   }
+  },
+  {
+   "id": "p3_04",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "It has a ceiling as well. In December 2026, the default was one million rows from the source for each query. A detailed list over several years can hit that.",
+   "h": "07055d19d4",
+   "t": {
+    "es": "También tiene un techo. En diciembre de 2026, el valor por defecto era de un millón de filas del origen por consulta. Un listado detallado de varios años puede toparse con él."
+   }
+  },
+  {
+   "id": "p3_05",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "The third mode, Direct Lake, reads tables in OneLake, the storage of Microsoft Fabric. It suits teams who already pay for Fabric capacity.",
+   "h": "7c60b91fd4",
+   "t": {
+    "es": "El tercer modo, Direct Lake, lee tablas en OneLake, el almacenamiento de Microsoft Fabric. Encaja con equipos que ya pagan capacidad de Fabric."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Now a sum that takes five minutes and saves a bad month.",
+   "h": "101bcd359f",
+   "t": {
+    "es": "Y ahora, una cuenta que lleva cinco minutos y ahorra un mal mes."
+   }
+  },
+  {
+   "id": "p4_02",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Microsoft limits scheduled refreshes. In December 2026, its documentation gave these figures. On shared capacity, the ordinary Power BI Pro arrangement, you get eight refreshes a day, and each must finish in less than two hours. On Premium or Fabric capacity, it's forty-eight a day, and five hours.",
+   "h": "b750f5abbd",
+   "t": {
+    "es": "Microsoft limita las actualizaciones programadas. En diciembre de 2026, su documentación daba estas cifras. En capacidad compartida, lo normal con Power BI Pro, son ocho actualizaciones al día, y cada una debe terminar en menos de dos horas. En capacidad Premium o Fabric, son cuarenta y ocho al día, y cinco horas."
+   }
+  },
+  {
+   "id": "p4_03",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Let's test that on an invented estate, with invented figures. Five years of history. The gateway, the small program that carries data to the Power BI service, reads five thousand rows a second. The tables load one after the other.",
+   "h": "5834c3d013",
+   "t": {
+    "es": "Probémoslo con un parque inmobiliario inventado, y cifras inventadas. Cinco años de histórico. La puerta de enlace, el pequeño programa que lleva los datos al servicio de Power BI, lee cinco mil filas por segundo. Las tablas se cargan una detrás de otra."
+   }
+  },
+  {
+   "id": "p4_04",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Status history has eighteen million rows. That's sixty minutes.",
+   "h": "b0ef972d3a",
+   "t": {
+    "es": "El historial de estados tiene dieciocho millones de filas. Son sesenta minutos."
+   }
+  },
+  {
+   "id": "p4_05",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Labour, nine million. Thirty minutes.",
+   "h": "a173d91954",
+   "t": {
+    "es": "Mano de obra, nueve millones. Treinta minutos."
+   }
+  },
+  {
+   "id": "p4_06",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Work orders, six million. Twenty minutes.",
+   "h": "c20ef61d1c",
+   "t": {
+    "es": "Órdenes de trabajo, seis millones. Veinte minutos."
+   }
+  },
+  {
+   "id": "p4_07",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Materials, four and a half million. Fifteen.",
+   "h": "51f2f58dde",
+   "t": {
+    "es": "Materiales, cuatro millones y medio. Quince."
+   }
+  },
+  {
+   "id": "p4_08",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Add them up. A hundred and twenty-five minutes, against a limit of a hundred and twenty. Five minutes too long, every single night.",
+   "h": "d35ba2469a",
+   "t": {
+    "es": "Sumen. Ciento veinticinco minutos, para un límite de ciento veinte. Cinco minutos de más, todas y cada una de las noches."
+   }
+  },
+  {
+   "id": "p4_09",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "The usual answer is incremental refresh. Power BI reloads only the recent periods and leaves the old ones alone.",
+   "h": "ad3cae9bb9",
+   "t": {
+    "es": "La respuesta habitual es la actualización incremental. Power BI recarga solo los periodos recientes y deja en paz los antiguos."
+   }
+  },
+  {
+   "id": "p4_10",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Take a window of three months out of sixty, with the rows spread evenly. Instead of thirty-seven and a half million rows, you read under two million. About six minutes.",
+   "h": "88480eda66",
+   "t": {
+    "es": "Tomen una ventana de tres meses sobre sesenta, con las filas repartidas por igual. En vez de treinta y siete millones y medio de filas, se leen menos de dos millones. Unos seis minutos."
+   }
+  },
+  {
+   "id": "p4_11",
+   "part": 4,
+   "spk": "C",
+   "sect": false,
+   "en": "So from a hundred and twenty-five minutes to six. Problem solved?",
+   "h": "f0fc3a6412",
+   "t": {
+    "es": "O sea, de ciento veinticinco minutos a seis. ¿Problema resuelto?"
+   }
+  },
+  {
+   "id": "p4_12",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Not on the first night. Incremental refresh begins with one load of the whole history. In our example that still takes a hundred and twenty-five minutes, so on shared capacity it fails.",
+   "h": "9b37d4d503",
+   "t": {
+    "es": "La primera noche, no. La actualización incremental empieza con una carga de todo el histórico. En nuestro ejemplo, eso sigue siendo ciento veinticinco minutos, así que en capacidad compartida falla."
+   }
+  },
+  {
+   "id": "p4_13",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "You have three ways round it. Shorten the history. Speed up the source with a prepared store. Or use a capacity with the longer limit.",
+   "h": "3f457d21e7",
+   "t": {
+    "es": "Hay tres salidas. Acortar el histórico. Acelerar el origen con un almacén ya preparado. O usar una capacidad con el límite más largo."
+   }
+  },
+  {
+   "id": "p4_14",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "One technical check. The date filter must reach the database, so that the database does the filtering. That's called query folding. Without it, the gateway may still read the whole table, and your clever window may save nothing.",
+   "h": "3b19d588a3",
+   "t": {
+    "es": "Una comprobación técnica. El filtro de fechas tiene que llegar a la base de datos, para que sea ella quien filtre. Eso se llama query folding. Sin él, la puerta de enlace puede seguir leyendo la tabla entera, y esa ventana tan ingeniosa puede no ahorrar nada."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "Which brings us back to yesterday's work order.",
+   "h": "36f02403fe",
+   "t": {
+    "es": "Y así volvemos a la orden de trabajo de ayer."
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The refresh window follows a date, usually the date the job was reported. Our job was reported fourteen months ago and closed yesterday. It changed yesterday, but it lives in a period that nobody reloads.",
+   "h": "0b3e31a2f4",
+   "t": {
+    "es": "La ventana de actualización sigue una fecha, normalmente la fecha en que se notificó el trabajo. El nuestro se notificó hace catorce meses y se cerró ayer. Cambió ayer, pero vive en un periodo que nadie recarga."
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "So Maximo says closed, and the report says open.",
+   "h": "6a0f6b8aee",
+   "t": {
+    "es": "Así que Maximo dice cerrada, y el informe dice abierta."
+   }
+  },
+  {
+   "id": "p5_04",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Back to the invented estate. Last month, two thousand four hundred work orders changed. Two thousand one hundred and sixty were reported inside the three-month window. The other two hundred and forty were older.",
+   "h": "62fc71490b",
+   "t": {
+    "es": "Volvamos al parque inventado. El mes pasado cambiaron dos mil cuatrocientas órdenes de trabajo. Dos mil ciento sesenta se habían notificado dentro de la ventana de tres meses. Las otras doscientas cuarenta eran más antiguas."
+   }
+  },
+  {
+   "id": "p5_05",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "One in ten. And the backlog page was wrong for all two hundred and forty.",
+   "h": "12413d1c8a",
+   "t": {
+    "es": "Una de cada diez. Y la página de trabajo pendiente estaba mal en las doscientas cuarenta."
+   }
+  },
+  {
+   "id": "p5_06",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Power BI has an option called detect data changes, and it sounds like the cure. It isn't. It looks inside the refresh window and skips the periods where nothing changed. It never looks at older ones.",
+   "h": "28ae5cce49",
+   "t": {
+    "es": "Power BI tiene una opción llamada detect data changes, y suena a remedio. No lo es. Mira dentro de la ventana de actualización y se salta los periodos en los que nada cambió. Los más antiguos no los mira nunca."
+   }
+  },
+  {
+   "id": "p5_07",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The repair is a reporting store that updates each row by its key, its unique number. Then Power BI reads all the open work in full, and only the closed history by period.",
+   "h": "d42c8d0265",
+   "t": {
+    "es": "La solución es un almacén de informes que actualiza cada fila por su clave, su número único. Entonces Power BI lee completo todo el trabajo abierto, y por periodos solo el histórico cerrado."
+   }
+  },
+  {
+   "id": "p5_08",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "Three smaller gaps work the same way.",
+   "h": "01961593a7",
+   "t": {
+    "es": "Hay tres huecos más pequeños que funcionan igual."
+   }
+  },
+  {
+   "id": "p5_09",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "A record is deleted in Maximo. No refresh of changes will tell you, so compare the list of keys once a week.",
+   "h": "fa23e42df6",
+   "t": {
+    "es": "Se borra un registro en Maximo. Ninguna actualización de cambios se lo va a contar, así que comparen la lista de claves una vez por semana."
+   }
+  },
+  {
+   "id": "p5_10",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Somebody corrects data directly in the database, and the change date doesn't move. Use Maximo's row stamp, or a regular full reload.",
+   "h": "3d43946abd",
+   "t": {
+    "es": "Alguien corrige datos directamente en la base de datos, y la fecha de cambio no se mueve. Usen la marca de fila de Maximo, o una recarga completa cada cierto tiempo."
+   }
+  },
+  {
+   "id": "p5_11",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "And somebody edits the very date that decides the period. Choose a date that stays fixed.",
+   "h": "f953486760",
+   "t": {
+    "es": "Y alguien modifica justo la fecha que decide el periodo. Elijan una fecha que no se mueva."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "Two habits make people trust the result.",
+   "h": "7e1b770d34",
+   "t": {
+    "es": "Dos costumbres hacen que la gente se fíe del resultado."
+   }
+  },
+  {
+   "id": "p6_02",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "First, don't refresh by the clock. The clock doesn't know that the load is late. It starts anyway, and puts a fresh time on old data.",
+   "h": "9740bab077",
+   "t": {
+    "es": "La primera: no actualicen por reloj. El reloj no sabe que la carga va con retraso. Arranca igual, y le pone hora fresca a datos viejos."
+   }
+  },
+  {
+   "id": "p6_03",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Load the changes. Compare the counts with Maximo. Refresh Power BI only when they agree. And if a step fails, tell a person.",
+   "h": "3f0aa96d40",
+   "t": {
+    "es": "Carguen los cambios. Comparen los recuentos con Maximo. Actualicen Power BI solo cuando coincidan. Y si un paso falla, avisen a una persona."
+   }
+  },
+  {
+   "id": "p6_04",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Second, print the newest change date found in the data, not the time of the refresh. One tells readers how old the facts are. The other tells them that a computer was awake.",
+   "h": "cc52691e58",
+   "t": {
+    "es": "La segunda: muestren la fecha de cambio más reciente que haya en los datos, no la hora de la actualización. Una le dice al lector qué antigüedad tienen los hechos. La otra le dice que un ordenador estaba despierto."
+   }
+  },
+  {
+   "id": "p6_05",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "And one thing never travels with the data: who may see what.",
+   "h": "54d75e1e15",
+   "t": {
+    "es": "Y hay algo que nunca viaja con los datos: quién puede ver qué."
+   }
+  },
+  {
+   "id": "p6_06",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "A database account sees every site. The API sees whatever its one user sees, and then every reader shares that view. Either way, you rebuild the site limits in Power BI, with row-level security.",
+   "h": "236ca890a3",
+   "t": {
+    "es": "Una cuenta de base de datos ve todas las sedes. La API ve lo que ve su único usuario, y luego todos los lectores comparten esa vista. En ambos casos, hay que rehacer los límites por sede en Power BI, con seguridad a nivel de fila."
+   }
+  },
+  {
+   "id": "p6_07",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Test it with a real Viewer account. Workspace admins, members and contributors aren't filtered, so if you test as yourself, it may all look wonderfully open.",
+   "h": "3f889de91e",
+   "t": {
+    "es": "Pruébenla con una cuenta Viewer de verdad. A los administradores, miembros y colaboradores del área de trabajo no se les filtra nada, así que, si prueban con su propia cuenta, puede que todo parezca maravillosamente abierto."
+   }
+  },
+  {
+   "id": "p7_01",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "So, tomorrow morning, three jobs.",
+   "h": "d332c6892c",
+   "t": {
+    "es": "Así que, mañana por la mañana, tres tareas."
+   }
+  },
+  {
+   "id": "p7_02",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Time a full refresh. Measure it, don't guess, and put it next to your limit.",
+   "h": "f0fc52406c",
+   "t": {
+    "es": "Cronometren una actualización completa. Mídanla, no la calculen a ojo, y pónganla al lado de su límite."
+   }
+  },
+  {
+   "id": "p7_03",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Then run one query that changes nothing: of the work orders that changed last month, how many are older than your window? The article has it for DB2, with a script file that adds ORACLE and SQL SERVER.",
+   "h": "e921479cf8",
+   "t": {
+    "es": "Después lancen una consulta que no cambia nada: de las órdenes de trabajo que cambiaron el mes pasado, ¿cuántas son más antiguas que su ventana? El artículo la trae para DB2, con un archivo de script que añade ORACLE y SQL SERVER."
+   }
+  },
+  {
+   "id": "p7_04",
+   "part": 7,
+   "spk": "C",
+   "sect": false,
+   "en": "And if that number is tiny?",
+   "h": "0cfd202183",
+   "t": {
+    "es": "¿Y si ese número es minúsculo?"
+   }
+  },
+  {
+   "id": "p7_05",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Then you know it's tiny, and you can write it on the report. The dangerous number is the one nobody has counted.",
+   "h": "f963cf3278",
+   "t": {
+    "es": "Entonces saben que es minúsculo, y pueden escribirlo en el informe. El número peligroso es el que nadie ha contado."
+   }
+  },
+  {
+   "id": "p7_06",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Third, write down who agreed your source, licence included.",
+   "h": "09af088c6d",
+   "t": {
+    "es": "Tercera: dejen por escrito quién aprobó su origen de datos, licencia incluida."
+   }
+  },
+  {
+   "id": "p7_07",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "If you're starting small, a replica, Import and a full nightly reload may be all you need, as long as it fits easily in the limit. Move to a store when several reports share the data.",
+   "h": "32041a0491",
+   "t": {
+    "es": "Si empiezan en pequeño, puede que baste con una réplica, Import y una recarga completa cada noche, siempre que quepa con holgura en el límite. Pasen a un almacén cuando varios informes compartan los datos."
+   }
+  },
+  {
+   "id": "p7_08",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Source first, refresh second, and always ask which rows you didn't see.",
+   "h": "76d33e3489",
+   "t": {
+    "es": "Primero el origen, después la actualización, y pregunten siempre qué filas no han visto."
+   }
+  },
+  {
+   "id": "p7_09",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "The article on the SCAITECHS website has the four patterns, the queries and every source.",
+   "h": "f76f351977",
+   "t": {
+    "es": "El artículo, en la web de SCAITECHS, trae los cuatro patrones, las consultas y todas las fuentes."
+   }
+  },
+  {
+   "id": "p7_10",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Thanks for watching. Check the limits with Microsoft, and the licence with IBM, before you build.",
+   "h": "b445ca93b4",
+   "t": {
+    "es": "Gracias por su atención. Confirmen los límites con Microsoft, y la licencia con IBM, antes de construir nada."
+   }
+  }
+ ]
+}

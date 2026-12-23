@@ -1,0 +1,688 @@
+{
+ "key": "nw_39",
+ "presenter": "Mei",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "IBM's own guide says it plainly. As delivered, any automation script in Maximo can be called through the REST API, by any user who's signed in.",
+   "h": "2935fa9c56",
+   "t": {
+    "fr": "Le guide d'IBM le dit clairement. Tel que livré, n'importe quel script d'automatisation de Maximo peut être appelé par l'API REST, par n'importe quel utilisateur connecté."
+   }
+  },
+  {
+   "id": "p1_02",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "That includes scripts nobody ever meant as an API. And scripts that change data.",
+   "h": "80f4fff086",
+   "t": {
+    "fr": "Y compris des scripts que personne n'a jamais conçus comme une API. Et des scripts qui modifient des données."
+   }
+  },
+  {
+   "id": "p1_03",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "I'm Mei, an AI-generated presenter.",
+   "h": "0c9ca0dba3",
+   "t": {
+    "fr": "Je suis Mei, une présentatrice créée par intelligence artificielle."
+   }
+  },
+  {
+   "id": "p1_04",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "This is general information, not advice, and the sources are in the article.",
+   "h": "a267412024",
+   "t": {
+    "fr": "Ceci est une information générale, pas un conseil, et les sources sont dans l'article."
+   }
+  },
+  {
+   "id": "p1_05",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "You'll learn how to find the home-made endpoints in your Maximo, how to replace most of them without writing code, and how to close that open door.",
+   "h": "e1f40a7799",
+   "t": {
+    "fr": "Vous allez voir comment trouver les points d'accès faits maison dans votre Maximo, comment en remplacer la plupart sans écrire de code, et comment fermer cette porte ouverte."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "First, the words. A REST API is a way for one system to ask another for data over the web. An endpoint is one address that answers.",
+   "h": "eb9148050f",
+   "t": {
+    "fr": "D'abord, les mots. Une API REST permet à un système de demander des données à un autre par le web. Un point d'accès, c'est une adresse qui répond."
+   }
+  },
+  {
+   "id": "p2_02",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Maximo has a standard REST API. But over the years, a partner asks for something slightly different, and a helpful colleague writes a small piece of code with an address of its own.",
+   "h": "3738800c9b",
+   "t": {
+    "fr": "Maximo a une API REST standard. Mais au fil des ans, un partenaire demande quelque chose d'un peu différent, et un collègue serviable écrit un petit bout de code avec sa propre adresse."
+   }
+  },
+  {
+   "id": "p2_03",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Years later, three systems depend on it. The colleague has left. Nobody remembers making a promise, and three systems are still holding you to it.",
+   "h": "a5f5cf28a3",
+   "t": {
+    "fr": "Des années plus tard, trois systèmes en dépendent. Le collègue est parti. Personne ne se souvient d'avoir fait une promesse, et trois systèmes comptent toujours sur vous pour la tenir."
+   }
+  },
+  {
+   "id": "p2_04",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Moving to Maximo Application Suite nine point two changes three things at once for that code. It runs on Java 25. Callers normally sign in with an API key, which is a long secret that replaces the user name and password. And the web address is new.",
+   "h": "ceda7ce6c6",
+   "t": {
+    "fr": "Passer à Maximo Application Suite neuf point deux change trois choses d'un coup pour ce code. Il tourne sur Java 25. Les appelants s'identifient normalement avec une clé d'API, un long secret qui remplace le nom d'utilisateur et le mot de passe. Et l'adresse web est nouvelle."
+   }
+  },
+  {
+   "id": "p2_05",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "Custom endpoints hide in five places.",
+   "h": "ac562eb8e8",
+   "t": {
+    "fr": "Les points d'accès spécifiques se cachent à cinq endroits."
+   }
+  },
+  {
+   "id": "p2_06",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Automation scripts, called by web address. Java handlers inside the old REST interface. Extra servlets, which are small Java programs that answer web calls. Object structures with their own processing class. And side applications that read the database directly.",
+   "h": "fc743599cb",
+   "t": {
+    "fr": "Des scripts d'automatisation, appelés par adresse web. Des handlers Java dans l'ancienne interface REST. Des servlets ajoutées, de petits programmes Java qui répondent aux appels web. Des structures d'objets avec leur propre classe de traitement. Et des applications annexes qui lisent directement la base de données."
+   }
+  },
+  {
+   "id": "p2_07",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "To find them, make two lists. What exists, and what's really being called.",
+   "h": "cef913b4dd",
+   "t": {
+    "fr": "Pour les trouver, faites deux listes. Ce qui existe, et ce qui est réellement appelé."
+   }
+  },
+  {
+   "id": "p2_08",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "The first comes from Maximo. The article has a query for scripts with no launch point, and it changes nothing. A launch point is the event that normally starts a script, so a script without one is either a library or, quite possibly, an API.",
+   "h": "5ca9a7036b",
+   "t": {
+    "fr": "La première vient de Maximo. L'article donne une requête pour les scripts sans point de lancement, et elle ne modifie rien. Un point de lancement, c'est l'événement qui démarre normalement un script. Un script qui n'en a pas est donc soit une bibliothèque, soit, très possiblement, une API."
+   }
+  },
+  {
+   "id": "p2_09",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "The second list comes from the web server's access logs. Search a full year, so that the job that runs every January shows up too.",
+   "h": "34c5bb3b22",
+   "t": {
+    "fr": "La seconde vient des journaux d'accès du serveur web. Cherchez sur une année entière, pour que le job qui tourne chaque mois de janvier apparaisse aussi."
+   }
+  },
+  {
+   "id": "p2_10",
+   "part": 2,
+   "spk": "C",
+   "sect": false,
+   "en": "If it isn't in the log, can't I just delete it?",
+   "h": "ff2ddf1643",
+   "t": {
+    "fr": "S'il n'est pas dans le journal, on ne peut pas juste le supprimer ?"
+   }
+  },
+  {
+   "id": "p2_11",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Not yet. The log may have started last month. Another server in front may be answering some of the calls. Ask the owner first, then retire it.",
+   "h": "723d7c7ff1",
+   "t": {
+    "fr": "Pas encore. Le journal a peut-être commencé le mois dernier. Un autre serveur, placé devant, répond peut-être à une partie des appels. Demandez d'abord au responsable, puis retirez-le."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "Now you have a list, and there are four places each endpoint can go. Take the first one that does the job.",
+   "h": "17006a10f5",
+   "t": {
+    "fr": "Vous avez maintenant une liste, et chaque point d'accès a quatre destinations possibles. Prenez la première qui fait l'affaire."
+   }
+  },
+  {
+   "id": "p3_02",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "The first is a standard query. The caller names the fields and the filter, and Maximo answers. No code at all. Most endpoints of the \"give me the assets on this site\" kind end here.",
+   "h": "ff45d538a6",
+   "t": {
+    "fr": "La première est une requête standard. L'appelant nomme les champs et le filtre, et Maximo répond. Aucun code. La plupart des points d'accès du genre « donnez-moi les actifs de ce site » finissent ici."
+   }
+  },
+  {
+   "id": "p3_03",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "The second is a saved query. The long filter lives inside Maximo, and callers send only its name.",
+   "h": "83e8ac7851",
+   "t": {
+    "fr": "La deuxième est une requête enregistrée. Le long filtre vit dans Maximo, et l'appelant n'envoie que son nom."
+   }
+  },
+  {
+   "id": "p3_04",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "A small trap here. That parameter is case-sensitive. IBM notes that if you misspell it, it's ignored without an error. So the caller receives everything, unfiltered, and it all looks perfectly healthy. Test that one on purpose.",
+   "h": "4bb90ec10e",
+   "t": {
+    "fr": "Un petit piège ici. Ce paramètre est sensible à la casse. IBM précise que s'il est mal écrit, il est ignoré sans erreur. L'appelant reçoit donc tout, sans filtre, et tout a l'air en pleine forme. Celui-là, testez-le exprès."
+   }
+  },
+  {
+   "id": "p3_05",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "The third is an action. It's a script that normally does one business step on one record, such as accepting a work order. You can tie it to a signature option, which is Maximo's word for a single permission.",
+   "h": "f867674bc3",
+   "t": {
+    "fr": "La troisième est une action. C'est un script qui effectue normalement une seule étape métier sur un seul enregistrement, comme accepter un bon de travail. Vous pouvez la lier à une option de signature, le mot de Maximo pour une autorisation précise."
+   }
+  },
+  {
+   "id": "p3_06",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "The fourth is an API script, with its own address and its own answer. It's the most flexible, and it leaves you the most to look after.",
+   "h": "ca1c062bb0",
+   "t": {
+    "fr": "La quatrième est un script d'API, avec sa propre adresse et sa propre réponse. C'est la plus souple, et c'est celle qui vous laisse le plus d'entretien."
+   }
+  },
+  {
+   "id": "p3_07",
+   "part": 3,
+   "spk": "C",
+   "sect": false,
+   "en": "And what if we just keep the old Java?",
+   "h": "7cf80d65c6",
+   "t": {
+    "fr": "Et si on garde simplement le vieux Java ?"
+   }
+  },
+  {
+   "id": "p3_08",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "You can. Then it goes into the customisation archive, the package that carries your own code into Maximo. It's rebuilt for Java 25 and tested. Keep that for the cases a script can't handle.",
+   "h": "c14972026a",
+   "t": {
+    "fr": "C'est possible. Il va alors dans l'archive de personnalisation, le paquet qui apporte votre propre code dans Maximo. Il est reconstruit pour Java 25 et testé. Réservez ça aux cas qu'un script ne sait pas traiter."
+   }
+  },
+  {
+   "id": "p3_09",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "Here's an invented team. They find fourteen custom endpoints, and they plan to rewrite all fourteen as scripts.",
+   "h": "4a96395818",
+   "t": {
+    "fr": "Voici une équipe inventée. Elle trouve quatorze points d'accès spécifiques, et prévoit de réécrire les quatorze en scripts."
+   }
+  },
+  {
+   "id": "p3_10",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Then they compare each one with the standard API.",
+   "h": "c4e60bf121",
+   "t": {
+    "fr": "Puis elle compare chacun avec l'API standard."
+   }
+  },
+  {
+   "id": "p3_11",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Six simply fetch a few fields. Those become standard queries. Three only hold a long filter, so they become saved queries. Two become actions, and two become API scripts. The last one hasn't had a caller for a year, so it's retired.",
+   "h": "93aa201570",
+   "t": {
+    "fr": "Six ne font que chercher quelques champs. Ils deviennent des requêtes standard. Trois ne contiennent qu'un long filtre, et deviennent des requêtes enregistrées. Deux deviennent des actions, et deux des scripts d'API. Le dernier n'a pas eu d'appel depuis un an, alors on le retire."
+   }
+  },
+  {
+   "id": "p3_12",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Fourteen endpoints, and new code for only four. The cheapest code to test is the code you didn't write.",
+   "h": "ce0078f8fa",
+   "t": {
+    "fr": "Quatorze points d'accès, et du nouveau code pour quatre seulement. Le code le moins cher à tester, c'est celui que vous n'avez pas écrit."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Moving to the standard API does ask something of the caller. Tell them early, and tell them all of it.",
+   "h": "e8b5ace5fd",
+   "t": {
+    "fr": "Passer à l'API standard demande quand même un effort à l'appelant. Prévenez-le tôt, et dites-lui tout."
+   }
+  },
+  {
+   "id": "p4_02",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "The address changes. The password becomes a key, sent in a header, which is a labelled line that travels with the call.",
+   "h": "86a7d716bd",
+   "t": {
+    "fr": "L'adresse change. Le mot de passe devient une clé, envoyée dans un en-tête, une ligne étiquetée qui voyage avec l'appel."
+   }
+  },
+  {
+   "id": "p4_03",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "The answer changes shape too. The records arrive inside a list called \"member\". They come in pages, with a link to the next page. If the caller reads only the first page, they'll be missing data and feel completely fine about it.",
+   "h": "ee0cb912c6",
+   "t": {
+    "fr": "La réponse change de forme, elle aussi. Les enregistrements arrivent dans une liste appelée « member ». Ils viennent par pages, avec un lien vers la suivante. Si l'appelant ne lit que la première, il lui manquera des données, et il se sentira parfaitement bien."
+   }
+  },
+  {
+   "id": "p4_04",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "And the fields carry Maximo's own names, instead of the names somebody liked at the time.",
+   "h": "9ac37c4e8e",
+   "t": {
+    "fr": "Et les champs portent les noms de Maximo, au lieu des noms qui plaisaient à quelqu'un à l'époque."
+   }
+  },
+  {
+   "id": "p4_05",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "If a caller really can't change, a small translation layer in between can help. Give it an owner and an end date. Temporary things without an end date have a way of retiring after you do.",
+   "h": "eff935e752",
+   "t": {
+    "fr": "Si un appelant ne peut vraiment pas changer, une fine couche de traduction entre les deux peut aider. Donnez-lui un responsable et une date de fin. Le provisoire sans date de fin a tendance à partir à la retraite après vous."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "Our invented team keeps two API scripts. One feeds a dashboard that wants the number of open work orders for each status, on one site.",
+   "h": "6718ca13ec",
+   "t": {
+    "fr": "Notre équipe inventée garde deux scripts d'API. L'un alimente un tableau de bord qui veut le nombre de bons de travail ouverts par statut, sur un site."
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Before writing it, they check the standard API once more, and so should you. IBM's Maximo documentation lists group-by queries among the REST features, so a plain count may need no code at all.",
+   "h": "0558b00aa4",
+   "t": {
+    "fr": "Avant de l'écrire, elle vérifie l'API standard une fois de plus, et vous devriez aussi. La documentation Maximo d'IBM cite les requêtes « group by » parmi les fonctions REST. Un simple comptage peut donc se passer totalement de code."
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "This team wants a little more. They want IBM's internal status values, whatever each site calls them, plus a total and a version number, in one small answer. So they write the script.",
+   "h": "30e53ed30a",
+   "t": {
+    "fr": "Cette équipe veut un peu plus. Elle veut les statuts internes d'IBM, quel que soit le nom que leur donne chaque site, plus un total et un numéro de version, dans une seule petite réponse. Alors elle écrit le script."
+   }
+  },
+  {
+   "id": "p5_04",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "For site one, it returns six counts that add up to a hundred and sixty-four. The dashboard gets one short answer, instead of thousands of rows.",
+   "h": "cb5c56b90c",
+   "t": {
+    "fr": "Pour le site un, il renvoie six comptages qui font cent soixante-quatre au total. Le tableau de bord reçoit une réponse courte, au lieu de milliers de lignes."
+   }
+  },
+  {
+   "id": "p5_05",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Four rules keep a script like this safe.",
+   "h": "83844298a3",
+   "t": {
+    "fr": "Quatre règles gardent un tel script sans danger."
+   }
+  },
+  {
+   "id": "p5_06",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Never paste the caller's text straight into a database filter. Bind it, which means it's passed as a value and can't act as a command.",
+   "h": "d5245108f1",
+   "t": {
+    "fr": "Ne collez jamais le texte de l'appelant directement dans un filtre de base de données. Passez-le en variable liée : il est alors transmis comme une valeur, et ne peut pas agir comme une commande."
+   }
+  },
+  {
+   "id": "p5_07",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Run with the caller's own identity. Never switch to an administrator inside the script.",
+   "h": "370216ad45",
+   "t": {
+    "fr": "Exécutez avec l'identité de l'appelant. Ne passez jamais en administrateur à l'intérieur du script."
+   }
+  },
+  {
+   "id": "p5_08",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Test the rights. A user from another site shouldn't see these numbers. Our example script doesn't check that by itself, so if it matters to you, add the check.",
+   "h": "fd11607a57",
+   "t": {
+    "fr": "Testez les droits. Un utilisateur d'un autre site ne devrait pas voir ces chiffres. Notre script d'exemple ne le vérifie pas de lui-même, alors si c'est important pour vous, ajoutez le contrôle."
+   }
+  },
+  {
+   "id": "p5_09",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "And publish the contract: the field names, the types, the errors and a version. You can add fields later. Don't rename or remove one inside the same version.",
+   "h": "83022398ef",
+   "t": {
+    "fr": "Et publiez le contrat : les noms des champs, les types, les erreurs et une version. Vous pourrez ajouter des champs plus tard. N'en renommez ou n'en retirez aucun dans une même version."
+   }
+  },
+  {
+   "id": "p5_10",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "Now, that open door. IBM's page on script handlers gives two ways to limit it.",
+   "h": "61eb7e5a2a",
+   "t": {
+    "fr": "Et maintenant, cette porte ouverte. La page d'IBM sur les handlers de script donne deux façons d'en limiter l'accès."
+   }
+  },
+  {
+   "id": "p5_11",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The first covers every script together. In the Object Structures application, there's an action to add or modify an API route. Find the script routes, and give both of them, reading and sending, an application and a signature option.",
+   "h": "dd55032044",
+   "t": {
+    "fr": "La première couvre tous les scripts à la fois. Dans l'application Object Structures, une action permet d'ajouter ou de modifier une route d'API. Trouvez les routes de script, et donnez aux deux, celle qui lit et celle qui envoie, une application et une option de signature."
+   }
+  },
+  {
+   "id": "p5_12",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The second covers one script. You add two variables to it. They name the application and the permission that a caller needs.",
+   "h": "bf1acd7b14",
+   "t": {
+    "fr": "La seconde couvre un seul script. Vous lui ajoutez deux variables. Elles nomment l'application et l'autorisation dont l'appelant a besoin."
+   }
+  },
+  {
+   "id": "p5_13",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The page doesn't name a release, so confirm it on yours. And try it in a development system first, because a new limit can also stop callers that work today.",
+   "h": "930723aa7b",
+   "t": {
+    "fr": "La page ne précise pas de version, alors vérifiez sur la vôtre. Et essayez d'abord sur un système de développement, car une nouvelle limite peut aussi bloquer des appelants qui fonctionnent aujourd'hui."
+   }
+  },
+  {
+   "id": "p5_14",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Then test it with a key that should be refused. A lock you've only tried with the right key isn't tested.",
+   "h": "678d2d1708",
+   "t": {
+    "fr": "Puis testez avec une clé qui doit être refusée. Une serrure qu'on n'a essayée qu'avec la bonne clé n'est pas testée."
+   }
+  },
+  {
+   "id": "p5_15",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Standard calls need a check too. Object structures are protected only when one Maximo property is switched on, and each structure has its own authorisation. The article names the property.",
+   "h": "dfe56f6a0b",
+   "t": {
+    "fr": "Les appels standard demandent un contrôle, eux aussi. Les structures d'objets ne sont protégées que si une certaine propriété de Maximo est activée, et chaque structure a sa propre autorisation. L'article donne le nom de la propriété."
+   }
+  },
+  {
+   "id": "p5_16",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "One more thing about keys. A key carries all the rights of its user, and each user can have only one. So give every caller its own user, with only the rights it needs.",
+   "h": "2e69acf5b9",
+   "t": {
+    "fr": "Encore un mot sur les clés. Une clé porte tous les droits de son utilisateur, et chaque utilisateur ne peut en avoir qu'une. Donnez donc à chaque appelant son propre utilisateur, avec les seuls droits nécessaires."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "Before you switch anybody over, record real answers from the old endpoint. A normal case, an empty one, a wrong input, and a large one.",
+   "h": "30f68717d2",
+   "t": {
+    "fr": "Avant de basculer qui que ce soit, enregistrez de vraies réponses de l'ancien point d'accès. Un cas normal, un vide, une saisie erronée, et un gros."
+   }
+  },
+  {
+   "id": "p6_02",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Ask the new one the same questions, at the same moment, on the same data. Then compare field by field.",
+   "h": "999c33f812",
+   "t": {
+    "fr": "Posez les mêmes questions au nouveau, au même moment, sur les mêmes données. Puis comparez champ par champ."
+   }
+  },
+  {
+   "id": "p6_03",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "You'll find differences, and some are honest ones. A date in another time zone. A field that's missing, where the old answer had empty text. Explain each one to the caller before the switch, not after.",
+   "h": "7809520d31",
+   "t": {
+    "fr": "Vous trouverez des différences, et certaines sont honnêtes. Une date dans un autre fuseau horaire. Un champ absent, là où l'ancienne réponse avait un texte vide. Expliquez chacune à l'appelant avant la bascule, pas après."
+   }
+  },
+  {
+   "id": "p6_04",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Then four tests. A call with no key: it should be refused. A key from another site: no data comes back. An empty site, or a stray quote mark: a clear error. And your busiest hour, at double speed: still inside the time you agreed.",
+   "h": "b7e9d59ceb",
+   "t": {
+    "fr": "Puis quatre tests. Un appel sans clé : il doit être refusé. Une clé d'un autre site : aucune donnée ne revient. Un site vide, ou une apostrophe égarée : une erreur claire. Et votre heure la plus chargée, à vitesse double : toujours dans le temps convenu."
+   }
+  },
+  {
+   "id": "p6_05",
+   "part": 6,
+   "spk": "C",
+   "sect": false,
+   "en": "And we leave the old one running, just in case?",
+   "h": "d8ca2c89f7",
+   "t": {
+    "fr": "Et on laisse tourner l'ancien, au cas où ?"
+   }
+  },
+  {
+   "id": "p6_06",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "That's the mistake to avoid. While the old address still answers, nobody has a reason to move. Switch each caller in their own window, close the old address, and prove that it's closed.",
+   "h": "f80c75300c",
+   "t": {
+    "fr": "C'est l'erreur à éviter. Tant que l'ancienne adresse répond, personne n'a de raison de bouger. Basculez chaque appelant dans son propre créneau, fermez l'ancienne adresse, et prouvez qu'elle est fermée."
+   }
+  },
+  {
+   "id": "p7_01",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Tomorrow morning, start with the question from the beginning. Who can call a script in your system today? Ask it in a development system, with an ordinary user's key, and a harmless script that only reads.",
+   "h": "ec4719dc90",
+   "t": {
+    "fr": "Demain matin, partez de la question du début. Qui peut appeler un script dans votre système aujourd'hui ? Posez-la sur un système de développement, avec la clé d'un utilisateur ordinaire, et un script inoffensif qui ne fait que lire."
+   }
+  },
+  {
+   "id": "p7_02",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Then run the query and search the logs. Put every endpoint you find under one of the four headings, or mark it for retirement.",
+   "h": "c4d12ceb7a",
+   "t": {
+    "fr": "Puis lancez la requête et fouillez les journaux. Rangez chaque point d'accès trouvé sous l'un des quatre titres, ou marquez-le pour le retrait."
+   }
+  },
+  {
+   "id": "p7_03",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Ask each caller how they sign in today.",
+   "h": "362fd03457",
+   "t": {
+    "fr": "Demandez à chaque appelant comment il s'identifie aujourd'hui."
+   }
+  },
+  {
+   "id": "p7_04",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "And move one endpoint first. Choose one that only reads, because it's the easiest to compare, and a good first result makes the next conversation shorter.",
+   "h": "a7d7d5a1a6",
+   "t": {
+    "fr": "Et déplacez d'abord un seul point d'accès. Choisissez-en un qui ne fait que lire : c'est le plus facile à comparer, et un bon premier résultat raccourcit la conversation suivante."
+   }
+  },
+  {
+   "id": "p7_05",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "The example script, a ready-made contract and the log searches are in the article on the SCAITECHS website. The script was run with stand-in classes, not on a real Maximo server, so treat it as a starting point and test it yourself.",
+   "h": "db2074613d",
+   "t": {
+    "fr": "Le script d'exemple, un contrat prêt à l'emploi et les recherches dans les journaux sont dans l'article, sur le site de SCAITECHS. Le script a été exécuté avec des classes de substitution, pas sur un vrai serveur Maximo. Prenez-le donc comme un point de départ, et testez-le vous-même."
+   }
+  },
+  {
+   "id": "p7_06",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Somebody made those promises years ago. You get to decide which ones to keep.",
+   "h": "e067faaa78",
+   "t": {
+    "fr": "Quelqu'un a fait ces promesses il y a des années. À vous de décider lesquelles tenir."
+   }
+  },
+  {
+   "id": "p7_07",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Thanks for watching. The team and its numbers were invented. Check IBM's documentation for your own release.",
+   "h": "4262fbafc8",
+   "t": {
+    "fr": "Merci de votre attention. L'équipe et ses chiffres étaient inventés. Consultez la documentation d'IBM pour votre propre version."
+   }
+  }
+ ]
+}
