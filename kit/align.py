@@ -26,7 +26,7 @@ def say(n):
     if n<100: return TENS[n//10]+('' if n%10==0 else ' '+ONES[n%10])
     if n<1000: return ONES[n//100]+' hundred'+('' if n%100==0 else ' and '+say(n%100))
     return say(n//1000)+' thousand'+('' if n%1000==0 else ' '+say(n%1000)) if n<10**6 else 'million'
-added=set(); ALIAS={'DB2':'d b two','ORACLE':'oracle','SQL':'sequel','CAFM':'caf m','SCAITECHS':'sky tecks','SFG20':'s f g twenty','PM':'p m','PMs':'p ems','PPM':'p p m','PPMs':'p p ems','IOPS':'eye ops','PLSQL':'p l sequel','SLA':'s l a','SLAs':'s l ays','API':'a p i','APIs':'a p eyes','KPI':'k p i','KPIs':'k p eyes','IBM':'i b m','MRI':'m r i','AWS':'a w s'}
+added=set(); ALIAS={'SAP':'s ay p','DB2':'d b two','ORACLE':'oracle','SQL':'sequel','CAFM':'caf m','SCAITECHS':'sky tecks','SFG20':'s f g twenty','PM':'p m','PMs':'p ems','PPM':'p p m','PPMs':'p p ems','IOPS':'eye ops','PLSQL':'p l sequel','SLA':'s l a','SLAs':'s l ays','API':'a p i','APIs':'a p eyes','KPI':'k p i','KPIs':'k p eyes','IBM':'i b m','MRI':'m r i','AWS':'a w s'}
 def toks(w):
     """spoken tokens of one written word"""
     w=ALIAS.get(re.sub(r'[^A-Za-z0-9]','',w),w).replace('’',"'").replace('%',' percent').replace('&',' and '); w=re.sub(r'(\d),(\d{3})',r'\1\2',w)
@@ -109,7 +109,9 @@ def topic(key):
                     a=align(x[int(pos*16000):min(len(x),int((pos+len(' '.join(lw))*.075+4+ex)*16000))],lw)
                     if a: break
             if not a:                      # last resort: word times of the film engine (from the pauses in the recording)
-                g=f'/home/claude/work/eng/ep/{key}/words.json'; D=json.load(open(g)) if os.path.exists(g) else None
+                import urllib.request
+                try: D=json.load(urllib.request.urlopen(f'https://raw.githubusercontent.com/scaitechs-ltd/scaitechs-video-factory/long-videos-v5/longform/ep/{key}/words.json',timeout=30))
+                except Exception: D=None
                 if D:
                     f0,s0,L0=next(z for z in D['parts'] if f'part{p}.' in z[0]); WW=[z for z in D['words'] if s0<=z[1]<s0+L0]; c0=sum(len(r[1]) for r in R[:k]); T=[q for r in R for q in r[1]]
                     if len(WW)==len(T): n=len(R); a=[(z[1]-s0-pos,(WW[h+1][1]-s0 if h+1<len(WW) else L0-.4)-pos-.03) for h,z in enumerate(WW) if h>=c0]; print('  film engine times from',R[k][0])
@@ -126,7 +128,10 @@ def topic(key):
             if pa: r=min(pa,key=lambda r:abs(r[1]-o['a'])); o['a']=max(r[0],r[1]-.06); o['ga']=round(r[1]-r[0],2)
             if pb: r=min(pb,key=lambda r:abs(r[0]-o['b'])); o['b']=min(r[1],r[0]+.12); o['gb']=round(r[1]-r[0],2)
             for e,has in (('a',pa),('b',pb)):
-                if not has:
+                near=[r for r in runs if r[1]-r[0]>=.18 and abs((r[0]+r[1])/2-o[e])<1.0]
+                if not has and near and not (j==0 and e=='a') and not (j==len(ids)-1 and e=='b'):   # the words were placed a little wrong: the real pause is close
+                    r=min(near,key=lambda r:abs((r[0]+r[1])/2-o[e])); o[e]=max(r[0],r[1]-.06) if e=='a' else min(r[1],r[0]+.12)
+                elif not has:
                     c=int(o[e]*50); L=range(max(0,c-9),min(len(E50),c+10)); o[e]=min(L,key=lambda k:E50[k]+abs(k-c)*8)*.02+.01
             o['a']=round(o['a'],3);o['b']=round(o['b'],3)
             if not pa or not pb: bad.append(i)
