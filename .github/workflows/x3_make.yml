@@ -59,7 +59,7 @@ jobs:
         run: |
           cd src/kit; mkdir -p /tmp/out /tmp/small; bad=0
           for n in $NAMES; do
-            k=${n%_*}; echo "== $n"; mkdir -p ../f/episodes/$k/v4; cp articles/$k.md ../f/episodes/$k/v4/article.md
+            k=${n%_*}; echo "== $n"; mkdir -p ../f/episodes/$k/v4; cp articles/$k.md ../f/episodes/$k/v4/article.md || { bad=1; continue; }
             if [ ! -d ../a4/$k ]; then
               mkdir -p ../a4 audio /tmp/a/$k; r=$(python3 -c "import json;print(json.load(open('voice_runs.json')).get('$k',''))")
               if [ -n "$r" ]; then gh run download $r -R $GITHUB_REPOSITORY -n v4-audio-$k -D /tmp/a/$k; else
@@ -81,6 +81,6 @@ jobs:
         if: always()
         run: |
           git clone -q --depth 1 -b reels-x3-out https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY o || exit 1
-          cp /tmp/small/* o/ 2>/dev/null; cd o; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          cp /tmp/small/* o/ 2>/dev/null || true; cd o; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
           git add -A; git commit -qm "Results: $NAMES" || exit 0
           for i in $(seq 1 15); do git push -q origin HEAD:reels-x3-out && exit 0; git pull -q --rebase origin reels-x3-out; sleep $((RANDOM%6+1)); done; exit 1
