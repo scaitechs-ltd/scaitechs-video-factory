@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.6, 24 Dec 2026). Author: Flavio Negri.
+"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.7, 24 Dec 2026). Author: Flavio Negri.
 
 Run by .github/workflows/live_status.yml after tools/live_status.py. Writes board.csv, published on the branch
 "live-status" and loaded by the Video Master Plan sheet (tab "12 LIVE BOARD"). Read-only: it never narrates, renders,
@@ -15,7 +15,8 @@ One table, first column = kind of row:
   HOLD   Key=item  Label=film   Group=who put it on hold   State=film|clips (clips: only its short and reel)   Note=since when
   FAIL   Label=workflow         Note=when it failed     Link      (newest finished run of that job failed)
   EVENT  Label=item             Group=type              Note=time  Link     (published since 22 December)
-  FILM   Key=job id  Label=film State=GREEN|HOLD      (newest result of the finishing and review job)
+  FILM   Key=job id  Label=film State=GREEN|HOLD      (newest result of the jobs that finish and review films)
+  CLIP   Key=job id  Label=clip State=GREEN|HOLD      (short or reel put together, not yet published, and its review)
   PAGES  Key=language           Note=translated pages confirmed on the website (memory for the next run)
   PAGES  Key=ai_reels           Note=AI reels found on the live page of their article (memory for the next run)
   HIST   Label=time             A=films B=shorts C=reels D=articles E=scripts translated F=extra reels and shorts, all counted as finished or live
@@ -245,29 +246,68 @@ def job_log(job):
     return r.stdout.decode("utf-8", "replace")
 
 
-def film_verdicts():
-    """film name -> (job id, GREEN|HOLD): the newest result line of the job "Long videos, finish and review"."""
+_jobs = {}   # finished run -> (time of its last change, its jobs): the live job keeps this module loaded and asks once
+
+
+def jobs_of(workflow, wanted):
+    """Finished jobs of all runs of a workflow whose name has the wanted form, as (job id, match)."""
+    for r in gh(f"actions/workflows/{workflow}/runs?per_page=100")["workflow_runs"]:
+        have = _jobs.get(r["id"])
+        if not have or have[0] != r["updated_at"]:
+            got, page = [], 1
+            while True:
+                jobs = gh(f"actions/runs/{r['id']}/jobs?per_page=100&page={page}")["jobs"]
+                got += [(j["id"], j["name"]) for j in jobs if j["conclusion"] in ("success", "failure")]
+                if len(jobs) < 100:
+                    break
+                page += 1
+            have = (r["updated_at"], got)
+            if r["status"] == "completed":
+                _jobs[r["id"]] = have
+        for job, name in have[1]:
+            m = re.match(wanted, name)
+            if m:
+                yield job, m
+
+
+def film_verdicts(published=lambda key: False):
+    """film name -> (job id, GREEN|HOLD): the newest result line of the jobs that finish and review the films. New films go
+    through long_videos_v5_new.yml since 23 December; of those only the films not yet published are looked up."""
     known = {r["Key"]: (r["Label"], r["State"]) for r in previous() if r["Kind"] == "FILM"}
+    found = [job for job, _ in jobs_of("long_videos_v5_finish.yml", r"finish")]
+    found += [job for job, m in jobs_of("long_videos_v5_new.yml", r"film \((\w+),") if not published(m.group(1))]
     out = {}
-    for r in gh("actions/workflows/long_videos_v5_finish.yml/runs?per_page=100")["workflow_runs"]:
-        page = 1
-        while True:
-            jobs = gh(f"actions/runs/{r['id']}/jobs?per_page=100&page={page}")["jobs"]
-            for j in jobs:
-                if not j["name"].startswith("finish") or j["conclusion"] not in ("success", "failure"):
-                    continue
-                k = str(j["id"])
-                if k not in known:
-                    m = re.search(r"(\S+_v\d[\d.]*) (GREEN|HOLD) \|", job_log(k))
-                    if not m:
-                        continue   # no result line: tried again next time
-                    known[k] = m.groups()
-                name, verdict = known[k]
-                if name and int(k) > out.get(name, (0, ""))[0]:
-                    out[name] = (int(k), verdict)
-            if len(jobs) < 100:
-                break
-            page += 1
+    for job in found:
+        k = str(job)
+        if k not in known:
+            m = re.search(r"(\S+_v\d[\d.]*) (GREEN|HOLD) \|", job_log(k))
+            if not m:
+                continue   # no result line: tried again next time
+            known[k] = m.groups()
+        name, verdict = known[k]
+        if name and job > out.get(name, (0, ""))[0]:
+            out[name] = (job, verdict)
+    return out
+
+
+def clip_verdicts(open_clips):
+    """clip (nw_240_short) -> (job id, GREEN|HOLD): newest result of the jobs that make or review a clip, for clips with no
+    review file on branch shorts-render. A clip named here has been put together, whatever its result."""
+    known = {(r["Key"], r["Label"]): r["State"] for r in previous() if r["Kind"] == "CLIP"}
+    out = {}
+    for flow, form in (("shorts_make.yml", r"make \((.+)\)"), ("shorts_review_finished.yml", r"review \((.+)\)")):
+        for job, m in jobs_of(flow, form):
+            k = str(job)
+            clips = set(re.findall(r"\w+_(?:short|reel)\b", m.group(1))) & open_clips   # one job can make both clips of a topic
+            if any((k, c) not in known for c in clips):
+                log = job_log(k)   # read once for all its clips
+                for c in clips:
+                    v = re.search(rf"\b{c} ([A-Z]+) \{{", log)
+                    if v or re.search(rf"\b{c} PASS \|", log):
+                        known[k, c] = "GREEN" if v and v.group(1) == "GREEN" else "HOLD"
+            for c in clips:
+                if (k, c) in known and job > out.get(c, (0, ""))[0]:
+                    out[c] = (job, known[k, c])
     return out
 
 
@@ -303,7 +343,6 @@ def main(out_dir):
         raise SystemExit("no topics found: the last good file stays up")
     titles = dict((l.split("\t")[0], l.split("\t")[-1].strip()) for l in show("shorts-render", "kit/TITLES.tsv").splitlines() if "\t" in l)
     arts = artifacts()
-    verdicts = film_verdicts()
     def verdict(k, kind):
         try:
             return json.loads(show("shorts-render", f"kit/reviews/{k}_{kind}.json")).get("verdict") == "GREEN"
@@ -321,12 +360,6 @@ def main(out_dir):
             return bool(j.get("reviews")) and all((u.get("t") or {}).get(l) for u in j["units"])
         except (ValueError, KeyError, AttributeError):
             return False
-    green = {re.split(r"_v\d", x, maxsplit=1)[0] for x, v in verdicts.items() if v[1] == "GREEN"}
-    try:   # films released for publishing after their medium remarks were checked by hand (rule of 22 December 2026)
-        green |= {re.split(r"_v\d", i["name"], maxsplit=1)[0] for i in json.loads(sh("git", "show", "HEAD:.github/triggers/long_v5_publish.json") or "{}").get("items", [])}
-    except (ValueError, KeyError):
-        PROBLEMS.append("list of released films not readable")
-
     def record(f):
         try:
             return json.load(open(os.path.join(ROOT, "uploads", f), encoding="utf-8"))["uploaded"]
@@ -338,6 +371,15 @@ def main(out_dir):
         return re.split(r"_v\d", n, maxsplit=1)[0]
     live, film = {base(n) for n in reels if new_version(n)}, {base(n) for n in web if new_version(n)}
     on_yt = {n for n, r in yt.items() if new_version(n) and r.get("privacy_now") == "public"}
+
+    verdicts = film_verdicts(lambda k: bool(codes(k) & film))
+    green = {re.split(r"_v\d", x, maxsplit=1)[0] for x, v in verdicts.items() if v[1] == "GREEN"}
+    try:   # films released for publishing after their medium remarks were checked by hand (rule of 22 December 2026)
+        green |= {re.split(r"_v\d", i["name"], maxsplit=1)[0] for i in json.loads(sh("git", "show", "HEAD:.github/triggers/long_v5_publish.json") or "{}").get("items", [])}
+    except (ValueError, KeyError):
+        PROBLEMS.append("list of released films not readable")
+    kinds = {"short": "", "reel": "_60s"}
+    reviewed = clip_verdicts({f"{k}_{kind}" for k in keys for kind, s in kinds.items() if not verdict(k, kind) and not {x + s for x in codes(k)} & live})
 
     try:   # clips already in the storage that the website shows only from their planned day
         day_of = {base(x): r["not_before"] for x, r in json.load(open(os.path.join(ROOT, "uploads", "nw_clips_details.json"), encoding="utf-8")).items() if isinstance(r, dict) and r.get("not_before")}
@@ -376,7 +418,7 @@ def main(out_dir):
         who = re.search(r"Presenter:\W*(Ada|Mark|Mei)\b", head)
         name = titles.get(k) or re.sub(r"\W*narration.*$", "", head.split("\n")[0].lstrip("# "), flags=re.I)
         v = [f"v4-audio-{k}" in arts, f"longform/ep/{k}/sb.json" in (films or ()) or f"longform/ep/{k}/sb.json" in ready_sb, f"picture-{k}" in arts, f"film-{k}" in arts,
-             bool(c & film), verdict(k, "short"), bool(c & live), verdict(k, "reel"), bool({x + "_60s" for x in c} & live)]
+             bool(c & film), verdict(k, "short") or reviewed.get(f"{k}_short", (0, ""))[1] == "GREEN", bool(c & live), verdict(k, "reel") or reviewed.get(f"{k}_reel", (0, ""))[1] == "GREEN", bool({x + "_60s" for x in c} & live)]
         v[3] = v[3] or v[4]; v[2] = v[2] or v[3]; v[0] = v[0] or v[2];   # files expire after 30 days, later steps prove earlier ones
         v[5] = v[5] or v[6]; v[7] = v[7] or v[8]
         topic.append({"Kind": "TOPIC", "Key": k, "Label": name, "Group": who.group(1) if who else ("Mark" if k.startswith(("a2_", "mas92")) else ""),
@@ -402,8 +444,8 @@ def main(out_dir):
     gauge("finished", "Finished and reviewed", "films", n["finished"], TF, "Films with sound and captions that have been through both reviews, including any sent back for correction.")
     gauge("film_ok", "Films passed review", "films", sum(bool(codes(k) & (green | film)) for k in long_keys), TF, "Films published or released for publishing: checks without AI, listening check and Gemini review passed, with no serious remark and every medium remark checked.")
     gauge("film_live", "Films published", "films", n["film_live"], TF, "New films in the website's video storage.")
-    passed = {t["Key"]: {"short": t["F"], "reel": t["H"]} for t in topic}   # clips made by shorts_make.yml leave no caption file on the branch: a later step proves this one
-    made = {kind: sum(f"kit/srt/{k}_{kind}.srt" in (shorts or ()) or bool(passed[k][kind]) for k in keys) for kind in ("short", "reel")}
+    passed = {t["Key"]: {"short": t["F"], "reel": t["H"]} for t in topic}   # clips made by shorts_make.yml leave no caption file on the branch: the result of the job or a later step proves this one
+    made = {kind: sum(f"kit/srt/{k}_{kind}.srt" in (shorts or ()) or f"{k}_{kind}" in reviewed or bool(passed[k][kind]) for k in keys) for kind in ("short", "reel")}
     gauge("short_made", "Shorts assembled", "shorts", made["short"], TC, "Shorts drawn and put together with sound and captions.")
     gauge("reel_made", "Reels assembled", "shorts", made["reel"], TC, "Reels drawn and put together with sound and captions.")
     boards = sum(f"kit/boards/{k}_{kind}.json" in (shorts or ()) or f"kit/boards/{k}_{kind}.json" in ready_sb for k in [*keys, *early] for kind in ("short", "reel"))
@@ -416,14 +458,16 @@ def main(out_dir):
     gauge("extra_live", "Extra reels and shorts", "shorts", len(xlive), len(extras), f"Migration Traps reels and Ada's strategy reels and shorts, without a long film, on the website. {sum(extra_name(k) in live for k in extras) - len(xlive)} more are ready and appear on their planned day.")
     # Two more reels for every published topic outside the AI series (Flavio, 24 December 10:18, task 50): branch reels-x3,
     # results on reels-x3-out. The page of a clip, in its details, says whether its topic belongs to the AI series.
-    x3 = branch("reels-x3-out", needed=False)
+    x3, x3_live = branch("reels-x3-out", needed=False), {}
     if x3 is not None:
         outside = [t["Key"] for t in topic if t["I"] and not any(re.search(plan["pattern"], p) or p in plan["slugs"] for c in codes(t["Key"])
                    for p in [str(det.get(c + "_60s", {}).get("page", "")).rstrip("/").rsplit("/", 1)[-1]] if plan)]
         x3_ok = 0
         for t in show_many("reels-x3-out", [p for p in x3 if re.fullmatch(r"\w+_reel[23]\.review\.json", p)]).values():
             x3_ok += json.loads(t).get("verdict") == "GREEN"
-        gauge("x3_ok", "Two more reels per topic: passed review", "shorts", x3_ok, 2 * len(outside), "Second and third reels with a GREEN result from the AI review, out of two for every published topic outside the AI series. None of them is on the website yet; the total grows with each new topic.")
+        gauge("x3_ok", "Two more reels per topic: passed review", "shorts", x3_ok, 2 * len(outside), "Second and third reels with a GREEN result from the AI review, out of two for every published topic outside the AI series. The total grows with each new topic.")
+        x3_live = {f"{c}_R{i}_60s": (t["Label"], i) for t in topic for c in codes(t["Key"]) for i in (2, 3) if f"{c}_R{i}_60s" in live and day_of.get(f"{c}_R{i}_60s", "") <= now[:10]}
+        gauge("x3_live", "Two more reels per topic: published", "shorts", len(x3_live), 2 * len(outside), "Second and third reels in the website's video storage, out of two for every published topic outside the AI series.")
     # New series "AI at Work" and "People First in IT" (23 December 2026): lists and totals are in status/board_targets.json.
     if plan:
         pages = None if art is None else len(ai_pages)
@@ -482,6 +526,7 @@ def main(out_dir):
     fails = [{"Kind": "FAIL", "Label": r["name"], "Group": r["head_branch"], "Note": r["updated_at"], "Link": r["html_url"]} for r in sorted(failed, key=lambda r: r["updated_at"], reverse=True)]
     names = {x + s: t["Label"] for t in topic for x in codes(t["Key"]) for s in ("", "_60s")}
     names |= {extra_name(k): show(b, f"episodes/{k}/v4/narration.md").split("\n")[0].lstrip("# ").strip() for k, b in extras.items() if k in xlive}
+    names |= {x: f"{t}, reel {i}" for x, (t, i) in x3_live.items()}
     names |= {n: det.get(n, {}).get("title", n).split(" | ")[0] for n in ai_live | more_live}
     holds = [{"Kind": "HOLD", "Key": k, "Label": names.get(k, k), "Group": h.get("reason", ""), "State": h.get("scope", "film"), "Note": h.get("since", "")} for k, h in sorted((held or {}).items())]
     clips = None if held is None else sum(h.get("scope") == "clips" for h in held.values())   # corrected film live, reel and short still hidden
@@ -504,6 +549,7 @@ def main(out_dir):
         pages = [{"Kind": "PAGES", "Key": l, "Note": " ".join(sorted(art[l]))} for l in LANGS] + [{"Kind": "PAGES", "Key": "ai_reels", "Note": " ".join(sorted(_scan["seen"] or ()))}] if art else []
         for part in (rows, topic, jobs, fails, holds, events, hist, pages):
             w.writerows(part)
+        w.writerows({"Kind": "CLIP", "Key": v[0], "Label": x, "State": v[1]} for x, v in sorted(reviewed.items()))
         w.writerows({"Kind": "FILM", "Key": v[0], "Label": x, "State": v[1]} for x, v in sorted(verdicts.items()))
     print(now, {r["Key"]: f"{r['Done']}/{r['Total']}" for r in rows}, "| jobs", len(jobs), "| failed", len(fails), "| events", len(events), "|", meta["Note"] or "all sources read")
 
