@@ -1,0 +1,81 @@
+name: AI series reels, draw and review (nothing published)
+# Lists the reels in xkit/make.json, for example ["A01_1 A01_2", "A01_3"], and does everything in the job:
+# free photos (never stored here), licensed music (opened only in the job), drawing, sound, captions, checks, Gemini review.
+on:
+  push:
+    branches: [ai-series-reels]
+    paths: ["xkit/make.json"]
+permissions: { contents: write, actions: read }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { names: "${{ steps.l.outputs.names }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: l
+        run: echo "names=$(jq -c . xkit/make.json)" >> "$GITHUB_OUTPUT"
+  make:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, max-parallel: 10, matrix: { names: "${{ fromJSON(needs.list.outputs.names) }}" } }
+    env: { NAMES: "${{ matrix.names }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: s }
+      - uses: actions/checkout@v4
+        with: { ref: shorts-render, path: src, sparse-checkout: "kit/r\nkit/base.js" }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, sparse-checkout: vault }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-v1, path: tl, sparse-checkout: i18n/film }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null
+          pip install -q numpy scipy soundfile opencv-python-headless cryptography requests playwright==1.63.0 imageio-ffmpeg==0.6.0
+          git clone -q --depth 1 https://github.com/wyzowl/sfx-kit sfx
+          K=src/kit; mkdir -p src/open/sound_effects src/m $K/{work,out,reviews,rev,timed,seg,boards,words,audio,scripts} /tmp/out
+          cp s/xkit/*.py $K/; cp s/xkit/kit.js $K/; cp s/xkit/kit.js s/xkit/icons.json $K/r/; rm -rf $K/r/timed; ln -s ../timed $K/r/timed
+          cp s/boards_extra/*.json $K/boards/; cp s/words_extra/*.json $K/words/; cp s/scripts_extra/*.json $K/scripts/
+          for k in $NAMES; do
+            mkdir -p src/f/episodes/$k/v4/ssml src/a4/$k; cp s/ssml/$k.ssml src/f/episodes/$k/v4/ssml/${k}_part1.ssml; cp s/audio/$k.mp3 src/a4/$k/${k}_part1.mp3; ln -sfn ../../a4/$k $K/audio/$k
+          done
+          find sfx/sounds -name '*.wav' -exec cp {} src/open/sound_effects/ \;
+          python3 -c "import json;s=json.load(open('sfx/sounds.json'));json.dump([dict(id=x['id'],sync=x['sync']) for x in s['sounds']],open('src/open/sound_effects/sync_points.json','w'))"
+      - name: Licensed music, for this job only
+        env: { VAULT_SEED: "${{ secrets.AZURE_SPEECH_KEY }}" }
+        run: |
+          python3 tl/i18n/film/vault.py open res/vault/pack.enc /tmp/pack.tar; mkdir /tmp/p; tar xf /tmp/pack.tar -C /tmp/p; mv "$(find /tmp/p -name music2.mp3)" src/m/audiodollar.mp3; rm -rf /tmp/p /tmp/pack.tar
+      - name: Reels
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", PIXABAY_API_KEY: "${{ secrets.PIXABAY_API_KEY }}", GEMINI_MODEL: "gemini-flash-latest,gemini-3-flash-preview,gemini-3.1-flash-lite-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-flash-lite-latest" }
+        run: |
+          S=$PWD/s; cd src/kit; bad=0
+          for k in $NAMES; do
+            n=${k}_reel; echo "== $n"
+            python3 -u stock.py $S/stock/candidates.json $n || { bad=1; continue; }
+            python3 -u kit.py check $n | tee /tmp/out/$n.check.txt
+            python3 -u render.py $n public && python3 -u assemble.py $n | tee /tmp/out/$n.txt || { bad=1; continue; }
+            cp out/$n.srt timed/$n.json /tmp/out/; cp out/$n.mp4 /tmp/out/ || { bad=1; continue; }
+            ffmpeg -v error -y -i out/$n.mp4 -vf "fps=1/2.5,scale=270:-2,tile=8x3" -frames:v 1 -q:v 4 /tmp/out/$n.jpg
+            python3 -u review.py $n || echo "$n: no review"; cp reviews/$n.json /tmp/out/$n.review.json 2>/dev/null || true
+          done; exit $bad
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "ai-reels-${{ strategy.job-index }}", path: /tmp/out, retention-days: 30, compression-level: 0 }
+  results:
+    needs: make
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/all, merge-multiple: true }
+      - run: |
+          mkdir -p reviews_extra; cp /tmp/all/*.review.json /tmp/all/*.credits.json reviews_extra/ 2>/dev/null || true
+          for f in /tmp/all/*_reel.txt; do n=$(basename $f .txt); { cat $f; cat /tmp/all/$n.check.txt; echo "run $GITHUB_RUN_ID"; } > reviews_extra/$n.checks.txt; done
+          mkdir -p /tmp/sheets; cp /tmp/all/*_reel.jpg /tmp/sheets/; tar cf /tmp/sheets.tar -C /tmp sheets
+          openssl cms -encrypt -binary -aes-256-cbc -outform DER -in /tmp/sheets.tar -out reviews_extra/pictures.enc stock/preview_cert.pem
+          git config user.name "Flavio Negri"; git config user.email "info@scaitechs.com"; git add reviews_extra; git diff --cached --quiet && exit 0
+          git commit -qm "Checks and reviews of the drawn AI series reels"
+          for i in 1 2 3 4; do git pull -q --rebase origin ai-series-reels && git push -q origin HEAD:ai-series-reels && break; sleep 5; done
