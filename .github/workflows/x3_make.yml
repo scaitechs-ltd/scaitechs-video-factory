@@ -60,11 +60,12 @@ jobs:
           cd src/kit; mkdir -p /tmp/out /tmp/small; bad=0
           for n in $NAMES; do
             k=${n%_*}; echo "== $n"; mkdir -p ../f/episodes/$k/v4; cp articles/$k.md ../f/episodes/$k/v4/article.md || { bad=1; continue; }
-            if [ ! -d ../a4/$k ]; then
-              mkdir -p ../a4 audio /tmp/a/$k; r=$(python3 -c "import json;print(json.load(open('voice_runs.json')).get('$k',''))")
-              if [ -n "$r" ]; then gh run download $r -R $GITHUB_REPOSITORY -n v4-audio-$k -D /tmp/a/$k; else
-                i=$(python3 -c "import json;print(json.load(open('audio_version.json'))['$k'])"); gh api repos/$GITHUB_REPOSITORY/actions/artifacts/$i/zip > /tmp/$k.zip && unzip -qo /tmp/$k.zip -d /tmp/a/$k; fi; mkdir -p ../a4/$k; find /tmp/a/$k -name '*.mp3' -exec cp {} ../a4/$k/ \;; cp patch/${k}_part*.mp3 ../a4/$k/ 2>/dev/null || true; ln -sfn ../../a4/$k audio/$k
-              [ -n "$r" ] && rm -f words/$k.json; [ -f words/$k.json ] || python3 -u align.py $k; [ -f words/$k.json ] || { bad=1; continue; }
+            if [ ! -f /tmp/got_$k ]; then   # always the full recording: the branch keeps shortened voice files for some topics
+              touch /tmp/got_$k; mkdir -p ../a4/$k audio /tmp/a/$k; find ../a4/$k -name '*.mp3' ! -name '*part9?.mp3' -delete
+              i=$(python3 -c "import json;print(json.load(open('audio_version.json')).get('$k',''))"); r=$(python3 -c "import json;print(json.load(open('voice_runs.json')).get('$k',''))")
+              if [ -n "$i" ]; then gh api repos/$GITHUB_REPOSITORY/actions/artifacts/$i/zip > /tmp/$k.zip && unzip -qo /tmp/$k.zip -d /tmp/a/$k; else gh run download $r -R $GITHUB_REPOSITORY -n v4-audio-$k -D /tmp/a/$k; rm -f words/$k.json; fi
+              find /tmp/a/$k -name '*.mp3' -exec cp {} ../a4/$k/ \;; cp patch/${k}_part*.mp3 ../a4/$k/ 2>/dev/null || true; rm -rf audio/$k; ln -s ../../a4/$k audio/$k; ls ../a4/$k | wc -l
+              [ -f words/$k.json ] || python3 -u align.py $k; [ -f words/$k.json ] || { bad=1; continue; }
             fi
             python3 -u kit.py check $n | tee /tmp/small/$n.check.txt
             python3 -u render.py $n public && python3 -u assemble.py $n | tee /tmp/small/$n.txt || { bad=1; continue; }
