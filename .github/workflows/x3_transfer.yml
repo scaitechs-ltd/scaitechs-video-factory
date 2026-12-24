@@ -1,0 +1,21 @@
+name: Reels times three, finished clips to the transfer branch (nothing published)
+# kit/x3_transfer.json: [{"name":"nw_20_reel2","as":"NW_20_R2_60s_v4.0_Reel_v3.0_916","run":"123","artifact":"x3-0"}]. Only clips with both reviews passed are listed there.
+on:
+  push:
+    branches: [reels-x3]
+    paths: ["kit/x3_transfer.json"]
+permissions: { contents: write, actions: read }
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: kit/x3_transfer.json, sparse-checkout-cone-mode: false }
+      - run: |
+          mkdir -p /tmp/a /tmp/t; jq -r '.[]|[.run,.artifact]|@tsv' kit/x3_transfer.json | sort -u | while read r a; do gh run download $r -R $GITHUB_REPOSITORY -n $a -D /tmp/a/$r-$a; done
+          jq -r '.[]|[.name,.as,.run,.artifact]|@tsv' kit/x3_transfer.json | while read n t r a; do cp /tmp/a/$r-$a/$n.mp4 /tmp/t/$t.mp4 || exit 1; cp /tmp/a/$r-$a/$n.srt /tmp/t/${t%_916}.srt || exit 1; done
+          cd /tmp/t; ls -la; [ "$(ls *_916.mp4 | wc -l)" = "$(jq length $GITHUB_WORKSPACE/kit/x3_transfer.json)" ]
+          git init -q -b shorts-transfer; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"; git add -A; git commit -qm "Transfer: $(ls *_916.mp4 | wc -l) clips"
+          git push -qf https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY shorts-transfer
