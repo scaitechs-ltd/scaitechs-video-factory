@@ -25,8 +25,8 @@ def find(w,x=None):
     c=[i for i in range(len(W)-1) if (lambda q:q[:1]==['im'] and q[2:]==['an','ai','generated','presenter'])(sum([nz(x[0]) for x in W[i:i+5]],[]))]
     if len(c)!=1: raise Unsafe(f'the sentence was found {len(c)} times')
     i=c[0]
-    if i and W[i-1][2]<2 or W[i+4][2]!=2: raise Unsafe('the sentence is part of a longer sentence')
-    return i,i+5
+    if i and W[i-1][2]<2: raise Unsafe('the sentence is part of a longer sentence')
+    return i,next(n for n in range(i+5,min(len(W),i+40)) if W[n-1][2]==2)   # with everything that the presenter adds up to the full stop
 def plan(w,S,d,x_=None):
     i,j=find(w,x_); W=w['words']; t0,t1=W[i][1],W[j][1]; A,B=frame(round(t0-.32,2)),frame(round(t1-.32,2))
     p=next(q for q,x in enumerate(w['parts']) if x[1]<=t0<x[1]+x[2]); f,s0,D=w['parts'][p]
