@@ -188,11 +188,13 @@ def captions_for(name, folder, dest):
 
 
 # ---------------- YouTube calls ----------------
-def upload_video(tok, path, title, desc, tags, privacy, lang="en-GB"):
+def upload_video(tok, path, title, desc, tags, privacy, lang="en-GB", ai_label=False):
     size = os.path.getsize(path)
     body = {"snippet": {"title": title[:100], "description": desc[:5000], "tags": tags, "categoryId": "28",
                         "defaultLanguage": lang, "defaultAudioLanguage": lang},
-            "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False, "embeddable": True}}
+            "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False, "embeddable": True,
+                       # 24 Dec 2026: label sent with the upload, so no video is ever public without it
+                       **({"containsSyntheticMedia": True} if ai_label else {})}}
     r = check(requests.post(f"{YT_UP}/videos", params={"uploadType": "resumable", "part": "snippet,status"},
                             json=body, timeout=60, headers={
                                 "Authorization": f"Bearer {tok}", "X-Upload-Content-Type": "video/mp4",
