@@ -1,0 +1,22 @@
+name: AI series reels, find free photos and clips (nothing published)
+on:
+  push:
+    branches: [ai-series-reels]
+    paths: ["stock/requests.json"]
+permissions: { contents: write }
+concurrency: { group: ai-series-stock }
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow
+      - env: { PIXABAY_API_KEY: "${{ secrets.PIXABAY_API_KEY }}" }
+        run: python3 -u stock/find.py
+      - run: |
+          tar cf /tmp/sheets.tar -C /tmp sheets
+          openssl cms -encrypt -binary -aes-256-cbc -outform DER -in /tmp/sheets.tar -out stock/previews.enc stock/preview_cert.pem
+          git config user.name "Flavio Negri"; git config user.email "info@scaitechs.com"
+          git add stock/candidates.json stock/previews.enc; git commit -qm "Free photo candidates for the AI series reels (previews encrypted)"
+          git pull -q --rebase origin ai-series-reels; git push -q origin HEAD:ai-series-reels
