@@ -1,0 +1,147 @@
+p1s1	On a Sunday, an administrator fixes a fault in production.
+p1s2	One line.
+p1s3	Urgent jobs go to the right supervisor again.
+p1s4	Well done.
+p1s5	Three weeks later the fault is back.
+p1s6	And the thing that brought it back was the new release.
+p1s7	I'm Ada, an AI-generated presenter.
+p1s8	This is general information, not advice, and the sources are in the article.
+p1s9	The story is invented.
+p1s10	The mechanism isn't.
+p1s11	Maximo keeps its automation scripts in the database, and there the last person to save wins.
+p1s12	So let's give your scripts a memory.
+p1s13	You'll see how to keep the master copy in Git, how to test a rule in seconds without a Maximo server, and how to find every script that somebody quietly changed in production.
+p2s1	An automation script is a small piece of your own logic.
+p2s2	It's written in JavaScript, or in Python syntax, in a variety called Jython.
+p2s3	Maximo stores it, and runs it.
+p2s4	An administrator can open one in a browser, change a line, and save.
+p2s5	It's live, often within seconds.
+p2s6	In development, that's a joy.
+p2s7	In production, it's a rumour.
+p2s8	Nobody reviewed it.
+p2s9	Nobody can see what was there before.
+p2s10	And next month, the tested version arrives and writes over it.
+p2s11	Git is a tool that keeps every version of a file, with the author and the reason.
+p2s12	So we move the truth, not the scripts.
+p2s13	Maximo still stores and runs them.
+p2s14	But the master copy lives in Git.
+p2s15	Now a change has a reviewer.
+p2s16	A question like "who did this?" has an answer.
+p2s17	And going back means releasing the last good version, instead of asking around for what people remember.
+p2s18	This is for Maximo seven point six point one, and Manage nine.
+p3s1	Start simply.
+p3s2	One script is one file, and the file has the script's name.
+p3s3	Next to it, keep its launch point.
+p3s4	That's the part that says when the script runs: on which object, on which event, under which condition.
+p3s5	A script without its launch point is half a change.
+p3s6	It's a light bulb with no switch.
+p3s7	Don't assume that the two always travel together.
+p3s8	IBM has a support page about script variables and launch points that Migration Manager didn't carry.
+p3s9	Then two more folders.
+p3s10	One for tests.
+p3s11	One for release notes, that say what went out and why.
+p3s12	To fill them the first time, export the scripts with a read-only account.
+p3s13	The queries are in the article.
+p3s14	Check the column names on your release.
+p3s15	And before your very first commit, stop.
+p3s16	Look for passwords.
+p3s17	Old scripts sometimes hold a password, a key, or a server address.
+p3s18	Git remembers everything, and that's its whole charm.
+p3s19	So if you delete the line tomorrow, the secret is still there in the history.
+p3s20	Move the secrets to a protected place, change them, and only then commit.
+p4s1	Now, testing.
+p4s2	Most scripts are hard to test because two things are tangled together.
+p4s3	The rule itself, and the calls that read and write Maximo fields.
+p4s4	Separate them.
+p4s5	Put the rule in a function that has never heard of Maximo.
+p4s6	Numbers go in, a number comes out.
+p4s7	Then keep the Maximo part as thin as you can.
+p4s8	It reads the fields, calls the rule, and writes the result.
+p4s9	Let's take a tiny example, with invented fields.
+p4s10	A work order has ninety planned minutes and four people.
+p4s11	How many minutes is that for each person?
+p4s12	Twenty-two and a half.
+p4s13	You can check that on your laptop, with no server, no login and no data.
+p4s14	If there are no people, the rule gives back nothing, and it doesn't fall over.
+p4s15	Then you can hand the script a pretend work order, a small fake record that holds two numbers, and see if the right field gets filled.
+p4s16	But here's the trap, and I'm fond of it, because it's so quiet.
+p4s17	Your laptop probably runs Python three.
+p4s18	Ninety divided by four gives twenty-two and a half.
+p4s19	The test is green.
+p4s20	Jython follows Python two.
+p4s21	There, when you divide one whole number by another, the answer is rounded down.
+p4s22	Ninety divided by four is twenty-two.
+p4s23	Same line of code.
+p4s24	No error message.
+p4s25	Half a minute has gone, and your test says everything is fine.
+p4s26	The repair is one word, which tells the script to treat the number as a decimal.
+p4s27	And the lesson is bigger than the repair.
+p4s28	Test in the language that Maximo runs.
+p4s29	Jython is free, and it only needs Java.
+p4s30	Let it run your tests by itself, whenever somebody proposes a change.
+p4s31	We ran the example in Python three, but not in Jython, and not on a Maximo server.
+p4s32	So treat it as an illustration.
+p4s33	We assume Jython two point seven.
+p4s34	Confirm the exact version in your release with IBM, and also which engine runs your JavaScript there.
+p4s35	[challenger] If the tests are green, why test in Maximo at all?
+p4s36	Because a fake record only knows what you taught it.
+p4s37	It doesn't know about security, or field validation, or the other script on the same object.
+p4s38	So keep one short test in a real environment, for every script.
+p5s1	How does a change get to production?
+p5s2	As a set, not as a single script that somebody carries across.
+p5s3	You change it on a branch, which is a safe side road.
+p5s4	The tests run.
+p5s5	A second person reads it.
+p5s6	You put a tag on the release, which is simply a name for that exact set of files.
+p5s7	You load the same tag into test, and then into production.
+p5s8	There are three common ways to load it.
+p5s9	A Migration Manager package, and then you check that the launch points arrived.
+p5s10	Database configuration scripts, in Manage.
+p5s11	There, IBM warns that a second run applies them again.
+p5s12	Or an extension for the editor V S Code, which is quick and pleasant in development.
+p5s13	Keep that one away from production.
+p5s14	And whichever you use, take away the right to edit scripts in production from almost everyone.
+p5s15	[challenger] And when it breaks on a Sunday night?
+p5s16	Then a named person fixes it, in production, on Sunday night.
+p5s17	And commits it to Git on the same day.
+p5s18	The emergency is allowed.
+p5s19	The secret isn't.
+p6s1	The last step is the one that people forget.
+p6s2	Compare production with Git.
+p6s3	Every week.
+p6s4	An invented team put eighty-four scripts in Git, and thought the job was done.
+p6s5	Then it exported the scripts from production and counted eighty-seven.
+p6s6	Eighty were the same in both.
+p6s7	Four were different.
+p6s8	Three existed only in Maximo.
+p6s9	So somebody had to look at seven scripts.
+p6s10	Of the four that differed, three held good fixes that nobody had written down.
+p6s11	Those went into Git.
+p6s12	One was taken back.
+p6s13	Of the three strangers, one was real and joined the others.
+p6s14	Two were old tests, and they were switched off.
+p6s15	It took one afternoon.
+p6s16	Without it, the next release would have wiped out three good corrections.
+p6s17	Just like our Sunday.
+p6s18	There's a small free program with the article that does the comparison.
+p6s19	It reads a folder and an export, and it changes nothing.
+p6s20	It ignores spaces at the end of lines, because those often change on the way to the database.
+p6s21	When it finds a difference, it can set off an alarm.
+p6s22	It looks at the code only, so export the launch points again, and compare those in Git.
+p7s1	Tomorrow morning, don't begin with a grand plan.
+p7s2	Begin with an export.
+p7s3	Take all your own scripts and launch points.
+p7s4	Search them for passwords and addresses, and move those secrets out first.
+p7s5	Then commit the scripts as they are, ugly ones included.
+p7s6	History starts today.
+p7s7	Then pick the script that breaks most often.
+p7s8	Split out its rule, and write two tests: the normal case, and the empty value.
+p7s9	Run the comparison, and give every difference an owner.
+p7s10	And then, only then, close the right to edit in production.
+p7s11	If you lock that door first, you lock the surprises in with you.
+p7s12	Don't wait until every script has a test.
+p7s13	A complete history with few tests already beats good tests for half of your scripts.
+p7s14	The folder structure, the example with its test, and the comparison program are with the article on the SCAITECHS website.
+p7s15	Thanks for watching.
+p7s16	The stories and figures were invented, and the sources were checked in December 2026.
+p7s17	Test every script on your own release before you trust it.

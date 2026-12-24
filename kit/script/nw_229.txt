@@ -1,0 +1,147 @@
+p1s1	At month-end, somebody fixed production by hand.
+p1s2	On Monday, a well-behaved robot broke it again.
+p1s3	The robot was right.
+p1s4	I'm Mark, an AI-generated presenter.
+p1s5	This is general information, not advice, and the sources are in the article.
+p1s6	Today: keeping the platform settings of Maximo Application Suite in files, with a record of every change.
+p1s7	You'll get three steps, a sensible place to stop, and the one kind of change that going back in Git cannot undo.
+p2s1	Maximo Application Suite nine runs on OpenShift, and many settings describe it.
+p2s2	Versions, number of copies, memory, certificates, storage.
+p2s3	Anyone with the right access can change one in a browser, in ten seconds.
+p2s4	It works, and nobody writes it down.
+p2s5	Six months later, test and production behave differently.
+p2s6	The person who knew why has left.
+p2s7	That slow, silent difference is called drift.
+p2s8	The cure is an old idea.
+p2s9	Write the state you want in text files.
+p2s10	Keep the files in Git, which is a store that remembers every version.
+p2s11	Then let a tool apply them.
+p2s12	People call it infrastructure as code.
+p2s13	The gain isn't speed.
+p2s14	Clicking is faster.
+p2s15	The gain is a record.
+p2s16	Every change has an author, a date, a reason, and a second person who agreed.
+p3s1	IBM publishes three open projects for the suite, and they do different jobs.
+p3s2	The first is the command-line tool.
+p3s3	It installs, updates and upgrades.
+p3s4	IBM calls it the right answer for ninety-five per cent of users.
+p3s5	The second is the Ansible collection.
+p3s6	IBM calls that one a toolbox: roles you can combine in your own automation.
+p3s7	Its sample playbooks carry a notice.
+p3s8	They're a starting point, not intended for production as they are.
+p3s9	The third is GitOps.
+p3s10	Here a program inside the cluster, usually Argo CD, reads the wanted state from Git.
+p3s11	It compares it with reality all the time, and it can correct the difference without a person.
+p3s12	It suits a platform team with many clusters.
+p3s13	It also brings more parts to run, and to understand at night.
+p3s14	As of December 2026, IBM's published commands expect a secrets store from Amazon, AWS Secrets Manager.
+p3s15	And IBM keeps a page of known limitations.
+p3s16	Read that page first.
+p3s17	Then ask IBM, in writing, how it supports this project for a customer who runs the suite alone.
+p3s18	[challenger] So are we behind if we don't do GitOps?
+p3s19	No.
+p3s20	You can have most of the benefit without it.
+p3s21	Use the command-line tool for the work, and Git for the record.
+p3s22	That's a good first year.
+p4s1	Climb in three steps.
+p4s2	Step one, record what you have.
+p4s3	This changes nothing in the cluster.
+p4s4	You export the settings of the Manage workspace, and the version of IBM's catalog, into files.
+p4s5	The commands are in the article, and they only read.
+p4s6	Before the first commit, open the files.
+p4s7	Take out passwords, tokens and any web address with a key inside it.
+p4s8	Git has an excellent memory, and that includes your mistakes.
+p4s9	Then run the same export every week.
+p4s10	If something is different, and nobody announced it, that's drift.
+p4s11	And you know the week when it began.
+p4s12	Step two, let a pipeline make the change.
+p4s13	A pipeline is an automated job that runs after somebody approves it.
+p4s14	Each environment gets one small file, with its catalog version.
+p4s15	The catalog is IBM's dated list of tested versions.
+p4s16	So one line answers the question: which version are we on, and since when?
+p4s17	Two cautions.
+p4s18	The update command changes the whole cluster, with every suite instance in it, so test and production need two clusters.
+p4s19	And the same command updates some dependencies too, so read IBM's update guide before the first run.
+p4s20	Test runs with the new line first.
+p4s21	Only then does production get the same line.
+p4s22	Step three is GitOps, when you have many clusters.
+p4s23	With two, a pipeline is enough for most teams.
+p4s24	With ten, a program that compares them all every few minutes begins to pay for itself.
+p5s1	Now the most expensive misunderstanding.
+p5s2	In normal software, something breaks, you go back one version, and you release again.
+p5s3	A platform with a database doesn't work like that.
+p5s4	Did you change the number of copies, or the memory?
+p5s5	Going back works.
+p5s6	The old value is applied, and you're done.
+p5s7	Did you move to a newer catalog?
+p5s8	IBM does not support going back to an older one.
+p5s9	You go forward, to a newer one.
+p5s10	Did an upgrade change the database?
+p5s11	Git can restore your file.
+p5s12	It can't restore your data.
+p5s13	For that, you need a backup that you've actually restored at least once.
+p5s14	And a password in a commit?
+p5s15	Remove the line, and the history still has it.
+p5s16	Change the password.
+p5s17	[challenger] Then what's the point of having the history?
+p5s18	It tells you what changed, when, and who agreed.
+p5s19	That's how you find a problem quickly.
+p5s20	It was never a promise to reverse it.
+p5s21	So the protection comes earlier: test before production, and keep that tested backup.
+p6s1	Back to our robot.
+p6s2	This case is invented, but the mechanism is real.
+p6s3	At month-end the screens are slow.
+p6s4	An administrator opens the console, and raises the user interface pods from two to four.
+p6s5	The screens recover.
+p6s6	A small hero, and home in time for dinner.
+p6s7	On Monday at ten, the screens are slow again.
+p6s8	Only two pods are running.
+p6s9	What happened?
+p6s10	The weekly pipeline had applied the file in Git, and the file still said two.
+p6s11	The automation did its job.
+p6s12	The console change had never been recorded.
+p6s13	The repair took a ten-minute review.
+p6s14	The change to four went into Git, and the next run kept four pods.
+p6s15	The cost review also had its answer: who asked for two more, when, and why.
+p6s16	So give every setting one master.
+p6s17	If people and automation both write the same setting, they undo each other's work, and both believe they're right.
+p6s18	Make the console a place for reading.
+p6s19	Keep one emergency account for editing, with an alarm when somebody uses it.
+p6s20	Put in Git only what you decide.
+p6s21	The operators, which are the programs that run each product, create many objects by themselves.
+p6s22	Leave those alone.
+p6s23	Keep secrets outside.
+p6s24	Git holds the name of the secret.
+p6s25	A vault holds the value.
+p6s26	And if you use Argo CD, start with comparison only.
+p6s27	It can correct drift by itself, and delete what's no longer in Git.
+p6s28	Switch correction on later, one part at a time.
+p6s29	One boundary.
+p6s30	Maximo's own configuration isn't here.
+p6s31	Fields, screens and workflows live in the Manage database, and they travel with Migration Manager.
+p7s1	What does a first comparison look like?
+p7s2	Here's an invented one.
+p7s3	A team compares forty settings between test and production.
+p7s4	Thirty-four are the same.
+p7s5	Four are different on purpose, such as the number of copies.
+p7s6	Two are different, and nobody knows why.
+p7s7	The first is a memory limit that somebody raised in production, during a bad week.
+p7s8	The second is worse.
+p7s9	Test has an old archive of custom code.
+p7s10	For a month, people have been testing code that wasn't the code in production.
+p7s11	The four planned differences get a comment.
+p7s12	The two surprises get an owner.
+p7s13	That's a good afternoon's work, and nothing in the cluster has changed.
+p8s1	Tomorrow morning, export the workspace and the catalog of each environment.
+p8s2	Read-only.
+p8s3	Remove the secrets, and make the first commit.
+p8s4	Then compare test with production, and explain every difference.
+p8s5	Send the comparison to one named person, every week.
+p8s6	Do only that for a month.
+p8s7	If it comes back empty four times in a row, your record is true.
+p8s8	Then think about automation.
+p8s9	Automation on top of a false record only makes mistakes faster.
+p8s10	The commands, and the table of what you can and can't take back, are in the article on the Sky Tecks website.
+p8s11	Thanks for watching.
+p8s12	If you change production by hand tonight, tell the file.
+p8s13	The robot reads it on Monday.

@@ -1,0 +1,143 @@
+p1s1	One error repeats a hundred and eighty times.
+p1s2	Another appears only three times.
+p1s3	The three are the reason nobody can work.
+p1s4	I'm Ada, an AI-generated presenter.
+p1s5	This is general information, not advice, and the sources are in the article.
+p1s6	Today: how to read the logs of Maximo Manage on OpenShift.
+p1s7	You'll get five steps that cut forty-eight thousand lines down to one, and four traps in the log command that hide the answer without telling you.
+p2s1	Users can't save work orders.
+p2s2	You open the log, and the same message fills the screen.
+p2s3	"Work order was not saved."
+p2s4	It's true, and it's useless.
+p2s5	It repeats what the users just told you on the phone.
+p2s6	The useful line is higher up.
+p2s7	It appeared once, or a few times, some seconds earlier.
+p2s8	Perhaps it came from another part of the system.
+p2s9	Everything after it is an echo.
+p2s10	First, open the right log.
+p2s11	In Maximo seven point six, there was a file on a server.
+p2s12	In Manage, the work is divided between pods.
+p2s13	A pod is a small running unit on OpenShift, and each one keeps its own log.
+p2s14	So start with the kind of problem.
+p2s15	A screen, a save or a sign-in: look at the user interface pods, or, in some set-ups, the one called "all".
+p2s16	Planned work, escalations and scheduled jobs: the cron pods.
+p2s17	Messages to other systems: the integration pods, and cron as well, if a job sends the queue.
+p2s18	An update or a new field: the pod called max inst.
+p2s19	If two user interface pods are running, save both logs.
+p2s20	The user's session was on one of them, and you don't know which.
+p3s1	Now the four traps.
+p3s2	Trap one, the clock.
+p3s3	The log command can add a time to every line.
+p3s4	On OpenShift that's normally UTC, with a letter Z at the end.
+p3s5	On a summer morning in London, twelve minutes past nine on the user's watch is twelve minutes past eight in the log.
+p3s6	Maximo's own time, inside the message, can follow yet another time zone.
+p3s7	Note both when you start.
+p3s8	Otherwise you'll read a very calm hour, very carefully.
+p3s9	Trap two, the ten lines.
+p3s10	Ask for one pod by its name, and you see the whole current file.
+p3s11	Ask for several pods by label, and you get the last ten lines of each.
+p3s12	No warning.
+p3s13	The article shows the option that asks for everything.
+p3s14	Trap three, the restart.
+p3s15	When a container stops and starts again, you're reading the new one.
+p3s16	It knows nothing about the crash.
+p3s17	Ask for the previous one.
+p3s18	You can go back only one.
+p3s19	Trap four, the size.
+p3s20	The computer that runs the pod keeps a limited number of log files, and the command reads only the newest.
+p3s21	When the pod is deleted, its files go too.
+p3s22	For older lines, you need a central log store.
+p3s23	[challenger] So if there's no error in the log, there was no error?
+p3s24	No.
+p3s25	It means there's no error in the part you were shown.
+p3s26	Check the clock, the ten lines, the restart and the size.
+p3s27	Then you may say it.
+p3s28	And one warning.
+p3s29	A log is confidential.
+p3s30	It can hold user names, the contents of records, server names and pieces of SQL.
+p3s31	Protect the file, remove what the receiver doesn't need, and delete your copy when the case is closed.
+p4s1	You have the right log.
+p4s2	Now cut it down, in five steps.
+p4s3	Step one, ask for the minute.
+p4s4	"This morning" can be a hundred thousand lines.
+p4s5	"Twelve past nine, user Brown, work order seven thousand and one" is a search.
+p4s6	Ask for a screenshot too.
+p4s7	Maximo often shows a message code, and the same code is in the log.
+p4s8	Step two, keep ten minutes.
+p4s9	Two before the first complaint, and eight after.
+p4s10	Look for the cause before the complaint.
+p4s11	Step three, keep only the errors.
+p4s12	The article gives three patterns that find most of them: the error level, Maximo's own codes, and database codes.
+p4s13	Step four, group.
+p4s14	Two hundred lines that differ only in the record number are one error.
+p4s15	Step five, read the first group.
+p4s16	First by time.
+p4s17	Not first by size.
+p4s18	That's the step people get wrong, because the big group looks so important.
+p4s19	Under a Java error there's a long tail of lines that begin with the word "at".
+p4s20	Skip them.
+p4s21	Look for the words "Caused by".
+p4s22	If there are several, the last one in the block is the deepest.
+p4s23	It often names the real problem in plain words, such as a full disk or a wrong password.
+p4s24	If the first group also appears on quiet days, note it, and move to the next.
+p4s25	There's a small free script with the article that does steps two to five on a saved file.
+p4s26	It changes nothing, and it never connects to the cluster.
+p5s1	Let's use it.
+p5s2	The log is invented, and so are the numbers.
+p5s3	Twelve past nine, London, in summer.
+p5s4	Work orders don't save.
+p5s5	We have half an hour of log: forty-eight thousand lines.
+p5s6	We keep the ten minutes around the problem, and sixteen thousand, one hundred and forty-seven remain.
+p5s7	Of those, two hundred and fourteen are errors.
+p5s8	Grouped, they make four kinds.
+p5s9	By size, the winner is "work order was not saved", a hundred and eighty times.
+p5s10	Then outbound messages that couldn't be written, twenty-five.
+p5s11	Then scheduled jobs that ended early, six.
+p5s12	And at the bottom, one database error.
+p5s13	Three times.
+p5s14	Now sort by time.
+p5s15	The database error moves to the top.
+p5s16	It came nineteen seconds before the first failed save.
+p5s17	It's DB2 error minus nine hundred and sixty-four.
+p5s18	It means the database's transaction log is full.
+p5s19	Think of the notebook where the database writes every change before it trusts it.
+p5s20	The notebook has no empty pages, so changes fail.
+p5s21	Work orders, messages and scheduled jobs.
+p5s22	Three complaints, one full notebook.
+p5s23	In our story, three teams had already started.
+p5s24	One on the screen, one on the integration, one on the jobs.
+p5s25	Each had real errors in its own log.
+p5s26	Each was looking at its own largest one.
+p5s27	Then one person sorted by first appearance, and called the database administrator at twenty-five past nine.
+p5s28	A long load had filled the transaction log.
+p5s29	When it ended, all three problems stopped.
+p5s30	One call instead of three investigations.
+p6s1	Sometimes the noise is other people.
+p6s2	Many users write to the same log at once, so two neighbouring lines can belong to two strangers.
+p6s3	Maximo can add a correlation ID.
+p6s4	That's a label that stays the same for one request.
+p6s5	Search for the label, and you can follow one story from start to end.
+p6s6	IBM described this for version seven point five, so check that it's switched on in your release.
+p6s7	[challenger] Why not switch on debug for everything, and catch it next time?
+p6s8	Because you'd hide the answer under a million new lines, and slow the system down as well.
+p6s9	Raise the level for one logger.
+p6s10	Repeat the action once.
+p6s11	Set the level back.
+p6s12	If you open a case, IBM's command-line tool can collect the logs into one archive.
+p6s13	You can limit it to the application you need.
+p6s14	Read what's inside before you send it.
+p6s15	And tell IBM the minute, in UTC, with your first group of errors.
+p7s1	The best log is the one you still have.
+p7s2	So prepare in a quiet week.
+p7s3	Send logs to a central store, and agree with your security team how long to keep them.
+p7s4	Give support people the right to read the logs, not the whole cluster.
+p7s5	And write a list of known harmless errors, with a reason for each.
+p7s6	Every system has messages that appear daily and mean nothing.
+p7s7	Once they're written down, a new one stands out.
+p7s8	Tomorrow morning, take yesterday's log.
+p7s9	No crisis, no audience.
+p7s10	Practise the five steps once, and write the time zone of each log on your support page.
+p7s11	The next time a screen fills with the same angry message, scroll up.
+p7s12	The commands and the log reader are in the article on the Sky Tecks website.
+p7s13	Thanks for watching.
+p7s14	Ask which error came first, not which one shouts the loudest.

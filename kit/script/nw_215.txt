@@ -1,0 +1,154 @@
+p1s1	The ticket says: resolved.
+p1s2	The meeting room is still far too hot.
+p1s3	And the person who reported it is on the phone again, rather less friendly than the first time.
+p1s4	Two systems were connected.
+p1s5	Every message arrived.
+p1s6	And the answer was still wrong.
+p1s7	I'm Mei, an AI-generated presenter.
+p1s8	This is general information, not advice, and the sources are in the article.
+p1s9	Today we connect ServiceNow, where people report a fault, with Maximo, where engineers repair it.
+p1s10	You'll see who should own what, the four messages a person really needs, and how to prove every morning that no request is lost.
+p2s1	An employee opens a ticket in ServiceNow.
+p2s2	The meeting room is too hot.
+p2s3	The service desk sends it to maintenance, which works in Maximo.
+p2s4	Now the same problem exists twice.
+p2s5	So somebody says the magic words: full synchronisation.
+p2s6	Copy every field, in both directions.
+p2s7	It sounds safe.
+p2s8	Within weeks, the two copies disagree.
+p2s9	Someone changes the priority here, and it jumps back over there.
+p2s10	The ticket says resolved, while the engineer is still waiting for a part.
+p2s11	The technology did nothing wrong.
+p2s12	Nobody had decided which system owns which fact.
+p3s1	Here's the difference that solves most of it.
+p3s2	A ticket is a promise to a person.
+p3s3	Who asked, what they were told, and when they expect an answer.
+p3s4	A work order is a plan for an asset.
+p3s5	Which asset, which engineer, which parts, and what it cost.
+p3s6	A promise and a plan.
+p3s7	Two different things, so they can have two different owners.
+p3s8	ServiceNow owns the person, the promised answer, and the urgency.
+p3s9	Maximo owns the engineer, the planned date, and the priority of the work.
+p3s10	And the end is different too.
+p3s11	In Maximo, the work is complete.
+p3s12	In ServiceNow, the person agrees that it's solved.
+p3s13	Anyone who has ever had a boiler repaired knows that those aren't always the same moment.
+p3s14	One field, one owner, one direction.
+p3s15	Write the owner's name next to each field, before anybody writes a mapping.
+p3s16	And if two teams both claim one field, you've probably found two fields with the same name.
+p3s17	[challenger] What if our maintenance requests already start in Maximo?
+p3s18	Then you may not need ServiceNow in the middle at all.
+p3s19	This split suits an organisation that uses ServiceNow for all its employees, and Maximo for its assets.
+p3s20	It's a design choice, not a law.
+p4s1	One thing first.
+p4s2	Emergencies don't travel through this interface.
+p4s3	A person trapped in a lift, a smell of gas, a fire.
+p4s4	They need your emergency route, at once.
+p4s5	A competent person decides which reports belong there.
+p4s6	For the rest, many tickets never need an engineer.
+p4s7	A person decides which ones do, or a simple rule.
+p4s8	Then there are two ways into Maximo.
+p4s9	You can create a work order straight away.
+p4s10	It's fast, and it's fine for trusted categories where you know the asset.
+p4s11	But wrong requests become work orders too, and somebody has to cancel them.
+p4s12	Or you create a service request.
+p4s13	Maintenance checks it, and a work order follows.
+p4s14	One more step, but a safer start for most teams.
+p4s15	IBM documents both steps for the REST interface, the web door into Maximo.
+p4s16	Check the name of the action on your release.
+p4s17	When the work order follows the request, look at the type of link between them.
+p4s18	IBM's documentation for seven point six describes two.
+p4s19	Related is only information.
+p4s20	Follow-up can change the status of the record it came from.
+p4s21	But according to that page, several follow-ups for one request can't.
+p4s22	So test what your system does before you send any status to ServiceNow.
+p4s23	The status of the work order is often the cleaner source.
+p5s1	Now, what does the person in the hot room want to know?
+p5s2	Not everything.
+p5s3	In our example, four things.
+p5s4	We've accepted your job, and this is the planned date.
+p5s5	We're waiting for a part, and this is the new date.
+p5s6	An engineer has started.
+p5s7	And: we think it's finished.
+p5s8	Is it?
+p5s9	That's it.
+p5s10	Nobody at a desk needs to hear that a labour line was approved.
+p5s11	Two statuses need care.
+p5s12	Closed, in Maximo, is about cost and history.
+p5s13	It may come weeks later.
+p5s14	Don't wake anybody up for that one.
+p5s15	And cancelled is not a solution.
+p5s16	That's what happened in our story from the beginning, which is invented.
+p5s17	Another team already had the job, so the work order was cancelled.
+p5s18	The mapping treated every final status as a success.
+p5s19	And ServiceNow proudly told the person that the problem was solved.
+p5s20	So send cancelled work back to the service desk, and let a person explain.
+p5s21	And let ServiceNow set the state of the ticket, with its own rule.
+p5s22	Maximo reports facts about the work.
+p5s23	It doesn't mark its own homework.
+p6s1	Each record has to carry the key of the other.
+p6s2	In ServiceNow, there's a field for that, called the correlation I D.
+p6s3	In Maximo, look for the external reference fields.
+p6s4	The names are worth checking, so the article has a small read-only query that asks your own database.
+p6s5	Then follow this order.
+p6s6	A ticket needs an engineer.
+p6s7	Search Maximo for the ticket number.
+p6s8	Only if nothing is found, create the request.
+p6s9	Then write the Maximo number back on the ticket.
+p6s10	That search stops duplicates.
+p6s11	Almost always.
+p6s12	Two copies of the integration can search at the same moment, and both find nothing.
+p6s13	So handle the messages for one ticket one after the other.
+p6s14	A second trap is on the ServiceNow side.
+p6s15	Misspell a field in a query, and by default, ServiceNow ignores the part it doesn't understand.
+p6s16	You asked for one ticket, and you may get tickets that have nothing to do with it.
+p6s17	So always check that the record you received carries the number you asked for.
+p6s18	And then, the echo.
+p6s19	Maximo updates the ticket.
+p6s20	ServiceNow sees a change, and sends it back.
+p6s21	Maximo sees a change, and so on.
+p6s22	Two computers saying "no, after you", all night long.
+p6s23	Two things stop it.
+p6s24	Each field moves in one direction only.
+p6s25	And neither side sends on a change that the integration user made.
+p7s1	Let's put numbers on it.
+p7s2	They're invented.
+p7s3	ServiceNow receives a thousand tickets a month.
+p7s4	A hundred and eighty need a repair, and only those go to Maximo.
+p7s5	Each work order changes fourteen times, on average.
+p7s6	Statuses, labour, materials, notes.
+p7s7	Copy every change, and you send two thousand, five hundred and twenty messages.
+p7s8	If every message causes one echo, it's five thousand and forty.
+p7s9	Send four milestones, and it's seven hundred and twenty.
+p7s10	In practice fewer, because most jobs never wait for a part.
+p7s11	[challenger] Messages are cheap.
+p7s12	[challenger] Why should I care?
+p7s13	Because each one is a chance to disagree.
+p7s14	And because a ServiceNow administrator can limit the calls you make each hour.
+p7s15	Go over it, and your calls are refused for a while.
+p7s16	Ask which limit applies to your integration user, and wait as long as the answer tells you.
+p8s1	Tomorrow morning, put the service desk and maintenance in the same room.
+p8s2	One page.
+p8s3	Every field, one owner.
+p8s4	If they argue, wonderful.
+p8s5	It's cheaper today than after go-live.
+p8s6	Then ask somebody who writes well to write the four messages, in plain words.
+p8s7	And before you build, ask both vendors, and the ServiceNow Store, about a ready connector.
+p8s8	We couldn't confirm a supported one from either vendor.
+p8s9	If you find one, ask who supports it, for which releases, and whether you can switch fields off.
+p8s10	Check the licences too, because an integration can change how users are counted.
+p8s11	And keep personal data in ServiceNow, unless the engineer needs it.
+p8s12	When it's running, count every morning.
+p8s13	ServiceNow sent nine tickets.
+p8s14	Maximo holds eight.
+p8s15	One is in the error list, waiting for repair.
+p8s16	Nine.
+p8s17	The day is explained, and you can have your coffee.
+p8s18	If the numbers don't meet, somebody out there may be waiting for an engineer who doesn't know they exist.
+p8s19	Give the ticket one owner, and the work another.
+p8s20	The person in the hot room will never notice your integration.
+p8s21	That's how you'll know it's good.
+p8s22	There's a workbook with the field owners, the status map and the daily count, with the article on the SCAITECHS website.
+p8s23	Thanks for watching.
+p8s24	The figures were invented, and the sources were checked in December 2026.
+p8s25	Test every status and every field on your own releases, before real tickets depend on them.

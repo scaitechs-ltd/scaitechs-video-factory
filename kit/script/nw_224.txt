@@ -1,0 +1,162 @@
+p1s1	Every minute, day and night, a job woke up and worked for twenty seconds.
+p1s2	Eight hours of work a day.
+p1s3	It was preparing data for a system that had been switched off the year before.
+p1s4	I'm Mei, an AI-generated presenter.
+p1s5	This is general information, not advice, and the sources are in the article.
+p1s6	That story is invented, but every Maximo has a list where a job like that can hide.
+p1s7	They're called cron tasks.
+p1s8	Today you'll learn why the word "active" tells you so little, how to give each job one honest verdict, and how to switch one off without holding your breath.
+p2s1	A cron task is a job that Maximo starts by itself, on a schedule.
+p2s2	It creates planned work orders.
+p2s3	It checks escalations.
+p2s4	It moves messages to other systems.
+p2s5	It runs the reports that arrive before you do.
+p2s6	Each task has one or more instances.
+p2s7	An instance is one copy of the job, with its own schedule, its own settings and its own user.
+p2s8	In Cron Task Setup there's a small box called Active.
+p2s9	Many of us read it as "working".
+p2s10	It means something much smaller.
+p2s11	Once, somebody asked Maximo to run this.
+p2s12	It doesn't say that it ran last night.
+p2s13	It doesn't say that it finished well.
+p2s14	And it certainly doesn't say that anyone still wants the result.
+p2s15	An active task can let you down in four ways.
+p2s16	It can be late.
+p2s17	It can fail, with an error.
+p2s18	It can be empty: it ran, and changed nothing.
+p2s19	Or it can be unwanted: it did everything perfectly, for nobody.
+p2s20	So we'll ask three questions.
+p2s21	Did it run on time?
+p2s22	Did it end well?
+p2s23	And does somebody need it?
+p3s1	Where's the proof?
+p3s2	In Maximo seven point six point one, and in Manage, four tables hold most of the answer.
+p3s3	One defines the job.
+p3s4	One holds the instance, with its schedule and user.
+p3s5	One remembers the last run.
+p3s6	And one keeps a history of the runs.
+p3s7	We didn't find a public IBM page that lists every column of those tables.
+p3s8	The names in our article come from common use.
+p3s9	So the first query there asks your own database which columns it has.
+p3s10	If a column isn't there, change the other queries before you run them.
+p3s11	And one firm rule.
+p3s12	Read those tables.
+p3s13	Never write to them.
+p3s14	Changes belong in Cron Task Setup.
+p3s15	If you're ever tempted to delete rows from the table of last runs, read IBM's support page for your release and ask IBM Support first.
+p3s16	Now, reading the results takes a little care.
+p3s17	An empty history doesn't always mean that nothing ran.
+p3s18	Perhaps nobody asked that instance to keep a history.
+p3s19	Depending on your release, some rows may be starts and stops, not real runs.
+p3s20	That's one to confirm on yours.
+p3s21	And look at the clocks.
+p3s22	If the server and the database live in different time zones, a punctual task can look late.
+p3s23	Then look at the user behind each task.
+p3s24	Does it run as a person?
+p3s25	Did that person leave in the spring?
+p3s26	Then it's a risk, even if it works today.
+p3s27	Give it a named service user.
+p4s1	Now put everything in one list, and add two things that no table can tell you.
+p4s2	What does this job do, in plain words?
+p4s3	And who needs it?
+p4s4	Then give each task one verdict.
+p4s5	Ask in this order, and stop at the first yes.
+p4s6	Is it switched off?
+p4s7	Then it's off.
+p4s8	Has it been silent for more than twice its interval?
+p4s9	Then it's late.
+p4s10	An hourly job is late after two hours.
+p4s11	A daily one, after two days.
+p4s12	Has it had errors in the last seven days?
+p4s13	It's failing.
+p4s14	Does nobody say that they need it?
+p4s15	Then it has no owner.
+p4s16	You can't find that in a table.
+p4s17	You have to go and ask people.
+p4s18	I'm sorry.
+p4s19	And if none of those is true, it's healthy.
+p4s20	[challenger] Two days of silence, before anybody notices?
+p4s21	[challenger] For our planned work orders?
+p4s22	No, you're right.
+p4s23	Twice the interval is our own starting rule, not a value from IBM.
+p4s24	For a critical daily job, choose something shorter, such as twenty-six hours.
+p4s25	And put a daily alert on the few tasks that would hurt most.
+p4s26	There's a free Excel register with the article that does this sorting.
+p4s27	You type in the interval, the last end, the errors and the owner.
+p4s28	It gives you the verdict.
+p5s1	Let's try it on an invented team.
+p5s2	They have sixty-two instances.
+p5s3	Twenty-one are off, and forty-one are active.
+p5s4	Forty-one identical little ticks.
+p5s5	After the review, twenty-five are healthy.
+p5s6	Four are late.
+p5s7	Three are failing: two had an expired password, and one pointed at the wrong folder.
+p5s8	And nine have no owner.
+p5s9	Six of those served a system that was retired last year.
+p5s10	So sixteen need a decision.
+p5s11	That's thirty-nine per cent of the ticks.
+p5s12	One of the late ones is worth a closer look.
+p5s13	It creates planned work orders for the southern sites.
+p5s14	It had been silent for four nights.
+p5s15	But the task for the north was fine.
+p5s16	So every morning, new work orders appeared, and everyone was happy.
+p5s17	Nobody asks why the south is quiet.
+p5s18	They're probably just well organised.
+p5s19	What had happened?
+p5s20	Somebody moved a server.
+p5s21	Maximo has a setting that tells a server which tasks it must not run.
+p5s22	After the move, both servers had the same task on that list.
+p5s23	Each one was politely leaving it to the other.
+p5s24	The team corrected the setting, ran the task once in a quiet hour, and then checked the new orders for duplicates.
+p5s25	Please don't skip that last step.
+p6s1	If a task is late, ask first: is any server allowed to run it?
+p6s2	In Manage, IBM recommends a separate group of servers for these jobs, called a cron bundle.
+p6s3	Check that at least one running bundle may run each task.
+p6s4	Then ask if an earlier run is still busy.
+p6s5	If a task is failing, read the first error.
+p6s6	Not the latest one.
+p6s7	A job that fails every five minutes writes the same complaint two hundred and eighty-eight times a day.
+p6s8	The first one, from the hour when it started, usually sits right beside the change that caused it.
+p6s9	Then check the user, the settings and the password.
+p6s10	When you change a schedule, use the reload action in the application.
+p6s11	Its label can differ between releases.
+p6s12	And then wait, and see the next run really happen.
+p6s13	One exception.
+p6s14	Escalations also run as cron tasks.
+p6s15	If you want to stop one, do it in the Escalations application, so the two stay in step.
+p6s16	Confirm that on your release.
+p7s1	Back to our busy little job.
+p7s2	Twenty seconds, every minute, is eight hours a day.
+p7s3	Run it every five minutes, and that falls to ninety-six minutes a day.
+p7s4	Run it every hour, and it's eight.
+p7s5	So before you argue about servers, ask how fresh the result has to be.
+p7s6	You may only need to change the schedule.
+p7s7	And if nobody needs the result, retire the job.
+p7s8	Gently.
+p7s9	[challenger] Why gently?
+p7s10	[challenger] If nobody needs it, delete it.
+p7s11	Because "nobody" sometimes means "nobody I asked".
+p7s12	Some jobs matter once a month.
+p7s13	Some, once a year.
+p7s14	So switch it off, but don't delete it.
+p7s15	Write down the date, your name and the reason.
+p7s16	Wait for one full business cycle, with a month-end in it.
+p7s17	If nobody misses it, remove it in the next release.
+p7s18	It isn't only about tidiness.
+p7s19	An unwanted job uses the database, fills the log, and hides the errors that are real.
+p8s1	Tomorrow morning, open the list and look at the last time each active task finished.
+p8s2	Oldest first.
+p8s3	The article has a read-only query for exactly that.
+p8s4	Use a read-only account, and try it outside production first.
+p8s5	Take the three that have been silent the longest.
+p8s6	For each one, find out what it does, and who would miss it.
+p8s7	Then make it a habit.
+p8s8	Once a quarter, and after every upgrade or server move, because that's when tasks quietly get lost.
+p8s9	Keep the register.
+p8s10	If you're still on seven point six, it becomes your test list for the day you move.
+p8s11	You don't need to watch forty-one ticks.
+p8s12	You need one person's name next to each of them.
+p8s13	The four queries, the register and the links to IBM's pages are with the article on the SCAITECHS website.
+p8s14	Thanks for watching.
+p8s15	The team and its figures were invented, and the sources were checked in December 2026.
+p8s16	Confirm the names and settings on your own release.
