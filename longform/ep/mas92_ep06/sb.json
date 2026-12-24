@@ -749,15 +749,15 @@
    "nodes": [
     {
      "id": "p",
-     "label": "Suite pods",
-     "icon": "container",
+     "label": "Worker nodes",
+     "icon": "server",
      "color": "sky",
      "x": 0,
-     "y": 0,
+     "y": -0.5,
      "at": "as the cluster",
-     "sub": "in the cluster",
+     "sub": "of the cluster",
      "state": "ok",
-     "state_at": "suite's pods in"
+     "state_at": "the worker nodes"
     },
     {
      "id": "g",
@@ -767,7 +767,7 @@
      "x": 1,
      "y": 0,
      "at": "security groups",
-     "sub": "only the suite's pods"
+     "sub": "approved hosts only"
     },
     {
      "id": "d",
@@ -778,18 +778,35 @@
      "y": 0,
      "at": "keep the database",
      "sub": "private subnets"
+    },
+    {
+     "id": "h",
+     "label": "Admin hosts",
+     "icon": "laptop",
+     "color": "teal",
+     "x": 0,
+     "y": 0.5,
+     "at": "approved administration",
+     "sub": "approved",
+     "state": "ok",
+     "state_at": "administration hosts"
     }
    ],
    "links": [
     {
      "from": "p",
      "to": "g",
-     "at": "security groups"
+     "at": "let in only"
+    },
+    {
+     "from": "h",
+     "to": "g",
+     "at": "administration hosts"
     },
     {
      "from": "g",
      "to": "d",
-     "at": "that let only"
+     "at": "security groups"
     }
    ]
   },
@@ -869,7 +886,7 @@
     {
      "label": "Standby",
      "cells": [
-      "Another zone",
+      "If Multi-AZ",
       "You build it",
       "You design it"
      ],
@@ -1084,7 +1101,7 @@
    "type": "flow",
    "from": "On a managed service you change",
    "bg": "blue",
-   "title": "Settings go through one door",
+   "title": "Most settings: one door",
    "nodes": [
     {
      "id": "y",
@@ -1124,6 +1141,18 @@
      "y": 0.5,
      "at": "the service exposes",
      "sub": "out of reach"
+    },
+    {
+     "id": "c",
+     "label": "Server collation",
+     "icon": "table",
+     "color": "coral",
+     "x": 1,
+     "y": 1,
+     "at": "server collation",
+     "sub": "SQL SERVER: set at creation",
+     "state": "wait",
+     "state_at": "when you create"
     }
    ],
    "links": [
@@ -1140,6 +1169,11 @@
      "to": "h",
      "state": "bad",
      "state_at": "exposes"
+    },
+    {
+     "from": "y",
+     "to": "c",
+     "at": "server collation"
     }
    ]
   },
@@ -2446,11 +2480,21 @@
      "title": "Going back",
      "icon": "repeat",
      "color": "teal",
-     "at": "so going back",
-     "sub": "one connection change",
-     "sub_at": "connection change",
+     "at": "Going back is",
+     "sub": "easy before users start",
+     "sub_at": "before users start",
      "ok": 1,
-     "ok_at": "connection change"
+     "ok_at": "before users start"
+    },
+    {
+     "title": "After that",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "at": "After that",
+     "sub": "new records are lost",
+     "sub_at": "lose the new",
+     "bad": 1,
+     "bad_at": "lose the new"
     }
    ]
   },
@@ -2657,15 +2701,20 @@
   },
   {
    "type": "compare",
-   "from": "and reconcile the count of attachment",
+   "from": "and check that every stored",
    "left": {
     "title": "Attachment records",
     "icon": "database",
     "color": "navy",
     "items": [
      {
-      "text": "Count them",
-      "at": "count of attachment"
+      "text": "List the file names",
+      "at": "attachment records"
+     },
+     {
+      "text": "Counts are not enough",
+      "at": "Counts alone",
+      "state": "bad"
      }
     ]
    },
@@ -2673,16 +2722,16 @@
     "title": "Objects in the bucket",
     "icon": "archive",
     "color": "teal",
+    "at": "its own object",
     "items": [
      {
-      "text": "The counts must match",
+      "text": "Every file has its object",
       "at": "in the bucket",
       "state": "ok"
      }
-    ],
-    "at": "the count of objects"
+    ]
    },
-   "vs": "="
+   "vs": "to"
   },
   {
    "type": "photo",
@@ -2704,7 +2753,7 @@
    "type": "code",
    "from": "encryption on, versioning on",
    "bg": "purple",
-   "title": "Three settings to insist on",
+   "title": "Settings to insist on",
    "file": "bucket settings",
    "code": [
     {
@@ -2718,13 +2767,18 @@
      "state": "ok"
     },
     {
-     "text": "access: suite identity only",
-     "at": "access limited",
+     "text": "access: one identity per bucket",
+     "at": "access only",
+     "state": "ok"
+    },
+    {
+     "text": "backups: no access for Manage",
+     "at": "Keep Manage out",
      "state": "ok"
     }
    ],
    "note": "Illustrative summary",
-   "note_at": "own identity"
+   "note_at": "needs each bucket"
   },
   {
    "type": "flow",
