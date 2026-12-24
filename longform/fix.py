@@ -21,7 +21,7 @@ def apply(k):
     from timing import words
     d=f'{EP}/{k}'; o=d+'/words0.json'
     if not os.path.exists(o): shutil.copy(d+'/words.json',o)
-    w=json.load(open(o)); w['edits']=[]; paths=[p[0] for p in w['parts']]
+    w=json.load(open(o)); w.setdefault('edits',[]); paths=[p[0] for p in w['parts']]
     for f in fixes(k):
         W=w['words']; q=nz(f['sentence']); m=lambda i,q:sum([nz(x[0]) for x in W[i:i+len(q)]],[])[:len(q)]==q
         c=[i for i in range(len(W)) if m(i,q) and (i==0 or W[i-1][2]>=1)]
@@ -29,6 +29,7 @@ def apply(k):
         if len(c)!=1: sys.exit(f'{k}: found {len(c)} times: {f["sentence"]!r}')
         i=c[0]; j=next(j for j in range(i,len(W)) if W[j][2]==2)+1
         for _ in range(f.get('sentences',1)-1): j=next(n for n in range(j,len(W)) if W[n][2]==2)+1
+        if f.get('words'): j=i+f['words']
         if f.get('until'): u=nz(f['until']); j=next((n for n in range(i+1,min(len(W),i+60)) if m(n,u)),None)
         if f.get('until') and j is None: print(f'{k}: already changed, skipped'); continue
         p=next(n for n,(_,t0,D) in enumerate(w['parts']) if t0<=W[i][1]<t0+D); _,t0,D=w['parts'][p]; x=part(w,p,paths[p],d); e=np.sqrt(np.add.reduceat(x*x,np.arange(0,len(x),240))/240)

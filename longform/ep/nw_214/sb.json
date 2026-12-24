@@ -1,0 +1,2466 @@
+{
+ "title": "An API Gateway in Front of Maximo: Limits, Versions and One Safe Door",
+ "next": "Architecture Decisions People Can Find Again: Decision Records and C4 Diagrams for EAM",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "What a gateway does",
+   "scene": 10
+  },
+  {
+   "title": "Do you need one?",
+   "scene": 15
+  },
+  {
+   "title": "Calculate the limit",
+   "scene": 21
+  },
+  {
+   "title": "The fault comes back",
+   "scene": 32
+  },
+  {
+   "title": "Limit the size too",
+   "scene": 38
+  },
+  {
+   "title": "One rule for one partner",
+   "scene": 44
+  },
+  {
+   "title": "Two side doors",
+   "scene": 57
+  },
+  {
+   "title": "Change without breaking",
+   "scene": 70
+  },
+  {
+   "title": "Tomorrow morning",
+   "scene": 84
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "An API Gateway in Front of Maximo",
+   "sub": "Limits, versions and one safe door",
+   "sub_at": "minute Every one",
+   "kicker": "Integration",
+   "icon": "shield-check",
+   "media": "media/pixabay_v190167.mp4"
+  },
+  {
+   "type": "flow",
+   "from": "Every one is allowed And",
+   "bg": "dark",
+   "title": "Nothing looks wrong",
+   "illustrative": true,
+   "nodes": [
+    {
+     "label": "3,000 calls",
+     "icon": "zap",
+     "color": "coral",
+     "at": "Every one is",
+     "sub": "a minute",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Maximo",
+     "icon": "settings",
+     "color": "blue",
+     "at": "is allowed",
+     "sub": "answers them all",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Every planner",
+     "icon": "users",
+     "color": "yellow",
+     "at": "every planner",
+     "sub": "waits",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "A slow screen",
+     "icon": "monitor",
+     "color": "purple",
+     "at": "staring at",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Nobody is attacking Maximo",
+   "bg": "coral",
+   "illustrative": true,
+   "icon": "shield",
+   "lines": [
+    {
+     "text": "No attack",
+     "at": "is attacking"
+    },
+    {
+     "text": "A contractor’s program",
+     "at": "a contractor's program",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "cycle",
+   "from": "with one small fault When",
+   "bg": "light",
+   "title": "One small fault",
+   "illustrative": true,
+   "items": [
+    {
+     "label": "Asks Maximo",
+     "icon": "message-circle",
+     "color": "blue",
+     "at": "one small"
+    },
+    {
+     "label": "Empty answer",
+     "icon": "box",
+     "color": "coral",
+     "at": "the answer is"
+    },
+    {
+     "label": "Asks again",
+     "icon": "refresh-cw",
+     "color": "purple",
+     "at": "it asks"
+    }
+   ],
+   "center": "At once",
+   "center_icon": "zap"
+  },
+  {
+   "type": "lines",
+   "from": "I'm Mark, an AI-generated",
+   "bg": "teal",
+   "icon": "headphones",
+   "lines": [
+    {
+     "text": "I'm Mark"
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "AI-generated presenter",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "This is general information",
+   "bg": "light",
+   "title": "Before we start",
+   "items": [
+    {
+     "label": "General information, not advice",
+     "icon": "shield-check",
+     "at": "general information"
+    },
+    {
+     "label": "Sources in the article",
+     "icon": "book-open",
+     "at": "the sources are"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "That contractor is invented",
+   "illustrative": true,
+   "media": "media/pixabay_4333398.jpg",
+   "lines": [
+    {
+     "text": "An invented contractor",
+     "at": "contractor is"
+    },
+    {
+     "text": "An easy fault to write",
+     "at": "the fault is",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "So today you'll see how",
+   "bg": "dark",
+   "title": "What you will learn",
+   "code_tag": "with an API gateway",
+   "code_tag_at": "stops it",
+   "items": [
+    {
+     "label": "Stop the fault",
+     "icon": "shield-check",
+     "color": "teal",
+     "at": "how an API"
+    },
+    {
+     "label": "A fair limit",
+     "icon": "scale",
+     "color": "yellow",
+     "at": "how to calculate"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Then, how to change an",
+   "bg": "light",
+   "title": "And then",
+   "items": [
+    {
+     "label": "Change an interface",
+     "icon": "git-branch",
+     "color": "blue",
+     "at": "how to change"
+    },
+    {
+     "label": "Break nobody",
+     "icon": "users",
+     "color": "teal",
+     "at": "without breaking"
+    },
+    {
+     "label": "Two mistakes",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "at": "two mistakes"
+    },
+    {
+     "label": "Around the door",
+     "icon": "shield",
+     "color": "purple",
+     "at": "let callers"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "An API is the way",
+   "bg": "blue",
+   "title": "What a gateway does",
+   "icon": "shield-check",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "one program asks another for",
+   "bg": "light",
+   "title": "One door in front of Maximo",
+   "code_tag": "API: how programs ask for data",
+   "code_tag_at": "for data",
+   "nodes": [
+    {
+     "label": "Program",
+     "icon": "terminal",
+     "color": "navy",
+     "at": "one program asks",
+     "sub": "asks for data",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Gateway",
+     "icon": "shield-check",
+     "color": "teal",
+     "at": "gateway stands in",
+     "sub": "receives every call",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Maximo",
+     "icon": "settings",
+     "color": "blue",
+     "at": "receives every call",
+     "sub": "answers after that",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "It does three simple things",
+   "bg": "dark",
+   "title": "Three simple things",
+   "items": [
+    {
+     "label": "Checks who calls",
+     "icon": "user",
+     "color": "blue",
+     "at": "It checks"
+    },
+    {
+     "label": "Counts the calls",
+     "icon": "gauge",
+     "color": "yellow",
+     "at": "It counts"
+    },
+    {
+     "label": "Refuses the excess",
+     "icon": "x",
+     "color": "coral",
+     "at": "refuses the ones"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Think of a good doorman",
+   "bg": "purple",
+   "icon": "user",
+   "lines": [
+    {
+     "text": "A good doorman",
+     "at": "a good"
+    },
+    {
+     "text": "with a guest list",
+     "at": "The guest",
+     "accent": 1
+    },
+    {
+     "text": "who may come in",
+     "at": "who may"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "But he also counts and",
+   "left": {
+    "title": "He also counts",
+    "icon": "gauge",
+    "color": "blue",
+    "items": [
+     {
+      "text": "The room fills up",
+      "at": "also counts"
+     }
+    ]
+   },
+   "right": {
+    "title": "Room full",
+    "icon": "x",
+    "color": "coral",
+    "at": "the room is",
+    "items": [
+     {
+      "text": "“Not now, sir”",
+      "at": "not now"
+     },
+     {
+      "text": "“Try again in a minute”",
+      "at": "try again"
+     }
+    ]
+   },
+   "vs": "→"
+  },
+  {
+   "type": "chapter",
+   "from": "Do we need one",
+   "bg": "purple",
+   "title": "Do you need one?",
+   "icon": "message-circle-question-mark",
+   "n": 2
+  },
+  {
+   "type": "compare",
+   "from": "We've got two internal systems",
+   "left": {
+    "title": "Two internal callers",
+    "icon": "server",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Trusted",
+      "at": "internal systems"
+     }
+    ]
+   },
+   "right": {
+    "title": "Probably not",
+    "icon": "x",
+    "color": "coral",
+    "at": "calling Maximo",
+    "items": [
+     {
+      "text": "One more system to pay for",
+      "at": "one more system"
+     },
+     {
+      "text": "And to watch",
+      "at": "to pay"
+     }
+    ]
+   },
+   "vs": "→"
+  },
+  {
+   "type": "lines",
+   "from": "Two trusted internal callers don't",
+   "bg": "light",
+   "icon": "scale",
+   "lines": [
+    {
+     "text": "Two trusted callers",
+     "at": "Two trusted"
+    },
+    {
+     "text": "don’t justify it",
+     "at": "internal callers",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "It starts to help when",
+   "cols": [
+    {
+     "title": "It helps when…",
+     "icon": "lightbulb",
+     "color": "teal"
+    },
+    {
+     "title": "Outsiders call",
+     "icon": "building",
+     "color": "blue",
+     "at": "when an organisation",
+     "sub": "another organisation",
+     "sub_at": "calls the API"
+    },
+    {
+     "title": "Many callers",
+     "icon": "users",
+     "color": "purple",
+     "at": "more than a",
+     "sub": "share Maximo",
+     "sub_at": "callers share"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Or when you have to",
+   "bg": "dark",
+   "title": "It also helps when…",
+   "code_tag": "yesterday’s calls",
+   "code_tag_at": "can say",
+   "nodes": [
+    {
+     "label": "Interface changes",
+     "icon": "git-branch",
+     "color": "purple",
+     "at": "Or when",
+     "sub": "you must change it",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Old callers",
+     "icon": "users",
+     "color": "navy",
+     "at": "while old callers",
+     "sub": "still use it",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Who called?",
+     "icon": "message-circle-question-mark",
+     "color": "coral",
+     "at": "my favourite",
+     "sub": "nobody can say",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": []
+  },
+  {
+   "type": "steps",
+   "from": "One thing it isn't A",
+   "bg": "light",
+   "title": "What it isn’t",
+   "items": [
+    {
+     "label": "Calls that need an answer",
+     "icon": "zap",
+     "color": "blue",
+     "at": "A gateway"
+    },
+    {
+     "label": "Guarded now",
+     "icon": "shield-check",
+     "color": "teal",
+     "at": "that want an"
+    },
+    {
+     "label": "Not a store",
+     "icon": "archive",
+     "color": "coral",
+     "at": "It normally"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "for later Now the limit",
+   "bg": "teal",
+   "title": "Calculate the limit",
+   "icon": "scale",
+   "n": 3
+  },
+  {
+   "type": "compare",
+   "from": "Too high and it protects",
+   "left": {
+    "title": "Too high",
+    "icon": "arrow-up",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Protects nothing",
+      "at": "it protects",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Too low",
+    "icon": "arrow-down",
+    "color": "coral",
+    "at": "Too low",
+    "items": [
+     {
+      "text": "Stops honest work",
+      "at": "and it stops",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "or"
+  },
+  {
+   "type": "lines",
+   "from": "So don't guess Measure first",
+   "bg": "yellow",
+   "icon": "gauge",
+   "lines": [
+    {
+     "text": "Don’t guess",
+     "at": "So don't"
+    },
+    {
+     "text": "Measure first",
+     "at": "guess Measure",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "How many calls a minute",
+   "media": "media/pixabay_7683808.jpg",
+   "lines": [
+    {
+     "text": "Calls a minute?",
+     "at": "How many"
+    },
+    {
+     "text": "While users still work",
+     "at": "while users",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Test that on a copy",
+   "bg": "blue",
+   "icon": "files",
+   "lines": [
+    {
+     "text": "Test it",
+     "at": "Test that"
+    },
+    {
+     "text": "on a copy of production",
+     "at": "on a",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "Invented figures The answer is",
+   "bg": "light",
+   "title": "Calls a minute Maximo can answer",
+   "illustrative": true,
+   "items": [
+    {
+     "label": "Can answer",
+     "value": 1200,
+     "color": "blue",
+     "at": "The answer",
+     "unit": ""
+    },
+    {
+     "label": "Kept in reserve",
+     "value": 300,
+     "color": "yellow",
+     "at": "keeps three",
+     "unit": ""
+    },
+    {
+     "label": "Shared out",
+     "value": 900,
+     "color": "teal",
+     "at": "and shares",
+     "unit": ""
+    }
+   ],
+   "max": 1200
+  },
+  {
+   "type": "metric",
+   "from": "Then look at each caller's",
+   "bg": "dark",
+   "title": "The portal: calls a minute",
+   "illustrative": true,
+   "items": [
+    {
+     "value": "150",
+     "label": "normal peak",
+     "at": "The portal"
+    },
+    {
+     "value": "300",
+     "label": "limit",
+     "at": "It gets",
+     "accent": true
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "The contractor a hundred It",
+   "bg": "light",
+   "title": "Peak, then limit: calls a minute",
+   "illustrative": true,
+   "cols": [
+    "Normal peak",
+    "Limit"
+   ],
+   "rows": [
+    {
+     "label": "Contractor",
+     "at": "The contractor",
+     "cells": [
+      "100",
+      "240"
+     ]
+    },
+    {
+     "label": "Portal",
+     "at": "two hundred and",
+     "cells": [
+      "150",
+      "300"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "The reporting job sixty It",
+   "bg": "dark",
+   "title": "Twice the peak, or more",
+   "illustrative": true,
+   "items": [
+    {
+     "label": "Reporting: peak",
+     "value": 60,
+     "color": "blue",
+     "at": "The reporting",
+     "unit": ""
+    },
+    {
+     "label": "Reporting: limit",
+     "value": 120,
+     "color": "teal",
+     "at": "It gets",
+     "unit": ""
+    },
+    {
+     "label": "Finance: peak",
+     "value": 20,
+     "color": "purple",
+     "at": "And a finance",
+     "unit": ""
+    },
+    {
+     "label": "Finance: limit",
+     "value": 60,
+     "color": "yellow",
+     "at": "and gets",
+     "unit": ""
+    }
+   ],
+   "max": 120
+  },
+  {
+   "type": "lines",
+   "from": "Everyone has at least twice",
+   "bg": "teal",
+   "illustrative": true,
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "At least twice",
+     "at": "at least"
+    },
+    {
+     "text": "their normal peak",
+     "at": "normal peak"
+    },
+    {
+     "text": "A busy morning is fine",
+     "at": "busy morning",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "Together the limits come to",
+   "bg": "dark",
+   "title": "Of the 900 shared out",
+   "illustrative": true,
+   "code_tag": "for the next partner",
+   "code_tag_at": "stay free",
+   "items": [
+    {
+     "label": "Limits together",
+     "value": 720,
+     "color": "teal",
+     "at": "limits come",
+     "unit": ""
+    },
+    {
+     "label": "Still free",
+     "value": 180,
+     "color": "yellow",
+     "at": "and a hundred",
+     "unit": ""
+    }
+   ],
+   "max": 900
+  },
+  {
+   "type": "chapter",
+   "from": "Now let the contractor's program",
+   "bg": "coral",
+   "title": "The fault comes back",
+   "icon": "refresh-cw",
+   "n": 4
+  },
+  {
+   "type": "photo",
+   "from": "It sends three thousand Without",
+   "illustrative": true,
+   "media": "media/pixabay_v14900.mp4",
+   "lines": [
+    {
+     "text": "3,000 calls again",
+     "at": "It sends",
+     "accent": 1
+    },
+    {
+     "text": "No gateway?",
+     "at": "Without a"
+    },
+    {
+     "text": "They all get in",
+     "at": "all of them"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "plus two hundred and thirty",
+   "bg": "light",
+   "title": "Without a gateway: calls a minute",
+   "illustrative": true,
+   "items": [
+    {
+     "label": "Reach Maximo",
+     "value": 3230,
+     "color": "coral",
+     "at": "plus two",
+     "unit": ""
+    },
+    {
+     "label": "It can answer",
+     "value": 1200,
+     "color": "teal",
+     "at": "from everyone",
+     "unit": ""
+    }
+   ],
+   "max": 3230
+  },
+  {
+   "type": "metric",
+   "from": "With the limit two hundred",
+   "bg": "dark",
+   "title": "With the limit: calls a minute",
+   "illustrative": true,
+   "code_tag": "Maximo can answer 1,200",
+   "code_tag_at": "Well below",
+   "items": [
+    {
+     "value": "240",
+     "label": "contractor, let in",
+     "at": "two hundred and"
+    },
+    {
+     "value": "470",
+     "label": "everyone together",
+     "at": "Together with",
+     "accent": true
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "The gateway refuses two thousand",
+   "bg": "coral",
+   "title": "The contractor’s 3,000 calls",
+   "illustrative": true,
+   "items": [
+    {
+     "label": "Refused",
+     "value": 2760,
+     "color": "navy",
+     "at": "refuses two",
+     "unit": ""
+    },
+    {
+     "label": "Let in",
+     "value": 240,
+     "color": "yellow",
+     "at": "hundred and sixty",
+     "unit": ""
+    }
+   ],
+   "max": 3000
+  },
+  {
+   "type": "lines",
+   "from": "And only the contractor notices",
+   "bg": "teal",
+   "illustrative": true,
+   "icon": "check",
+   "lines": [
+    {
+     "text": "Only the contractor",
+     "at": "And only"
+    },
+    {
+     "text": "notices",
+     "at": "contractor notices",
+     "accent": 1
+    },
+    {
+     "text": "That’s the beauty of it",
+     "at": "That's the"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "A limit on calls says",
+   "bg": "purple",
+   "title": "Limit the size too",
+   "icon": "layers",
+   "n": 5
+  },
+  {
+   "type": "flow",
+   "from": "Two hundred and forty calls",
+   "bg": "light",
+   "title": "How heavy is a call?",
+   "illustrative": true,
+   "nodes": [
+    {
+     "label": "240 calls",
+     "icon": "zap",
+     "color": "blue",
+     "at": "Two hundred and",
+     "sub": "in one minute",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "1,000 records each",
+     "icon": "files",
+     "color": "yellow",
+     "at": "with a thousand",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "240,000",
+     "icon": "database",
+     "color": "coral",
+     "at": "is two hundred",
+     "sub": "records a minute",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "With two hundred on each",
+   "bg": "dark",
+   "title": "Records a minute, 240 calls",
+   "illustrative": true,
+   "code_tag": "So limit the page size too",
+   "code_tag_at": "So limit",
+   "items": [
+    {
+     "label": "1,000 on each page",
+     "value": 240000,
+     "color": "coral",
+     "at": "With two",
+     "unit": ""
+    },
+    {
+     "label": "200 on each page",
+     "value": 48000,
+     "color": "teal",
+     "at": "each page",
+     "unit": ""
+    }
+   ],
+   "max": 240000
+  },
+  {
+   "type": "code",
+   "from": "Maximo has a system property",
+   "bg": "light",
+   "title": "A property for the page size",
+   "file": "System Properties: check on your release",
+   "code": [
+    {
+     "text": "mxe.oslc.maxpagesize",
+     "at": "Maximo has",
+     "state": "ok"
+    },
+    {
+     "text": "# for everything",
+     "at": "for everything",
+     "dim": 1
+    },
+    {
+     "text": "mxe.oslc.<object structure>.maxpagesize",
+     "at": "one object",
+     "state": "ok"
+    },
+    {
+     "text": "# for one set of data",
+     "at": "one set",
+     "dim": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "The names are in the",
+   "code_tag": "IBM, Maximo REST API guide",
+   "code_tag_at": "was written",
+   "media": "media/pixabay_704252.jpg",
+   "lines": [
+    {
+     "text": "Written for Maximo 7.6",
+     "at": "IBM's guide"
+    },
+    {
+     "text": "Check your release",
+     "at": "check them",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "And test first A caller",
+   "bg": "dark",
+   "title": "Test first",
+   "nodes": [
+    {
+     "label": "Caller",
+     "icon": "user",
+     "color": "navy",
+     "at": "A caller",
+     "sub": "asks for large pages",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "New limit",
+     "icon": "scale",
+     "color": "yellow",
+     "at": "large pages today",
+     "sub": "smaller pages",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "An error",
+     "icon": "circle-x",
+     "color": "coral",
+     "at": "will simply",
+     "sub": "instead of data",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "The article has a complete",
+   "bg": "blue",
+   "title": "One rule for one partner",
+   "icon": "file-code",
+   "n": 6
+  },
+  {
+   "type": "lines",
+   "from": "for Azure API Management Other",
+   "bg": "sky",
+   "icon": "cloud",
+   "lines": [
+    {
+     "text": "Azure API Management",
+     "at": "Azure API"
+    },
+    {
+     "text": "Others are similar",
+     "at": "Other gateways",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "For one partner it sets",
+   "bg": "light",
+   "title": "The rule, part one",
+   "file": "policy from the article, shortened",
+   "code": [
+    {
+     "text": "<!-- one partner -->",
+     "at": "For one",
+     "dim": 1
+    },
+    {
+     "text": "<rate-limit-by-key calls=\"240\"",
+     "at": "the limit",
+     "state": "ok"
+    },
+    {
+     "text": "  renewal-period=\"60\" ... />",
+     "at": "the limit"
+    },
+    {
+     "text": "<set-query-parameter name=\"oslc.pageSize\"",
+     "at": "the page size"
+    },
+    {
+     "text": "  ...> <value>200</value>",
+     "at": "the page size",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "It removes any Maximo login",
+   "bg": "dark",
+   "title": "The rule, part two",
+   "code_tag": "maxauth: delete. apikey: override",
+   "code_tag_at": "partner sends",
+   "items": [
+    {
+     "label": "Partner’s login: out",
+     "icon": "trash-2",
+     "color": "coral",
+     "at": "any Maximo"
+    },
+    {
+     "label": "Manage key: in",
+     "icon": "key",
+     "color": "teal",
+     "at": "And it"
+    },
+    {
+     "label": "Never seen by the partner",
+     "icon": "lock",
+     "color": "purple",
+     "at": "separate Manage"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "One warning if the partner",
+   "left": {
+    "title": "Reads",
+    "icon": "book-open",
+    "color": "teal",
+    "items": [
+     {
+      "text": "One partner, two kinds",
+      "at": "the partner"
+     },
+     {
+      "text": "Page size here",
+      "at": "Put the page",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Writes",
+    "icon": "pencil",
+    "color": "coral",
+    "at": "only on the",
+    "items": [
+     {
+      "text": "Not here",
+      "at": "read operations",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "≠"
+  },
+  {
+   "type": "lines",
+   "from": "And test the rule outside",
+   "bg": "purple",
+   "icon": "monitor",
+   "lines": [
+    {
+     "text": "Test the rule",
+     "at": "test the"
+    },
+    {
+     "text": "outside production",
+     "at": "outside production",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "When a caller goes over",
+   "bg": "light",
+   "title": "Over the limit",
+   "code_tag": "HTTP 429",
+   "code_tag_at": "Too many",
+   "nodes": [
+    {
+     "label": "Caller",
+     "icon": "user",
+     "color": "navy",
+     "at": "When a",
+     "sub": "over the limit",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Gateway",
+     "icon": "shield-check",
+     "color": "teal",
+     "at": "it receives",
+     "sub": "answers",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "429",
+     "icon": "circle-x",
+     "color": "coral",
+     "at": "the number four",
+     "sub": "Too many requests",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "With it comes a header",
+   "bg": "dark",
+   "title": "A note with the answer",
+   "illustrative": true,
+   "file": "the gateway’s answer (example)",
+   "code": [
+    {
+     "text": "HTTP/1.1 429 Too Many Requests",
+     "at": "comes a",
+     "state": "bad"
+    },
+    {
+     "text": "# a short note",
+     "at": "a short",
+     "dim": 1
+    },
+    {
+     "text": "Retry-After: 30",
+     "at": "It's called",
+     "state": "ok"
+    },
+    {
+     "text": "# wait this many seconds",
+     "at": "how many",
+     "dim": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Agree in writing that the",
+   "media": "media/pixabay_2561217.jpg",
+   "lines": [
+    {
+     "text": "Agree in writing",
+     "at": "Agree in"
+    },
+    {
+     "text": "The program waits",
+     "at": "respects that",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "cycle",
+   "from": "A program that ignores it",
+   "bg": "light",
+   "title": "A program that ignores it",
+   "items": [
+    {
+     "label": "Knocks",
+     "icon": "zap",
+     "color": "yellow",
+     "at": "A program"
+    },
+    {
+     "label": "Refused",
+     "icon": "x",
+     "color": "coral",
+     "at": "knocks again"
+    },
+    {
+     "label": "Doesn’t wait",
+     "icon": "timer",
+     "color": "purple",
+     "at": "at once"
+    }
+   ],
+   "center": "More refusals",
+   "center_icon": "refresh-cw"
+  },
+  {
+   "type": "question",
+   "from": "So we can use those",
+   "bg": "sky",
+   "code_tag": "No.",
+   "code_tag_at": "bill",
+   "text": "Can we use those counts for the monthly bill?",
+   "text_at": "we can use"
+  },
+  {
+   "type": "flow",
+   "from": "Microsoft says itself that rate",
+   "bg": "dark",
+   "title": "A limit is not a meter",
+   "code_tag": "Microsoft Learn, May 2026",
+   "code_tag_at": "never completely",
+   "nodes": [
+    {
+     "label": "Rate limit",
+     "icon": "gauge",
+     "color": "blue",
+     "at": "that rate",
+     "sub": "never completely accurate",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Each gateway",
+     "icon": "shield-check",
+     "color": "purple",
+     "at": "and each",
+     "sub": "counts alone",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Two regions",
+     "icon": "map-pin",
+     "color": "coral",
+     "at": "With two",
+     "sub": "limit used twice",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": []
+  },
+  {
+   "type": "compare",
+   "from": "The longest counting period for",
+   "left": {
+    "title": "Rate limit",
+    "icon": "timer",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Counts for a short time",
+      "at": "counting period"
+     },
+     {
+      "text": "300 seconds at most",
+      "at": "three hundred"
+     }
+    ]
+   },
+   "right": {
+    "title": "Quota",
+    "icon": "calendar",
+    "color": "teal",
+    "at": "For daily",
+    "items": [
+     {
+      "text": "Daily or monthly totals",
+      "at": "totals use",
+      "state": "ok"
+     },
+     {
+      "text": "A different rule",
+      "at": "a quota"
+     }
+    ]
+   },
+   "vs": "≠"
+  },
+  {
+   "type": "chapter",
+   "from": "So you've built a very",
+   "bg": "coral",
+   "title": "Two side doors",
+   "icon": "triangle-alert",
+   "n": 7
+  },
+  {
+   "type": "photo",
+   "from": "Now walk around the building",
+   "media": "media/pixabay_575085.jpg",
+   "lines": [
+    {
+     "text": "Walk around",
+     "at": "Now walk"
+    },
+    {
+     "text": "Two other doors",
+     "at": "there are usually",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "The first one the partner",
+   "bg": "light",
+   "title": "Side door 1: the old key",
+   "nodes": [
+    {
+     "label": "Partner",
+     "icon": "user",
+     "color": "navy",
+     "at": "the partner",
+     "sub": "still has the old key",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Gateway",
+     "icon": "shield-check",
+     "color": "teal",
+     "at": "old Manage key",
+     "sub": "the new way",
+     "id": "n1",
+     "x": 1,
+     "y": -0.6
+    },
+    {
+     "label": "Maximo",
+     "icon": "settings",
+     "color": "blue",
+     "at": "If that key",
+     "sub": "still opens",
+     "state": "bad",
+     "state_at": "direct address",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "at": "the old direct"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "So move the partner, test",
+   "bg": "dark",
+   "title": "Close it",
+   "code_tag": "because everything already works",
+   "code_tag_at": "because everything",
+   "items": [
+    {
+     "label": "Move the partner",
+     "icon": "arrow-right",
+     "color": "blue",
+     "at": "move the"
+    },
+    {
+     "label": "Test",
+     "icon": "check",
+     "color": "teal",
+     "at": "partner test"
+    },
+    {
+     "label": "Revoke the old key",
+     "icon": "key",
+     "color": "coral",
+     "at": "the old key"
+    },
+    {
+     "label": "People forget this",
+     "icon": "triangle-alert",
+     "color": "yellow",
+     "at": "step is"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "The second one is sneakier",
+   "bg": "coral",
+   "icon": "network",
+   "lines": [
+    {
+     "text": "Side door 2",
+     "at": "The second"
+    },
+    {
+     "text": "Inside Maximo’s answer",
+     "at": "inside Maximo's",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Large results arrive in pages",
+   "bg": "light",
+   "title": "Side door 2: the next page",
+   "nodes": [
+    {
+     "label": "Page 1",
+     "icon": "file-text",
+     "color": "blue",
+     "at": "Large results",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A link",
+     "icon": "network",
+     "color": "yellow",
+     "at": "a link to",
+     "sub": "to the next page",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Maximo server",
+     "icon": "settings",
+     "color": "coral",
+     "at": "If that link",
+     "sub": "named in the link",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Straight there",
+     "icon": "arrow-right",
+     "color": "purple",
+     "at": "second call goes",
+     "sub": "past the gateway",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Past the doorman with a",
+   "bg": "yellow",
+   "icon": "user",
+   "lines": [
+    {
+     "text": "Past the doorman",
+     "at": "Past the"
+    },
+    {
+     "text": "with a polite wave",
+     "at": "with a",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Here's how it looks from",
+   "bg": "dark",
+   "title": "From the other side",
+   "illustrative": true,
+   "nodes": [
+    {
+     "label": "Partner",
+     "icon": "user",
+     "color": "navy",
+     "at": "from the other",
+     "sub": "invented",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "200 records",
+     "icon": "database",
+     "color": "teal",
+     "at": "receives two hundred",
+     "sub": "first page",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Next call",
+     "icon": "x",
+     "color": "coral",
+     "at": "through the gateway",
+     "sub": "fails",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "So the partner reports quite",
+   "illustrative": true,
+   "left": {
+    "title": "The report",
+    "icon": "message-circle",
+    "color": "navy",
+    "items": [
+     {
+      "text": "“Only 200 assets”",
+      "at": "that Maximo"
+     }
+    ]
+   },
+   "right": {
+    "title": "The cause",
+    "icon": "network",
+    "color": "coral",
+    "at": "The link",
+    "items": [
+     {
+      "text": "An internal server name",
+      "at": "to an",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "≠"
+  },
+  {
+   "type": "code",
+   "from": "IBM's guide describes a request",
+   "bg": "light",
+   "title": "Send the public address",
+   "file": "request header, to Maximo",
+   "code": [
+    {
+     "text": "x-public-uri:",
+     "at": "a request header"
+    },
+    {
+     "text": "  https://api.example.com/workorders/v1",
+     "at": "the public address",
+     "state": "ok"
+    },
+    {
+     "text": "# written for 7.6",
+     "at": "also written",
+     "dim": 1
+    },
+    {
+     "text": "# test it on your release",
+     "at": "so test",
+     "dim": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "And test every partner with",
+   "bg": "dark",
+   "title": "At least three pages",
+   "code_tag": "One page proves nothing",
+   "code_tag_at": "One page",
+   "items": [
+    {
+     "label": "Page 1",
+     "icon": "file-text",
+     "color": "coral",
+     "at": "And test"
+    },
+    {
+     "label": "Page 2",
+     "icon": "file-text",
+     "color": "blue",
+     "at": "a result of"
+    },
+    {
+     "label": "Page 3",
+     "icon": "file-text",
+     "color": "teal",
+     "at": "at least three"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "One caution Browser screens and",
+   "media": "media/pixabay_2846221.jpg",
+   "lines": [
+    {
+     "text": "Browser screens",
+     "at": "Browser screens"
+    },
+    {
+     "text": "Mobile apps",
+     "at": "mobile apps"
+    },
+    {
+     "text": "On similar paths",
+     "at": "sometimes on",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Before you block a path",
+   "bg": "teal",
+   "icon": "calendar",
+   "lines": [
+    {
+     "text": "Before you block…",
+     "at": "Before you"
+    },
+    {
+     "text": "Test a whole day",
+     "at": "test a whole",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "There's another reason to like",
+   "bg": "purple",
+   "title": "Change without breaking",
+   "icon": "git-branch",
+   "n": 8
+  },
+  {
+   "type": "lines",
+   "from": "Without it, partners call Maximo",
+   "bg": "coral",
+   "icon": "settings",
+   "lines": [
+    {
+     "text": "No gateway?",
+     "at": "Without it"
+    },
+    {
+     "text": "All feel a change",
+     "at": "any change"
+    },
+    {
+     "text": "on the same day",
+     "at": "all of them",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "With it, they call a",
+   "bg": "light",
+   "title": "With a gateway",
+   "nodes": [
+    {
+     "label": "Partners",
+     "icon": "users",
+     "color": "navy",
+     "at": "With it",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A name",
+     "icon": "file-code",
+     "color": "teal",
+     "at": "a name that",
+     "sub": "you publish it",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A version",
+     "icon": "git-branch",
+     "color": "purple",
+     "at": "you publish",
+     "sub": "part of the name",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "Work orders version one What",
+   "bg": "dark",
+   "title": "A name that stays",
+   "illustrative": true,
+   "file": "the address that partners call (example)",
+   "code": [
+    {
+     "text": "https://api.example.com/workorders/v1",
+     "at": "Work orders",
+     "state": "ok"
+    },
+    {
+     "text": "# version 1 is in the name",
+     "at": "version one",
+     "dim": 1
+    },
+    {
+     "text": "# what stands behind it can change",
+     "at": "What stands"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Two kinds of change A",
+   "bg": "light",
+   "title": "A revision: breaks nobody",
+   "items": [
+    {
+     "label": "New optional field",
+     "icon": "plus",
+     "color": "teal",
+     "at": "new optional"
+    },
+    {
+     "label": "Better description",
+     "icon": "pencil",
+     "color": "blue",
+     "at": "better description"
+    },
+    {
+     "label": "Same address",
+     "icon": "map-pin",
+     "color": "purple",
+     "at": "That's a"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "But if you remove a",
+   "bg": "dark",
+   "title": "A new version: can break",
+   "items": [
+    {
+     "label": "Removed",
+     "icon": "trash-2",
+     "color": "coral",
+     "at": "you remove"
+    },
+    {
+     "label": "Renamed",
+     "icon": "pencil",
+     "color": "purple",
+     "at": "rename it"
+    },
+    {
+     "label": "New meaning",
+     "icon": "shuffle",
+     "color": "yellow",
+     "at": "or change"
+    },
+    {
+     "label": "Someone breaks",
+     "icon": "x",
+     "color": "coral",
+     "at": "somebody will"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "That's a new version A",
+   "cols": [
+    {
+     "title": "New version",
+     "icon": "git-branch",
+     "color": "blue"
+    },
+    {
+     "title": "New address",
+     "icon": "map-pin",
+     "color": "teal",
+     "at": "A new address"
+    },
+    {
+     "title": "Side by side",
+     "icon": "columns-3",
+     "color": "purple",
+     "at": "and both"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "In our invented plan version",
+   "bg": "light",
+   "title": "Weeks, invented plan",
+   "illustrative": true,
+   "items": [
+    {
+     "label": "Version 1 runs",
+     "value": 34,
+     "color": "blue",
+     "at": "version one",
+     "unit": ""
+    },
+    {
+     "label": "Version 2 starts, week",
+     "value": 8,
+     "color": "teal",
+     "at": "Version two",
+     "unit": ""
+    }
+   ],
+   "max": 34
+  },
+  {
+   "type": "flow",
+   "from": "Partners move over the next",
+   "bg": "dark",
+   "title": "Then the partners move",
+   "illustrative": true,
+   "nodes": [
+    {
+     "label": "22 weeks",
+     "icon": "users",
+     "color": "teal",
+     "at": "Partners move",
+     "sub": "partners move",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Last 4 weeks",
+     "icon": "calendar",
+     "color": "yellow",
+     "at": "And in",
+     "sub": "call the last ones",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Version 1 ends",
+     "icon": "flag",
+     "color": "coral",
+     "at": "the team calls",
+     "sub": "after week 34",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "There are two standard headers",
+   "bg": "blue",
+   "icon": "flag",
+   "lines": [
+    {
+     "text": "Two headers",
+     "at": "two standard"
+    },
+    {
+     "text": "From an internet standard",
+     "at": "from the internet's",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "One is called Deprecation from",
+   "bg": "dark",
+   "title": "“Stop using this version”",
+   "illustrative": true,
+   "file": "an answer from version 1 (invented date)",
+   "code": [
+    {
+     "text": "Deprecation: @1803859200",
+     "at": "called Deprecation",
+     "state": "ok"
+    },
+    {
+     "text": "# RFC 9745, March 2025",
+     "at": "twenty twenty-five",
+     "dim": 1
+    },
+    {
+     "text": "# from 1 March 2027: stop using it",
+     "at": "from which",
+     "dim": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "The other is Sunset from",
+   "illustrative": true,
+   "left": {
+    "title": "Sunset",
+    "icon": "clock",
+    "color": "purple",
+    "items": [
+     {
+      "text": "RFC 8594, May 2019",
+      "at": "from May"
+     }
+    ]
+   },
+   "right": {
+    "title": "1 September 2027",
+    "icon": "calendar",
+    "color": "coral",
+    "at": "It says when",
+    "items": [
+     {
+      "text": "It may stop answering",
+      "at": "version may"
+     }
+    ]
+   },
+   "vs": "→"
+  },
+  {
+   "type": "photo",
+   "from": "Use them But most partners",
+   "media": "media/pixabay_1137648.jpg",
+   "lines": [
+    {
+     "text": "Use the headers",
+     "at": "Use them"
+    },
+    {
+     "text": "Most won’t read them",
+     "at": "partners won't",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "So look in the gateway's",
+   "bg": "light",
+   "title": "So look, and call",
+   "nodes": [
+    {
+     "label": "Gateway log",
+     "icon": "file-text",
+     "color": "teal",
+     "at": "So look",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Still on version 1?",
+     "icon": "search",
+     "color": "yellow",
+     "at": "see who",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Call them",
+     "icon": "phone",
+     "color": "blue",
+     "at": "version one",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Tomorrow morning start with a",
+   "bg": "teal",
+   "title": "Tomorrow morning",
+   "icon": "calendar",
+   "n": 9
+  },
+  {
+   "type": "flow",
+   "from": "Every caller, with its normal",
+   "bg": "light",
+   "title": "Your list",
+   "code_tag": "That’s why you may need one",
+   "code_tag_at": "learned why",
+   "nodes": [
+    {
+     "label": "Every caller",
+     "icon": "users",
+     "color": "blue",
+     "at": "Every caller",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Normal calls",
+     "icon": "gauge",
+     "color": "teal",
+     "at": "its normal",
+     "sub": "a minute",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Highest calls",
+     "icon": "trending-up",
+     "color": "purple",
+     "at": "its highest",
+     "sub": "a minute",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Empty box?",
+     "icon": "message-circle-question-mark",
+     "color": "coral",
+     "at": "If you can't",
+     "sub": "maybe a gateway",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Then measure what Maximo can",
+   "bg": "dark",
+   "title": "Then",
+   "items": [
+    {
+     "label": "Measure Maximo",
+     "icon": "gauge",
+     "color": "blue",
+     "at": "Then measure"
+    },
+    {
+     "label": "While users work",
+     "icon": "users",
+     "color": "purple",
+     "at": "can answer"
+    },
+    {
+     "label": "Move one partner",
+     "icon": "user",
+     "color": "teal",
+     "at": "And move"
+    },
+    {
+     "label": "With its own limit",
+     "icon": "scale",
+     "color": "yellow",
+     "at": "Only one"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Give that partner three tests",
+   "bg": "light",
+   "title": "Three tests",
+   "items": [
+    {
+     "label": "Three pages",
+     "icon": "files",
+     "at": "three pages"
+    },
+    {
+     "label": "A refused call",
+     "icon": "x",
+     "at": "A call that"
+    },
+    {
+     "label": "A very long call",
+     "icon": "hourglass",
+     "at": "a very long"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "because every device on the",
+   "media": "media/pixabay_v43295.mp4",
+   "lines": [
+    {
+     "text": "Every device…",
+     "at": "every device"
+    },
+    {
+     "text": "has its own limit",
+     "at": "its own"
+    },
+    {
+     "text": "The shortest one wins",
+     "at": "the shortest",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "When all three pass, revoke",
+   "bg": "coral",
+   "icon": "key",
+   "lines": [
+    {
+     "text": "All three pass?",
+     "at": "all three"
+    },
+    {
+     "text": "Revoke the old key",
+     "at": "revoke the",
+     "accent": 1
+    },
+    {
+     "text": "Yes, that step again",
+     "at": "that step"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "And set one alert If",
+   "bg": "light",
+   "title": "One alert",
+   "nodes": [
+    {
+     "label": "Refused",
+     "icon": "x",
+     "color": "coral",
+     "at": "If a caller",
+     "sub": "a caller",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "10 minutes",
+     "icon": "timer",
+     "color": "yellow",
+     "at": "for ten",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Alert",
+     "icon": "bell",
+     "color": "teal",
+     "at": "somebody should",
+     "sub": "somebody knows",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "A refused caller is often",
+   "bg": "purple",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "A refused caller",
+     "at": "A refused"
+    },
+    {
+     "text": "often the first sign",
+     "at": "the first sign",
+     "accent": 1
+    },
+    {
+     "text": "of a partner’s fault",
+     "at": "a fault"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Call them For once",
+   "media": "media/pixabay_1074238.jpg",
+   "lines": [
+    {
+     "text": "Call them",
+     "at": "Call them"
+    },
+    {
+     "text": "Good news, for once",
+     "at": "the one with"
+    },
+    {
+     "text": "“We’ve found your bug”",
+     "at": "we've found",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "A valid key says who",
+   "left": {
+    "title": "A valid key",
+    "icon": "key",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Who may come in",
+      "at": "who may"
+     }
+    ]
+   },
+   "right": {
+    "title": "A limit",
+    "icon": "gauge",
+    "color": "teal",
+    "at": "It doesn't",
+    "items": [
+     {
+      "text": "How often: your decision",
+      "at": "your decision",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "≠"
+  },
+  {
+   "type": "grid",
+   "from": "The rule, the table and",
+   "bg": "light",
+   "title": "With the article",
+   "items": [
+    {
+     "label": "The rule",
+     "icon": "file-code",
+     "color": "blue",
+     "at": "The rule"
+    },
+    {
+     "label": "The table",
+     "icon": "table",
+     "color": "teal",
+     "at": "the table"
+    },
+    {
+     "label": "The sources",
+     "icon": "book-open",
+     "color": "purple",
+     "at": "are with"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Thanks for watching The figures",
+   "bg": "blue",
+   "icon": "calendar-check",
+   "lines": [
+    {
+     "text": "Thanks for watching",
+     "at": "Thanks"
+    },
+    {
+     "text": "Invented figures",
+     "at": "figures were"
+    },
+    {
+     "text": "Sources: December 2026",
+     "at": "were checked",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Test the limit, the page",
+   "bg": "dark",
+   "title": "Test on your own release",
+   "items": [
+    {
+     "label": "The limit",
+     "icon": "gauge",
+     "at": "Test the"
+    },
+    {
+     "label": "The page size",
+     "icon": "layers",
+     "at": "the page"
+    },
+    {
+     "label": "The links",
+     "icon": "network",
+     "at": "and the links"
+    },
+    {
+     "label": "Outside production",
+     "icon": "monitor",
+     "at": "your own release"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "An API Gateway in Front of Maximo: Limits, Versions and One Safe Door",
+   "next": "Architecture Decisions People Can Find Again: Decision Records and C4 Diagrams for EAM"
+  }
+ ]
+}
