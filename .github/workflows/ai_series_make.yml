@@ -18,7 +18,7 @@ jobs:
     needs: list
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    strategy: { fail-fast: false, max-parallel: 10, matrix: { names: "${{ fromJSON(needs.list.outputs.names) }}" } }
+    strategy: { fail-fast: false, max-parallel: 12, matrix: { names: "${{ fromJSON(needs.list.outputs.names) }}" } }
     env: { NAMES: "${{ matrix.names }}" }
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +58,7 @@ jobs:
             python3 -u render.py $n public && python3 -u assemble.py $n | tee /tmp/out/$n.txt || { bad=1; continue; }
             cp out/$n.srt timed/$n.json /tmp/out/; cp out/$n.mp4 /tmp/out/ || { bad=1; continue; }
             ffmpeg -v error -y -i out/$n.mp4 -vf "fps=1/2.5,scale=270:-2,tile=8x3" -frames:v 1 -q:v 4 /tmp/out/$n.jpg
+            t=$(python3 -c "import json;print(max(1,json.load(open('timed/$n.json'))['scenes'][0]['e']-.5))"); ffmpeg -v error -y -ss $t -i out/$n.mp4 -vf scale=540:-2 -frames:v 1 -q:v 4 /tmp/out/$n.poster.jpg
             python3 -u review.py $n || echo "$n: no review"; cp reviews/$n.json /tmp/out/$n.review.json 2>/dev/null || true
           done; exit $bad
       - uses: actions/upload-artifact@v4
@@ -74,8 +75,8 @@ jobs:
       - run: |
           mkdir -p reviews_extra; cp /tmp/all/*.review.json /tmp/all/*.credits.json reviews_extra/ 2>/dev/null || true
           for f in /tmp/all/*_reel.txt; do n=$(basename $f .txt); { cat $f; cat /tmp/all/$n.check.txt; echo "run $GITHUB_RUN_ID"; } > reviews_extra/$n.checks.txt; done
-          mkdir -p /tmp/sheets; cp /tmp/all/*_reel.jpg /tmp/sheets/; tar cf /tmp/sheets.tar -C /tmp sheets
-          openssl cms -encrypt -binary -aes-256-cbc -outform DER -in /tmp/sheets.tar -out reviews_extra/pictures.enc stock/preview_cert.pem
+          mkdir -p /tmp/sheets; cp /tmp/all/*_reel.jpg /tmp/all/*.poster.jpg /tmp/sheets/; tar cf /tmp/sheets.tar -C /tmp sheets
+          openssl cms -encrypt -binary -aes-256-cbc -outform DER -in /tmp/sheets.tar -out reviews_extra/pictures_$GITHUB_RUN_ID.enc stock/preview_cert.pem
           git config user.name "Flavio Negri"; git config user.email "info@scaitechs.com"; git add reviews_extra; git diff --cached --quiet && exit 0
           git commit -qm "Checks and reviews of the drawn AI series reels"
           for i in 1 2 3 4; do git pull -q --rebase origin ai-series-reels && git push -q origin HEAD:ai-series-reels && break; sleep 5; done
