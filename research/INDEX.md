@@ -1,6 +1,6 @@
 # Research index
 
-Updated 2026-12-23. 0 of 77 topics swept at least once. This month: 0 engine calls, about 0.00 USD.
+Updated 2026-12-24. 0 of 85 topics swept at least once. This month: 0 engine calls, about 0.00 USD.
 
 Public-source research and our own suggestions only. HIGH = our script is now wrong or misses something a viewer would act on; MED = add at the next revision; LOW = nice to have (counted, not listed).
 
@@ -89,3 +89,11 @@ Nothing new rated HIGH or MED.
 | SUP | Worked Example: Month-End Report Failure in MRI Evolution and Microsoft Power BI | not yet | - | 0 / 0 / 0 | - |
 | SUP | Worked Example: Escalating a Data Corruption Issue in IBM Maximo 7.6.1.2 from Level 1 to Level 3 | not yet | - | 0 / 0 / 0 | - |
 | SUP | Worked Example: A Six-Week Hypercare Plan After an MRI Evolution Go-Live, with Microsoft Power BI Reporting | not yet | - | 0 / 0 / 0 | - |
+| law | Copyright and AI-generated text, voice, images and video in the UK, EU and United States | not yet | - | 0 / 0 / 0 | - |
+| law | EU AI Act: dates of application, duties of providers and deployers, transparency for AI-generated voices and presenters | not yet | - | 0 / 0 / 0 | - |
+| law | AI rules in the United Kingdom: law, regulators and official guidance for business users | not yet | - | 0 / 0 / 0 | - |
+| law | AI laws outside the UK and EU: United States federal and state, China labelling rules, Canada, Brazil, South Korea, Japan | not yet | - | 0 / 0 / 0 | - |
+| law | UK building, fire and maintenance safety duties that affect facilities management software and records | not yet | - | 0 / 0 / 0 | - |
+| law | YouTube, LinkedIn and other platform rules for AI-generated and mass-produced content | not yet | - | 0 / 0 / 0 | - |
+| law | UK GDPR, EU GDPR, PECR and cookie rules for a business website, newsletter and downloads | not yet | - | 0 / 0 / 0 | - |
+| law | Free tools for checking content: AI models with free allowances, fact-checking, SQL, spelling, accessibility and link checkers | not yet | - | 0 / 0 / 0 | - |
