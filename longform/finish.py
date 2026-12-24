@@ -50,7 +50,8 @@ for t,i,j,x,y in m.get_opcodes():
     j=max(j,i+1); t0=idx[max(0,i-3)][1]; t1=idx[min(len(idx)-1,j+3)][1]+1.5; g,_=M_.transcribe(AU[int(max(0,t0)*16000):int((t1+.7)*16000)],beam_size=5,condition_on_previous_text=False); g=nz(' '.join(z.text for z in g)); a2=[z for z,_ in idx[max(0,i-3):min(len(idx),j+4)]]
     r=sum(z.size for z in difflib.SequenceMatcher(None,a2,g,autojunk=False).get_matching_blocks())/max(1,len(a2)); print('listened again',round(t0),round(t1),round(r,2),' '.join(g)[:160])
     NUM=set('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand oh percent point and'.split()); c=[z for z in a2 if len(z)>1 and z not in NUM and not z.isdigit()]
-    r=max(r,sum(z in g for z in c)/max(1,len(c)))   # numbers and spelled codes are written differently, so the plain words decide
+    US={'licences':'licenses','licence':'license','gigabytes':'gb','gigabyte':'gb','terabytes':'tb','megabytes':'mb'}; c=[US.get(z,z) for z in c]; u=[US.get(z,z) for q in g for z in re.sub(r'(\d)(gb|tb|mb)$',r'\1 \2',q).split()]   # the listener writes American spelling and 256gb for 'gigabytes'
+    r=max(r,sum(z in u for z in c)/max(1,len(c)))   # numbers and spelled codes are written differently, so the plain words decide
     DG=dict(zip('zero oh one two three four five six seven eight nine'.split(),'00123456789')); q1=''.join(DG.get(z,'') for z in a[i:j]); q2=''.join(DG.get(z,''.join(filter(str.isdigit,z))) for z in g)
     if len(q1)>=4 and all(z in DG or z in('point','to','and','dot') for z in a[i:j]) and q1 in q2: r=1   # a run of version numbers: 'four point one eight' is heard as 4.18
     if r<.7 and j-i>=6: keep.append((' '.join(a[i:j]),' '.join(g)))
