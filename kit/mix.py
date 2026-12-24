@@ -31,6 +31,10 @@ def cues(d):
                 if e.get('state') in('bad','good'): F.append((3,'pop-medium-in' if e['state']=='good' else 'pop-large-bubble',e['t'],-11))
         elif ty=='code':
             F.append((3,'keyboard-typing-steady-short',s.get('t',s['s']+.4),-14)); F+= [(2,'notification-success-soft' if v.get('tone')=='good' else 'pop-large-bubble',v['t'],-10) for v in s.get('verdicts',[])]
+        elif ty in('person','duo'):
+            for e in (s.get('moods') or [])+(s.get('moods_a') or [])+(s.get('moods_b') or []): F.append((2,'notification-success-soft' if e.get('mood') in('idea','relieved','happy') else 'pop-large-bubble',e['t'],-11))
+            for e in s.get('bubbles') or []: F.append((3,'pop-medium-in',e['t'],-12))
+            if s.get('sign'): F.append((1,'notification-error-soft',s['sign']['t'],-10))
         elif ty=='end': F.append((0,'sting-minimal-short',s['s']+.45,-7))
         elif ty=='table': F+= [(3,'pop-medium-in',m['t'],-12) for m in s.get('marks',[])]
     keep=[]

@@ -1,0 +1,21 @@
+name: Reels, free clips from the galleries (sealed, nothing published)
+on:
+  push:
+    branches: [reels-x3]
+    paths: [media/queries.json, media/fetch.py]
+permissions: { contents: write }
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for f in media_fill media_vision_qc mas92_v3_from_scenecues; do mkdir -p /tmp/tools; curl -sf https://raw.githubusercontent.com/$GITHUB_REPOSITORY/main/tools/$f.py -o /tmp/tools/$f.py; done
+          curl -sf https://raw.githubusercontent.com/$GITHUB_REPOSITORY/i18n-v1/i18n/film/vault.py -o /tmp/vault.py; curl -sf https://raw.githubusercontent.com/$GITHUB_REPOSITORY/i18n-results/vault/pub.txt -o /tmp/pub.txt
+          sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null; pip install -q cryptography pillow pyyaml
+      - run: python3 -u media/fetch.py
+        env: { PIXABAY_API_KEY: "${{ secrets.PIXABAY_API_KEY }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+      - run: |
+          mv out /tmp/res; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git checkout --orphan reels-x3-media; git rm -rqf . ; git clean -fdxq; cp /tmp/res/* .; git add -A; git commit -qm "Sealed clips"; git push -qf origin reels-x3-media

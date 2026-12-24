@@ -72,12 +72,15 @@ def beats(s,gap):
         o+=[round(a+(z-a)*(j+1)/(n+1),2) for j in range(n)]
     return o
 class Bad(Exception): pass
+MOODS='work confused stuck overloaded waiting worried blocked idea relieved angry point happy'.split()
+LIB=json.load(open(f'{H}/lib.json')) if os.path.exists(f'{H}/lib.json') else {}
+BANNED=json.load(open(f'{H}/banned.json')) if os.path.exists(f'{H}/banned.json') else {}
 def cap(x,first,last):
     """subtitle of a sentence that was cut: starts with a capital, ends with a full stop"""
     if first: x=x[0].upper()+x[1:]
     return re.sub(r'[,;:]$','.',x) if last else x
 def load(name): 
-    key,kind=name.rsplit('_',1); return key,kind,json.load(open(f'{H}/boards/{name}.json',encoding='utf-8'))
+    key,kind=name.rsplit('_',1); kind=kind.rstrip('0123456789'); return key,kind,json.load(open(f'{H}/boards/{name}.json',encoding='utf-8'))
 def compile_(name):
     key,kind,b=load(name); S={i:(sp,x,p) for i,sp,x,_,p in sentences(key)}; real=f'{H}/words/{key}.json'
     RW=json.load(open(real)) if os.path.exists(real) else None
@@ -90,6 +93,7 @@ def compile_(name):
             u=u if isinstance(u,dict) else {'id':u}
             if u['id'] not in S: raise Bad(f'scene {si+1}: no sentence {u["id"]}')
             sp,x,part=S[u['id']]
+            if u['id'] in BANNED.get(key,{}) and not any(nz(b['old']) and 0 for b in ()): prob.append(f'scene {si+1}: {u["id"]} was corrected by the content review, do not use it')
             if sp!='PRESENTER': prob.append(f'scene {si+1}: {u["id"]} is the challenger voice, do not use')
             if RW: w=[list(q) for q in RW[u['id']]['w']]; a0,a1=RW[u['id']]['a'],RW[u['id']]['b']
             else: w,d=est(x); a0,a1=0,d
@@ -132,11 +136,11 @@ def compile_(name):
                     else: r[kk]=walk(v,kk)
                 return r
             return o
-        AUTO={'rows','cells','nodes','lines','cols','levels','items','fields','links','points','heads','verdicts'}
+        AUTO={'rows','cells','nodes','lines','cols','levels','items','fields','links','points','heads','verdicts','bubbles','moods','moods_a','moods_b'}
         for k in list(c):
             if isinstance(c[k],(dict,list)): c[k]=walk(c[k],k)
             elif k in M: c[M[k]]=cue(c.pop(k),k)
-        for k in ('band','stamp','a','b','winner','line','limit'):
+        for k in ('band','stamp','sign','a','b','winner','line','limit'):
             if isinstance(c.get(k),dict) and 't' not in c[k] and not (k in 'ab' and c['type']=='versus'): c[k]['t']=round(start+(.9 if k=='band' else .4 if k in 'ab' else (end-start)*.6),2)
         if c['type'] in ('counter','quote') and 't' not in c: c['t']=round(start+.35,2)
         for l in c.get('links',[]): l.setdefault('t',round(max([n['t'] for n in c['nodes'] if n['id'] in (l['a'],l['b'])]+[start])+.2,2))
@@ -155,14 +159,14 @@ def compile_(name):
             for i,q in enumerate(s['rows']): q['t']=round(min(q['t'],s['s']+.2+1.1*i),2)
         if s['type']=='counter' and s['t']-s['s']>1.2: s['t']=round(s['s']+.8,2)
     for s in scenes: s['beats']=beats(s,gap) if s['type'] not in ('end','validate') else []
-    d={k:b[k] for k in b if k!='scenes'}; d['scenes']=scenes; d['parts']=max([s.get('part',0) for s in scenes]); d['dur']=round(t,2); d['cuts']=cuts; d['caps']=caps; d['real']=bool(RW)
+    d={k:b[k] for k in b if k!='scenes'}; d['scenes']=scenes; d['parts']=max([s.get('part',0) for s in scenes]); d['dur']=round(t,2); d['cuts']=cuts; d['caps']=caps; d['real']=bool(RW); d['lib']={s['media']:LIB[s['media']]['frames'] for s in scenes if s.get('media') in LIB}
     json.dump(d,open(f'{H}/timed/{name}.json','w'),ensure_ascii=False)
     return key,kind,d,prob
 
 def alltext(o,path=''):
     if isinstance(o,dict):
         for k,v in o.items():
-            if k not in ('type','bg','tone','icon','media','id','state','node','link','a_','size','to','side','caps','note','key'): yield from alltext(v,k)
+            if k not in ('type','bg','tone','icon','media','id','state','node','link','a_','size','to','side','mood','mood_a','mood_b','place','caps','note','key'): yield from alltext(v,k)
     elif isinstance(o,list):
         for v in o: yield from alltext(v,path)
     elif isinstance(o,str): yield path,o
@@ -179,7 +183,7 @@ def lint(name):
     except Bad as e: return None,[str(e)]
     S=d['scenes']; ty=[s['type'] for s in S]; lo,hi=(40,60) if kind=='reel' else (120,180)
     if not lo<=d['dur']<=hi: prob.append(f'length {d["dur"]:.0f} s, must be {lo} to {hi}')
-    if ty[0] not in ('versus','stamp','counter','big','quote','table','grid'): prob.append('scene 1 must be a hook: versus, stamp, counter, big, quote, table or grid')
+    if ty[0] not in ('versus','stamp','counter','big','quote','table','grid','person','duo'): prob.append('scene 1 must be a hook: versus, stamp, counter, big, quote, table, grid, person or duo')
     if S[0]['e']>(8.6 if kind=='short' else 8.7): prob.append(f'hook scene lasts {S[0]["e"]:.1f} s, too long')
     if ty[-1]!='end' or ty[-2]!='validate': prob.append('the last two scenes must be validate then end')
     if not 4.5<=S[-1]['e']-S[-1]['s']<=7: prob.append('end card must last 4.5 to 7 s (dur)')
@@ -188,8 +192,18 @@ def lint(name):
         if S[i].get('bg','deep')==S[i-1].get('bg','deep') and not S[i].get('media') and not S[i-1].get('media') and not {ty[i],ty[i-1]}&{'versus','stamp','validate','end'}: prob.append(f'scenes {i} and {i+1} have the same background')
     nd=len(set(ty)); need=6 if kind=='reel' else 10
     if nd<need: prob.append(f'only {nd} different scene types, need {need}')
-    m=sum(1 for s in S if s.get('media'))
-    if not (1<=m<=(1 if kind=='reel' else 2)): prob.append(f'{m} photo or clip scenes; use exactly 1 in a reel, 1 or 2 in a short')
+    m=sum(1 for s in S if s.get('media')); x3=name[-1].isdigit() or json.load(open(f'{H}/boards/{name}.json')).get('v')
+    if not (1<=m<=((3 if kind=='reel' else 4) if x3 else (1 if kind=='reel' else 2))): prob.append(f'{m} photo or clip scenes; use 2 or 3 in a reel, 2 to 4 in a short')
+    if x3:
+        if m<2: prob.append('two or three scenes need a photo or clip ("media")')
+        pe=[s for s in S if s['type'] in ('person','duo')]
+        if not 2<=len(pe)<=(3 if kind=='reel' else 4): prob.append(f'{len(pe)} scenes with people; use 2 or 3 in a reel (person, duo), 2 to 4 in a short')
+        if len({s.get('who',s.get('who_a',0)) for s in pe})>1 and not any(s['type']=='duo' for s in pe): prob.append('the same person ("who") must stay from the problem to the solution')
+        for i,s in enumerate(S):
+            if s.get('media') and s['media'] not in LIB and s['media'] not in ('disk','fibre','cluster','factory','network'): prob.append(f'scene {i+1}: no clip called {s["media"]}')
+            if s.get('media') and s['type'] not in ('big','counter'): prob.append(f'scene {i+1}: media works only with big or counter')
+            for q in s.get('moods',[])+s.get('moods_a',[])+s.get('moods_b',[]):
+                if q.get('mood') not in MOODS: prob.append(f'scene {i+1}: no mood "{q.get("mood")}"')
     for i,s in enumerate(S):
         if ty[i] not in ('versus','stamp','big','title','validate','end') and not s.get('heads'): prob.append(f'scene {i+1} ({ty[i]}) has no heads')
         for h in s.get('heads',[]):
