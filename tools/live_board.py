@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.4, 23 Dec 2026). Author: Flavio Negri.
+"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.5, 24 Dec 2026). Author: Flavio Negri.
 
 Run by .github/workflows/live_status.yml after tools/live_status.py. Writes board.csv, published on the branch
 "live-status" and loaded by the Video Master Plan sheet (tab "12 LIVE BOARD"). Read-only: it never narrates, renders,
@@ -318,6 +318,16 @@ def main(out_dir):
         day_of = {}
         PROBLEMS.append("planned days of the clips not readable")
 
+    # Reels of the AI series: PFIT_L01_60s, AIMS_J01_60s ... = the codes on branch ai-series-reels. In the storage does not mean
+    # on the website: the clip counts once its details name the article page that shows it, and from its planned day.
+    ai_codes = {m.group(1) for x in ai or () if (m := re.fullmatch(r"(?:boards|audio|review)/([A-Z]\d+)(?:_reel)?\.(?:json|mp3)", x))}
+    ai_clips = {n for n in live if (m := re.fullmatch(r"[A-Z]{3,}_([A-Z]\d+)_60s", n)) and m.group(1) in ai_codes}
+    try:
+        det = {base(x): r for x, r in json.load(open(os.path.join(ROOT, "uploads", "nw_clips_details.json"), encoding="utf-8")).items() if isinstance(r, dict)}
+    except (OSError, ValueError, AttributeError):
+        det = None   # already named in PROBLEMS above
+    ai_live = {n for n in ai_clips if (det or {}).get(n, {}).get("page") and day_of.get(n, "") <= now[:10]}
+
     def first(records, names_of, topics=None):
         """When each published topic first had a new version online."""
         when = {}
@@ -383,7 +393,8 @@ def main(out_dir):
             except ValueError:
                 return False
         gauge("ai_reel_ok", "First AI reels: passed review", "ai", None if ai is None else sum(ai_green(x) for x in ai if re.fullmatch(r"review/\w+\.json", x)), plan["reels"], "First twelve AI reels with a GREEN result from the Gemini review on branch ai-series-reels. Publishing comes after it.")
-    gauge("youtube", "Public on YouTube", "youtube", len(on_yt), TF + TC * 2 + len(extras), "New films, shorts and reels that are public on YouTube.")
+        gauge("ai_reel_live", "First AI reels: published", "ai", None if ai is None or det is None else len(ai_live), max(plan["reels"], len(ai_live)), f"AI reels shown on the page of their article. {len(ai_clips) - len(ai_live)} more are in the storage and wait for their planned day.")
+    gauge("youtube", "Public on YouTube", "youtube", len(on_yt), TF + TC * 2 + len(extras) + max(plan.get("reels", 0), len(ai_clips)), "New films, shorts and reels that are public on YouTube. The total includes the first AI reels.")
     done_tr = {l: sum(translated(k, l) for k in keys) for l in LANGS}
     for l, label in LANGS.items():
         gauge(f"tr_{l}", f"{label} scripts", "languages", done_tr[l], T, "Spoken scripts translated in full and reviewed at least once. Recording follows.")
@@ -395,6 +406,7 @@ def main(out_dir):
     for l, label in LANGS.items():
         rec = {p.split("/")[2][:-8]: json.loads(x) for p, x in show_many("i18n-results", [f"voice/{l}/{k}_{l}.json" for k in keys if f"voice/{l}/{k}_{l}.json" in tr]).items()}
         rec = {k: j for k, j in rec.items() if j.get("voice") and j["voice"] == cast.get(l, {}).get(j.get("presenter"), {}).get("voice")}
+        gauge(f"rec_{l}", f"{label} recorded", "languages", len(rec) if cast else None, T, "Long films recorded in the chosen voice, those whose listening check marked sentences to hear again included. A text corrected after its recording must be recorded again: that is not counted here.")
         rec = {k: j for k, j in rec.items() if j.get("status") == "GREEN"}
         good = len(rec) if cast else None
         gauge(f"vo_{l}", f"{label} recordings", "languages", good, T, "Voice recordings of the long films in the chosen voice that passed their automatic listening check. Recordings in an earlier voice, or still being checked, are not counted.")
@@ -418,12 +430,13 @@ def main(out_dir):
     fails = [{"Kind": "FAIL", "Label": r["name"], "Group": r["head_branch"], "Note": r["updated_at"], "Link": r["html_url"]} for r in sorted(failed, key=lambda r: r["updated_at"], reverse=True)]
     names = {x + s: t["Label"] for t in topic for x in codes(t["Key"]) for s in ("", "_60s")}
     names |= {extra_name(k): show(b, f"episodes/{k}/v4/narration.md").split("\n")[0].lstrip("# ").strip() for k, b in extras.items() if k in xlive}
+    names |= {n: det[n].get("title", n).split(" | ")[0] for n in ai_live}
     holds = [{"Kind": "HOLD", "Key": k, "Label": names.get(k, k), "Group": h.get("reason", ""), "State": h.get("scope", "film"), "Note": h.get("since", "")} for k, h in sorted((held or {}).items())]
     clips = None if held is None else sum(h.get("scope") == "clips" for h in held.values())   # corrected film live, reel and short still hidden
     gauge("held", "Films held for a correction", "attention", None if held is None else len(held) - clips, T, "Items in status/content_holds.json whose film is off the site.")
     gauge("held_clips", "Short and reel held for a correction", "attention", clips, T, "Items in status/content_holds.json whose corrected film is live while the short and the reel stay hidden.")
     ev = [(r.get("at", ""), "Film", x, r.get("url", "")) for x, r in web.items() if new_version(x)]
-    ev += [(r.get("at", ""), "Reel" if "_60s_" in x else "Short", x, r.get("url", "")) for x, r in reels.items() if new_version(x) and day_of.get(base(x), "") <= now[:10]]
+    ev += [(r.get("at", ""), "Reel" if "_60s_" in x else "Short", x, r.get("url", "")) for x, r in reels.items() if new_version(x) and day_of.get(base(x), "") <= now[:10] and (base(x) not in ai_clips or base(x) in ai_live)]
     ev += [(r.get("uploaded_at", ""), "YouTube", r.get("title") or x, r.get("url", "")) for x, r in yt.items() if r.get("privacy_now") == "public"]
     ev = sorted((e for e in ev if e[0] >= SINCE), reverse=True)[:40]
     events = [{"Kind": "EVENT", "Label": names.get(base(x), x), "Group": g, "Note": at, "Link": u} for at, g, x, u in ev]
