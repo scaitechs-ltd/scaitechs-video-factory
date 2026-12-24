@@ -56,7 +56,7 @@ def quiet(x,win=.02):
 def full(key,p):
     """every spoken sentence of a part in order, the second voice included (id None)"""
     import html
-    if key.startswith('nw_') and os.path.exists(f'{kit.H}/script/{key}.txt'): return [(i,kit.words(x)) for i,_,x,_,q in kit.sentences(key) if q==p]
+    if p>90 or key.startswith('nw_') and os.path.exists(f'{kit.H}/script/{key}.txt'): return [(i,kit.words(x)) for i,_,x,_,q in kit.sentences(key) if q==p]
     s=open(glob.glob(f'{kit.EP}/{key}/v4/ssml/*part{p}.ssml')[0],encoding='utf-8').read(); ids=iter([(i,x) for i,_,x,_,q in kit.sentences(key) if q==p]); o=[];n=0
     # same splitting as kit.sentences, plus any text outside <prosody>; spoken forms (alias) are used for the timing
     for v,body in re.findall(r'<voice name="([^"]+)">(.*?)</voice>',s,re.S):
@@ -78,7 +78,7 @@ def hand(key,out):
             if w[0][2]<w[0][1]+.1: w[0][2]=round(min(w[0][1]+.3,w[1][1] if len(w)>1 else v-.12),2)
         else: ws,T=kit.est(' '.join(w[0] for w in o['w'])); z=(v-u-.18)/T; o['w']=[[w,round(u+.06+p*z,2),round(u+.06+q*z,2)] for w,p,q in ws]
 def topic(key):
-    t0=time.time(); S=[q for q in kit.sentences(key) if q[4]<90 or key.startswith('nw_')]; out={}; bad=[]
+    t0=time.time(); S=kit.sentences(key); out={}; bad=[]
     for p in sorted({s[4] for s in S}):
         f=glob.glob(f'{W}/a4/{key}/*part{p}.mp3')[0]; x=pcm(f); R=full(key,p)
         q=quiet(x); E50=np.sqrt((x[:len(x)//320*320].reshape(-1,320).astype(float)**2).mean(1)); runs=[];i=0           # pauses >= 0.14 s
