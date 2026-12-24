@@ -43,7 +43,10 @@ def ask(video,text):
             r=requests.post(f'{API}/v1beta/models/{m}:generateContent',headers={'x-goog-api-key':KEY},json=body,timeout=600)
             if r.status_code==200:
                 t=''.join(p.get('text','') for p in r.json()['candidates'][0].get('content',{}).get('parts',[])); t=re.sub(r'^```(?:json)?|```$','',t.strip()).strip()
-                try: return m,json.loads(t)
+                try:
+                    a=json.loads(t); a=a[0] if isinstance(a,list) and len(a)==1 else a
+                    if isinstance(a,dict): return m,a
+                    raise ValueError('answer is not one object')
                 except Exception: why.append(f'{m}: no JSON'); continue
             why.append(f'{m}: HTTP {r.status_code}')
             if r.status_code==429 and 'PerDay' in r.text.replace(' ',''): break
