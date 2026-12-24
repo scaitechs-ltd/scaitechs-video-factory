@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.5, 24 Dec 2026). Author: Flavio Negri.
+"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.6, 24 Dec 2026). Author: Flavio Negri.
 
 Run by .github/workflows/live_status.yml after tools/live_status.py. Writes board.csv, published on the branch
 "live-status" and loaded by the Video Master Plan sheet (tab "12 LIVE BOARD"). Read-only: it never narrates, renders,
@@ -17,6 +17,7 @@ One table, first column = kind of row:
   EVENT  Label=item             Group=type              Note=time  Link     (published since 22 December)
   FILM   Key=job id  Label=film State=GREEN|HOLD      (newest result of the finishing and review job)
   PAGES  Key=language           Note=translated pages confirmed on the website (memory for the next run)
+  PAGES  Key=ai_reels           Note=AI reels found on the live page of their article (memory for the next run)
   HIST   Label=time             A=films B=shorts C=reels D=articles E=scripts translated F=extra reels and shorts, all counted as finished or live
 
 Topics have a long film, a short and a reel. The extra series (Migration Traps reels, Ada's strategy reels and shorts) have
@@ -175,6 +176,32 @@ def site_articles():
     return out
 
 
+_scan = {"at": 0, "seen": None}   # the live job keeps this module loaded: the article pages are opened at most every ten minutes
+
+
+def reels_on_site(stored, pages):
+    """AI reels of the storage that are really shown on a live article page, read from the pages themselves. A reel found
+    once is remembered (PAGES row ai_reels). None when nothing is known and the pages cannot be read."""
+    if _scan["seen"] is None:
+        _scan["seen"] = {x for r in previous() if r["Kind"] == "PAGES" and r["Key"] == "ai_reels" for x in r["Note"].split()}
+    missing = stored - _scan["seen"]
+    if missing and pages and time.time() - _scan["at"] > 600:
+        def names(slug):
+            try:
+                q = urllib.request.Request(f"{SITE}/{slug}", headers={"User-Agent": "scaitechs-live-board"})
+                return set(re.findall(r"/([A-Z]{3,}_[A-Z]\d+(?:_\d+)?_60s)_v", urllib.request.urlopen(q, timeout=20).read().decode("utf-8", "replace")))
+            except Exception:
+                return None   # not reachable just now: tried again next time
+        with concurrent.futures.ThreadPoolExecutor(8) as pool:
+            got = list(pool.map(names, sorted(pages)))
+        if all(g is None for g in got):
+            PROBLEMS.append("pages of the AI articles not readable")
+        else:
+            _scan["at"] = time.time()
+            _scan["seen"] |= {x for g in got if g for x in g} & stored
+    return _scan["seen"] & stored if _scan["at"] or _scan["seen"] or not stored else None
+
+
 _prev = None
 
 
@@ -318,15 +345,21 @@ def main(out_dir):
         day_of = {}
         PROBLEMS.append("planned days of the clips not readable")
 
-    # Reels of the AI series: PFIT_L01_60s, AIMS_J01_60s ... = the codes on branch ai-series-reels. In the storage does not mean
-    # on the website: the clip counts once its details name the article page that shows it, and from its planned day.
+    # Reels of the AI series: PFIT_L01_60s, AIMS_J01_60s ... = the first ones, PFIT_A01_1_60s ... = the extra ones (task 47).
+    # In the storage does not mean on the website: a clip counts once the live page of an AI article shows it.
+    plan = target.get("ai_series") or {}
+    art = site_articles()
+    ai_pages = {x for x in (art or {}).get("en", ()) if plan and (x in plan["slugs"] or re.search(plan["pattern"], x))}
     ai_codes = {m.group(1) for x in ai or () if (m := re.fullmatch(r"(?:boards|audio|review)/([A-Z]\d+)(?:_reel)?\.(?:json|mp3)", x))}
-    ai_clips = {n for n in live if (m := re.fullmatch(r"[A-Z]{3,}_([A-Z]\d+)_60s", n)) and m.group(1) in ai_codes}
+    more_codes = {m.group(1) for x in ai or () if (m := re.fullmatch(r"scripts_extra/([A-Z]\d+_\d+)\.json", x))}
+    stored = lambda codes_: {n for n in live if (m := re.fullmatch(r"[A-Z]{3,}_([A-Z]\d+(?:_\d+)?)_60s", n)) and m.group(1) in codes_}
+    ai_clips, ai_more = stored(ai_codes), stored(more_codes)
+    seen = reels_on_site(ai_clips | ai_more, ai_pages)
+    ai_live, more_live = ai_clips & (seen or set()), ai_more & (seen or set())
     try:
         det = {base(x): r for x, r in json.load(open(os.path.join(ROOT, "uploads", "nw_clips_details.json"), encoding="utf-8")).items() if isinstance(r, dict)}
     except (OSError, ValueError, AttributeError):
-        det = None   # already named in PROBLEMS above
-    ai_live = {n for n in ai_clips if (det or {}).get(n, {}).get("page") and day_of.get(n, "") <= now[:10]}
+        det = {}   # already named in PROBLEMS above
 
     def first(records, names_of, topics=None):
         """When each published topic first had a new version online."""
@@ -348,16 +381,17 @@ def main(out_dir):
         v[5] = v[5] or v[6]; v[7] = v[7] or v[8]
         topic.append({"Kind": "TOPIC", "Key": k, "Label": name, "Group": who.group(1) if who else ("Mark" if k.startswith(("a2_", "mas92")) else ""),
                       **dict(zip("ABCDEFGHI", (int(x) for x in v)))})
-    n = {s: sum(t["ABCDEFGHI"[i]] for t in topic) for i, s in enumerate(STEPS)}
-    T = len(topic)
-    plan_t = target.get("topics") or {}   # articles that must still get a film, a short and a reel count in the totals before their scripts exist
+    plan_t = target.get("topics") or {}
+    clips_only = set(plan_t.get("clips_only") or ())   # tips pages: a short and a reel, no long film
+    n = {s: sum(t["ABCDEFGHI"[i]] for t in topic if i > 4 or t["Key"] not in clips_only) for i, s in enumerate(STEPS)}
+    long_keys = [k for k in keys if k not in clips_only]
+    T = len(long_keys)   # articles that must still get a film, a short and a reel count in the totals before their scripts exist
     early = {m.group(1) for p in ready_sb if (m := re.fullmatch(r"longform/ep/(nw_\d+)/sb\.json", p))} - set(keys)   # storyboard ready before the voice: not a topic of the table yet
-    TF, TC = max(T, plan_t.get("films", 0)), max(T, plan_t.get("clips", 0))
+    TF, TC = max(T, plan_t.get("films", 0)), max(len(keys), plan_t.get("clips", 0))
 
     def gauge(key, label, group, done, total, note):
         rows.append({"Kind": "GAUGE", "Key": key, "Label": label, "Group": group, "Done": "" if done is None else done, "Total": total,
                      "State": "unknown" if done is None else "ok", "Note": note})
-    art = site_articles()
     all_articles = max(target["articles"], *(len(x) for x in art.values())) if art else target["articles"]   # every article is due in every language
     for lang, label in (("en", "English"), *LANGS.items()):
         gauge(f"art_{lang}", label, "articles", None if art is None else len(art[lang]), all_articles,
@@ -366,7 +400,7 @@ def main(out_dir):
     gauge("storyboard", "Storyboard ready", "films", n["storyboard"] + len(early), TF, "Topics with a storyboard in the approved look, including those that still wait for their recording.")
     gauge("picture", "Pictures drawn", "films", n["picture"], TF, "Topics whose moving pictures have been drawn at least once; a corrected sentence can require drawing again.")
     gauge("finished", "Finished and reviewed", "films", n["finished"], TF, "Films with sound and captions that have been through both reviews, including any sent back for correction.")
-    gauge("film_ok", "Films passed review", "films", sum(bool(codes(k) & (green | film)) for k in keys), TF, "Films published or released for publishing: checks without AI, listening check and Gemini review passed, with no serious remark and every medium remark checked.")
+    gauge("film_ok", "Films passed review", "films", sum(bool(codes(k) & (green | film)) for k in long_keys), TF, "Films published or released for publishing: checks without AI, listening check and Gemini review passed, with no serious remark and every medium remark checked.")
     gauge("film_live", "Films published", "films", n["film_live"], TF, "New films in the website's video storage.")
     passed = {t["Key"]: {"short": t["F"], "reel": t["H"]} for t in topic}   # clips made by shorts_make.yml leave no caption file on the branch: a later step proves this one
     made = {kind: sum(f"kit/srt/{k}_{kind}.srt" in (shorts or ()) or bool(passed[k][kind]) for k in keys) for kind in ("short", "reel")}
@@ -380,22 +414,40 @@ def main(out_dir):
     gauge("reel_live", "Reels published", "shorts", n["reel_live"], TC, "New reels in the website's video storage.")
     xlive = {k for k in extras if extra_name(k) in live and day_of.get(extra_name(k), "") <= now[:10]}
     gauge("extra_live", "Extra reels and shorts", "shorts", len(xlive), len(extras), f"Migration Traps reels and Ada's strategy reels and shorts, without a long film, on the website. {sum(extra_name(k) in live for k in extras) - len(xlive)} more are ready and appear on their planned day.")
+    # Two more reels for every published topic outside the AI series (Flavio, 24 December 10:18, task 50): branch reels-x3,
+    # results on reels-x3-out. The page of a clip, in its details, says whether its topic belongs to the AI series.
+    x3 = branch("reels-x3-out", needed=False)
+    if x3 is not None:
+        outside = [t["Key"] for t in topic if t["I"] and not any(re.search(plan["pattern"], p) or p in plan["slugs"] for c in codes(t["Key"])
+                   for p in [str(det.get(c + "_60s", {}).get("page", "")).rstrip("/").rsplit("/", 1)[-1]] if plan)]
+        x3_ok = 0
+        for t in show_many("reels-x3-out", [p for p in x3 if re.fullmatch(r"\w+_reel[23]\.review\.json", p)]).values():
+            x3_ok += json.loads(t).get("verdict") == "GREEN"
+        gauge("x3_ok", "Two more reels per topic: passed review", "shorts", x3_ok, 2 * len(outside), "Second and third reels with a GREEN result from the AI review, out of two for every published topic outside the AI series. None of them is on the website yet; the total grows with each new topic.")
     # New series "AI at Work" and "People First in IT" (23 December 2026): lists and totals are in status/board_targets.json.
-    plan = target.get("ai_series") or {}
     if plan:
-        pages = None if art is None else sum(x in plan["slugs"] or bool(re.search(plan["pattern"], x)) for x in art["en"])
+        pages = None if art is None else len(ai_pages)
         gauge("ai_art", "New AI series articles", "ai", pages, max(plan["articles"], pages or 0), "Pages of the AI series found on the live website, against those written and reviewed so far. A page is known by its address or by the list in status/board_targets.json.")
-        for key, label, pat, how in (("ai_reel_sb", "First AI reels: storyboards", r"boards/\w+_reel\.json", "Storyboards"), ("ai_reel_vo", "First AI reels: voice", r"audio/\w+\.mp3", "Voice recordings")):
+        for key, label, pat, how in (("ai_reel_sb", "First AI reels: storyboards", r"boards/[A-Z]\d+_reel\.json", "Storyboards"), ("ai_reel_vo", "First AI reels: voice", r"audio/[A-Z]\d+\.mp3", "Voice recordings")):
             gauge(key, label, "ai", None if ai is None else sum(bool(re.fullmatch(pat, x)) for x in ai), plan["reels"], f"{how} of the first twelve AI reels on branch ai-series-reels.")
         def ai_green(x):
             try:
                 return json.loads(show("ai-series-reels", x)).get("verdict") == "GREEN"
             except ValueError:
                 return False
-        gauge("ai_reel_ok", "First AI reels: passed review", "ai", None if ai is None else sum(ai_green(x) for x in ai if re.fullmatch(r"review/\w+\.json", x)), plan["reels"], "First twelve AI reels with a GREEN result from the Gemini review on branch ai-series-reels. Publishing comes after it.")
-        gauge("ai_reel_live", "First AI reels: published", "ai", None if ai is None or det is None else len(ai_live), max(plan["reels"], len(ai_live)), f"AI reels shown on the page of their article. {len(ai_clips) - len(ai_live)} more are in the storage and wait for their planned day.")
-    gauge("youtube", "Public on YouTube", "youtube", len(on_yt), TF + TC * 2 + len(extras) + max(plan.get("reels", 0), len(ai_clips)), "New films, shorts and reels that are public on YouTube. The total includes the first AI reels.")
-    done_tr = {l: sum(translated(k, l) for k in keys) for l in LANGS}
+        gauge("ai_reel_ok", "First AI reels: passed review", "ai", None if ai is None else sum(ai_green(x) for x in ai if re.fullmatch(r"review/[A-Z]\d+\.json", x)), plan["reels"], "First twelve AI reels with a GREEN result from the Gemini review on branch ai-series-reels. Publishing comes after it.")
+        gauge("ai_reel_live", "First AI reels: published", "ai", None if ai is None or seen is None else len(ai_live), max(plan["reels"], len(ai_live)), "AI reels found on the live page of their article.")
+        rv = show_many("ai-series-reels", [p for p in ai or () if re.fullmatch(r"reviews_extra/(second/)?\w+(\.review|\.checks|)\.(json|txt)", p)])
+
+        def more_green(c):
+            """Same rule as the upload job: automatic checks passed, and a green review or a green second review of the same drawing."""
+            f, chk = f"{c}_reel", rv.get(f"reviews_extra/{c}_reel.checks.txt", "")
+            one, two = (json.loads(rv.get(p) or "{}") for p in (f"reviews_extra/{f}.review.json", f"reviews_extra/second/{f}.json"))
+            return f"{f} PASS |" in chk and f"{f}: PASS" in chk and (one.get("verdict") == "GREEN" or two.get("verdict") == "GREEN" and f"run {two.get('run')}" in chk)
+        gauge("ai_more_ok", "Extra AI reels: passed review", "ai", None if ai is None else sum(map(more_green, more_codes)), len(more_codes), "Extra AI reels, about three for each AI article, whose automatic checks and review passed.")
+        gauge("ai_more_live", "Extra AI reels: published", "ai", None if ai is None or seen is None else len(more_live), len(more_codes), f"Extra AI reels found on the live page of their article. {len(ai_more)} are in the website storage.")
+    gauge("youtube", "Public on YouTube", "youtube", len(on_yt), TF + TC * 2 + len(extras) + max(plan.get("reels", 0), len(ai_clips)) + len(more_codes), "New films, shorts and reels that are public on YouTube. The total includes the AI reels.")
+    done_tr = {l: sum(translated(k, l) for k in long_keys) for l in LANGS}
     for l, label in LANGS.items():
         gauge(f"tr_{l}", f"{label} scripts", "languages", done_tr[l], T, "Spoken scripts translated in full and reviewed at least once. Recording follows.")
 
@@ -404,7 +456,7 @@ def main(out_dir):
     if not cast:
         PROBLEMS.append("list of chosen voices not readable")
     for l, label in LANGS.items():
-        rec = {p.split("/")[2][:-8]: json.loads(x) for p, x in show_many("i18n-results", [f"voice/{l}/{k}_{l}.json" for k in keys if f"voice/{l}/{k}_{l}.json" in tr]).items()}
+        rec = {p.split("/")[2][:-8]: json.loads(x) for p, x in show_many("i18n-results", [f"voice/{l}/{k}_{l}.json" for k in long_keys if f"voice/{l}/{k}_{l}.json" in tr]).items()}
         rec = {k: j for k, j in rec.items() if j.get("voice") and j["voice"] == cast.get(l, {}).get(j.get("presenter"), {}).get("voice")}
         gauge(f"rec_{l}", f"{label} recorded", "languages", len(rec) if cast else None, T, "Long films recorded in the chosen voice, those whose listening check marked sentences to hear again included. A text corrected after its recording must be recorded again: that is not counted here.")
         rec = {k: j for k, j in rec.items() if j.get("status") == "GREEN"}
@@ -430,13 +482,13 @@ def main(out_dir):
     fails = [{"Kind": "FAIL", "Label": r["name"], "Group": r["head_branch"], "Note": r["updated_at"], "Link": r["html_url"]} for r in sorted(failed, key=lambda r: r["updated_at"], reverse=True)]
     names = {x + s: t["Label"] for t in topic for x in codes(t["Key"]) for s in ("", "_60s")}
     names |= {extra_name(k): show(b, f"episodes/{k}/v4/narration.md").split("\n")[0].lstrip("# ").strip() for k, b in extras.items() if k in xlive}
-    names |= {n: det[n].get("title", n).split(" | ")[0] for n in ai_live}
+    names |= {n: det.get(n, {}).get("title", n).split(" | ")[0] for n in ai_live | more_live}
     holds = [{"Kind": "HOLD", "Key": k, "Label": names.get(k, k), "Group": h.get("reason", ""), "State": h.get("scope", "film"), "Note": h.get("since", "")} for k, h in sorted((held or {}).items())]
     clips = None if held is None else sum(h.get("scope") == "clips" for h in held.values())   # corrected film live, reel and short still hidden
     gauge("held", "Films held for a correction", "attention", None if held is None else len(held) - clips, T, "Items in status/content_holds.json whose film is off the site.")
     gauge("held_clips", "Short and reel held for a correction", "attention", clips, T, "Items in status/content_holds.json whose corrected film is live while the short and the reel stay hidden.")
     ev = [(r.get("at", ""), "Film", x, r.get("url", "")) for x, r in web.items() if new_version(x)]
-    ev += [(r.get("at", ""), "Reel" if "_60s_" in x else "Short", x, r.get("url", "")) for x, r in reels.items() if new_version(x) and day_of.get(base(x), "") <= now[:10] and (base(x) not in ai_clips or base(x) in ai_live)]
+    ev += [(r.get("at", ""), "Reel" if "_60s_" in x else "Short", x, r.get("url", "")) for x, r in reels.items() if new_version(x) and day_of.get(base(x), "") <= now[:10] and (base(x) not in ai_clips | ai_more or base(x) in ai_live | more_live)]
     ev += [(r.get("uploaded_at", ""), "YouTube", r.get("title") or x, r.get("url", "")) for x, r in yt.items() if r.get("privacy_now") == "public"]
     ev = sorted((e for e in ev if e[0] >= SINCE), reverse=True)[:40]
     events = [{"Kind": "EVENT", "Label": names.get(base(x), x), "Group": g, "Note": at, "Link": u} for at, g, x, u in ev]
@@ -444,12 +496,12 @@ def main(out_dir):
     hist = history(now, [n["film_live"], n["short_live"], n["reel_live"], arts_live, sum(done_tr.values()), len(xlive)],
                    {"A": first(web, codes), "B": first(reels, codes), "C": first(reels, lambda k: {x + "_60s" for x in codes(k)}),
                     "F": first(reels, lambda k: {extra_name(k)}, xlive)})
-    meta = {"Kind": "META", "Key": "checked", "Label": now, "Done": T, "Note": "; ".join(PROBLEMS)}
+    meta = {"Kind": "META", "Key": "checked", "Label": now, "Done": len(keys), "Note": "; ".join(PROBLEMS)}
 
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "board.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, COLS, restval=""); w.writeheader(); w.writerow(meta)
-        pages = [{"Kind": "PAGES", "Key": l, "Note": " ".join(sorted(art[l]))} for l in LANGS] if art else []
+        pages = [{"Kind": "PAGES", "Key": l, "Note": " ".join(sorted(art[l]))} for l in LANGS] + [{"Kind": "PAGES", "Key": "ai_reels", "Note": " ".join(sorted(_scan["seen"] or ()))}] if art else []
         for part in (rows, topic, jobs, fails, holds, events, hist, pages):
             w.writerows(part)
         w.writerows({"Kind": "FILM", "Key": v[0], "Label": x, "State": v[1]} for x, v in sorted(verdicts.items()))
