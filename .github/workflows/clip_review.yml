@@ -1,0 +1,18 @@
+name: Finished clips, Gemini review only (nothing published)
+on:
+  push:
+    branches: [ada-reels]
+    paths: ["clipreview/**"]
+permissions: { contents: read }
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { names: ["R01_60s R01 R07_60s R07", "R02_60s R02 R08_60s R08", "R03_60s R03 R09_60s R09", "R04_60s R04 R10_60s R10", "R05_60s R05 R11_60s R11", "R06_60s R06 R12_60s R12"] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y ffmpeg >/dev/null && pip install -q requests
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-flash-latest,gemini-3-flash-preview,gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-flash-lite-latest
+        run: cd clipreview && python3 review.py ${{ matrix.names }}
