@@ -1,0 +1,782 @@
+{
+ "title": "Five checks before you change an object",
+ "theme": "maximo",
+ "note": "General information",
+ "next": "Find Every Automation Script on an Object Before You Change It",
+ "scenes": [
+  {
+   "type": "versus",
+   "say": [
+    "p1s12"
+   ],
+   "a": {
+    "label": "Work order object",
+    "value": "1",
+    "icon": "clipboard-list",
+    "tone": "deep",
+    "count": false
+   },
+   "b": {
+    "label": "Scripts behind it",
+    "value": "Many",
+    "tone": "bad",
+    "count": false
+   },
+   "ask": "Which ones?",
+   "ask_at": "hide",
+   "hold": 0.9
+  },
+  {
+   "type": "title",
+   "say": [],
+   "dur": 2.5,
+   "n": "5",
+   "words": "checks before you change it",
+   "band": {
+    "text": "Automation scripts in IBM Maximo"
+   },
+   "icons": [
+    "database",
+    "file-code",
+    "eye",
+    "bell",
+    "network"
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "diagram",
+   "say": [
+    "p1s9",
+    "p1s10",
+    "p1s11"
+   ],
+   "nodes": [
+    {
+     "id": "s",
+     "label": "Script",
+     "icon": "file-code",
+     "x": 0.3,
+     "y": 0.6,
+     "at": 0.2,
+     "sub": "Custom logic"
+    },
+    {
+     "id": "p",
+     "label": "Launch point",
+     "icon": "play",
+     "x": 1.7,
+     "y": 0.6,
+     "at": "launch",
+     "sub": "When to run"
+    },
+    {
+     "id": "o",
+     "label": "Work order object",
+     "icon": "clipboard-list",
+     "x": 1,
+     "y": 2,
+     "at": "object",
+     "w": 420
+    }
+   ],
+   "links": [
+    {
+     "a": "p",
+     "b": "s",
+     "at": "run"
+    },
+    {
+     "a": "o",
+     "b": "p",
+     "at": "object+0.3"
+    }
+   ],
+   "pills": [
+    {
+     "text": "One script at a time",
+     "icon": "file-code",
+     "at": "one",
+     "tone": "warn"
+    }
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "A script is",
+     "l2": "custom logic",
+     "l2_at": "custom"
+    },
+    {
+     "at": "launch",
+     "l1": "A launch point",
+     "l2": "says when to run",
+     "l2_at": "when"
+    },
+    {
+     "at": "application",
+     "l1": "The application shows",
+     "l2": "one at a time",
+     "l2_at": "one"
+    },
+    {
+     "at": "slow",
+     "l1": "Slow to see",
+     "l2": "the whole object",
+     "l2_at": "everything",
+     "tone": "bad"
+    }
+   ],
+   "bg": "light",
+   "part": 1
+  },
+  {
+   "type": "table",
+   "say": [
+    "p1s13",
+    "p1s14",
+    "p1s15"
+   ],
+   "head": [
+    "Script",
+    "Runs on",
+    "Changes"
+   ],
+   "widths": [
+    0.3,
+    0.37,
+    0.33
+   ],
+   "rows": [
+    [
+     "Script 1",
+     "Same event",
+     "A field"
+    ],
+    [
+     "Script 2",
+     "Same event",
+     "Same field"
+    ]
+   ],
+   "marks": [
+    {
+     "r": 0,
+     "c": 1,
+     "tone": "warn",
+     "at": "event"
+    },
+    {
+     "r": 1,
+     "c": 1,
+     "tone": "warn",
+     "at": "event+0.3"
+    },
+    {
+     "r": 0,
+     "c": 2,
+     "tone": "bad",
+     "at": "set"
+    },
+    {
+     "r": 1,
+     "c": 2,
+     "tone": "bad",
+     "at": "same#2"
+    }
+   ],
+   "pills": [
+    {
+     "text": "Which one runs first?",
+     "icon": "message-circle-question-mark",
+     "at": "first",
+     "tone": "warn"
+    }
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Don't count",
+     "l2": "on the order",
+     "l2_at": "order",
+     "tone": "bad"
+    },
+    {
+     "at": "several",
+     "l1": "Several scripts,",
+     "l2": "the same event",
+     "l2_at": "event"
+    },
+    {
+     "at": "never",
+     "l1": "Never assume",
+     "l2": "which runs first",
+     "l2_at": "first",
+     "tone": "bad"
+    },
+    {
+     "at": "two",
+     "l1": "Two can set",
+     "l2": "the same field",
+     "l2_at": "field",
+     "tone": "bad"
+    }
+   ],
+   "bg": "navy",
+   "part": 1
+  },
+  {
+   "type": "code",
+   "say": [
+    "p2s1",
+    "p2s2",
+    "p2s3",
+    "p2s4"
+   ],
+   "title": "Short form of the query",
+   "at": "number",
+   "cps": 24,
+   "lines": [
+    "SELECT lp.launchpointname,",
+    "       s.autoscript,",
+    "       s.scriptlanguage,",
+    "       s.status",
+    "FROM   scriptlaunchpoint lp",
+    "JOIN   autoscript s",
+    "  ON s.autoscript = lp.autoscript",
+    "WHERE  lp.objectname = 'WORKORDER';"
+   ],
+   "hi": [
+    {
+     "text": "scriptlaunchpoint",
+     "tone": "warn"
+    },
+    {
+     "text": "'WORKORDER'",
+     "tone": "good"
+    }
+   ],
+   "verdicts": [
+    {
+     "text": "Read-only",
+     "icon": "shield-check",
+     "at": "read-only",
+     "tone": "good"
+    },
+    {
+     "text": "Language and status",
+     "icon": "eye",
+     "at": "language",
+     "tone": "good"
+    }
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Five checks before",
+     "l2": "you change anything",
+     "l2_at": "change"
+    },
+    {
+     "at": "ask",
+     "l1": "Check 1: ask",
+     "l2": "the database",
+     "l2_at": "database"
+    },
+    {
+     "at": "launch",
+     "l1": "Every script with",
+     "l2": "a launch point",
+     "l2_at": "point"
+    },
+    {
+     "at": "lists",
+     "l1": "Script, language",
+     "l2": "and status",
+     "l2_at": "status",
+     "tone": "good"
+    }
+   ],
+   "bg": "deep",
+   "part": 1
+  },
+  {
+   "type": "tree",
+   "say": [
+    "p2s5",
+    "p2s6",
+    "p2s7"
+   ],
+   "rows": [
+    {
+     "text": "Scripts in Maximo",
+     "d": 0,
+     "icon": "database",
+     "at": 0.3
+    },
+    {
+     "text": "With a launch point",
+     "d": 1,
+     "icon": "play",
+     "at": "have"
+    },
+    {
+     "text": "No launch point",
+     "d": 1,
+     "icon": "search",
+     "at": "no",
+     "tone": "warn"
+    },
+    {
+     "text": "Name ends in .SAVE",
+     "d": 2,
+     "icon": "file-code",
+     "at": "save",
+     "tone": "warn"
+    }
+   ],
+   "pills": [
+    {
+     "text": "Some releases",
+     "icon": "package",
+     "at": "releases",
+     "tone": "white"
+    }
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Check 2: scripts",
+     "l2": "with no launch point",
+     "l2_at": "no"
+    },
+    {
+     "at": "some",
+     "l1": "Some run because",
+     "l2": "of their name",
+     "l2_at": "name"
+    },
+    {
+     "at": "example",
+     "l1": "For example,",
+     "l2": "ending in .SAVE",
+     "l2_at": "save"
+    }
+   ],
+   "bg": "light",
+   "part": 2
+  },
+  {
+   "type": "big",
+   "say": [
+    "p2s8"
+   ],
+   "media": "network",
+   "lines": [
+    {
+     "text": "Not in the main",
+     "size": "m",
+     "at": 0.2
+    },
+    {
+     "text": "documentation:",
+     "size": "m",
+     "at": "documentation"
+    },
+    {
+     "text": "check each match,",
+     "size": "m",
+     "at": "match",
+     "tone": "warn"
+    },
+    {
+     "text": "it is not a certainty.",
+     "size": "m",
+     "at": "not"
+    }
+   ],
+   "part": 2
+  },
+  {
+   "type": "steps",
+   "say": [
+    "p2s9",
+    "p2s10",
+    "p2s11"
+   ],
+   "rows": [
+    {
+     "text": "Open the launch point",
+     "icon": "play",
+     "at": "open"
+    },
+    {
+     "text": "Read the save context",
+     "icon": "eye",
+     "at": "save"
+    },
+    {
+     "text": "Read the condition",
+     "icon": "filter",
+     "at": "condition"
+    },
+    {
+     "text": "Place your new logic",
+     "icon": "map-pin",
+     "at": "belongs",
+     "tone": "good"
+    }
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Check 3: open",
+     "l2": "each launch point",
+     "l2_at": "launch"
+    },
+    {
+     "at": "read",
+     "l1": "Save context",
+     "l2": "and condition",
+     "l2_at": "condition"
+    },
+    {
+     "at": "decide",
+     "l1": "They decide where",
+     "l2": "new logic belongs",
+     "l2_at": "belongs",
+     "tone": "good"
+    }
+   ],
+   "bg": "purple",
+   "part": 3
+  },
+  {
+   "type": "toggles",
+   "say": [
+    "p2s12",
+    "p2s13",
+    "p2s14"
+   ],
+   "rows": [
+    {
+     "text": "Launch point 1",
+     "icon": "play",
+     "at": 0.3
+    },
+    {
+     "text": "Launch point 2",
+     "icon": "play",
+     "at": 0.7
+    },
+    {
+     "text": "Off since testing",
+     "icon": "triangle-alert",
+     "at": "inactive",
+     "off": true
+    }
+   ],
+   "pills": [
+    {
+     "text": "Easy to switch on by mistake",
+     "icon": "triangle-alert",
+     "at": "easy",
+     "tone": "warn"
+    }
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Check 4: question",
+     "l2": "the inactive ones",
+     "l2_at": "inactive"
+    },
+    {
+     "at": "script",
+     "l1": "Switched off",
+     "l2": "during testing",
+     "l2_at": "testing"
+    },
+    {
+     "at": "easy",
+     "l1": "Easy to switch on",
+     "l2": "by mistake",
+     "l2_at": "mistake",
+     "tone": "bad"
+    }
+   ],
+   "bg": "navy",
+   "part": 4
+  },
+  {
+   "type": "diagram",
+   "say": [
+    "p2s15",
+    "p2s16"
+   ],
+   "nodes": [
+    {
+     "id": "w",
+     "label": "Work order",
+     "icon": "clipboard-list",
+     "x": 1,
+     "y": 0.5,
+     "at": 0.2,
+     "w": 420
+    },
+    {
+     "id": "t",
+     "label": "Tasks",
+     "icon": "list-checks",
+     "x": 0.3,
+     "y": 2,
+     "at": "child",
+     "sub": "Child object"
+    },
+    {
+     "id": "l",
+     "label": "Labour",
+     "icon": "clock",
+     "x": 1.7,
+     "y": 2,
+     "at": "child+0.4",
+     "sub": "Child object"
+    }
+   ],
+   "links": [
+    {
+     "a": "w",
+     "b": "t",
+     "at": "tasks+0.2"
+    },
+    {
+     "a": "w",
+     "b": "l",
+     "at": "labour+0.2"
+    }
+   ],
+   "events": [
+    {
+     "state": "good",
+     "at": "search",
+     "node": "w"
+    },
+    {
+     "state": "good",
+     "at": "tasks+0.9",
+     "node": "t"
+    },
+    {
+     "state": "good",
+     "at": "transactions+0.3",
+     "node": "l"
+    }
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Check 5: repeat",
+     "l2": "the search",
+     "l2_at": "search"
+    },
+    {
+     "at": "child",
+     "l1": "Search the",
+     "l2": "child objects",
+     "l2_at": "objects"
+    },
+    {
+     "at": "tasks",
+     "l1": "Tasks and labour",
+     "l2": "transactions",
+     "l2_at": "transactions"
+    }
+   ],
+   "bg": "light",
+   "part": 5
+  },
+  {
+   "type": "buckets",
+   "say": [
+    "p2s17",
+    "p2s18"
+   ],
+   "a": {
+    "title": "Queries show",
+    "at": 0.3,
+    "tone": "good"
+   },
+   "b": {
+    "title": "Not shown",
+    "at": "show",
+    "tone": "bad"
+   },
+   "items": [
+    {
+     "text": "Has a launch point",
+     "icon": "play",
+     "to": "a",
+     "at": 0.8
+    },
+    {
+     "text": "Matches by name",
+     "icon": "search",
+     "to": "a",
+     "at": "queries"
+    },
+    {
+     "text": "Only called by a script",
+     "icon": "file-code",
+     "to": "b",
+     "at": "only"
+    }
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Remember",
+     "l2": "one limit",
+     "l2_at": "limit"
+    },
+    {
+     "at": "queries",
+     "l1": "The queries",
+     "l2": "do not show",
+     "l2_at": "show"
+    },
+    {
+     "at": "only",
+     "l1": "Scripts called by",
+     "l2": "another script",
+     "l2_at": "another",
+     "tone": "bad"
+    }
+   ],
+   "bg": "deep",
+   "part": 5
+  },
+  {
+   "type": "checklist",
+   "say": [
+    "p2s19",
+    "p2s20",
+    "p2s21"
+   ],
+   "rows": [
+    {
+     "text": "Owner's approval",
+     "icon": "user",
+     "at": "approval",
+     "tone": "good"
+    },
+    {
+     "text": "Outside production first",
+     "icon": "server",
+     "at": "outside",
+     "tone": "good"
+    },
+    {
+     "text": "Kept with the change",
+     "icon": "archive",
+     "at": "record",
+     "tone": "good"
+    },
+    {
+     "text": "Can help an upgrade",
+     "icon": "upload",
+     "at": "upgrade",
+     "tone": "good"
+    }
+   ],
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Get approval,",
+     "l2": "run outside production",
+     "l2_at": "outside"
+    },
+    {
+     "at": "then",
+     "l1": "Keep the results",
+     "l2": "with the change",
+     "l2_at": "record"
+    },
+    {
+     "at": "same",
+     "l1": "Same tables in",
+     "l2": "Maximo Manage 9.2",
+     "l2_at": "9.2"
+    },
+    {
+     "at": "help",
+     "l1": "Your list can help",
+     "l2": "before an upgrade",
+     "l2_at": "upgrade",
+     "tone": "good"
+    }
+   ],
+   "bg": "purple",
+   "part": 5
+  },
+  {
+   "type": "big",
+   "say": [
+    "p2s23"
+   ],
+   "lines": [
+    {
+     "text": "Look for the",
+     "size": "m",
+     "at": 0.1
+    },
+    {
+     "text": "other switches",
+     "size": "l",
+     "at": "switches",
+     "tone": "warn"
+    },
+    {
+     "text": "before you add",
+     "size": "m",
+     "at": "before"
+    },
+    {
+     "text": "another one.",
+     "size": "m",
+     "at": "another"
+    }
+   ],
+   "hold": 0.8,
+   "bg": "teal"
+  },
+  {
+   "type": "validate",
+   "say": [
+    "p1s6",
+    "p2s24"
+   ],
+   "rows": [
+    {
+     "text": "Independent of IBM",
+     "icon": "building-2",
+     "at": 0.2
+    },
+    {
+     "text": "General information only",
+     "icon": "lightbulb",
+     "at": 1.3
+    },
+    {
+     "text": "Queries without warranty",
+     "icon": "file-code",
+     "at": 2.4
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "say": [],
+   "dur": 5
+  }
+ ]
+}
