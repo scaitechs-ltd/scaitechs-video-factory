@@ -109,6 +109,20 @@ def main(job_path):
                     yu.say(f"  added to playlist '{it['playlist']}'")
                 except Exception as e:
                     failed = True; yu.say(f"  playlist FAILED: {e}")
+            # finish an AI label or captions step that failed last time (daily allowance used up)
+            if it.get("ai_label") and not rec.get("ai_label"):
+                try:
+                    ai_label(tok, rec["video_id"], rec["privacy_now"] or privacy); rec["ai_label"] = True; yu.save(state)
+                    yu.say("  AI label set")
+                except Exception as e:
+                    failed = True; yu.say(f"  AI label FAILED: {e}")
+            if it.get("captions") and rec.get("captions") is False:
+                for c in it["captions"]:
+                    try:
+                        captions(tok, rec["video_id"], local(c["file"], dest), c["lang"], c["name"]); rec["captions"] = True; yu.save(state)
+                        yu.say(f"  captions {c['lang']} added")
+                    except Exception as e:
+                        failed = True; yu.say(f"  captions {c['lang']} FAILED: {e}")
             continue
         try:
             # fetch everything first, so a missing file never leaves a half-finished video on the channel
