@@ -1,10 +1,9 @@
 """Free clips for the reels, from more than one gallery. Runs on GitHub only. Nothing readable is stored in this public repository:
 every clip and every preview sheet is sealed. Sources: Pixabay (Content License), Openverse limited to CC0 and public domain. Author: Flavio Negri."""
 import sys,os,json,subprocess,urllib.request,urllib.parse,time,datetime,re
-sys.path.insert(0,'/tmp/tools'); import media_fill as mf, media_vision_qc as vq
+class mf: UA='scaitechs-video-factory/1.0 (info@scaitechs.com)'; BRANDS=(r"\b(logo|logos|brand|brands|trademark|apple|google|microsoft|windows|amazon|ibm|oracle|iphone|ipad|macbook|imac|" r"samsung|dell|cisco|hp|lenovo|sony|nike|coca|facebook|instagram|twitter|youtube|tesla|bmw|audi|mercedes)\b")
 VP=open('/tmp/pub.txt').read().strip(); SP='5df653c27bebecc44a5c15dd8cc23cf65f91c252c53876a1c11630163bcf1616'
 Q=json.load(open('media/queries.json')); os.makedirs('/tmp/c',exist_ok=True); os.makedirs('out',exist_ok=True)
-qc=vq.VisionQC(os.environ['GEMINI_API_KEY'],'/tmp/cache',max_calls=60,batch=8,workers=2,budget_s=900) if os.environ.get('GEMINI_API_KEY') else None
 seal=lambda a,b,k:subprocess.run([sys.executable,'/tmp/vault.py','seal',a,b,k],check=True)
 def get(u,o):
     with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'scaitechs-video-factory/1.0 (info@scaitechs.com)'}),timeout=120) as r: open(o,'wb').write(r.read())
