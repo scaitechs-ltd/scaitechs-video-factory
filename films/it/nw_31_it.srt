@@ -1,0 +1,924 @@
+1
+00:00:01,100 --> 00:00:04,050
+Un caricamento dati si ferma a metà.
+
+2
+00:00:04,090 --> 00:00:07,790
+Qualcuno preme riavvia,
+e finisce tutto in verde.
+
+3
+00:00:07,830 --> 00:00:12,230
+E adesso una parte dello storico delle
+ore di lavoro può essere in Maximo due
+
+4
+00:00:12,270 --> 00:00:13,220
+volte.
+
+5
+00:00:13,260 --> 00:00:16,520
+Il pulsante di riavvio
+ha fatto il suo dovere.
+
+6
+00:00:16,820 --> 00:00:20,150
+Nessuno gli aveva detto che
+cosa era già stato fatto.
+
+7
+00:00:20,190 --> 00:00:24,630
+Sono Mei, una presentatrice creata
+con l'intelligenza artificiale.
+
+8
+00:00:24,790 --> 00:00:28,290
+Queste sono informazioni
+generali, non una consulenza,
+
+9
+00:00:28,330 --> 00:00:30,470
+e le fonti sono nell'articolo.
+
+10
+00:00:30,590 --> 00:00:34,480
+Vedrete come costruire un caricamento
+DataStage che si configura invece di
+
+11
+00:00:34,520 --> 00:00:38,040
+copiarlo, come farlo proseguire
+in sicurezza dopo un errore,
+
+12
+00:00:38,080 --> 00:00:41,100
+e quando DataStage è
+lo strumento sbagliato.
+
+13
+00:00:41,670 --> 00:00:42,980
+Tre nomi.
+
+14
+00:00:43,160 --> 00:00:45,670
+Mettiamoli subito in ordine.
+
+15
+00:00:45,710 --> 00:00:51,630
+IBM DataStage prende i dati da un sistema,
+li trasforma e li carica in un altro.
+
+16
+00:00:51,690 --> 00:00:55,230
+IBM Cloud Pak for Data è
+la piattaforma su cui gira,
+
+17
+00:00:55,270 --> 00:00:58,150
+che a sua volta poggia
+su Red Hat OpenShift.
+
+18
+00:00:58,370 --> 00:01:03,530
+Dalla versione cinque punto uno, lo strato
+di piattaforma si chiama IBM Software
+
+19
+00:01:03,570 --> 00:01:04,430
+Hub.
+
+20
+00:01:04,470 --> 00:01:08,600
+E Maximo Manage, dentro Maximo
+Application Suite nove punto due,
+
+21
+00:01:08,640 --> 00:01:12,590
+è il posto da cui i dati partono,
+o quello in cui arrivano.
+
+22
+00:01:12,630 --> 00:01:14,550
+Sono prodotti distinti.
+
+23
+00:01:14,950 --> 00:01:19,190
+Per funzionare, Manage non ha
+bisogno di Cloud Pak for Data.
+
+24
+00:01:19,230 --> 00:01:23,450
+Ma la licenza della suite non
+comprende già Cloud Pak for Data?
+
+25
+00:01:23,490 --> 00:01:25,930
+Comprende un diritto
+d'uso con restrizioni.
+
+26
+00:01:25,970 --> 00:01:30,130
+La pagina di IBM che ne
+parla non cita DataStage.
+
+27
+00:01:30,170 --> 00:01:35,430
+Quindi leggete i documenti di
+licenza, prima di farci affidamento.
+
+28
+00:01:35,630 --> 00:01:37,590
+Quando è la scelta giusta?
+
+29
+00:01:37,630 --> 00:01:42,190
+Quando avete già la licenza e le
+competenze, quando più sorgenti vi mandano
+
+30
+00:01:42,230 --> 00:01:46,590
+grandi volumi, e quando i caricamenti
+continuano dopo il go-live.
+
+31
+00:01:46,730 --> 00:01:48,770
+Pensate a una fabbrica.
+
+32
+00:01:48,810 --> 00:01:53,410
+Per pochi file, caricati una volta
+sola, non è la scelta giusta.
+
+33
+00:01:53,690 --> 00:01:57,250
+Nessuno costruisce una
+fabbrica per fare una torta.
+
+34
+00:01:57,680 --> 00:01:59,800
+Due parole sulle versioni.
+
+35
+00:01:59,940 --> 00:02:04,100
+Questi sono i dati pubblici
+al ventidue dicembre 2026.
+
+36
+00:02:04,740 --> 00:02:08,860
+Software Hub cinque punto quattro
+indica OpenShift quattro punto sedici,
+
+37
+00:02:08,900 --> 00:02:12,860
+e poi da quattro punto diciotto
+a quattro punto ventuno.
+
+38
+00:02:12,900 --> 00:02:17,710
+Il catalogo Maximo del diciassette
+dicembre indica da quattro punto diciotto a
+
+39
+00:02:17,750 --> 00:02:19,530
+quattro punto ventidue.
+
+40
+00:02:19,570 --> 00:02:23,490
+Quindi le versioni da quattro punto
+diciotto a quattro punto ventuno sono in
+
+41
+00:02:23,530 --> 00:02:25,000
+entrambi gli elenchi.
+
+42
+00:02:25,040 --> 00:02:28,640
+Ma se DataStage sia supportato
+accanto alla suite nove punto due,
+
+43
+00:02:28,680 --> 00:02:32,260
+sullo stesso cluster,
+va confermato con IBM.
+
+44
+00:02:32,520 --> 00:02:36,380
+Decide il report di compatibilità
+per le vostre versioni esatte.
+
+45
+00:02:36,420 --> 00:02:41,280
+Un cluster separato evita
+la domanda, ma ha un costo.
+
+46
+00:02:41,730 --> 00:02:45,740
+E ora una regola che vi risparmia
+un fine settimana molto lungo.
+
+47
+00:02:45,780 --> 00:02:50,440
+DataStage può scrivere in qualsiasi
+tabella a cui il suo account abbia accesso.
+
+48
+00:02:50,480 --> 00:02:54,780
+Per le tabelle di Maximo in
+produzione, è un pericolo.
+
+49
+00:02:54,820 --> 00:02:58,160
+Un inserimento diretto
+salta le regole di business,
+
+50
+00:02:58,200 --> 00:03:02,760
+gli ID generati, lo storico degli stati,
+e ogni controllo che Manage fa quando
+
+51
+00:03:02,800 --> 00:03:04,510
+qualcuno preme salva.
+
+52
+00:03:04,550 --> 00:03:07,370
+Quindi, si entra dalla porta principale.
+
+53
+00:03:07,560 --> 00:03:11,520
+Per prima cosa, caricate la
+sorgente nell'area di staging.
+
+54
+00:03:11,790 --> 00:03:14,600
+È un database separato
+dove si puliscono i dati,
+
+55
+00:03:14,640 --> 00:03:19,090
+e dove i record respinti aspettano,
+ognuno con il suo motivo.
+
+56
+00:03:19,130 --> 00:03:21,550
+Poi passate tutto a Manage.
+
+57
+00:03:21,590 --> 00:03:26,290
+Potete usare le tabelle di
+interfaccia, adatte ai grandi lotti.
+
+58
+00:03:26,330 --> 00:03:31,130
+Potete usare i file, semplici e
+facili da conservare come prova.
+
+59
+00:03:31,170 --> 00:03:36,290
+Oppure la REST API, che dà una risposta
+per ogni record ed è adatta a volumi più
+
+60
+00:03:36,330 --> 00:03:37,330
+piccoli.
+
+61
+00:03:37,370 --> 00:03:41,510
+Qualunque strada scegliate, è Manage
+che applica le sue regole e salva il
+
+62
+00:03:41,550 --> 00:03:42,650
+record.
+
+63
+00:03:43,110 --> 00:03:48,120
+DataStage ha un vocabolario tutto suo,
+ma bastano poche parole per cavarsela.
+
+64
+00:03:48,160 --> 00:03:51,020
+Un flusso sposta e trasforma i dati.
+
+65
+00:03:51,060 --> 00:03:54,680
+Un set di parametri è un gruppo
+di impostazioni con un nome,
+
+66
+00:03:54,720 --> 00:03:58,020
+per esempio uno per il test
+e uno per la produzione.
+
+67
+00:03:58,280 --> 00:04:02,980
+Una pipeline esegue i flussi in
+ordine, con condizioni e cicli.
+
+68
+00:04:03,020 --> 00:04:06,980
+L'errore classico è costruire a
+mano un flusso per ogni tabella.
+
+69
+00:04:07,020 --> 00:04:10,340
+Quaranta tabelle, quaranta flussi.
+
+70
+00:04:10,610 --> 00:04:15,350
+Poi qualcuno chiede una piccola
+modifica, e se ne ritrova quaranta.
+
+71
+00:04:15,390 --> 00:04:20,450
+DataStage può far passare le colonne in
+un flusso senza nominarle una per una.
+
+72
+00:04:20,530 --> 00:04:23,730
+IBM la chiama runtime column propagation.
+
+73
+00:04:24,450 --> 00:04:28,210
+Significa che una copia semplice,
+dalla sorgente allo staging,
+
+74
+00:04:28,250 --> 00:04:32,630
+può essere un flusso unico, con il
+nome della tabella come impostazione.
+
+75
+00:04:32,900 --> 00:04:36,520
+I controlli che servono a ogni
+caricamento vanno in un sottoflusso,
+
+76
+00:04:36,560 --> 00:04:39,100
+un pezzo condiviso da più flussi.
+
+77
+00:04:39,140 --> 00:04:43,380
+Le password restano nelle connessioni
+della piattaforma o in una cassaforte
+
+78
+00:04:43,420 --> 00:04:45,840
+digitale, mai nelle impostazioni.
+
+79
+00:04:46,140 --> 00:04:49,980
+E allora perché non un solo
+flusso per fare proprio tutto?
+
+80
+00:04:50,020 --> 00:04:52,820
+Pensate a chi è sveglio alle due di notte.
+
+81
+00:04:52,860 --> 00:04:57,600
+Il passo che trasforma un vecchio asset
+in un asset Maximo contiene vera logica
+
+82
+00:04:57,640 --> 00:04:58,880
+di business.
+
+83
+00:04:59,200 --> 00:05:02,980
+Lì, tenete un flusso chiaro
+per ogni oggetto di business.
+
+84
+00:05:03,020 --> 00:05:07,180
+Un flusso che fa tutto con le
+impostazioni è geniale a mezzogiorno,
+
+85
+00:05:07,220 --> 00:05:09,460
+e illeggibile di notte.
+
+86
+00:05:09,880 --> 00:05:12,170
+E adesso facciamolo ripartire.
+
+87
+00:05:12,280 --> 00:05:15,260
+DataStage sa se un flusso è finito bene.
+
+88
+00:05:15,300 --> 00:05:19,880
+Non sa che cosa volevate
+caricare, né se i conti tornano.
+
+89
+00:05:19,920 --> 00:05:22,120
+Quindi dategli una memoria:
+
+90
+00:05:22,160 --> 00:05:24,340
+quattro piccole tabelle vostre.
+
+91
+00:05:24,380 --> 00:05:28,600
+La tabella delle esecuzioni dice
+quando è partita e com'è finita.
+
+92
+00:05:28,640 --> 00:05:32,760
+Quella dei passi tiene lo stato
+e i conteggi di ogni oggetto.
+
+93
+00:05:32,800 --> 00:05:36,720
+La tabella del segnalibro
+dice fin dove avete letto.
+
+94
+00:05:36,760 --> 00:05:40,360
+E quella degli scarti
+conserva ogni record respinto,
+
+95
+00:05:40,400 --> 00:05:42,410
+con la regola e il motivo.
+
+96
+00:05:42,450 --> 00:05:46,630
+Mettetele in uno schema tutto
+loro, mai in quello di Maximo.
+
+97
+00:05:46,670 --> 00:05:50,270
+All'inizio, la pipeline
+fa una domanda sola.
+
+98
+00:05:50,310 --> 00:05:53,030
+Quali passi sono ancora aperti?
+
+99
+00:05:53,070 --> 00:05:56,530
+Alla fine di ogni passo, ne fa un'altra.
+
+100
+00:05:56,570 --> 00:05:59,570
+Le righe entrate sono
+pari alle righe caricate,
+
+101
+00:05:59,610 --> 00:06:01,250
+più quelle respinte?
+
+102
+00:06:01,900 --> 00:06:05,330
+Ecco una notte inventata,
+con numeri inventati.
+
+103
+00:06:05,380 --> 00:06:07,170
+Cinque passi.
+
+104
+00:06:07,210 --> 00:06:13,250
+Ubicazioni, asset, piani di lavoro,
+piani di manutenzione e ordini di lavoro.
+
+105
+00:06:13,290 --> 00:06:16,320
+Centosessanta minuti in totale.
+
+106
+00:06:16,360 --> 00:06:18,500
+Le ubicazioni vanno bene.
+
+107
+00:06:18,540 --> 00:06:23,460
+Ne sono entrate dodicimila,
+undicimilanovecentonovanta sono state caricate,
+
+108
+00:06:23,500 --> 00:06:25,260
+e dieci respinte.
+
+109
+00:06:25,300 --> 00:06:27,460
+I conti tornano.
+
+110
+00:06:27,500 --> 00:06:29,080
+Bene anche gli asset.
+
+111
+00:06:29,120 --> 00:06:34,590
+Quarantamila entrati, sessanta
+respinti, e tutti gli altri caricati.
+
+112
+00:06:34,680 --> 00:06:39,090
+Poi i piani di lavoro si bloccano,
+dopo milleottocento su tremila.
+
+113
+00:06:39,160 --> 00:06:43,070
+Ripartite da zero, e aspettate
+centosessanta minuti.
+
+114
+00:06:43,530 --> 00:06:47,260
+Ripartite dai piani di
+lavoro, e sono centoventi.
+
+115
+00:06:47,370 --> 00:06:51,260
+Se l'errore fosse arrivato all'ultimo
+passo, gli ordini di lavoro,
+
+116
+00:06:51,300 --> 00:06:55,240
+la ripartenza prenderebbe ottanta
+minuti invece di centosessanta.
+
+117
+00:06:55,500 --> 00:06:58,600
+Più tardi si rompe, più risparmiate.
+
+118
+00:06:59,410 --> 00:07:02,380
+E i milleottocento piani
+di lavoro già caricati?
+
+119
+00:07:02,420 --> 00:07:06,580
+È la domanda su cui inciampa la
+maggior parte delle ripartenze.
+
+120
+00:07:06,780 --> 00:07:09,270
+La risposta sta in quattro regole.
+
+121
+00:07:09,310 --> 00:07:12,390
+Un passo è fatto, oppure non è fatto.
+
+122
+00:07:12,430 --> 00:07:14,990
+Il «quasi» non esiste.
+
+123
+00:07:15,050 --> 00:07:19,500
+Potete eseguire un passo due
+volte, e il risultato è lo stesso.
+
+124
+00:07:19,540 --> 00:07:21,900
+Questa è quella difficile.
+
+125
+00:07:21,990 --> 00:07:25,840
+Lo stato si scrive per ultimo,
+quando i conti tornano.
+
+126
+00:07:25,880 --> 00:07:30,760
+E il numero di esecuzione resta lo
+stesso, così le prove rimangono insieme.
+
+127
+00:07:30,800 --> 00:07:33,540
+Come si rende un passo sicuro da ripetere?
+
+128
+00:07:33,880 --> 00:07:35,930
+Dipende da dove siete.
+
+129
+00:07:35,970 --> 00:07:40,350
+Nello staging, cancellate le righe di
+questa esecuzione e di questo oggetto,
+
+130
+00:07:40,390 --> 00:07:41,770
+e ricaricatele.
+
+131
+00:07:42,290 --> 00:07:43,390
+Facile.
+
+132
+00:07:43,490 --> 00:07:46,580
+Verso Manage, non cancellate mai.
+
+133
+00:07:46,680 --> 00:07:50,200
+Rimandate il record con un'azione
+che aggiunge o aggiorna,
+
+134
+00:07:50,240 --> 00:07:52,360
+abbinandolo per chiave di business.
+
+135
+00:07:52,400 --> 00:07:57,040
+La seconda copia diventa un
+aggiornamento, non un duplicato.
+
+136
+00:07:57,090 --> 00:07:59,450
+Con le transazioni è diverso.
+
+137
+00:07:59,610 --> 00:08:02,770
+Ore di lavoro, consumo di materiali.
+
+138
+00:08:02,930 --> 00:08:06,620
+Lì, una seconda copia è un secondo costo.
+
+139
+00:08:06,660 --> 00:08:08,560
+Un altro caso inventato.
+
+140
+00:08:08,720 --> 00:08:13,880
+Un caricamento di ventimila record di
+ore lavorate si ferma a dodicimila.
+
+141
+00:08:13,980 --> 00:08:18,840
+Qualcuno riparte da zero, e ogni
+record viene aggiunto come nuovo.
+
+142
+00:08:18,880 --> 00:08:21,990
+Ora Maximo ne contiene trentaduemila.
+
+143
+00:08:22,060 --> 00:08:26,530
+Sulla carta, i vostri tecnici
+hanno avuto un anno eroico.
+
+144
+00:08:26,570 --> 00:08:28,970
+Il rimedio è un campo in più.
+
+145
+00:08:29,010 --> 00:08:32,850
+Ogni record porta con sé la
+chiave del vecchio sistema.
+
+146
+00:08:32,890 --> 00:08:36,270
+Il flusso salta le
+chiavi che esistono già.
+
+147
+00:08:36,310 --> 00:08:40,760
+La ripartenza ne invia ottomila,
+e il totale è ventimila.
+
+148
+00:08:41,320 --> 00:08:45,890
+Anche le pipeline di IBM possono riprendere
+dal punto in cui si sono fermate,
+
+149
+00:08:45,930 --> 00:08:48,810
+con una funzione chiamata node caching.
+
+150
+00:08:48,850 --> 00:08:52,610
+Usatela per la velocità,
+e conoscetene i limiti.
+
+151
+00:08:52,650 --> 00:08:56,470
+IBM dice che la cache viene
+aggiornata circa ogni cinque minuti,
+
+152
+00:08:56,510 --> 00:08:58,990
+e che alcuni upgrade la svuotano.
+
+153
+00:08:59,150 --> 00:09:03,210
+Dice anche di non modificare i set di
+parametri mentre una pipeline li sta
+
+154
+00:09:03,250 --> 00:09:04,350
+usando.
+
+155
+00:09:04,430 --> 00:09:08,290
+Quindi tenete la vostra
+tabella dei passi come prova.
+
+156
+00:09:08,330 --> 00:09:10,810
+Lì ci sono anche i conteggi.
+
+157
+00:09:11,460 --> 00:09:13,470
+Tre errori più silenziosi.
+
+158
+00:09:13,760 --> 00:09:16,020
+Fidarsi del codice di ritorno.
+
+159
+00:09:16,060 --> 00:09:20,940
+Un'elaborazione può finire senza errori,
+e lasciare comunque indietro delle
+
+160
+00:09:20,980 --> 00:09:22,060
+righe.
+
+161
+00:09:22,100 --> 00:09:25,320
+Lanciate la query di quadratura
+dopo ogni elaborazione,
+
+162
+00:09:25,360 --> 00:09:29,780
+cercate anche i passi ancora aperti, e
+fate fermare lo schedulatore se trova una
+
+163
+00:09:29,820 --> 00:09:31,900
+differenza o un passo aperto.
+
+164
+00:09:31,940 --> 00:09:34,930
+Lasciare che due esecuzioni
+si sovrappongano.
+
+165
+00:09:35,570 --> 00:09:38,590
+Deve essercene attiva una sola alla volta.
+
+166
+00:09:38,630 --> 00:09:41,600
+E confrontare i dati
+nell'ordine sbagliato.
+
+167
+00:09:41,650 --> 00:09:44,960
+DataStage ha uno stage
+chiamato Change Capture,
+
+168
+00:09:45,000 --> 00:09:48,300
+che confronta due insiemi e
+segna che cosa è stato inserito,
+
+169
+00:09:48,340 --> 00:09:50,180
+cancellato o modificato.
+
+170
+00:09:50,320 --> 00:09:54,980
+È perfetto per vedere che cosa ha
+cambiato Maximo dopo un caricamento.
+
+171
+00:09:55,140 --> 00:09:59,500
+Ma i due insiemi devono essere
+ordinati e suddivisi allo stesso modo,
+
+172
+00:09:59,540 --> 00:10:01,340
+con la stessa chiave.
+
+173
+00:10:01,660 --> 00:10:05,900
+Verificate questa regola nella
+documentazione della vostra versione.
+
+174
+00:10:06,400 --> 00:10:08,980
+Altrimenti segnala
+differenze che non esistono,
+
+175
+00:10:09,020 --> 00:10:12,160
+e passerete il pomeriggio
+a caccia di fantasmi.
+
+176
+00:10:12,760 --> 00:10:16,630
+Domani mattina, prendete un
+caricamento che avete già.
+
+177
+00:10:16,670 --> 00:10:19,950
+Fate a chi lo gestisce
+una domanda semplice.
+
+178
+00:10:20,090 --> 00:10:23,710
+Se stanotte si ferma a
+metà, che cosa premiamo?
+
+179
+00:10:23,750 --> 00:10:28,300
+Se la risposta comincia con «beh,
+dipende», avete trovato il vostro prossimo
+
+180
+00:10:28,340 --> 00:10:29,270
+lavoro.
+
+181
+00:10:29,310 --> 00:10:32,740
+Poi, in un sistema di test,
+fermate un passo a mano,
+
+182
+00:10:32,780 --> 00:10:34,460
+a metà strada.
+
+183
+00:10:34,640 --> 00:10:37,290
+Fatelo ripartire, e contate.
+
+184
+00:10:37,330 --> 00:10:41,030
+E chiedete a qualcun altro di
+eseguire l'intero caricamento da solo,
+
+185
+00:10:41,070 --> 00:10:43,150
+con le istruzioni scritte.
+
+186
+00:10:43,210 --> 00:10:46,350
+Se ci riesce, avete un processo.
+
+187
+00:10:46,450 --> 00:10:51,000
+Se non ci riesce, avete un
+eroe, e gli eroi vanno in ferie.
+
+188
+00:10:51,040 --> 00:10:55,040
+Nell'articolo c'è uno script per
+le quattro tabelle di controllo.
+
+189
+00:10:55,080 --> 00:10:59,060
+I nomi che contiene
+sono nostri, non di IBM.
+
+190
+00:10:59,380 --> 00:11:03,560
+Abbiamo eseguito le sue query su un
+piccolo database chiamato SQLite,
+
+191
+00:11:03,600 --> 00:11:09,040
+e non sono state provate su DB2, quindi
+provatele prima in uno schema di test.
+
+192
+00:11:09,440 --> 00:11:11,680
+Entrate dalla porta principale.
+
+193
+00:11:12,160 --> 00:11:15,060
+Costruite un solo flusso
+dove il lavoro è uguale,
+
+194
+00:11:15,100 --> 00:11:18,320
+e flussi separati dove
+il business è diverso.
+
+195
+00:11:18,360 --> 00:11:23,580
+E prima di premere avvia, sappiate che
+cosa succede quando premete riavvia.
+
+196
+00:11:23,620 --> 00:11:28,010
+Trovate lo script, le regole di ripartenza
+e la tabella delle versioni insieme
+
+197
+00:11:28,050 --> 00:11:30,600
+all'articolo, sul sito SCAITECHS.
+
+198
+00:11:30,660 --> 00:11:32,880
+Grazie per averci seguito.
+
+199
+00:11:32,960 --> 00:11:36,520
+Gli esempi erano inventati e
+le versioni hanno una data,
+
+200
+00:11:36,560 --> 00:11:40,300
+quindi verificate gli uni e
+le altre sul vostro sistema.
