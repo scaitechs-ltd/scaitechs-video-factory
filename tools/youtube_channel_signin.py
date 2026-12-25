@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""One-time sign-in for a language channel, then its uploads in the same run. Nothing is stored.
+"""One sign-in for a language channel, kept locked for later uploads, then its waiting uploads in the same run.
 
 The owner signs in at Google for one channel and pastes the address he lands on into the workflow form.
 The single-use code in it is exchanged here, with the client secret that only GitHub holds, for a
-short-lived access token. No refresh token is requested. The token stays in memory and is never printed.
+short-lived access token and a lasting sign-in. The first stays in memory. The second is saved only in locked form
+(tools/channel_key.py), so later uploads need no new sign-in. Neither is ever printed.
 The uploader checks that the sign-in belongs to the expected channel before anything is uploaded.
 usage: youtube_channel_signin.py it|es|fr     (reads the pasted address from the event file)
        youtube_channel_signin.py --selftest   (sends a made-up code: Google must answer invalid_grant)
@@ -55,10 +56,26 @@ def main(arg):
     print(f"::add-mask::{tok}")
     if not NEEDED <= set(d.get("scope", "").split()):
         sys.exit("Not all permissions were ticked at the sign-in: nothing uploaded.")
+    import channel_key
     import youtube_upload as yu
     import youtube_upload_direct as direct
     yu.access_token = lambda: tok
     os.environ[f"YT_REFRESH_TOKEN_{arg.upper()}"] = "not-used"
+    lasting = d.get("refresh_token", "")
+    if lasting:
+        print(f"::add-mask::{lasting}")
+    try:
+        direct.right_channel(tok, arg)
+    except yu.StopForToday:
+        # the daily allowance is used up: keep the sign-in, every upload checks the channel again before it starts
+        print("The daily allowance is used up: the channel is checked and the videos go up at the next daily run.")
+        if lasting:
+            channel_key.lock(arg, lasting)
+        return
+    if lasting:
+        channel_key.lock(arg, lasting); print("Sign-in kept, locked: later uploads need no new sign-in.")
+    else:
+        print("::warning::Google sent no lasting sign-in: today's videos go up, later ones need a new sign-in.")
     direct.main(f"academy/channel-{arg}/upload.json")
 
 

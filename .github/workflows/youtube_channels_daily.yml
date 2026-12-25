@@ -1,0 +1,49 @@
+name: Language channels, daily uploads
+
+# Uploads what is listed in academy/channel-it, -es and -fr/upload.json and is not on the channel yet.
+# Every day after the YouTube allowance resets, when a list changes, or by hand. A channel without a sign-in is skipped.
+on:
+  schedule:
+    - cron: "20 8 * * *"
+  push:
+    branches: [main]
+    paths: ["academy/channel-*/upload.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: youtube-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 -m pip install --quiet requests cryptography
+      - name: Upload
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        run: |
+          rc=0
+          for c in it es fr; do
+            if [ ! -f "uploads/channel_keys/$c.json" ]; then echo "$c: no sign-in yet, skipped"; continue; fi
+            python3 tools/youtube_upload_direct.py "academy/channel-$c/upload.json" || rc=1
+          done
+          exit $rc
+      - name: Record what was uploaded
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add uploads/uploaded.json
+          if git diff --cached --quiet; then echo "Nothing to record"; exit 0; fi
+          git commit -m "YouTube upload record (language channels) [upload]"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
