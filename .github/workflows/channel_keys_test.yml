@@ -1,0 +1,25 @@
+name: Private storage test for the channel sign-ins (nothing published)
+
+on:
+  push:
+    branches: [main]
+    paths: [tools/channel_keys.sh, .github/workflows/channel_keys_test.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/channel_keys.sh
+          sparse-checkout-cone-mode: false
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: bash tools/channel_keys.sh check
