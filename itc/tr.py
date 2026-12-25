@@ -5,7 +5,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import lib
 import gem,common as c,brief
 R=sys.argv[1]; T0=time.time(); rd=lambda f:json.load(open(f,encoding='utf8')); LK=threading.RLock()
 O=[n for n in rd('itc/order.json') if os.path.exists(f'en/{n}.json')]; PRES=rd('itc/presenters.json'); LIMIT=int(os.environ.get('MINUTES','330'))*60
-MODELS=['gemini-3.8-flash','gemini-3.7-flash','gemini-4-helium','gemini-4-argon','gemini-4-carbon','gemini-4-hydrogen','gemini-4-neon','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview','gemini-flash-latest']
+MODELS=['gemini-4-helium','gemini-4-hydrogen','gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview','gemini-flash-latest']; MINE=set(rd('itc/mine.json')) if os.path.exists('itc/mine.json') else set(); PULL=[time.time()]
 P=lambda n:f'{R}/shorts_it/{n}.json'; EN={}; ST={}
 def sk(n):
     if n not in EN: EN[n]=lib.skeleton(n,rd(f'en/{n}.json')['timed'],PRES.get(n.rsplit('_',1)[0],'Ada'))
@@ -13,7 +13,7 @@ def sk(n):
 nz=lambda s:re.sub(r'[^a-z0-9]','',s.lower())
 def state(n):
     """0 to translate, 1 to read again, 2 ready"""
-    if n in ST: return ST[n]
+    if ST.get(n)==2: return 2
     s=0
     if os.path.exists(P(n)):
         d=rd(P(n)); k=sk(n)
@@ -103,9 +103,11 @@ busy=set(); fails={}
 if '--left' in sys.argv: print(sum(state(n)<2 for n in O)); sys.exit()
 def pick(m):
     with LK:
+        if time.time()-PULL[0]>90: git('pull','-q','--rebase','origin','i18n-results'); PULL[0]=time.time()
         A=[n for n in O if n not in busy and fails.get((n,m),0)<2]; r=[n for n in A if state(n)==1 and rd(P(n)).get('translator')!=m]; t=[n for n in A if state(n)==0]
-        if r and (len(r)>=5 or not t): j=('review',r[:6])
-        elif t: j=('translate',t[:5])
+        t=[n for n in t if n not in MINE]
+        if r and (len(r)>=8 or not t): j=('review',r[:10])
+        elif t: j=('translate',t[:8])
         else: return None
         busy.update(j[1]); return j
 def worker(m):
@@ -113,7 +115,7 @@ def worker(m):
     while time.time()-T0<LIMIT and err<4:
         j=pick(m)
         if not j:
-            if not busy or idle>30: return
+            if idle>60: return
             idle+=1; time.sleep(15); continue
         w,N=j; t=time.time()
         try:
