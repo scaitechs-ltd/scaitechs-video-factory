@@ -51,8 +51,8 @@ jobs:
           for n in $NAMES; do
             k=${n%_*}; echo "== $n"; mkdir -p ../f/episodes/$k/v4; cp articles/$k.md ../f/episodes/$k/v4/article.md
             if [ ! -d ../a4/$k ]; then
-              r=$(python3 -c "import json;print(json.load(open('voice_runs.json'))['$k'])"); mkdir -p ../a4 audio
-              gh run download $r -R $GITHUB_REPOSITORY -n v4-audio-$k -D /tmp/a/$k; mkdir -p ../a4/$k; find /tmp/a/$k -name '*.mp3' -exec cp {} ../a4/$k/ \;; cp patch/${k}_part*.mp3 ../a4/$k/ 2>/dev/null || true; ln -sfn ../../a4/$k audio/$k
+              r=$(python3 -c "import json;print(json.load(open('voice_runs.json')).get('$k',''))"); mkdir -p ../a4 audio /tmp/a/$k
+              if [ -n "$r" ]; then gh run download $r -R $GITHUB_REPOSITORY -n v4-audio-$k -D /tmp/a/$k; else i=$(python3 -c "import json;print(json.load(open('audio_version.json'))['$k'])"); gh api repos/$GITHUB_REPOSITORY/actions/artifacts/$i/zip > /tmp/$k.zip && unzip -qo /tmp/$k.zip -d /tmp/a/$k; fi; mkdir -p ../a4/$k; find /tmp/a/$k -name '*.mp3' -exec cp {} ../a4/$k/ \;; cp patch/${k}_part*.mp3 ../a4/$k/ 2>/dev/null || true; ln -sfn ../../a4/$k audio/$k
               rm -f words/$k.json; python3 -u align.py $k && [ -f words/$k.json ] || { bad=1; continue; }
             fi
             python3 -u kit.py check $n | tee /tmp/out/$n.check.txt
