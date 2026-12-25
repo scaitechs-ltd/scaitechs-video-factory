@@ -6,7 +6,7 @@ ONE='zero one two three four five six seven eight nine ten eleven twelve thirtee
 V={w:i for i,w in enumerate(ONE)}; V.update({w:i*10 for i,w in enumerate(TEN) if i>1}); ORD=dict(first=1,second=2,third=3,fifth=5,sixth=6,thirtieth=30)
 def num(t):
     """clause by clause, so that two numbers in neighbouring sentences never run together"""
-    return [z for c in re.split(r'(?<=[.?!,;:])["”’)]*\s+',t) for z in clause(c)]
+    return [z for c in re.split(r'(?<=[.?!;:])["”’)]*\s+',t) for z in clause(c)]
 def clause(t):
     t=re.sub(r'(?<=\d),(?=\d{3})','',t.lower().replace('’',"'")); t=re.sub(r'£\s?(\d+(?:\.\d+)?)',r'\1 pounds',t); t=t.replace('%',' per cent ').replace('percent','per cent'); t=re.sub(r'(\d)(st|nd|rd|th)\b',r'\1',t)
     a=nz(t); o=[]; i=0
