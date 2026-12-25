@@ -25,7 +25,7 @@ def state(n):
             faults(k); json.dump(k,open(P(n),'w',encoding='utf8'),ensure_ascii=False,indent=1); s=2 if d.get('reviewed') else 1
     ST[n]=s; return s
 def faults(d):
-    d['faults']=[[u['id'],'it',f] for u in d['units'] for f in [c.check(u['en'],u['t'].get('it',''),'it')] if f]
+    d['faults']=[[u['id'],'it',f] for u in d['units'] for f in [lib.check(u['en'],u['t'].get('it',''))] if f]
     d['label_faults']=[[e,t,f] for e,t in d['labels'].items() for f in [lib.bad_label(e,t,d['kinds'][e])] if f]; return len(d['faults'])+len(d['label_faults'])
 IT=brief.RULES.split('TERMS Spanish')[0].replace('Italian of Italy, Spanish of Spain, French of France. Each is written by a native scriptwriter, straight from the English, never one from another.','Italian of Italy, written by a native scriptwriter straight from the English.')
 S1="""You are an award-winning Italian scriptwriter and an IBM Maximo, MRI Evolution, database and AI expert. You write the Italian version of vertical videos (reels and shorts) for professionals.

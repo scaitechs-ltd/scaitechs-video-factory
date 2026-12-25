@@ -32,6 +32,11 @@ def strings(T):
 def en_sig(T): return hashlib.sha1(json.dumps([[' '.join(q[2] for q in c) for c in scenes(T)],list(strings(T))],ensure_ascii=False).encode()).hexdigest()[:12]
 def limit(e,k):
     return 34 if k=='note' and len(e)<34 else 24 if k in('l1','l2') else max(len(e)+6,int(len(e)*1.45)+2)
+def check(en,t):
+    import common as c
+    f=c.check(en,t,'it')
+    if re.search(r'\bMark (it|the|them|each|a|every|your|that|this|as)\b',en): f=[x for x in f if not x.startswith('"Mark"')]
+    return f
 def hard(e,k): return limit(e,k) if k in('l1','l2') else max(len(e)+10,int(len(e)*1.75)+2)   # whether it really fits is measured on the drawing
 def bad_label(e,t,k):
     import common as c
