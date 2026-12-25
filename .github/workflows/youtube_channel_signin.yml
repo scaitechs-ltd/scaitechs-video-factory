@@ -1,0 +1,62 @@
+name: Language channel sign-in and upload
+
+# Never put the pasted address in an env or run line: GitHub prints those. The script reads it from the event file.
+on:
+  push:
+    branches: [channel-signin-25dec]
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Channel"
+        required: true
+        type: choice
+        options: [it, es, fr]
+      address:
+        description: "Address of the page after the Google sign-in"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: youtube-upload
+  cancel-in-progress: false
+
+jobs:
+  selftest:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet requests
+      - name: Made-up code, nothing uploaded
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+        run: python3 tools/youtube_channel_signin.py --selftest
+
+  upload:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: python3 -m pip install --quiet requests
+      - name: Sign in and upload
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          CHANNEL: ${{ inputs.channel }}
+        run: python3 tools/youtube_channel_signin.py "$CHANNEL"
+      - name: Record what was uploaded
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add uploads/uploaded.json
+          if git diff --cached --quiet; then echo "Nothing to record"; exit 0; fi
+          git commit -m "YouTube upload record (language channels) [upload]"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done
