@@ -1,0 +1,27 @@
+# Second review of the finished Italian films by the full Gemini Flash models only (the light model reviewed them first and makes mistakes).
+# The free limit starts again at 08:00 UTC, so it runs just after that. Films that are live go first. Nothing is published.
+name: Languages, second film review by the full Gemini models (nothing published)
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/i18n_strong_review.yml]
+  schedule:
+    - cron: '7 8 * * *'
+    - cron: '37 13 * * *'
+  workflow_dispatch:
+permissions: { contents: write, actions: read }
+concurrency: { group: i18n-strong-review, cancel-in-progress: false }
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: i18n-v1, sparse-checkout: "i18n\n.github/actions" }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res }
+      - uses: ./.github/actions/fast-ffmpeg
+      - run: |
+          pip install -q requests; git -C res config user.name "scaitechs-video-factory[bot]"; git -C res config user.email "video-factory@users.noreply.github.com"
+          python3 -u i18n/film/strong.py res it 330 18
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GH_TOKEN: "${{ github.token }}" }

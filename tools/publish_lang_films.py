@@ -4,7 +4,7 @@ Rule of Flavio Negri, 25 Dec 2026, 18:52: a film goes live only when all its tes
  1 the checks without AI passed (length, loudness, black or frozen pictures, silence);
  2 the voice belongs to this text and the listening check heard at least 86% of the words;
  3 Gemini watched it (5 of 8 check points proved), says GREEN and has no high or medium remark;
- 4 the picture check of every scene says GREEN;
+ 4 the picture check of every scene says GREEN; a full Gemini model (never the light one) listened to the same voice and passed it;
  5 the English film is on the website and its subject is not on hold.
 publish/lang_films.txt: "<lang> <key> <run> <English name>"   e.g.  it nw_12 51825475094 LIB_Ep12_v5.0
 usage: publish_lang_films.py pending RESDIR | upload RESDIR FILMDIR
@@ -31,6 +31,8 @@ def why_not(R, l, k, run, name):
     if v.get("sig") != f.get("voice_sig") or heard < .86 or v.get("missing"): w.append(f"listening {heard:.2f}")
     if str(g.get("run")) != run or not g.get("passed") or int(g.get("proof_ok", 0)) < 5 or any(i["severity"] in ("high", "medium") for i in g.get("issues", [])): w.append("Gemini")
     if str(p.get("run")) != run or p.get("verdict") != "GREEN": w.append("picture check")
+    t = load(f"{R}/film_reviews_strong/{l}/{k}.json")      # 25 Dec 2026, Flavio: the light Gemini model alone is not enough
+    if not t.get("passed") or t.get("voice_sig") != f.get("voice_sig") or "lite" in t.get("model", "lite"): w.append("second review by a full Gemini model")
     e = load(P("uploads", "web_uploaded.json")).get("uploaded", {}).get(name, {})
     if str(e.get("mp4_status")) not in ("200", "201"): w.append("English film not on the website")
     b = re.sub(r"_v[\d.]+$", "", name)
