@@ -16,7 +16,11 @@ _,T,C=cues.scan(key,sb,EN); titles={}
 for x in ([rd(f'{RES}/boards_{lang}/titles.json')] if os.path.exists(f'{RES}/boards_{lang}/titles.json') else []): titles.update(x)
 lost=[t for _,t in T if t not in B['texts']]
 if lost: print('texts without translation, storyboard newer than translation:',lost[:5]); sys.exit(3)
-out,miss=cues.apply(sb,D['units'],lang,T,C,[re.match(r'\s*',t)[0]+B['texts'][t][lang].strip() for _,t in T],[B['cues'].get(str(i),{}).get(lang) for i in range(len(C))],titles,W)
+VERLAB=re.compile(r'(lowest|highest) OpenShift|OpenShift version|DB2 version|^version of|dual support',re.I)
+for s_ in sb['scenes']:
+    for x_ in s_.get('items') or []:
+        if isinstance(x_,dict) and VERLAB.search(str(x_.get('label',''))) and re.fullmatch(r'\d+\.\d+',str(x_.get('value',''))): x_['ver']=1
+out,miss=cues.apply(sb,D['units'],lang,T,C,[re.match(r'\s*',t)[0]+B['texts'][t][lang].strip()+(re.search(r'\s*$',t)[0] if t.strip() else '') for _,t in T],[B['cues'].get(str(i),{}).get(lang) for i in range(len(C))],titles,W)
 print(f'{len(C)} cues, {miss} placed by position')
 # 25 Dec 2026: numbers on screen follow the language (1,185 -> it 1.185, es 1185, fr 1 185; 3.5 -> 3,5; versions stay)
 TS={'it':'.','es':'.','fr':'\u202f'}[lang]; VER=re.compile(r'^(?:7\.6|8\.\d+|9\.[0-2])$')
@@ -81,10 +85,21 @@ for f in os.listdir(ENG+'/r'):
                     if t.count(q)!=1: sys.exit('the drawing code changed: big lines not found')
                     t=t.replace(q,q.replace('fs=Math.min(...ff.map(f=>f.fs))',f'fs=RM(L,{w},Math.min(...ff.map(f=>f.fs)),{gap})'))
                 t+="\nfunction RM(L,w,fs,gap){const h=z=>L.reduce((a,l)=>{const f=fit(l.text,w,z,2,40);return a+f.n*f.fs*1.06+gap+(l.accent?22:0)},0);while(fs>48&&h(fs)>870)fs-=4;return fs}\n"
+                for a_,b_ in (   # 25 Dec 2026, picture check: Italian titles are longer; nothing below may cover their second line
+                    ("f=fit(s.title,s.n?max-170:max,fs,2,44);return","f=(z=>z.n==1?z:fit(s.title,s.n?max-170:max,72,2,44))(fit(s.title,s.n?max-170:max,fs,1,62));if(f.n>1)y=46;return"),
+                    ("h0=Math.min(150,700/n)","h0=Math.min(150,(s.title?655:700)/n)"),
+                    ("cy=s.title?570:512,rx=560,ry=280","cy=s.title?592:512,rx=560,ry=s.title?262:280"),
+                    ("h=(s.title?740:900)/r","h=(s.title?(s.code_tag?690:740):900)/r"),
+                    ("f=fit(full,w-80,n==1?300:n==2?200:140,1,60)","f=fit(full,w-(n<3?180:110),n==1?300:n==2?200:140,1,40)"),
+                    ("iw=hz?Math.min(h*.5,84):Math.min(h*.36,120),tw=hz?w-iw-90","iw0=hz?Math.min(h*.5,84):Math.min(h*.36,120),tw=hz?w-iw0-90"),
+                    ("let f=fit(label,tw,","let iw=iw0,f=fit(label,tw,"),
+                    ("{const room=h-30-(hz?0:iw+14)-(g?g.n*g.fs*1.1+8:0);if(f.n*f.fs*1.06>room)f={...f,fs:Math.max(24,room/(f.n*1.06))}}","for(const F0=f,Z=hz?[1]:[1,.8,.62,.48,.36],l=Z.length,i={v:0};i.v<l;i.v++){iw=iw0*Z[i.v];const room=h-30-(hz?0:iw+14)-(g?g.n*g.fs*1.1+8:0);f=F0.n*F0.fs*1.06>room?{...F0,fs:Math.max(24,room/(F0.n*1.06))}:F0;if(f.fs>=Math.min(40,F0.fs))break}")):
+                    if t.count(a_)!=1: sys.exit('the drawing code changed: '+a_[:60])
+                    t=t.replace(a_,b_)
                 g='g=x.sub?fit(x.sub,mw,48,3,28):null'   # room for the small caption at the bottom
                 if t.count(g)!=1: sys.exit('the drawing code changed: columns not found')
                 t=t.replace(g,'g=x.sub?fit(x.sub,mw,s.code_tag?38:48,s.code_tag?2:3,s.code_tag?24:28):null')
-                t=t.replace(a,":m.value,LT=num?LX(tx,m.unit||/second|minut|\\bore\\b/i.test(m.label||'')):tx,U=m.unit").replace("esc((m.pre||'')+tx+U)","esc((m.pre||'')+LT+U)").replace(b,'LX('+b+',1)')
+                t=t.replace(a,":m.value,LT=num?(m.ver?tx:LX(tx,1)):tx,U=m.unit").replace("esc((m.pre||'')+tx+U)","esc((m.pre||'')+LT+U)").replace(b,'LX('+b+',1)')
                 t+="\nconst LX=(s,q)=>{s=String(s);if(!q&&/^(7\\.6|8\\.\\d+|9\\.[0-2])$/.test(s))return s;return s.replace(/(\\d)\\.(\\d)/g,'$1\\u0001$2').replace(/\\d{1,3}(?:,\\d{3})+(?!\\d)/g,m=>m.replace(/,/g,"+json.dumps('' if lang=='es' else TS)+")).replace(/\\u0001/g,',')};\n"
             t=t.replace("'en-GB'",f"'{cues.c.LOC[lang]}'"); open(f'{web}/{f}','w',encoding='utf8').write(t)
         else: shutil.copy(p,web)
