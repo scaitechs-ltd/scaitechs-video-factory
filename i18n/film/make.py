@@ -21,7 +21,7 @@ print(f'{len(C)} cues, {miss} placed by position')
 # 25 Dec 2026: numbers on screen follow the language (1,185 -> it 1.185, es 1185, fr 1 185; 3.5 -> 3,5; versions stay)
 TS={'it':'.','es':'.','fr':'\u202f'}[lang]; VER=re.compile(r'^(?:7\.6|8\.\d+|9\.[0-2])$')
 def num(x,dec=False):
-    if dec and re.fullmatch(r'\D{0,2}\d+\.\d+(?:\s?[^\d\s]{0,2})',x) and not VER.match(x): x=x.replace('.',',')
+    if (dec or x.rstrip().endswith('%')) and re.fullmatch(r'\D{0,2}\d+\.\d+(?:\s?[^\d\s]{0,2})',x) and not VER.match(x): x=x.replace('.',',')
     return re.sub(r'\d{1,3}(?:,\d{3})+(?!\d)',lambda m:m[0].replace(',','' if lang=='es' and len(m[0])<6 else TS),x)
 def numbers(o,k=''):
     for a in (o if isinstance(o,dict) else range(len(o))):
