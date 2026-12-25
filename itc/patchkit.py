@@ -14,7 +14,13 @@ for n in('kit.js','base.js','people.js'):
         s=s.replace(a,"const w=m[2],th=/^\\d{1,3}(\\.\\d{3})+$/.test(w),co=w.includes(','),n=th?+w.replace(/\\./g,''):co?+w.replace(/\\./g,'').replace(',','.'):+w,d=th?0:co?w.split(',')[1].length:(w.split('.')[1]||'').length,q=io(cl((T-c.s+.2)/1.05));let u=num(n*lerp(.2,1,q),d);if(!th&&!co)u=n<1000?u.replace(',','.'):u;v=q>=1||isNaN(n)?b.value:m[1]+u+m[3]")
         s=s.replace("{st:'font-size:58px;white-space:nowrap',o:P(s+1.2)}","{st:'font-size:52px;white-space:nowrap',o:P(s+1.2)}")
     open(p,'w',encoding='utf8').write(s)
-p=f'{K}/kit.py'; s=open(p).read(); open(p,'w').write(s)
+# long Italian words: the letters of one text become a little smaller (list "fit" of the storyboard, written by make.py), never the wording first
+p=f'{K}/kit.js'; s=open(p,encoding='utf8').read(); a=' await Promise.all([...document.images].map(x=>x.decode().catch(()=>0)))};'; assert s.count(a)==1,'seek'
+s=s.replace(a," fitAll();\n"+a)+"""
+const FK=t=>t.trim().slice(0,50);
+function fitAll(){const F=D.fit;if(!F)return;document.querySelectorAll('#a div,#a span,#b div,#b span').forEach(e=>{if(e.children.length&&![...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim()))return;const f=F[FK(e.textContent)];if(!f||e.dataset.f)return;[e,...e.querySelectorAll('*')].map(x=>[x,parseFloat(getComputedStyle(x).fontSize)]).forEach(([x,z])=>{x.style.fontSize=Math.max(30,z*f)+'px';x.dataset.f=1})})}
+"""
+open(p,'w',encoding='utf8').write(s)
 # title in the file properties comes from the Italian storyboard
 p=f'{K}/assemble.py'; s=open(p).read(); s,n=re.subn(r"title=\(?(?:d\['title'\] if [^\n]*?else )?T\[key\]\)?","title=d['title']",s); assert n==1,'assemble title'
 s=re.sub(r"\nT=\{[^\n]*\n","\n",s); open(p,'w').write(s)

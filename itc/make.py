@@ -72,12 +72,20 @@ for n in os.environ['NAMES'].split():
     try:
         if not voice(n): raise RuntimeError('no recording')
         shutil.copy(f'/tmp/v/{n}/{n}_it_part1.mp3',OUT); need_media(n,E,K)
-        for t in range(4):
+        FIT={}; F=[]
+        for t in range(8):   # smaller letters first (down to 80%), then a shorter text, then down to 66%
             r=sh(['python3','-u','itc/retime.py',n,K,'res',f'/tmp/v/{n}'],capture_output=True,text=True); print(r.stdout,r.stderr[-600:],flush=True)
             if r.returncode: raise RuntimeError('times: '+r.stderr[-200:])
+            q=rd(f'{K}/timed/{n}.json'); q['fit']=FIT; json.dump(q,open(f'{K}/timed/{n}.json','w',encoding='utf8'),ensure_ascii=False)
             F=layout(n,K); print('layout faults',len(F),*F[:12],sep='\n',flush=True)
-            if not F or t==3 or not shorter(n,F,t): break
-        d=rd(f'{K}/timed/{n}.json'); v=rd(f'/tmp/v/{n}/{n}_it.json'); info.update(seconds=d['dur'],title=d['title'],next=d['next'],layout=F,voice=v['status'],voice_open=v['open'],text_sig=hashlib.sha1(json.dumps([texts(n)['units'],texts(n)['labels']]).encode()).hexdigest()[:12])
+            if not F: break
+            low=.8 if t<3 else .66; hit=0
+            for f in F:
+                m=re.search(r'(?:off-screen|out of its box): "(.*)"$',f,re.S)
+                if m and FIT.get(m[1],1)>low: FIT[m[1]]=round(max(low,FIT.get(m[1],1)-.08),2); hit=1
+            if t in(3,5): hit=shorter(n,F,t//4) or hit
+            if not hit and t>5: break
+        d=rd(f'{K}/timed/{n}.json'); v=rd(f'/tmp/v/{n}/{n}_it.json'); info.update(seconds=d['dur'],fit=FIT,title=d['title'],next=d['next'],layout=F,voice=v['status'],voice_open=v['open'],text_sig=hashlib.sha1(json.dumps([texts(n)['units'],texts(n)['labels']]).encode()).hexdigest()[:12])
         sheet(n,K,f'{OUT}/{n}.sheet.jpg'); shutil.copy(f'{OUT}/{n}.sheet.jpg',f'res/itc/{n}.sheet.jpg')
         if F: raise RuntimeError('text does not fit')
         if LAYOUT: raise RuntimeError('layout only')
