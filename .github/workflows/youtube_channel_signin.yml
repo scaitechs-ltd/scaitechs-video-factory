@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 concurrency:
   group: youtube-upload
@@ -30,19 +31,32 @@ jobs:
         with:
           ref: main
       - run: python3 -m pip install --quiet requests cryptography
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Private storage ready
+        run: bash tools/channel_keys.sh check
       - name: Sign in and upload
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           CHANNEL: ${{ inputs.channel }}
+          CHANNEL_KEYS: ${{ runner.temp }}/channel-keys
         run: python3 tools/youtube_channel_signin.py "$CHANNEL"
+      - name: Keep the locked sign-in in private storage
+        if: always()
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          CHANNEL_KEYS: ${{ runner.temp }}/channel-keys
+        run: bash tools/channel_keys.sh save "$CHANNEL"
       - name: Record what was uploaded
         if: always()
         run: |
           git config user.name "scaitechs-video-factory[bot]"
           git config user.email "video-factory@users.noreply.github.com"
           git add uploads/uploaded.json
-          if [ -d uploads/channel_keys ]; then git add uploads/channel_keys; fi
           if git diff --cached --quiet; then echo "Nothing to record"; exit 0; fi
           git commit -m "YouTube upload record (language channels) [upload]"
           for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done

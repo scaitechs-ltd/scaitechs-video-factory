@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Lasting sign-in of a language channel, locked with the YouTube client secret that only GitHub holds.
 
-The locked file (uploads/channel_keys/it.json, es.json, fr.json) cannot be opened without the secret YT_CLIENT_SECRET.
-To switch a channel off: remove the app at https://myaccount.google.com/connections and delete the file.
+The locked file lives only in the private container "channel-keys" of the website storage account, never in this repository.
+A workflow copies it to the folder CHANNEL_KEYS of its own machine, which is wiped after the run (tools/channel_keys.sh).
+To switch a channel off: remove the app at https://myaccount.google.com/connections and delete the file in the container.
 """
-import base64, json, os
+import base64, json, os, tempfile
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 
-FOLDER = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "uploads", "channel_keys")
+FOLDER = os.environ.get("CHANNEL_KEYS") or os.path.join(tempfile.gettempdir(), "channel-keys")
 b64, unb64 = (lambda b: base64.b64encode(b).decode()), base64.b64decode
 
 

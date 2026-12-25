@@ -56,6 +56,11 @@ def main(arg):
     print(f"::add-mask::{tok}")
     if not NEEDED <= set(d.get("scope", "").split()):
         sys.exit("Not all permissions were ticked at the sign-in: nothing uploaded.")
+    # YouTube only: a sign-in that could also reach Drive, Gmail or anything else is refused and cancelled
+    extra = [s for s in d["scope"].split() if not s.startswith("https://www.googleapis.com/auth/youtube")]
+    if extra:
+        requests.post("https://oauth2.googleapis.com/revoke", data={"token": tok}, timeout=60)
+        sys.exit("The sign-in link asked for more than YouTube: sign-in cancelled, nothing kept, nothing uploaded.")
     import channel_key
     import youtube_upload as yu
     import youtube_upload_direct as direct

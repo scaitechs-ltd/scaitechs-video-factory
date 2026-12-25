@@ -7,7 +7,7 @@ ai_label true switches on YouTube's own "altered or synthetic content" label aft
 Items already in uploads/uploaded.json are skipped, so a re-run never duplicates a video.
 Reuses the auth, resumable upload and playlist code of tools/youtube_upload.py.
 A job with "channel": "it", "es" or "fr" goes to that language channel. It signs in with YT_REFRESH_TOKEN_IT, _ES or _FR,
-or with the locked sign-in in uploads/channel_keys (tools/channel_key.py),
+or with the locked sign-in from private storage (tools/channel_key.py),
 and stops before any upload when the sign-in does not belong to the expected channel.
 {{url:NAME}} in a description becomes the address of the video NAME uploaded earlier.
 usage: python3 tools/youtube_upload_direct.py academy/cafm-eam-welcome/job.json
