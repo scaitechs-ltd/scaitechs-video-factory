@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; Power BI = "Power B I". Read at about 150 words a minute.
 
-Spoken words: 1452. Estimated runtime at 150 wpm: 9:41 plus a 20 s end card.
+Spoken words: 1458. Estimated runtime at 150 wpm: 9:43 plus a 20 s end card.
 
 ## Part 1 (91 words, about 0.6 min)
 
@@ -112,7 +112,7 @@ And be careful with small numbers. One more late job at South, and its share ris
 
 Now, pies. A pie asks the reader to compare angles. With two parts, that works. With nine trades, nobody can say if plumbing is larger than electrical. A sorted bar chart shows it at once.
 
-## Part 6 (184 words, about 1.2 min)
+## Part 6 (190 words, about 1.3 min)
 
 ### Stacks, and small charts
 
@@ -120,7 +120,7 @@ Now, pies. A pie asks the reader to compare angles. With two parts, that works. 
 
 But check the scale of those small charts. In Power BI, small line charts share one vertical scale by default. So a site with forty jobs is almost flat, beside a site with a thousand.
 
-You can switch off the shared Y axis. Then every shape becomes visible, but the heights can't be compared any more. Neither choice is wrong. Write on the page which one you made.
+You can switch off the shared Y axis, and switch on Scale to fit. Then every shape becomes visible, but the heights can't be compared any more. Neither choice is wrong. Write on the page which one you made.
 
 ### Say the answer
 

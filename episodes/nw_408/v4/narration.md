@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; SQL = "sequel"; UTC = "U T C"; kWh is written out as "kilowatt hours". Read at about 150 words a minute.
 
-Spoken words: 1446. Estimated runtime at 150 wpm: 9:38 plus a 20 s end card.
+Spoken words: 1483. Estimated runtime at 150 wpm: 9:53 plus a 20 s end card.
 
 ## Part 1 (100 words, about 0.7 min)
 
@@ -42,7 +42,7 @@ Many spreadsheets put all of that into March, because that's when somebody read 
 
 So March looks hungry, February looks modest, and both are wrong. It isn't bad arithmetic. The spreadsheet is telling you when a person visited the meter, not when the building used the energy.
 
-## Part 3 (233 words, about 1.6 min)
+## Part 3 (270 words, about 1.8 min)
 
 ### Share it by days
 
@@ -56,7 +56,7 @@ So the spreadsheet said eight thousand seven hundred and fifty, and the fair fig
 
 The article has a query that does this for every meter. It cuts the time at each month end, and shares the usage. It also counts the days covered.
 
-Please don't skip that count. In our example, April has only six days so far. The figure is correct, but the month isn't finished. Publish a month only when the days covered equal the days in the month.
+Please don't skip that count. In our example, April has only six days so far. The figure is correct, but the month isn't finished. Publish a month only when the days covered equal the days in the month. But that won't show you a missed reading, because the next one covers its days too. So look at the longest gap between readings as well. If it's much longer than usual, mark the month as calculated.
 
 **CHALLENGER:** Isn't it a bit too simple to treat every day as equal?
 

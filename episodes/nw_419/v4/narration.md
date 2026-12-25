@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; ISSA = "I S S A"; CAFM = "CAF M". Read at about 150 words a minute.
 
-Spoken words: 1448. Estimated runtime at 150 wpm: 9:39 plus a 20 s end card.
+Spoken words: 1447. Estimated runtime at 150 wpm: 9:39 plus a 20 s end card.
 
 ## Part 1 (102 words, about 0.7 min)
 
@@ -114,7 +114,7 @@ So put all three choices on the table, with their hours, and with what people wi
 
 Leave time to keep people off a wet floor, too. The Health and Safety Executive in Great Britain points out that a warning sign doesn't stop anybody from walking on it.
 
-## Part 6 (204 words, about 1.4 min)
+## Part 6 (203 words, about 1.4 min)
 
 ### Three questions, three figures
 
@@ -122,7 +122,7 @@ Leave time to keep people off a wet floor, too. The Health and Safety Executive 
 
 Use three figures, and keep them apart. Was it done? Was it good? Did people complain?
 
-In our invented week, the three toilets had thirty planned visits, and twenty-seven were recorded. That's ninety per cent. Of six rooms inspected, five passed. And two people called.
+In our invented week, the three toilets had thirty planned visits, and twenty-seven were recorded. That's ninety per cent. Of six inspections, five passed. And two people called.
 
 Be careful with the three visits that have no record. That isn't proof that nobody came. Perhaps a phone battery was flat, or the tag on the door was damaged. So ask first. And report by room, not by cleaner, because such records can become staff monitoring.
 

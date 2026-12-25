@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; AI = "A I"; SQL = "sequel". Read at about 150 words a minute.
 
-Spoken words: 1450. Estimated runtime at 150 wpm: 9:40 plus a 20 s end card.
+Spoken words: 1487. Estimated runtime at 150 wpm: 9:55 plus a 20 s end card.
 
 ## Part 1 (112 words, about 0.7 min)
 
@@ -40,23 +40,23 @@ And you'll see a line like this: "See Alder manual for Brightwell controls." Two
 
 Write these patterns down first. The list of maker spellings is worth the most, because you can use it again for suppliers and for spare parts.
 
-## Part 3 (287 words, about 1.9 min)
+## Part 3 (324 words, about 2.2 min)
 
 ### Two small rules
 
 **ADA:** Two small rules do most of the work.
 
-The first looks for known makers. It counts how many different makers appear in the text. If there's one, that's a proposal. If there are two or more, that's a question for a person.
+The first looks for known makers. It counts how many different makers appear. If there's one, that's a proposal. If there are two or more, that's a question for a person.
 
 The second looks for a serial number, but only directly after a complete label. And it wants at least one digit. So a label followed by "not available" gives nothing, and that's correct.
 
-The article has both rules in one query. It was tested on six invented descriptions, in a database called DuckDB. Other databases write these patterns in a slightly different way.
+The article has both rules in one query. It was tested on six invented descriptions, in a database called DuckDB. Other databases need changes, so test the patterns first. In Oracle, these patterns find nothing, and give no error. And SQL Server only runs such patterns from version 2025.
 
 Here's what happened. Four lines gave a proposal. The fire door gave nothing. And the line with two makers went to a person for review.
 
 One maker's name was spelled wrongly, and the rule still found it. Not because the formula was clever, but because that spelling was on the list.
 
-A small technical point. If a maker's name contains a sign, such as a dot or a plus, that sign has a special meaning in a pattern. Escape it first, or the rule finds the wrong text.
+A small technical point. If a maker's name contains a sign, such as a dot or a plus, that sign has a special meaning in a pattern. Escape it first, or the rule finds the wrong text. And if the name ends with such a sign, test it on its own, because the rule can still miss it.
 
 And one serial number starts with two zeros. Keep them. A serial number is text, even when it looks like a number.
 

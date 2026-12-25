@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; MTBF = "M T B F"; MTTR = "M T T R"; DAX = "dax"; Power BI = "Power B I"; IBM = "I B M". Read at about 150 words a minute.
 
-Spoken words: 1446. Estimated runtime at 150 wpm: 9:38 plus a 20 s end card.
+Spoken words: 1455. Estimated runtime at 150 wpm: 9:42 plus a 20 s end card.
 
 ## Part 1 (80 words, about 0.5 min)
 
@@ -18,7 +18,7 @@ Averages are polite. They rarely mention that something is getting worse.
 
 You'll learn what to agree before you calculate anything, how to be fair to a machine that never failed, and how to spot the one that needs attention first.
 
-## Part 2 (256 words, about 1.7 min)
+## Part 2 (265 words, about 1.8 min)
 
 ### Two averages and a share
 
@@ -38,7 +38,7 @@ A work order isn't a failure. It can record a loose label, a second visit for th
 
 Planned work doesn't count as a failure either. Leave false alarms and duplicates out of the sum, but never out of the record. A false alarm on a safety system still needs an answer.
 
-When does "down" begin? An engineer may work for two hours on a pump that stood still for three days, while a part travelled. Labour time tells you about effort. Down time tells you about the service. Some teams say MTTR for one, and some for the other. So write the meaning beside the figure. We count from the stop to the return to service.
+When does "down" begin? An engineer may work for two hours on a pump that stood still for three days, while a part travelled. Labour time tells you about effort. Down time tells you about the service. Some teams say MTTR for one, and some for the other. So write the meaning beside the figure. We count from the stop to the return to service, but only the hours when the asset was needed.
 
 ## Part 3 (263 words, about 1.8 min)
 

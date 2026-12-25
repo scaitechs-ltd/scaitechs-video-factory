@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; CAFM = "CAF M"; UK = "U K"; SQL = "sequel". Read at about 150 words a minute.
 
-Spoken words: 1455. Estimated runtime at 150 wpm: 9:42 plus a 20 s end card.
+Spoken words: 1488. Estimated runtime at 150 wpm: 9:55 plus a 20 s end card.
 
 ## Part 1 (98 words, about 0.7 min)
 
@@ -46,7 +46,7 @@ So choose the source by the question. A panel at the door is good for no-shows. 
 
 After two weeks of walking, you'll know whether a sensor project is worth the money.
 
-## Part 3 (239 words, about 1.6 min)
+## Part 3 (253 words, about 1.7 min)
 
 ### One day, two rooms
 
@@ -60,13 +60,13 @@ But people used the rooms inside those bookings for only two hundred and three m
 
 And there's a third number. In total, the sensor saw people for two hundred and sixty minutes. So fifty-seven minutes were outside every booking. Forty-five of them were one meeting that nobody had booked. The other twelve were just before or just after a booking.
 
-The article has a query that does this comparison. It was tested on a small database called SQLite, not on any booking or CAFM product, so other databases need small changes.
+The article has a query that does this comparison. It was tested on a small database called SQLite, not on any booking or CAFM product, so other databases need changes. Test yours with a meeting where nobody came. It must show zero minutes, not the full booking.
 
 Two details matter. Keep every booking in the result, even when no person matches it. Otherwise the empty meeting vanishes, and that's the line you're looking for. And if two sensor periods in one room overlap, join them first, or you'll count the same minutes twice.
 
-One day proves nothing, of course. Use at least four normal weeks. Leave holiday weeks out, or show them separately.
+One day proves nothing. Use at least four normal weeks. Leave holiday weeks out, or show them separately.
 
-## Part 4 (209 words, about 1.4 min)
+## Part 4 (228 words, about 1.5 min)
 
 ### What is a no-show?
 
@@ -76,7 +76,7 @@ Here's an example. A no-show is a booking that was not cancelled, and in which p
 
 Why five minutes? Without that limit, a cleaner who opens the door saves the booking. So does the meeting before, if it ends two minutes late.
 
-Then count fairly. Some bookings aren't meetings at all. A block for a repair is a correct empty room, so leave it out.
+Then count fairly. Some bookings aren't meetings. A block for a repair is a correct empty room, so leave it out.
 
 Show early endings separately. A meeting that ends early is good for everybody, if the room becomes free again.
 
@@ -86,9 +86,9 @@ And count repeated meetings by series. One forgotten weekly meeting makes about 
 
 **MEI:** There's one trap that can spoil the whole study. A silent sensor looks exactly like an empty room.
 
-Maybe the sensor broke. Maybe it lost its connection. The table shows no people, and your report shows a no-show that never happened.
+Maybe it broke, or lost its connection. The table shows no people, and your report shows a no-show that never happened.
 
-So check that each sensor reported at least once in the day. If it didn't, show "no data", and don't count that booking. No signal is not the same as no people.
+One signal in the day isn't enough, because a sensor can stop at noon. So check that it was working during the booking, for example by its regular "I'm alive" signal. If it wasn't, or you can't tell, show "no data", and don't count that booking. No signal is not the same as no people.
 
 ## Part 5 (217 words, about 1.4 min)
 

@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; SQL = "sequel"; MRI = "M R I"; IBM = "I B M". Read at about 150 words a minute.
 
-Spoken words: 1447. Estimated runtime at 150 wpm: 9:39 plus a 20 s end card.
+Spoken words: 1455. Estimated runtime at 150 wpm: 9:42 plus a 20 s end card.
 
 ## Part 1 (114 words, about 0.8 min)
 ### Hook
@@ -57,7 +57,7 @@ Keep the list short. Ten classes, with two or three documents each, is a good st
 
 And give each type of document one owner. "The team" isn't an owner.
 
-## Part 4 (250 words, about 1.7 min)
+## Part 4 (258 words, about 1.7 min)
 ### Half the list was wrong
 
 **MEI:** Now let's count. Here's an invented register with six assets, and fourteen expected documents.
@@ -76,7 +76,7 @@ So half of the first list was work that nobody needed to do.
 
 For four of them, the report says "nothing linked". Often that means the document exists somewhere, and nobody connected it. That's a task for the office.
 
-For the other two, it says "linked, not valid". One certificate expired on the thirtieth of November 2026. One manual is there, but it's superseded. Somebody must obtain a new one, and that's often a task for a contractor.
+For the other two, it says "linked, not valid". One certificate expired on the thirtieth of November 2026. One manual is there, but it's superseded. Look for the current one first. If there isn't one, somebody must obtain it, and that's often a task for a contractor.
 
 If you send both kinds to the same person, part of the list may sit and wait. So follow them as two separate numbers.
 

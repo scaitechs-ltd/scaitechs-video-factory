@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; KPI = "K P I"; SQL = "sequel"; UK = "U K"; MRI = "M R I". Read at about 150 words a minute.
 
-Spoken words: 1460. Estimated runtime at 150 wpm: 9:44 plus a 20 s end card.
+Spoken words: 1468. Estimated runtime at 150 wpm: 9:47 plus a 20 s end card.
 
 ## Part 1 (93 words, about 0.6 min)
 
@@ -44,11 +44,11 @@ It may be good. A supervisor may chase every job that's close to its limit. It m
 
 So a target can bend the numbers and improve the work, both at the same time. Your task is to find out whether yours does.
 
-## Part 3 (220 words, about 1.5 min)
+## Part 3 (228 words, about 1.5 min)
 
 ### Was it really finished?
 
-**ADA:** So go back to those fifty-two jobs, and ask one more thing. Did the fault come back within thirty days?
+**ADA:** So wait until thirty days after the last job, and go back to those fifty-two. Then ask one more thing. Did the fault come back within thirty days?
 
 Of the fifty-two jobs closed in the last tenth, nine came back. That's about seventeen per cent.
 

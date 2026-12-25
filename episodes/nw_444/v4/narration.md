@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; PDF = "P D F"; RDL = "R D L"; SQL = "sequel"; A4 = "A four"; BIRT = "birt"; XML = "X M L". Read at about 150 words a minute.
 
-Spoken words: 1457. Estimated runtime at 150 wpm: 9:43 plus a 20 s end card.
+Spoken words: 1482. Estimated runtime at 150 wpm: 9:53 plus a 20 s end card.
 
 ## Part 1 (93 words, about 0.6 min)
 
@@ -46,7 +46,7 @@ So after each change, look at the Width of the body in the Properties pane. It t
 
 And check the paper size of old reports. The default page is the American letter size. It's a little wider than A four, but shorter. A report that was never set to A four can print badly in Europe.
 
-## Part 3 (277 words, about 1.8 min)
+## Part 3 (302 words, about 2.0 min)
 
 ### Four other causes
 
@@ -56,7 +56,7 @@ Look at the bottom of the body first. The white area below your last table count
 
 Then look for a page break after the last item. It can hide on the table, on the group, or on a rectangle. A break after the end gives you a page of nothing.
 
-Next is a report property with a very long name. Consume Container Whitespace. It removes unused space to the right of the content, and below it. It's on by default. If the problem stays, Microsoft suggests that you try switching it off.
+Next is a report property with a very long name. Consume Container Whitespace. It removes unused space to the right of the content, and below it. Look at its value first, because it can differ between reports. If it's on and the problem stays, Microsoft suggests that you try switching it off. In an older Reporting Services report, it can be off. Then try switching it on.
 
 And if only the paper copy is wrong, walk to the printer. Compare the paper in the tray with the page size of the report.
 

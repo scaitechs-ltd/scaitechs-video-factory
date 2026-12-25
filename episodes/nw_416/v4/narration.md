@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; SHA = "shah"; ZIP as the word "zip"; CSV = "C S V"; FTP = "F T P"; MD5 = "M D five". Read at about 150 words a minute.
 
-Spoken words: 1450. Estimated runtime at 150 wpm: 9:40 plus a 20 s end card.
+Spoken words: 1484. Estimated runtime at 150 wpm: 9:54 plus a 20 s end card.
 
 ## Part 1 (107 words, about 0.7 min)
 
@@ -72,7 +72,7 @@ First, a checksum proves that you have the same file as the sender. It doesn't p
 
 Second, a checksum isn't a signature. If a person can change the file, they can also write a new manifest. If you must prove who sent the data, use a protected transfer and a digital signature, and ask your security team. And don't choose the old methods, MD5 or SHA one, for that purpose.
 
-## Part 5 (312 words, about 2.1 min)
+## Part 5 (346 words, about 2.3 min)
 
 ### Wait, reject, or skip
 
@@ -94,7 +94,7 @@ The article has code for these rules. It checks the size first, because that tak
 
 Somebody had asked the sender a question about the invoices. So the sender, trying to be helpful, delivered the file again, under a new name. The load checked only the name. New name, new costs.
 
-Now it checks the content. Keep one row for each accepted file, with a unique rule on the checksum. The second copy is refused, even if the program forgets to ask.
+Now it checks the content. Keep one row for each accepted file, with a unique rule on the checksum. A second copy is refused, even if the program forgets to ask. But mark the row as loaded only when the load has ended correctly, and skip only the marked files. Otherwise, after a failed load, the next attempt is skipped, and the data is missing.
 
 **CHALLENGER:** What if two different days really produce the same file?
 

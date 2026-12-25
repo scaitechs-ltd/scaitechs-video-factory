@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; CSV = "C S V"; ISO = "I S O"; MAR1 = "mar one"; DEC2 = "deck two"; UK = "U K". Read at about 150 words a minute.
 
-Spoken words: 1446. Estimated runtime at 150 wpm: 9:38 plus a 20 s end card.
+Spoken words: 1469. Estimated runtime at 150 wpm: 9:48 plus a 20 s end card.
 
 ## Part 1 (93 words, about 0.6 min)
 
@@ -60,7 +60,7 @@ Site numbers, asset numbers, barcodes and cost centres are codes, even if they c
 
 But if codes can have three to eight characters, four one seven might be three different parts. No program can know. And a long number that lost its last digits can't be repaired at all. In both cases, ask for a new export.
 
-## Part 4 (213 words, about 1.4 min)
+## Part 4 (236 words, about 1.6 min)
 
 ### One point, two meanings
 
@@ -72,7 +72,7 @@ The real risk is a value with exactly three digits after one separator. Imagine 
 
 Many tools remove every comma, and convert the rest. Give them a continental twelve and a half, written with a decimal comma, and you get one thousand two hundred and fifty. No error.
 
-The best rule is short. Send numbers with a point for the decimals, and without a separator for the thousands. Then there's only one way to read them.
+The best rule is short. Send numbers with a point for the decimals, and without a separator for the thousands. Then they're clear to a person. But the program that reads them still needs to be told that the point marks the decimals. With continental settings, it can get them wrong.
 
 Ask for a total of each amount column too. If the total is far too high or too low, you've found a separator problem at once. And if a file arrives with semicolons between the fields, look at its numbers first. Countries with a decimal comma often write their files that way.
 

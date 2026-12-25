@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; VLOOKUP = "V lookup"; XLOOKUP = "X lookup"; SUM as the word "sum". Read at about 150 words a minute.
 
-Spoken words: 1442. Estimated runtime at 150 wpm: 9:37 plus a 20 s end card.
+Spoken words: 1461. Estimated runtime at 150 wpm: 9:44 plus a 20 s end card.
 
 ## Part 1 (100 words, about 0.7 min)
 
@@ -108,7 +108,7 @@ For that, you need something outside the file. Ask the owner of the source syste
 
 Then take three jobs. One cheap, one expensive, and one strange. Follow each one back to its original record. Then you've tested three different things. The sums are right, the rows are complete, and the values are true.
 
-## Part 6 (185 words, about 1.2 min)
+## Part 6 (204 words, about 1.4 min)
 
 ### Noon
 
@@ -120,7 +120,7 @@ A manager can work with that. It's a number, and it comes with its limits.
 
 But don't correct the original in silence. The person who built it may know why a value is there. Send them your findings, agree the changes, and save the corrected file as a new version.
 
-And leave the Checks sheet inside. The article has one formula that shows a single line on the report. "All checks passed", or "look at the Checks sheet". It also counts whether all six results are really there. Without that, an empty sheet would pass every check, because empty cells count as zero.
+And leave the Checks sheet inside. The article has one formula that shows a single line on the report. "All checks passed", or "look at the Checks sheet". It doesn't read the total on the report, so let that total come from the Checks sheet too. The formula also counts whether all six results are really there. Without that, an empty sheet would pass every check, because empty cells count as zero.
 
 ## Part 7 (144 words, about 1.0 min)
 

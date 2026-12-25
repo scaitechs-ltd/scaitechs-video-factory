@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; Robocopy = "robo copy"; SharePoint read as a word; ID = "I D". Read at about 150 words a minute.
 
-Spoken words: 1449. Estimated runtime at 150 wpm: 9:40 plus a 20 s end card.
+Spoken words: 1488. Estimated runtime at 150 wpm: 9:55 plus a 20 s end card.
 
 ## Part 1 (100 words, about 0.7 min)
 ### Hook
@@ -53,20 +53,20 @@ The article has a small function that checks a list of names for all four proble
 
 **MARK:** Now the copy itself. Do it twice. Make the first copy while people still work. Then make the old folder read-only, and make a short second copy. That one only has to bring over what changed in between.
 
-## Part 4 (214 words, about 1.4 min)
+## Part 4 (254 words, about 1.7 min)
 ### A copy tool with strong habits
 
-**MARK:** On Windows, a tool called Robocopy is part of the system, and does this job well. The commands are in the article. We didn't run those commands for the article, so try them on a test folder first.
+**MARK:** On Windows, a tool called Robocopy is part of the system, and does this job well. The commands are in the article. We didn't run them, so try them on a test folder first.
 
 Three facts from Microsoft's documentation will save you a long weekend.
 
 By default, it retries one million times, and waits thirty seconds between attempts. So one locked file can stop the copy for a very long time. That's not patience, that's stubbornness. Set a small number of retries, and a short pause.
 
-It has a mirror option. That makes the target the same as the source, so it also deletes files in the target that the source doesn't have. Leave it out, if anything else lives there.
+It has a mirror option. That makes the target the same as the source, so it also deletes files in the target that the source doesn't have. Leave it out, if anything else lives there. But then, files that people delete or rename between the two copies stay in the new folder. So look for the extra files in the second log.
 
 And its exit code is unusual. Any value below eight means that no copy failed. Eight or more means at least one failure. A scheduler that treats one as an error will report a good copy as a bad one.
 
-Our commands copy the data, the attributes and the dates. They don't copy the permissions. That's often a good moment to design the access rights again.
+Our commands copy the data, the attributes and the dates. They don't copy the permissions, so the files take the rights of the new folder. A private file could be open to everybody. So set the new folder's rights before the first copy.
 
 If you're moving to SharePoint, Microsoft offers its own migration tools. They can scan a file share, and report problems before the move.
 
@@ -97,7 +97,7 @@ We tried it with seven invented links. Four were OK, and each of the other three
 
 If your new address is a web address, a space may be written as a code. Write the file list and the links in the same form, or good links will look broken.
 
-## Part 6 (211 words, about 1.4 min)
+## Part 6 (210 words, about 1.4 min)
 ### Load, then test as a normal person
 
 **MARK:** Now put the new addresses into the system. Use the import, the interface or the tool that your supplier supports. Don't update the tables directly, unless the supplier confirms in writing that you may.
@@ -106,7 +106,7 @@ Before you load, export the old links with their record numbers, and keep that f
 
 **CHALLENGER:** Is it really necessary to test as a normal user? The administrator can open everything.
 
-**MARK:** That's exactly the problem. In one of our cases, every test passed. The next morning, most engineers saw "access denied". The tests had used an administrator account, and the new folder had no rights for the engineers' group.
+**MARK:** That's exactly the problem. In one invented case, every test passed. The next morning, most engineers saw "access denied". The tests had used an administrator account, and the new folder had no rights for the engineers' group.
 
 So their new rule is to test with three people. One office user, one engineer on a phone, and one contractor.
 

@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; UTC = "U T C"; UK = "U K"; IBM = "I B M"; SQL = "sequel"; RFC = "R F C"; CSV = "C S V"; SQL SERVER = "sequel server". Read at about 150 words a minute.
 
-Spoken words: 1452. Estimated runtime at 150 wpm: 9:41 plus a 20 s end card.
+Spoken words: 1463. Estimated runtime at 150 wpm: 9:45 plus a 20 s end card.
 
 ## Part 1 (81 words, about 0.5 min)
 
@@ -84,7 +84,7 @@ And then there was one job in May. It moved by forty-one thousand seven hundred 
 
 This one hides well. Only days from one to twelve can be swapped. From the thirteenth on, the load gives an error, and people notice. So if your load rejected dates after the twelfth, look at the ones it accepted, too. Those are the ones that said nothing.
 
-## Part 5 (283 words, about 1.9 min)
+## Part 5 (294 words, about 2.0 min)
 
 ### Convert once
 
@@ -100,7 +100,7 @@ In files, use a format that can't be read in two ways. RFC thirty-three thirty-n
 
 **MEI:** Not quite. An offset says how far a clock was from UTC at that moment. It doesn't say which country, so it can't tell you the right time after the next clock change. For a future visit, store the local time and the name of the zone, such as Europe, London.
 
-Database functions can apply the clock changes for you. But read what yours does with the missing hour, and with the double hour. Microsoft documents that SQL SERVER uses the offset after the change for the missing hour, and the offset before the change for the double hour. Other products may choose differently.
+Database functions can apply the clock changes for you. But read what yours does with the missing hour, and with the double hour. For the missing hour, SQL SERVER uses the offset after the change. For the double hour, we couldn't confirm which one it uses. So test half past one, on the October night, on your own version. Other products may choose differently.
 
 And if your migration calculates durations, do it in UTC, or with a type that stores the offset. A night shift across a clock change is an hour shorter or longer than the clock on the wall says.
 

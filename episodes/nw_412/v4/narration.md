@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; SSIS = "S S I S"; SQL SERVER = "sequel server"; SQL = "sequel". Read at about 150 words a minute.
 
-Spoken words: 1459. Estimated runtime at 150 wpm: 9:44 plus a 20 s end card.
+Spoken words: 1475. Estimated runtime at 150 wpm: 9:50 plus a 20 s end card.
 
 ## Part 1 (97 words, about 0.6 min)
 
@@ -56,7 +56,7 @@ Store the tool's own run number as well. Then one line in your log takes you str
 
 Be careful with one thing. Keep personal data and passwords out of this log, because many people can usually read it. Store counts, and a short reason. Never store the content of a rejected row.
 
-## Part 4 (257 words, about 1.7 min)
+## Part 4 (273 words, about 1.8 min)
 
 ### Six loads, one question
 
@@ -76,7 +76,7 @@ By the way, the query takes the last run of the night. That's why rooms counts a
 
 **CHALLENGER:** Does every load have to add up like that?
 
-**ADA:** No. The rule fits a load that writes one row for each row it reads. If a load joins, splits or sums rows, it needs its own rule. Leave it out of this check, and compare a total instead.
+**ADA:** No. The rule fits a load that writes one row for each row it reads. If a load joins, splits or sums rows, it needs its own rule. Leave out only this one test for it, and compare a total instead. But keep the load on the list, or nobody sees when it doesn't start.
 
 ## Part 5 (268 words, about 1.8 min)
 

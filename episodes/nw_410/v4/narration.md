@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; SSIS = "S S I S"; SQL SERVER = "sequel server"; AES = "A E S"; XML = "X M L"; JSON = "Jason". Read at about 150 words a minute.
 
-Spoken words: 1463. Estimated runtime at 150 wpm: 9:45 plus a 20 s end card.
+Spoken words: 1489. Estimated runtime at 150 wpm: 9:56 plus a 20 s end card.
 
 ## Part 1 (117 words, about 0.8 min)
 
@@ -64,7 +64,7 @@ The cure is a setting called "required". A required parameter needs a value from
 
 So mark every server and database name as required. Leave no real name in the design value, so there's nothing to fall back on. And run the Validate command after each deployment, because it shows references to variables that don't exist.
 
-## Part 4 (280 words, about 1.9 min)
+## Part 4 (306 words, about 2.0 min)
 
 ### Same secret names, different vaults
 
@@ -72,21 +72,21 @@ So mark every server and database name as required. Leave no real name in the de
 
 For passwords, Microsoft advises one key vault for each environment, with the same secret names in all of them. Then only the name of the vault changes. Never make a password a parameter. Make the name of the secret the parameter.
 
-Two small things save an afternoon. Use an underscore in the name of a global parameter, not a hyphen. And stop a trigger before you change its definition, then start it again after the release.
+Use an underscore in the name of a global parameter, not a hyphen. And stop a trigger before you change its definition, then start it again after the release.
 
-And before you put an exported connection into version control, remove the encrypted credential from the file. It only works in the factory that created it, so in any other factory it's just luggage.
+And before you put an exported connection into version control, remove the encrypted credential from the file. It only works in the factory that created it.
 
 ### Let the database say where it is
 
-**MARK:** Now, the best part. Parameters can be wrong. A copied file, a forgotten edit, a restored database. Any of those is enough.
+**MARK:** Parameters can be wrong. A copied file, a forgotten edit, a restored database. Any of those is enough.
 
-So let the target introduce itself. Create one small table in every database that your loads write to. It holds one row, with one word. "Test", for example, or "Live".
+So let the target introduce itself. Create one small table in every database that your loads write to. If the database belongs to a supplier's product, agree that with the supplier first. It holds one row, with one word. "Test", for example, or "Live".
 
-The first step of every job reads that word, and compares it with the environment the job was told to use. If they match, the job may run. If they don't, it stops.
+The first step of every job reads that word, through the same connection that the load writes with. It compares the word with the environment the job was told to use. If they match, the job may run. If they don't, it stops. Keep that expected name apart from the connection values. If both sit in one copied file, both say "Live", and the guard sees nothing wrong.
 
 We tested the check in SQLite. The table says "Test", and the job expects "Test". It runs. The job expects "Live". It stops. If the table is empty, it stops. If the table holds two names, it stops. And if the table doesn't exist, the query fails, so the job stops as well.
 
-It fails on the safe side. I wish more things did.
+It fails on the safe side.
 
 ## Part 5 (218 words, about 1.5 min)
 

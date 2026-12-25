@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; SSIS = "S S I S"; SQL SERVER = "sequel server"; UTC = "U T C"; GMT = "G M T"; cron rhymes with "on"; flock as the English word. Read at about 150 words a minute.
 
-Spoken words: 1445. Estimated runtime at 150 wpm: 9:38 plus a 20 s end card.
+Spoken words: 1490. Estimated runtime at 150 wpm: 9:56 plus a 20 s end card.
 
 ## Part 1 (111 words, about 0.7 min)
 
@@ -38,23 +38,23 @@ And in Azure Data Factory, a schedule trigger has no limit by default. So set th
 
 There's also a tumbling window trigger in Data Factory. There, you set the limit on the trigger itself. Set it to one.
 
-## Part 3 (222 words, about 1.5 min)
+## Part 3 (267 words, about 1.8 min)
 
 ### Put the lock where every route passes
 
 **CHALLENGER:** We use SQL Server Agent. So an overlap can't happen to us?
 
-**MARK:** The Agent job can't overlap with itself. But somebody can still start the same package by hand, from another tool. The Agent never hears about it.
+**MARK:** The Agent job can't overlap with itself. But somebody can still start the same package by hand, from another tool.
 
-So put one lock where every route passes, in the target database. Make a small table with the job name and the business date. The first step of the job claims the night, by adding one row. The primary key allows only one row for each job and each night.
+So put one lock where every route passes, in the target database. Make a small table with the job name and the business date. The first step of the job claims the night, by adding one row. The primary key allows only one row for each job and each night. That suits a load that runs once a night. It won't stop the next night's run if this one is still working. And it would refuse an hourly load after its first run. For those, use flock, the scheduler's own limit, or the named lock I'll come to.
 
-We ran that in SQLite. The first claim worked. The second claim for the same night failed with an error, and that's the nicest error you'll see all week.
+We ran that in SQLite. The first claim worked. The second claim for the same night failed with an error.
 
 Commit the claim at once, before the load begins. If you wait until the end, the second copy sees an empty table and thinks it's alone.
 
-There's one catch. A run that crashes leaves its claim behind. So decide who may remove it, and only after checking that no copy still works. Don't let the job delete old claims by itself. If the lock opens itself, it protects nothing.
+There's one catch. A run that crashes leaves its claim behind. So decide who may remove it, and only after checking that no copy still works. Don't let the job delete old claims by itself.
 
-SQL SERVER also offers a named lock that can disappear when the session ends. So a crash leaves nothing behind. But it only helps if your tool keeps the same connection open for the whole load.
+SQL SERVER also offers a named lock that can disappear when the session ends. So a crash leaves nothing behind. But it only helps if your tool keeps the same connection open for the whole load. And check its return value. A negative number means you didn't get the lock, and no error tells you so.
 
 ## Part 4 (239 words, about 1.6 min)
 

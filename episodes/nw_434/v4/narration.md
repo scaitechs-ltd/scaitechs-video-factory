@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; IBM = "I B M"; MXMETERDATA = "M X meter data". Read at about 150 words a minute.
 
-Spoken words: 1458. Estimated runtime at 150 wpm: 9:43 plus a 20 s end card.
+Spoken words: 1489. Estimated runtime at 150 wpm: 9:56 plus a 20 s end card.
 
 ## Part 1 (96 words, about 0.6 min)
 
@@ -40,7 +40,7 @@ To tell them apart, you need two facts for each meter. The rollover value, which
 
 Watch one small thing. A five-digit counter rolls over at a hundred thousand, not at ninety-nine thousand nine hundred and ninety-nine. If someone enters the smaller number, a system that simply adds this value loses one hour at every rollover. Test how yours calculates.
 
-## Part 3 (251 words, about 1.7 min)
+## Part 3 (268 words, about 1.8 min)
 
 ### Two readings on change day
 
@@ -54,7 +54,7 @@ Skip the first, and you lose the usage since the last visit. Skip the second, an
 
 **MARK:** The article has a query that rebuilds the usage. The idea fits in a few sentences.
 
-It compares each reading with the one before it, on the same meter. If the number went up, fine. If it went down, the query adds the rollover value. When the result is small and believable, it was a rollover. Any other drop goes to a person.
+It compares each reading with the one before it, on the same meter. If the number went up, fine. If it went down, the query adds the rollover value. When the result is small and believable, the query calls it a rollover. Compare each one with your list of meter changes, because a new meter can look the same. Any other drop goes to a person.
 
 What's believable? In our example, no more than a thousand hours between two readings. Set your own limit for each kind of meter.
 
@@ -62,9 +62,9 @@ Now the pump from the beginning, which is invented. From ninety-nine thousand ei
 
 Later, the pump gets a second meter, and the query carries on. We tested it on eight invented readings, and it added up to two thousand five hundred and fifteen hours.
 
-Which is a lovely number. And it's wrong.
+A lovely number. And it's wrong.
 
-## Part 4 (284 words, about 1.9 min)
+## Part 4 (298 words, about 2.0 min)
 
 ### One bad reading, twice the trouble
 
@@ -72,11 +72,11 @@ Which is a lovely number. And it's wrong.
 
 But the query found four hundred and forty-five, plus eight hundred and eighty. That's one thousand three hundred and twenty-five. Forty hours that nobody ran.
 
-Here's what happened. On the first of June, someone wrote down four hundred and thirty. The reading before it was four hundred and seventy. So the number dropped by forty, and the query left that step empty, for a person to decide. Quite right. But then it counted the whole climb back up.
+Here's what happened. On the first of June, someone wrote down four hundred and thirty. The reading before it was four hundred and seventy. So the number dropped by forty, and the query left that step empty, for a person to decide. But then it counted the whole climb back up.
 
-That gives you a simple test for every meter. Take the last reading, minus the first. Add one rollover value for each rollover. The answer must equal the sum of the steps. If it doesn't, at least one reading is wrong.
+That gives you a simple test for every meter. Take the last reading, minus the first. Add one rollover value for each rollover. The answer must equal the sum of the steps. If it doesn't, a step is still open. Either a reading is wrong, or the query missed a meter change or a rollover.
 
-Correct it or exclude it, with the owner, and run the query again. In our example, the true total is two thousand four hundred and seventy-five.
+Find out which it is, settle it with the owner, and run the query again. In our example, the true total is two thousand four hundred and seventy-five.
 
 The calendar agrees. From the first of June to the sixth of July is thirty-five days, or eight hundred and forty hours. The query had found eight hundred and eighty. No machine works that hard.
 

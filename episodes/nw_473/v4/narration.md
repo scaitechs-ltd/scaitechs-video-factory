@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; SQL = "sequel"; UK = "U K"; UTC = "U T C"; GMT = "G M T"; DB2 = "D B two". Read at about 150 words a minute.
 
-Spoken words: 1453. Estimated runtime at 150 wpm: 9:41 plus a 20 s end card.
+Spoken words: 1461. Estimated runtime at 150 wpm: 9:44 plus a 20 s end card.
 
 ## Part 1 (96 words, about 0.6 min)
 
@@ -40,7 +40,7 @@ The repair is to tell the database what the value means. This is a UK clock time
 
 One detail matters. Turn each moment into world time first, and subtract afterwards. In one of our trials, subtracting directly gave the wrong length for the long October day, because the session was set to another time zone.
 
-## Part 3 (264 words, about 1.8 min)
+## Part 3 (272 words, about 1.8 min)
 
 ### The rows that nobody can repair
 
@@ -54,7 +54,7 @@ The next job runs from twenty past one until ten to two. That looks innocent. It
 
 **MARK:** You'd think so. It doesn't complain. It chooses one meaning, and carries on.
 
-In our test, PostgreSQL took winter time. Microsoft documents the opposite choice for SQL SERVER, which is summer time. Two respectable products, two different answers, and no message from either. So test yours before you rely on it.
+In our test, PostgreSQL took winter time. Other products can choose the other meaning, which is summer time. For SQL SERVER, we couldn't confirm which one it takes. So don't assume that two respectable products give the same answer. Test yours before you rely on it.
 
 The March night has the opposite problem. One job starts at half past one, a time that didn't exist in the UK that night. Somebody typed it by hand, or a device had the wrong setting. PostgreSQL returned half an hour, without a word.
 

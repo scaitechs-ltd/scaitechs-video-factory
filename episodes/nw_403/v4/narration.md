@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; PDF = "P D F"; OCR = "O C R". Read at about 150 words a minute.
 
-Spoken words: 1455. Estimated runtime at 150 wpm: 9:42 plus a 20 s end card.
+Spoken words: 1471. Estimated runtime at 150 wpm: 9:48 plus a 20 s end card.
 
 ## Part 1 (93 words, about 0.6 min)
 ### Hook
@@ -80,7 +80,7 @@ If two parts use the same page, or if a part is outside the file, the script sto
 
 Sometimes a page really belongs to two systems, such as a shared control drawing. Save that page as a part of its own, and link it to both.
 
-## Part 5 (235 words, about 1.6 min)
+## Part 5 (251 words, about 1.7 min)
 ### What doesn't survive
 
 **ADA:** Splitting a PDF keeps the pages: their text, their pictures and their size. It doesn't keep everything around them.
@@ -99,7 +99,7 @@ That's why the original stays in the archive, exactly as it was delivered. It's 
 
 In one of our cases, a boiler manual opened on page two of the start-up instructions. The first page had the step for isolating the gas. It was at the end of another document.
 
-The plan had used the printed page numbers. But during binding, somebody had added one sheet without a number.
+The plan had used one offset for the whole manual, and it was measured after a page without a number. The boiler pages came before that page, so each part there started one page late.
 
 Now the team opens the first and the last page of every part, and ticks both in the plan. For forty parts, that takes less than an hour. For a missing gas instruction, that's a fair price.
 

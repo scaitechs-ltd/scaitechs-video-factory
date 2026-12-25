@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; CAFM = "CAF M"; SQL = "sequel"; RICS = "ricks". Read at about 150 words a minute.
 
-Spoken words: 1453. Estimated runtime at 150 wpm: 9:41 plus a 20 s end card.
+Spoken words: 1459. Estimated runtime at 150 wpm: 9:44 plus a 20 s end card.
 
 ## Part 1 (101 words, about 0.7 min)
 
@@ -44,7 +44,7 @@ RICS, a professional body for surveyors, publishes standards with defined terms.
 
 A cleaner needs the floor that must be cleaned, and that may differ from the lease. If you need both figures, use two fields, with two names.
 
-## Part 3 (234 words, about 1.6 min)
+## Part 3 (240 words, about 1.6 min)
 
 ### A code that survives
 
@@ -62,7 +62,7 @@ And if your system already has a tree of sites, buildings and floors, use it. Ro
 
 **MARK:** The booking tool says "Oak". The cleaning sheet says "G Meeting". Do you have to win that argument? No. Nobody has to change a name on the first day.
 
-You make a small link table. For each room in each list, it holds the name of the list, their code, and your code.
+You make a small link table. For each room in each list, it holds the name of the list, their code, your code, and their area if they keep one.
 
 Sometimes there's no match. Then leave your code empty. An empty field is honest, and the next check will show it. A guess looks tidy, and hides the problem. So never guess a match only to complete the table.
 

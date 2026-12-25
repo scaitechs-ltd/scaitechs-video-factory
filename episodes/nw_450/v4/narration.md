@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; Power BI = "Power B I"; DAX = "dax"; VAT = "V A T"; SQL = "sequel"; SQLite = "S Q Lite". Read at about 150 words a minute.
 
-Spoken words: 1441. Estimated runtime at 150 wpm: 9:36 plus a 20 s end card.
+Spoken words: 1460. Estimated runtime at 150 wpm: 9:44 plus a 20 s end card.
 
 ## Part 1 (93 words, about 0.6 min)
 
@@ -88,7 +88,7 @@ There's one weakness, and you should write it down. Next year, somebody adds "ma
 
 So add a line to your change checklist. Every new column below the budget level goes into the budget measure.
 
-## Part 5 (339 words, about 2.3 min)
+## Part 5 (358 words, about 2.4 min)
 
 ### The question on the sixteenth
 
@@ -110,7 +110,7 @@ In this month, the two are close. Around long holidays, they differ more. So loo
 
 **MEI:** Whatever you choose, spread the budget once, in the load. Don't do it again in every report, or you'll get small differences that nobody can explain.
 
-Keep the monthly table as the official one. The daily rows go into a second table, hidden, with a measure of their own. That measure still refuses asset types. But it may answer for part of a month.
+Keep the monthly table as the official one. The daily rows go into a second table, hidden, with a measure of their own. That measure still refuses asset types. But it may answer for part of a month. And it must stop at the report date, or on the sixteenth it still shows the whole eighteen thousand.
 
 And give it an honest name. "Budget to Date, Spread by Working Days." It's long. But nobody will take it for an approved figure.
 

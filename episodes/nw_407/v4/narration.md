@@ -2,7 +2,7 @@
 
 Presenter: Mark (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; SQL = "sequel"; kWh is written and read as "kilowatt hours". Read at about 150 words a minute.
 
-Spoken words: 1450. Estimated runtime at 150 wpm: 9:40 plus a 20 s end card.
+Spoken words: 1489. Estimated runtime at 150 wpm: 9:56 plus a 20 s end card.
 
 ## Part 1 (112 words, about 0.7 min)
 ### Hook
@@ -57,7 +57,7 @@ Those dates matter more than you'd think. When an electrician moves a circuit, t
 
 Why? Because these are two different questions. The asset hierarchy shows where the meter is. The meter tree shows what it measures. A meter in the basement can feed the roof.
 
-## Part 4 (221 words, about 1.5 min)
+## Part 4 (239 words, about 1.6 min)
 ### The part nobody explains
 
 **MARK:** Now the tree starts to work for you. Under each parent, add up its children, and compare.
@@ -70,7 +70,7 @@ It may be the lift, the stairs and the outdoor lights. A remainder isn't an erro
 
 ### July looks frightening
 
-**MARK:** The article has a query that calculates the remainder for every parent and every month. We tested it in SQLite, on invented data. And in July, something happens.
+**MARK:** The article has a query that calculates the remainder, month by month, for every parent that has a reading. A parent without one gets no line at all, so check for that first. We tested it in SQLite, on invented data. And in July, something happens.
 
 The remainder of the site doubles, from eight thousand to sixteen thousand kilowatt hours. Is it a fault? Is somebody charging a fleet of cars?
 
@@ -80,12 +80,12 @@ The plant room and both floors have their readings. Only the kitchen is silent.
 
 That column stops you from looking for a problem that doesn't exist. Without it, somebody spends a hot July day walking round the building with a torch.
 
-## Part 5 (297 words, about 2.0 min)
+## Part 5 (304 words, about 2.0 min)
 ### Less than nothing
 
 **MARK:** The plant room in July is more interesting. Its two children, the chiller and the pumps, used more than their parent. The remainder is minus seven hundred kilowatt hours.
 
-That can't be true. A part can't be bigger than the whole. So a negative remainder is always a clue, and it usually has one of four causes.
+Unless power also enters behind that meter, this can't be true. A part can't be bigger than the whole. So a negative remainder is always a clue, and it usually has one of four causes.
 
 The dates are the quickest to check, so start there. If two people read the meters a few days apart, a small negative figure means little.
 
@@ -105,7 +105,7 @@ Say you import a hundred thousand kilowatt hours. The roof generates twelve thou
 
 Keep import, export and generation as three separate meters, even when one device shows all three. It's three rows in the table, and it saves a long discussion later. A single net figure hides whether the building used less, or the sun shone more.
 
-## Part 6 (210 words, about 1.4 min)
+## Part 6 (224 words, about 1.5 min)
 ### The floor that never slept
 
 **MARK:** Here's a case, also invented. Floor two used as much power at night as during the day. So the team planned a campaign about lights and screens. Posters, probably.
@@ -118,7 +118,7 @@ The server room got its own meter, and its own line under floor two. After that,
 
 **MARK:** So build your tree in this order. List the main meters from the bills. Walk the site, and photograph each meter. Give each one a parent, and ask who knows the wiring. Compare three months. Name each remainder. And after every electrical change, review the tree.
 
-Then add one rule to your reports. A site total uses only the meters without a parent. Everything else is a breakdown. If your team already checks its data with automatic rules, add two more. No negative remainder. And no meter without a parent, or a reason why it has none.
+Then add one rule to your reports. Without solar panels, a site total uses only the meters without a parent. Everything else is a breakdown. With solar panels, add the generation, and take away the export. If your team already checks its data with automatic rules, add two more. No negative remainder. And no meter without a parent, or a reason why it has none.
 
 And not every circuit needs a meter. If nobody will act on the figure, a new meter only adds another reading to miss.
 

@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; HSE = "H S E"; IT = "I T". Read at about 150 words a minute.
 
-Spoken words: 1478. Estimated runtime at 150 wpm: 9:51 plus a 20 s end card.
+Spoken words: 1486. Estimated runtime at 150 wpm: 9:54 plus a 20 s end card.
 
 ## Part 1 (100 words, about 0.7 min)
 
@@ -42,7 +42,7 @@ And please be careful with one thing. Many people will read this list: movers, I
 
 If a seat must not change, write only, "Ask the workplace contact." Use the same words for every fixed seat, whatever the reason. Then the note itself gives nothing away. The details stay with the people who are allowed to see them.
 
-## Part 3 (245 words, about 1.6 min)
+## Part 3 (253 words, about 1.7 min)
 
 ### Three errors a script can find
 
@@ -56,13 +56,13 @@ The script gives one line back. Seat D two, two people planned. Persons seven an
 
 Nobody has moved a box yet, so this is the cheapest moment to find it. The planner looks at the list and gives person eight the free seat, D three. The check runs again, and this time it finds nothing.
 
-Run the check on every new version, not only on the first one.
+Run the check on every new version.
 
 ### Where the check needs help
 
 **ADA:** Know its limits too. If your team shares desks, two names on one desk may be correct, so you need another rule.
 
-New starters and leavers have only one seat. Someone who joins has no old desk, and someone who leaves has no new one. Keep them in a separate list, and read the freed seats from there.
+New starters and leavers have only one seat. Keep them in a separate list. The script doesn't see that list, so compare the two before each move. A new starter's seat must not be anybody else's new seat. And a leaver's seat is free only after their last working day.
 
 And the script can't tell you whether a person agreed. That's why the list has a status column. It says who has confirmed the seat, and when. A list without clashes can still surprise somebody on the day.
 

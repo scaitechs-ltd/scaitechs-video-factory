@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; SSIS = "S S I S"; SQL SERVER = "sequel server"; SQL = "sequel". Read at about 150 words a minute.
 
-Spoken words: 1477. Estimated runtime at 150 wpm: 9:51 plus a 20 s end card.
+Spoken words: 1490. Estimated runtime at 150 wpm: 9:56 plus a 20 s end card.
 
 ## Part 1 (105 words, about 0.7 min)
 
@@ -42,13 +42,13 @@ Then we ran each one once more. The append grew to two thousand six hundred. The
 
 But the two safe ways leave different things behind after the stop. With one transaction, the target had no new rows at all. With update or insert, it had six hundred, waiting for the rest.
 
-## Part 3 (258 words, about 1.7 min)
+## Part 3 (263 words, about 1.8 min)
 
 ### Choose the pattern that fits
 
 **MEI:** Which one should you choose? Look at the table you're writing to.
 
-Delete and insert is right for data that comes in clear portions, such as one day. With one transaction, your users see all of the new rows, or none of them. On SQL SERVER, make sure that an error rolls everything back.
+Delete and insert is right for data that comes in clear portions, such as one day. With one transaction, your users see all of the new rows, or none of them. On SQL SERVER, make sure that an error rolls everything back. And before you delete, check that the source still holds that day. If it doesn't, the good rows go, and nothing replaces them.
 
 But be careful with the date. It must be the date of the portion, given to the job as a parameter. If the job uses today's date, a rerun after midnight deletes nothing, and adds a second copy.
 
@@ -62,9 +62,9 @@ Update or insert by key is right for records that change. It needs a unique key 
 
 **MEI:** Some steps can never be repeated blindly. Sending an email. Calling a web service that creates a record. Moving a file out of the inbox. They all happen outside your transaction, so a rollback can't undo them.
 
-Put each of them in a step of its own. Record that it was done. And before you do it again, check that record first. One email too many is only embarrassing. A second record in another system may take longer to explain.
+Put each of them in a step of its own. Record that it was done. And before you do it again, check that record first.
 
-## Part 4 (300 words, about 2.0 min)
+## Part 4 (314 words, about 2.1 min)
 
 ### What SSIS really skips
 
@@ -76,7 +76,7 @@ Loops are a surprise too. A loop that had finished can run again. Microsoft's wo
 
 The checkpoint file also remembers the values of most variables from the failed run. So imagine that you find a wrong value, correct it, and restart. The restart can still use the old one.
 
-That file can also contain private data, and the protection of the package doesn't cover it. So restrict access to the folder. And if you deploy a new version of the package, the old file is no use to it. The identifiers must match.
+That file can also contain private data, and the protection of the package doesn't cover it. So restrict access to the folder. And if you deploy a new version of the package, delete the old file when you want to start from zero. Microsoft says the identifiers must match, but an edited package can keep the same one.
 
 ### What Data Factory really skips
 
@@ -128,7 +128,7 @@ And before any of the three, ask two things. Is the cause fixed? And what did th
 
 Afterwards, compare the counts. A green light tells you that the job ended. The counts tell you whether the work is done.
 
-## Part 7 (165 words, about 1.1 min)
+## Part 7 (159 words, about 1.1 min)
 
 ### Tomorrow morning
 
@@ -136,7 +136,7 @@ Afterwards, compare the counts. A green light tells you that the job ended. The 
 
 Then repeat it, exactly as the instructions say. Compare the rows and one total with the source. Run it once more. Nothing may change.
 
-And then the best test of all. Give the page to a colleague, and say nothing. If they can do it from the page alone, so can the person on call.
+Then give the page to a colleague, and say nothing. If they can do it from the page alone, so can the person on call.
 
 Next to each step, write "safe to repeat", or "stop and call", with a name.
 

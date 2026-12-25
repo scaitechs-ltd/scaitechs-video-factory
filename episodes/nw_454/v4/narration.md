@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; Power BI = "Power B I"; DAX = "dax"; CROSSFILTER = "cross filter"; SQL = "sequel"; SQLite = "S Q Lite". Read at about 150 words a minute.
 
-Spoken words: 1443. Estimated runtime at 150 wpm: 9:37 plus a 20 s end card.
+Spoken words: 1455. Estimated runtime at 150 wpm: 9:42 plus a 20 s end card.
 
 ## Part 1 (93 words, about 0.6 min)
 
@@ -86,7 +86,7 @@ If a job has no minutes at all, it's split equally. But if only some minutes are
 
 Now add up the shared cost. Electrical, three hundred and twenty. Plumbing, two hundred and seventy-five. Joinery, two hundred and fifty-five. No team, a hundred. That's nine hundred and fifty. The real cost, at last.
 
-## Part 5 (333 words, about 2.2 min)
+## Part 5 (345 words, about 2.3 min)
 
 ### Two honest answers
 
@@ -106,7 +106,7 @@ A share of minutes divides a cost. It doesn't show who works well. So don't rank
 
 **ADA:** A quick yes from the team doesn't replace the proper check. Speak first to whoever is responsible for data protection in your organisation. Agree on the purpose, on who may see the figures, and on how staff will be told.
 
-In the United Kingdom, the Information Commissioner's Office publishes guidance on monitoring workers. Other countries have their own rules.
+In the United Kingdom, the Information Commission publishes guidance on monitoring workers. Until the end of September 2026, it was called the Information Commissioner's Office. Other countries have their own rules.
 
 ### Where security stops
 

@@ -2,7 +2,7 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; KPI = "K P I"; DAX = "dax". Read at about 150 words a minute.
 
-Spoken words: 1450. Estimated runtime at 150 wpm: 9:40 plus a 20 s end card.
+Spoken words: 1471. Estimated runtime at 150 wpm: 9:48 plus a 20 s end card.
 
 ## Part 1 (91 words, about 0.6 min)
 
@@ -86,7 +86,7 @@ And one table must hold one series. If you have several sites or KPIs, add their
 
 We have to be open about something. We couldn't run the DAX for the article. We repeated the same steps in Python, on the invented months. One month was outside the limits, and two months had eight on one side. That was month fifteen, and months twenty-three and twenty-four. Load the same values into a test model, and your measures should give the same answer.
 
-## Part 5 (235 words, about 1.6 min)
+## Part 5 (256 words, about 1.7 min)
 
 ### Choose the baseline with care
 
@@ -96,7 +96,7 @@ Use a period without a known shock. A mobilisation, or a change of system, doesn
 
 Then freeze it. This is the mistake that's easy to make. If the limits recalculate every month, they slowly follow a decline. The service gets worse, the limits go down with it, and the chart never says a word.
 
-And reset it on purpose. After a real improvement, set a new baseline. Write the date on the chart, and keep the old limits visible for the older months.
+And reset it on purpose. After a real improvement, set a new baseline. Write the date on the chart, and keep the old limits visible for the older months. Our measures know only one baseline, so store the old limits before you move it. Otherwise, the old months change too.
 
 ### A different meeting
 

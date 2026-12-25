@@ -2,7 +2,7 @@
 
 Presenter: Ada (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; UK = "U K". Read at about 150 words a minute.
 
-Spoken words: 1466. Estimated runtime at 150 wpm: 9:46 plus a 20 s end card.
+Spoken words: 1489. Estimated runtime at 150 wpm: 9:56 plus a 20 s end card.
 
 ## Part 1 (98 words, about 0.7 min)
 
@@ -110,11 +110,11 @@ Change as few lines as possible, and put the date on the new version.
 
 If a change moves many calls to another priority, agree it with everyone who signed the matrix. Costs and targets move too.
 
-## Part 6 (263 words, about 1.8 min)
+## Part 6 (286 words, about 1.9 min)
 
 ### Test again
 
-**ADA:** After four weeks, test again. Take sixty new calls, because people remember the old ones.
+**ADA:** After four weeks, test again. Take sixty new calls, because people remember the old ones. Choose them in the same way, with about the same number from each level as before. If the mix changes, kappa changes too.
 
 Our invented team had rewritten two lines about water leaks, and added one question for callers. Now Anna and Ben agree on fifty of sixty. Between priorities two and three, the differences fall from ten to four. Kappa is zero point seven six.
 
