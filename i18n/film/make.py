@@ -26,11 +26,15 @@ print(f'{len(C)} cues, {miss} placed by position')
 TS={'it':'.','es':'.','fr':'\u202f'}[lang]; VER=re.compile(r'^(?:7\.6|8\.\d+|9\.[0-2])$')
 def num(x,dec=False):
     if (dec or x.rstrip().endswith('%')) and re.fullmatch(r'\D{0,2}\d+\.\d+(?:\s?[^\d\s]{0,2})',x) and not VER.match(x): x=x.replace('.',',')
+    elif not dec and (re.search(r'[=×%£€$°]',x) or re.match(r'\s*0\.\d',x) or len(re.findall(r'\d+(?:\.\d+)?',x))>2 or re.search(r'(?<![\d.])(?:[2-9]\d|\d{3,})\.\d+(?![\d.])',x)):   # sums and amounts, never a version alone
+        x=re.sub(r'(?<![\d.])(\d+)\.(\d+)(?![\d.])',lambda m:m[0] if VER.match(m[0]) and not re.search('[=%£]',x) else m[1]+','+m[2],x) if not re.search(r'\d+\.\d+\.\d',x) else x
     return re.sub(r'\d{1,3}(?:,\d{3})+(?!\d)',lambda m:m[0].replace(',','' if lang=='es' and len(m[0])<6 else TS),x)
 def numbers(o,k=''):
     for a in (o if isinstance(o,dict) else range(len(o))):
         v=o[a]; n=a if isinstance(o,dict) else k
         if n=='code' or n in cues.SKIP or n=='value' or n=='at' or str(n).endswith('_at'): continue   # values are formatted when drawn
+        if n=='unit' and isinstance(v,str) and v.strip() in('m','bn') and lang=='it' and isinstance(o,dict) and (v.strip()=='bn' or re.search('[£$€]',str(o.get('pre',''))) or key in('nw_09','a2_nt02')): o[a]=' mln' if v.strip()=='m' else ' mld'; continue   # millions, not metres
+        if n=='vs' and v=='&': o[a]='e'; continue
         if n=='unit' and isinstance(v,str) and v.strip()=='d': o[a]=v.replace('d',{'it':'g','es':'d','fr':'j'}[lang]); continue   # days
         if isinstance(v,(dict,list)): numbers(v,n)
         elif isinstance(v,str) and not re.search('[A-Za-z]{2}',v): o[a]=num(v,n=='cells')
