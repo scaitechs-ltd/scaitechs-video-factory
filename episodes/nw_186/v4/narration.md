@@ -2,9 +2,9 @@
 
 Presenter: Mei (AI-generated presenter, labelled on screen). Challenger lines: placeholder voice "Challenger". Pronunciation: SCAITECHS = "Sky Tecks"; DB2 = "D B two"; ORACLE and SQL SERVER read as words ("Oracle", "sequel server"). Read at about 150 words a minute.
 
-Spoken words: 1675. Estimated runtime at 150 wpm: 11:10 plus a 20 s end card.
+Spoken words: 1703. Estimated runtime at 150 wpm: 11:21 plus a 20 s end card.
 
-## Part 1 (138 words, about 0.9 min)
+## Part 1 (139 words, about 0.9 min)
 
 ### Hook
 
@@ -18,7 +18,7 @@ Then she looked at the log again. There were names in it. Email addresses. The n
 
 **MEI:** I'm Mei, an AI-generated presenter.
 
-This is general information, not advice, and the sources are in the article. The analyst is invented. The laws are real, and this is how they stood on the twenty-third of December 2026. They change quickly, so check the official texts.
+This is general information, not legal advice, and the sources are in the article. The analyst is invented. The laws are real, and this is how they stood on the twenty-third of December 2026. They change quickly, so check the official texts.
 
 Her question has no good answer, because it's the wrong question. Let's find a better one, and then travel around the world with it.
 
@@ -38,7 +38,7 @@ They all apply together. And the strictest one decides. So a company can forbid 
 
 **MEI:** Silence isn't permission. If nobody has given you a rule, ask, and keep the answer.
 
-## Part 3 (385 words, about 2.6 min)
+## Part 3 (390 words, about 2.6 min)
 
 ### The UK has no AI Act
 
@@ -56,27 +56,27 @@ They weren't IT people, and other courts may see the details differently. But th
 
 ### A person who only clicks
 
-**MEI:** And then there are decisions about people. New UK rules on automated decisions have been in force since February 2026. In December 2026, the Information Commission's Office published its final guidance on important decisions that are made only by a system. In hiring, for example. It describes four protections. You get information. You can give your view. A human can step in. And you can challenge the result.
+**MEI:** And then there are decisions about people. New UK rules on automated decisions have been in force since February 2026. In December 2026, the Information Commission published its final guidance on important decisions that are made only by a system. In hiring, for example. It describes four protections. You get information. You can give your view. A human can step in. And you can challenge the result.
 
 **CHALLENGER:** We've got a human. He clicks "approve".
 
 **MEI:** That isn't real involvement. The person needs the knowledge, the training and the authority to change the decision.
 
-Two things in the UK aren't finished. The government has proposed to remove the copyright protection for some works that a computer makes without a human author. Work that a person makes with the help of AI would stay protected. It's only proposed, and the Act hasn't changed. And a cyber security bill was agreed by both Houses in December 2026. It would bring many managed IT service providers under security rules. On the eighteenth, Royal Assent was still in progress, so check it.
+Two things in the UK aren't finished. The government has proposed to remove the copyright protection for some works that a computer makes without a human author. Work that a person makes with the help of AI would stay protected. It's only proposed, and the Act hasn't changed. And a cyber security bill was agreed by both Houses in December 2026. It would bring many managed IT service providers under security rules. On the eighteenth of December, Parliament's page still showed Royal Assent as in progress, so check it first.
 
-## Part 4 (369 words, about 2.5 min)
+## Part 4 (374 words, about 2.5 min)
 
 ### Europe, in stages
 
 **MEI:** Now we cross the Channel. The European Union does have an AI Act. It arrives in stages, and it was changed in July 2026. So many older articles on the internet still show the old dates. If you remember one thing from this stop, remember that.
 
-What applies already? The first banned practices, since February 2025, and a newer ban since December 2026. Article 4, about AI knowledge. Organisations that provide or use AI take measures to support what their staff know about it. The new text doesn't ask them to guarantee a level for each person. And since August 2026, transparency, for example for chatbots, and for some content made by AI.
+What applies already? The first banned practices, since February 2025, and newer bans since December 2026. Article 4, about AI knowledge. Organisations that provide or use AI take measures to support what their staff know about it. The new text doesn't ask them to guarantee a level for each person. And since August 2026, transparency, for example for chatbots, and for some content made by AI.
 
 What's still to come? The big date for employers is the second of December 2027. That's when most duties start for high-risk uses. Tools that select candidates, share out tasks, or judge performance.
 
 **CHALLENGER:** So my writing assistant is high risk?
 
-**MEI:** Normally not. An ordinary assistant for writing or coding isn't in that group. But the use decides, not the name of the tool.
+**MEI:** Normally not. An ordinary assistant for writing or coding usually isn't in that group. But the use decides, not the name of the tool.
 
 The last date is August 2028, for high-risk AI inside regulated products. And all the time, the EU GDPR applies beside the AI Act.
 
@@ -92,9 +92,9 @@ In France, the staff committee is often consulted before new technology arrives.
 
 In Germany, the works council has strong rights when technology can monitor the staff.
 
-And Spain has had a bill in parliament since June 2026. We found no sign that it's law yet, so check its status.
+And Spain has had a bill in parliament since June 2026. When we checked in December, we found no sign that it was law, so check its status.
 
-## Part 5 (319 words, about 2.1 min)
+## Part 5 (331 words, about 2.2 min)
 
 ### Around the world
 
@@ -114,9 +114,9 @@ And Brazil? On the twenty-first of December 2026, the vote on its AI bill was mo
 
 **MEI:** I saved it, because it's the one that people get wrong. There's no general federal AI law. A presidential order from December 2025 asks federal agencies to challenge the state laws. But it doesn't cancel them.
 
-So look at the state. Texas and Illinois have had rules in force since the first of January 2026. Colorado replaced its older law, and the new one starts on the first of January 2027. The state says that it won't enforce it for the first three months. And California and New York City are among the places with their own rules for hiring tools.
+So look at the state. Texas and Illinois have had rules in force since the first of January 2026. Colorado replaced its older law, and the new one applies from the first of January 2027, with its final rules from the fourteenth. The state says that it won't enforce it for the first three months. And California and New York City are among the places with their own rules for hiring tools.
 
-There's also a first international treaty on AI, from the Council of Europe. The UK has signed it, but not ratified it. The treaty database that we checked showed no date for its entry into force. And it's written for states and the EU, not for employees.
+There's also a first international treaty on AI, from the Council of Europe. The UK has signed it, but not ratified it. The treaty database that we checked on the twenty-third of December showed no date for its entry into force. And it's written for states and the EU, not for employees.
 
 ## Part 6 (172 words, about 1.1 min)
 
@@ -144,7 +144,7 @@ They cover the common ground, in most places on the map. You may still need a la
 
 IT approves the tools. HR and legal check the page for each country. The team learns, and asks. And you look at it again every three months.
 
-## Part 7 (182 words, about 1.2 min)
+## Part 7 (187 words, about 1.2 min)
 
 ### One question this week
 
@@ -154,11 +154,11 @@ If you can't, you've found the real gap. It isn't in the law. It's in your own b
 
 ### Close
 
-**MEI:** The article is on the SCAITECHS website, with every country, every date, and the official texts.
+**MEI:** The article is on the SCAITECHS website, with every country, every date, and the sources.
 
 And our analyst? She closed the search engine. She went to her manager on the same day, and she told him.
 
-The company checked the terms of the tool. It asked its data protection lead. And then it wrote one page, with the approved tools on it.
+The company checked the terms of the tool. It asked its data protection lead, and told the customer without delay. And then it wrote one page, with the approved tools on it.
 
 She'd searched for a law. What she'd needed was a rule, and a person to ask. Now there's one of each. And the next long log file goes to the right place.
 
