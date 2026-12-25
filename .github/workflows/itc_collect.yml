@@ -18,7 +18,9 @@ jobs:
         with: { ref: reels-x3-out, path: x3out }
       - uses: actions/checkout@v4
         with: { ref: content-v4, path: f, sparse-checkout: episodes }
-      - run: python3 -u itc/collect.py
+      - uses: actions/checkout@v4
+        with: { ref: ai-series-reels, path: ai, sparse-checkout: "xkit\nboards\nwords\nssml" }
+      - run: if [ "$(cat itc/collect.run)" = 1 ]; then python3 -u itc/collect.py; else python3 -u itc/collect2.py; fi
         env: { GH_TOKEN: "${{ github.token }}" }
       - run: |
           git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
