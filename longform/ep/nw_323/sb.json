@@ -1,0 +1,974 @@
+{
+ "title": "MySQL and PostgreSQL Routines in the Cloud: A Clean Load Is Not a Passed Test",
+ "next": "MongoDB to the Cloud: Run a Pilot That Can Say No",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "You’re not a superuser",
+   "scene": 7
+  },
+  {
+   "title": "What our own test showed",
+   "scene": 10
+  },
+  {
+   "title": "Before you delete the definer",
+   "scene": 21
+  },
+  {
+   "title": "Start with a list",
+   "scene": 25
+  },
+  {
+   "title": "Call every routine",
+   "scene": 32
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "A Clean Load Is Not a Passed Test",
+   "sub": "MySQL and PostgreSQL routines",
+   "sub_at": "its database",
+   "kicker": "Database code in the cloud",
+   "icon": "code",
+   "media": "media/pixabay_8118380.jpg",
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "No errors On Monday",
+   "bg": "light",
+   "title": "The bakery moves on Sunday",
+   "nodes": [
+    {
+     "label": "No errors",
+     "icon": "database",
+     "at": "No errors",
+     "color": "teal",
+     "sub": "on Sunday",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Monday night",
+     "icon": "clock",
+     "at": "Monday night",
+     "color": "navy",
+     "sub": "one small job",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Write a file",
+     "icon": "file-text",
+     "at": "tries to write",
+     "color": "coral",
+     "sub": "the delivery list",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "It fails and nobodys",
+   "media": "media/pixabay_2559580.jpg",
+   "lines": [
+    {
+     "text": "It fails"
+    },
+    {
+     "text": "Nobody’s watching",
+     "at": "nobodys watching",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "I'm Ada an AI",
+   "bg": "blue",
+   "icon": "user",
+   "lines": [
+    {
+     "text": "I’m Ada"
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "AI generated"
+    },
+    {
+     "text": "The bakery is invented",
+     "at": "bakery is",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "SCAITECHS is independent",
+   "bg": "dark",
+   "title": "Independent, not affiliated with…",
+   "items": [
+    {
+     "label": "ORACLE",
+     "icon": "building-2",
+     "at": "with ORACLE",
+     "color": "navy"
+    },
+    {
+     "label": "Microsoft",
+     "icon": "building-2",
+     "at": "Microsoft",
+     "color": "blue"
+    },
+    {
+     "label": "Amazon",
+     "icon": "building-2",
+     "at": "Amazon",
+     "color": "teal"
+    },
+    {
+     "label": "MySQL",
+     "icon": "database",
+     "at": "MySQL",
+     "color": "navy",
+     "sub": "project"
+    },
+    {
+     "label": "MariaDB",
+     "icon": "database",
+     "at": "MariaDB",
+     "color": "purple",
+     "sub": "project"
+    },
+    {
+     "label": "PostgreSQL",
+     "icon": "database",
+     "at": "PostgreSQL",
+     "color": "blue",
+     "sub": "project"
+    }
+   ]
+  },
+  {
+   "type": "pitfall",
+   "from": "Here's the message",
+   "wrong": "“It loaded, so it passed”",
+   "wrong_at": "A clean load",
+   "right": "Call every routine before you move",
+   "right_at": "Call every"
+  },
+  {
+   "type": "chapter",
+   "from": "On your own server",
+   "bg": "teal",
+   "title": "You’re not a superuser",
+   "icon": "key",
+   "n": 1
+  },
+  {
+   "type": "compare",
+   "from": "has every right In",
+   "left": {
+    "title": "Your own server",
+    "icon": "server",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Somebody has every right",
+      "at": "every right"
+     }
+    ]
+   },
+   "right": {
+    "title": "Managed service",
+    "icon": "cloud-cog",
+    "color": "blue",
+    "items": [
+     {
+      "text": "The provider keeps that role",
+      "at": "provider keeps"
+     },
+     {
+      "text": "You’re an administrator",
+      "at": "an administrator"
+     },
+     {
+      "text": "Not a superuser",
+      "at": "not a superuser"
+     }
+    ],
+    "at": "In a managed"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "columns",
+   "from": "So routines can fail",
+   "title": "Two moments to fail",
+   "cols": [
+    {
+     "title": "While you load",
+     "icon": "upload",
+     "color": "coral",
+     "sub": "some are refused",
+     "sub_at": "Some are refused",
+     "bad": true,
+     "bad_at": "while you load"
+    },
+    {
+     "title": "When they run",
+     "icon": "play",
+     "color": "purple",
+     "sub": "loaded without a sound",
+     "sub_at": "without a sound",
+     "bad": true,
+     "bad_at": "fail when",
+     "at": "Others load"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "We tried it",
+   "bg": "purple",
+   "title": "What our own test showed",
+   "icon": "search",
+   "n": 2
+  },
+  {
+   "type": "checks",
+   "from": "our own test machine",
+   "bg": "light",
+   "title": "What we tested",
+   "code_tag": "Each provider adds its own rules",
+   "code_tag_at": "adds its own",
+   "items": [
+    {
+     "label": "Our own machine",
+     "icon": "server",
+     "at": "own test machine",
+     "keep": true
+    },
+    {
+     "label": "Invented code",
+     "icon": "code",
+     "at": "invented code",
+     "keep": true
+    },
+    {
+     "label": "Restricted administrator",
+     "icon": "user-cog",
+     "at": "restricted administrator",
+     "keep": true
+    },
+    {
+     "label": "Not a cloud service",
+     "icon": "cloud",
+     "at": "wasnt a cloud",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Our MySQL database had",
+   "bg": "dark",
+   "title": "MySQL: ten code objects",
+   "items": [
+    {
+     "label": "7 routines",
+     "icon": "code",
+     "at": "MySQL database",
+     "color": "blue"
+    },
+    {
+     "label": "1 trigger",
+     "icon": "zap",
+     "at": "had ten",
+     "color": "purple"
+    },
+    {
+     "label": "1 event",
+     "icon": "clock",
+     "at": "ten code",
+     "color": "teal"
+    },
+    {
+     "label": "1 view",
+     "icon": "eye",
+     "at": "objects",
+     "color": "navy"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "metric",
+   "from": "On the first load",
+   "bg": "coral",
+   "title": "The first load",
+   "items": [
+    {
+     "value": "10",
+     "label": "of 10 objects refused",
+     "at": "all ten"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "Most refusals came",
+   "bg": "yellow",
+   "icon": "user",
+   "lines": [
+    {
+     "text": "The definer",
+     "at": "the definer"
+    },
+    {
+     "text": "The author’s name",
+     "at": "the author"
+    },
+    {
+     "text": "stored inside the code",
+     "at": "inside the code",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "We removed those names",
+   "bg": "light",
+   "title": "Refused objects, out of ten",
+   "code_tag": "log_bin_trust_function_creators = 1",
+   "code_tag_at": "function creators",
+   "items": [
+    {
+     "label": "First load",
+     "value": 10,
+     "color": "coral",
+     "at": "We removed"
+    },
+    {
+     "label": "Names removed",
+     "value": 3,
+     "color": "purple",
+     "at": "three were"
+    },
+    {
+     "label": "Trust setting on",
+     "value": 0,
+     "color": "teal",
+     "at": "Zero refused"
+    }
+   ],
+   "max": 10,
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "But that setting removes",
+   "bg": "coral",
+   "icon": "shield",
+   "lines": [
+    {
+     "text": "It removes a safety check",
+     "at": "removes a"
+    },
+    {
+     "text": "Read the manual first",
+     "at": "read the manual",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "Finished No",
+   "bg": "sky",
+   "text": "Finished? No.",
+   "kicker": "Are we done?"
+  },
+  {
+   "type": "flow",
+   "from": "Two procedures had loaded",
+   "bg": "dark",
+   "title": "Loaded well, failed when called",
+   "nodes": [
+    {
+     "label": "2 procedures",
+     "icon": "code",
+     "at": "Two procedures",
+     "color": "blue",
+     "sub": "loaded well",
+     "id": "n0",
+     "x": 0,
+     "y": 0.5
+    },
+    {
+     "label": "Called",
+     "icon": "play",
+     "at": "failed when",
+     "color": "navy",
+     "sub": "and failed",
+     "state": "bad",
+     "state_at": "called them",
+     "id": "n1",
+     "x": 1,
+     "y": 0.5
+    },
+    {
+     "label": "Wrote a file",
+     "icon": "file-text",
+     "at": "One wrote",
+     "color": "coral",
+     "sub": "on the server",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Global setting",
+     "icon": "settings",
+     "at": "The other",
+     "color": "purple",
+     "sub": "changed",
+     "id": "n3",
+     "x": 2,
+     "y": 1
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n3"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "PostgreSQL gave us",
+   "media": "media/pixabay_197300.jpg",
+   "lines": [
+    {
+     "text": "PostgreSQL"
+    },
+    {
+     "text": "A similar surprise",
+     "at": "similar surprise",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "One procedure loaded",
+   "bg": "dark",
+   "title": "Loaded, then its first call",
+   "file": "PostgreSQL, our own test",
+   "code": [
+    {
+     "text": "ERROR:  permission denied to COPY to a file",
+     "at": "failed on its",
+     "state": "bad"
+    },
+    {
+     "text": "HINT:   Anyone can COPY to stdout or from stdin.",
+     "at": "also tried"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now a warning Many",
+   "bg": "yellow",
+   "title": "Before you delete the definer",
+   "icon": "triangle-alert",
+   "n": 3
+  },
+  {
+   "type": "photo",
+   "from": "guides tell you to",
+   "media": "media/pixabay_428549.jpg",
+   "lines": [
+    {
+     "text": "Delete the definer?",
+     "at": "delete the definer"
+    },
+    {
+     "text": "It works",
+     "at": "It works"
+    },
+    {
+     "text": "It can open a door",
+     "at": "open a door",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "In our test the administrator",
+   "bg": "light",
+   "title": "Who is the author now?",
+   "nodes": [
+    {
+     "label": "Administrator",
+     "icon": "user-cog",
+     "at": "the administrator",
+     "color": "navy",
+     "sub": "loaded the code",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "New author",
+     "icon": "pencil",
+     "at": "new author",
+     "color": "purple",
+     "sub": "the administrator",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "MySQL routine",
+     "icon": "code",
+     "at": "MySQL routine",
+     "color": "blue",
+     "sub": "normally has its author’s rights",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Allowed callers",
+     "icon": "users",
+     "at": "everyone who",
+     "color": "coral",
+     "sub": "borrow those rights",
+     "state": "bad",
+     "state_at": "borrows",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "steps",
+   "from": "Its better to create",
+   "bg": "dark",
+   "title": "A better way",
+   "items": [
+    {
+     "label": "One owner account",
+     "icon": "user",
+     "at": "one owner",
+     "color": "blue"
+    },
+    {
+     "label": "Only the rights it needs",
+     "icon": "key",
+     "at": "only the rights",
+     "color": "purple"
+    },
+    {
+     "label": "Load as that account",
+     "icon": "upload",
+     "at": "load the code",
+     "color": "teal"
+    },
+    {
+     "label": "Remove its create rights",
+     "icon": "minus",
+     "at": "take away",
+     "color": "coral"
+    },
+    {
+     "label": "Lock it",
+     "icon": "lock",
+     "at": "lock it",
+     "color": "navy"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Start with a list",
+   "bg": "blue",
+   "title": "Start with a list",
+   "icon": "list-checks",
+   "n": 4
+  },
+  {
+   "type": "compare",
+   "from": "Our free inventory script",
+   "left": {
+    "title": "The script reads",
+    "icon": "scan-search",
+    "color": "teal",
+    "items": [
+     {
+      "text": "The catalogue",
+      "at": "the catalogue"
+     }
+    ]
+   },
+   "right": {
+    "title": "Never",
+    "icon": "eye",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Your business rows",
+      "at": "business rows"
+     }
+    ],
+    "at": "never your"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "matrix",
+   "from": "We ran it on",
+   "bg": "light",
+   "title": "Where the script was tested",
+   "code_tag": "Latest changes: not on MySQL 8.4",
+   "code_tag_at": "8.0 only",
+   "cols": [
+    "We ran it",
+    "Latest changes"
+   ],
+   "rows": [
+    {
+     "label": "PostgreSQL 16",
+     "cells": [
+      "tested",
+      "tested"
+     ],
+     "at": "PostgreSQL 16"
+    },
+    {
+     "label": "MySQL 8.0",
+     "cells": [
+      "tested",
+      "tested"
+     ],
+     "at": "MySQL 8.0"
+    },
+    {
+     "label": "MySQL 8.4",
+     "cells": [
+      "tested",
+      "not tested"
+     ],
+     "at": "latest changes"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "It wasnt tested on",
+   "bg": "dark",
+   "title": "Before you run it",
+   "items": [
+    {
+     "label": "Not tested on MariaDB",
+     "icon": "database",
+     "at": "MariaDB",
+     "state": "bad"
+    },
+    {
+     "label": "Not tested on Aurora",
+     "icon": "database",
+     "at": "Aurora",
+     "state": "bad"
+    },
+    {
+     "label": "Nor on other versions",
+     "icon": "layers",
+     "at": "other versions",
+     "state": "bad"
+    },
+    {
+     "label": "Try it on a copy",
+     "icon": "files",
+     "at": "on a copy",
+     "keep": true
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "And please take care",
+   "bg": "light",
+   "title": "The MySQL account",
+   "nodes": [
+    {
+     "label": "The account",
+     "icon": "user",
+     "at": "MySQL account",
+     "color": "blue",
+     "sub": "for the script",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Sees",
+     "icon": "eye",
+     "at": "To see",
+     "color": "navy",
+     "sub": "triggers and events",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Can create",
+     "icon": "pencil",
+     "at": "also create",
+     "color": "coral",
+     "sub": "them too",
+     "state": "wait",
+     "state_at": "create them",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Temporary",
+     "icon": "trash-2",
+     "at": "temporary account",
+     "color": "teal",
+     "sub": "remove it after the run",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Keep the output confidential",
+   "media": "media/pixabay_1591018.jpg",
+   "lines": [
+    {
+     "text": "Keep the output"
+    },
+    {
+     "text": "confidential",
+     "at": "confidential",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Then load the schema",
+   "bg": "light",
+   "title": "A trial load",
+   "items": [
+    {
+     "label": "Load the schema",
+     "icon": "upload",
+     "at": "load the schema",
+     "color": "blue"
+    },
+    {
+     "label": "Without data",
+     "icon": "minus",
+     "at": "without data",
+     "color": "navy"
+    },
+    {
+     "label": "Exact service and version",
+     "icon": "target",
+     "at": "exact service",
+     "color": "purple"
+    },
+    {
+     "label": "Repair the refusals",
+     "icon": "wrench",
+     "at": "Repair the",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now comes the step",
+   "bg": "coral",
+   "title": "Call every routine",
+   "icon": "play",
+   "n": 5
+  },
+  {
+   "type": "checks",
+   "from": "Call every routine at",
+   "bg": "light",
+   "title": "The step that’s easy to forget",
+   "items": [
+    {
+     "label": "Every routine, once",
+     "icon": "play",
+     "at": "at least once"
+    },
+    {
+     "label": "With test data",
+     "icon": "database",
+     "at": "test data"
+    },
+    {
+     "label": "Application role",
+     "icon": "user",
+     "at": "own role"
+    },
+    {
+     "label": "Administrator hides gaps",
+     "icon": "user-cog",
+     "at": "administrator hides",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Let each scheduled job",
+   "media": "media/pixabay_650753.jpg",
+   "lines": [
+    {
+     "text": "Each job runs once"
+    },
+    {
+     "text": "Compare the results",
+     "at": "compare the results"
+    },
+    {
+     "text": "with the old server",
+     "at": "the old server",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "But never run the",
+   "bg": "coral",
+   "icon": "octagon-alert",
+   "lines": [
+    {
+     "text": "Never run the same job"
+    },
+    {
+     "text": "on two servers",
+     "at": "two servers"
+    },
+    {
+     "text": "at the same time",
+     "at": "same time",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "Youll find the script",
+   "bg": "dark",
+   "title": "In the article",
+   "items": [
+    {
+     "label": "The script",
+     "icon": "file-code",
+     "at": "the script",
+     "color": "blue"
+    },
+    {
+     "label": "The refusals",
+     "icon": "circle-x",
+     "at": "the refusals",
+     "color": "coral"
+    },
+    {
+     "label": "The repairs",
+     "icon": "wrench",
+     "at": "the repairs",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Loaded is good",
+   "bg": "teal",
+   "icon": "play",
+   "lines": [
+    {
+     "text": "Loaded is good"
+    },
+    {
+     "text": "Called and checked is better",
+     "at": "Called and",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "This is general information",
+   "bg": "light",
+   "title": "Please remember",
+   "rows": true,
+   "items": [
+    {
+     "label": "General information, not advice",
+     "icon": "book-open",
+     "at": "general information",
+     "keep": true
+    },
+    {
+     "label": "Test on a copy",
+     "icon": "files",
+     "at": "on a copy",
+     "keep": true
+    },
+    {
+     "label": "Check the rules of your provider",
+     "icon": "search",
+     "at": "check the rules",
+     "keep": true
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "MySQL and PostgreSQL Routines in the Cloud: A Clean Load Is Not a Passed Test",
+   "next": "MongoDB to the Cloud: Run a Pilot That Can Say No"
+  }
+ ]
+}
