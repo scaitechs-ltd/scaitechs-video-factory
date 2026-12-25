@@ -1,0 +1,597 @@
+{
+ "key": "nw_475",
+ "presenter": "Ada",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "One list, one million work orders, and fifty rows on the screen. To find those fifty rows, the database read the whole table, and threw away nine hundred and ninety-eight thousand, seven hundred and thirty-three others.",
+   "h": "16c285533a",
+   "t": {
+    "it": "Un elenco, un milione di ordini di lavoro, e cinquanta righe sullo schermo. Per trovare quelle cinquanta righe, il database ha letto l'intera tabella, e ne ha buttate via altre novecentonovantottomilasettecentotrentatré."
+   }
+  },
+  {
+   "id": "p1_02",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "I'm Ada, an AI-generated presenter.",
+   "h": "170cd90773",
+   "t": {
+    "it": "Sono Ada, una presentatrice creata con l'IA."
+   }
+  },
+  {
+   "id": "p1_03",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "When a list is slow, everybody has a different index to suggest. So we measured four of them, on invented data. You'll see why the order of the columns decides the result, how to read a plan in about a minute, and what each extra index costs you.",
+   "h": "81e6e3680b",
+   "t": {
+    "it": "Quando un elenco è lento, ognuno ha un indice diverso da suggerire. Così ne abbiamo misurati quattro, su dati inventati. Vedrete perché l'ordine delle colonne decide il risultato, come leggere un piano in circa un minuto, e quanto vi costa ogni indice in più."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "Let's start with the list itself. A planner opens it all day. It shows the fifty oldest open jobs of one site. There are forty sites, and about five per cent of the jobs are open.",
+   "h": "06dbee29ef",
+   "t": {
+    "it": "Partiamo proprio dall'elenco. Un pianificatore lo tiene aperto tutto il giorno. Mostra i cinquanta interventi aperti più vecchi di un sito. I siti sono quaranta, e gli interventi aperti sono circa il cinque per cento."
+   }
+  },
+  {
+   "id": "p2_02",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "It's tempting to add an index straight away. Please don't. Start with the plan. The plan shows how the database finds the rows.",
+   "h": "1027200a88",
+   "t": {
+    "it": "La tentazione è aggiungere subito un indice. Per favore, no. Cominciate dal piano. Il piano mostra come il database trova le righe."
+   }
+  },
+  {
+   "id": "p2_03",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "In PostgreSQL, you put one command in front of the query, called explain analyse. DB2, ORACLE and SQL SERVER have their own tools for the same purpose.",
+   "h": "fe20e51727",
+   "t": {
+    "it": "In PostgreSQL mettete davanti alla query un comando, che si chiama explain analyse. DB2, ORACLE e SQL SERVER hanno i loro strumenti per lo stesso scopo."
+   }
+  },
+  {
+   "id": "p2_04",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "But be careful. This command really runs the statement. For a select, that's fine. For an update or a delete, use it inside a transaction that you roll back. And never try it first on production.",
+   "h": "2eb92ecb9d",
+   "t": {
+    "it": "Ma attenzione. Questo comando esegue l'istruzione per davvero. Per una select va bene. Per un update o un delete, usatelo dentro una transazione che poi annullate con un rollback. E non provatelo mai per la prima volta in produzione."
+   }
+  },
+  {
+   "id": "p2_05",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "A plan can look frightening. You need only three lines to begin.",
+   "h": "8d2c8a2e37",
+   "t": {
+    "it": "Un piano può fare paura. Per cominciare vi bastano tre righe."
+   }
+  },
+  {
+   "id": "p2_06",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Look for the words \"sequential scan\". They mean that the database read the whole table.",
+   "h": "0632ba2058",
+   "t": {
+    "it": "Cercate le parole \"sequential scan\". Vogliono dire che il database ha letto l'intera tabella."
+   }
+  },
+  {
+   "id": "p2_07",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Look for \"rows removed by filter\". That's wasted work. In our list, it was almost a million rows.",
+   "h": "ff5c5c95c7",
+   "t": {
+    "it": "Cercate \"rows removed by filter\", le righe scartate dal filtro. È lavoro sprecato. Nel nostro elenco, era quasi un milione di righe."
+   }
+  },
+  {
+   "id": "p2_08",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "And look for the buffers. They count the pages that the database touched. A page is a small block of the table, eight kilobytes here. Our query touched eighteen thousand, one hundred and eighty-two of them.",
+   "h": "936cb68e70",
+   "t": {
+    "it": "E cercate i buffer. Contano le pagine toccate dal database. Una pagina è un piccolo blocco della tabella, qui di otto kilobyte. La nostra query ne ha toccate diciottomilacentottantadue."
+   }
+  },
+  {
+   "id": "p2_09",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "I like pages better than milliseconds. The time changes with the load on the server, and with what's already in memory. The number of pages is much steadier.",
+   "h": "78cd5b1a60",
+   "t": {
+    "it": "Le pagine mi piacciono più dei millisecondi. Il tempo cambia con il carico del server, e con quello che è già in memoria. Il numero di pagine è molto più stabile."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "Now the experiment. We built one index at a time, and ran the same query twice each time. The numbers come from the second run.",
+   "h": "a1b9623f8d",
+   "t": {
+    "it": "E ora l'esperimento. Abbiamo creato un indice alla volta, e ogni volta abbiamo eseguito la stessa query due volte. I numeri vengono dalla seconda esecuzione."
+   }
+  },
+  {
+   "id": "p3_02",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "With no index, eighteen thousand pages.",
+   "h": "4626b5fb5f",
+   "t": {
+    "it": "Senza nessun indice, diciottomila pagine."
+   }
+  },
+  {
+   "id": "p3_03",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "First, an index on the due date. The list is sorted by date, so that sounds sensible. It touched more than thirty-two thousand pages. That's more than with no index at all.",
+   "h": "2a5158d313",
+   "t": {
+    "it": "Primo, un indice sulla scadenza. L'elenco è ordinato per data, quindi sembra sensato. Ha toccato più di trentaduemila pagine. Più che senza nessun indice."
+   }
+  },
+  {
+   "id": "p3_04",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Why? The index gives the right order. So the database starts at the oldest job, and checks each one. Is it open? Is it our site? It had to discard over thirty-two thousand rows before it had its fifty.",
+   "h": "f4d607afe9",
+   "t": {
+    "it": "Perché? L'indice dà l'ordine giusto. Quindi il database parte dall'intervento più vecchio, e li controlla uno per uno. È aperto? È del nostro sito? Ha dovuto scartare più di trentaduemila righe prima di avere le sue cinquanta."
+   }
+  },
+  {
+   "id": "p3_05",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "On the clock, it still looked better: forty-six milliseconds, and not a hundred and fifty-six. That's why I check the pages as well.",
+   "h": "f41e0f0b64",
+   "t": {
+    "it": "Sull'orologio sembrava comunque meglio: quarantasei millisecondi, e non centocinquantasei. Ecco perché controllo anche le pagine."
+   }
+  },
+  {
+   "id": "p3_06",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Second, an index on the site. That finds the site's twenty-five thousand jobs quickly. But they lie all over the table, so the database still visited every page. Eighteen thousand again, and eighty milliseconds.",
+   "h": "a4c16e2a37",
+   "t": {
+    "it": "Secondo, un indice sul sito. Trova in fretta i venticinquemila interventi del sito. Ma sono sparsi per tutta la tabella, quindi il database ha comunque visitato ogni pagina. Di nuovo diciottomila, e ottanta millisecondi."
+   }
+  },
+  {
+   "id": "p3_07",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Third, an index on three columns: due date, then site, then status. Much better. Two hundred and twelve pages.",
+   "h": "47cc042028",
+   "t": {
+    "it": "Terzo, un indice su tre colonne: scadenza, poi sito, poi stato. Molto meglio. Duecentododici pagine."
+   }
+  },
+  {
+   "id": "p3_08",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "And the fourth has the same three columns in another order. Site, then status, then due date. Fifty-three pages.",
+   "h": "386844b7c5",
+   "t": {
+    "it": "E il quarto ha le stesse tre colonne in un altro ordine. Sito, poi stato, poi scadenza. Cinquantatré pagine."
+   }
+  },
+  {
+   "id": "p3_09",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "In time, the list went from a hundred and fifty-six milliseconds to a small part of one millisecond.",
+   "h": "cd4b57605e",
+   "t": {
+    "it": "Come tempo, l'elenco è passato da centocinquantasei millisecondi a una piccola parte di un millisecondo."
+   }
+  },
+  {
+   "id": "p3_10",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "Think of a phone book. It's sorted by the last name first, and then by the first name. If you know the last name, you're there in seconds. If you only know the first name, you have a long evening.",
+   "h": "748dd9a345",
+   "t": {
+    "it": "Pensate a un elenco telefonico. È ordinato prima per cognome, e poi per nome. Se sapete il cognome, ci arrivate in pochi secondi. Se sapete solo il nome, vi aspetta una lunga serata."
+   }
+  },
+  {
+   "id": "p3_11",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "An index works in the same way. So put the columns with an equals sign first. That's the site and the status. Then put the column for the range and the sorting. That's the due date.",
+   "h": "d741a81ef8",
+   "t": {
+    "it": "Un indice funziona allo stesso modo. Quindi mettete prima le colonne con il segno di uguale. Cioè il sito e lo stato. Poi mettete la colonna per l'intervallo e l'ordinamento. Cioè la scadenza."
+   }
+  },
+  {
+   "id": "p3_12",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Now all the open jobs of one site lie side by side, already in date order. The database goes to the first one, reads fifty, and stops. It doesn't even need to sort them, so that step has gone from the plan.",
+   "h": "b986d0e3b0",
+   "t": {
+    "it": "Ora tutti gli interventi aperti di un sito stanno fianco a fianco, già in ordine di data. Il database va al primo, ne legge cinquanta, e si ferma. Non deve nemmeno ordinarli, quindi quel passo è sparito dal piano."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "That index helps other questions, too. A search on the site alone, or on the site and the status.",
+   "h": "5edab8f050",
+   "t": {
+    "it": "Quell'indice aiuta anche altre domande. Una ricerca solo sul sito, oppure sul sito e sullo stato."
+   }
+  },
+  {
+   "id": "p4_02",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "It helps much less when the site is missing. We counted the open jobs of one day for all sites. The database read almost five thousand pages of the index, to find fifty-six rows.",
+   "h": "90df7a04a0",
+   "t": {
+    "it": "Aiuta molto meno quando manca il sito. Abbiamo contato gli interventi aperti di un giorno per tutti i siti. Il database ha letto quasi cinquemila pagine dell'indice, per trovare cinquantasei righe."
+   }
+  },
+  {
+   "id": "p4_03",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "This can change with the version, because the makers improve how an index is read. We tested PostgreSQL sixteen. So look at the plan on yours.",
+   "h": "d57f96bd5c",
+   "t": {
+    "it": "Con la versione può cambiare, perché i produttori migliorano il modo in cui si legge un indice. Noi abbiamo provato PostgreSQL sedici. Quindi guardate il piano sulla vostra."
+   }
+  },
+  {
+   "id": "p4_04",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Here's a mistake that makes a good index almost useless. An index stores the value of the column. If your query changes the value first, the sorted order may not help.",
+   "h": "08554301ec",
+   "t": {
+    "it": "Ecco un errore che rende quasi inutile un buon indice. Un indice conserva il valore della colonna. Se la vostra query prima cambia il valore, l'ordinamento può non servire."
+   }
+  },
+  {
+   "id": "p4_05",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "For example, somebody turns the site code into capital letters inside the query, just to be safe. That one small function cost almost five thousand pages.",
+   "h": "4f7be6bf20",
+   "t": {
+    "it": "Per esempio, qualcuno trasforma il codice del sito in maiuscole dentro la query, così, per sicurezza. Quella sola, piccola funzione è costata quasi cinquemila pagine."
+   }
+  },
+  {
+   "id": "p4_06",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Dates have the same trap. You want November, so you turn each date into text, and compare the text. But the text isn't in the index. Only the date is. In our test, the database read all one thousand, two hundred and seventy-six open jobs of the site, and kept thirty.",
+   "h": "80b49fce0c",
+   "t": {
+    "it": "Le date nascondono la stessa trappola. Volete novembre, quindi trasformate ogni data in testo, e confrontate il testo. Ma il testo nell'indice non c'è. C'è solo la data. Nella nostra prova, il database ha letto tutti i milleduecentosettantasei interventi aperti del sito, e ne ha tenuti trenta."
+   }
+  },
+  {
+   "id": "p4_07",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Write a start date and an end date, and leave the column alone. With that change, the same count touched four pages of the index, and not ten.",
+   "h": "4145684852",
+   "t": {
+    "it": "Scrivete una data di inizio e una data di fine, e lasciate in pace la colonna. Con quella modifica, lo stesso conteggio ha toccato quattro pagine dell'indice, e non dieci."
+   }
+  },
+  {
+   "id": "p4_08",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "And if you must search on a calculated value, some databases can index that calculation. Clean data is still the better answer.",
+   "h": "515c4b50b3",
+   "t": {
+    "it": "E se dovete proprio cercare su un valore calcolato, alcuni database possono indicizzare quel calcolo. Dati puliti restano comunque la risposta migliore."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "Remember that only five per cent of the jobs are open. The list never asks for closed ones. So why should the index hold them?",
+   "h": "3ccc2621e6",
+   "t": {
+    "it": "Ricordate che è aperto solo il cinque per cento degli interventi. L'elenco non chiede mai quelli chiusi. Allora perché l'indice dovrebbe contenerli?"
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "A partial index holds only the rows that match a condition. Ours has the site and the due date, for open jobs only. It read fifty-two pages for our list, almost the same as before. But its size was one and a half megabytes, and not thirty-nine.",
+   "h": "3af0a50a53",
+   "t": {
+    "it": "Un indice parziale contiene solo le righe che rispettano una condizione. Il nostro ha il sito e la scadenza, solo per gli interventi aperti. Per il nostro elenco ha letto cinquantadue pagine, quasi come prima. Ma pesava un megabyte e mezzo, e non trentanove."
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "SQL SERVER has the same idea, under the name filtered index. There's one condition. The query must contain the same rule, or the database can't use it.",
+   "h": "bb1ff359cf",
+   "t": {
+    "it": "SQL SERVER ha la stessa idea, con il nome di filtered index, indice filtrato. C'è una condizione. La query deve contenere la stessa regola, altrimenti il database non può usarlo."
+   }
+  },
+  {
+   "id": "p5_04",
+   "part": 5,
+   "spk": "C",
+   "sect": true,
+   "en": "If indexes are this good, why not add all of them and stop worrying?",
+   "h": "bb4e4b9168",
+   "t": {
+    "it": "Se gli indici sono così buoni, perché non aggiungerli tutti e smettere di preoccuparsi?"
+   }
+  },
+  {
+   "id": "p5_05",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Because every index is a second copy of some columns, and the database must keep each copy correct.",
+   "h": "006e73f932",
+   "t": {
+    "it": "Perché ogni indice è una seconda copia di alcune colonne, e il database deve tenere corretta ogni copia."
+   }
+  },
+  {
+   "id": "p5_06",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "We loaded two hundred thousand rows into an empty table. Without an index, it took less than a third of a second. With four indexes, it took between three and four seconds.",
+   "h": "4b1ec68189",
+   "t": {
+    "it": "Abbiamo caricato duecentomila righe in una tabella vuota. Senza indici, ci è voluto meno di un terzo di secondo. Con quattro indici, tra tre e quattro secondi."
+   }
+  },
+  {
+   "id": "p5_07",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Each new row can need five writes: one for the table, and one for each index. The database does that work each time somebody saves a job.",
+   "h": "b3671bed35",
+   "t": {
+    "it": "Ogni riga nuova può richiedere cinque scritture: una per la tabella, e una per ogni indice. Il database fa quel lavoro ogni volta che qualcuno salva un intervento."
+   }
+  },
+  {
+   "id": "p5_08",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "So an index has to earn its place. Before you add one, look for an existing index that starts with the same columns. One can often replace the other, and then you have one copy to keep correct, not two.",
+   "h": "2725f9e072",
+   "t": {
+    "it": "Quindi un indice il posto se lo deve guadagnare. Prima di aggiungerne uno, cercatene uno esistente che cominci con le stesse colonne. Spesso uno può sostituire l'altro, e allora avete una copia da tenere corretta, non due."
+   }
+  },
+  {
+   "id": "p5_09",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "And before you remove one, check a full business cycle. An index that looks unused in March may serve the report at the end of the year.",
+   "h": "91d8840d96",
+   "t": {
+    "it": "E prima di toglierne uno, controllate un ciclo di lavoro completo. Un indice che a marzo sembra inutilizzato può servire al report di fine anno."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "A few cautions before you try this at work.",
+   "h": "5ba882660b",
+   "t": {
+    "it": "Qualche avvertenza, prima di provarci al lavoro."
+   }
+  },
+  {
+   "id": "p6_02",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Use realistic data. On a table with five hundred rows, reading everything is fast, and the database is right to do it. You'd learn nothing about your index.",
+   "h": "49fbb2e3a7",
+   "t": {
+    "it": "Usate dati realistici. Su una tabella con cinquecento righe, leggere tutto è veloce, e il database fa bene a farlo. Sul vostro indice non imparereste niente."
+   }
+  },
+  {
+   "id": "p6_03",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Compare what the plan expects with what it finds. If it expects ten rows and finds a hundred thousand, update the statistics first. Every database here has a command for that, and it's a much smaller step than a new index.",
+   "h": "f35224cd7b",
+   "t": {
+    "it": "Confrontate quello che il piano si aspetta con quello che trova. Se si aspetta dieci righe e ne trova centomila, prima aggiornate le statistiche. Ogni database citato qui ha un comando per farlo, ed è un passo molto più piccolo di un nuovo indice."
+   }
+  },
+  {
+   "id": "p6_04",
+   "part": 6,
+   "spk": "C",
+   "sect": false,
+   "en": "And if the table belongs to a product that we bought?",
+   "h": "15194f52e3",
+   "t": {
+    "it": "E se la tabella appartiene a un prodotto che abbiamo comprato?"
+   }
+  },
+  {
+   "id": "p6_05",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Then ask the vendor before you add an index. An upgrade may remove it, and support may ask about it.",
+   "h": "5932d90ad8",
+   "t": {
+    "it": "Allora chiedete al fornitore prima di aggiungere un indice. Un upgrade potrebbe cancellarlo, e l'assistenza potrebbe farvi domande."
+   }
+  },
+  {
+   "id": "p6_06",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Our own test has limits, too. It ran on one small server, with the whole table in memory. Nothing ran on DB2, ORACLE or SQL SERVER. Your times will be different, and other databases choose their plans in their own way. So repeat the measurement on yours.",
+   "h": "08b986abfd",
+   "t": {
+    "it": "Anche la nostra prova ha dei limiti. È girata su un solo piccolo server, con l'intera tabella in memoria. Niente è girato su DB2, ORACLE o SQL SERVER. I vostri tempi saranno diversi, e altri database scelgono i piani a modo loro. Quindi ripetete la misura sul vostro."
+   }
+  },
+  {
+   "id": "p6_07",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "And for heavy reports, an index isn't always the answer. Sometimes it's better to take the report off the production database.",
+   "h": "7d54c200a9",
+   "t": {
+    "it": "E per i report pesanti, un indice non è sempre la risposta. A volte è meglio togliere il report dal database di produzione."
+   }
+  },
+  {
+   "id": "p7_01",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Tomorrow, take one complaint about a slow list. Get the exact query, and the exact values that are slow. On a test copy, look at the plan, and write down two numbers: the rows removed, and the pages.",
+   "h": "dd60744e4f",
+   "t": {
+    "it": "Domani prendete una lamentela su un elenco lento. Fatevi dare la query esatta, e i valori esatti che sono lenti. Su una copia di test, guardate il piano, e scrivete due numeri: le righe scartate, e le pagine."
+   }
+  },
+  {
+   "id": "p7_02",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Those two numbers will tell you more than five opinions. If you do add an index, measure again with the same values, twice. Then write down which query it's for. In two years, somebody will thank you.",
+   "h": "d3e61838fe",
+   "t": {
+    "it": "Quei due numeri vi diranno più di cinque opinioni. Se poi aggiungete un indice, misurate di nuovo con gli stessi valori, due volte. Poi scrivete per quale query è. Tra due anni, qualcuno vi ringrazierà."
+   }
+  },
+  {
+   "id": "p7_03",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Equal columns first, then the date, and only as many indexes as you can explain.",
+   "h": "21b810f5f0",
+   "t": {
+    "it": "Prima le colonne con l'uguale, poi la data, e solo gli indici che sapete spiegare."
+   }
+  },
+  {
+   "id": "p7_04",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "The queries, the plan and all the measurements are in the article on the SCAITECHS website.",
+   "h": "388f1ec982",
+   "t": {
+    "it": "Le query, il piano e tutte le misure sono nell'articolo sul sito di SCAITECHS."
+   }
+  },
+  {
+   "id": "p7_05",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Thanks for watching. The work orders and sites were invented, and the times come from one test server. Test each index on your own release before it goes to production.",
+   "h": "c751d647f1",
+   "t": {
+    "it": "Grazie per averci seguito. Gli ordini di lavoro e i siti erano inventati, e i tempi vengono da un solo server di test. Provate ogni indice sulla vostra versione prima di portarlo in produzione."
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "model": "independent editor",
+   "changes": 2
+  }
+ ],
+ "remarks": [],
+ "faults": []
+}

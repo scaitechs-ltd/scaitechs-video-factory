@@ -1,0 +1,564 @@
+{
+ "key": "nw_412",
+ "presenter": "Ada",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "Last night, one load failed, and it sent an email. Good.",
+   "h": "f822adbb90",
+   "t": {
+    "it": "Stanotte un caricamento è fallito, e ha mandato un'email. Bene."
+   }
+  },
+  {
+   "id": "p1_02",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "Another load never started. It sent nothing. A third one read no rows at all, and reported success. In the morning, the inbox showed one problem, and there were three.",
+   "h": "86ec9e85cf",
+   "t": {
+    "it": "Un altro non è mai partito. Non ha mandato niente. Un terzo non ha letto nemmeno una riga, e ha segnalato un successo. Al mattino, la posta mostrava un problema, e ce n'erano tre."
+   }
+  },
+  {
+   "id": "p1_03",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "I'm Ada, an AI-generated presenter.",
+   "h": "170cd90773",
+   "t": {
+    "it": "Sono Ada, una presentatrice creata con l'IA."
+   }
+  },
+  {
+   "id": "p1_04",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "This is general information, not advice. The article lists its sources.",
+   "h": "9100faa199",
+   "t": {
+    "it": "Queste sono informazioni generali, non una consulenza. Le fonti sono nell'articolo."
+   }
+  },
+  {
+   "id": "p1_05",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "You'll learn how to keep one simple run log for Pentaho, SSIS and Azure Data Factory together. And you'll see how one question each morning finds the missing, stuck, empty and slow loads, before your users find them for you.",
+   "h": "12e293a844",
+   "t": {
+    "it": "Vedrete come tenere un solo, semplice registro delle esecuzioni per Pentaho, SSIS e Azure Data Factory insieme. E vedrete come una sola domanda ogni mattina trova i caricamenti mancanti, bloccati, vuoti e lenti, prima che li trovino i vostri utenti al posto vostro."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "Most teams watch their loads with failure emails. That works for one kind of problem. The tool reports an error, and the email goes out.",
+   "h": "3fb2b21a94",
+   "t": {
+    "it": "La maggior parte dei team sorveglia i caricamenti con le email di errore. Funziona per un solo tipo di problema. Lo strumento segnala un errore, e parte l'email."
+   }
+  },
+  {
+   "id": "p2_02",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "But think about the others. If the server was off, nothing ran, so nothing could complain. If a load is still waiting for a lock, it hasn't failed yet. If it found no rows, it did its work perfectly, on nothing. And if it took twice as long as usual, it still ended with success.",
+   "h": "965932bc56",
+   "t": {
+    "it": "Ma pensate agli altri. Se il server era spento, non è partito niente, e niente poteva lamentarsi. Se un caricamento aspetta ancora che si liberi un blocco, non è ancora fallito. Se non ha trovato righe, ha lavorato alla perfezione, sul nulla. E se ci ha messo il doppio del solito, è finito comunque con un successo."
+   }
+  },
+  {
+   "id": "p2_03",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "To find those, you need two things. A list of what should happen, and a record of what did happen. Then you compare them. It sounds almost too simple. But an email can only be sent by something that's running, and a list doesn't have that weakness.",
+   "h": "2b4f599810",
+   "t": {
+    "it": "Per trovarli vi servono due cose. Un elenco di quello che dovrebbe succedere, e un registro di quello che è successo. Poi li confrontate. Sembra quasi troppo semplice. Ma un'email può mandarla solo qualcosa che è in funzione, e un elenco non ha questo punto debole."
+   }
+  },
+  {
+   "id": "p2_04",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "So keep two small tables. The first lists every load that must run each night. It has the owner's name, and the lowest number of rows that would be normal.",
+   "h": "bcc9316c1f",
+   "t": {
+    "it": "Quindi tenete due piccole tabelle. La prima elenca tutti i caricamenti che devono girare ogni notte. Contiene il nome del responsabile, e il numero minimo di righe che sarebbe normale."
+   }
+  },
+  {
+   "id": "p2_05",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "The second is the run log. It gets one row for each run, whatever tool did the work.",
+   "h": "c2b43da9e9",
+   "t": {
+    "it": "La seconda è il registro delle esecuzioni. Una riga per ogni esecuzione, qualunque sia lo strumento."
+   }
+  },
+  {
+   "id": "p2_06",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Every load follows the same four steps. It inserts a row with the status \"running\", and commits it at once. It does the work. It counts what it read, what it wrote and what it rejected. And it updates the row, with \"OK\" or \"failed\".",
+   "h": "a5c4818ed6",
+   "t": {
+    "it": "Ogni caricamento segue gli stessi quattro passi. Inserisce una riga con lo stato \"in corso\", e fa subito il commit. Fa il lavoro. Conta quello che ha letto, quello che ha scritto e quello che ha scartato. E aggiorna la riga, con \"OK\" o \"fallito\"."
+   }
+  },
+  {
+   "id": "p2_07",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Why commit so early? Because if the load crashes, nobody comes back to update that row. It stays \"running\", all night. In the morning, that open row is a very useful witness. It tells you which load began, when it began, and that it never came back.",
+   "h": "65c4a3b8c1",
+   "t": {
+    "it": "Perché il commit così presto? Perché se il caricamento crolla, nessuno torna ad aggiornare quella riga. Resta \"in corso\", tutta la notte. Al mattino, quella riga aperta è una testimone preziosa. Vi dice quale caricamento è partito, quando è partito, e che non è mai tornato."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "You don't have to count everything yourself. Each tool already knows the numbers. You only have to collect them before they disappear.",
+   "h": "239c801ea2",
+   "t": {
+    "it": "Non dovete contare tutto da soli. Ogni strumento conosce già i numeri. Dovete solo raccoglierli prima che spariscano."
+   }
+  },
+  {
+   "id": "p3_02",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "And they do disappear. Azure Data Factory keeps its run data for forty-five days. The SSIS catalog keeps it for three hundred and sixty-five days by default. In Pentaho, it depends on your settings, and the log tables exist only if you set them up.",
+   "h": "dd8b9bf1c4",
+   "t": {
+    "it": "E spariscono davvero. Azure Data Factory conserva i dati delle esecuzioni per quarantacinque giorni. Il catalogo di SSIS li conserva di default per trecentosessantacinque giorni. In Pentaho dipende dalle vostre impostazioni, e le tabelle di log esistono solo se le configurate."
+   }
+  },
+  {
+   "id": "p3_03",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "In Data Factory, the output of a copy activity gives you the rows read, the rows copied and the rows skipped. But if whole files are copied without reading their content, those row counts don't apply.",
+   "h": "7d6f56ba88",
+   "t": {
+    "it": "In Data Factory, l'output di un'attività di copia vi dà le righe lette, le righe copiate e le righe saltate. Ma se si copiano file interi senza leggerne il contenuto, quei conteggi di righe non valgono."
+   }
+  },
+  {
+   "id": "p3_04",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "In SSIS, the catalog tells you how each run ended, with a number for each status. Four means failed, and seven means succeeded. Count the rows inside the package, with a Row Count step.",
+   "h": "3d590659ac",
+   "t": {
+    "it": "In SSIS, il catalogo vi dice com'è finita ogni esecuzione, con un numero per ogni stato. Quattro vuol dire fallita, e sette vuol dire riuscita. Contate le righe dentro il package, con un passo Row Count."
+   }
+  },
+  {
+   "id": "p3_05",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "In Pentaho, also check the exit code of the kitchen command. By the usual convention, zero means that the job ended well. Compare that with the list for your version, and test one job that fails on purpose.",
+   "h": "a84a0d4433",
+   "t": {
+    "it": "In Pentaho, controllate anche il codice di uscita del comando kitchen. Per convenzione, zero di solito vuol dire che il job è finito bene. Confrontatelo con l'elenco della vostra versione, e provate un job che fallisce di proposito."
+   }
+  },
+  {
+   "id": "p3_06",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Store the tool's own run number as well. Then one line in your log takes you straight to the details.",
+   "h": "a5eab2c32e",
+   "t": {
+    "it": "Salvate anche il numero di esecuzione dello strumento. Così una riga del vostro registro vi porta dritti ai dettagli."
+   }
+  },
+  {
+   "id": "p3_07",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Be careful with one thing. Keep personal data and passwords out of this log, because many people can usually read it. Store counts, and a short reason. Never store the content of a rejected row.",
+   "h": "a12c1edd9d",
+   "t": {
+    "it": "Attenzione a una cosa. Tenete dati personali e password fuori da questo registro, perché di solito possono leggerlo in molti. Salvate i conteggi, e un motivo breve. Non salvate mai il contenuto di una riga scartata."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Now comes the morning question. You ask it after the last load should have finished, and you start from the list of expected loads. That order is important. A load that never started has no row in the log. But it's on the list, so it still gets a line.",
+   "h": "b403ba60ae",
+   "t": {
+    "it": "Ed ecco la domanda del mattino. La fate quando l'ultimo caricamento dovrebbe essere finito, e partite dall'elenco dei caricamenti attesi. Quest'ordine è importante. Un caricamento mai partito non ha nessuna riga nel registro. Ma è nell'elenco, quindi una riga nel risultato ce l'ha lo stesso."
+   }
+  },
+  {
+   "id": "p4_02",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Here's our test, with six invented loads.",
+   "h": "9f63db72d0",
+   "t": {
+    "it": "Ecco la nostra prova, con sei caricamenti inventati."
+   }
+  },
+  {
+   "id": "p4_03",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "The meters load, from the energy team, did not start. The people load is still running. The stock load read too few rows. The jobs load is good. And the rooms load is good too, although it failed first and worked the second time.",
+   "h": "a85478fe06",
+   "t": {
+    "it": "Il caricamento dei contatori, dal team dell'energia, non è partito. Quello delle persone è ancora in corso. Quello delle scorte ha letto troppo poche righe. Quello dei lavori è buono. Ed è buono anche quello dei locali, anche se la prima volta è fallito e la seconda ha funzionato."
+   }
+  },
+  {
+   "id": "p4_04",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "And then there's the assets load. It's my favourite, because it looked perfect. Nine hundred rows were read. Eight hundred and eighty were written. Five were rejected.",
+   "h": "a06a87021d",
+   "t": {
+    "it": "E poi c'è il caricamento degli asset. È il mio preferito, perché sembrava perfetto. Novecento righe lette. Ottocentottanta scritte. Cinque scartate."
+   }
+  },
+  {
+   "id": "p4_05",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Eight hundred and eighty plus five is eight hundred and eighty-five. Fifteen rows are missing from the story.",
+   "h": "869b3270ec",
+   "t": {
+    "it": "Ottocentottanta più cinque fa ottocentottantacinque. In questa storia mancano quindici righe."
+   }
+  },
+  {
+   "id": "p4_06",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "The tool would have marked assets and stock as successful. No email. No red light. Only the comparison between the list, the log and the counts shows that something is wrong.",
+   "h": "1c78ed51cb",
+   "t": {
+    "it": "Lo strumento avrebbe segnato asset e scorte come riusciti. Nessuna email. Nessuna luce rossa. Solo il confronto tra l'elenco, il registro e i conteggi mostra che qualcosa non va."
+   }
+  },
+  {
+   "id": "p4_07",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "By the way, the query takes the last run of the night. That's why rooms counts as good. If you want to see such repairs too, count the runs for each load.",
+   "h": "ce7fd16050",
+   "t": {
+    "it": "A proposito, la query prende l'ultima esecuzione della notte. Per questo il caricamento dei locali risulta buono. Se volete vedere anche queste riparazioni, contate le esecuzioni di ogni caricamento."
+   }
+  },
+  {
+   "id": "p4_08",
+   "part": 4,
+   "spk": "C",
+   "sect": false,
+   "en": "Does every load have to add up like that?",
+   "h": "f48e994060",
+   "t": {
+    "it": "Ma i conti devono tornare così per ogni caricamento?"
+   }
+  },
+  {
+   "id": "p4_09",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "No. The rule fits a load that writes one row for each row it reads. If a load joins, splits or sums rows, it needs its own rule. Leave out only this one test for it, and compare a total instead. But keep the load on the list, or nobody sees when it doesn't start.",
+   "h": "c1622157b1",
+   "t": {
+    "it": "No. La regola vale per un caricamento che scrive una riga per ogni riga che legge. Se un caricamento unisce, divide o somma righe, gli serve una regola sua. Per quello togliete solo questo controllo, e confrontate invece un totale. Ma tenete il caricamento nell'elenco, o nessuno si accorge quando non parte."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "Some problems are only small at first. A load rarely becomes slow in one night. So a second query compares last night with the average of the four weeks before.",
+   "h": "d85dea6a92",
+   "t": {
+    "it": "Certi problemi all'inizio sono solo piccoli. Un caricamento raramente diventa lento in una notte. Così una seconda query confronta l'ultima notte con la media delle quattro settimane precedenti."
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "In our test, the jobs load normally took about forty-one minutes. Last night, it took ninety-five. It ended with success, of course.",
+   "h": "561a6982a7",
+   "t": {
+    "it": "Nella nostra prova, il caricamento dei lavori di solito impiegava circa quarantun minuti. L'ultima notte, novantacinque. È finito con un successo, naturalmente."
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The query reports a run only when two things are true. It took fifty per cent longer than usual, and at least ten minutes longer.",
+   "h": "e5cb608a41",
+   "t": {
+    "it": "La query segnala un'esecuzione solo quando sono vere due cose. Ha impiegato il cinquanta per cento in più del solito, e almeno dieci minuti in più."
+   }
+  },
+  {
+   "id": "p5_04",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Why both? Because a load that goes from one minute to two has doubled. Technically, that's dramatic. Nobody should lose sleep over it.",
+   "h": "9b69dbb68a",
+   "t": {
+    "it": "Perché tutte e due? Perché un caricamento che passa da un minuto a due è raddoppiato. Tecnicamente è un dramma. Nessuno dovrebbe perderci il sonno."
+   }
+  },
+  {
+   "id": "p5_05",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Those two numbers are our starting values. Change them after a month, when you know your own loads and their habits.",
+   "h": "2e5afd5f52",
+   "t": {
+    "it": "Quei due numeri sono i nostri valori di partenza. Cambiateli dopo un mese, quando conoscete i vostri caricamenti e le loro abitudini."
+   }
+  },
+  {
+   "id": "p5_06",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "In Azure Data Factory, you can also set an expected duration for a pipeline. Then an alert can reach you while the pipeline is still running. You have to switch that on for each pipeline.",
+   "h": "dc9e1965b1",
+   "t": {
+    "it": "In Azure Data Factory potete anche impostare una durata prevista per una pipeline. Così un avviso può raggiungervi mentre la pipeline sta ancora girando. Dovete attivarlo per ogni pipeline."
+   }
+  },
+  {
+   "id": "p5_07",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "Now, how do you tell people? Look at your own inbox for a moment. Forty emails each night teach people one skill. They learn to ignore emails.",
+   "h": "a4847cc62e",
+   "t": {
+    "it": "E adesso, come lo dite alla gente? Guardate un attimo la vostra posta. Quaranta email ogni notte insegnano una sola abilità. Quella di ignorare le email."
+   }
+  },
+  {
+   "id": "p5_08",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "So send one message each morning. Put the problems first, and give each one an owner.",
+   "h": "e57e1e3d55",
+   "t": {
+    "it": "Quindi mandate un solo messaggio ogni mattina. Prima i problemi, e ognuno con un responsabile."
+   }
+  },
+  {
+   "id": "p5_09",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "If work this morning depends on a load, and it failed or didn't start, call somebody now. If there were too few rows, or the counts were wrong, or the run was slow, the owner looks before ten.",
+   "h": "f775258a65",
+   "t": {
+    "it": "Se il lavoro di stamattina dipende da un caricamento, e quello è fallito o non è partito, chiamate subito qualcuno. Se le righe erano troppo poche, i conteggi sbagliati o l'esecuzione lenta, il responsabile guarda prima delle dieci."
+   }
+  },
+  {
+   "id": "p5_10",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "And once a week, look at the check itself. Which alerts ring too often? Which loads does nobody read? That's how the check stays short enough for people to believe it.",
+   "h": "64a0a014d1",
+   "t": {
+    "it": "E una volta alla settimana, guardate il controllo stesso. Quali avvisi suonano troppo spesso? Quali caricamenti non legge nessuno? Così il controllo resta abbastanza breve da essere creduto."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "C",
+   "sect": true,
+   "en": "If everything is fine, why send a message at all?",
+   "h": "4b6bdcc593",
+   "t": {
+    "it": "Se va tutto bene, perché mandare un messaggio?"
+   }
+  },
+  {
+   "id": "p6_02",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Because silence is what we started with. If the check itself breaks, it also sends nothing. And a quiet morning looks exactly like a good one.",
+   "h": "69bc47c61b",
+   "t": {
+    "it": "Perché è dal silenzio che siamo partiti. Se si rompe il controllo stesso, anche lui non manda niente. E una mattina silenziosa sembra identica a una buona."
+   }
+  },
+  {
+   "id": "p6_03",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "So send it on good days too. \"All fourteen loads are good.\" If no message arrives, the check has a problem. That's the simplest way to watch the watcher.",
+   "h": "044fa36beb",
+   "t": {
+    "it": "Quindi mandatelo anche nei giorni buoni. \"Tutti e quattordici i caricamenti sono buoni.\" Se non arriva niente, il problema ce l'ha il controllo. È il modo più semplice di controllare il controllore."
+   }
+  },
+  {
+   "id": "p6_04",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "And let the check run on a different server or service from the loads. Then one failure can't silence both.",
+   "h": "f62984f2eb",
+   "t": {
+    "it": "E fate girare il controllo su un server o un servizio diverso da quello dei caricamenti. Così un guasto solo non zittisce entrambi."
+   }
+  },
+  {
+   "id": "p6_05",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "Your users can profit from the same log. Put the time of the last good load on each report. If a reader sees \"data up to the eleventh of November\", an old figure explains itself. Nobody has to call you.",
+   "h": "082dd124a3",
+   "t": {
+    "it": "Lo stesso registro può servire anche ai vostri utenti. Mettete su ogni report l'ora dell'ultimo caricamento buono. Se chi legge vede \"dati fino all'undici novembre\", un numero vecchio si spiega da solo. Nessuno deve chiamarvi."
+   }
+  },
+  {
+   "id": "p6_06",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "But know the limit. A good run log proves that the load ran. It doesn't prove that the data is right. For that, you compare totals with the source, and that's a separate job. Please don't let a row of green lines persuade you otherwise.",
+   "h": "f36704906c",
+   "t": {
+    "it": "Ma conoscetene il limite. Un buon registro prova che il caricamento ha girato. Non prova che i dati siano giusti. Per quello si confrontano i totali con la sorgente, ed è un lavoro a parte. Per favore, non lasciatevi convincere del contrario da una fila di righe verdi."
+   }
+  },
+  {
+   "id": "p7_01",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Tomorrow morning, write down every load that must run at night. Beside each one, write an owner, and a minimum number of rows.",
+   "h": "9960351acf",
+   "t": {
+    "it": "Domattina scrivete tutti i caricamenti che devono girare di notte. Accanto a ognuno scrivete un responsabile, e un numero minimo di righe."
+   }
+  },
+  {
+   "id": "p7_02",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "You may find a load without an owner. That's the first result, and you haven't written any code yet. And if nobody can tell you a normal number of rows, ask the people who use the data.",
+   "h": "15332d2445",
+   "t": {
+    "it": "Potreste trovare un caricamento senza responsabile. È il primo risultato, e non avete ancora scritto una riga di codice. E se nessuno sa dirvi un numero normale di righe, chiedete a chi usa i dati."
+   }
+  },
+  {
+   "id": "p7_03",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Then make one load write \"running\" before it does anything else. Ask the morning question by hand for a week. And one day, disable one load on purpose, one that can safely wait, and see who notices.",
+   "h": "b60785058b",
+   "t": {
+    "it": "Poi fate scrivere a un caricamento \"in corso\" prima di tutto il resto. Fate a mano la domanda del mattino per una settimana. E un giorno disattivatene uno di proposito, uno che può aspettare senza rischi, e guardate chi se ne accorge."
+   }
+  },
+  {
+   "id": "p7_04",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Don't only ask, \"Did anything fail?\" Ask, \"Did everything arrive?\" The second question is the one that finds the quiet problems.",
+   "h": "ac16521f79",
+   "t": {
+    "it": "Non chiedete solo: \"È fallito qualcosa?\" Chiedete: \"È arrivato tutto?\" È la seconda domanda quella che trova i problemi silenziosi."
+   }
+  },
+  {
+   "id": "p7_05",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Both tables, the morning query and the query for slow loads are in the article on the SCAITECHS website.",
+   "h": "7360c8b680",
+   "t": {
+    "it": "Le due tabelle, la query del mattino e la query per i caricamenti lenti sono nell'articolo sul sito SCAITECHS."
+   }
+  },
+  {
+   "id": "p7_06",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Thanks for watching. The loads and figures were invented, and the two checks were tested in SQLite. Try them in a test system, and on your own release, before you depend on them.",
+   "h": "737b793cdf",
+   "t": {
+    "it": "Grazie per aver guardato. I caricamenti e le cifre sono inventati, e i due controlli sono stati provati in SQLite. Provateli in un sistema di test, e sulla vostra versione, prima di farci affidamento."
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "model": "independent editor",
+   "changes": 23
+  }
+ ],
+ "remarks": [],
+ "faults": []
+}

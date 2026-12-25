@@ -1,0 +1,597 @@
+{
+ "key": "nw_449",
+ "presenter": "Mark",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "Two hundred thousand rows. Thirty megabytes. We update every row five times, and count again.",
+   "h": "96124b3c61",
+   "t": {
+    "it": "Duecentomila righe. Trenta megabyte. Aggiorniamo ogni riga cinque volte, e contiamo di nuovo."
+   }
+  },
+  {
+   "id": "p1_02",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "Still two hundred thousand rows. But now it's a hundred and eighty megabytes. Six times the space, and not one new row.",
+   "h": "f5520222b4",
+   "t": {
+    "it": "Sempre duecentomila righe. Ma ora sono centottanta megabyte. Sei volte lo spazio, e nemmeno una riga nuova."
+   }
+  },
+  {
+   "id": "p1_03",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "I'm Mark, an AI-generated presenter.",
+   "h": "a5a9131e8f",
+   "t": {
+    "it": "Sono Mark, un presentatore creato con l'IA."
+   }
+  },
+  {
+   "id": "p1_04",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "This is general information, and the sources are in the article. We measured everything on PostgreSQL sixteen, in December 2026, with invented rows.",
+   "h": "b9554e4075",
+   "t": {
+    "it": "Queste sono informazioni generali, e le fonti sono nell'articolo. Abbiamo misurato tutto su PostgreSQL sedici, a dicembre 2026, con righe inventate."
+   }
+  },
+  {
+   "id": "p1_05",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "You'll learn why a table grows when your data doesn't, what vacuum can and can't do, and what to change in a nightly load so your reports stay quick.",
+   "h": "e911d71336",
+   "t": {
+    "it": "Vedrete perché una tabella cresce quando i vostri dati non crescono, che cosa può e non può fare il vacuum, e che cosa cambiare in un caricamento notturno perché i report restino veloci."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "To be fair, we'd switched off the automatic cleaning for that table. But the reason it grew is a design choice in PostgreSQL, and it's a good one.",
+   "h": "41673519da",
+   "t": {
+    "it": "A essere onesti, per quella tabella avevamo disattivato la pulizia automatica. Ma il motivo per cui è cresciuta è una scelta di progetto di PostgreSQL, ed è una buona scelta."
+   }
+  },
+  {
+   "id": "p2_02",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "When you change a row, PostgreSQL doesn't overwrite it. It writes a new version, and marks the old one as expired. A delete leaves the old version in place, too.",
+   "h": "b9e535bf2e",
+   "t": {
+    "it": "Quando modificate una riga, PostgreSQL non la sovrascrive. Scrive una nuova versione, e segna quella vecchia come scaduta. Anche una cancellazione lascia al suo posto la vecchia versione."
+   }
+  },
+  {
+   "id": "p2_03",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Why? Because a report that started before the change can still see the old version. So readers and writers don't wait for each other. Lovely.",
+   "h": "6fff689367",
+   "t": {
+    "it": "Perché? Perché un report partito prima della modifica può ancora vedere la vecchia versione. Così chi legge e chi scrive non si aspettano a vicenda. Splendido."
+   }
+  },
+  {
+   "id": "p2_04",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "The bill comes later. When no transaction needs the old version any more, it's a dead row. It does nothing, and it still takes up space. A bit like that exercise bike in the bedroom.",
+   "h": "2d26cb7e5c",
+   "t": {
+    "it": "Il conto arriva dopo. Quando nessuna transazione ha più bisogno della vecchia versione, quella è una riga morta. Non fa niente, e occupa ancora spazio. Un po' come quella cyclette in camera da letto."
+   }
+  },
+  {
+   "id": "p2_05",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Something has to clean it up. That something is called vacuum.",
+   "h": "f438e1546d",
+   "t": {
+    "it": "Qualcosa deve ripulirla. Quel qualcosa si chiama vacuum."
+   }
+  },
+  {
+   "id": "p2_06",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "Now the part that surprises people. A normal vacuum makes the space free for new rows in the same table. It seldom gives space back to the disk.",
+   "h": "87c7a17c2f",
+   "t": {
+    "it": "Ora la parte che sorprende. Un vacuum normale libera spazio per righe nuove nella stessa tabella. Raramente restituisce spazio al disco."
+   }
+  },
+  {
+   "id": "p2_07",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "So we ran it on our big table. All the dead rows were gone. And the table? Still a hundred and eighty megabytes. But the next full update used the free space, and the table didn't grow.",
+   "h": "f781332bce",
+   "t": {
+    "it": "Quindi l'abbiamo eseguito sulla nostra tabella gonfia. Tutte le righe morte erano sparite. E la tabella? Sempre centottanta megabyte. Ma l'aggiornamento completo successivo ha usato lo spazio libero, e la tabella non è cresciuta."
+   }
+  },
+  {
+   "id": "p2_08",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Then we tried again, with a vacuum after each update. That time, the table stopped at sixty megabytes. Twice the first size, not six times.",
+   "h": "1804962880",
+   "t": {
+    "it": "Poi abbiamo riprovato, con un vacuum dopo ogni aggiornamento. Quella volta, la tabella si è fermata a sessanta megabyte. Il doppio della dimensione iniziale, non sei volte."
+   }
+  },
+  {
+   "id": "p2_09",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "So that's the lesson. Often, not hard.",
+   "h": "735998b8b6",
+   "t": {
+    "it": "Quindi la lezione è questa. Spesso, non forte."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "C",
+   "sect": true,
+   "en": "There's a full version of vacuum that shrinks the table. Why not run that every night?",
+   "h": "961f4e56f1",
+   "t": {
+    "it": "C'è una versione completa del vacuum che rimpicciolisce la tabella. Perché non lanciarla ogni notte?"
+   }
+  },
+  {
+   "id": "p3_02",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Because it locks everybody out. VACUUM FULL writes a complete new copy of the table. It needs free disk space for that copy. And while it works, nobody can read or write the table.",
+   "h": "4e1b014ccc",
+   "t": {
+    "it": "Perché chiude fuori tutti. VACUUM FULL scrive una copia nuova e completa della tabella. Per quella copia ha bisogno di spazio libero su disco. E mentre lavora, nessuno può leggere o scrivere la tabella."
+   }
+  },
+  {
+   "id": "p3_03",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "It did bring our table back to thirty megabytes. So it has its place. Use it once, in an agreed window, after a real accident, such as a large delete. If you need it every week, the cause is somewhere else.",
+   "h": "88c8cef11c",
+   "t": {
+    "it": "La nostra tabella, però, l'ha riportata a trenta megabyte. Quindi ha il suo posto. Usatelo una volta, in una finestra concordata, dopo un vero incidente, come una grande cancellazione. Se vi serve ogni settimana, la causa è da un'altra parte."
+   }
+  },
+  {
+   "id": "p3_04",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "The daily work belongs to autovacuum. It's a background process that looks for tables with too many dead rows. It's on by default. Never switch it off for the whole server.",
+   "h": "051a9749e0",
+   "t": {
+    "it": "Il lavoro quotidiano spetta all'autovacuum. È un processo in background che cerca le tabelle con troppe righe morte. È attivo per impostazione predefinita. Non disattivatelo mai per l'intero server."
+   }
+  },
+  {
+   "id": "p3_05",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "But what's \"too many\"? By default, it's fifty rows, plus twenty per cent of the table.",
+   "h": "7b6436dc0b",
+   "t": {
+    "it": "Ma quante sono \"troppe\"? Per impostazione predefinita, cinquanta righe, più il venti per cento della tabella."
+   }
+  },
+  {
+   "id": "p3_06",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "For a table of a thousand rows, that's two hundred and fifty. Fine. For our table, it's about forty thousand. For ten million rows, it's two million dead rows before anybody picks up a broom.",
+   "h": "7ba368469e",
+   "t": {
+    "it": "Per una tabella di mille righe, sono duecentocinquanta. Bene. Per la nostra tabella, circa quarantamila. Per dieci milioni di righe, sono due milioni di righe morte prima che qualcuno prenda in mano una scopa."
+   }
+  },
+  {
+   "id": "p3_07",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "You can lower that limit for one table, without touching the others. Take two per cent in place of twenty. For our table, fifty plus four thousand makes four thousand and fifty. The cleaning starts about ten times earlier.",
+   "h": "a1979f5649",
+   "t": {
+    "it": "Potete abbassare quel limite per una sola tabella, senza toccare le altre. Prendete il due per cento al posto del venti. Per la nostra tabella, cinquanta più quattromila fa quattromilacinquanta. La pulizia parte circa dieci volte prima."
+   }
+  },
+  {
+   "id": "p3_08",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "From version eighteen, there's also a setting that puts an upper limit on the number, for very large tables. We didn't test that one.",
+   "h": "55f5dd3b0f",
+   "t": {
+    "it": "Dalla versione diciotto, c'è anche un'impostazione che mette un tetto a quel numero, per le tabelle molto grandi. Quella non l'abbiamo provata."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Before you tune the server, look at your load. The cheapest dead row is the one you never create.",
+   "h": "757d6b5f3a",
+   "t": {
+    "it": "Prima di regolare il server, guardate il vostro caricamento. La riga morta più economica è quella che non create mai."
+   }
+  },
+  {
+   "id": "p4_02",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "The most common waste is this. The nightly load updates every row, whether it changed or not. In our test, only a thousand of the two hundred thousand rows had a new value. The simple update wrote all two hundred thousand. Then we added one condition: only where the value is different. It wrote one thousand.",
+   "h": "c65dfea793",
+   "t": {
+    "it": "Lo spreco più comune è questo. Il caricamento notturno aggiorna ogni riga, che sia cambiata o no. Nella nostra prova, solo mille delle duecentomila righe avevano un valore nuovo. L'aggiornamento semplice le ha scritte tutte e duecentomila. Poi abbiamo aggiunto una condizione: solo dove il valore è diverso. Ne ha scritte mille."
+   }
+  },
+  {
+   "id": "p4_03",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Same result for the reader. A hundred and ninety-nine thousand fewer dead rows. That's one extra line.",
+   "h": "9f9d4400ed",
+   "t": {
+    "it": "Per chi legge, stesso risultato. Centonovantanovemila righe morte in meno. Con una sola riga di codice in più."
+   }
+  },
+  {
+   "id": "p4_04",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "The second habit is about staging tables, the ones you fill and empty every night. If you delete all the rows, the table keeps its size. In our test, a table with a hundred and fifty thousand rows stayed exactly as big after the delete.",
+   "h": "0a4fb3035a",
+   "t": {
+    "it": "La seconda abitudine riguarda le tabelle di staging, quelle che riempite e svuotate ogni notte. Se cancellate tutte le righe, la tabella mantiene la sua dimensione. Nella nostra prova, una tabella con centocinquantamila righe è rimasta grande esattamente uguale dopo la cancellazione."
+   }
+  },
+  {
+   "id": "p4_05",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "There's another command, truncate. After that, the table used nothing. But truncate locks out readers until the transaction ends. So use it for staging tables, or in a short transaction.",
+   "h": "2bc37ec34b",
+   "t": {
+    "it": "C'è un altro comando, truncate. Dopo quello, la tabella non occupava niente. Ma truncate chiude fuori chi legge finché la transazione non finisce. Quindi usatelo per le tabelle di staging, o in una transazione breve."
+   }
+  },
+  {
+   "id": "p4_06",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "And in general, keep transactions short. You'll see why in a minute.",
+   "h": "cab561e724",
+   "t": {
+    "it": "E in generale, tenete brevi le transazioni. Capirete perché tra un minuto."
+   }
+  },
+  {
+   "id": "p4_07",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "PostgreSQL chooses how to run a query from statistics. How many rows are there, and which values are common? After a load, those statistics are old, until autovacuum comes by.",
+   "h": "65150e399a",
+   "t": {
+    "it": "PostgreSQL sceglie come eseguire una query in base alle statistiche. Quante righe ci sono, e quali valori sono comuni? Dopo un caricamento, quelle statistiche sono vecchie, finché non passa l'autovacuum."
+   }
+  },
+  {
+   "id": "p4_08",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "We loaded fifty thousand rows with a new date, and asked at once how many it expected. The answer was one. One row.",
+   "h": "f40b148bea",
+   "t": {
+    "it": "Abbiamo caricato cinquantamila righe con una data nuova, e abbiamo chiesto subito a PostgreSQL quante se ne aspettava. La risposta è stata una. Una riga."
+   }
+  },
+  {
+   "id": "p4_09",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Then we refreshed the statistics. Now it expected about forty-nine and a half thousand. Much better.",
+   "h": "56862d6ff5",
+   "t": {
+    "it": "Poi abbiamo aggiornato le statistiche. Ora se ne aspettava circa quarantanovemilacinquecento. Molto meglio."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "For our simple query, the plan was the same either way. But in a query with several joins, a guess like that can turn seconds into minutes.",
+   "h": "5da8207612",
+   "t": {
+    "it": "Per la nostra query semplice, il piano di esecuzione era lo stesso in entrambi i casi. Ma in una query con diversi join, una stima così può trasformare i secondi in minuti."
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "So make it the last step of each load: vacuum the table, and refresh its statistics. One command does both jobs. Run it after the commit, because vacuum can't run inside a transaction.",
+   "h": "bbca5137ff",
+   "t": {
+    "it": "Quindi fatene l'ultimo passo di ogni caricamento: vacuum della tabella, e aggiornamento delle sue statistiche. Un solo comando fa entrambe le cose. Eseguitelo dopo il commit, perché il vacuum non può girare dentro una transazione."
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "And check that the login is allowed to do it. Normally, that's the owner of the table. Version seventeen added a privilege that you can grant instead, though we didn't test it. Without the right, you get a warning, and nothing is cleaned.",
+   "h": "72e8494daa",
+   "t": {
+    "it": "E controllate che l'accesso usato abbia il permesso di farlo. Di norma, ce l'ha il proprietario della tabella. La versione diciassette ha aggiunto un privilegio che potete concedere in alternativa, ma noi non l'abbiamo provato. Senza il diritto, ricevete un avviso, e non viene pulito niente."
+   }
+  },
+  {
+   "id": "p5_04",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Two kinds of table need you as well. Autovacuum can't see temporary tables, so refresh the statistics yourself after you fill a large one. And in version sixteen, it doesn't refresh the parent of a partitioned table. So add that to your load.",
+   "h": "f01b52ca17",
+   "t": {
+    "it": "Anche due tipi di tabella hanno bisogno di voi. L'autovacuum non vede le tabelle temporanee, quindi aggiornate voi le statistiche dopo averne riempita una grande. E nella versione sedici, non aggiorna quelle della tabella padre di una tabella partizionata. Quindi aggiungetelo al vostro caricamento."
+   }
+  },
+  {
+   "id": "p5_05",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "Now, why short transactions? Here's an invented story.",
+   "h": "9a164268f6",
+   "t": {
+    "it": "Allora, perché transazioni brevi? Ecco una storia inventata."
+   }
+  },
+  {
+   "id": "p5_06",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Every Monday, the reporting tables were much larger, and vacuum seemed to do nothing. It ran. It reported no error. The tables stayed fat.",
+   "h": "b1c4fa40fd",
+   "t": {
+    "it": "Ogni lunedì, le tabelle dei report erano molto più grandi, e il vacuum sembrava non fare niente. Girava. Non segnalava errori. Le tabelle restavano grasse."
+   }
+  },
+  {
+   "id": "p5_07",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The cause was an analyst, who started a transaction on Friday and left the window open for the weekend. Vacuum may only remove a version that no open transaction can still see. So since Friday, it couldn't remove a single new dead row.",
+   "h": "ac0ca50ed5",
+   "t": {
+    "it": "La causa era un analista, che venerdì aveva avviato una transazione e lasciato la finestra aperta per il fine settimana. Il vacuum può togliere solo una versione che nessuna transazione aperta può ancora vedere. Quindi, da venerdì, non riusciva a togliere nemmeno una nuova riga morta."
+   }
+  },
+  {
+   "id": "p5_08",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "We tested that, too. One forgotten session, and vacuum told us that two hundred thousand rows were dead, but not yet removable.",
+   "h": "74cc6a879c",
+   "t": {
+    "it": "Abbiamo provato anche questo. Una sessione dimenticata, e il vacuum ci ha detto che duecentomila righe erano morte, ma non ancora rimovibili."
+   }
+  },
+  {
+   "id": "p5_09",
+   "part": 5,
+   "spk": "C",
+   "sect": false,
+   "en": "So one person at lunch can stop the cleaning for everyone?",
+   "h": "415c84da7d",
+   "t": {
+    "it": "Quindi una persona a pranzo può fermare la pulizia per tutti?"
+   }
+  },
+  {
+   "id": "p5_10",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "For the whole database, yes. The article has a query that shows who's holding a transaction open, with the oldest first. Look for the state \"idle in transaction\".",
+   "h": "abb789b266",
+   "t": {
+    "it": "Per l'intero database, sì. Nell'articolo c'è una query che mostra chi tiene aperta una transazione, dalla più vecchia in poi. Cercate lo stato \"idle in transaction\"."
+   }
+  },
+  {
+   "id": "p5_11",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "A setting can end such sessions after a time. By default, it never does. Test it first, because the program that owns the session gets an error.",
+   "h": "31f4be87d8",
+   "t": {
+    "it": "Un'impostazione può chiudere queste sessioni dopo un certo tempo. Per impostazione predefinita, non lo fa mai. Provatela prima, perché il programma a cui appartiene la sessione riceve un errore."
+   }
+  },
+  {
+   "id": "p5_12",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Open transactions are the usual cause, but not the only one. If you find none, ask the person who runs the server about unused replication slots.",
+   "h": "a344d8a732",
+   "t": {
+    "it": "Le transazioni aperte sono la causa abituale, ma non l'unica. Se non ne trovate, chiedete a chi gestisce il server se ci sono slot di replica inutilizzati."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "You don't need a big monitoring project. You need one list a week: the tables with the most dead rows, and when each was last cleaned.",
+   "h": "d88ef09e10",
+   "t": {
+    "it": "Non vi serve un grande progetto di monitoraggio. Vi serve un elenco a settimana: le tabelle con più righe morte, e quando ognuna è stata pulita l'ultima volta."
+   }
+  },
+  {
+   "id": "p6_02",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Read it like this. Many dead rows and an old vacuum date? The limit is too high for that table. Many dead rows and a recent vacuum? Something is holding old rows. Few dead rows, but a very large table? That's an old accident, so plan one VACUUM FULL, if the space matters.",
+   "h": "af0c00accc",
+   "t": {
+    "it": "Leggetelo così. Molte righe morte e una data di vacuum vecchia? Il limite è troppo alto per quella tabella. Molte righe morte e un vacuum recente? Qualcosa trattiene le righe vecchie. Poche righe morte, ma una tabella molto grande? È un vecchio incidente, quindi pianificate un solo VACUUM FULL, se lo spazio conta."
+   }
+  },
+  {
+   "id": "p6_03",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "The counts are estimates, so look at the trend, not at one value.",
+   "h": "a4cd824943",
+   "t": {
+    "it": "I conteggi sono stime, quindi guardate l'andamento, non un singolo valore."
+   }
+  },
+  {
+   "id": "p6_04",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Vacuum has a second job, too. It protects the database from running out of transaction numbers. For a small reporting database, that's seldom a problem. The article shows the number to watch. If it goes far above two hundred million and stays there, ask for help early.",
+   "h": "1f84a2edf0",
+   "t": {
+    "it": "Il vacuum ha anche un secondo lavoro. Protegge il database dal rischio di esaurire i numeri di transazione. Per un piccolo database di report, raramente è un problema. Nell'articolo trovate il numero da tenere d'occhio. Se sale molto oltre duecento milioni e ci resta, chiedete aiuto presto."
+   }
+  },
+  {
+   "id": "p6_05",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "An AI assistant can explain what vacuum reports, line by line, and that saves time. Be careful with its tuning advice. It may come from an old version, or from a server much larger than yours. And if it tells you to switch autovacuum off, say no, thank you.",
+   "h": "c7e0b3c877",
+   "t": {
+    "it": "Un assistente AI può spiegare quello che riporta il vacuum, riga per riga, e fa risparmiare tempo. Attenzione ai suoi consigli di configurazione. Possono venire da una versione vecchia, o da un server molto più grande del vostro. E se vi dice di disattivare l'autovacuum, rispondete no, grazie."
+   }
+  },
+  {
+   "id": "p7_01",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Tomorrow morning, open your nightly load and find one update. Ask a simple question. Does it write rows that didn't change?",
+   "h": "738575b655",
+   "t": {
+    "it": "Domani mattina, aprite il vostro caricamento notturno e trovate un aggiornamento. Fatevi una domanda semplice. Scrive righe che non sono cambiate?"
+   }
+  },
+  {
+   "id": "p7_02",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "If it does, add the condition in a test database, and compare the number of rows it reports. Then run the weekly list, save it, and look again in seven days.",
+   "h": "61e0420e43",
+   "t": {
+    "it": "Se lo fa, aggiungete la condizione in un database di prova, e confrontate il numero di righe che riporta. Poi eseguite l'elenco settimanale, salvatelo, e riguardatelo fra sette giorni."
+   }
+  },
+  {
+   "id": "p7_03",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Your table isn't eating too much. It just never throws anything away until somebody comes to clean.",
+   "h": "cfa01cb0a4",
+   "t": {
+    "it": "La vostra tabella non mangia troppo. È solo che non butta mai via niente, finché qualcuno non viene a pulire."
+   }
+  },
+  {
+   "id": "p7_04",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "The queries, the measurements and the checklist are with the article on the SCAITECHS website.",
+   "h": "e48901176b",
+   "t": {
+    "it": "Le query, le misure e la lista di controllo sono con l'articolo sul sito di SCAITECHS."
+   }
+  },
+  {
+   "id": "p7_05",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Thanks for watching. The rows and the Monday story were invented, and your sizes will differ. Change one setting on one table, on your own release, and measure for a week.",
+   "h": "cf96ed7019",
+   "t": {
+    "it": "Grazie di averci seguito. Le righe e la storia del lunedì erano inventate, e le vostre dimensioni saranno diverse. Cambiate una sola impostazione su una sola tabella, sulla vostra versione, e misurate per una settimana."
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "model": "independent editor",
+   "changes": 5
+  }
+ ],
+ "remarks": [],
+ "faults": []
+}
