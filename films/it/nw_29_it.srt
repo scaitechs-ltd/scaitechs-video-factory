@@ -1,0 +1,903 @@
+1
+00:00:01,100 --> 00:00:05,080
+Un ordine di lavoro nasce lunedì
+e viene completato venerdì.
+
+2
+00:00:05,300 --> 00:00:08,060
+Il vostro caricamento
+notturno lo copia lunedì,
+
+3
+00:00:08,100 --> 00:00:10,480
+e poi non lo guarda mai più.
+
+4
+00:00:10,520 --> 00:00:12,860
+Ogni esecuzione è verde.
+
+5
+00:00:12,900 --> 00:00:16,570
+E nei vostri report, quel
+lavoro non finisce mai.
+
+6
+00:00:16,610 --> 00:00:20,980
+Sono Ada, una presentatrice creata
+con l'intelligenza artificiale.
+
+7
+00:00:21,140 --> 00:00:24,640
+Queste sono informazioni
+generali, non una consulenza,
+
+8
+00:00:24,680 --> 00:00:26,820
+e le fonti sono nell'articolo.
+
+9
+00:00:26,940 --> 00:00:31,190
+Vedrete come copiare le tabelle di
+Maximo su Amazon S3 senza perdere le
+
+10
+00:00:31,230 --> 00:00:33,910
+modifiche tardive, come
+organizzare lo storage,
+
+11
+00:00:33,950 --> 00:00:37,230
+e come tenere il conto
+entro limiti ragionevoli.
+
+12
+00:00:37,890 --> 00:00:41,410
+Tre servizi di Amazon fanno
+quasi tutto il lavoro.
+
+13
+00:00:41,560 --> 00:00:43,440
+S3 conserva i file.
+
+14
+00:00:43,480 --> 00:00:46,540
+Glue esegue le elaborazioni
+che spostano i dati,
+
+15
+00:00:46,580 --> 00:00:51,680
+su server che non dovete mai gestire, e
+tiene un catalogo delle vostre tabelle.
+
+16
+00:00:52,120 --> 00:00:55,350
+Athena vi permette di
+interrogare quei file in SQL.
+
+17
+00:00:55,390 --> 00:00:59,260
+Glue sposta, S3 conserva, Athena legge.
+
+18
+00:00:59,300 --> 00:01:02,440
+Ci sono altri modi per portare
+i dati fuori da Maximo,
+
+19
+00:01:02,480 --> 00:01:04,670
+quindi mettiamoli al loro posto.
+
+20
+00:01:04,710 --> 00:01:08,630
+Un'elaborazione Glue legge le
+vostre tabelle a orari fissi.
+
+21
+00:01:08,870 --> 00:01:12,630
+Funziona con DB2, ORACLE e SQL SERVER.
+
+22
+00:01:12,670 --> 00:01:15,130
+Non vede le righe cancellate.
+
+23
+00:01:15,340 --> 00:01:19,260
+Il Database Migration Service
+legge il log del database.
+
+24
+00:01:19,520 --> 00:01:23,220
+Cattura le modifiche in pochi
+minuti, cancellazioni comprese.
+
+25
+00:01:23,260 --> 00:01:29,440
+In cambio vuole l'accesso a quel log,
+e per DB2 vuole diritti molto forti.
+
+26
+00:01:29,840 --> 00:01:34,480
+Mostrateli al vostro team di sicurezza
+prima di promettere una data a chiunque.
+
+27
+00:01:34,520 --> 00:01:38,940
+E poi c'è zero-ETL, che vuol dire che
+la copia la gestisce Amazon e voi non
+
+28
+00:01:38,980 --> 00:01:41,540
+costruite nessun flusso di caricamento.
+
+29
+00:01:41,710 --> 00:01:43,730
+Nessun flusso da costruire?
+
+30
+00:01:43,770 --> 00:01:47,190
+E allora perché siamo
+ancora qui a parlarne?
+
+31
+00:01:47,230 --> 00:01:49,320
+Per via di dove vanno a finire i dati.
+
+32
+00:01:49,360 --> 00:01:55,300
+Per i database che gestite voi, e questa
+era la situazione a dicembre 2026,
+
+33
+00:01:55,500 --> 00:01:59,040
+Amazon dice che può scrivere
+solo nel suo warehouse Redshift.
+
+34
+00:01:59,080 --> 00:02:02,520
+Non avrete file nel vostro bucket S3.
+
+35
+00:02:02,660 --> 00:02:06,040
+E DB2 non è nell'elenco delle sorgenti.
+
+36
+00:02:06,170 --> 00:02:10,660
+Quindi, per questo video, prendiamo
+l'elaborazione Glue notturna.
+
+37
+00:02:10,840 --> 00:02:13,420
+È un modo semplice per cominciare.
+
+38
+00:02:14,060 --> 00:02:17,230
+Glue ha una funzione che
+si chiama job bookmark.
+
+39
+00:02:17,270 --> 00:02:18,870
+È un segnalibro:
+
+40
+00:02:18,910 --> 00:02:24,250
+ricorda che cosa è stato elaborato, così
+l'esecuzione successiva riparte da lì.
+
+41
+00:02:24,290 --> 00:02:26,930
+Con i file, funziona bene.
+
+42
+00:02:26,970 --> 00:02:30,580
+Per una tabella di database,
+segue una colonna chiave.
+
+43
+00:02:30,620 --> 00:02:35,000
+Se non indicate altro è la chiave
+primaria, purché i suoi valori non abbiano
+
+44
+00:02:35,040 --> 00:02:35,940
+buchi.
+
+45
+00:02:35,980 --> 00:02:39,770
+Se i buchi ci sono, la
+chiave la indicate voi.
+
+46
+00:02:39,810 --> 00:02:42,970
+Ora pensate a che cosa
+fa una chiave primaria.
+
+47
+00:02:43,210 --> 00:02:45,930
+Cresce quando una riga viene creata.
+
+48
+00:02:46,010 --> 00:02:49,150
+Non cresce quando una
+riga viene modificata.
+
+49
+00:02:49,360 --> 00:02:52,290
+È il nostro ordine di lavoro del lunedì.
+
+50
+00:02:52,510 --> 00:02:56,030
+Lunedì era nuovo, quindi è stato copiato.
+
+51
+00:02:56,310 --> 00:03:00,210
+Venerdì è cambiato, ma la
+chiave era sempre la stessa.
+
+52
+00:03:00,250 --> 00:03:03,270
+Il segnalibro era già passato oltre.
+
+53
+00:03:03,310 --> 00:03:05,930
+La pagina di Amazon non vi avverte.
+
+54
+00:03:05,970 --> 00:03:10,600
+È una conseguenza del modo in cui
+il segnalibro confronta le chiavi.
+
+55
+00:03:10,640 --> 00:03:13,480
+Il rimedio è seguire un'altra colonna.
+
+56
+00:03:13,760 --> 00:03:18,160
+Maximo tiene un row stamp, un
+valore che cambia a ogni scrittura.
+
+57
+00:03:18,340 --> 00:03:21,580
+Quindi una riga modificata
+riceve uno stamp nuovo,
+
+58
+00:03:21,620 --> 00:03:23,190
+e più alto.
+
+59
+00:03:23,230 --> 00:03:26,920
+Poi tenete un vostro segno
+di livello, il watermark.
+
+60
+00:03:27,260 --> 00:03:30,340
+È semplicemente lo stamp
+più alto letto finora,
+
+61
+00:03:30,380 --> 00:03:32,580
+salvato in un piccolo file.
+
+62
+00:03:32,620 --> 00:03:36,700
+Chiunque può aprirlo e vedere fin
+dove è arrivato il caricamento.
+
+63
+00:03:37,440 --> 00:03:40,190
+Quanto danno fa un
+segnalibro sulla chiave?
+
+64
+00:03:40,230 --> 00:03:42,730
+Ecco un esempio inventato.
+
+65
+00:03:42,920 --> 00:03:47,450
+I report mostrano novemilanovecentosessantadue
+ordini di lavoro completati in un
+
+66
+00:03:47,490 --> 00:03:48,590
+mese.
+
+67
+00:03:48,710 --> 00:03:51,130
+Maximo ne mostra diecimila.
+
+68
+00:03:51,170 --> 00:03:52,930
+Ne mancano trentotto.
+
+69
+00:03:52,970 --> 00:03:56,250
+Tutti copiati prima di essere completati.
+
+70
+00:03:56,440 --> 00:03:58,530
+È una differenza minuscola.
+
+71
+00:03:59,090 --> 00:04:03,470
+Abbastanza piccola perché ognuno dia
+la colpa al filtro di qualcun altro.
+
+72
+00:04:03,510 --> 00:04:07,670
+Il team ha ricaricato la tabella
+per intero, è passato al row stamp,
+
+73
+00:04:07,710 --> 00:04:11,550
+e ora ogni mattina confronta
+i conteggi per stato.
+
+74
+00:04:11,910 --> 00:04:15,360
+Quindi, seguiamo il row
+stamp e siamo al sicuro?
+
+75
+00:04:15,400 --> 00:04:16,500
+Quasi.
+
+76
+00:04:16,630 --> 00:04:20,770
+C'è ancora un buco, largo
+appena qualche secondo.
+
+77
+00:04:20,810 --> 00:04:24,550
+Un database assegna lo stamp
+quando una riga viene scritta.
+
+78
+00:04:24,590 --> 00:04:28,590
+Ma gli altri non possono vedere quella
+riga finché la transazione non ha fatto
+
+79
+00:04:28,630 --> 00:04:31,880
+commit, cioè finché non
+è finita e ufficiale.
+
+80
+00:04:31,920 --> 00:04:33,660
+Guardate l'orologio.
+
+81
+00:04:33,810 --> 00:04:38,070
+Poco prima delle due di notte, una
+transazione lunga scrive una riga con lo
+
+82
+00:04:38,110 --> 00:04:39,720
+stamp cinquemiladieci.
+
+83
+00:04:39,950 --> 00:04:43,770
+Non ha ancora finito,
+quindi nessuno può vederla.
+
+84
+00:04:43,810 --> 00:04:48,160
+Otto secondi dopo, una transazione
+breve scrive lo stamp cinquemilaventi,
+
+85
+00:04:48,200 --> 00:04:50,150
+e fa subito commit.
+
+86
+00:04:50,190 --> 00:04:52,700
+Alle due parte il vostro caricamento.
+
+87
+00:04:52,900 --> 00:04:56,190
+Lo stamp più alto che
+vede è cinquemilaventi.
+
+88
+00:04:56,620 --> 00:04:59,540
+Legge fin lì, e se lo annota.
+
+89
+00:04:59,580 --> 00:05:03,610
+Venti secondi dopo, la
+transazione lunga fa commit.
+
+90
+00:05:03,750 --> 00:05:07,710
+La riga cinquemiladieci
+compare, alle vostre spalle.
+
+91
+00:05:07,750 --> 00:05:10,560
+Domani ripartite da dopo cinquemilaventi.
+
+92
+00:05:10,880 --> 00:05:15,040
+Quella riga è persa, e nessun
+errore ve ne parlerà mai.
+
+93
+00:05:15,080 --> 00:05:17,040
+La cura è un margine.
+
+94
+00:05:17,160 --> 00:05:21,120
+Tornate un po' indietro,
+e rileggete qualche riga.
+
+95
+00:05:21,160 --> 00:05:25,660
+Con un margine di cinquecento, ripartite
+da dopo quattromilacinquecentoventi,
+
+96
+00:05:26,080 --> 00:05:27,630
+e la trovate.
+
+97
+00:05:27,670 --> 00:05:30,850
+Ma così carichiamo alcune righe due volte.
+
+98
+00:05:30,890 --> 00:05:32,930
+Sì, e non fa danni.
+
+99
+00:05:32,970 --> 00:05:37,540
+Lo strato successivo tiene solo
+l'ultima versione di ogni record.
+
+100
+00:05:37,580 --> 00:05:40,220
+Quanto deve essere grande il margine?
+
+101
+00:05:40,380 --> 00:05:44,660
+Più del numero di stamp che il vostro
+sistema assegna durante la sua transazione
+
+102
+00:05:44,700 --> 00:05:46,020
+più lunga.
+
+103
+00:05:46,160 --> 00:05:49,040
+Una grossa importazione
+può consumarne molti,
+
+104
+00:05:49,080 --> 00:05:51,900
+quindi chiedete a chi
+gestisce il database.
+
+105
+00:05:51,940 --> 00:05:55,310
+E se il vostro database ORACLE
+gira su un cluster di server,
+
+106
+00:05:55,350 --> 00:05:57,370
+chiedete ancora una cosa.
+
+107
+00:05:57,410 --> 00:06:00,600
+Gli stamp seguono sempre l'orologio?
+
+108
+00:06:00,650 --> 00:06:05,550
+Potrebbero non farlo, quando ogni server
+si prende il suo blocco di numeri.
+
+109
+00:06:05,940 --> 00:06:09,000
+Così ottenete un'esecuzione
+sicura, in cinque passi.
+
+110
+00:06:10,040 --> 00:06:12,280
+Leggete l'ultimo watermark.
+
+111
+00:06:12,680 --> 00:06:15,720
+Fissate lo stamp più alto nella sorgente.
+
+112
+00:06:16,320 --> 00:06:20,140
+Leggete tutto quello che c'è
+in mezzo, con il margine.
+
+113
+00:06:20,540 --> 00:06:23,520
+Scrivetelo, e confrontate il conteggio.
+
+114
+00:06:23,700 --> 00:06:28,000
+E spostate il watermark per ultimo, solo
+quando tutto il resto è andato bene.
+
+115
+00:06:29,040 --> 00:06:33,540
+Se l'elaborazione si interrompe a
+metà, il watermark non si è mosso.
+
+116
+00:06:33,580 --> 00:06:38,090
+L'esecuzione successiva
+ci riprova, tutto qui.
+
+117
+00:06:38,350 --> 00:06:41,240
+E ora, dove va a finire tutto questo?
+
+118
+00:06:41,280 --> 00:06:43,110
+Usate tre aree.
+
+119
+00:06:43,310 --> 00:06:46,090
+Grezza, per quello che è arrivato.
+
+120
+00:06:46,510 --> 00:06:49,430
+Curata, per una sola versione
+pulita di ogni record.
+
+121
+00:06:49,470 --> 00:06:51,710
+Pubblicata, per i report.
+
+122
+00:06:51,750 --> 00:06:55,930
+Chi usa i report legge l'area
+pubblicata, e nient'altro.
+
+123
+00:06:56,070 --> 00:07:00,140
+Nell'area grezza, date a ogni
+esecuzione la sua cartella.
+
+124
+00:07:00,180 --> 00:07:05,120
+Quando un'esecuzione fallisce, cancellate
+una cartella e non toccate niente di
+
+125
+00:07:05,160 --> 00:07:06,060
+buono.
+
+126
+00:07:06,100 --> 00:07:09,960
+Per l'area curata, usate un
+formato di tabella aperto.
+
+127
+00:07:10,300 --> 00:07:13,540
+Glue ne supporta uno che
+si chiama Apache Iceberg.
+
+128
+00:07:13,700 --> 00:07:16,680
+Permette modifiche e
+cancellazioni sopra i file,
+
+129
+00:07:16,720 --> 00:07:19,560
+cosa che i semplici
+file di dati non fanno.
+
+130
+00:07:19,600 --> 00:07:23,140
+E un avvertimento, perché
+non si torna indietro.
+
+131
+00:07:23,500 --> 00:07:27,020
+S3 ha una funzione che
+si chiama Object Lock.
+
+132
+00:07:27,060 --> 00:07:31,680
+In modalità compliance, nessuno può
+cancellare quei file fino alla data che
+
+133
+00:07:31,720 --> 00:07:33,100
+avete fissato.
+
+134
+00:07:33,380 --> 00:07:36,940
+Nemmeno l'account root,
+il più potente che avete.
+
+135
+00:07:36,980 --> 00:07:40,130
+Per certi archivi è
+esattamente quello che serve.
+
+136
+00:07:40,170 --> 00:07:44,710
+Per file con dati personali che un
+giorno potrebbero dover essere eliminati,
+
+137
+00:07:44,750 --> 00:07:47,810
+è una trappola con sopra il vostro nome.
+
+138
+00:07:48,070 --> 00:07:52,850
+Concordate prima il periodo con chi
+gestisce gli archivi e con l'ufficio legale.
+
+139
+00:07:53,300 --> 00:07:55,210
+E adesso il conto.
+
+140
+00:07:55,250 --> 00:07:58,120
+Glue fa pagare la capacità nel tempo.
+
+141
+00:07:58,160 --> 00:08:02,470
+L'unità di misura è una data
+processing unit per un'ora.
+
+142
+00:08:02,510 --> 00:08:06,740
+I prezzi cambiano da regione a regione,
+quindi ecco un esempio inventato,
+
+143
+00:08:06,780 --> 00:08:09,700
+a una tariffa tonda di
+cinquanta centesimi.
+
+144
+00:08:09,840 --> 00:08:12,860
+Dodici tabelle, caricate ogni notte.
+
+145
+00:08:12,900 --> 00:08:16,860
+Ogni elaborazione usa
+quattro unità per sei minuti.
+
+146
+00:08:16,900 --> 00:08:21,330
+In trenta notti, fanno
+centoquarantaquattro unità-ora.
+
+147
+00:08:21,370 --> 00:08:23,880
+Settantadue dollari al mese.
+
+148
+00:08:23,920 --> 00:08:26,740
+Poi un collega fa una
+domanda ragionevolissima.
+
+149
+00:08:27,460 --> 00:08:29,540
+Potremmo averlo ogni ora?
+
+150
+00:08:29,580 --> 00:08:33,300
+Diciamo che ora ogni esecuzione
+dura solo tre minuti.
+
+151
+00:08:33,490 --> 00:08:34,960
+La metà.
+
+152
+00:08:35,110 --> 00:08:37,670
+Ma al giorno sono ventiquattro.
+
+153
+00:08:37,990 --> 00:08:41,400
+Il mese arriva a
+ottocentosessantaquattro dollari.
+
+154
+00:08:41,640 --> 00:08:43,820
+Dodici volte il prezzo.
+
+155
+00:08:43,880 --> 00:08:49,020
+Quindi chiedete, con gentilezza, chi
+guarderà i dati alle tre di notte.
+
+156
+00:08:49,060 --> 00:08:52,300
+I caricamenti ogni ora
+hanno un secondo costo.
+
+157
+00:08:52,480 --> 00:08:57,520
+Lasciano in giro tanti piccoli file,
+e i file piccoli rallentano Athena.
+
+158
+00:08:57,560 --> 00:09:01,970
+Una tabella può passare da quattro
+file al giorno a novantasei.
+
+159
+00:09:02,200 --> 00:09:04,760
+Uniteli una volta al giorno.
+
+160
+00:09:05,170 --> 00:09:08,380
+Prima di costruire,
+quattro errori da evitare.
+
+161
+00:09:08,420 --> 00:09:10,770
+Fidarsi del tipo del row stamp.
+
+162
+00:09:10,810 --> 00:09:15,500
+Se è salvato come testo,
+novecentonovantanove viene dopo mille.
+
+163
+00:09:15,540 --> 00:09:20,110
+Nell'articolo c'è una query per
+ogni database che vi mostra il tipo.
+
+164
+00:09:20,150 --> 00:09:24,100
+Se dovete convertirlo,
+provate anche la velocità.
+
+165
+00:09:24,140 --> 00:09:26,470
+Dimenticare le righe cancellate.
+
+166
+00:09:26,710 --> 00:09:31,390
+Una riga cancellata non ha stamp, quindi
+confrontate tutte le chiavi una volta
+
+167
+00:09:31,430 --> 00:09:32,710
+alla settimana.
+
+168
+00:09:32,770 --> 00:09:36,280
+Aspettarsi un driver
+DB2 già nella scatola.
+
+169
+00:09:36,400 --> 00:09:41,360
+Nel suo elenco per Glue cinque
+punto uno, com'era a dicembre 2026,
+
+170
+00:09:41,620 --> 00:09:44,820
+Amazon indica i driver
+per ORACLE e SQL SERVER,
+
+171
+00:09:44,860 --> 00:09:46,820
+ma nessuno per DB2.
+
+172
+00:09:46,880 --> 00:09:51,660
+Quel file lo aggiungete voi, e
+prima ne controllate la licenza.
+
+173
+00:09:51,700 --> 00:09:55,440
+E scrivere la password in
+un'impostazione dell'elaborazione.
+
+174
+00:09:55,760 --> 00:09:58,680
+Il suo posto è in Secrets Manager.
+
+175
+00:09:59,220 --> 00:10:02,360
+Domani mattina, fate un solo confronto.
+
+176
+00:10:02,720 --> 00:10:05,060
+Prendete il mese scorso.
+
+177
+00:10:05,240 --> 00:10:08,200
+Contate gli ordini di
+lavoro completati in Maximo,
+
+178
+00:10:08,240 --> 00:10:10,720
+e contateli nella vostra copia.
+
+179
+00:10:10,760 --> 00:10:14,220
+Se i numeri coincidono, godetevi il caffè.
+
+180
+00:10:14,260 --> 00:10:18,810
+Se la copia è un po' sotto, aprite
+l'elaborazione e guardate quale colonna
+
+181
+00:10:18,850 --> 00:10:19,780
+segue.
+
+182
+00:10:19,820 --> 00:10:24,230
+Se non avete ancora costruito
+niente, cominciate con una tabella.
+
+183
+00:10:24,530 --> 00:10:28,550
+Controllate il tipo del suo row stamp,
+e chiedete quanto dura la vostra
+
+184
+00:10:28,590 --> 00:10:30,400
+transazione più lunga.
+
+185
+00:10:30,440 --> 00:10:33,660
+Nell'articolo c'è uno
+script Glue da adattare.
+
+186
+00:10:33,700 --> 00:10:38,080
+Ne abbiamo controllato la sintassi e
+provato la logica che sceglie quali righe
+
+187
+00:10:38,120 --> 00:10:39,180
+leggere.
+
+188
+00:10:39,220 --> 00:10:42,900
+Non abbiamo eseguito l'elaborazione
+in un account Amazon,
+
+189
+00:10:42,940 --> 00:10:45,800
+quindi datele prima un ambiente di test.
+
+190
+00:10:46,200 --> 00:10:49,800
+Di un record seguite la
+modifica, non la nascita.
+
+191
+00:10:49,840 --> 00:10:53,720
+Fate sempre un piccolo passo
+indietro prima di leggere.
+
+192
+00:10:53,760 --> 00:10:56,750
+E spostate il watermark per ultimo.
+
+193
+00:10:56,790 --> 00:11:01,110
+Trovate lo script, le query e la
+struttura del bucket insieme all'articolo,
+
+194
+00:11:01,150 --> 00:11:02,910
+sul sito SCAITECHS.
+
+195
+00:11:02,980 --> 00:11:05,060
+Grazie per averci seguito.
+
+196
+00:11:05,100 --> 00:11:08,300
+Le cifre e la tariffa
+oraria erano inventate,
+
+197
+00:11:08,340 --> 00:11:11,780
+quindi controllate i prezzi
+della vostra regione.
