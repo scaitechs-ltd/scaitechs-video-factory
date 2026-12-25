@@ -17,7 +17,7 @@ Answer with JSON only: {"verdict":"GREEN"|"NOT_GREEN","scores":{"hook":n,"story"
 
 os.makedirs('out',exist_ok=True)
 for n in sys.argv[1:]:
-    V={'R01':'3.0.2','R02':'3.0.1','R10':'3.0.1'}; f=f'ADA_{n}_v4.0_Reel_v{V.get(n,"3.0")}_916'; open('a.mp4','wb').write(requests.get(B+f+'.mp4',timeout=300).content); vtt=requests.get(B+f+'.vtt',timeout=60).content.decode()
+    f=f'ADA_{n}_v4.0_Reel_v3.0.1_916'; open('a.mp4','wb').write(requests.get(B+f+'.mp4',timeout=300).content); vtt=requests.get(B+f+'.vtt',timeout=60).content.decode()
     subprocess.run(['ffmpeg','-v','error','-y','-i','a.mp4','-vf','fps=8,scale=540:960','-c:v','libx264','-crf','28','-preset','veryfast','-pix_fmt','yuv420p','-c:a','aac','-b:a','64k','-ac','1','b.mp4'],check=True)
     art=open(f'articles/{n[:3]}.md',encoding='utf-8').read()[:45000]; why=[]; r=None
     body={'contents':[{'role':'user','parts':[{'inline_data':{'mime_type':'video/mp4','data':base64.b64encode(open('b.mp4','rb').read()).decode()}},{'text':PROMPT+f'\n\nSPOKEN TEXT:\n{vtt}\n\nARTICLE:\n{art}'}]}],'generationConfig':{'responseMimeType':'application/json','temperature':0.2}}
