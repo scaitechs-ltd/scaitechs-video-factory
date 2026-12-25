@@ -11,12 +11,25 @@ FIX={'it':{'Illustrative example':'Esempio illustrativo','Good question':'Bella 
 _f=lambda a:next(x for x in(f'{RES}/{a}_{lang}/{key}.json',f'{RES}/{a}/{key}.json') if os.path.exists(x)); D=rd(_f('texts')); B=rd(_f('boards'))
 if os.path.dirname(_f('boards')).endswith(lang): B=dict(texts={a:{lang:b} for a,b in B['texts'].items()},cues={})
 W=rd(WF); d=f'{ENG}/ep/{key}'; sb=rd(d+'/sb.json'); EN=rd(d+'/words.json')
+cues.c.units=lambda k:(D['presenter'],D['units'])   # 25 Dec 2026: the English kept beside the translation already has the later corrections
 _,T,C=cues.scan(key,sb,EN); titles={}
 for x in ([rd(f'{RES}/boards_{lang}/titles.json')] if os.path.exists(f'{RES}/boards_{lang}/titles.json') else []): titles.update(x)
 lost=[t for _,t in T if t not in B['texts']]
 if lost: print('texts without translation, storyboard newer than translation:',lost[:5]); sys.exit(3)
-out,miss=cues.apply(sb,D['units'],lang,T,C,[B['texts'][t][lang] for _,t in T],[B['cues'].get(str(i),{}).get(lang) for i in range(len(C))],titles,W)
+out,miss=cues.apply(sb,D['units'],lang,T,C,[re.match(r'\s*',t)[0]+B['texts'][t][lang].strip() for _,t in T],[B['cues'].get(str(i),{}).get(lang) for i in range(len(C))],titles,W)
 print(f'{len(C)} cues, {miss} placed by position')
+# 25 Dec 2026: numbers on screen follow the language (1,185 -> it 1.185, es 1185, fr 1 185; 3.5 -> 3,5; versions stay)
+TS={'it':'.','es':'.','fr':'\u202f'}[lang]; VER=re.compile(r'^(?:7\.6|8\.\d+|9\.[0-2])$')
+def num(x,dec=False):
+    if dec and re.fullmatch(r'\D{0,2}\d+\.\d+(?:\s?[^\d\s]{0,2})',x) and not VER.match(x): x=x.replace('.',',')
+    return re.sub(r'\d{1,3}(?:,\d{3})+(?!\d)',lambda m:m[0].replace(',','' if lang=='es' and len(m[0])<6 else TS),x)
+def numbers(o,k=''):
+    for a in (o if isinstance(o,dict) else range(len(o))):
+        v=o[a]; n=a if isinstance(o,dict) else k
+        if n=='code' or n in cues.SKIP or n=='value' or n=='at' or str(n).endswith('_at'): continue   # values are formatted when drawn
+        if isinstance(v,(dict,list)): numbers(v,n)
+        elif isinstance(v,str) and not re.search('[A-Za-z]{2}',v): o[a]=num(v,n=='cells')
+numbers(out['scenes'])
 S=out['scenes']; st=out.pop('_starts')
 for n,s in enumerate(S): s['start']=-.7 if n==0 else round(W['dur']+.15,2) if s['type']=='end' else st[str(n)]
 for n,s in enumerate(S): s['end']=S[n+1]['start'] if n+1<len(S) else round(s['start']+out.get('end_hold',9),2)
@@ -47,6 +60,12 @@ for f in os.listdir(ENG+'/r'):
         if f.endswith('.js'):
             t=open(p,encoding='utf8').read()
             for a,b in sorted(FIX[lang].items(),key=lambda x:-len(x[0])): t=t.replace(a,b.replace("'","’"))
+            
+            if f=='types.js':
+                a=":m.value,U=m.unit"; b="String(x.value).replace(/\\B(?=(\\d{3})+(?!\\d)(?:\\.|$))/g,',')"
+                if t.count(a)!=1 or t.count(b)!=1: sys.exit('the drawing code changed: number format not found')
+                t=t.replace(a,":m.value,LT=num?LX(tx):tx,U=m.unit").replace("esc((m.pre||'')+tx+U)","esc((m.pre||'')+LT+U)").replace(b,'LX('+b+')')
+                t+="\nconst LX=s=>{s=String(s);if(/^(7\\.6|8\\.\\d+|9\\.[0-2])$/.test(s))return s;return s.replace(/(\\d)\\.(\\d)/g,'$1\\u0001$2').replace(/\\d{1,3}(?:,\\d{3})+(?!\\d)/g,m=>m.replace(/,/g,"+json.dumps('' if lang=='es' else TS)+")).replace(/\\u0001/g,',')};\n"
             t=t.replace("'en-GB'",f"'{cues.c.LOC[lang]}'"); open(f'{web}/{f}','w',encoding='utf8').write(t)
         else: shutil.copy(p,web)
 json.dump(dict(scenes=S,chapters=ch,media=M),open(web+'/sb.json','w'))

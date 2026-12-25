@@ -2,7 +2,7 @@
 import re,json,copy,difflib,sys,os
 sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); import common as c
 nz=lambda s:[w for w in re.sub(r"[^a-z0-9.%]+",' ',re.sub(r"[’']",'',str(s).lower())).split() for w in [w.strip('.')] if w]
-SKIP={'type','from','bg','icon','center_icon','color','media','id','to','state','center_color','code_tag','kind','theme','tone','next'}
+SKIP={'type','from','bg','icon','center_icon','color','media','id','to','state','center_color','kind','theme','tone','next'}
 NOTEXT={'yes','no'}
 def stream(units,f): # words with paragraph and position inside it
     out=[]
