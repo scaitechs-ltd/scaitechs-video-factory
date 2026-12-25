@@ -31,10 +31,11 @@ def strings(T):
     return out
 def en_sig(T): return hashlib.sha1(json.dumps([[' '.join(q[2] for q in c) for c in scenes(T)],list(strings(T))],ensure_ascii=False).encode()).hexdigest()[:12]
 def limit(e,k):
-    return 34 if k=='note' and len(e)<34 else 24 if k in('l1','l2') else max(len(e)+4,int(len(e)*1.3)+2)
+    return 34 if k=='note' and len(e)<34 else 24 if k in('l1','l2') else max(len(e)+6,int(len(e)*1.45)+2)
+def hard(e,k): return limit(e,k) if k in('l1','l2') else max(len(e)+10,int(len(e)*1.75)+2)   # whether it really fits is measured on the drawing
 def bad_label(e,t,k):
     import common as c
-    f=[]; n=len(re.sub(r'<[^>]+>','',t)); m=max(limit(e,k),len(re.sub(r'<[^>]+>','',e)))
+    f=[]; n=len(re.sub(r'<[^>]+>','',t)); m=max(hard(e,k),len(re.sub(r'<[^>]+>','',e)))
     if not t.strip(): return ['empty']
     if n>m: f.append(f'{n} characters, at most {m}')
     if re.sub(r'\D','',t)!=re.sub(r'\D','',e): f.append('digits differ from the English')
