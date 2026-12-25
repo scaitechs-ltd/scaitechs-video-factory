@@ -128,14 +128,17 @@ def main(job_path):
             # fetch everything first, so a missing file never leaves a half-finished video on the channel
             video = local(it["file"], dest)
             subs = [(c, local(c["file"], dest)) for c in it.get("captions", [])]
-            v = yu.upload_video(tok, video, it["title"], fill_links(it["description"], state), it.get("tags", []), privacy, it.get("language") or "en-GB")
+            v = yu.upload_video(tok, video, it["title"], fill_links(it["description"], state), it.get("tags", []), privacy, it.get("language") or "en-GB", bool(it.get("ai_label")))
             vid = v["id"]
             rec = {"video_id": vid, "url": f"https://youtu.be/{vid}", "title": it["title"], "uploaded_at": yu.NOW(),
                    "privacy_requested": privacy, "privacy_now": v.get("status", {}).get("privacyStatus", ""),
                    "review": "direct upload, job " + job_path, "captions": False, "playlist": "", **({"channel": channel} if channel else {})}
             state["uploaded"][name] = rec; yu.save(state)
             yu.say(f"- {name}: uploaded {rec['url']} ({rec['privacy_now'] or privacy})")
-            if it.get("ai_label"):
+            if it.get("ai_label") and v.get("status", {}).get("containsSyntheticMedia") is True:
+                rec["ai_label"] = True; yu.save(state)  # YouTube confirmed the label sent with the upload
+                yu.say("  AI label set with the upload")
+            elif it.get("ai_label"):
                 try:
                     ai_label(tok, vid, rec["privacy_now"] or privacy); rec["ai_label"] = True
                     yu.say("  AI label set")
