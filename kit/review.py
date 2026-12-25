@@ -61,3 +61,4 @@ for name in sys.argv[1:]:
     else:
         bad=[i for i in r.get('issues',[]) if str(i.get('severity')).lower() in('high','critical')]; o|=r; o['verdict']='GREEN' if r.get('verdict')=='GREEN' and not bad else 'NOT_GREEN'
     os.makedirs(f'{H}/reviews',exist_ok=True); json.dump(o,open(f'{H}/reviews/{name}.json','w'),ensure_ascii=False,indent=1); print(name,o['verdict'],o.get('scores'),len(o.get('issues',[])),o.get('why',''),flush=True)
+    for i in o.get('issues',[]): print('   issue',name,i.get('time'),i.get('severity'),i.get('type'),'|',i.get('detail'),flush=True)

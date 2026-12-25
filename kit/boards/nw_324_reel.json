@@ -1,0 +1,296 @@
+{
+ "title": "The stock that was sold",
+ "theme": "maximo",
+ "note": "General information",
+ "next": "MongoDB to the Cloud: Assess the Features, Then Prove It With a Pilot",
+ "scenes": [
+  {
+   "type": "versus",
+   "say": [
+    "p1s1",
+    "p1s2"
+   ],
+   "a": {
+    "label": "Every screen",
+    "value": "Works",
+    "tone": "good",
+    "count": false,
+    "icon": "monitor"
+   },
+   "b": {
+    "label": "Three days later",
+    "value": "Old stock!",
+    "tone": "bad",
+    "count": false
+   },
+   "ask": "What was missed?",
+   "ask_at": "works",
+   "hold": 0.7
+  },
+  {
+   "type": "phone",
+   "say": [
+    "p1s3",
+    "p1s4"
+   ],
+   "title": "Shop search",
+   "items": [
+    {
+     "text": "Lamp: in stock",
+     "icon": "circle-check",
+     "at": "still"
+    },
+    {
+     "text": "Chair: in stock",
+     "icon": "circle-check",
+     "at": "stock"
+    },
+    {
+     "text": "Both sold long ago",
+     "icon": "x",
+     "at": "sold",
+     "tone": "bad"
+    }
+   ],
+   "bg": "light",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Three days later,",
+     "l2": "the search page",
+     "l2_at": "search"
+    },
+    {
+     "at": "still",
+     "l1": "Still shows",
+     "l2": "sold stock",
+     "l2_at": "sold",
+     "tone": "bad"
+    },
+    {
+     "at": "so",
+     "l1": "What did",
+     "l2": "the tests miss?",
+     "l2_at": "miss"
+    }
+   ]
+  },
+  {
+   "type": "diagram",
+   "say": [
+    "p3s2",
+    "p3s3",
+    "p3s4"
+   ],
+   "nodes": [
+    {
+     "id": "d",
+     "label": "New database",
+     "icon": "database",
+     "x": 1,
+     "y": 0.3,
+     "at": 0.2,
+     "w": 420
+    },
+    {
+     "id": "r",
+     "label": "Reader",
+     "icon": "activity",
+     "x": 1,
+     "y": 1.4,
+     "at": "stream",
+     "w": 420
+    },
+    {
+     "id": "p",
+     "label": "Search page",
+     "icon": "search",
+     "x": 1,
+     "y": 2.5,
+     "at": "page",
+     "w": 420
+    }
+   ],
+   "links": [
+    {
+     "a": "d",
+     "b": "r",
+     "at": "stream+0.3"
+    },
+    {
+     "a": "r",
+     "b": "p",
+     "at": "stream+0.6"
+    }
+   ],
+   "events": [
+    {
+     "node": "d",
+     "state": "wait",
+     "at": "failover",
+     "label": "Failover"
+    },
+    {
+     "node": "r",
+     "state": "bad",
+     "at": "stopped",
+     "label": "Stopped"
+    },
+    {
+     "link": "d-r",
+     "state": "bad",
+     "at": "stopped"
+    },
+    {
+     "node": "r",
+     "state": "good",
+     "at": "back",
+     "label": "Back again"
+    },
+    {
+     "node": "p",
+     "state": "bad",
+     "at": "lost",
+     "label": "Old stock"
+    }
+   ],
+   "bg": "navy",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "A change stream",
+     "l2": "feeds the page",
+     "l2_at": "fed"
+    },
+    {
+     "at": "failover",
+     "l1": "During a failover,",
+     "l2": "the reader stopped",
+     "l2_at": "stopped",
+     "tone": "bad"
+    },
+    {
+     "at": "back",
+     "l1": "When it came back,",
+     "l2": "hours were lost",
+     "l2_at": "lost",
+     "tone": "bad"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "say": [
+    "p3s5",
+    "p3s6"
+   ],
+   "rows": [
+    {
+     "text": "Force a failover",
+     "icon": "zap",
+     "at": "force"
+    },
+    {
+     "text": "Stop the reader",
+     "icon": "octagon-alert",
+     "at": "stop"
+    },
+    {
+     "text": "It comes back",
+     "icon": "refresh-cw",
+     "at": "comes"
+    },
+    {
+     "text": "No event lost",
+     "icon": "circle-check",
+     "at": "losing"
+    }
+   ],
+   "bg": "purple",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "So force",
+     "l2": "a failover",
+     "l2_at": "failover"
+    },
+    {
+     "at": "stop",
+     "l1": "Stop the reader,",
+     "l2": "on purpose",
+     "l2_at": "reader"
+    },
+    {
+     "at": "comes",
+     "l1": "Does it lose",
+     "l2": "an event?",
+     "l2_at": "event",
+     "tone": "bad"
+    }
+   ]
+  },
+  {
+   "type": "big",
+   "say": [
+    "p1s9",
+    "p1s10"
+   ],
+   "media": "network",
+   "lines": [
+    {
+     "text": "Don't trust",
+     "size": "m",
+     "at": 0.1
+    },
+    {
+     "text": "a percentage.",
+     "size": "m",
+     "at": "percentage"
+    },
+    {
+     "text": "Run a pilot that",
+     "size": "m",
+     "at": "run",
+     "tone": "warn"
+    },
+    {
+     "text": "may say no.",
+     "size": "l",
+     "at": "no",
+     "tone": "warn"
+    }
+   ],
+   "hold": 0.7
+  },
+  {
+   "type": "validate",
+   "say": [
+    "p1s6",
+    "p1s7",
+    "p3s21"
+   ],
+   "rows": [
+    {
+     "text": "Invented example",
+     "icon": "lightbulb",
+     "at": 0.2
+    },
+    {
+     "text": "Independent of the vendors",
+     "icon": "building-2",
+     "at": 1.3
+    },
+    {
+     "text": "Information, not advice",
+     "icon": "scale",
+     "at": 2.4
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "say": [],
+   "dur": 5
+  }
+ ]
+}
