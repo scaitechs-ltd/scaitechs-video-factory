@@ -1,0 +1,27 @@
+name: Daily video check
+
+# Asked for by Flavio Negri, 25 December 2026. Every video on scaitechs.com must open, be complete, and resume and jump;
+# every public YouTube video must still be public. Changes nothing. A failed run is reported by GitHub's own email.
+on:
+  schedule:
+    - cron: "25 5 * * *"
+  push:
+    branches: [main]
+    paths: [tools/video_health.py, .github/workflows/video_health.yml]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: video-health, cancel-in-progress: false }
+jobs:
+  check:
+    if: github.repository == 'scaitechs-ltd/scaitechs-video-factory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            tools/video_health.py
+            uploads/uploaded.json
+          sparse-checkout-cone-mode: false
+      - run: python3 -u tools/video_health.py
