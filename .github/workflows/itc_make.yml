@@ -1,0 +1,72 @@
+name: Italian clips, voice, pictures, sound, captions, checks (nothing published)
+on:
+  push:
+    branches: [it-clips]
+    paths: [itc/make.json]
+permissions: { contents: write, actions: read }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.p.outputs.m }}", n: "${{ steps.p.outputs.n }}", l: "${{ steps.p.outputs.layout }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: i18n-v1, path: tl, sparse-checkout: i18n }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, sparse-checkout: "shorts_it\nvoice\nitc" }
+      - id: p
+        run: python3 itc/plan.py >> "$GITHUB_OUTPUT"
+  make:
+    needs: plan
+    if: needs.plan.outputs.n != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, max-parallel: 14, matrix: { x: "${{ fromJSON(needs.plan.outputs.m) }}" } }
+    env: { NAMES: "${{ matrix.x.names }}", ART: "itc-${{ matrix.x.i }}", LAYOUT: "${{ needs.plan.outputs.l }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: i18n-v1, path: tl, sparse-checkout: "i18n\ntools" }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, sparse-checkout: "shorts_it\nvoice/it_shorts\nitc\nvault" }
+      - uses: actions/checkout@v4
+        with: { ref: shorts-render, path: src, sparse-checkout: "kit/r\nkit/mk" }
+      - if: matrix.x.e == 'x3'
+        uses: actions/checkout@v4
+        with: { ref: reels-x3, path: x3, sparse-checkout: "kit/r\nkit/mk" }
+      - if: matrix.x.e == 'x3'
+        uses: actions/checkout@v4
+        with: { ref: reels-x3-media, path: med }
+      - if: matrix.x.e == 'ai'
+        uses: actions/checkout@v4
+        with: { ref: ai-series-reels, path: ai, sparse-checkout: "xkit\nboards_extra\nstock" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: ./.github/actions/fast-ffmpeg
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: whisper-turbo-1 }
+      - run: |
+          pip install -q faster-whisper soundfile numpy scipy opencv-python-headless cryptography playwright==1.63.0 imageio-ffmpeg==0.6.0
+          git clone -q --depth 1 https://github.com/wyzowl/sfx-kit sfx
+      - name: Drawing kit in Italian, licensed music and photos for this job only
+        env: { VAULT_SEED: "${{ secrets.AZURE_SPEECH_KEY }}", E: "${{ matrix.x.e }}" }
+        run: |
+          W=k_$E; K=$W/kit; mkdir -p $W/open/sound_effects $W/m $W/a4; cp -a src/kit $K
+          [ $E = x3 ] && { rm -rf $K; cp -a x3/kit $K; }
+          [ $E = ai ] && { cp ai/xkit/*.py $K/; cp ai/xkit/kit.js $K/; cp ai/xkit/icons.json $K/r/; }
+          rm -rf $K/r/timed; mkdir -p $K/{work,out,timed,seg,stills}; ln -s ../timed $K/r/timed
+          python3 itc/patchkit.py $K; cat itc/say_more.py >> tl/i18n/say.py; ls -la $K/r | head -20
+          python3 tl/i18n/film/vault.py open res/vault/pack.enc /tmp/pack.tar; tar xf /tmp/pack.tar -C /tmp; mv /tmp/pack/music2.mp3 $W/m/audiodollar.mp3; mv /tmp/pack/*.jpg $K/r/
+          for c in hdd net; do mkdir -p $K/r/$c; ffmpeg -v error -i /tmp/pack/$c.mp4 -frames:v 126 -q:v 4 $K/r/$c/%03d.jpg; done; rm -rf /tmp/pack /tmp/pack.tar
+          find sfx/sounds -name '*.wav' -exec cp {} $W/open/sound_effects/ \;
+          python3 -c "import json;s=json.load(open('sfx/sounds.json'));json.dump([dict(id=x['id'],sync=x['sync']) for x in s['sounds']],open('$W/open/sound_effects/sync_points.json','w'))"
+      - run: PYTHONPATH=tl/i18n python3 -u itc/make.py
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", AZURE_SPEECH_KEY: "${{ secrets.AZURE_SPEECH_KEY }}", AZURE_SPEECH_REGION: "${{ secrets.AZURE_SPEECH_REGION }}", VAULT_SEED: "${{ secrets.AZURE_SPEECH_KEY }}", PIXABAY_API_KEY: "${{ secrets.PIXABAY_API_KEY }}" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "itc-${{ matrix.x.i }}", path: /tmp/out, retention-days: 60, compression-level: 0 }
+      - if: always()
+        run: |
+          cd res; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          for p in voice/it_shorts itc shorts_it; do [ -e $p ] && git add $p; done; git commit -qm "Italian clips $NAMES" || exit 0
+          for i in $(seq 1 25); do git push -q origin HEAD:i18n-results && exit 0; git pull -q --rebase origin i18n-results; sleep $((RANDOM%9+1)); done; exit 1

@@ -1,0 +1,21 @@
+name: Italian clips, texts and second read (nothing published)
+on:
+  push:
+    branches: [it-clips]
+    paths: [itc/text.run]
+permissions: { contents: write }
+concurrency: { group: itc-text, cancel-in-progress: false }
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: i18n-v1, path: tl, sparse-checkout: "i18n\ntools" }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, fetch-depth: 1, sparse-checkout: shorts_it }
+      - run: |
+          git -C res config user.name "scaitechs-video-factory[bot]"; git -C res config user.email "video-factory@users.noreply.github.com"
+          python3 -u itc/tr.py res
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
