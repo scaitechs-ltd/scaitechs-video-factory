@@ -76,6 +76,11 @@ for f in os.listdir(ENG+'/r'):
             if f=='types.js':
                 a=":m.value,U=m.unit"; b="String(x.value).replace(/\\B(?=(\\d{3})+(?!\\d)(?:\\.|$))/g,',')"
                 if t.count(a)!=1 or t.count(b)!=1: sys.exit('the drawing code changed: number format not found')
+                for w,gap in (('w',34),('1250',30)):   # many long lines: smaller text, so the last one stays above the footer
+                    q=f'fs=Math.min(...ff.map(f=>f.fs)),FF=L.map(l=>fit(l.text,{w},fs,2,40))'
+                    if t.count(q)!=1: sys.exit('the drawing code changed: big lines not found')
+                    t=t.replace(q,q.replace('fs=Math.min(...ff.map(f=>f.fs))',f'fs=RM(L,{w},Math.min(...ff.map(f=>f.fs)),{gap})'))
+                t+="\nfunction RM(L,w,fs,gap){const h=z=>L.reduce((a,l)=>{const f=fit(l.text,w,z,2,40);return a+f.n*f.fs*1.06+gap+(l.accent?22:0)},0);while(fs>48&&h(fs)>870)fs-=4;return fs}\n"
                 g='g=x.sub?fit(x.sub,mw,48,3,28):null'   # room for the small caption at the bottom
                 if t.count(g)!=1: sys.exit('the drawing code changed: columns not found')
                 t=t.replace(g,'g=x.sub?fit(x.sub,mw,s.code_tag?38:48,s.code_tag?2:3,s.code_tag?24:28):null')
