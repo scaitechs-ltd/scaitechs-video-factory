@@ -25,6 +25,8 @@ print(f'{len(C)} cues, {miss} placed by position')
 # 25 Dec 2026: numbers on screen follow the language (1,185 -> it 1.185, es 1185, fr 1 185; 3.5 -> 3,5; versions stay)
 TS={'it':'.','es':'.','fr':'\u202f'}[lang]; VER=re.compile(r'^(?:7\.6|8\.\d+|9\.[0-2])$')
 def num(x,dec=False):
+    if re.fullmatch(r'\d\.\d+E\+\d+',x): return x.replace('.',',')
+    if key=='nw_55' and x=='14.3': return x   # an iOS version
     if (dec or x.rstrip().endswith('%')) and re.fullmatch(r'\D{0,2}\d+\.\d+(?:\s?[^\d\s]{0,2})',x) and not VER.match(x): x=x.replace('.',',')
     elif not dec and (re.search(r'[=×%£€$°]',x) or re.match(r'\s*0\.\d',x) or len(re.findall(r'\d+(?:\.\d+)?',x))>2 or re.search(r'(?<![\d.])(?:[2-9]\d|\d{3,})\.\d+(?![\d.])',x)):   # sums and amounts, never a version alone
         x=re.sub(r'(?<![\d.])(\d+)\.(\d+)(?![\d.])',lambda m:m[0] if VER.match(m[0]) and not re.search('[=%£]',x) else m[1]+','+m[2],x) if not re.search(r'\d+\.\d+\.\d',x) else x
@@ -35,10 +37,16 @@ def numbers(o,k=''):
         if n=='code' or n in cues.SKIP or n=='value' or n=='at' or str(n).endswith('_at'): continue   # values are formatted when drawn
         if n=='unit' and isinstance(v,str) and v.strip() in('m','bn') and lang=='it' and isinstance(o,dict) and (v.strip()=='bn' or re.search('[£$€]',str(o.get('pre',''))) or key in('nw_09','a2_nt02')): o[a]=' mln' if v.strip()=='m' else ' mld'; continue   # millions, not metres
         if n=='vs' and v=='&': o[a]='e'; continue
+        if n not in('cells','value') and v in('yes','Yes'): o[a]={'it':'sì','es':'sí','fr':'oui'}[lang] if v=='yes' else {'it':'Sì','es':'Sí','fr':'Oui'}[lang]; continue
+        if n=='value' and isinstance(v,str) and re.search(r'\d',v) and not re.fullmatch(r'[\d.,]+',v): o[a]=num(v+'%')[:-1] if not re.search('[A-Za-z]{2}',v) else v; continue   # "+123,456.78", "1,500+"
         if n=='unit' and isinstance(v,str) and v.strip()=='d': o[a]=v.replace('d',{'it':'g','es':'d','fr':'j'}[lang]); continue   # days
         if isinstance(v,(dict,list)): numbers(v,n)
         elif isinstance(v,str) and not re.search('[A-Za-z]{2}',v): o[a]=num(v,n=='cells')
 numbers(out['scenes'])
+B_=rd(_f('boards')).get('code',{})                      # ordinary words inside the dark panels: {"scene:line":[English,translation]}
+for a_,(e_,v_) in B_.items():
+    q_=[int(x) for x in a_.split(':')]; c_=out['scenes'][q_[0]-1].get('code') or []
+    if len(c_)>q_[1] and c_[q_[1]].get('text')==e_: c_[q_[1]]['text']=v_
 S=out['scenes']; st=out.pop('_starts')
 for n,s in enumerate(S): s['start']=-.7 if n==0 else round(W['dur']+.15,2) if s['type']=='end' else st[str(n)]
 for n,s in enumerate(S): s['end']=S[n+1]['start'] if n+1<len(S) else round(s['start']+out.get('end_hold',9),2)

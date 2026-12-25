@@ -18,7 +18,7 @@ def todo():
     J=[]
     for f in sorted(glob.glob(f'{R}/films/{LANG}/*_{LANG}.result.json'),key=lambda f:rd(f).get('run',0)):
         d=rd(f); k=d['key']
-        if zlib.crc32(k.encode())%N!=S or not d['automatic']['pass'] or not d.get('run') or d['run']<Q['from_run'] or d['run'] in Q.get('leave',{}).get(k,[]): continue
+        if zlib.crc32(k.encode())%N!=S or not d['automatic']['pass'] or not d.get('run') or (d['run']<Q['from_run'] and Q.get('also',{}).get(k)!=d['run']): continue
         v=f'{R}/voice/{LANG}/{k}_{LANG}.json'
         if not os.path.exists(v) or rd(v)['sig']!=d.get('voice_sig'): continue
         o=f'{OUT}/{k}.json'
