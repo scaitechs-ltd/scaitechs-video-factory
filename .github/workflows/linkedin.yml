@@ -1,0 +1,55 @@
+name: LinkedIn (free, replaces Zapier LinkedIn Queue and Video Announcer)
+
+# v1.1, 15 Dec 2026. LinkedIn API Terms 3.1(26) forbid using the API "to automate posting", so NOTHING posts on a
+# schedule. Scheduled runs only PREVIEW what is due (dry run, listed in the run summary). Posting happens only when
+# Flavio himself taps "Run workflow" (GitHub app or web), mode queue or announce, dry_run false. Claude and other
+# workflows must never dispatch a posting run. Record: status/linkedin_posted.json. Idle until LINKEDIN_TOKEN exists.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "queue or announce"
+        default: queue
+      dry_run:
+        description: "true = show what would be posted, post nothing"
+        default: "false"
+  schedule:
+    - cron: "25 7 * * *"
+    - cron: "55 16 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linkedin
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Post
+        env:
+          LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
+          LINKEDIN_ORG_TOKEN: ${{ secrets.LINKEDIN_ORG_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          MODE: ${{ github.event.inputs.mode || (github.event.schedule == '55 16 * * *' && 'announce' || 'queue') }}
+          # scheduled runs are always previews; only a manual run by Flavio can post
+          DRY: ${{ (github.event_name != 'workflow_dispatch' || github.event.inputs.dry_run == 'true') && '--dry-run' || '' }}
+        run: python tools/linkedin.py "$MODE" $DRY
+      - name: Record what was posted
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add status/linkedin_posted.json
+          if git diff --cached --quiet; then echo "Nothing to record"; exit 0; fi
+          git commit -m "LinkedIn post record [linkedin]"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done

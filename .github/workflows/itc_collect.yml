@@ -1,0 +1,25 @@
+name: Italian clips, storyboards of the live English clips (nothing published)
+on:
+  push:
+    branches: [it-clips]
+    paths: [itc/collect.run]
+permissions: { contents: write, actions: read }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: shorts-render, path: src, sparse-checkout: kit }
+      - uses: actions/checkout@v4
+        with: { ref: reels-x3, path: x3, sparse-checkout: kit }
+      - uses: actions/checkout@v4
+        with: { ref: reels-x3-out, path: x3out }
+      - uses: actions/checkout@v4
+        with: { ref: content-v4, path: f, sparse-checkout: episodes }
+      - run: python3 -u itc/collect.py
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add en itc/lost.json; git commit -qm "Storyboards of the live English clips"; for i in 1 2 3 4 5; do git push -q origin HEAD:it-clips && exit 0; git pull -q --rebase origin it-clips; done; exit 1

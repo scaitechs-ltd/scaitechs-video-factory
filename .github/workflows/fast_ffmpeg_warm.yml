@@ -1,0 +1,28 @@
+# Keeps the saved copies used by .github/actions/fast-ffmpeg ready for every branch (copies made on main are shared with all).
+name: Keep the fast install copies ready
+on:
+  push:
+    branches: [main]
+    paths: [".github/actions/fast-ffmpeg/**", ".github/workflows/fast_ffmpeg_warm.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { packages: ["ffmpeg", "ffmpeg fonts-inter espeak-ng libcairo2", "espeak-ng ffmpeg", "ffmpeg fonts-inter fonts-dejavu-core", "ffmpeg fonts-inter fonts-dejavu-core libcairo2", "ffmpeg fonts-inter fonts-dejavu-core libcairo2-dev pkg-config"] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/actions }
+      - uses: ./.github/actions/fast-ffmpeg
+        with: { packages: "${{ matrix.packages }}" }
+      - run: ffmpeg -hide_banner -version | head -1
+  older-name:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/actions }
+      - uses: ./.github/actions/system-packages
+        with: { packages: ffmpeg, key: ffmpeg }
+      - run: ffmpeg -hide_banner -version | head -1

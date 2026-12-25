@@ -1,0 +1,88 @@
+name: Reviewed AI series reels to website storage
+
+# 24 Dec 2026. Uploads the extra AI reels to the website storage, keyless, straight from the job that drew them (nothing passes through the repository).
+# publish/ai_reels.txt on main: one line per reel, "<run id> <reel, for example A01_1>". Only reels with a green review record
+# (reviews_extra on branch ai-series-reels, or reviews_extra/second/<reel>.json for a second review) and a PASS on every automatic check are taken.
+on:
+  push:
+    branches: [main]
+    paths: ["publish/ai_reels.txt"]
+permissions:
+  contents: write
+  id-token: write
+  actions: read
+concurrency:
+  group: publish-reels
+  cancel-in-progress: false
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            tools
+            publish/ai_reels.txt
+            uploads
+      - uses: actions/checkout@v4
+        with: { ref: ai-series-reels, path: ai, sparse-checkout: reviews_extra }
+      - name: Finished reels from the drawing job, green ones only
+        run: |
+          mkdir -p /tmp/reels /tmp/a
+          for r in $(awk 'NF==2{print $1}' publish/ai_reels.txt | sort -u); do gh run download "$r" -R "$GITHUB_REPOSITORY" -p 'ai-reels-*' -D "/tmp/a/$r"; done
+          python3 - <<'P'
+          import json, glob, os, shutil, subprocess, sys
+          bad = 0
+          for l in open('publish/ai_reels.txt'):
+              if len(l.split()) != 2: continue
+              run, k = l.split(); n = k + '_reel'; R = 'ai/reviews_extra/'
+              f = glob.glob(f'/tmp/a/{run}/*/{n}.mp4'); c = open(R + n + '.checks.txt').read()
+              v = json.load(open(R + n + '.review.json')); s = R + f'second/{n}.json'
+              green = v.get('verdict') == 'GREEN' or (os.path.exists(s) and json.load(open(s)).get('verdict') == 'GREEN' and json.load(open(s)).get('run') == run)
+              ok = f and green and f'run {run}' in c and f'{n} PASS |' in c and f'{n}: PASS' in c
+              print('take' if ok else 'LEFT OUT', n, flush=True); bad += not ok
+              if ok:
+                  o = f'/tmp/reels/PFIT_{k}_60s_v4.0_Reel_v3.0_916'; shutil.copy(f[0], o + '.mp4'); shutil.copy(f[0][:-4] + '.srt', o[:-4] + '.srt')
+          sys.exit(1 if bad else 0)
+          P
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Upload
+        run: |
+          python3 - <<'P'
+          import json, glob, os
+          f = 'uploads/reels_uploaded.json'; d = json.load(open(f))
+          for x in glob.glob('/tmp/reels/*_916.mp4'): d['uploaded'].pop(os.path.basename(x)[:-4], None)
+          json.dump(d, open(f, 'w'), ensure_ascii=False, indent=1)
+          P
+          python3 -c "import requests" 2>/dev/null || python3 -m pip install --quiet --break-system-packages requests
+          python3 tools/publish_reels.py /tmp/reels
+      - name: Check the public addresses
+        run: |
+          python3 - <<'P'
+          import json, glob, os, sys, urllib.request
+          st = json.load(open('uploads/reels_uploaded.json'))['uploaded']; bad = 0
+          for f in sorted(glob.glob('/tmp/reels/*_916.mp4')):
+              u = st.get(os.path.basename(f)[:-4], {}).get('url', '')
+              for a, size in ((u, os.path.getsize(f)), (u[:-4] + '.vtt', 0)):
+                  try:
+                      n = int(urllib.request.urlopen(urllib.request.Request(a, method='HEAD')).headers['Content-Length']); ok = n == size if size else n > 100
+                  except Exception as e: ok = False; n = e
+                  print('OK ' if ok else 'BAD', a, n); bad += not ok
+          sys.exit(bad > 0)
+          P
+      - name: Record
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git add uploads/reels_uploaded.json
+            git commit -qm "AI series reels upload record [publish-reels]" || true
+            git pull -q --rebase && git push -q && break; sleep 5
+          done
