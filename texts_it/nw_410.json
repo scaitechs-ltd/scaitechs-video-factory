@@ -1,0 +1,586 @@
+{
+ "key": "nw_410",
+ "presenter": "Mark",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "On Tuesday, a new version of a load goes live. It runs. It ends without errors. And no new jobs arrive in the reports.",
+   "h": "b23b20edba",
+   "t": {
+    "it": "Martedì va in produzione una nuova versione di un caricamento. Gira. Finisce senza errori. E nei report non arriva nessun nuovo intervento."
+   }
+  },
+  {
+   "id": "p1_02",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "In live, one folder path still pointed to the test folder. The load was happily reading an old file.",
+   "h": "fe18bac374",
+   "t": {
+    "it": "In produzione, il percorso di una cartella puntava ancora alla cartella di test. Il caricamento stava leggendo, tutto contento, un vecchio file."
+   }
+  },
+  {
+   "id": "p1_03",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "I'm Mark, an AI-generated presenter.",
+   "h": "a5a9131e8f",
+   "t": {
+    "it": "Sono Mark, un presentatore creato con l'IA."
+   }
+  },
+  {
+   "id": "p1_04",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "This is general information, not advice, and you'll find the sources in the article.",
+   "h": "e6704a9c9e",
+   "t": {
+    "it": "Queste sono informazioni generali, non consulenza, e le fonti le trovate nell'articolo."
+   }
+  },
+  {
+   "id": "p1_05",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "That story is invented, but the habit behind it isn't rare. Somebody copies a job from test to live, and then edits it by hand. Today you'll learn how to move one job everywhere, where its values should live, and how one tiny table can stop a test load from writing into the live database.",
+   "h": "1ea2f69957",
+   "t": {
+    "it": "La storia è inventata, ma l'abitudine che c'è dietro non è rara. Qualcuno copia un job dal test alla produzione, e poi lo modifica a mano. Oggi vedrete come portare un solo job dappertutto, dove dovrebbero vivere i suoi valori, e come una tabella minuscola può impedire a un caricamento di test di scrivere nel database di produzione."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "A load normally passes through two or three environments. Development, test, live. The steps stay the same. Only a few values differ, such as server names, folders and accounts.",
+   "h": "2c474dadd1",
+   "t": {
+    "it": "Un caricamento, di norma, passa per due o tre ambienti. Sviluppo, test, produzione. I passaggi restano gli stessi. Cambiano solo pochi valori, come nomi di server, cartelle e account."
+   }
+  },
+  {
+   "id": "p2_02",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "If those values sit inside the job, somebody has to open it and change it for each environment. So the version that runs in live is never the version you tested. You tested its cousin. They look alike, and one day they'll behave differently.",
+   "h": "b1739c4998",
+   "t": {
+    "it": "Se quei valori stanno dentro il job, qualcuno deve aprirlo e cambiarlo per ogni ambiente. Quindi la versione che gira in produzione non è mai quella che avete testato. Avete testato sua cugina. Si somigliano, e un giorno si comporteranno in modo diverso."
+   }
+  },
+  {
+   "id": "p2_03",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "If the values sit outside, you move the same file everywhere. That's the whole idea.",
+   "h": "54ab17d275",
+   "t": {
+    "it": "Se i valori stanno fuori, spostate dappertutto lo stesso file. L'idea è tutta qui."
+   }
+  },
+  {
+   "id": "p2_04",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "Open one job, and write down every fixed value. Then give each one a home. There are four.",
+   "h": "161383bf3f",
+   "t": {
+    "it": "Aprite un job, e scrivete ogni valore fisso. Poi date a ognuno una casa. Ce ne sono quattro."
+   }
+  },
+  {
+   "id": "p2_05",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Environment values, like servers and folders, are stored once for each environment.",
+   "h": "3ffcedf7e0",
+   "t": {
+    "it": "I valori di ambiente, come server e cartelle, si salvano una volta per ogni ambiente."
+   }
+  },
+  {
+   "id": "p2_06",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Run values, like the business date, are given at each start.",
+   "h": "5d3fa27be0",
+   "t": {
+    "it": "I valori di esecuzione, come la data di riferimento, si danno a ogni avvio."
+   }
+  },
+  {
+   "id": "p2_07",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Secrets, like passwords and keys, go into a vault, or another protected store.",
+   "h": "6c9b4a9bd5",
+   "t": {
+    "it": "I segreti, come password e chiavi, vanno in una cassaforte digitale, o in un altro archivio protetto."
+   }
+  },
+  {
+   "id": "p2_08",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "And the fourth group is the one people miss. Business rules. A list of status codes isn't a parameter. It's data. Put it in a table, with an owner who can change it without calling a developer.",
+   "h": "5280b80f95",
+   "t": {
+    "it": "E il quarto gruppo è quello che sfugge. Le regole di business. Un elenco di codici di stato non è un parametro. Sono dati. Metteteli in una tabella, con un responsabile che possa cambiarli senza chiamare uno sviluppatore."
+   }
+  },
+  {
+   "id": "p2_09",
+   "part": 2,
+   "spk": "C",
+   "sect": false,
+   "en": "Then why not turn everything into a parameter, and be ready for anything?",
+   "h": "5cfdf32fee",
+   "t": {
+    "it": "Allora perché non trasformare tutto in un parametro, ed essere pronti a qualsiasi cosa?"
+   }
+  },
+  {
+   "id": "p2_10",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Because a job with forty parameters has forty ways to be wrong. If a value never changes between environments or between runs, leave it in the job. It's quite happy there.",
+   "h": "648f25bdcd",
+   "t": {
+    "it": "Perché un job con quaranta parametri ha quaranta modi di sbagliare. Se un valore non cambia mai, né tra gli ambienti né tra le esecuzioni, lasciatelo nel job. Lì sta benissimo."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "So where does each tool keep these values? Let's take three.",
+   "h": "9d6ac3c519",
+   "t": {
+    "it": "Quindi, dove tiene questi valori ogni strumento? Prendiamone tre."
+   }
+  },
+  {
+   "id": "p3_02",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Pentaho normally reads its variables from a properties file in its home folder. Each server has its own file, and the job only uses the names. Run values come in on the command line. But a setting can move that home folder, so confirm the place on your version. A job that reads the wrong file gets the wrong values.",
+   "h": "e32203ab49",
+   "t": {
+    "it": "Pentaho di norma legge le sue variabili da un file di proprietà nella sua cartella home. Ogni server ha il proprio file, e il job usa solo i nomi. I valori di esecuzione arrivano dalla riga di comando. Ma un'impostazione può spostare quella cartella home, quindi verificate il posto sulla vostra versione. Un job che legge il file sbagliato riceve i valori sbagliati."
+   }
+  },
+  {
+   "id": "p3_03",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "And a word about passwords. An encrypted password in a Pentaho file needs a second look. Don't assume that the default method is strong. Treat it as hidden text, not as a safe store, until you've confirmed it for your version. Pentaho also documents an AES option, so ask which one your server uses. Protect the file with access rights, and give the account as few rights as possible.",
+   "h": "2a1e59671c",
+   "t": {
+    "it": "E due parole sulle password. Una password cifrata in un file di Pentaho merita una seconda occhiata. Non date per scontato che il metodo predefinito sia robusto. Trattatela come testo nascosto, non come un archivio sicuro, finché non l'avete verificato per la vostra versione. Pentaho documenta anche un'opzione AES, quindi chiedete quale usa il vostro server. Proteggete il file con i diritti di accesso, e date all'account meno diritti possibile."
+   }
+  },
+  {
+   "id": "p3_04",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "Next, SSIS, the integration tool that belongs to SQL SERVER. Its catalog can hold one environment for each set of values, and you connect those to the parameters of the project.",
+   "h": "d5013ae361",
+   "t": {
+    "it": "Poi, SSIS, lo strumento di integrazione che fa parte di SQL SERVER. Il suo catalogo può contenere un ambiente per ogni serie di valori, e voi li collegate ai parametri del progetto."
+   }
+  },
+  {
+   "id": "p3_05",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Here's the part to remember. If a parameter points to an environment variable that can't be found at run time, SSIS uses the design value. That's whatever the developer typed, perhaps on a Friday, perhaps with a test server in it.",
+   "h": "38d9d436bb",
+   "t": {
+    "it": "Ecco la parte da ricordare. Se un parametro punta a una variabile di ambiente che in esecuzione non si trova, SSIS usa il valore di progettazione. Cioè quello che ha scritto lo sviluppatore, magari di venerdì, magari con dentro un server di test."
+   }
+  },
+  {
+   "id": "p3_06",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "The cure is a setting called \"required\". A required parameter needs a value from the server, or from the start command. After deployment, its design value is never used.",
+   "h": "be0edb955f",
+   "t": {
+    "it": "Il rimedio è un'impostazione che si chiama «obbligatorio». Un parametro obbligatorio ha bisogno di un valore dal server, o dal comando di avvio. Dopo il deployment, il suo valore di progettazione non viene mai usato."
+   }
+  },
+  {
+   "id": "p3_07",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "So mark every server and database name as required. Leave no real name in the design value, so there's nothing to fall back on. And run the Validate command after each deployment, because it shows references to variables that don't exist.",
+   "h": "eb912f40f1",
+   "t": {
+    "it": "Quindi segnate come obbligatorio ogni nome di server e di database. Non lasciate nessun nome vero nel valore di progettazione, così non c'è niente su cui ripiegare. Ed eseguite il comando Validate dopo ogni deployment, perché mostra i riferimenti a variabili che non esistono."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Third, Azure Data Factory. Here you have a separate factory for each environment, and the release can replace the global parameters.",
+   "h": "fbf9935386",
+   "t": {
+    "it": "Terzo, Azure Data Factory. Qui avete una factory separata per ogni ambiente, e il rilascio può sostituire i parametri globali."
+   }
+  },
+  {
+   "id": "p4_02",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "For passwords, Microsoft advises one key vault for each environment, with the same secret names in all of them. Then only the name of the vault changes. Never make a password a parameter. Make the name of the secret the parameter.",
+   "h": "6cbd9b03de",
+   "t": {
+    "it": "Per le password, Microsoft consiglia un key vault per ogni ambiente, con gli stessi nomi dei segreti in tutti. Così cambia solo il nome del vault. Non fate mai di una password un parametro. Fate del nome del segreto il parametro."
+   }
+  },
+  {
+   "id": "p4_03",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Use an underscore in the name of a global parameter, not a hyphen. And stop a trigger before you change its definition, then start it again after the release.",
+   "h": "8a06a673b3",
+   "t": {
+    "it": "Nel nome di un parametro globale usate un trattino basso, non un trattino. E fermate un trigger prima di cambiarne la definizione, poi riavviatelo dopo il rilascio."
+   }
+  },
+  {
+   "id": "p4_04",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "And before you put an exported connection into version control, remove the encrypted credential from the file. It only works in the factory that created it.",
+   "h": "ba984fa66e",
+   "t": {
+    "it": "E prima di mettere una connessione esportata nel controllo di versione, togliete dal file la credenziale cifrata. Funziona solo nella factory che l'ha creata."
+   }
+  },
+  {
+   "id": "p4_05",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Parameters can be wrong. A copied file, a forgotten edit, a restored database. Any of those is enough.",
+   "h": "4d99131dd7",
+   "t": {
+    "it": "I parametri possono essere sbagliati. Un file copiato, una modifica dimenticata, un database ripristinato. Ne basta uno."
+   }
+  },
+  {
+   "id": "p4_06",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "So let the target introduce itself. Create one small table in every database that your loads write to. If the database belongs to a supplier's product, agree that with the supplier first. It holds one row, with one word. \"Test\", for example, or \"Live\".",
+   "h": "a8f854951a",
+   "t": {
+    "it": "Quindi fate in modo che la destinazione si presenti. Create una piccola tabella in ogni database in cui scrivono i vostri caricamenti. Se il database appartiene al prodotto di un fornitore, prima concordatelo con lui. La tabella contiene una sola riga, con una sola parola. «Test», per esempio, oppure «Live»."
+   }
+  },
+  {
+   "id": "p4_07",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "The first step of every job reads that word, through the same connection that the load writes with. It compares the word with the environment the job was told to use. If they match, the job may run. If they don't, it stops. Keep that expected name apart from the connection values. If both sit in one copied file, both say \"Live\", and the guard sees nothing wrong.",
+   "h": "18502e834c",
+   "t": {
+    "it": "Il primo passaggio di ogni job legge quella parola, attraverso la stessa connessione con cui il caricamento scrive. La confronta con l'ambiente che è stato indicato al job. Se coincidono, il job può partire. Se no, si ferma. Tenete quel nome atteso separato dai valori di connessione. Se stanno tutti e due in un unico file copiato, dicono tutti e due «Live», e la guardia non vede niente di strano."
+   }
+  },
+  {
+   "id": "p4_08",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "We tested the check in SQLite. The table says \"Test\", and the job expects \"Test\". It runs. The job expects \"Live\". It stops. If the table is empty, it stops. If the table holds two names, it stops. And if the table doesn't exist, the query fails, so the job stops as well.",
+   "h": "4f22a32da5",
+   "t": {
+    "it": "Abbiamo provato il controllo in SQLite. La tabella dice «Test», e il job si aspetta «Test». Parte. Il job si aspetta «Live». Si ferma. Se la tabella è vuota, si ferma. Se la tabella contiene due nomi, si ferma. E se la tabella non esiste, la query fallisce, quindi si ferma anche il job."
+   }
+  },
+  {
+   "id": "p4_09",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "It fails on the safe side.",
+   "h": "6bf37df5ba",
+   "t": {
+    "it": "Nel dubbio, si ferma."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "C",
+   "sect": true,
+   "en": "So with that little table in place, test can never touch live?",
+   "h": "1350baffa3",
+   "t": {
+    "it": "Quindi, con quella tabellina al suo posto, il test non potrà mai toccare la produzione?"
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "No, and I'd like to be clear about that. The guard protects you against mistakes. It doesn't replace access rights. The test account should have no right to write to the live database at all.",
+   "h": "f972e206b3",
+   "t": {
+    "it": "No, e su questo vorrei essere chiaro. La guardia vi protegge dagli errori. Non sostituisce i diritti di accesso. L'account di test non dovrebbe avere proprio nessun diritto di scrivere nel database di produzione."
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "And there's one dangerous moment. You copy live into test, to refresh the data. The copy brings the live name with it.",
+   "h": "b2577a996d",
+   "t": {
+    "it": "E c'è un momento pericoloso. Copiate la produzione nel test, per aggiornare i dati. E la copia si porta dietro il nome della produzione."
+   }
+  },
+  {
+   "id": "p5_04",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "So now the test database says, \"I'm live.\" The guard will refuse your test jobs, which is only annoying. But a job with live values could still reach the copy.",
+   "h": "7d94340eed",
+   "t": {
+    "it": "Così adesso il database di test dice: «Sono Live». La guardia rifiuterà i vostri job di test, e questo è solo una seccatura. Ma un job con i valori di produzione potrebbe ancora raggiungere la copia."
+   }
+  },
+  {
+   "id": "p5_05",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "After every restore, change that name before you start any job. Make it a line in the refresh instructions, not something that one person remembers.",
+   "h": "e13dd3897b",
+   "t": {
+    "it": "Dopo ogni ripristino, cambiate quel nome prima di avviare qualsiasi job. Fatene una riga nelle istruzioni di aggiornamento, non qualcosa che si ricorda una persona sola."
+   }
+  },
+  {
+   "id": "p5_06",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "Let's go back to our Tuesday. Would the guard have caught it?",
+   "h": "af14a0b269",
+   "t": {
+    "it": "Torniamo al nostro martedì. La guardia l'avrebbe scoperto?"
+   }
+  },
+  {
+   "id": "p5_07",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "It wouldn't. The guard checks the target, and the target was right. The source was wrong. One folder path had been typed inside the job, so in live it still read from the test folder.",
+   "h": "4a1a0d8323",
+   "t": {
+    "it": "No. La guardia controlla la destinazione, e la destinazione era giusta. Sbagliata era l'origine. Il percorso di una cartella era stato scritto dentro il job, quindi in produzione leggeva ancora dalla cartella di test."
+   }
+  },
+  {
+   "id": "p5_08",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The fix had two parts. The path became a required parameter. And the first step now stops when the file is older than one day.",
+   "h": "97283268f9",
+   "t": {
+    "it": "La correzione aveva due parti. Il percorso è diventato un parametro obbligatorio. E ora il primo passaggio si ferma quando il file ha più di un giorno."
+   }
+  },
+  {
+   "id": "p5_09",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "So check both ends. Where am I writing, and what am I reading? One question without the other is half a lock.",
+   "h": "c699915761",
+   "t": {
+    "it": "Quindi controllate tutti e due i capi. Dove sto scrivendo, e che cosa sto leggendo? Una domanda senza l'altra è mezza serratura."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "One day, somebody will point at a strange figure. The first question is always the same. Which values did that run use?",
+   "h": "0b20972a12",
+   "t": {
+    "it": "Un giorno, qualcuno indicherà una cifra strana. La prima domanda è sempre la stessa. Quali valori ha usato quell'esecuzione?"
+   }
+  },
+  {
+   "id": "p6_02",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "So store them with each run. The environment name, the business date, and the version of the job. Never a password.",
+   "h": "3af6074720",
+   "t": {
+    "it": "Quindi salvateli con ogni esecuzione. Il nome dell'ambiente, la data di riferimento, e la versione del job. Mai una password."
+   }
+  },
+  {
+   "id": "p6_03",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "SSIS has a view that shows the values of each execution, and it hides the sensitive ones. Data Factory shows parameters in its list of pipeline runs. In Pentaho, write them to the log in the first step. Then the strange figure has a history, and you don't have to rebuild that night from memory.",
+   "h": "a7ffa807ed",
+   "t": {
+    "it": "SSIS ha una vista che mostra i valori di ogni esecuzione, e nasconde quelli sensibili. Data Factory mostra i parametri nel suo elenco di esecuzioni delle pipeline. In Pentaho, scriveteli nel log al primo passaggio. Così la cifra strana ha una storia, e non dovete ricostruire quella notte a memoria."
+   }
+  },
+  {
+   "id": "p6_04",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "And before every release, do one search. Pentaho jobs and SSIS packages are XML files. Data Factory definitions are JSON files. So they're all text, and text can be searched.",
+   "h": "cbcb280911",
+   "t": {
+    "it": "E prima di ogni rilascio, fate una sola ricerca. I job di Pentaho e i pacchetti SSIS sono file XML. Le definizioni di Data Factory sono file JSON. Quindi è tutto testo, e nel testo si può cercare."
+   }
+  },
+  {
+   "id": "p6_05",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Look for the names of your servers, folders and accounts. The search must find nothing outside the files that hold the values.",
+   "h": "20e8128f8d",
+   "t": {
+    "it": "Cercate i nomi dei vostri server, delle cartelle e degli account. La ricerca non deve trovare niente fuori dai file che contengono i valori."
+   }
+  },
+  {
+   "id": "p6_06",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "If it finds something, good. You found it at your desk, on a normal afternoon, with a cup of tea. The other way to find it is in live.",
+   "h": "9b28fbb6a7",
+   "t": {
+    "it": "Se trova qualcosa, bene. L'avete trovato alla scrivania, in un pomeriggio normale, con una tazza di tè. L'altro modo di trovarlo è in produzione."
+   }
+  },
+  {
+   "id": "p7_01",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Tomorrow morning, pick one load, and run that search on its files. Type the name of your test server, and press Enter.",
+   "h": "d46c741635",
+   "t": {
+    "it": "Domani mattina, scegliete un caricamento, ed eseguite quella ricerca sui suoi file. Scrivete il nome del vostro server di test, e premete Invio."
+   }
+  },
+  {
+   "id": "p7_02",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "If you get a result, you've found your first parameter. Move it out of the job, and test the same file again. The file that passes is the file that goes to live, without another edit.",
+   "h": "fe6c3ae28f",
+   "t": {
+    "it": "Se ottenete un risultato, avete trovato il vostro primo parametro. Portatelo fuori dal job, e provate di nuovo lo stesso file. Il file che supera la prova è il file che va in produzione, senza altre modifiche."
+   }
+  },
+  {
+   "id": "p7_03",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Then add the small table to your test database, and do something slightly rude. Keep the test connection, change only the expected name to \"Live\", and see whether the job refuses. A guard you've never seen say no is only a hope.",
+   "h": "333cd73297",
+   "t": {
+    "it": "Poi aggiungete la tabellina al vostro database di test, e fate una cosa un po' scortese. Tenete la connessione di test, cambiate solo il nome atteso in «Live», e guardate se il job si rifiuta. Una guardia che non avete mai visto dire di no è solo una speranza."
+   }
+  },
+  {
+   "id": "p7_04",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "One tested job, and two sets of values. That's what you want to have in the end.",
+   "h": "d182d2fcd0",
+   "t": {
+    "it": "Un solo job provato, e due serie di valori. È quello che volete avere alla fine."
+   }
+  },
+  {
+   "id": "p7_05",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "The guard, the search command and a release checklist are in the article on the SCAITECHS website.",
+   "h": "4da3b69b7e",
+   "t": {
+    "it": "La guardia, il comando di ricerca e una lista di controllo per il rilascio sono nell'articolo sul sito di SCAITECHS."
+   }
+  },
+  {
+   "id": "p7_06",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Thanks for watching. The case and the names were invented, and the guard was tested in SQLite. Check each setting for your version, and test it on your own release.",
+   "h": "7223a0cb31",
+   "t": {
+    "it": "Grazie per averci seguito. Il caso e i nomi erano inventati, e la guardia è stata provata in SQLite. Controllate ogni impostazione per la vostra versione, e provatela proprio su quella."
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "model": "independent editor",
+   "changes": 9
+  }
+ ],
+ "remarks": [],
+ "faults": []
+}
