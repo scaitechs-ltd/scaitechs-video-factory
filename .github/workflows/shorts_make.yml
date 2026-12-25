@@ -61,6 +61,7 @@ jobs:
             cp out/$n.srt timed/$n.json /tmp/out/; cp out/$n.mp4 /tmp/out/ || bad=1
             ffmpeg -v error -y -i out/$n.mp4 -vf "fps=1/$( [[ $n == *reel ]] && echo 2 || echo 5 ),scale=270:-2,tile=8x4" -frames:v 1 -q:v 3 /tmp/out/$n.jpg
             python3 -u review.py $n || echo "$n: no review"; cp reviews/$n.json /tmp/out/$n.review.json 2>/dev/null || true
+            cat reviews/$n.json 2>/dev/null || true; echo "SHEET $n $(base64 -w0 /tmp/out/$n.jpg)"   # picture sheet in the log, for the eye check
           done; exit $bad
       - uses: actions/upload-artifact@v4
         if: always()
