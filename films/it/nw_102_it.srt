@@ -1,0 +1,1001 @@
+1
+00:00:01,100 --> 00:00:04,310
+Un'addetta agli acquisti
+sta scrivendo un ordine.
+
+2
+00:00:04,350 --> 00:00:07,410
+Inserisce due righe, e salva.
+
+3
+00:00:07,450 --> 00:00:10,390
+Cambia la quantità, e salva.
+
+4
+00:00:10,430 --> 00:00:14,730
+Va a prendersi un caffè, torna,
+corregge un errore di battitura,
+
+5
+00:00:14,770 --> 00:00:16,320
+e salva.
+
+6
+00:00:16,360 --> 00:00:19,040
+All'ora di pranzo ha salvato undici volte.
+
+7
+00:00:19,080 --> 00:00:22,820
+E l'ordine non è ancora nemmeno approvato.
+
+8
+00:00:22,960 --> 00:00:28,790
+Intanto, in contabilità, un computer
+ha ricevuto undici ordini di acquisto.
+
+9
+00:00:28,830 --> 00:00:33,630
+Sono Mark, un presentatore creato
+con l'intelligenza artificiale.
+
+10
+00:00:33,860 --> 00:00:37,520
+Queste sono informazioni
+generali, non una consulenza,
+
+11
+00:00:37,560 --> 00:00:39,930
+e le fonti sono nell'articolo.
+
+12
+00:00:39,970 --> 00:00:45,540
+L'addetta agli acquisti, il suo caffè
+e i suoi undici ordini sono inventati.
+
+13
+00:00:45,790 --> 00:00:47,930
+Qui non c'è niente di rotto.
+
+14
+00:00:47,970 --> 00:00:51,790
+Maximo ha fatto esattamente
+quello che gli avevano detto.
+
+15
+00:00:51,830 --> 00:00:55,090
+A ogni salvataggio, un messaggio.
+
+16
+00:00:55,270 --> 00:00:58,930
+Quindi oggi parliamo di come
+far uscire i dati da Maximo.
+
+17
+00:00:58,970 --> 00:01:03,910
+Quando Maximo deve parlare per primo,
+quando deve aspettare che qualcuno chieda,
+
+18
+00:01:03,950 --> 00:01:09,810
+e come si evitano messaggi persi, doppioni
+e un lunedì mattina lento per tutti.
+
+19
+00:01:10,230 --> 00:01:12,510
+I modelli sono solo due.
+
+20
+00:01:12,550 --> 00:01:14,100
+Push e pull.
+
+21
+00:01:14,140 --> 00:01:16,800
+Push vuol dire che decide Maximo.
+
+22
+00:01:16,980 --> 00:01:20,540
+Succede qualcosa, e
+Maximo manda un messaggio.
+
+23
+00:01:20,580 --> 00:01:24,240
+Il componente che lo fa
+si chiama publish channel.
+
+24
+00:01:24,280 --> 00:01:26,680
+Non si aspetta una risposta.
+
+25
+00:01:26,720 --> 00:01:29,520
+È come imbucare una lettera.
+
+26
+00:01:29,560 --> 00:01:32,420
+Pull vuol dire che decide l'altro sistema.
+
+27
+00:01:32,460 --> 00:01:36,240
+Fa una domanda quando è pronto,
+e si prende la risposta.
+
+28
+00:01:36,280 --> 00:01:39,780
+Di solito passa dall'interfaccia REST.
+
+29
+00:01:39,820 --> 00:01:42,260
+È come andare in biblioteca.
+
+30
+00:01:42,510 --> 00:01:45,330
+Poi ci sono due strade più tranquille.
+
+31
+00:01:45,370 --> 00:01:50,370
+Potete produrre file a blocchi, oppure
+tenere una copia separata del database
+
+32
+00:01:50,410 --> 00:01:51,690
+per i report.
+
+33
+00:01:51,730 --> 00:01:56,210
+Non sono dati in tempo reale,
+e non serve che lo siano.
+
+34
+00:01:56,250 --> 00:02:00,590
+E una persona può portarsi un po'
+di record in Excel con MxLoader,
+
+35
+00:02:00,630 --> 00:02:03,270
+uno strumento gratuito della comunità.
+
+36
+00:02:03,310 --> 00:02:07,550
+Va benissimo per un controllo o
+per una fotografia del momento.
+
+37
+00:02:07,590 --> 00:02:10,800
+Non per un flusso che gira ogni notte.
+
+38
+00:02:10,840 --> 00:02:15,050
+E se ci serve una risposta dall'altro
+sistema mentre l'utente aspetta?
+
+39
+00:02:15,090 --> 00:02:17,160
+Allora siamo nell'eccezione.
+
+40
+00:02:17,290 --> 00:02:20,030
+Si chiama invocation channel.
+
+41
+00:02:20,070 --> 00:02:22,530
+Chiama fuori, e aspetta.
+
+42
+00:02:22,570 --> 00:02:27,530
+Oggi, più che altro, imbuchiamo
+lettere e andiamo in biblioteca.
+
+43
+00:02:28,310 --> 00:02:32,230
+Risolviamo il problema della
+nostra addetta agli acquisti.
+
+44
+00:02:32,270 --> 00:02:37,450
+Quando attivate un publish channel, lui
+ascolta un tipo principale di record.
+
+45
+00:02:37,490 --> 00:02:40,710
+Ogni salvataggio può
+produrre un messaggio.
+
+46
+00:02:40,750 --> 00:02:44,710
+Quindi la vera domanda di
+progetto non è che cosa mandate.
+
+47
+00:02:44,750 --> 00:02:47,110
+È che cosa non mandate.
+
+48
+00:02:47,240 --> 00:02:52,170
+I punti in cui filtrare sono tre,
+e il primo è quello che costa meno.
+
+49
+00:02:52,210 --> 00:02:54,060
+È il filtro degli eventi.
+
+50
+00:02:54,100 --> 00:02:57,180
+Un piccolo script fa una sola domanda.
+
+51
+00:02:57,220 --> 00:03:00,180
+Questo evento merita di essere mandato?
+
+52
+00:03:00,220 --> 00:03:03,970
+Per la nostra addetta la
+risposta è no, no, no,
+
+53
+00:03:04,010 --> 00:03:05,360
+undici volte.
+
+54
+00:03:05,400 --> 00:03:09,440
+Poi l'ordine viene approvato,
+e la risposta è sì.
+
+55
+00:03:09,480 --> 00:03:12,020
+Un ordine, un messaggio.
+
+56
+00:03:12,250 --> 00:03:15,590
+Il secondo punto sono le
+regole di elaborazione.
+
+57
+00:03:15,690 --> 00:03:17,290
+Si configurano.
+
+58
+00:03:17,550 --> 00:03:22,330
+Possono saltare un messaggio,
+fermarlo, o cambiare un valore.
+
+59
+00:03:22,370 --> 00:03:26,410
+Ma a quel punto Maximo il
+messaggio l'ha già costruito.
+
+60
+00:03:26,450 --> 00:03:29,770
+Avete scritto la lettera,
+l'avete messa nella busta,
+
+61
+00:03:29,810 --> 00:03:32,340
+e poi l'avete buttata via.
+
+62
+00:03:32,380 --> 00:03:36,590
+Il terzo punto è un pezzo di codice
+che cambia la forma del messaggio,
+
+63
+00:03:36,630 --> 00:03:39,380
+su misura per il sistema che lo leggerà.
+
+64
+00:03:39,420 --> 00:03:42,840
+Quindi mettete la decisione
+grande all'inizio.
+
+65
+00:03:42,880 --> 00:03:47,720
+Pubblicate l'ordine approvato,
+non ogni salvataggio di una bozza.
+
+66
+00:03:48,230 --> 00:03:50,790
+Dunque, il messaggio parte.
+
+67
+00:03:50,830 --> 00:03:54,210
+Ma l'altro sistema è
+fermo per manutenzione.
+
+68
+00:03:54,270 --> 00:03:55,810
+E adesso?
+
+69
+00:03:55,860 --> 00:03:59,760
+Il messaggio aspetta in
+una coda, e Maximo riprova.
+
+70
+00:03:59,800 --> 00:04:03,840
+Se continua a fallire, finisce in
+una schermata che si chiama Message
+
+71
+00:04:03,880 --> 00:04:08,720
+Reprocessing, e l'amministratore delle
+integrazioni riceve una notifica.
+
+72
+00:04:08,760 --> 00:04:11,260
+Quindi il messaggio c'è ancora.
+
+73
+00:04:11,300 --> 00:04:13,840
+Questa è la buona notizia.
+
+74
+00:04:14,010 --> 00:04:16,540
+Ora la parte che tutti dimenticano.
+
+75
+00:04:16,840 --> 00:04:19,780
+Immaginate che l'altro
+sistema riceva il messaggio,
+
+76
+00:04:19,820 --> 00:04:21,180
+e lo salvi.
+
+77
+00:04:21,220 --> 00:04:25,320
+Ma la sua risposta si perde
+sulla via del ritorno.
+
+78
+00:04:25,480 --> 00:04:27,160
+Maximo non lo sa.
+
+79
+00:04:27,200 --> 00:04:30,430
+Quindi manda il messaggio un'altra volta.
+
+80
+00:04:30,470 --> 00:04:33,460
+Quindi all'altro sistema
+arriva tutto due volte?
+
+81
+00:04:33,500 --> 00:04:35,010
+Proprio tutto no.
+
+82
+00:04:35,050 --> 00:04:36,490
+Ma a volte sì.
+
+83
+00:04:36,530 --> 00:04:39,350
+E deve farsi trovare pronto.
+
+84
+00:04:39,390 --> 00:04:42,070
+Chi riceve deve guardare due cose.
+
+85
+00:04:42,110 --> 00:04:46,150
+La chiave di business, per
+esempio il numero dell'ordine.
+
+86
+00:04:46,190 --> 00:04:48,230
+E la data di modifica.
+
+87
+00:04:48,270 --> 00:04:51,410
+Se il messaggio è più
+vecchio di quello che ha già,
+
+88
+00:04:51,450 --> 00:04:52,720
+lo ignora.
+
+89
+00:04:52,760 --> 00:04:55,630
+È buona pratica per le code in generale.
+
+90
+00:04:55,670 --> 00:04:59,910
+Non è una promessa scritta nella
+documentazione del prodotto.
+
+91
+00:04:59,950 --> 00:05:03,990
+Quindi mettetelo per iscritto come
+requisito per il team dall'altra parte,
+
+92
+00:05:04,030 --> 00:05:06,790
+e non limitatevi a sperare.
+
+93
+00:05:07,310 --> 00:05:11,790
+C'è un'altra regola per chi riceve,
+e l'ordine delle parole conta.
+
+94
+00:05:11,830 --> 00:05:14,870
+Prima salvare, poi confermare.
+
+95
+00:05:15,260 --> 00:05:20,750
+Se prima salvate, e qualcosa si rompe,
+il peggio che può capitare è un doppione.
+
+96
+00:05:20,790 --> 00:05:24,790
+Se prima confermate, e poi
+il salvataggio fallisce,
+
+97
+00:05:24,830 --> 00:05:26,910
+il messaggio è perso.
+
+98
+00:05:26,950 --> 00:05:29,430
+Maximo pensa che l'abbiate voi.
+
+99
+00:05:29,470 --> 00:05:32,590
+Voi pensate che non sia mai arrivato.
+
+100
+00:05:33,230 --> 00:05:36,170
+Scegliete anche come si comporta la coda.
+
+101
+00:05:36,210 --> 00:05:39,730
+Una coda sequenziale manda
+un messaggio alla volta,
+
+102
+00:05:39,770 --> 00:05:40,850
+in ordine.
+
+103
+00:05:40,890 --> 00:05:45,650
+Se uno fallisce, gli altri
+possono restare bloccati dietro.
+
+104
+00:05:45,690 --> 00:05:48,490
+Una coda continua li manda in parallelo.
+
+105
+00:05:48,530 --> 00:05:51,690
+È più veloce, e gli altri vanno avanti.
+
+106
+00:05:51,730 --> 00:05:56,930
+Ma l'ordine non è garantito, quindi
+chi riceve deve confrontare le date di
+
+107
+00:05:56,970 --> 00:05:57,710
+modifica.
+
+108
+00:05:57,750 --> 00:06:03,830
+Il supporto ufficiale per queste code
+è arrivato con Maximo Manage 8.7.
+
+109
+00:06:03,980 --> 00:06:07,730
+Con Kafka, i messaggi vecchi
+restano nel topic per un po',
+
+110
+00:06:07,770 --> 00:06:10,270
+finché scade il periodo di conservazione.
+
+111
+00:06:10,370 --> 00:06:12,710
+Questo vi aiuta dopo un problema.
+
+112
+00:06:12,750 --> 00:06:17,910
+E rende ancora più importante
+quella protezione contro i doppioni.
+
+113
+00:06:18,490 --> 00:06:20,840
+Che cosa va dentro il messaggio?
+
+114
+00:06:20,880 --> 00:06:23,120
+Meno di quanto pensate.
+
+115
+00:06:23,360 --> 00:06:26,320
+Un messaggio è un
+contratto con chi lo legge.
+
+116
+00:06:26,360 --> 00:06:30,480
+Ogni campo che aggiungete,
+qualcuno lo deve costruire,
+
+117
+00:06:30,540 --> 00:06:33,360
+spedire, proteggere e mantenere.
+
+118
+00:06:33,490 --> 00:06:36,940
+Quindi date a ogni
+destinatario la sua struttura.
+
+119
+00:06:36,980 --> 00:06:41,660
+Se due sistemi ne condividono una,
+e aggiungete un campo per il primo,
+
+120
+00:06:41,700 --> 00:06:45,860
+quel campo si presenta anche
+dal secondo, senza invito.
+
+121
+00:06:45,900 --> 00:06:48,590
+Mandate solo i campi che usano.
+
+122
+00:06:48,630 --> 00:06:52,790
+Includete sempre la chiave di
+business e la data di modifica.
+
+123
+00:06:52,830 --> 00:06:58,050
+Mandate le attività insieme al loro ordine
+di lavoro solo se servono a qualcuno.
+
+124
+00:06:58,090 --> 00:07:02,080
+E fate la traduzione dei
+codici in un posto solo.
+
+125
+00:07:02,120 --> 00:07:04,350
+Vogliamo solo rinominare un campo.
+
+126
+00:07:04,390 --> 00:07:06,140
+Che male può fare?
+
+127
+00:07:06,180 --> 00:07:11,100
+Aggiungere un campo di solito non fa
+danni, se chi riceve è tollerante.
+
+128
+00:07:11,480 --> 00:07:13,000
+Rinominarne uno rompe il contratto.
+
+129
+00:07:14,040 --> 00:07:19,220
+Quindi create una struttura nuova, e date
+all'altra parte il tempo di passare di
+
+130
+00:07:19,260 --> 00:07:20,360
+là.
+
+131
+00:07:20,600 --> 00:07:22,210
+Ora la biblioteca.
+
+132
+00:07:22,250 --> 00:07:26,960
+L'altro sistema vuole sapere che
+cosa è cambiato dall'ultima volta.
+
+133
+00:07:27,000 --> 00:07:29,960
+Non deve rileggersi tutti i libri.
+
+134
+00:07:30,000 --> 00:07:32,050
+Quindi tiene un segnalibro.
+
+135
+00:07:32,090 --> 00:07:35,750
+È la data di modifica più
+recente che ha ricevuto.
+
+136
+00:07:35,790 --> 00:07:40,370
+La volta dopo, chiede solo
+i record cambiati da allora.
+
+137
+00:07:40,410 --> 00:07:43,790
+Li ordina per data, e li
+legge pagina per pagina,
+
+138
+00:07:43,830 --> 00:07:46,020
+da un unico risultato fisso.
+
+139
+00:07:46,060 --> 00:07:50,870
+Nell'articolo c'è la richiesta
+completa, pronta da adattare.
+
+140
+00:07:51,020 --> 00:07:52,550
+Sembra perfetto.
+
+141
+00:07:52,590 --> 00:07:54,320
+Ha tre buchi.
+
+142
+00:07:54,360 --> 00:07:58,910
+Primo, un record può essere salvato nello
+stesso secondo del vostro segnalibro,
+
+143
+00:07:58,950 --> 00:08:01,970
+o confermato nel database un attimo dopo.
+
+144
+00:08:02,010 --> 00:08:03,910
+E ve lo perdereste.
+
+145
+00:08:03,950 --> 00:08:07,290
+Quindi partite da un po'
+prima del segnalibro.
+
+146
+00:08:07,330 --> 00:08:12,510
+Qualche record lo vedrete due volte, e
+scartate i doppioni in base alla chiave e
+
+147
+00:08:12,550 --> 00:08:13,690
+alla data.
+
+148
+00:08:13,730 --> 00:08:17,360
+Secondo, il prossimo segnalibro
+deve venire dai dati,
+
+149
+00:08:17,400 --> 00:08:20,300
+mai dall'orologio del sistema che chiede.
+
+150
+00:08:20,340 --> 00:08:24,440
+Due computer raramente sono
+d'accordo su che ora è.
+
+151
+00:08:24,480 --> 00:08:26,760
+E terzo, quello subdolo.
+
+152
+00:08:26,800 --> 00:08:30,060
+Un record cancellato non compare mai.
+
+153
+00:08:30,100 --> 00:08:32,940
+Non è lì, nessuno lo può trovare.
+
+154
+00:08:32,980 --> 00:08:36,780
+Quindi mandate le cancellazioni
+attraverso un canale.
+
+155
+00:08:36,820 --> 00:08:40,640
+Oppure usate uno stato, e non cancellate.
+
+156
+00:08:40,700 --> 00:08:45,700
+Oppure, ogni tanto, confrontate
+i due elenchi di chiavi.
+
+157
+00:08:46,180 --> 00:08:49,450
+Certe domande sono pesanti, e basta.
+
+158
+00:08:49,490 --> 00:08:51,490
+Una grande analisi.
+
+159
+00:08:51,530 --> 00:08:54,490
+Una riconciliazione su molti anni.
+
+160
+00:08:54,530 --> 00:08:59,070
+Non lanciatele sul sistema dove c'è
+gente che prova a salvare un ordine di
+
+161
+00:08:59,110 --> 00:09:00,060
+lavoro.
+
+162
+00:09:00,100 --> 00:09:02,690
+Usate una copia in sola lettura.
+
+163
+00:09:02,730 --> 00:09:07,030
+Può essere una replica, o
+un ripristino a orari fissi.
+
+164
+00:09:07,070 --> 00:09:11,110
+Ma ricordate che contiene gli
+stessi dati della produzione.
+
+165
+00:09:11,150 --> 00:09:15,030
+Quindi le serve lo stesso
+controllo degli accessi.
+
+166
+00:09:15,110 --> 00:09:19,970
+E per un blocco grande, un publish
+channel può anche esportare a richiesta.
+
+167
+00:09:20,010 --> 00:09:24,650
+Scegliete i record con una condizione,
+e lui li divide in messaggi della
+
+168
+00:09:24,690 --> 00:09:26,210
+dimensione stabilita.
+
+169
+00:09:26,250 --> 00:09:31,810
+Se si ferma per un errore, lo
+correggete, e riprendete da quel canale.
+
+170
+00:09:32,320 --> 00:09:36,500
+Ogni domanda da fuori è una query
+sul vostro database di produzione.
+
+171
+00:09:36,540 --> 00:09:41,740
+E ogni messaggio che pubblicate aggiunge
+lavoro al salvataggio di qualcuno.
+
+172
+00:09:41,780 --> 00:09:44,760
+Quindi si parla anche di capacità.
+
+173
+00:09:44,870 --> 00:09:46,820
+Usate filtri stretti.
+
+174
+00:09:46,860 --> 00:09:49,200
+Prendete pochi campi.
+
+175
+00:09:49,240 --> 00:09:52,340
+Lanciate le query grandi quando c'è calma.
+
+176
+00:09:52,380 --> 00:09:56,480
+Chiedete all'amministratore del
+database se c'è un indice sulla data di
+
+177
+00:09:56,520 --> 00:09:57,360
+modifica.
+
+178
+00:09:57,400 --> 00:10:01,380
+E in Maximo Application
+Suite potete mettere utenti,
+
+179
+00:10:01,420 --> 00:10:04,520
+integrazioni e report su server separati.
+
+180
+00:10:04,680 --> 00:10:07,820
+E siate ragionevoli su
+quanto spesso chiedete.
+
+181
+00:10:07,860 --> 00:10:12,900
+Se una cosa cambia tre volte al
+giorno, non chiedetela ogni due minuti.
+
+182
+00:10:12,940 --> 00:10:15,680
+È il bambino sul sedile di dietro.
+
+183
+00:10:15,720 --> 00:10:17,480
+«Siamo arrivati?»
+
+184
+00:10:18,020 --> 00:10:20,390
+Pubblicatela, e basta.
+
+185
+00:10:20,430 --> 00:10:21,760
+Poi le chiavi.
+
+186
+00:10:21,800 --> 00:10:26,060
+Ogni destinatario ha il suo
+utente, che può solo leggere,
+
+187
+00:10:26,100 --> 00:10:27,240
+e la sua chiave.
+
+188
+00:10:27,280 --> 00:10:30,740
+La chiave va nell'intestazione
+della richiesta.
+
+189
+00:10:30,780 --> 00:10:34,920
+Quando il destinatario va in
+pensione, ci va anche la chiave.
+
+190
+00:10:34,960 --> 00:10:38,840
+E proteggete anche
+l'indirizzo su cui pubblicate.
+
+191
+00:10:39,640 --> 00:10:42,480
+E sorvegliate tutte e due le direzioni.
+
+192
+00:10:42,520 --> 00:10:47,600
+Se è Maximo a spingere, impostate
+un avviso per la coda che cresce.
+
+193
+00:10:47,640 --> 00:10:52,540
+Se è l'altro sistema a tirare,
+deve registrare ogni esecuzione.
+
+194
+00:10:52,580 --> 00:10:57,240
+Il segnalibro, quanti record,
+quanto tempo ci ha messo.
+
+195
+00:10:57,280 --> 00:11:00,280
+E deve gridare quando un'esecuzione salta.
+
+196
+00:11:00,320 --> 00:11:02,420
+Un errore fa rumore.
+
+197
+00:11:02,460 --> 00:11:06,740
+Un processo che non è mai
+partito è completamente muto.
+
+198
+00:11:07,450 --> 00:11:10,200
+Quindi che cosa è meglio, push o pull?
+
+199
+00:11:10,240 --> 00:11:12,110
+Fatevi tre domande.
+
+200
+00:11:12,150 --> 00:11:14,770
+Quanto in fretta devono saperlo?
+
+201
+00:11:14,810 --> 00:11:16,590
+Quanta roba cambia?
+
+202
+00:11:16,630 --> 00:11:20,190
+E che cosa sa fare davvero l'altra parte?
+
+203
+00:11:20,230 --> 00:11:25,150
+Approvazioni, ricevimenti e cambi
+di stato di solito sono un push.
+
+204
+00:11:25,190 --> 00:11:28,270
+I report, e il recupero
+dopo un'interruzione,
+
+205
+00:11:28,310 --> 00:11:30,350
+di solito sono un pull.
+
+206
+00:11:30,390 --> 00:11:33,530
+E molti buoni progetti usano entrambi.
+
+207
+00:11:33,570 --> 00:11:38,150
+Un flusso gira tutto il giorno, e ogni
+tanto un pull controlla che non sia
+
+208
+00:11:38,190 --> 00:11:39,830
+sfuggito niente.
+
+209
+00:11:40,360 --> 00:11:43,420
+Ecco una cosa piccola
+per questa settimana.
+
+210
+00:11:43,460 --> 00:11:46,580
+Scegliete un publish channel che gira già.
+
+211
+00:11:46,620 --> 00:11:49,760
+Contate quanti messaggi ha mandato ieri.
+
+212
+00:11:49,800 --> 00:11:54,030
+Poi chiedete a chi li riceve
+quanti ne ha usati davvero.
+
+213
+00:11:54,070 --> 00:11:59,980
+Se i due numeri sono lontani, avete trovato
+il vostro primo filtro degli eventi.
+
+214
+00:12:00,560 --> 00:12:03,920
+L'articolo è sul sito
+SCAITECHS, con la richiesta,
+
+215
+00:12:03,960 --> 00:12:08,260
+il confronto tra le code e una lista
+di controllo prima del go-live.
+
+216
+00:12:08,300 --> 00:12:14,130
+Le versioni possono differire, quindi
+verificate la documentazione della vostra.
+
+217
+00:12:14,170 --> 00:12:18,770
+E la nostra addetta agli acquisti salva
+ancora il suo ordine undici volte.
+
+218
+00:12:18,810 --> 00:12:22,870
+Ma adesso la contabilità lo
+viene a sapere una volta sola,
+
+219
+00:12:22,910 --> 00:12:24,670
+quando è approvato.
+
+220
+00:12:24,790 --> 00:12:26,810
+Grazie per averci seguito.
+
+221
+00:12:26,850 --> 00:12:31,010
+L'addetta agli acquisti e il
+suo ordine erano inventati.
+
+222
+00:12:31,050 --> 00:12:35,890
+Provate ogni strada fuori dalla produzione,
+e concordate per iscritto le regole
+
+223
+00:12:35,930 --> 00:12:39,590
+sui doppioni con il team
+che riceve i vostri dati.
