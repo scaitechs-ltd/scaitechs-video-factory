@@ -1,0 +1,43 @@
+name: Keeper (heartbeat)
+
+# v1.0, 13 Dec 2026. GitHub's own schedule skips or delays runs for an hour or more, which stalls the upload pacer
+# and the review / publish sweeps. This workflow keeps itself alive: every tick it starts the sweep workflows, waits
+# 15 minutes, then starts its next tick. The built-in token may start workflow_dispatch runs, so no extra key is
+# needed. 15 Dec 2026: 30-minute tick; it is now the only timer for the five sweeps. The schedule below only restarts the loop if it ever stops. Public repo: these minutes are free.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "5 * * * *"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Start the sweeps
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          for wf in pipeline_status.yml review.yml autofix.yml publish_web.yml alert.yml; do
+            if gh api -X POST "repos/$REPO/actions/workflows/$wf/dispatches" -f ref=main; then
+              echo "started $wf"
+            else
+              echo "::warning::could not start $wf"
+            fi
+          done
+      - name: Wait 30 minutes
+        run: sleep 1800
+      - name: Start the next tick
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: gh api -X POST "repos/$REPO/actions/workflows/keeper.yml/dispatches" -f ref=main

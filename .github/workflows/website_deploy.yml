@@ -1,0 +1,126 @@
+name: Website deploy
+
+# 22 Dec 2026: builds and publishes www.scaitechs.com from the private website repository.
+# Every 10 minutes it compares what should be live with what is live, and builds only when something changed.
+# This repository is public: the build output is not printed or uploaded, only the number of a failed step.
+# Secrets (repository secrets of this repository):
+#   WEBSITE_READ_TOKEN   fine-grained token, website repository only, Contents: read-only
+#   WEBSITE_DEPLOY_TOKEN deployment token of the Static Web App
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Publish even when nothing changed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'scaitechs-ltd/scaitechs-video-factory' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Anything new?
+        id: check
+        env:
+          READ: ${{ secrets.WEBSITE_READ_TOKEN }}
+          DEPLOY: ${{ secrets.WEBSITE_DEPLOY_TOKEN }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          set -euo pipefail
+          if [ -z "$READ" ] || [ -z "$DEPLOY" ]; then echo "Not switched on yet: a secret is missing"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          api=https://api.github.com/repos/scaitechs-ltd/scaitechs-website
+          get() { curl -fsS --retry 3 -H "Authorization: Bearer $READ" -H "Accept: $1" "$api/$2"; }
+          sha=$(get application/vnd.github.sha commits/main)
+          t="$RUNNER_TEMP/check"; mkdir -p "$t"
+          get application/vnd.github.raw "contents/tools/fetch_factory.sh?ref=$sha" > "$t/fetch.sh"
+          get application/vnd.github.raw "contents/tools/video_signature.py?ref=$sha" > "$t/sig.py"
+          bash "$t/fetch.sh" "$t/factory" > /dev/null 2>&1
+          sig=$(python3 "$t/sig.py" "$t/factory")
+          id=$(printf '%s %s' "$sha" "$sig" | sha256sum | cut -d' ' -f1)
+          live=$(curl -fsS --retry 3 "https://www.scaitechs.com/release-id.txt?t=$(date +%s)" 2>/dev/null | head -c 64 || true)
+          { echo "sha=$sha"; echo "id=$id"; } >> "$GITHUB_OUTPUT"
+          if [ "$live" = "$id" ] && [ "$FORCE" != "true" ]; then echo "The site is up to date"; echo "go=false" >> "$GITHUB_OUTPUT"
+          else echo "Something changed: publishing"; echo "go=true" >> "$GITHUB_OUTPUT"; fi
+
+      # a version that failed is tried again once an hour, not every 10 minutes
+      - name: Failed before?
+        id: tried
+        if: steps.check.outputs.go == 'true' && github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: failed-mark
+          key: website-failed-${{ steps.check.outputs.id }}
+          lookup-only: true
+      - name: Decide
+        id: go
+        env:
+          GO: ${{ steps.check.outputs.go }}
+          HIT: ${{ steps.tried.outputs.cache-hit }}
+        run: |
+          if [ "$GO" = "true" ] && [ "$HIT" = "true" ] && [ "$(date +%-M)" -ge 12 ]; then echo "This version failed before: next try at the start of the hour"; GO=false; fi
+          echo "go=$GO" >> "$GITHUB_OUTPUT"
+
+      - name: Get the website
+        if: steps.go.outputs.go == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: scaitechs-ltd/scaitechs-website
+          ref: ${{ steps.check.outputs.sha }}
+          token: ${{ secrets.WEBSITE_READ_TOKEN }}
+          persist-credentials: false
+          path: site
+
+      - name: Build and check
+        if: steps.go.outputs.go == 'true'
+        env:
+          ID: ${{ steps.check.outputs.id }}
+        run: |
+          export STEP_FILE="$RUNNER_TEMP/step"
+          if bash site/tools/build_site.sh "$RUNNER_TEMP/factory" > "$RUNNER_TEMP/build.log" 2>&1; then
+            printf '%s' "$ID" > site/dist/release-id.txt
+            echo "Built: $(du -sm site/dist | cut -f1) MB of 500, $(find site/dist -type f | wc -l) files of 15000"
+          else
+            echo "::error::Website build stopped at step $(cat "$STEP_FILE" 2>/dev/null || echo '?'). Nothing was published. Run tools/build_site.sh in the website repository to see why."
+            exit 1
+          fi
+
+      - name: Publish
+        if: steps.go.outputs.go == 'true'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.WEBSITE_DEPLOY_TOKEN }}
+          action: "upload"
+          app_location: "site/dist"
+          api_location: "site/api"
+          output_location: "."
+
+      - name: Is it live?
+        if: steps.go.outputs.go == 'true'
+        env:
+          ID: ${{ steps.check.outputs.id }}
+        run: |
+          for _ in $(seq 1 20); do
+            if [ "$(curl -fsS "https://www.scaitechs.com/release-id.txt?t=$(date +%s)" 2>/dev/null | head -c 64)" = "$ID" ]; then echo "Live"; exit 0; fi
+            sleep 15
+          done
+          echo "::error::Published, but the live site does not show the new version after 5 minutes"; exit 1
+
+      - name: Mark this version as failed
+        if: failure() && steps.check.outputs.id != ''
+        run: echo failed > failed-mark
+      - name: Keep the mark
+        if: failure() && steps.check.outputs.id != ''
+        uses: actions/cache/save@v4
+        with:
+          path: failed-mark
+          key: website-failed-${{ steps.check.outputs.id }}

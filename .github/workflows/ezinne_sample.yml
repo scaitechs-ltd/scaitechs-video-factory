@@ -1,0 +1,64 @@
+name: Ada voice sample (Azure Ezinne, Nigerian English)
+
+# 21 Dec 2026: Flavio wants Ada narrated by a real Nigerian English voice on Azure (en-NG-EzinneNeural).
+# Records the opening of one of Ada's real scripts (remake/ada-v3, ai92_ep01 parts 1-2) with Ezinne and commits
+# the MP3 to samples/voice_trials/ada_ezinne_v1/. Touches no episode audio. Counts its characters in the Azure meter.
+# Trigger: edit .github/triggers/ezinne_sample.txt on main, or run by hand.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/triggers/ezinne_sample.txt"]
+
+permissions:
+  contents: write
+
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Get Ada's script from her branch
+        run: |
+          git fetch --depth=1 origin remake/ada-v3
+          mkdir -p /tmp/ada
+          for p in 1 2; do
+            git show FETCH_HEAD:episodes/ai92_ep01/ssml/AI92_Ep01_Narration_v3.1_part$p.ssml > /tmp/ada/part$p.ssml
+          done
+          sed -i 's/xml:lang="en-GB"/xml:lang="en-NG"/' /tmp/ada/*.ssml
+      - name: Record with Ezinne
+        env:
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1 || true
+          mkdir -p samples/voice_trials/ada_ezinne_v1
+          python3 - <<'PY'
+          import os, sys, subprocess
+          sys.path.insert(0, "tools")
+          import tts
+          key, region = os.environ.get("AZURE_SPEECH_KEY"), os.environ.get("AZURE_SPEECH_REGION")
+          if not key or not region:
+              raise SystemExit("AZURE_SPEECH_KEY / AZURE_SPEECH_REGION secrets are missing")
+          parts, chars = [], 0
+          for p in (1, 2):
+              src, out = f"/tmp/ada/part{p}.ssml", f"/tmp/ada/part{p}.mp3"
+              chars += len(tts.read_ssml(src))
+              tts.synth_azure(src, out, key, region, voice="en-NG-EzinneNeural")
+              parts.append(out)
+          open("/tmp/ada/list.txt", "w").write("".join(f"file '{x}'\n" for x in parts))
+          subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", "/tmp/ada/list.txt",
+                          "-c", "copy", "samples/voice_trials/ada_ezinne_v1/Ada_Ezinne_sample_v1.mp3"], check=True)
+          tts.add_azure_usage(chars)
+          print(f"recorded, {chars} characters")
+          PY
+      - name: Commit the sample
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add samples/voice_trials/ada_ezinne_v1 status/tts_usage.json
+          git commit -m "Ada voice sample: Azure en-NG-EzinneNeural [ezinne-sample]" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done

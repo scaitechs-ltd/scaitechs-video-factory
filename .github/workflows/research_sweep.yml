@@ -1,0 +1,128 @@
+name: Research sweep (Gemini, optional Perplexity)
+
+# v1.0, 21 Dec 2026. Keeps every SCAITECHS Academy topic improving with grounded web research, outside Claude.
+# One run: tools/research_sweep.py picks the ~11 most overdue topics of data/research_topics.json (77 topics, so a full
+# cycle takes about a week), asks Gemini with Google Search grounding what changed, what practitioners struggle with,
+# which competitor videos/articles exist and what our script should add, and writes one dossier per topic.
+# Output goes to the separate branch `research-data` (research/<topic>/<date>.md, research/INDEX.md, state.json),
+# never to main, so no other workflow is started and the website/video pipelines never read it by accident.
+# Cost: Gemini paid tier, capped by RESEARCH_MONTHLY_CAP_USD (repository variable, default 10 USD) and a per-run
+# token cap; the model is the best one whose projected month fits the cap (gemini-2.5-flash with the defaults).
+# Second engine: Perplexity Sonar runs only if the secret PERPLEXITY_API_KEY exists (paid; Flavio decides).
+# Public repository: dossiers carry public-source research and our own suggestions only; every line passes the
+# REVIEW_DENY_TERMS filter (same secret as the review pipeline) and an e-mail/phone filter before it is written.
+# One ntfy line (secret NTFY_TOPIC) when a run finds NEW HIGH findings, delivered at 07:05 London, not at night.
+on:
+  schedule:
+    - cron: "17 3 * * *"        # daily, off-peak
+  workflow_dispatch:
+    inputs:
+      topics_per_run:
+        description: "Topics this run (default 11)"
+        required: false
+        default: "11"
+      topic:
+        description: "Only these topic ids, space separated (e.g. mas92-ep03 bsad-ep02); blank = rotation"
+        required: false
+        default: ""
+      dry_run:
+        description: "Dry run: no API calls, fake answers, nothing committed"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: research-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+      REVIEW_DENY_TERMS: ${{ secrets.REVIEW_DENY_TERMS }}
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+      RESEARCH_MONTHLY_CAP_USD: ${{ vars.RESEARCH_MONTHLY_CAP_USD || '10' }}
+      PERPLEXITY_MONTHLY_CAP_USD: ${{ vars.PERPLEXITY_MONTHLY_CAP_USD || '5' }}
+      RESEARCH_RUN_TOKEN_CAP: ${{ vars.RESEARCH_RUN_TOKEN_CAP || '250000' }}
+      RESEARCH_MODEL: ${{ vars.RESEARCH_MODEL }}
+      PERPLEXITY_MODEL: ${{ vars.PERPLEXITY_MODEL || 'sonar' }}
+      RESEARCH_TOPICS_PER_RUN: ${{ inputs.topics_per_run || '11' }}
+      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Open the research-data branch in rd/
+        run: |
+          git config --global user.name "scaitechs-research-bot"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin research-data >/dev/null; then
+            git fetch --depth 1 origin research-data:research-data
+            git worktree add rd research-data
+          else
+            git worktree add --orphan -b research-data rd
+            mkdir -p rd/research
+            printf '%s\n' "# Research data" "" \
+              "Written by the Research sweep workflow (.github/workflows/research_sweep.yml on main)." \
+              "Start at research/INDEX.md. Public-source research and our own suggestions only." > rd/README.md
+          fi
+
+      - name: Gemini sweep
+        id: sweep
+        env:
+          TOPIC_IDS: ${{ inputs.topic }}
+        run: |
+          OUT="$GITHUB_WORKSPACE/rd/research"; EXTRA=()
+          if [ "$DRY_RUN" = "true" ]; then OUT="$RUNNER_TEMP/research"; EXTRA+=(--dry-run); fi
+          for t in $TOPIC_IDS; do
+            [[ "$t" =~ ^[a-z0-9-]+$ ]] || { echo "bad topic id: $t"; exit 1; }
+            EXTRA+=(--topic "$t")
+          done
+          python3 tools/research_sweep.py --out "$OUT" "${EXTRA[@]}"
+
+      - name: Perplexity Sonar (second engine, only if PERPLEXITY_API_KEY exists)
+        if: env.PERPLEXITY_API_KEY != '' && env.DRY_RUN != 'true'
+        continue-on-error: true
+        run: python3 tools/research_sweep.py --out rd/research --engine perplexity
+
+      - name: Commit dossiers to research-data
+        if: env.DRY_RUN != 'true'
+        run: |
+          cd rd
+          git add -A
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -q -m "Research sweep $(date -u +%F): ${{ steps.sweep.outputs.topics }} topics, new HIGH ${{ steps.sweep.outputs.new_high }}, MED ${{ steps.sweep.outputs.new_med }}"
+          for i in 1 2 3; do
+            git push origin research-data && exit 0
+            git pull --rebase origin research-data || true
+            sleep 5
+          done
+          exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Research sweep"
+            echo "- Topics: ${{ steps.sweep.outputs.topics }}; new HIGH ${{ steps.sweep.outputs.new_high }}, MED ${{ steps.sweep.outputs.new_med }}; failed ${{ steps.sweep.outputs.errors }}"
+            echo "- Cost this run about ${{ steps.sweep.outputs.usd }} USD; this month about ${{ steps.sweep.outputs.month_usd }} USD (cap $RESEARCH_MONTHLY_CAP_USD)"
+            echo "- Perplexity: $([ -n "$PERPLEXITY_API_KEY" ] && echo enabled || echo 'skipped (no PERPLEXITY_API_KEY secret)')"
+            echo "- Index: https://github.com/${{ github.repository }}/blob/research-data/research/INDEX.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: One ntfy line when there are new HIGH findings
+        if: env.DRY_RUN != 'true' && env.NTFY_TOPIC != '' && steps.sweep.outputs.new_high != '' && steps.sweep.outputs.new_high != '0'
+        run: |
+          AT=$(date -d 'TZ="Europe/London" 07:05' +%s); NOW=$(date +%s)
+          [ "$AT" -le "$NOW" ] && AT=""
+          MSG="Research sweep: ${{ steps.sweep.outputs.new_high }} new HIGH finding(s). https://github.com/${{ github.repository }}/blob/research-data/research/INDEX.md"
+          curl -fsS -H "Title: SCAITECHS research" -H "Tags: mag" ${AT:+-H "At: $AT"} \
+            --data-binary "$MSG" "https://ntfy.sh/$NTFY_TOPIC" > /dev/null || true

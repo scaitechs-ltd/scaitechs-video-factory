@@ -1,0 +1,81 @@
+name: Academy welcome audio (Gemini TTS, free tier)
+
+# One-off: reads academy/welcome_audio_v1/*.txt (line 1 = "Voice|style prompt", rest = TTS text),
+# records one MP3 per file with the free Gemini Flash TTS models, keeps them as a 2-day artifact.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["academy/welcome_audio_v1/*.txt"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: welcome-audio
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [Mark_Welcome_Charon_v1, Mei_Welcome_Aoede_v1]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get install -y -qq ffmpeg >/dev/null || true
+      - name: Record
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, subprocess, sys, time, urllib.request, urllib.error
+          name = "${{ matrix.file }}"
+          lines = open(f"academy/welcome_audio_v1/{name}.txt", encoding="utf-8").read().split("\n", 1)
+          voice, style = lines[0].split("|", 1)
+          text = lines[1].strip()
+          key = os.environ["GEMINI_API_KEY"]
+          body = {"contents": [{"parts": [{"text": style.strip() + "\n\n" + text}]}],
+                  "generationConfig": {"responseModalities": ["AUDIO"],
+                      "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+          for model in ["gemini-2.5-flash-preview-tts", "gemini-3.1-flash-tts-preview"]:
+              for attempt in range(3):
+                  try:
+                      req = urllib.request.Request(
+                          f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                          data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": key})
+                      d = json.load(urllib.request.urlopen(req, timeout=300))
+                      part = d["candidates"][0]["content"]["parts"][0]["inlineData"]
+                      pcm = base64.b64decode(part["data"])
+                      rate = re.search(r"rate=(\d+)", part.get("mimeType", ""))
+                      rate = rate.group(1) if rate else "24000"
+                      open("a.pcm", "wb").write(pcm)
+                      os.makedirs("out", exist_ok=True)
+                      subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", rate, "-ac", "1", "-i", "a.pcm",
+                                      "-b:a", "160k", f"out/{name}.mp3"], check=True)
+                      subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "s16le", "-ar", rate, "-ac", "1", "-i", "a.pcm",
+                                      f"out/{name}.wav"], check=True)
+                      print(f"OK {name}: {model}, {len(pcm)/2/int(rate):.1f} s")
+                      sys.exit(0)
+                  except urllib.error.HTTPError as e:
+                      msg = e.read().decode()[:300]
+                      print(f"{model} attempt {attempt+1}: HTTP {e.code} {msg}")
+                      if e.code == 429: break
+                      time.sleep(10)
+                  except Exception as e:
+                      print(f"{model} attempt {attempt+1}: {e}"); time.sleep(10)
+          sys.exit(1)
+          PY
+      - name: Save to branch academy-audio
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          mkdir -p /tmp/o && cp out/* /tmp/o/
+          git fetch origin academy-audio 2>/dev/null && git checkout -B academy-audio origin/academy-audio || git checkout --orphan academy-audio
+          git rm -rq --cached . 2>/dev/null || true
+          mkdir -p welcome_v1 && cp /tmp/o/* welcome_v1/
+          git add welcome_v1 && git commit -qm "Welcome audio ${{ matrix.file }}"
+          for i in 1 2 3 4 5; do git push origin HEAD:academy-audio && break; git pull --rebase origin academy-audio; sleep 3; done

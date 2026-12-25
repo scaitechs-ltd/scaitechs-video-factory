@@ -1,0 +1,22 @@
+# Review remarks and small contact sheets of nw_186, printed in the job log. Read only: nothing is stored, changed or published.
+name: Review remarks of nw_186 (read only)
+on:
+  push:
+    branches: [review-look-nw-186]
+    paths: [look.json]
+permissions: { contents: read, actions: read }
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          command -v ffmpeg >/dev/null || sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null
+          jq -r '.items[]|[.run,.artifact]|@tsv' look.json | while read -r r a; do
+            gh run download "$r" -R "$GITHUB_REPOSITORY" -n "$a" -D "/tmp/f/$a" </dev/null || { echo "MISSING $a"; continue; }
+            find "/tmp/f/$a" -name '*result.json' -o -name '*.review.json' | sort | while read -r f; do echo "JSON $(basename "$f") $(jq -c . "$f")"; done
+            find "/tmp/f/$a" -name '*_short.mp4' -o -name '*_reel.mp4' | sort | while read -r f; do ffmpeg -nostdin -v error -y -ss 2.5 -i "$f" -frames:v 1 -vf scale=360:-2 -q:v 4 "${f%.mp4}_cover.jpg"; done
+            find "/tmp/f/$a" -name '*.jpg' | sort | while read -r f; do ffmpeg -nostdin -v error -y -i "$f" -vf "scale='min(1800,iw)':-2" -q:v 7 /tmp/s.jpg; echo "IMAGE $(basename "$f") $(base64 -w0 /tmp/s.jpg)"; done
+          done

@@ -1,0 +1,44 @@
+name: Stage renders on a branch
+
+# Copies the MP4 and SRT files of the chosen render runs onto the orphan branch "staged-renders",
+# so the cloud workspace can fetch them with git (no laptop or browser download needed).
+# The branch is replaced on every run; delete it when no longer needed.
+on:
+  push:
+    branches: [main]
+    paths: [".github/triggers/stage_renders.txt"]
+  workflow_dispatch:
+    inputs:
+      run_ids:
+        description: "Render video run ids, space separated (blank = .github/triggers/render_runs.txt)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and push
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IN_IDS: ${{ github.event.inputs.run_ids }}
+        run: |
+          IDS="$IN_IDS"
+          [ -z "$IDS" ] && IDS=$(grep -Eo '^[0-9]+' .github/triggers/render_runs.txt | tr '\n' ' ')
+          mkdir -p /tmp/r
+          for id in $IDS; do gh run download "$id" -R "$GITHUB_REPOSITORY" --pattern 'video-*' -D "/tmp/r/$id"; done
+          mkdir -p /tmp/stage && cd /tmp/stage && git init -q -b staged-renders
+          find /tmp/r \( -name '*.mp4' -o -name '*.srt' \) -exec cp {} . \;
+          ls -la
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add -A && git commit -qm "Staged renders from runs: $IDS"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" staged-renders
