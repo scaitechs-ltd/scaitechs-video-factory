@@ -56,7 +56,8 @@ for t,i,j,x,y in m.get_opcodes():
     r=max(r,sum(z in u for z in c)/max(1,len(c)))   # numbers and spelled codes are written differently, so the plain words decide
     DG=dict(zip('zero oh one two three four five six seven eight nine'.split(),'00123456789')); q1=''.join(DG.get(z,'') for z in a[i:j]); q2=''.join(DG.get(z,''.join(filter(str.isdigit,z))) for z in g)
     if len(q1)>=4 and all(z in DG or z in('point','to','and','dot') for z in a[i:j]) and q1 in q2: r=1   # a run of version numbers: 'four point one eight' is heard as 4.18
-    if same(' '.join(x[0] for x in W['words'][at[i]:at[j-1]+1]),gt) and sum(z in g for z in a[i:j] if z.isalpha() and z not in NUM)>=.7*sum(z.isalpha() and z not in NUM for z in a[i:j]): r=1
+    UN=NUM|{'pound','pounds','per','cent'}; w_=[z for z in a[i:j] if z.isalpha() and z not in UN]   # the listener writes pounds and per cent as signs
+    if same(' '.join(x[0] for x in W['words'][at[i]:at[j-1]+1]),gt) and sum(z in g for z in w_)>=.7*len(w_): r=1
     if r<.7 and j-i>=6: keep.append((' '.join(a[i:j]),' '.join(g)))
 gaps=keep
 FL=[r'\bgo leave\b',r'\bdib (two|2)\b',r'\bdeb (two|2)\b',r'\bscai ?techs?\b',r'\bmaxi mow\b']; FL+=[r'\bgenerated presenter\b']*('cutline' in W)   # this spoken sentence was cut out by cutline.py and must not be heard
