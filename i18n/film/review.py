@@ -22,7 +22,7 @@ def todo():
         v=f'{R}/voice/{LANG}/{k}_{LANG}.json'
         if not os.path.exists(v) or rd(v)['sig']!=d.get('voice_sig'): continue
         o=f'{OUT}/{k}.json'
-        if os.path.exists(o) and rd(o)['run']==d['run'] and k not in Q.get('again',{}).get(str(d['run']),[]): continue
+        if os.path.exists(o) and rd(o)['run']==d['run'] and rd(o)['when']>=Q.get('again',{}).get(k,''): continue   # again: {film: time}, asked once more
         if k not in busy and fails.get(k,0)<3: J.append((k,d))
     return J
 def ask(parts):
