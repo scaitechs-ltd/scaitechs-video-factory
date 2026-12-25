@@ -10,9 +10,9 @@ Spoken words: 535. Estimated runtime at 150 wpm: 3:34 plus a 20 s end card.
 
 ### Hook
 
-**NARRATION:** A technician asks which seal to order for the cold store. Three Teams chats give three different answers. The latest decision is in another chat, one that the technician never joined.
+**NARRATION:** A technician asks which seal to order for the main pump. Three Teams chats give three different answers. The latest decision is in another chat, one that the technician never joined.
 
-**ADA:** I'm Ada, an AI-generated presenter. The food factory in this story is invented, and so are the other examples. SCAITECHS is independent, and isn't affiliated with Microsoft.
+**ADA:** I'm Ada, an AI-generated presenter. The company in this story is invented, and so are the other examples. SCAITECHS is independent, and isn't affiliated with Microsoft.
 
 Here's the message. A chat is for talking, not for keeping. So put your chats in order before you automate anything. If you export a mess, you simply have the same mess twice, plus a new copy of your colleagues' personal messages to protect.
 

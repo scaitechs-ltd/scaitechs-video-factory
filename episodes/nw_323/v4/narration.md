@@ -8,9 +8,9 @@ Spoken words: 567. Estimated runtime at 150 wpm: 3:47 plus a 20 s end card.
 
 ### Hook
 
-**NARRATION:** A bakery moves its database to the cloud on Sunday. No errors. On Monday night, one small job tries to write the delivery list to a file. It fails, and nobody's watching.
+**NARRATION:** A company moves its database to the cloud on Sunday. No errors. On Monday night, one small job tries to write the delivery list to a file. It fails, and nobody's watching.
 
-**ADA:** I'm Ada, an AI-generated presenter. The bakery is an invented example. SCAITECHS is independent, and isn't affiliated with ORACLE, Microsoft, Amazon, or the MySQL, MariaDB and PostgreSQL projects.
+**ADA:** I'm Ada, an AI-generated presenter. The company is an invented example. SCAITECHS is independent, and isn't affiliated with ORACLE, Microsoft, Amazon, or the MySQL, MariaDB and PostgreSQL projects.
 
 Here's the message. A clean load isn't a passed test. Call every routine before you move.
 

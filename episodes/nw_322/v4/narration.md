@@ -8,9 +8,9 @@ Spoken words: 551. Estimated runtime at 150 wpm: 3:40 plus a 20 s end card.
 
 ### Hook
 
-**NARRATION:** A food factory chooses its cloud in one meeting. The reason? The office tools are already there. Then the teams open the list of databases, and the surprises begin.
+**NARRATION:** A company chooses its cloud in one meeting. The reason? The office tools are already there. Then the teams open the list of databases, and the surprises begin.
 
-**ADA:** I'm Ada, an AI-generated presenter. The factory is an invented example. SCAITECHS is independent, and isn't affiliated with ORACLE, Microsoft, Amazon, Google or MongoDB.
+**ADA:** I'm Ada, an AI-generated presenter. The company is an invented example. SCAITECHS is independent, and isn't affiliated with ORACLE, Microsoft, Amazon, Google or MongoDB.
 
 Here's the message. Choose the engine first, then the level of service, and only then the cloud.
 
@@ -48,9 +48,9 @@ Check the support clock too. One example, from Microsoft's page, read on the twe
 
 ## Part 3 (167 words, about 1.1 min)
 
-### Back to the factory
+### Back to the company
 
-**ADA:** So what did our invented factory find? Four MySQL databases used an old table type, called MyISAM, which Azure, for example, doesn't support. One PostgreSQL database needed an extension that wasn't on the provider's list. And one MongoDB system used time series collections, which the compatible service didn't support.
+**ADA:** So what did our invented company find? Four MySQL databases used an old table type, called MyISAM, which Azure, for example, doesn't support. One PostgreSQL database needed an extension that wasn't on the provider's list. And one MongoDB system used time series collections, which the compatible service didn't support.
 
 They kept the cloud, but not one level of service. Most databases went to managed services. The unusual PostgreSQL database got its own server, with an end date. And the MongoDB team tested Atlas.
 

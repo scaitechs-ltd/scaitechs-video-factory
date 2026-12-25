@@ -8,9 +8,9 @@ Spoken words: 563. Estimated runtime at 150 wpm: 3:45 plus a 20 s end card.
 
 ### Hook
 
-**NARRATION:** A bakery moves its orders to a new system over the weekend. Every old order is there. The count is perfect! On Monday morning, the first customer orders a birthday cake, and the system says no. That order number already exists.
+**NARRATION:** A company moves its orders to a new system over the weekend. Every old order is there. The count is perfect! On Monday morning, the first customer places a new order, and the system says no. That order number already exists.
 
-**ADA:** I'm Ada, an AI-generated presenter. The bakery is an invented example. SCAITECHS is independent, and isn't affiliated with IBM, Amazon, Microsoft or the other suppliers in this film.
+**ADA:** I'm Ada, an AI-generated presenter. The company is an invented example. SCAITECHS is independent, and isn't affiliated with IBM, Amazon, Microsoft or the other suppliers in this film.
 
 What happened? The old orders kept their numbers, but the counter for new orders still stood at one. A row count can't show you that.
 
@@ -38,7 +38,7 @@ And a converter is only for a new engine. It gives you a first draft and a list 
 
 **ADA:** When the data is in, the work isn't finished. Check the constraints. Reset the counters above the highest key. Refresh the statistics, or good queries can become slow.
 
-Then insert one test row in every table that has its own counter, and roll it back. That test would have saved the birthday cake.
+Then insert one test row in every table that has its own counter, and roll it back. That test would have saved the first order.
 
 ## Part 3 (205 words, about 1.4 min)
 
