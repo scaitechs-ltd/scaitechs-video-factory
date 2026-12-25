@@ -1,0 +1,136 @@
+p1s1	A weekly work order pack has four hundred jobs.
+p1s2	To print it, the report sends eight hundred and one queries to the database.
+p1s3	Each query is fast.
+p1s4	The report is so slow that people start it and go for coffee.
+p1s5	I'm Mei, an AI-generated presenter.
+p1s6	The team is invented, and the sources are in the article.
+p1s7	You'll learn how to spot this fault in BIRT and in SQL Server Reporting Services.
+p1s8	You'll see how to prove it, how to replace all those queries with one, and how to avoid a repair that's fast, tidy and wrong.
+p2s1	The pack looks simple.
+p2s2	Each job shows its title, then its labour lines, then its materials.
+p2s3	The developer tested it with ten jobs, and everybody was happy.
+p2s4	But look inside.
+p2s5	The first query reads the jobs.
+p2s6	The other two sit inside the job row.
+p2s7	They ask for the labour and the materials of that one job, and then of the next one, and the next.
+p2s8	So there's one query for the list.
+p2s9	There are four hundred for labour, and four hundred for materials.
+p2s10	Together, that's eight hundred and one.
+p2s11	Imagine you need four hundred things from a shop.
+p2s12	You can take one long list.
+p2s13	Or you can walk there four hundred times, for one thing each time.
+p2s14	The shop isn't slow.
+p2s15	You are walking.
+p2s16	For a database, that walk is the round trip.
+p2s17	Send, wait, receive, and start again.
+p2s18	Say one round trip takes twelve milliseconds.
+p2s19	Eight hundred and one of them take almost ten seconds, before the report draws anything.
+p2s20	Over a slow link, at a hundred milliseconds, the waiting alone is eighty seconds.
+p2s21	[challenger] Can't the database team just add an index?
+p2s22	They can, and it may change nothing.
+p2s23	No single query is slow, so there's nothing for the index to repair.
+p2s24	In another invented team, a pack took four minutes.
+p2s25	They added an index, and the time stayed the same.
+p2s26	The report was sending thousands of fast queries, one after another, over a slow link between two buildings.
+p2s27	One combined query replaced them.
+p2s28	After that, the time went to the drawing of the pages, and they removed the index again.
+p3s1	So what does it look like in the design?
+p3s2	In BIRT, look for a table or a list inside the detail row of another table.
+p3s3	Its data set has a parameter, and that parameter takes a value from the outer row, such as the work order number.
+p3s4	Expect the inner query to run again for each outer row.
+p3s5	We didn't test this in BIRT, and settings such as a data cache may change it.
+p3s6	So confirm it with a count, which I'll explain in a moment.
+p3s7	Some reports use scripts.
+p3s8	There, the same thing can hide inside a loop.
+p3s9	In Reporting Services, and in Power BI paginated reports, look for a subreport in a detail row.
+p3s10	Microsoft's documentation says that such a subreport is processed once for each row.
+p3s11	A nested data region is different.
+p3s12	It uses the same data set as its parent, so it doesn't send more queries.
+p3s13	So don't count every inner table as a fault.
+p3s14	Look at which data set it uses.
+p3s15	Now, don't guess.
+p3s16	Run the report twice, once for ten jobs and once for a hundred.
+p3s17	If the time grows almost in step with the jobs, something may run for each row.
+p3s18	But drawing the pages also takes longer.
+p3s19	So don't stop there.
+p3s20	Ask your database team to count the statements during one run.
+p3s21	You need two numbers.
+p3s22	How many statements arrived?
+p3s23	And how many had the same text, with a different key?
+p3s24	Reporting Services also has a log that splits each run into data retrieval, processing and rendering.
+p3s25	It gives the total time for each phase.
+p3s26	So use it to choose which reports need a closer look.
+p4s1	You have three possible repairs.
+p4s2	The first is to combine everything in SQL.
+p4s3	One query brings the jobs and all their lines, sorted by job, and the report groups them.
+p4s4	For most printed packs, this is the best choice.
+p4s5	The second is to match the data in the report.
+p4s6	BIRT can join two data sets, and Reporting Services has lookup functions.
+p4s7	It's useful when the data comes from two databases.
+p4s8	But both tools read the full sets first, and then match them in the report engine.
+p4s9	That's fine for a list of names, and heavy for a million lines.
+p4s10	The third is a link to the detail.
+p4s11	Few people read four hundred jobs on a screen.
+p4s12	So show the list, and open the detail when somebody clicks.
+p4s13	It works well on a screen.
+p4s14	On paper, clicking is less effective.
+p4s15	Whichever you choose, the aim is the same.
+p4s16	The number of queries should stay small when the number of jobs grows.
+p4s17	With three queries matched in the report, you send three.
+p4s18	With one combined query, you send one.
+p4s19	Ten jobs or four hundred, it makes no difference to that count.
+p5s1	Now the dangerous part.
+p5s2	The first idea is usually to join everything at once: jobs, labour and materials.
+p5s3	Take one job with two labour lines and three material lines.
+p5s4	Join both, and you get six rows.
+p5s5	Every labour hour is counted three times, and every material twice.
+p5s6	We tried it on four hundred invented jobs.
+p5s7	The true totals were six hundred hours, and six thousand of material cost.
+p5s8	The single join gave one thousand and forty-eight and a half hours, and a cost of eight thousand.
+p5s9	It was one query, it was fast, and the report looked completely normal.
+p5s10	The better design puts the lines under each other.
+p5s11	First comes a row for the job itself, then its labour lines, then its materials.
+p5s12	In SQL, the command that stacks them is called UNION ALL.
+p5s13	Hours and cost sit in separate columns, so each line is added once.
+p5s14	In our test, the totals were six hundred and six thousand again.
+p5s15	The same truth, with one query.
+p5s16	[challenger] Why do we need a separate row for the job?
+p5s17	[challenger] It has no hours and no cost.
+p5s18	Because some jobs have no lines at all.
+p5s19	In our test, a hundred and thirty-three of the four hundred jobs had no labour.
+p5s20	A plain inner join would have lost them.
+p5s21	So the job row keeps them in the pack, and the report hides that row.
+p5s22	If you need only the totals for each job, it's simpler still.
+p5s23	Sum the labour in one subquery and the materials in another.
+p5s24	Then join both results to the jobs with a left join.
+p5s25	Each side has at most one row for each job, so nothing multiplies.
+p5s26	We ran these designs on one small database, SQLite.
+p5s27	We didn't run them on DB2, Oracle or SQL SERVER, and some of them may need small changes.
+p5s28	One more thing, for IBM Maximo.
+p5s29	If your work orders are unique only inside a site, join and group on both the site and the work order number.
+p6s1	A faster report that shows another number isn't an improvement.
+p6s2	So compare before you replace.
+p6s3	Run the old and the new report on the same data, with the same parameters.
+p6s4	Compare the number of jobs, and the lines for each job.
+p6s5	Then compare the totals, because a wrong join multiplies them.
+p6s6	And look for one job without any lines.
+p6s7	It must still be there.
+p6s8	Three other things change too.
+p6s9	The inner table had its own sort order, so put that order in the query and in the group.
+p6s10	A long job can now split across two pages, so repeat its header on the next page.
+p6s11	And move the filters into the query.
+p6s12	In a paginated report, a filter in the report reads all the rows first, and then throws them away.
+p7s1	Tomorrow, take the slowest pack you have.
+p7s2	Run it for ten jobs, then for a hundred, and write down both times.
+p7s3	If the second time is much longer, ask for that count.
+p7s4	Then look for its relatives.
+p7s5	A BIRT design and an RDL file are both XML text, so a simple search can show which designs have a table inside a table, or a subreport.
+p7s6	Start with the reports that run most often, and those that run at month end.
+p7s7	And add one rule to your report review.
+p7s8	Every report is tested with a realistic number of rows, not with ten.
+p7s9	The next time someone goes for coffee while a report runs, ask them how many jobs it has.
+p7s10	You may already know how many queries.
+p7s11	The stacked query and the review questions are in the article on the SCAITECHS website.
+p7s12	Thank you for watching.
+p7s13	The teams, jobs and times were invented.
+p7s14	Test the behaviour and the totals in your own version before you replace a report.

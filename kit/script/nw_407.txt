@@ -1,0 +1,154 @@
+p1s1	An office building has seven electricity meters.
+p1s2	In June, somebody adds them all up, and reports two hundred and fifteen thousand, five hundred kilowatt hours.
+p1s3	The main meter says a hundred thousand.
+p1s4	I'm Mark, an AI-generated presenter.
+p1s5	Every one of those readings is correct.
+p1s6	The sum is wrong.
+p1s7	And no, the building didn't secretly double overnight.
+p1s8	The building is invented, but the mistake is easy to make.
+p1s9	You'll learn how to draw your meters as a tree, how to count each unit of energy once, and how to use the part that nobody can explain to find faults and wrong records.
+p1s10	This is general information, and the sources are in the article.
+p2s1	Let's follow the chiller.
+p2s2	It has its own meter, and in June it used seventeen thousand kilowatt hours.
+p2s3	But the chiller sits behind the plant room meter.
+p2s4	So the plant room meter counted that energy as well.
+p2s5	And the plant room sits behind the main meter, which counted it again.
+p2s6	One chiller, three times in the total.
+p2s7	The pumps in the plant room have the same problem.
+p2s8	A main meter measures what enters the site.
+p2s9	A sub-meter measures a part of it: a floor, a tenant, a machine.
+p2s10	To use them together, you must know which meter sits behind which.
+p2s11	So draw a tree.
+p2s12	Give each meter one parent: the next meter upstream, towards the supply.
+p2s13	The main meter has no parent.
+p2s14	In our building, the two floors, the plant room and the kitchen all have the main meter as their parent.
+p2s15	The chiller and the pumps have the plant room.
+p2s16	Make one tree for each utility.
+p2s17	Electricity, gas, water and heat never share a tree, because their units and their routes are different.
+p2s18	And if a site has two electricity supplies, it has two meters at the top, and both of them count.
+p2s19	[challenger] We have the electrical drawings.
+p2s20	[challenger] Isn't the tree already there?
+p2s21	They're a good start, and I'd certainly ask for them.
+p2s22	But a drawing shows what somebody planned.
+p2s23	The people who maintain the building often know what was changed later.
+p2s24	So take the drawing for a walk, and ask them.
+p3s1	One firm limit, before anybody gets curious.
+p3s2	Don't open a panel to find out what a meter measures.
+p3s3	Tracing a circuit, or switching it off, is electrical work.
+p3s4	Plan it with the building, and let a competent person do it.
+p3s5	A switch-off can also stop alarms, servers, cooling or medical equipment.
+p3s6	For each meter, keep a few facts.
+p3s7	A number of your own that never changes, and the serial number.
+p3s8	Where it is, and how a person gets to it.
+p3s9	The utility, the unit on the display, and the multiplier, if the display must be multiplied.
+p3s10	What it feeds, in plain words.
+p3s11	Who reads it, or which system collects it.
+p3s12	And its use: a supplier's bill, a charge to a tenant, or only information.
+p3s13	And its parent, with a start date and an end date.
+p3s14	Those dates matter more than you'd think.
+p3s15	When an electrician moves a circuit, the tree changes from that day.
+p3s16	If you simply overwrite the parent, last year's figures change too, and nobody can explain why.
+p3s17	The meter is also an asset.
+p3s18	It has a location, a make, and perhaps a calibration date.
+p3s19	So keep it in the asset register, but keep the parent in a separate table.
+p3s20	Why?
+p3s21	Because these are two different questions.
+p3s22	The asset hierarchy shows where the meter is.
+p3s23	The meter tree shows what it measures.
+p3s24	A meter in the basement can feed the roof.
+p4s1	Now the tree starts to work for you.
+p4s2	Under each parent, add up its children, and compare.
+p4s3	In June, the first floor used thirty thousand kilowatt hours.
+p4s4	The second floor, twenty-eight thousand.
+p4s5	The plant room, twenty-six.
+p4s6	The kitchen, eight.
+p4s7	Together, that's ninety-two thousand.
+p4s8	The main meter says a hundred thousand.
+p4s9	So eight thousand are left, or eight per cent.
+p4s10	That's the remainder: energy that no sub-meter explains.
+p4s11	It may be the lift, the stairs and the outdoor lights.
+p4s12	A remainder isn't an error.
+p4s13	But it needs a name.
+p4s14	Without one, nobody will notice when it changes.
+p4s15	The article has a query that calculates the remainder, month by month, for every parent that has a reading.
+p4s16	A parent without one gets no line at all, so check for that first.
+p4s17	We tested it in SQLite, on invented data.
+p4s18	And in July, something happens.
+p4s19	The remainder of the site doubles, from eight thousand to sixteen thousand kilowatt hours.
+p4s20	Is it a fault?
+p4s21	Is somebody charging a fleet of cars?
+p4s22	Read one column further.
+p4s23	It counts the children with no reading, and in July there's one.
+p4s24	It's the kitchen.
+p4s25	Nobody read the kitchen meter, so its energy fell into the remainder.
+p4s26	The plant room and both floors have their readings.
+p4s27	Only the kitchen is silent.
+p4s28	That column stops you from looking for a problem that doesn't exist.
+p4s29	Without it, somebody spends a hot July day walking round the building with a torch.
+p5s1	The plant room in July is more interesting.
+p5s2	Its two children, the chiller and the pumps, used more than their parent.
+p5s3	The remainder is minus seven hundred kilowatt hours.
+p5s4	Unless power also enters behind that meter, this can't be true.
+p5s5	A part can't be bigger than the whole.
+p5s6	So a negative remainder is always a clue, and it usually has one of four causes.
+p5s7	The dates are the quickest to check, so start there.
+p5s8	If two people read the meters a few days apart, a small negative figure means little.
+p5s9	It may be a wrong multiplier, so the display was scaled wrongly.
+p5s10	It may be a wrong parent, because the circuit is fed from another place.
+p5s11	Or it may be solar power, which enters behind the parent meter.
+p5s12	[challenger] Shouldn't parent and children agree exactly, if everything is right?
+p5s13	They never do.
+p5s14	Meters have a tolerance.
+p5s15	So agree on a limit for your site, for example a change of a few points from its usual remainder.
+p5s16	Ask questions only when you're outside it.
+p5s17	And watch for a remainder that slowly grows.
+p5s18	That's worth a visit.
+p5s19	Compare each month with the months before it, and don't look only at the latest one.
+p5s20	Perhaps someone added equipment that no meter covers.
+p5s21	Or perhaps a sub-meter is failing, and counts too little.
+p5s22	Solar panels break the simple total.
+p5s23	The main meter now shows only what you bought.
+p5s24	Say you import a hundred thousand kilowatt hours.
+p5s25	The roof generates twelve thousand, and you export two thousand.
+p5s26	So the building used a hundred and ten thousand.
+p5s27	Keep import, export and generation as three separate meters, even when one device shows all three.
+p5s28	It's three rows in the table, and it saves a long discussion later.
+p5s29	A single net figure hides whether the building used less, or the sun shone more.
+p6s1	Here's a case, also invented.
+p6s2	Floor two used as much power at night as during the day.
+p6s3	So the team planned a campaign about lights and screens.
+p6s4	Posters, probably.
+p6s5	But the meter with the label "Floor two" also fed a server room, added years later.
+p6s6	The label was old, and nobody had a tree with dates.
+p6s7	The server room got its own meter, and its own line under floor two.
+p6s8	After that, the remainder showed what the floor itself used.
+p6s9	No poster would have persuaded those servers to go home.
+p6s10	So build your tree in this order.
+p6s11	List the main meters from the bills.
+p6s12	Walk the site, and photograph each meter.
+p6s13	Give each one a parent, and ask who knows the wiring.
+p6s14	Compare three months.
+p6s15	Name each remainder.
+p6s16	And after every electrical change, review the tree.
+p6s17	Then add one rule to your reports.
+p6s18	Without solar panels, a site total uses only the meters without a parent.
+p6s19	Everything else is a breakdown.
+p6s20	With solar panels, add the generation, and take away the export.
+p6s21	If your team already checks its data with automatic rules, add two more.
+p6s22	No negative remainder.
+p6s23	And no meter without a parent, or a reason why it has none.
+p6s24	And not every circuit needs a meter.
+p6s25	If nobody will act on the figure, a new meter only adds another reading to miss.
+p7s1	Tomorrow, don't try to draw the whole tree.
+p7s2	Take one main meter and its bill.
+p7s3	Write down the sub-meters that you believe are directly behind it.
+p7s4	Add up last month, and look at what's left.
+p7s5	If the remainder is large, first check whether a reading is missing.
+p7s6	If it's negative, check the dates.
+p7s7	And if you can't say what a meter feeds, find the person who can.
+p7s8	A meter gives you a number.
+p7s9	The tree tells you what that number is a part of.
+p7s10	You need both, before you add anything to anything.
+p7s11	The query, the meter list and the four causes are in the article on the SCAITECHS website.
+p7s12	The buildings, meters and figures were invented.
+p7s13	Test the query with your own readings, and on your own release, before you report a total.

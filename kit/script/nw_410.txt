@@ -1,0 +1,150 @@
+p1s1	On Tuesday, a new version of a load goes live.
+p1s2	It runs.
+p1s3	It ends without errors.
+p1s4	And no new jobs arrive in the reports.
+p1s5	In live, one folder path still pointed to the test folder.
+p1s6	The load was happily reading an old file.
+p1s7	I'm Mark, an AI-generated presenter.
+p1s8	This is general information, not advice, and you'll find the sources in the article.
+p1s9	That story is invented, but the habit behind it isn't rare.
+p1s10	Somebody copies a job from test to live, and then edits it by hand.
+p1s11	Today you'll learn how to move one job everywhere, where its values should live, and how one tiny table can stop a test load from writing into the live database.
+p2s1	A load normally passes through two or three environments.
+p2s2	Development, test, live.
+p2s3	The steps stay the same.
+p2s4	Only a few values differ, such as server names, folders and accounts.
+p2s5	If those values sit inside the job, somebody has to open it and change it for each environment.
+p2s6	So the version that runs in live is never the version you tested.
+p2s7	You tested its cousin.
+p2s8	They look alike, and one day they'll behave differently.
+p2s9	If the values sit outside, you move the same file everywhere.
+p2s10	That's the whole idea.
+p2s11	Open one job, and write down every fixed value.
+p2s12	Then give each one a home.
+p2s13	There are four.
+p2s14	Environment values, like servers and folders, are stored once for each environment.
+p2s15	Run values, like the business date, are given at each start.
+p2s16	Secrets, like passwords and keys, go into a vault, or another protected store.
+p2s17	And the fourth group is the one people miss.
+p2s18	Business rules.
+p2s19	A list of status codes isn't a parameter.
+p2s20	It's data.
+p2s21	Put it in a table, with an owner who can change it without calling a developer.
+p2s22	[challenger] Then why not turn everything into a parameter, and be ready for anything?
+p2s23	Because a job with forty parameters has forty ways to be wrong.
+p2s24	If a value never changes between environments or between runs, leave it in the job.
+p2s25	It's quite happy there.
+p3s1	So where does each tool keep these values?
+p3s2	Let's take three.
+p3s3	Pentaho normally reads its variables from a properties file in its home folder.
+p3s4	Each server has its own file, and the job only uses the names.
+p3s5	Run values come in on the command line.
+p3s6	But a setting can move that home folder, so confirm the place on your version.
+p3s7	A job that reads the wrong file gets the wrong values.
+p3s8	And a word about passwords.
+p3s9	An encrypted password in a Pentaho file needs a second look.
+p3s10	Don't assume that the default method is strong.
+p3s11	Treat it as hidden text, not as a safe store, until you've confirmed it for your version.
+p3s12	Pentaho also documents an AES option, so ask which one your server uses.
+p3s13	Protect the file with access rights, and give the account as few rights as possible.
+p3s14	Next, SSIS, the integration tool that belongs to SQL SERVER.
+p3s15	Its catalog can hold one environment for each set of values, and you connect those to the parameters of the project.
+p3s16	Here's the part to remember.
+p3s17	If a parameter points to an environment variable that can't be found at run time, SSIS uses the design value.
+p3s18	That's whatever the developer typed, perhaps on a Friday, perhaps with a test server in it.
+p3s19	The cure is a setting called "required".
+p3s20	A required parameter needs a value from the server, or from the start command.
+p3s21	After deployment, its design value is never used.
+p3s22	So mark every server and database name as required.
+p3s23	Leave no real name in the design value, so there's nothing to fall back on.
+p3s24	And run the Validate command after each deployment, because it shows references to variables that don't exist.
+p4s1	Third, Azure Data Factory.
+p4s2	Here you have a separate factory for each environment, and the release can replace the global parameters.
+p4s3	For passwords, Microsoft advises one key vault for each environment, with the same secret names in all of them.
+p4s4	Then only the name of the vault changes.
+p4s5	Never make a password a parameter.
+p4s6	Make the name of the secret the parameter.
+p4s7	Use an underscore in the name of a global parameter, not a hyphen.
+p4s8	And stop a trigger before you change its definition, then start it again after the release.
+p4s9	And before you put an exported connection into version control, remove the encrypted credential from the file.
+p4s10	It only works in the factory that created it.
+p4s11	Parameters can be wrong.
+p4s12	A copied file, a forgotten edit, a restored database.
+p4s13	Any of those is enough.
+p4s14	So let the target introduce itself.
+p4s15	Create one small table in every database that your loads write to.
+p4s16	If the database belongs to a supplier's product, agree that with the supplier first.
+p4s17	It holds one row, with one word.
+p4s18	"Test", for example, or "Live".
+p4s19	The first step of every job reads that word, through the same connection that the load writes with.
+p4s20	It compares the word with the environment the job was told to use.
+p4s21	If they match, the job may run.
+p4s22	If they don't, it stops.
+p4s23	Keep that expected name apart from the connection values.
+p4s24	If both sit in one copied file, both say "Live", and the guard sees nothing wrong.
+p4s25	We tested the check in SQLite.
+p4s26	The table says "Test", and the job expects "Test".
+p4s27	It runs.
+p4s28	The job expects "Live".
+p4s29	It stops.
+p4s30	If the table is empty, it stops.
+p4s31	If the table holds two names, it stops.
+p4s32	And if the table doesn't exist, the query fails, so the job stops as well.
+p4s33	It fails on the safe side.
+p5s1	[challenger] So with that little table in place, test can never touch live?
+p5s2	No, and I'd like to be clear about that.
+p5s3	The guard protects you against mistakes.
+p5s4	It doesn't replace access rights.
+p5s5	The test account should have no right to write to the live database at all.
+p5s6	And there's one dangerous moment.
+p5s7	You copy live into test, to refresh the data.
+p5s8	The copy brings the live name with it.
+p5s9	So now the test database says, "I'm live." The guard will refuse your test jobs, which is only annoying.
+p5s10	But a job with live values could still reach the copy.
+p5s11	After every restore, change that name before you start any job.
+p5s12	Make it a line in the refresh instructions, not something that one person remembers.
+p5s13	Let's go back to our Tuesday.
+p5s14	Would the guard have caught it?
+p5s15	It wouldn't.
+p5s16	The guard checks the target, and the target was right.
+p5s17	The source was wrong.
+p5s18	One folder path had been typed inside the job, so in live it still read from the test folder.
+p5s19	The fix had two parts.
+p5s20	The path became a required parameter.
+p5s21	And the first step now stops when the file is older than one day.
+p5s22	So check both ends.
+p5s23	Where am I writing, and what am I reading?
+p5s24	One question without the other is half a lock.
+p6s1	One day, somebody will point at a strange figure.
+p6s2	The first question is always the same.
+p6s3	Which values did that run use?
+p6s4	So store them with each run.
+p6s5	The environment name, the business date, and the version of the job.
+p6s6	Never a password.
+p6s7	SSIS has a view that shows the values of each execution, and it hides the sensitive ones.
+p6s8	Data Factory shows parameters in its list of pipeline runs.
+p6s9	In Pentaho, write them to the log in the first step.
+p6s10	Then the strange figure has a history, and you don't have to rebuild that night from memory.
+p6s11	And before every release, do one search.
+p6s12	Pentaho jobs and SSIS packages are XML files.
+p6s13	Data Factory definitions are JSON files.
+p6s14	So they're all text, and text can be searched.
+p6s15	Look for the names of your servers, folders and accounts.
+p6s16	The search must find nothing outside the files that hold the values.
+p6s17	If it finds something, good.
+p6s18	You found it at your desk, on a normal afternoon, with a cup of tea.
+p6s19	The other way to find it is in live.
+p7s1	Tomorrow morning, pick one load, and run that search on its files.
+p7s2	Type the name of your test server, and press Enter.
+p7s3	If you get a result, you've found your first parameter.
+p7s4	Move it out of the job, and test the same file again.
+p7s5	The file that passes is the file that goes to live, without another edit.
+p7s6	Then add the small table to your test database, and do something slightly rude.
+p7s7	Keep the test connection, change only the expected name to "Live", and see whether the job refuses.
+p7s8	A guard you've never seen say no is only a hope.
+p7s9	One tested job, and two sets of values.
+p7s10	That's what you want to have in the end.
+p7s11	The guard, the search command and a release checklist are in the article on the SCAITECHS website.
+p7s12	Thanks for watching.
+p7s13	The case and the names were invented, and the guard was tested in SQLite.
+p7s14	Check each setting for your version, and test it on your own release.
