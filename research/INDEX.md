@@ -1,6 +1,6 @@
 # Research index
 
-Updated 2026-12-24. 0 of 85 topics swept at least once. This month: 0 engine calls, about 0.00 USD.
+Updated 2026-12-25. 0 of 85 topics swept at least once. This month: 0 engine calls, about 0.00 USD.
 
 Public-source research and our own suggestions only. HIGH = our script is now wrong or misses something a viewer would act on; MED = add at the next revision; LOW = nice to have (counted, not listed).
 
