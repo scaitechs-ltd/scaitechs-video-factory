@@ -1,0 +1,66 @@
+name: Italian reels and shorts to website storage
+
+# 26 Dec 2026. tools/publish_lang_clips.py takes only the clips on i18n-results that passed every test (see its header). YouTube is not touched.
+on:
+  push:
+    branches: [main]
+    paths: [publish/it_clips.run]
+  schedule:
+    - cron: "20,50 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+  actions: read
+concurrency:
+  group: lang-clips
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            tools
+            uploads
+            status
+      - uses: actions/checkout@v4
+        with:
+          ref: i18n-results
+          path: res
+          sparse-checkout: |
+            itc
+            itc_rev
+            itc_pic
+            shorts_it
+      - id: p
+        run: |
+          python3 -c "import requests" 2>/dev/null || python3 -m pip install --quiet --break-system-packages requests
+          echo "items=$(python3 tools/publish_lang_clips.py pending res)" | tee -a "$GITHUB_OUTPUT"
+      - name: Fetch the clips from the runs that drew them
+        if: steps.p.outputs.items != ''
+        env: { ITEMS: "${{ steps.p.outputs.items }}" }
+        run: |
+          mkdir -p /tmp/clips
+          for i in $ITEMS; do echo "$i"; done | xargs -P6 -I{} bash -c 'IFS=: read r a <<< "{}"; gh run download "$r" -R "$GITHUB_REPOSITORY" -n "$a" -D "/tmp/clips/${r}_$a" || echo "::warning::$a not found in run $r"'
+      - uses: azure/login@v2
+        if: steps.p.outputs.items != ''
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Upload
+        if: steps.p.outputs.items != ''
+        run: python3 -u tools/publish_lang_clips.py upload res /tmp/clips
+      - name: Records
+        if: always() && steps.p.outputs.items != ''
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add uploads/lang_clips_uploaded.json status/lang_clips.json && git diff --cached --quiet && exit 0
+          git commit -qm "Italian reels and shorts on the website [upload]"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*6)); done
+          echo "::error::records not pushed"; exit 1
