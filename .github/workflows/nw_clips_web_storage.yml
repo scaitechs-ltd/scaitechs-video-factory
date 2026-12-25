@@ -2,6 +2,7 @@ name: Reviewed shorts and reels to website storage, from the drawing job
 
 # 25 Dec 2026. Same as "Reviewed AI series reels to website storage", for the shorts and reels of the nw films: straight from the job that drew them.
 # publish/nw_clips.txt on main: "<run id> <artifact> <clip> own" (review in the same artifact) or "<run id> <artifact> <clip> <review run> <review artifact>".
+# A corrected clip gives its new file name last: "<run id> <artifact> <clip> own NW_01_v4.0_Reel_v3.0.1".
 # Only clips with a GREEN review and a PASS on the automatic checks are taken. Cover pictures go to the throw-away branch clip-posters.
 on:
   push:
@@ -45,6 +46,7 @@ jobs:
               print('take' if ok else 'LEFT OUT', n, flush=True); bad += not ok
               if ok:
                   k, kind = n.rsplit('_', 1); o = '/tmp/reels/' + k.upper() + ('_60s' if kind == 'reel' else '') + '_v4.0_Reel_v3.0'
+                  if w[3] == 'own' and len(w) > 4: o = '/tmp/reels/' + w[4]   # corrected clip: own file name with the new version
                   shutil.copy(d + n + '.mp4', o + '_916.mp4'); shutil.copy(d + n + '.srt', o + '.srt')
                   subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '2.5', '-i', d + n + '.mp4', '-frames:v', '1', '-vf', 'scale=360:-2', '-q:v', '4', '/tmp/posters/' + os.path.basename(o) + '_916.jpg'], check=True)
           print(bad, 'left out'); sys.exit(1 if not glob.glob('/tmp/reels/*.mp4') else 0)
