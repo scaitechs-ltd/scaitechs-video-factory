@@ -50,6 +50,17 @@ for s in S:
     a=max(0,s['start']); 
     for f in ('items','lines','nodes','cols','rows','code'):
         if isinstance(s.get(f),list): order(s[f])
+    num_=lambda v:isinstance(v,(int,float))
+    for f in ('items','nodes','cols'):   # 25 Dec 2026: a tick or cross never comes before its box
+        for x in s.get(f) or []:
+            if isinstance(x,dict) and num_(x.get('at')):
+                for q in ('state_at','ok_at','bad_at','sub_at'):
+                    if num_(x.get(q)) and x[q]<x['at']+.35: x[q]=round(x['at']+.35,2)
+    if s['type']=='flow':                # nor a line before the two boxes it joins
+        at={x.get('id'):x['at'] for x in s['nodes'] if num_(x.get('at'))}
+        for k in s.get('links') or []:
+            if num_(k.get('at')): k['at']=round(max(k['at'],at.get(k.get('from'),-9)+.1,at.get(k.get('to'),-9)-.1),2)
+            if num_(k.get('state_at')) and num_(k.get('at')): k['state_at']=max(k['state_at'],k['at'])
     clamp(s,a+.25 if s['start']>0 else .1,max(a+.3,s['end']-.45))
 ch=[dict(title=c['title'],start=S[c['scene']-1]['start']) for c in out['chapters']]; ch[0]['start']=-.7
 web=d+'/web'; M=build.media(d,S) if os.path.isdir(ENG+'/lib') else {}
@@ -65,6 +76,9 @@ for f in os.listdir(ENG+'/r'):
             if f=='types.js':
                 a=":m.value,U=m.unit"; b="String(x.value).replace(/\\B(?=(\\d{3})+(?!\\d)(?:\\.|$))/g,',')"
                 if t.count(a)!=1 or t.count(b)!=1: sys.exit('the drawing code changed: number format not found')
+                g='g=x.sub?fit(x.sub,mw,48,3,28):null'   # room for the small caption at the bottom
+                if t.count(g)!=1: sys.exit('the drawing code changed: columns not found')
+                t=t.replace(g,'g=x.sub?fit(x.sub,mw,s.code_tag?38:48,s.code_tag?2:3,s.code_tag?24:28):null')
                 t=t.replace(a,":m.value,LT=num?LX(tx):tx,U=m.unit").replace("esc((m.pre||'')+tx+U)","esc((m.pre||'')+LT+U)").replace(b,'LX('+b+')')
                 t+="\nconst LX=s=>{s=String(s);if(/^(7\\.6|8\\.\\d+|9\\.[0-2])$/.test(s))return s;return s.replace(/(\\d)\\.(\\d)/g,'$1\\u0001$2').replace(/\\d{1,3}(?:,\\d{3})+(?!\\d)/g,m=>m.replace(/,/g,"+json.dumps('' if lang=='es' else TS)+")).replace(/\\u0001/g,',')};\n"
             t=t.replace("'en-GB'",f"'{cues.c.LOC[lang]}'"); open(f'{web}/{f}','w',encoding='utf8').write(t)
