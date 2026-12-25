@@ -84,8 +84,8 @@ for f in os.listdir(ENG+'/r'):
                 g='g=x.sub?fit(x.sub,mw,48,3,28):null'   # room for the small caption at the bottom
                 if t.count(g)!=1: sys.exit('the drawing code changed: columns not found')
                 t=t.replace(g,'g=x.sub?fit(x.sub,mw,s.code_tag?38:48,s.code_tag?2:3,s.code_tag?24:28):null')
-                t=t.replace(a,":m.value,LT=num?LX(tx):tx,U=m.unit").replace("esc((m.pre||'')+tx+U)","esc((m.pre||'')+LT+U)").replace(b,'LX('+b+')')
-                t+="\nconst LX=s=>{s=String(s);if(/^(7\\.6|8\\.\\d+|9\\.[0-2])$/.test(s))return s;return s.replace(/(\\d)\\.(\\d)/g,'$1\\u0001$2').replace(/\\d{1,3}(?:,\\d{3})+(?!\\d)/g,m=>m.replace(/,/g,"+json.dumps('' if lang=='es' else TS)+")).replace(/\\u0001/g,',')};\n"
+                t=t.replace(a,":m.value,LT=num?LX(tx,m.unit):tx,U=m.unit").replace("esc((m.pre||'')+tx+U)","esc((m.pre||'')+LT+U)").replace(b,'LX('+b+',1)')
+                t+="\nconst LX=(s,q)=>{s=String(s);if(!q&&/^(7\\.6|8\\.\\d+|9\\.[0-2])$/.test(s))return s;return s.replace(/(\\d)\\.(\\d)/g,'$1\\u0001$2').replace(/\\d{1,3}(?:,\\d{3})+(?!\\d)/g,m=>m.replace(/,/g,"+json.dumps('' if lang=='es' else TS)+")).replace(/\\u0001/g,',')};\n"
             t=t.replace("'en-GB'",f"'{cues.c.LOC[lang]}'"); open(f'{web}/{f}','w',encoding='utf8').write(t)
         else: shutil.copy(p,web)
 json.dump(dict(scenes=S,chapters=ch,media=M),open(web+'/sb.json','w'))
