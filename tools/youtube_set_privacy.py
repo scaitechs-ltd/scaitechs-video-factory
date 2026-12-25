@@ -11,10 +11,16 @@ job = json.load(open(os.path.join(yu.ROOT, sys.argv[1]), encoding="utf-8"))
 tok = yu.access_token(); bad = False
 for vid in job["videos"]:
     try:
+      # a status update clears what is not sent, so the AI label and the embedding setting are read and sent back
+      old = yu.check(requests.get(f"{yu.YT}/videos", params={"part": "status", "id": vid}, timeout=60,
+                                  headers={"Authorization": f"Bearer {tok}"}), "Read status").json()["items"][0]["status"]
+      keep = {k: old[k] for k in ("embeddable", "license", "publicStatsViewable", "containsSyntheticMedia") if k in old}
+      if job.get("ai_label"):
+        keep["containsSyntheticMedia"] = True
       for attempt in range(4):
         yu.check(requests.put(f"{yu.YT}/videos", params={"part": "status"}, timeout=60,
                               headers={"Authorization": f"Bearer {tok}"},
-                              json={"id": vid, "status": {"privacyStatus": job["privacy"], "selfDeclaredMadeForKids": False}}),
+                              json={"id": vid, "status": {**keep, "privacyStatus": job["privacy"], "selfDeclaredMadeForKids": False}}),
                  "Set privacy")
         __import__("time").sleep(15)
         r = requests.get(f"{yu.YT}/videos", params={"part": "status", "id": vid}, headers={"Authorization": f"Bearer {tok}"}, timeout=60).json()
