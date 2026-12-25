@@ -40,25 +40,28 @@ q['why']=[n for n,b in dict(length=abs(dur-exp)>.8,loudness=not -15.5<=q['loudne
 import numpy as np; AU=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',film,'-ac','1','-ar','16000','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).copy()
 from faster_whisper import WhisperModel
 seg,_=WhisperModel('small.en',device='cpu',compute_type='int8',cpu_threads=4).transcribe(AU,beam_size=1,vad_filter=False,condition_on_previous_text=False); H_=[(x.start,x.text) for x in seg]
-nz=lambda t:re.sub(r"[^a-z0-9 ]+",' ',t.lower().replace("'",'')).split(); a=nz(' '.join(x[0] for x in W['words'])); hv=' '.join(t for _,t in H_); b=nz(hv); m=difflib.SequenceMatcher(None,a,b,autojunk=False); hit=sum(x.size for x in m.get_matching_blocks())/len(a)
+nz=lambda t:re.sub(r"[^a-z0-9 ]+",' ',t.lower().replace("'",'')).split(); a=nz(' '.join(x[0] for x in W['words'])); hv=' '.join(t for _,t in H_); b=nz(hv); m=difflib.SequenceMatcher(None,a,b,autojunk=False); plain=sum(x.size for x in m.get_matching_blocks())/len(a)
+from numbers_alike import num,same   # 25 Dec 2026, Flavio: a number said in words and heard as digits is the same number; the limit stays 0.86
+na,nb=num(' '.join(x[0] for x in W['words'])),num(hv); hit=sum(x.size for x in difflib.SequenceMatcher(None,na,nb,autojunk=False).get_matching_blocks())/len(na)
 gaps=[(' '.join(a[i:j]),' '.join(b[x:y])) for t,i,j,x,y in m.get_opcodes() if t!='equal' and max(j-i,y-x)>=9]
 # a passage that the first listening skipped is listened to again on its own before it counts as missing
 M_=WhisperModel('small.en',device='cpu',compute_type='int8',cpu_threads=4) if gaps else None; keep=[]
-idx=[(x,t) for w_,t,_ in W['words'] for x in nz(w_)]
+idx=[(x,t) for w_,t,_ in W['words'] for x in nz(w_)]; at=[n for n,x in enumerate(W['words']) for _ in nz(x[0])]
 for t,i,j,x,y in m.get_opcodes():
     if t=='equal' or max(j-i,y-x)<9: continue
-    j=max(j,i+1); t0=idx[max(0,i-3)][1]; t1=idx[min(len(idx)-1,j+3)][1]+1.5; g,_=M_.transcribe(AU[int(max(0,t0)*16000):int((t1+.7)*16000)],beam_size=5,condition_on_previous_text=False); g=nz(' '.join(z.text for z in g)); a2=[z for z,_ in idx[max(0,i-3):min(len(idx),j+4)]]
+    j=max(j,i+1); t0=idx[max(0,i-3)][1]; t1=idx[min(len(idx)-1,j+3)][1]+1.5; g,_=M_.transcribe(AU[int(max(0,t0)*16000):int((t1+.7)*16000)],beam_size=5,condition_on_previous_text=False); gt=' '.join(z.text for z in g); g=nz(gt); a2=[z for z,_ in idx[max(0,i-3):min(len(idx),j+4)]]
     r=sum(z.size for z in difflib.SequenceMatcher(None,a2,g,autojunk=False).get_matching_blocks())/max(1,len(a2)); print('listened again',round(t0),round(t1),round(r,2),' '.join(g)[:160])
     NUM=set('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy eighty ninety hundred thousand oh percent point and'.split()); c=[z for z in a2 if len(z)>1 and z not in NUM and not z.isdigit()]
     US={'licences':'licenses','licence':'license','gigabytes':'gb','gigabyte':'gb','terabytes':'tb','megabytes':'mb'}; c=[US.get(z,z) for z in c]; u=[US.get(z,z) for q in g for z in re.sub(r'(\d)(gb|tb|mb)$',r'\1 \2',q).split()]   # the listener writes American spelling and 256gb for 'gigabytes'
     r=max(r,sum(z in u for z in c)/max(1,len(c)))   # numbers and spelled codes are written differently, so the plain words decide
     DG=dict(zip('zero oh one two three four five six seven eight nine'.split(),'00123456789')); q1=''.join(DG.get(z,'') for z in a[i:j]); q2=''.join(DG.get(z,''.join(filter(str.isdigit,z))) for z in g)
     if len(q1)>=4 and all(z in DG or z in('point','to','and','dot') for z in a[i:j]) and q1 in q2: r=1   # a run of version numbers: 'four point one eight' is heard as 4.18
+    if same(' '.join(x[0] for x in W['words'][at[i]:at[j-1]+1]),gt) and sum(z in g for z in a[i:j] if z.isalpha() and z not in NUM)>=.7*sum(z.isalpha() and z not in NUM for z in a[i:j]): r=1
     if r<.7 and j-i>=6: keep.append((' '.join(a[i:j]),' '.join(g)))
 gaps=keep
 FL=[r'\bgo leave\b',r'\bdib (two|2)\b',r'\bdeb (two|2)\b',r'\bscai ?techs?\b',r'\bmaxi mow\b']; FL+=[r'\bgenerated presenter\b']*('cutline' in W)   # this spoken sentence was cut out by cutline.py and must not be heard
 red=[p for p in FL if re.search(p,' '.join(b))]
-lc=dict(match=round(hit,3),gaps=gaps[:12],red_flags=red); lc['pass']=hit>=.86 and not red and not gaps; print('listening',lc)
+lc=dict(match=round(hit,3),match_plain=round(plain,3),gaps=gaps[:12],red_flags=red); lc['pass']=hit>=.86 and not red and not gaps; print('listening',lc)
 CP=[dur*q_ for q_ in (.06,.17,.29,.41,.53,.66,.78,.9)]
 P1='''You are an independent reviewer of explainer videos by SCAITECHS LTD about IBM Maximo, MRI Evolution, data migration and integration. Watch and LISTEN to the whole film (review copy: small, 4 pictures a second, 4 pictures a second). Judge:
 1 Picture against words: does each scene explain what is being said at that moment? Report scenes where the picture is wrong, contradicts the words, shows a wrong or misleading technical relation, or appears clearly at the wrong time (over 2 seconds).
