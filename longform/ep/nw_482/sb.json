@@ -1,0 +1,1858 @@
+{
+ "title": "Can You Restore It? Prove Your SQL SERVER Backups",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Two questions first",
+   "scene": 6
+  },
+  {
+   "title": "The recovery model",
+   "scene": 16
+  },
+  {
+   "title": "Verified is not restored",
+   "scene": 30
+  },
+  {
+   "title": "The real test",
+   "scene": 39
+  },
+  {
+   "title": "Keep the copy quiet",
+   "scene": 46
+  },
+  {
+   "title": "One page",
+   "scene": 57
+  },
+  {
+   "title": "Tomorrow morning",
+   "scene": 61
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "media": "media/pixabay_8118380.jpg",
+   "title": "Can You Restore It?",
+   "sub": "Prove your SQL SERVER backups",
+   "sub_at": "the plan says",
+   "kicker": "Backups",
+   "icon": "database"
+  },
+  {
+   "type": "metric",
+   "from": "one night theres",
+   "bg": "blue",
+   "illustrative": true,
+   "title": "One night in the log",
+   "items": [
+    {
+     "value": "15",
+     "unit": "min",
+     "label": "the plan"
+    },
+    {
+     "value": "95",
+     "unit": "min",
+     "label": "the real wait",
+     "at": "is ninety five"
+    }
+   ],
+   "code_tag": "every light is green",
+   "code_tag_at": "every light"
+  },
+  {
+   "type": "checks",
+   "from": "im mark an",
+   "bg": "light",
+   "title": "Good to know",
+   "items": [
+    {
+     "label": "General information",
+     "at": "general information",
+     "icon": "book-open"
+    },
+    {
+     "label": "Sources in the article",
+     "at": "the article",
+     "icon": "file-text"
+    },
+    {
+     "label": "Invented data",
+     "at": "are invented",
+     "icon": "lightbulb"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "a green backup",
+   "vs": "not",
+   "left": {
+    "title": "A green job",
+    "icon": "circle-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "A file was written",
+      "at": "file was written",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "A working system",
+    "icon": "circle-x",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Can you bring it back?",
+      "at": "bring your application",
+      "state": "bad"
+     },
+     {
+      "text": "How long does it take?",
+      "at": "how long",
+      "state": "bad"
+     }
+    ],
+    "at": "it doesnt tell"
+   }
+  },
+  {
+   "type": "steps",
+   "from": "so youll learn",
+   "bg": "dark",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Two questions to ask",
+     "at": "two questions",
+     "icon": "message-circle-question-mark",
+     "color": "blue"
+    },
+    {
+     "label": "Two checks for the gaps",
+     "at": "two checks",
+     "icon": "search",
+     "color": "yellow"
+    },
+    {
+     "label": "A restore test to repeat",
+     "at": "a restore test",
+     "icon": "repeat",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "perhaps you own",
+   "bg": "blue",
+   "title": "Two questions first",
+   "icon": "message-circle-question-mark",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "and somebody else",
+   "bg": "light",
+   "title": "They will ask you",
+   "nodes": [
+    {
+     "label": "Somebody runs the server",
+     "at": "runs the database",
+     "icon": "server",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A bad day",
+     "at": "a bad day",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "People ask you",
+     "at": "will ask you",
+     "icon": "users",
+     "color": "yellow",
+     "sub": "not the server",
+     "sub_at": "not the server",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "how much work",
+   "bg": "sky",
+   "kicker": "Question one",
+   "text": "How much work can we lose?"
+  },
+  {
+   "type": "compare",
+   "from": "if the server",
+   "illustrative": true,
+   "vs": "→",
+   "left": {
+    "title": "It fails at 15:00",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Which point do we return to?",
+      "at": "do we return"
+     }
+    ]
+   },
+   "right": {
+    "title": "Recovery point",
+    "icon": "clock",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Five minutes before?",
+      "at": "five minutes before"
+     },
+     {
+      "text": "Last night?",
+      "at": "last night"
+     }
+    ],
+    "at": "to five minutes"
+   }
+  },
+  {
+   "type": "question",
+   "from": "and how long",
+   "bg": "yellow",
+   "kicker": "Question two",
+   "text": "How long can we be without the system?",
+   "code_tag": "the recovery time",
+   "code_tag_at": "recovery time"
+  },
+  {
+   "type": "flow",
+   "from": "it starts when",
+   "bg": "dark",
+   "title": "The recovery time",
+   "nodes": [
+    {
+     "label": "The system stops",
+     "at": "system stops",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The database opens",
+     "at": "database opens",
+     "icon": "database",
+     "color": "navy",
+     "sub": "not yet",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "People can work",
+     "at": "opens when",
+     "icon": "users",
+     "color": "teal",
+     "sub": "that’s the end",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "code_tag": "it ends when people can work again",
+   "code_tag_at": "it ends"
+  },
+  {
+   "type": "photo",
+   "from": "so the search",
+   "media": "media/pixabay_1074238.jpg",
+   "lines": [
+    {
+     "text": "Finding the right file counts",
+     "at": "right file"
+    },
+    {
+     "text": "So does the phone call",
+     "at": "phone call",
+     "accent": 1
+    },
+    {
+     "text": "Who has the password?",
+     "at": "the person with"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "write both numbers",
+   "bg": "light",
+   "title": "The right order",
+   "items": [
+    {
+     "label": "Write both numbers down",
+     "at": "both numbers",
+     "icon": "pencil",
+     "color": "blue"
+    },
+    {
+     "label": "With the business",
+     "at": "the business",
+     "icon": "handshake",
+     "color": "yellow"
+    },
+    {
+     "label": "Check the backups",
+     "at": "whether the backups",
+     "icon": "shield-check",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "many teams do",
+   "bg": "coral",
+   "icon": "shuffle",
+   "lines": [
+    {
+     "text": "Many do it the other way round",
+     "at": "other way round"
+    },
+    {
+     "text": "and find out during a failure",
+     "at": "during a failure",
+     "accent": 1
+    },
+    {
+     "text": "A memorable way to learn",
+     "at": "memorable way"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "and remember that",
+   "vs": "but",
+   "left": {
+    "title": "Lose almost no work",
+    "icon": "file-text",
+    "color": "teal",
+    "items": [
+     {
+      "text": "One promise",
+      "at": "lose almost",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Closed for a whole day",
+    "icon": "lock",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Another promise",
+      "at": "whole day",
+      "state": "bad"
+     }
+    ],
+    "at": "still be closed"
+   },
+   "code_tag": "two different promises",
+   "code_tag_at": "different promises"
+  },
+  {
+   "type": "chapter",
+   "from": "every sql server",
+   "bg": "teal",
+   "title": "The recovery model",
+   "icon": "settings",
+   "n": 2
+  },
+  {
+   "type": "flow",
+   "from": "it decides which",
+   "bg": "dark",
+   "title": "One setting decides",
+   "nodes": [
+    {
+     "label": "Recovery model",
+     "at": "it decides",
+     "icon": "settings",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Which backups you can take",
+     "at": "which backups",
+     "icon": "archive",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "How close to the failure",
+     "at": "how close",
+     "icon": "target",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "with the simple",
+   "vs": "vs",
+   "left": {
+    "title": "Simple",
+    "icon": "archive",
+    "color": "navy",
+    "items": [
+     {
+      "text": "No log backups",
+      "at": "no log",
+      "state": "bad"
+     },
+     {
+      "text": "Later changes are lost",
+      "at": "later changes",
+      "state": "bad"
+     },
+     {
+      "text": "Fine for data to load again",
+      "at": "can load",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Full",
+    "icon": "clock",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Log backups, as often as you like",
+      "at": "as often",
+      "state": "ok"
+     },
+     {
+      "text": "A chosen moment",
+      "at": "a chosen moment",
+      "state": "ok"
+     },
+     {
+      "text": "For data entered all day",
+      "at": "enter all day",
+      "state": "ok"
+     }
+    ],
+    "at": "with the full"
+   }
+  },
+  {
+   "type": "steps",
+   "from": "theres a third",
+   "bg": "light",
+   "title": "Bulk-logged, for large loads",
+   "items": [
+    {
+     "label": "A large load",
+     "at": "large loads",
+     "icon": "upload",
+     "color": "blue"
+    },
+    {
+     "label": "Its log backup",
+     "at": "a log backup",
+     "icon": "archive",
+     "color": "yellow"
+    },
+    {
+     "label": "No moment inside it",
+     "at": "a moment inside",
+     "icon": "circle-x",
+     "color": "coral"
+    },
+    {
+     "label": "Back to the full model",
+     "at": "go back",
+     "icon": "refresh-cw",
+     "color": "teal"
+    },
+    {
+     "label": "Take a log backup",
+     "at": "take a log",
+     "icon": "circle-check",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "now a trap",
+   "bg": "dark",
+   "title": "Now a trap",
+   "nodes": [
+    {
+     "label": "Full model set",
+     "at": "full model",
+     "icon": "settings",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Goes home",
+     "at": "goes home",
+     "icon": "user",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Nobody backs up the log",
+     "at": "nobody backs",
+     "icon": "circle-x",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "code_tag": "the worst of both",
+   "code_tag_at": "worst of both"
+  },
+  {
+   "type": "photo",
+   "from": "the log file keeps",
+   "media": "media/pixabay_4318169.jpg",
+   "lines": [
+    {
+     "text": "The log file grows",
+     "at": "keeps growing"
+    },
+    {
+     "text": "and can fill the disk",
+     "at": "fill the disk",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "and if that",
+   "bg": "coral",
+   "icon": "octagon-alert",
+   "lines": [
+    {
+     "text": "If that log is lost",
+     "at": "is lost"
+    },
+    {
+     "text": "no way back to a moment",
+     "at": "no way back"
+    },
+    {
+     "text": "after the last data backup",
+     "at": "the last full",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "sql server keeps",
+   "media": "media/pixabay_838385.jpg",
+   "lines": [
+    {
+     "text": "SQL SERVER keeps a history",
+     "at": "a history"
+    },
+    {
+     "text": "of every successful backup",
+     "at": "successful backup",
+     "accent": 1
+    },
+    {
+     "text": "Two queries read it",
+     "at": "two queries"
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "the first shows",
+   "bg": "light",
+   "illustrative": true,
+   "title": "Last regular backup",
+   "cols": [
+    "Full",
+    "Log"
+   ],
+   "rows": [
+    {
+     "label": "Jobs",
+     "at": "the last regular",
+     "cells": [
+      "8 Nov",
+      "11 Nov, 14:45"
+     ]
+    },
+    {
+     "label": "Archive",
+     "at": "for every",
+     "cells": [
+      "1 Nov",
+      "none"
+     ]
+    },
+    {
+     "label": "Documents",
+     "at": "documents uses",
+     "cells": [
+      "8 Nov",
+      "none"
+     ]
+    },
+    {
+     "label": "Reports",
+     "at": "reports has",
+     "cells": [
+      "none",
+      "none"
+     ]
+    }
+   ],
+   "code_tag": "two of four need a question",
+   "code_tag_at": "two of four"
+  },
+  {
+   "type": "compare",
+   "from": "that second one",
+   "vs": "or",
+   "left": {
+    "title": "“We decided”",
+    "icon": "handshake",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Reports can be rebuilt",
+      "at": "be rebuilt",
+      "state": "ok"
+     },
+     {
+      "text": "Somebody must say so",
+      "at": "say so"
+     },
+     {
+      "text": "A name behind it?",
+      "at": "is there a name"
+     }
+    ]
+   },
+   "right": {
+    "title": "“We forgot”",
+    "icon": "circle-x",
+    "color": "coral",
+    "items": [
+     {
+      "text": "It looks the same in a table",
+      "at": "look the same",
+      "state": "bad"
+     }
+    ],
+    "at": "and we forgot"
+   }
+  },
+  {
+   "type": "bars",
+   "from": "the second query",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "The longest wait",
+   "items": [
+    {
+     "label": "The plan",
+     "value": 15,
+     "color": "teal",
+     "unit": " min",
+     "at": "the longest wait"
+    },
+    {
+     "label": "The longest wait",
+     "value": 95,
+     "color": "coral",
+     "unit": " min",
+     "at": "ninety five"
+    }
+   ],
+   "max": 106.4,
+   "code_tag": "over fourteen days",
+   "code_tag_at": "fourteen days"
+  },
+  {
+   "type": "lines",
+   "from": "its the work",
+   "bg": "purple",
+   "icon": "triangle-alert",
+   "lines": [
+    {
+     "text": "The work you could"
+    },
+    {
+     "text": "really have lost",
+     "at": "have lost",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "know the limits",
+   "bg": "light",
+   "title": "Know the limits",
+   "nodes": [
+    {
+     "label": "Compares backups",
+     "at": "compares backups",
+     "icon": "git-compare",
+     "color": "blue",
+     "sub": "with each other",
+     "sub_at": "each other",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The job stopped yesterday",
+     "at": "stopped yesterday",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "It still looks good",
+     "at": "look good",
+     "icon": "eye",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Read the last date too",
+     "at": "read the date",
+     "icon": "calendar",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "if your databases",
+   "bg": "dark",
+   "title": "Look in the right place",
+   "items": [
+    {
+     "label": "Several servers",
+     "at": "several servers",
+     "icon": "server",
+     "color": "blue",
+     "sub": "look at every one",
+     "sub_at": "every server"
+    },
+    {
+     "label": "Another one took the backup",
+     "at": "another one",
+     "icon": "archive",
+     "color": "yellow"
+    },
+    {
+     "label": "Cloud services",
+     "at": "cloud services",
+     "icon": "cloud",
+     "color": "purple",
+     "sub": "their own records",
+     "sub_at": "their own records"
+    },
+    {
+     "label": "Backup products",
+     "at": "backup products",
+     "icon": "package",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "our backups are",
+   "bg": "purple",
+   "title": "Verified is not restored",
+   "icon": "shield-check",
+   "n": 3
+  },
+  {
+   "type": "question",
+   "from": "isnt that a",
+   "bg": "sky",
+   "kicker": "A fair question",
+   "text": "Isn’t that a test?",
+   "code_tag": "a good daily check, not a restore test",
+   "code_tag_at": "a good daily"
+  },
+  {
+   "type": "matrix",
+   "from": "ask what each",
+   "bg": "light",
+   "title": "What each check proves",
+   "cols": [
+    "It proves"
+   ],
+   "rows": [
+    {
+     "label": "Job succeeded",
+     "at": "a file was",
+     "cells": [
+      "a file was written"
+     ]
+    },
+    {
+     "label": "Checksum",
+     "at": "with a checksum",
+     "cells": [
+      "notices damaged pages"
+     ]
+    },
+    {
+     "label": "Uncompressed?",
+     "at": "an uncompressed",
+     "cells": [
+      "only if you ask"
+     ]
+    }
+   ],
+   "code_tag": "or if a server option is on",
+   "code_tag_at": "server option"
+  },
+  {
+   "type": "flow",
+   "from": "verifying reads the",
+   "bg": "dark",
+   "title": "Verifying",
+   "nodes": [
+    {
+     "label": "Reads the whole backup",
+     "at": "whole backup",
+     "icon": "book-open",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Complete, readable",
+     "at": "complete and",
+     "icon": "check",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Structure not checked",
+     "at": "check the structure",
+     "icon": "circle-x",
+     "color": "coral",
+     "sub": "of the data inside",
+     "sub_at": "data inside",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "only a full",
+   "bg": "light",
+   "title": "What proves that people can work",
+   "items": [
+    {
+     "label": "A full restore",
+     "at": "full restore",
+     "icon": "database"
+    },
+    {
+     "label": "An integrity check",
+     "at": "integrity check",
+     "icon": "shield"
+    },
+    {
+     "label": "A person opens records",
+     "at": "opens the records",
+     "icon": "user"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "heres an invented",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "An invented story",
+   "nodes": [
+    {
+     "label": "Wednesday: a full backup",
+     "at": "full backup",
+     "icon": "download",
+     "color": "blue",
+     "sub": "for a test system",
+     "sub_at": "test system",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "File deleted",
+     "at": "deleted the file",
+     "icon": "trash-2",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Thursday: a differential",
+     "at": "thursdays",
+     "icon": "layers-2",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Friday: no restore",
+     "at": "and couldnt",
+     "icon": "circle-x",
+     "color": "navy",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "code_tag": "very tidy",
+   "code_tag_at": "very tidy"
+  },
+  {
+   "type": "compare",
+   "from": "a differential belongs",
+   "illustrative": true,
+   "vs": "→",
+   "left": {
+    "title": "The differential",
+    "icon": "layers-2",
+    "color": "yellow",
+    "items": [
+     {
+      "text": "Needs the last full backup",
+      "at": "last full"
+     }
+    ]
+   },
+   "right": {
+    "title": "The developer’s file",
+    "icon": "trash-2",
+    "color": "coral",
+    "items": [
+     {
+      "text": "The deleted one",
+      "at": "deleted one",
+      "state": "bad"
+     }
+    ],
+    "at": "the developers file"
+   }
+  },
+  {
+   "type": "code",
+   "from": "theres an option",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "Every extra backup",
+   "file": "SQL SERVER",
+   "code": [
+    {
+     "text": "BACKUP DATABASE Jobs"
+    },
+    {
+     "text": "TO DISK = N'...'",
+     "at": "copy only"
+    },
+    {
+     "text": "WITH COPY_ONLY;",
+     "at": "leaves the",
+     "state": "ok"
+    }
+   ],
+   "note": "The regular sequence stays as it was",
+   "note_at": "sequence alone"
+  },
+  {
+   "type": "lines",
+   "from": "notice who found",
+   "bg": "yellow",
+   "illustrative": true,
+   "icon": "search",
+   "lines": [
+    {
+     "text": "Not the backup job",
+     "at": "not the backup"
+    },
+    {
+     "text": "Every job had succeeded",
+     "at": "had succeeded"
+    },
+    {
+     "text": "Somebody tried to restore",
+     "at": "by trying",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "so lets run",
+   "bg": "teal",
+   "title": "The real test",
+   "icon": "repeat",
+   "n": 4
+  },
+  {
+   "type": "photo",
+   "from": "use a separate",
+   "media": "media/pixabay_2160321.jpg",
+   "lines": [
+    {
+     "text": "A separate server",
+     "at": "separate server"
+    },
+    {
+     "text": "The same version, or newer",
+     "at": "same version",
+     "accent": 1
+    },
+    {
+     "text": "Never an older one",
+     "at": "an older version"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "if the database",
+   "cols": [
+    {
+     "title": "Encrypted?",
+     "at": "encrypted",
+     "icon": "lock",
+     "color": "navy"
+    },
+    {
+     "title": "Certificate",
+     "at": "certificate",
+     "icon": "award",
+     "color": "blue"
+    },
+    {
+     "title": "Private key",
+     "at": "private key",
+     "icon": "key",
+     "color": "yellow"
+    },
+    {
+     "title": "Without them: useless",
+     "at": "without them",
+     "icon": "circle-x",
+     "color": "coral"
+    }
+   ],
+   "code_tag": "does somebody still have them?",
+   "code_tag_at": "somebody still"
+  },
+  {
+   "type": "steps",
+   "from": "first fetch the",
+   "bg": "light",
+   "title": "One restore test",
+   "items": [
+    {
+     "label": "Fetch the files",
+     "at": "the files",
+     "icon": "download",
+     "color": "blue"
+    },
+    {
+     "label": "Full backup, kept closed",
+     "at": "the full backup",
+     "icon": "database",
+     "color": "navy"
+    },
+    {
+     "label": "Last differential",
+     "at": "last differential",
+     "icon": "layers-2",
+     "color": "yellow"
+    },
+    {
+     "label": "Log backups, in order",
+     "at": "log backups",
+     "icon": "list-checks",
+     "color": "purple"
+    },
+    {
+     "label": "Stop at your moment",
+     "at": "the moment you",
+     "icon": "clock",
+     "color": "coral"
+    },
+    {
+     "label": "Open the database",
+     "at": "open the database",
+     "icon": "circle-check",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "open it too",
+   "bg": "purple",
+   "title": "Open it too early?",
+   "file": "Test server only",
+   "code": [
+    {
+     "text": "RESTORE DATABASE Jobs_RestoreTest ..."
+    },
+    {
+     "text": "WITH NORECOVERY, CHECKSUM;  -- stays closed",
+     "at": "another backup"
+    },
+    {
+     "text": "RESTORE LOG Jobs_RestoreTest ...",
+     "at": "start again"
+    },
+    {
+     "text": "WITH RECOVERY;              -- now it is open",
+     "at": "full one"
+    }
+   ],
+   "note": "Too early: start again from the full backup",
+   "note_at": "start again"
+  },
+  {
+   "type": "flow",
+   "from": "ask the restore",
+   "bg": "dark",
+   "title": "Check the checksums too",
+   "nodes": [
+    {
+     "label": "Restore with checksum",
+     "at": "checksums too",
+     "icon": "shield-check",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "None in the backup?",
+     "at": "doesnt hold",
+     "icon": "circle-x",
+     "color": "coral",
+     "sub": "the command fails",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A setting is missing",
+     "at": "a setting",
+     "icon": "settings",
+     "color": "yellow",
+     "sub": "found on a quiet day",
+     "sub_at": "nobody is shouting",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "next run the",
+   "bg": "light",
+   "title": "The last two steps",
+   "items": [
+    {
+     "label": "The integrity check",
+     "at": "integrity check",
+     "icon": "shield"
+    },
+    {
+     "label": "A user opens ten records",
+     "at": "ten records",
+     "icon": "user"
+    },
+    {
+     "label": "The real proof",
+     "at": "real proof",
+     "icon": "award"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "now a warning",
+   "bg": "coral",
+   "title": "Keep the copy quiet",
+   "icon": "triangle-alert",
+   "n": 5
+  },
+  {
+   "type": "grid",
+   "from": "the restored copy",
+   "bg": "dark",
+   "title": "What the copy holds",
+   "items": [
+    {
+     "label": "Real names",
+     "at": "real names",
+     "icon": "users",
+     "color": "blue"
+    },
+    {
+     "label": "Real addresses",
+     "at": "addresses",
+     "icon": "map-pin",
+     "color": "teal"
+    },
+    {
+     "label": "Real scheduled messages",
+     "at": "scheduled messages",
+     "icon": "mail",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "dont connect an",
+   "bg": "light",
+   "title": "Don’t connect it yet",
+   "nodes": [
+    {
+     "label": "Application server",
+     "at": "application server",
+     "icon": "server",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Email and interfaces",
+     "at": "outgoing email",
+     "icon": "mail",
+     "color": "yellow",
+     "sub": "to a test address",
+     "sub_at": "test address",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Else: mail to customers",
+     "at": "otherwise",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "give the copy",
+   "bg": "teal",
+   "icon": "lock",
+   "lines": [
+    {
+     "text": "The same access rules",
+     "at": "same access"
+    },
+    {
+     "text": "Delete it after the test",
+     "at": "delete it",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "during the test",
+   "bg": "blue",
+   "illustrative": true,
+   "title": "Write down each step",
+   "items": [
+    {
+     "value": "135",
+     "unit": "min",
+     "label": "the whole test",
+     "at": "hundred and thirty"
+    }
+   ],
+   "code_tag": "the start and the end of each step",
+   "code_tag_at": "the start"
+  },
+  {
+   "type": "question",
+   "from": "now guess how",
+   "bg": "sky",
+   "kicker": "Guess",
+   "text": "How much of that was restoring?"
+  },
+  {
+   "type": "bars",
+   "from": "forty minutes for",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "The restore: 55 minutes",
+   "items": [
+    {
+     "label": "Full backup",
+     "value": 40,
+     "color": "blue",
+     "unit": " min"
+    },
+    {
+     "label": "Differential",
+     "value": 5,
+     "color": "yellow",
+     "unit": " min",
+     "at": "five for"
+    },
+    {
+     "label": "Log backups",
+     "value": 10,
+     "color": "purple",
+     "unit": " min",
+     "at": "ten for"
+    },
+    {
+     "label": "Together",
+     "value": 55,
+     "color": "teal",
+     "unit": " min",
+     "at": "fifty five"
+    }
+   ],
+   "max": 61.60000000000001
+  },
+  {
+   "type": "grid",
+   "from": "the other eighty",
+   "bg": "light",
+   "illustrative": true,
+   "title": "The other 80 minutes",
+   "items": [
+    {
+     "label": "35 min: find, copy files",
+     "at": "thirty five",
+     "icon": "search",
+     "color": "blue"
+    },
+    {
+     "label": "20 min: integrity check",
+     "at": "twenty for",
+     "icon": "shield-check",
+     "color": "yellow"
+    },
+    {
+     "label": "25 min: logins, jobs, user",
+     "at": "twenty five",
+     "icon": "users",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "why logins",
+   "bg": "sky",
+   "kicker": "A fair question",
+   "text": "Aren’t logins in the backup?",
+   "text_at": "arent they",
+   "code_tag": "not in this one",
+   "code_tag_at": "not in this"
+  },
+  {
+   "type": "grid",
+   "from": "logins scheduled jobs",
+   "bg": "dark",
+   "title": "They live outside",
+   "items": [
+    {
+     "label": "Logins",
+     "at": "logins scheduled",
+     "icon": "key",
+     "color": "blue"
+    },
+    {
+     "label": "Scheduled jobs",
+     "at": "scheduled jobs",
+     "icon": "calendar",
+     "color": "yellow"
+    },
+    {
+     "label": "Linked servers",
+     "at": "linked servers",
+     "icon": "network",
+     "color": "purple"
+    },
+    {
+     "label": "A new server has none",
+     "at": "doesnt have",
+     "icon": "server",
+     "color": "coral"
+    },
+    {
+     "label": "Attached files",
+     "at": "files that people",
+     "icon": "file-text",
+     "color": "teal",
+     "sub": "their own backup",
+     "sub_at": "their own"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "test that the",
+   "bg": "sky",
+   "icon": "git-compare",
+   "lines": [
+    {
+     "text": "Documents and database",
+     "at": "documents and"
+    },
+    {
+     "text": "from about the same time",
+     "at": "same time",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "then write one",
+   "bg": "blue",
+   "title": "One page",
+   "icon": "file-text",
+   "n": 6
+  },
+  {
+   "type": "compare",
+   "from": "what did you",
+   "vs": "and",
+   "left": {
+    "title": "Agreed",
+    "icon": "handshake",
+    "color": "blue",
+    "items": [
+     {
+      "text": "The two numbers",
+      "at": "you agree"
+     }
+    ]
+   },
+   "right": {
+    "title": "Measured",
+    "icon": "gauge",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Side by side",
+      "at": "side by",
+      "state": "ok"
+     },
+     {
+      "text": "With the date of the test",
+      "at": "the date",
+      "state": "ok"
+     }
+    ],
+    "at": "what did you measure"
+   }
+  },
+  {
+   "type": "checks",
+   "from": "who did it",
+   "bg": "light",
+   "title": "What the page says",
+   "items": [
+    {
+     "label": "Who did it?",
+     "at": "who did",
+     "icon": "user"
+    },
+    {
+     "label": "Who could do it instead?",
+     "at": "who could",
+     "icon": "users"
+    },
+    {
+     "label": "Where’s the certificate?",
+     "at": "the certificate",
+     "icon": "key"
+    },
+    {
+     "label": "What went wrong?",
+     "at": "went wrong",
+     "icon": "triangle-alert"
+    },
+    {
+     "label": "Who corrects it, by when?",
+     "at": "who corrects",
+     "icon": "calendar"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "if the measured",
+   "bg": "dark",
+   "title": "Longer than agreed?",
+   "nodes": [
+    {
+     "label": "Measured too long",
+     "at": "the measured",
+     "icon": "clock",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Spend more",
+     "at": "spend more",
+     "icon": "trending-up",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": -0.5
+    },
+    {
+     "label": "Accept a longer wait",
+     "at": "accept a",
+     "icon": "hourglass",
+     "color": "teal",
+     "id": "n2",
+     "x": 1,
+     "y": 0.5
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    }
+   ],
+   "code_tag": "both are fine, not knowing isn’t",
+   "code_tag_at": "both are"
+  },
+  {
+   "type": "chapter",
+   "from": "tomorrow morning ask",
+   "bg": "purple",
+   "title": "Tomorrow morning",
+   "icon": "flag",
+   "n": 7
+  },
+  {
+   "type": "photo",
+   "from": "when did we",
+   "media": "media/pixabay_v7549.mp4",
+   "lines": [
+    {
+     "text": "When did we last restore it?",
+     "at": "last restore",
+     "accent": 1
+    },
+    {
+     "text": "Who opened a record?",
+     "at": "who opened"
+    },
+    {
+     "text": "No date? Choose one",
+     "at": "choose one"
+    }
+   ]
+  },
+  {
+   "type": "cycle",
+   "from": "then repeat the",
+   "bg": "light",
+   "title": "Then repeat the test",
+   "items": [
+    {
+     "label": "At a fixed interval",
+     "at": "fixed interval",
+     "icon": "calendar",
+     "color": "blue"
+    },
+    {
+     "label": "New server",
+     "at": "of server",
+     "icon": "server",
+     "color": "teal"
+    },
+    {
+     "label": "New version",
+     "at": "version or",
+     "icon": "package",
+     "color": "coral"
+    },
+    {
+     "label": "New backup tool",
+     "at": "backup tool",
+     "icon": "archive",
+     "color": "purple"
+    }
+   ],
+   "center": "Restore test",
+   "center_icon": "repeat",
+   "code_tag": "once a quarter is a reasonable start",
+   "code_tag_at": "once a quarter"
+  },
+  {
+   "type": "checks",
+   "from": "the article on",
+   "bg": "dark",
+   "title": "What was checked",
+   "items": [
+    {
+     "label": "Queries and restore steps",
+     "at": "both queries",
+     "icon": "file-text"
+    },
+    {
+     "label": "Query logic on SQLite",
+     "at": "on sqlite",
+     "icon": "database"
+    },
+    {
+     "label": "No live SQL SERVER used",
+     "at": "nothing was run",
+     "icon": "circle-x",
+     "state": "bad"
+    },
+    {
+     "label": "Commands: from Microsoft",
+     "at": "the restore commands",
+     "icon": "book-open"
+    },
+    {
+     "label": "Try a test server first",
+     "at": "test server",
+     "icon": "server"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "youll also need",
+   "bg": "yellow",
+   "icon": "key",
+   "lines": [
+    {
+     "text": "You’ll need rights",
+     "at": "need rights"
+    },
+    {
+     "text": "from your administrator",
+     "at": "database administrator",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "thanks for watching",
+   "bg": "light",
+   "title": "Good to know",
+   "items": [
+    {
+     "label": "All invented",
+     "at": "were invented",
+     "icon": "lightbulb",
+     "color": "blue",
+     "sub": "databases, times, stories"
+    },
+    {
+     "label": "Your own backups",
+     "at": "own backups",
+     "icon": "archive",
+     "color": "yellow"
+    },
+    {
+     "label": "Your own release",
+     "at": "own release",
+     "icon": "package",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "Can You Restore It? Prove Your SQL SERVER Backups",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}

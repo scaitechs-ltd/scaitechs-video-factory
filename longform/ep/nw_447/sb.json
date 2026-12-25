@@ -1,0 +1,1988 @@
+{
+ "title": "Who May Read What: Roles in a PostgreSQL Reporting Database",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "One shared login",
+   "scene": 4
+  },
+  {
+   "title": "Roles, not people",
+   "scene": 8
+  },
+  {
+   "title": "The trap: default privileges",
+   "scene": 21
+  },
+  {
+   "title": "Seat belts and locks",
+   "scene": 29
+  },
+  {
+   "title": "Test what must fail",
+   "scene": 41
+  },
+  {
+   "title": "Versions and leaving",
+   "scene": 47
+  },
+  {
+   "title": "Start tomorrow",
+   "scene": 59
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "media": "media/pixabay_1591018.jpg",
+   "title": "Who May Read What?",
+   "sub": "One login, in four places",
+   "sub_at": "nightly load",
+   "kicker": "PostgreSQL roles",
+   "icon": "key"
+  },
+  {
+   "type": "flow",
+   "from": "one morning a",
+   "bg": "light",
+   "title": "One shared login",
+   "nodes": [
+    {
+     "label": "A table is empty",
+     "at": "table is empty",
+     "icon": "table",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Who did it?",
+     "at": "who did",
+     "icon": "message-circle-question-mark",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Nobody can say",
+     "at": "nobody can",
+     "icon": "users",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "One name only",
+     "at": "the same",
+     "icon": "key",
+     "color": "blue",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "illustrative": true,
+   "code_tag": "general information",
+   "code_tag_at": "this is general"
+  },
+  {
+   "type": "steps",
+   "from": "we tested the",
+   "bg": "dark",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Tested: PostgreSQL 16",
+     "at": "on postgresql",
+     "icon": "database",
+     "color": "yellow"
+    },
+    {
+     "label": "With invented data",
+     "at": "invented names",
+     "icon": "lightbulb",
+     "color": "purple"
+    },
+    {
+     "label": "Three roles, one design",
+     "at": "three roles",
+     "icon": "users",
+     "color": "navy"
+    },
+    {
+     "label": "The trap",
+     "at": "the trap",
+     "icon": "triangle-alert",
+     "color": "coral"
+    },
+    {
+     "label": "A ten-minute test",
+     "at": "ten minute",
+     "icon": "timer",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "postgresql is a",
+   "bg": "blue",
+   "title": "One shared login",
+   "icon": "key",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "open source database",
+   "bg": "light",
+   "title": "How it often starts",
+   "nodes": [
+    {
+     "label": "A reporting copy",
+     "at": "reporting copy",
+     "icon": "database",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Beside the main system",
+     "at": "main system",
+     "icon": "server",
+     "color": "navy",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "One shared login",
+     "at": "one shared",
+     "icon": "key",
+     "color": "yellow",
+     "sub": "so easy on day one",
+     "sub_at": "so easy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "later you cant",
+   "bg": "dark",
+   "title": "Five things, one login",
+   "items": [
+    {
+     "label": "The password can’t change",
+     "at": "cant change",
+     "icon": "lock",
+     "color": "purple",
+     "sub": "five things use it",
+     "sub_at": "five things"
+    },
+    {
+     "label": "It owns every table",
+     "at": "owns every",
+     "icon": "table",
+     "color": "blue"
+    },
+    {
+     "label": "All five can delete them",
+     "at": "each of",
+     "icon": "trash-2",
+     "color": "coral"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "the dashboard only",
+   "media": "media/pixabay_2717014.jpg",
+   "lines": [
+    {
+     "text": "The dashboard draws a chart",
+     "at": "draw a chart"
+    },
+    {
+     "text": "and it’s holding a hammer",
+     "at": "holding a",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "in postgresql users",
+   "bg": "teal",
+   "title": "Roles, not people",
+   "icon": "users",
+   "n": 2
+  },
+  {
+   "type": "compare",
+   "from": "the same kind",
+   "vs": "or",
+   "left": {
+    "title": "A role with LOGIN",
+    "at": "called a role",
+    "icon": "key",
+    "color": "blue",
+    "items": [
+     {
+      "text": "It has the login attribute",
+      "at": "login attribute"
+     },
+     {
+      "text": "It can connect",
+      "at": "can connect",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Without LOGIN",
+    "at": "without it",
+    "icon": "users",
+    "color": "purple",
+    "items": [
+     {
+      "text": "It works as a group",
+      "at": "as a group"
+     }
+    ]
+   }
+  },
+  {
+   "type": "flow",
+   "from": "use that difference",
+   "bg": "light",
+   "title": "Rights go to groups",
+   "nodes": [
+    {
+     "label": "The rights",
+     "at": "give the",
+     "icon": "shield-check",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A group",
+     "at": "to groups",
+     "icon": "users",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A login",
+     "at": "each login",
+     "icon": "user",
+     "color": "yellow",
+     "sub": "member of one group",
+     "sub_at": "member of",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "code_tag": "never to a person",
+   "code_tag_at": "never to"
+  },
+  {
+   "type": "lines",
+   "from": "we use three",
+   "bg": "yellow",
+   "icon": "wrench",
+   "lines": [
+    {
+     "text": "Group one: the owner role",
+     "at": "the owner role"
+    },
+    {
+     "text": "creates and changes tables",
+     "at": "creates and"
+    },
+    {
+     "text": "Not for daily work",
+     "at": "not for",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "the load role",
+   "bg": "dark",
+   "title": "Group two: load. Group three: read",
+   "items": [
+    {
+     "label": "Load: writes rows",
+     "at": "writes rows",
+     "icon": "pencil"
+    },
+    {
+     "label": "Load: empties a table",
+     "at": "can empty",
+     "icon": "trash-2"
+    },
+    {
+     "label": "Load: no create, no drop",
+     "at": "cant create",
+     "icon": "circle-x",
+     "state": "bad"
+    },
+    {
+     "label": "Read: only reads",
+     "at": "only reads",
+     "icon": "eye"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "we also use",
+   "bg": "light",
+   "title": "Two schemas",
+   "nodes": [
+    {
+     "label": "A schema",
+     "at": "a schema is",
+     "icon": "layers",
+     "color": "navy",
+     "sub": "a named folder",
+     "sub_at": "named folder",
+     "id": "n0",
+     "x": 0,
+     "y": 0.5
+    },
+    {
+     "label": "staging",
+     "at": "raw data",
+     "icon": "database",
+     "color": "yellow",
+     "sub": "for raw data",
+     "sub_at": "called staging",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "mart",
+     "at": "tables that",
+     "icon": "chart-column",
+     "color": "blue",
+     "sub": "for reports",
+     "sub_at": "call it",
+     "id": "n2",
+     "x": 1,
+     "y": 1
+    },
+    {
+     "label": "The read role",
+     "at": "read role sees",
+     "icon": "eye",
+     "color": "teal",
+     "sub": "sees only mart",
+     "sub_at": "sees mart",
+     "id": "n3",
+     "x": 2,
+     "y": 1
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "code_tag": "staging: not visible at all",
+   "code_tag_at": "staging at all"
+  },
+  {
+   "type": "columns",
+   "from": "then anna whos",
+   "cols": [
+    {
+     "title": "Anna",
+     "icon": "user",
+     "color": "yellow",
+     "sub": "her own login",
+     "sub_at": "her own"
+    },
+    {
+     "title": "The nightly load",
+     "at": "so does the nightly",
+     "icon": "database",
+     "color": "blue",
+     "sub": "its own login",
+     "sub_at": "nightly load"
+    },
+    {
+     "title": "The dashboard",
+     "at": "so does the dashboard",
+     "icon": "chart-column",
+     "color": "teal",
+     "sub": "its own login",
+     "sub_at": "the dashboard"
+    },
+    {
+     "title": "Change one password",
+     "at": "one password",
+     "icon": "key",
+     "color": "purple",
+     "sub": "only that one",
+     "sub_at": "you change"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "code",
+   "from": "the whole design",
+   "bg": "dark",
+   "title": "The whole design is one script",
+   "file": "roles.sql",
+   "code": [
+    {
+     "text": "-- Three groups that cannot log in",
+     "at": "one script"
+    },
+    {
+     "text": "CREATE ROLE rep_owner NOLOGIN;",
+     "at": "its in"
+    },
+    {
+     "text": "CREATE ROLE rep_load  NOLOGIN;",
+     "at": "about thirty"
+    },
+    {
+     "text": "CREATE ROLE rep_read  NOLOGIN;",
+     "at": "thirty lines"
+    }
+   ],
+   "note": "One part matters more than it looks",
+   "note_at": "one part"
+  },
+  {
+   "type": "lines",
+   "from": "by default every",
+   "bg": "purple",
+   "icon": "lock",
+   "lines": [
+    {
+     "text": "Every role can connect",
+     "at": "can connect"
+    },
+    {
+     "text": "and create temporary tables",
+     "at": "temporary tables"
+    },
+    {
+     "text": "Yes, every role",
+     "at": "there every",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "so the script",
+   "bg": "light",
+   "title": "Close the door, then open it",
+   "file": "roles.sql",
+   "code": [
+    {
+     "text": "REVOKE CONNECT, TEMPORARY",
+     "at": "closes that"
+    },
+    {
+     "text": "  ON DATABASE report_db FROM PUBLIC;",
+     "at": "door first"
+    },
+    {
+     "text": "GRANT CONNECT ON DATABASE report_db",
+     "at": "opens it"
+    },
+    {
+     "text": "  TO rep_owner, rep_load, rep_read;",
+     "at": "three groups"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "in our test a",
+   "bg": "dark",
+   "title": "An outsider tries",
+   "nodes": [
+    {
+     "label": "A role from outside",
+     "at": "role from",
+     "icon": "user",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "It tries to connect",
+     "at": "tried to",
+     "icon": "cable",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Refused",
+     "at": "was refused",
+     "icon": "shield-check",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "the script sets",
+   "bg": "light",
+   "title": "Passwords",
+   "items": [
+    {
+     "label": "None in the script",
+     "at": "no passwords",
+     "icon": "file-code",
+     "color": "blue"
+    },
+    {
+     "label": "A command of its own",
+     "at": "own command",
+     "icon": "terminal",
+     "color": "teal"
+    },
+    {
+     "label": "Sent in encrypted form",
+     "at": "encrypted form",
+     "icon": "lock",
+     "color": "yellow"
+    },
+    {
+     "label": "No plain text in a log",
+     "at": "plain text",
+     "icon": "circle-check",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "and roles are",
+   "bg": "dark",
+   "title": "Roles are one layer only",
+   "items": [
+    {
+     "label": "Roles",
+     "at": "roles are",
+     "icon": "users",
+     "color": "teal"
+    },
+    {
+     "label": "Which computers",
+     "at": "which computers",
+     "icon": "monitor",
+     "color": "yellow"
+    },
+    {
+     "label": "How they prove identity",
+     "at": "how they",
+     "icon": "key",
+     "color": "purple"
+    },
+    {
+     "label": "Encrypted connections",
+     "at": "encrypted connections",
+     "icon": "lock",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "now the trap",
+   "bg": "coral",
+   "title": "The trap: default privileges",
+   "icon": "triangle-alert",
+   "n": 3
+  },
+  {
+   "type": "flow",
+   "from": "postgresql can give",
+   "bg": "light",
+   "title": "Default privileges",
+   "nodes": [
+    {
+     "label": "Rights in advance",
+     "at": "rights in",
+     "icon": "key",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "For tables of the future",
+     "at": "dont exist",
+     "icon": "table",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "“Default privileges”",
+     "at": "called default",
+     "icon": "file-text",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "People misread them",
+     "at": "misread them",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "they have two",
+   "vs": "and",
+   "left": {
+    "title": "Limit one",
+    "at": "two limits",
+    "icon": "table",
+    "color": "blue",
+    "items": [
+     {
+      "text": "New tables only",
+      "at": "new tables"
+     }
+    ]
+   },
+   "right": {
+    "title": "Limit two",
+    "at": "only for tables",
+    "icon": "user",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Created by one exact role",
+      "at": "exact role"
+     },
+     {
+      "text": "The one that you named",
+      "at": "you named"
+     }
+    ]
+   }
+  },
+  {
+   "type": "steps",
+   "from": "heres an invented",
+   "bg": "dark",
+   "title": "Anna’s new table",
+   "items": [
+    {
+     "label": "Friday: a new table",
+     "at": "on friday",
+     "icon": "plus",
+     "color": "purple"
+    },
+    {
+     "label": "It works, for Anna",
+     "at": "works perfectly",
+     "icon": "circle-check",
+     "color": "navy"
+    },
+    {
+     "label": "Monday: can’t be read",
+     "at": "on monday",
+     "icon": "circle-x",
+     "color": "coral"
+    },
+    {
+     "label": "Why?",
+     "at": "why",
+     "icon": "message-circle-question-mark",
+     "color": "teal"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "anna is a",
+   "vs": "≠",
+   "left": {
+    "title": "A member of the owner role",
+    "at": "a member",
+    "icon": "user",
+    "color": "yellow",
+    "items": [
+     {
+      "text": "That’s Anna",
+      "at": "owner role"
+     },
+     {
+      "text": "Her table: her own name",
+      "at": "own name"
+     }
+    ]
+   },
+   "right": {
+    "title": "The owner role itself",
+    "at": "isnt the",
+    "icon": "users",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Default rights: not applied",
+      "at": "didnt apply",
+      "state": "bad"
+     }
+    ]
+   },
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "and there was",
+   "bg": "blue",
+   "icon": "bell",
+   "lines": [
+    {
+     "text": "No message on Friday",
+     "at": "no message"
+    },
+    {
+     "text": "Her test proved one thing:",
+     "at": "her test"
+    },
+    {
+     "text": "Anna can read Anna’s table",
+     "at": "anna can",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "code",
+   "from": "the cure is",
+   "bg": "light",
+   "title": "Switch to the owner role first",
+   "file": "deploy.sql",
+   "code": [
+    {
+     "text": "SET ROLE rep_owner;",
+     "at": "one line",
+     "state": "ok",
+     "state_at": "switches to"
+    },
+    {
+     "text": "CREATE TABLE mart.job (",
+     "at": "at the start"
+    },
+    {
+     "text": "  job_no int PRIMARY KEY, site text",
+     "at": "of the"
+    },
+    {
+     "text": ");",
+     "at": "deployment"
+    },
+    {
+     "text": "RESET ROLE;",
+     "at": "owner role"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "and a weekly",
+   "bg": "teal",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "A weekly query",
+     "at": "weekly query"
+    },
+    {
+     "text": "finds what readers can’t see",
+     "at": "looks for"
+    },
+    {
+     "text": "It should return no rows",
+     "at": "should return",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "a reader cant",
+   "bg": "purple",
+   "title": "Seat belts and locks",
+   "icon": "shield",
+   "n": 4
+  },
+  {
+   "type": "flow",
+   "from": "but one bad",
+   "bg": "dark",
+   "title": "A reader can still do harm",
+   "nodes": [
+    {
+     "label": "One bad query",
+     "at": "one bad",
+     "icon": "search",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A busy server",
+     "at": "server busy",
+     "icon": "server",
+     "color": "coral",
+     "sub": "for an hour",
+     "sub_at": "for an",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Two settings",
+     "at": "two settings",
+     "icon": "settings",
+     "color": "teal",
+     "sub": "for the dashboard login",
+     "sub_at": "of its own",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "one stops any",
+   "bg": "light",
+   "title": "Two settings for the dashboard",
+   "file": "settings.sql",
+   "code": [
+    {
+     "text": "ALTER ROLE svc_dashboard IN DATABASE report_db",
+     "at": "one stops"
+    },
+    {
+     "text": "  SET statement_timeout = '60s';",
+     "at": "sixty seconds"
+    },
+    {
+     "text": "ALTER ROLE svc_dashboard IN DATABASE report_db",
+     "at": "the other"
+    },
+    {
+     "text": "  SET default_transaction_read_only = on;",
+     "at": "read only"
+    }
+   ],
+   "note": "Longer than your longest good report",
+   "note_at": "longest good"
+  },
+  {
+   "type": "question",
+   "from": "if the login",
+   "bg": "sky",
+   "text": "Read-only is set. Do we still need the rights?",
+   "text_at": "if the login",
+   "kicker": "A fair question"
+  },
+  {
+   "type": "lines",
+   "from": "yes you do",
+   "bg": "coral",
+   "icon": "shield",
+   "lines": [
+    {
+     "text": "Seat belts, not locks",
+     "at": "seat belts"
+    },
+    {
+     "text": "The login can change them",
+     "at": "same login",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "in our test it",
+   "bg": "dark",
+   "title": "We tried it",
+   "nodes": [
+    {
+     "label": "Read-only: switched off",
+     "at": "switched read",
+     "icon": "settings",
+     "color": "yellow",
+     "sub": "with one command",
+     "sub_at": "one command",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "It tried to write",
+     "at": "tried to",
+     "icon": "pencil",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "It still failed",
+     "at": "still failed",
+     "icon": "circle-x",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The rights are the lock",
+     "at": "rights are",
+     "icon": "lock",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "theres another door",
+   "media": "media/pixabay_1587863.jpg",
+   "lines": [
+    {
+     "text": "Another door",
+     "at": "another door"
+    },
+    {
+     "text": "A view: a saved query",
+     "at": "a view is"
+    },
+    {
+     "text": "that behaves like a table",
+     "at": "behaves like",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "by default a",
+   "vs": "not",
+   "left": {
+    "title": "The view’s owner",
+    "at": "by default",
+    "icon": "key",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Reads the tables below",
+      "at": "tables below"
+     },
+     {
+      "text": "These rights count",
+      "at": "views owner",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "The reader",
+    "at": "not with",
+    "icon": "user",
+    "color": "coral",
+    "items": [
+     {
+      "text": "These rights don’t count",
+      "at": "person whos",
+      "state": "bad"
+     }
+    ]
+   }
+  },
+  {
+   "type": "columns",
+   "from": "thats useful a",
+   "cols": [
+    {
+     "title": "It’s useful",
+     "icon": "eye",
+     "color": "teal",
+     "sub": "five safe columns",
+     "sub_at": "five safe"
+    },
+    {
+     "title": "It’s also a risk",
+     "at": "a risk",
+     "icon": "triangle-alert",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "in our test the",
+   "bg": "light",
+   "title": "Two ways into staging",
+   "nodes": [
+    {
+     "label": "The dashboard",
+     "at": "the dashboard",
+     "icon": "chart-column",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0.5
+    },
+    {
+     "label": "Directly: refused",
+     "at": "couldnt read",
+     "icon": "lock",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A view in mart",
+     "at": "a view in",
+     "icon": "eye",
+     "color": "yellow",
+     "id": "n2",
+     "x": 1,
+     "y": 1
+    },
+    {
+     "label": "It showed all of it",
+     "at": "it showed",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "id": "n3",
+     "x": 2,
+     "y": 1
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "since version fifteen",
+   "bg": "dark",
+   "title": "A view with the reader’s rights",
+   "file": "PostgreSQL 15 or later",
+   "code": [
+    {
+     "text": "CREATE VIEW mart.job_view",
+     "at": "create a view"
+    },
+    {
+     "text": "  WITH (security_invoker = true)",
+     "at": "readers rights",
+     "state": "ok",
+     "state_at": "count instead"
+    },
+    {
+     "text": "  AS SELECT job_no, site FROM staging.job;",
+     "at": "in our"
+    }
+   ],
+   "note": "In our test, that view was refused",
+   "note_at": "view was refused"
+  },
+  {
+   "type": "checks",
+   "from": "so review every",
+   "bg": "light",
+   "title": "Review every view",
+   "items": [
+    {
+     "label": "Like a table",
+     "at": "every view",
+     "icon": "table",
+     "keep": true
+    },
+    {
+     "label": "Which columns?",
+     "at": "which columns",
+     "icon": "columns-3",
+     "keep": true
+    },
+    {
+     "label": "For whom?",
+     "at": "to whom",
+     "icon": "users",
+     "keep": true
+    },
+    {
+     "label": "Nobody can answer?",
+     "at": "nobody can",
+     "icon": "message-circle-question-mark",
+     "keep": true
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "most people test",
+   "bg": "blue",
+   "title": "Test what must fail",
+   "icon": "clipboard-check",
+   "n": 5
+  },
+  {
+   "type": "lines",
+   "from": "please test the",
+   "bg": "purple",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "Test the opposite, too",
+     "at": "the opposite"
+    },
+    {
+     "text": "Log in as each service",
+     "at": "log in"
+    },
+    {
+     "text": "Try what it must not do",
+     "at": "must not",
+     "accent": 1
+    },
+    {
+     "text": "About ten minutes",
+     "at": "ten minutes"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "as the dashboard",
+   "bg": "dark",
+   "title": "The dashboard: all four refused",
+   "items": [
+    {
+     "label": "Write a row",
+     "at": "write a",
+     "icon": "pencil",
+     "color": "blue",
+     "state": "bad",
+     "state_at": "all four"
+    },
+    {
+     "label": "Read staging",
+     "at": "read staging",
+     "icon": "database",
+     "color": "purple",
+     "state": "bad",
+     "state_at": "all four"
+    },
+    {
+     "label": "Create a table",
+     "at": "create a",
+     "icon": "plus",
+     "color": "teal",
+     "state": "bad",
+     "state_at": "all four"
+    },
+    {
+     "label": "Drop a table",
+     "at": "drop one",
+     "icon": "trash-2",
+     "color": "yellow",
+     "state": "bad",
+     "state_at": "all four"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "as the nightly",
+   "vs": "and",
+   "left": {
+    "title": "The nightly load",
+    "at": "nightly load",
+    "icon": "database",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Writing works",
+      "at": "must work",
+      "state": "ok"
+     },
+     {
+      "text": "Creating, dropping: refused",
+      "at": "must not",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "An outsider",
+    "at": "an outsider",
+    "icon": "user",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Doesn’t even get in",
+      "at": "get in",
+      "state": "ok"
+     }
+    ]
+   }
+  },
+  {
+   "type": "lines",
+   "from": "a refusal is",
+   "bg": "blue",
+   "icon": "circle-x",
+   "lines": [
+    {
+     "text": "A refusal is good here",
+     "at": "refusal is"
+    },
+    {
+     "text": "You want to see red",
+     "at": "want to",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "one line surprises",
+   "bg": "light",
+   "title": "Who may refresh statistics?",
+   "nodes": [
+    {
+     "label": "The nightly load tries",
+     "at": "tried to",
+     "icon": "refresh-cw",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A warning, no more",
+     "at": "got a",
+     "icon": "triangle-alert",
+     "color": "yellow",
+     "sub": "nothing happened",
+     "sub_at": "nothing happened",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Version 16: the owner",
+     "at": "version sixteen",
+     "icon": "user",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Version 17: can be granted",
+     "at": "version seventeen",
+     "icon": "key",
+     "color": "teal",
+     "sub": "not tested by us",
+     "sub_at": "havent tested",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "versions matter in",
+   "bg": "yellow",
+   "title": "Versions and leaving",
+   "icon": "git-branch",
+   "n": 6
+  },
+  {
+   "type": "compare",
+   "from": "up to version",
+   "vs": "then",
+   "left": {
+    "title": "Up to version 14",
+    "at": "version fourteen",
+    "icon": "users",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Every user creates in “public”",
+      "at": "every user",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "From version 15",
+    "at": "from version",
+    "icon": "lock",
+    "color": "teal",
+    "items": [
+     {
+      "text": "New databases: not allowed",
+      "at": "dont allow",
+      "state": "ok"
+     }
+    ]
+   }
+  },
+  {
+   "type": "question",
+   "from": "so if weve",
+   "bg": "sky",
+   "text": "We’ve upgraded. So we’re safe?",
+   "text_at": "so if",
+   "kicker": "A fair question"
+  },
+  {
+   "type": "flow",
+   "from": "not necessarily a",
+   "bg": "dark",
+   "title": "An upgraded database",
+   "nodes": [
+    {
+     "label": "An upgraded database",
+     "at": "was upgraded",
+     "icon": "database",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "May keep the old rule",
+     "at": "old rule",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Look at it",
+     "at": "look at it",
+     "icon": "eye",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Take the right away",
+     "at": "take the right",
+     "icon": "lock",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "code_tag": "REVOKE CREATE ON SCHEMA public FROM PUBLIC",
+   "code_tag_at": "shows the line"
+  },
+  {
+   "type": "photo",
+   "from": "and check the",
+   "media": "media/pixabay_5933101.jpg",
+   "lines": [
+    {
+     "text": "Check the version first",
+     "at": "check the version"
+    },
+    {
+     "text": "then copy a script",
+     "at": "copy any"
+    },
+    {
+     "text": "including ours",
+     "at": "including ours",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "there are also",
+   "vs": "vs",
+   "left": {
+    "title": "A ready-made role",
+    "at": "ready made",
+    "icon": "package",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Reads every table, every schema",
+      "at": "every table"
+     },
+     {
+      "text": "Fine for a backup check",
+      "at": "backup check",
+      "state": "ok"
+     },
+     {
+      "text": "Fine for an auditor",
+      "at": "an auditor",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "For a dashboard",
+    "at": "too much",
+    "icon": "chart-column",
+    "color": "coral",
+    "items": [
+     {
+      "text": "It opens staging as well",
+      "at": "opens staging",
+      "state": "bad"
+     }
+    ]
+   },
+   "code_tag": "pg_read_all_data",
+   "code_tag_at": "one of them"
+  },
+  {
+   "type": "lines",
+   "from": "and never use",
+   "bg": "coral",
+   "icon": "triangle-alert",
+   "lines": [
+    {
+     "text": "Never use a superuser",
+     "at": "never use"
+    },
+    {
+     "text": "It skips the checks",
+     "at": "skips the"
+    },
+    {
+     "text": "All your work: skipped",
+     "at": "all your",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "one day anna",
+   "bg": "light",
+   "title": "Anna leaves",
+   "nodes": [
+    {
+     "label": "Remove her login",
+     "at": "remove her",
+     "icon": "user",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "She still owns something?",
+     "at": "still owns",
+     "icon": "table",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "PostgreSQL refuses",
+     "at": "postgresql refuses",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "sub": "and names the object",
+     "sub_at": "names the",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Clean it up",
+     "at": "clean up",
+     "icon": "circle-check",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "and if all",
+   "bg": "yellow",
+   "icon": "circle-check",
+   "lines": [
+    {
+     "text": "The owner role owns all?",
+     "at": "belong to"
+    },
+    {
+     "text": "No refusal appears",
+     "at": "never appears",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "if you must",
+   "bg": "dark",
+   "title": "Lock somebody out now",
+   "items": [
+    {
+     "label": "Lock out at once",
+     "at": "lock somebody",
+     "icon": "lock",
+     "color": "purple"
+    },
+    {
+     "label": "Take the login right",
+     "at": "take away",
+     "icon": "key",
+     "color": "navy"
+    },
+    {
+     "label": "Clean up later",
+     "at": "clean up",
+     "icon": "clock",
+     "color": "blue"
+    },
+    {
+     "label": "New connections stop",
+     "at": "stops new",
+     "icon": "circle-check",
+     "color": "teal"
+    },
+    {
+     "label": "An open session stays",
+     "at": "doesnt end",
+     "icon": "triangle-alert",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "an ai assistant",
+   "vs": "vs",
+   "left": {
+    "title": "An AI assistant",
+    "at": "ai assistant",
+    "icon": "cpu",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Writes statements quickly",
+      "at": "quickly",
+      "state": "ok"
+     },
+     {
+      "text": "Doesn’t know who sees what",
+      "at": "doesnt know",
+      "state": "bad"
+     },
+     {
+      "text": "Mixes different versions",
+      "at": "mixes the",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "The owner of the data",
+    "at": "so the owner",
+    "icon": "user",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Decides",
+      "at": "decides",
+      "state": "ok"
+     }
+    ]
+   }
+  },
+  {
+   "type": "lines",
+   "from": "give the assistant",
+   "bg": "purple",
+   "icon": "lightbulb",
+   "lines": [
+    {
+     "text": "Only invented table names",
+     "at": "only invented"
+    },
+    {
+     "text": "Never a password",
+     "at": "never a"
+    },
+    {
+     "text": "Your test has the last word",
+     "at": "ten minute",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "tomorrow morning count",
+   "bg": "teal",
+   "title": "Start tomorrow",
+   "icon": "flag",
+   "n": 7
+  },
+  {
+   "type": "photo",
+   "from": "each login today",
+   "media": "media/pixabay_2306471.jpg",
+   "lines": [
+    {
+     "text": "What uses each login?",
+     "at": "each login"
+    },
+    {
+     "text": "Just make the list",
+     "at": "make the",
+     "accent": 1
+    },
+    {
+     "text": "One name, five places?",
+     "at": "one name"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "dont repair everything",
+   "bg": "light",
+   "title": "One use at a time",
+   "items": [
+    {
+     "label": "Not all at once",
+     "at": "at once",
+     "icon": "clock",
+     "color": "navy"
+    },
+    {
+     "label": "Create the roles",
+     "at": "create the",
+     "icon": "users",
+     "color": "blue"
+    },
+    {
+     "label": "Grant on old tables",
+     "at": "grant them",
+     "icon": "key",
+     "color": "teal"
+    },
+    {
+     "label": "Move one use at a time",
+     "at": "move one",
+     "icon": "arrow-right-left",
+     "color": "yellow"
+    },
+    {
+     "label": "Watch for refusals",
+     "at": "watch for",
+     "icon": "eye",
+     "color": "purple"
+    },
+    {
+     "label": "Close the old login",
+     "at": "when nothing",
+     "icon": "lock",
+     "color": "navy"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "good access rights",
+   "bg": "teal",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "A little boring",
+     "at": "little boring"
+    },
+    {
+     "text": "Every service does its job",
+     "at": "every service"
+    },
+    {
+     "text": "and nothing else",
+     "at": "nothing else"
+    },
+    {
+     "text": "The boring you want",
+     "at": "exactly the",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "the script the",
+   "bg": "dark",
+   "title": "In the article",
+   "items": [
+    {
+     "label": "The script",
+     "at": "the script",
+     "icon": "file-code",
+     "color": "blue"
+    },
+    {
+     "label": "The checks",
+     "at": "the checks",
+     "icon": "list-checks",
+     "color": "teal"
+    },
+    {
+     "label": "The test table",
+     "at": "test table",
+     "icon": "table",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "thanks for watching",
+   "bg": "light",
+   "title": "Good to know",
+   "items": [
+    {
+     "label": "Names and story: invented",
+     "at": "were invented",
+     "icon": "lightbulb"
+    },
+    {
+     "label": "A test database first",
+     "at": "test database",
+     "icon": "database"
+    },
+    {
+     "label": "Try the forbidden actions",
+     "at": "forbidden actions",
+     "icon": "lock"
+    },
+    {
+     "label": "On your own version",
+     "at": "own version",
+     "icon": "search"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "Who May Read What: Roles in a PostgreSQL Reporting Database",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}

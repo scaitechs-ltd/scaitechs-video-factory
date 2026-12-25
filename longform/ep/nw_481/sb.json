@@ -1,0 +1,1939 @@
+{
+ "title": "The Name That Broke the Search: Stop SQL Injection",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "A search that works",
+   "scene": 6
+  },
+  {
+   "title": "SQL injection",
+   "scene": 12
+  },
+  {
+   "title": "Send the value apart",
+   "scene": 19
+  },
+  {
+   "title": "What a parameter can’t do",
+   "scene": 26
+  },
+  {
+   "title": "Small rights",
+   "scene": 41
+  },
+  {
+   "title": "Quiet errors, good logs",
+   "scene": 51
+  },
+  {
+   "title": "Tomorrow morning",
+   "scene": 58
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "media": "media/pixabay_5933101.jpg",
+   "title": "The Name That Broke the Search",
+   "sub": "User text in SQL",
+   "sub_at": "reported a job",
+   "kicker": "Security",
+   "icon": "shield"
+  },
+  {
+   "type": "flow",
+   "from": "into the search",
+   "bg": "light",
+   "illustrative": true,
+   "title": "One search box",
+   "nodes": [
+    {
+     "label": "Ann O’Hara",
+     "icon": "user",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Search box",
+     "at": "box and",
+     "icon": "search",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Syntax error",
+     "at": "syntax error",
+     "icon": "circle-x",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "it looks like",
+   "bg": "yellow",
+   "icon": "bug",
+   "lines": [
+    {
+     "text": "A small bug with an apostrophe?",
+     "at": "a small bug"
+    },
+    {
+     "text": "Probably an open door",
+     "at": "open door",
+     "accent": 1
+    },
+    {
+     "text": "General information",
+     "at": "general information"
+    },
+    {
+     "text": "Not a security review",
+     "at": "security review"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "the sources are",
+   "bg": "dark",
+   "title": "What you will see",
+   "items": [
+    {
+     "label": "Sources in the article",
+     "at": "the article",
+     "icon": "file-text",
+     "color": "navy"
+    },
+    {
+     "label": "A query fails in two ways",
+     "at": "one small query",
+     "icon": "bug",
+     "color": "coral"
+    },
+    {
+     "label": "One change repairs both",
+     "at": "one change",
+     "icon": "wrench",
+     "color": "teal"
+    },
+    {
+     "label": "What it can’t do",
+     "at": "cant do",
+     "icon": "octagon-alert",
+     "color": "yellow"
+    },
+    {
+     "label": "Small database rights",
+     "at": "small database rights",
+     "icon": "lock",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "all names and",
+   "bg": "purple",
+   "icon": "users",
+   "lines": [
+    {
+     "text": "All names and jobs"
+    },
+    {
+     "text": "are invented",
+     "at": "are invented",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "our invented help",
+   "bg": "blue",
+   "title": "A search that works",
+   "icon": "search",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "you choose a",
+   "bg": "light",
+   "illustrative": true,
+   "title": "A small page",
+   "nodes": [
+    {
+     "label": "Choose a site",
+     "at": "choose a site",
+     "icon": "map-pin",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Type a name",
+     "at": "type the name",
+     "icon": "user",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "See the list",
+     "at": "see the list",
+     "icon": "list-checks",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "code_tag": "in every demonstration, it works",
+   "code_tag_at": "in every demonstration"
+  },
+  {
+   "type": "code",
+   "from": "behind the page",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "One long text",
+   "file": "search.py",
+   "code": [
+    {
+     "text": "sql = (\"SELECT wo_id, site, reporter \""
+    },
+    {
+     "text": "       \"FROM work_order \"",
+     "at": "takes the command"
+    },
+    {
+     "text": "       \"WHERE site = '\" + site",
+     "at": "adds the site"
+    },
+    {
+     "text": "       + \"' AND reporter = '\" + name + \"'\")",
+     "at": "adds the name"
+    },
+    {
+     "text": "conn.execute(sql)",
+     "at": "sends the whole"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "we gave it",
+   "bg": "light",
+   "illustrative": true,
+   "title": "Who has jobs?",
+   "items": [
+    {
+     "label": "This site",
+     "value": 3,
+     "color": "blue",
+     "unit": " jobs",
+     "at": "three jobs"
+    },
+    {
+     "label": "A second site",
+     "value": 2,
+     "color": "yellow",
+     "unit": " jobs",
+     "at": "two more"
+    }
+   ],
+   "max": 3.3600000000000003,
+   "code_tag": "we gave it three names",
+   "code_tag_at": "we gave it"
+  },
+  {
+   "type": "matrix",
+   "from": "the first name",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "Three names typed",
+   "cols": [
+    "Result"
+   ],
+   "rows": [
+    {
+     "label": "Ben Cole",
+     "at": "one job",
+     "cells": [
+      "one job, correct"
+     ]
+    },
+    {
+     "label": "Ann O’Hara",
+     "at": "ohara",
+     "cells": [
+      "syntax error"
+     ]
+    },
+    {
+     "label": "A text with quotes",
+     "at": "short piece of",
+     "cells": [
+      "all five jobs"
+     ]
+    }
+   ],
+   "code_tag": "the third wasn’t a name",
+   "code_tag_at": "name at all"
+  },
+  {
+   "type": "lines",
+   "from": "the page returned",
+   "bg": "coral",
+   "illustrative": true,
+   "icon": "eye",
+   "lines": [
+    {
+     "text": "All five jobs",
+     "at": "all five jobs"
+    },
+    {
+     "text": "from both sites",
+     "at": "both sites",
+     "accent": 1
+    },
+    {
+     "text": "What happened?",
+     "at": "what happened"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "the quote inside",
+   "bg": "purple",
+   "title": "SQL injection",
+   "icon": "bug",
+   "n": 2
+  },
+  {
+   "type": "code",
+   "from": "everything after it",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "The quote ends the value",
+   "file": "What the database gets",
+   "code": [
+    {
+     "text": "SELECT wo_id, site, reporter"
+    },
+    {
+     "text": "FROM   work_order",
+     "at": "of the command"
+    },
+    {
+     "text": "WHERE  site = 'S01'",
+     "at": "the site filter"
+    },
+    {
+     "text": "AND    reporter = 'x' OR '1'='1'",
+     "at": "the new condition",
+     "state": "bad"
+    }
+   ],
+   "note": "True for every row",
+   "note_at": "true for every"
+  },
+  {
+   "type": "photo",
+   "from": "this is called",
+   "media": "media/pixabay_1591018.jpg",
+   "lines": [
+    {
+     "text": "SQL injection",
+     "at": "sql injection"
+    },
+    {
+     "text": "The database reads one command",
+     "at": "reads one command",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "it cant see",
+   "vs": "or",
+   "left": {
+    "title": "The program?",
+    "icon": "code",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Which part is ours?",
+      "at": "the program"
+     }
+    ]
+   },
+   "right": {
+    "title": "A stranger?",
+    "icon": "user",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Which part is theirs?",
+      "at": "a stranger"
+     },
+     {
+      "text": "The database can’t see it",
+      "at": "a stranger",
+      "state": "bad"
+     }
+    ],
+    "at": "which part came from a"
+   }
+  },
+  {
+   "type": "flow",
+   "from": "so an honest",
+   "bg": "light",
+   "title": "The same door",
+   "nodes": [
+    {
+     "label": "An honest name",
+     "at": "honest name",
+     "icon": "user",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": -0.5
+    },
+    {
+     "label": "A hostile text",
+     "at": "hostile text",
+     "icon": "bug",
+     "color": "coral",
+     "id": "n1",
+     "x": 0,
+     "y": 0.5
+    },
+    {
+     "label": "The same door",
+     "at": "same door",
+     "icon": "key",
+     "color": "yellow",
+     "id": "n2",
+     "x": 1,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "if an apostrophe",
+   "bg": "coral",
+   "icon": "triangle-alert",
+   "lines": [
+    {
+     "text": "Can an apostrophe break it?",
+     "at": "break a page"
+    },
+    {
+     "text": "Treat the page as open",
+     "at": "as open",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "and notice how",
+   "vs": "vs",
+   "left": {
+    "title": "The apostrophe",
+    "icon": "bell",
+    "color": "yellow",
+    "items": [
+     {
+      "text": "Gives an error",
+      "at": "gave an error"
+     },
+     {
+      "text": "Somebody may report it",
+      "at": "report it",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "The hostile text",
+    "icon": "eye",
+    "color": "coral",
+    "items": [
+     {
+      "text": "No error at all",
+      "at": "no error",
+      "state": "bad"
+     },
+     {
+      "text": "A neat list, too many rows",
+      "at": "neat list",
+      "state": "bad"
+     }
+    ],
+    "at": "the hostile text"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "the repair is",
+   "bg": "teal",
+   "title": "Send the value apart",
+   "icon": "wrench",
+   "n": 3
+  },
+  {
+   "type": "flow",
+   "from": "send two things",
+   "bg": "dark",
+   "title": "Two things, not one text",
+   "nodes": [
+    {
+     "label": "The command",
+     "at": "the command",
+     "icon": "terminal",
+     "color": "blue",
+     "sub": "with an empty place",
+     "sub_at": "empty place",
+     "id": "n0",
+     "x": 0,
+     "y": -0.5
+    },
+    {
+     "label": "The value",
+     "at": "the value",
+     "icon": "user",
+     "color": "yellow",
+     "sub": "separately",
+     "id": "n1",
+     "x": 0,
+     "y": 0.5
+    },
+    {
+     "label": "Database",
+     "at": "for that place",
+     "icon": "database",
+     "color": "teal",
+     "id": "n2",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A parameter",
+     "at": "a parameter",
+     "icon": "circle-check",
+     "color": "purple",
+     "id": "n3",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "the same three",
+   "bg": "light",
+   "illustrative": true,
+   "title": "The same three names",
+   "cols": [
+    "Result now"
+   ],
+   "rows": [
+    {
+     "label": "Ben Cole",
+     "at": "one job",
+     "cells": [
+      "one job"
+     ]
+    },
+    {
+     "label": "Ann O’Hara",
+     "at": "one job for",
+     "cells": [
+      "one job"
+     ]
+    },
+    {
+     "label": "The hostile text",
+     "at": "nothing at all",
+     "cells": [
+      "no job"
+     ]
+    }
+   ],
+   "code_tag": "nobody has that strange name",
+   "code_tag_at": "strange name"
+  },
+  {
+   "type": "code",
+   "from": "the sign for",
+   "bg": "dark",
+   "title": "The sign depends on the tool",
+   "file": "The empty place",
+   "code": [
+    {
+     "text": "WHERE reporter = ?       -- SQLite"
+    },
+    {
+     "text": "WHERE reporter = %s      -- PostgreSQL, psycopg",
+     "at": "on the tool"
+    },
+    {
+     "text": "WHERE reporter = @name   -- SQL SERVER",
+     "at": "the idea"
+    },
+    {
+     "text": "WHERE reporter = :name   -- ORACLE",
+     "at": "the same"
+    }
+   ],
+   "note": "No quotes, and no text tools of your own",
+   "note_at": "dont put quotes"
+  },
+  {
+   "type": "compare",
+   "from": "be careful in",
+   "vs": "vs",
+   "left": {
+    "title": "Looks like a parameter",
+    "icon": "code",
+    "color": "coral",
+    "items": [
+     {
+      "text": "f\"... = {name}\"",
+      "at": "ways of formatting",
+      "state": "bad"
+     },
+     {
+      "text": "\"... = %s\" % name",
+      "at": "almost like",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "What happens",
+    "icon": "triangle-alert",
+    "color": "navy",
+    "items": [
+     {
+      "text": "A new text, too early",
+      "at": "new text",
+      "state": "bad"
+     },
+     {
+      "text": "No protection",
+      "at": "no protection",
+      "state": "bad"
+     }
+    ],
+    "at": "but they build"
+   }
+  },
+  {
+   "type": "lines",
+   "from": "we already replace",
+   "bg": "teal",
+   "icon": "shuffle",
+   "lines": [
+    {
+     "text": "Replace every quote"
+    },
+    {
+     "text": "with two quotes",
+     "at": "two quotes"
+    },
+    {
+     "text": "Isn’t that good enough?",
+     "at": "isnt that",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "it can work",
+   "bg": "light",
+   "title": "One case, one database",
+   "items": [
+    {
+     "label": "Works for one case",
+     "at": "for one case",
+     "icon": "check"
+    },
+    {
+     "label": "Nobody may ever forget it",
+     "at": "nobody ever",
+     "icon": "hourglass",
+     "state": "bad"
+    },
+    {
+     "label": "In place of parameters",
+     "at": "in place of",
+     "icon": "circle-x",
+     "state": "bad"
+    },
+    {
+     "label": "OWASP discourages it",
+     "at": "security community",
+     "icon": "shield",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "a parameter has",
+   "bg": "purple",
+   "title": "What a parameter can’t do",
+   "icon": "octagon-alert",
+   "n": 4
+  },
+  {
+   "type": "lines",
+   "from": "it doesnt decide",
+   "bg": "blue",
+   "icon": "eye",
+   "lines": [
+    {
+     "text": "Who may see what?",
+     "at": "who may"
+    },
+    {
+     "text": "A parameter doesn’t decide",
+     "at": "see what",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "if the site",
+   "bg": "dark",
+   "title": "A perfectly safe query",
+   "nodes": [
+    {
+     "label": "The user asks",
+     "at": "a user can",
+     "icon": "user",
+     "color": "blue",
+     "sub": "for another site",
+     "sub_at": "another site",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A safe query",
+     "at": "safe query",
+     "icon": "shield",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The program checks",
+     "at": "must check",
+     "icon": "server",
+     "color": "teal",
+     "sub": "on the server",
+     "sub_at": "on the server",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "May this user see it?",
+     "at": "may see",
+     "icon": "eye",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "a parameter stands",
+   "bg": "light",
+   "title": "A value, and nothing else",
+   "items": [
+    {
+     "label": "A value",
+     "at": "for a value",
+     "icon": "check",
+     "color": "teal"
+    },
+    {
+     "label": "A column name",
+     "at": "a column",
+     "icon": "columns-3",
+     "color": "coral",
+     "state": "bad",
+     "state_at": "or for"
+    },
+    {
+     "label": "“Descending”",
+     "at": "descending",
+     "icon": "arrow-down",
+     "color": "coral",
+     "state": "bad",
+     "state_at": "people discover"
+    },
+    {
+     "label": "The sort button",
+     "at": "sort button",
+     "icon": "shuffle",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "we tried it",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "We tried it",
+   "file": "sort.py",
+   "code": [
+    {
+     "text": "ORDER BY ?      -- value: 'description'",
+     "at": "the column name"
+    },
+    {
+     "text": "-- no error",
+     "at": "was no error",
+     "state": "ok"
+    },
+    {
+     "text": "-- not sorted",
+     "at": "wasnt sorted",
+     "state": "bad"
+    }
+   ],
+   "note": "Every row sorted by the same fixed text",
+   "note_at": "same fixed text"
+  },
+  {
+   "type": "flow",
+   "from": "the safe way",
+   "bg": "light",
+   "title": "A short list of answers",
+   "nodes": [
+    {
+     "label": "The user’s choice",
+     "at": "the users choice",
+     "icon": "user",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "On the list?",
+     "at": "from that list",
+     "icon": "list-checks",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "No: refused",
+     "at": "refuses",
+     "icon": "circle-x",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": -0.5
+    },
+    {
+     "label": "Yes: our own word",
+     "at": "users own",
+     "icon": "circle-check",
+     "color": "teal",
+     "sub": "in the SQL",
+     "sub_at": "the sql",
+     "id": "n3",
+     "x": 2,
+     "y": 0.5
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n3"
+    }
+   ],
+   "code_tag": "allowed answers in the program",
+   "code_tag_at": "allowed answers"
+  },
+  {
+   "type": "lines",
+   "from": "the next one",
+   "bg": "sky",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "Not an attack",
+     "at": "an attack"
+    },
+    {
+     "text": "only a surprise",
+     "at": "only a surprise"
+    },
+    {
+     "text": "Wildcards: % and _",
+     "at": "the underscore",
+     "accent": 1
+    },
+    {
+     "text": "even inside a parameter",
+     "at": "even inside"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "the per cent sign means",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "A search for “100%”",
+   "items": [
+    {
+     "label": "% means “any text here”",
+     "at": "any text",
+     "icon": "book-open",
+     "color": "navy"
+    },
+    {
+     "label": "Somebody typed “100%”",
+     "at": "a hundred per cent",
+     "icon": "search",
+     "color": "blue"
+    },
+    {
+     "label": "“100% of lamps out”",
+     "at": "lamps out",
+     "icon": "check",
+     "color": "teal",
+     "sub": "expected",
+     "sub_at": "as expected"
+    },
+    {
+     "label": "“100 lamps ordered”",
+     "at": "lamps ordered",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "sub": "found as well"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "so mark those",
+   "bg": "blue",
+   "illustrative": true,
+   "title": "Mark the special signs",
+   "file": "search.py",
+   "code": [
+    {
+     "text": "WHERE description LIKE"
+    },
+    {
+     "text": "  '%' || ? || '%'",
+     "at": "special signs"
+    },
+    {
+     "text": "  ESCAPE '\\'",
+     "at": "which mark"
+    }
+   ],
+   "note": "Now only the first job came back",
+   "note_at": "only the first"
+  },
+  {
+   "type": "question",
+   "from": "many teams say",
+   "bg": "sky",
+   "kicker": "Many teams say",
+   "text": "“We use stored procedures, so we’re safe.”",
+   "text_at": "we use stored",
+   "code_tag": "not an answer by itself",
+   "code_tag_at": "that isnt"
+  },
+  {
+   "type": "flow",
+   "from": "a procedure that",
+   "bg": "light",
+   "title": "The same hole",
+   "nodes": [
+    {
+     "label": "Text comes in",
+     "at": "a procedure",
+     "icon": "file-text",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Builds SQL",
+     "at": "builds sql",
+     "icon": "code",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Runs it",
+     "at": "runs it",
+     "icon": "play",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The same hole",
+     "at": "same hole",
+     "icon": "bug",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "sql server oracle",
+   "bg": "dark",
+   "title": "Values passed separately",
+   "cols": [
+    "Inside a procedure"
+   ],
+   "rows": [
+    {
+     "label": "SQL SERVER",
+     "at": "sql server",
+     "cells": [
+      "sp_executesql"
+     ]
+    },
+    {
+     "label": "ORACLE",
+     "at": "oracle and",
+     "cells": [
+      "USING"
+     ]
+    },
+    {
+     "label": "PostgreSQL",
+     "at": "postgresql",
+     "cells": [
+      "USING"
+     ]
+    }
+   ],
+   "code_tag": "inside a procedure too",
+   "code_tag_at": "inside a"
+  },
+  {
+   "type": "photo",
+   "from": "look for the",
+   "media": "media/pixabay_704252.jpg",
+   "lines": [
+    {
+     "text": "Look for joined text",
+     "at": "joined text"
+    },
+    {
+     "text": "run as a command",
+     "at": "a command",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "one detail about",
+   "bg": "purple",
+   "title": "Names in PostgreSQL",
+   "file": "A procedure in PostgreSQL",
+   "code": [
+    {
+     "text": "EXECUTE format("
+    },
+    {
+     "text": "  'SELECT count(*) FROM %I',",
+     "at": "formatting sign"
+    },
+    {
+     "text": "  table_name);",
+     "at": "a column"
+    },
+    {
+     "text": "-- the name: from your fixed list",
+     "at": "the name itself"
+    }
+   ],
+   "note": "It only puts the quotes right",
+   "note_at": "only puts"
+  },
+  {
+   "type": "flow",
+   "from": "then look at",
+   "bg": "light",
+   "illustrative": true,
+   "title": "Old text is still user text",
+   "nodes": [
+    {
+     "label": "A stored description",
+     "at": "from the database",
+     "icon": "database",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Typed last year",
+     "at": "last year",
+     "icon": "pencil",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Read tonight",
+     "at": "tonight",
+     "icon": "clock",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "A new statement",
+     "at": "new statement",
+     "icon": "code",
+     "color": "yellow",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "code_tag": "still user text, it has only waited",
+   "code_tag_at": "still user"
+  },
+  {
+   "type": "chapter",
+   "from": "parameters close the",
+   "bg": "blue",
+   "title": "Small rights",
+   "icon": "lock",
+   "n": 5
+  },
+  {
+   "type": "photo",
+   "from": "rights decide what",
+   "media": "media/pixabay_428549.jpg",
+   "lines": [
+    {
+     "text": "Rights limit the damage",
+     "at": "rights decide"
+    },
+    {
+     "text": "if another door was forgotten",
+     "at": "was forgotten",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "many programs connect",
+   "bg": "dark",
+   "title": "The owner of the tables",
+   "nodes": [
+    {
+     "label": "Programs connect",
+     "at": "programs connect",
+     "icon": "plug",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "As the owner",
+     "at": "the owner",
+     "icon": "user-cog",
+     "color": "yellow",
+     "sub": "easy on the first day",
+     "sub_at": "on the first",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "One mistake",
+     "at": "one mistake",
+     "icon": "bug",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Read or drop everything",
+     "at": "drop everything",
+     "icon": "trash-2",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "so we made",
+   "vs": "and",
+   "left": {
+    "title": "Account one",
+    "icon": "user",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Reads one view",
+      "at": "only read",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Account two",
+    "icon": "user-cog",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Reads that view too",
+      "at": "that view",
+      "state": "ok"
+     },
+     {
+      "text": "Changes one column",
+      "at": "one column",
+      "state": "ok"
+     }
+    ],
+    "at": "the second can"
+   },
+   "code_tag": "two accounts in PostgreSQL",
+   "code_tag_at": "two accounts"
+  },
+  {
+   "type": "matrix",
+   "from": "then we tried",
+   "bg": "light",
+   "title": "Six actions with each",
+   "cols": [
+    "Account one",
+    "Account two"
+   ],
+   "rows": [
+    {
+     "label": "Read the view",
+     "at": "both could",
+     "cells": [
+      "yes",
+      "yes"
+     ]
+    },
+    {
+     "label": "Read phone numbers",
+     "at": "phone numbers",
+     "cells": [
+      "no",
+      "no"
+     ]
+    },
+    {
+     "label": "Change the site",
+     "at": "another site",
+     "cells": [
+      "no",
+      "no"
+     ]
+    },
+    {
+     "label": "Delete or drop",
+     "at": "delete the",
+     "cells": [
+      "no",
+      "no"
+     ]
+    },
+    {
+     "label": "Set a status",
+     "at": "set a",
+     "cells": [
+      "no",
+      "yes"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "every refusal is",
+   "bg": "teal",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "Every refusal"
+    },
+    {
+     "text": "is damage that can’t happen",
+     "at": "cant happen",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "so write down",
+   "vs": "and",
+   "left": {
+    "title": "Really needs to read",
+    "icon": "eye",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Write it down",
+      "at": "needs to read",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Really needs to change",
+    "icon": "pencil",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Give it that",
+      "at": "give it",
+      "state": "ok"
+     },
+     {
+      "text": "Nothing more",
+      "at": "nothing more",
+      "state": "ok"
+     }
+    ],
+    "at": "and what it"
+   },
+   "code_tag": "a search page doesn’t need to own the tables",
+   "code_tag_at": "a search page"
+  },
+  {
+   "type": "flow",
+   "from": "heres an invented",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "What the test found",
+   "nodes": [
+    {
+     "label": "An old search page",
+     "at": "forgotten search",
+     "icon": "search",
+     "color": "blue",
+     "sub": "it still glued text",
+     "sub_at": "still glued",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "On nobody’s list",
+     "at": "anybodys list",
+     "icon": "clipboard-list",
+     "color": "navy",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A hostile text",
+     "at": "hostile text",
+     "icon": "bug",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Jobs of other sites",
+     "at": "open jobs",
+     "icon": "eye",
+     "color": "yellow",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "but its account",
+   "bg": "light",
+   "illustrative": true,
+   "title": "What the account allowed",
+   "items": [
+    {
+     "label": "One view, nothing else",
+     "at": "one view",
+     "icon": "eye",
+     "color": "blue"
+    },
+    {
+     "label": "No phone number read",
+     "at": "no phone",
+     "icon": "phone",
+     "color": "teal"
+    },
+    {
+     "label": "No row changed",
+     "at": "no row",
+     "icon": "table",
+     "color": "purple"
+    },
+    {
+     "label": "Repaired the same week",
+     "at": "same week",
+     "icon": "wrench",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "small rights dont",
+   "vs": "but",
+   "left": {
+    "title": "Small rights",
+    "icon": "lock",
+    "color": "blue",
+    "items": [
+     {
+      "text": "They don’t repair the hole",
+      "at": "the hole",
+      "state": "bad"
+     },
+     {
+      "text": "They make it smaller",
+      "at": "it smaller",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "A view of all sites",
+    "icon": "eye",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Still shows all sites",
+      "at": "still shows",
+      "state": "bad"
+     },
+     {
+      "text": "Filter by site as well",
+      "at": "so filter",
+      "state": "ok"
+     },
+     {
+      "text": "Rules for each row",
+      "at": "rules for",
+      "state": "ok"
+     }
+    ],
+    "at": "a view"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "remember the error",
+   "bg": "purple",
+   "title": "Quiet errors, good logs",
+   "icon": "bell",
+   "n": 6
+  },
+  {
+   "type": "lines",
+   "from": "its useful for",
+   "bg": "coral",
+   "icon": "triangle-alert",
+   "lines": [
+    {
+     "text": "Useful for you",
+     "at": "useful for"
+    },
+    {
+     "text": "and for an attacker",
+     "at": "an attacker",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "write the full",
+   "bg": "dark",
+   "title": "One number, two messages",
+   "nodes": [
+    {
+     "label": "The full error",
+     "at": "full error",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Your own log",
+     "at": "own log",
+     "icon": "file-text",
+     "color": "blue",
+     "sub": "with a number",
+     "sub_at": "a number",
+     "id": "n1",
+     "x": 1,
+     "y": -0.5
+    },
+    {
+     "label": "A short sentence",
+     "at": "short sentence",
+     "icon": "message-circle",
+     "color": "teal",
+     "sub": "for the user, same number",
+     "sub_at": "same number",
+     "id": "n2",
+     "x": 1,
+     "y": 0.5
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "when they call",
+   "media": "media/pixabay_1074238.jpg",
+   "lines": [
+    {
+     "text": "They call you",
+     "at": "call you"
+    },
+    {
+     "text": "The number leads to the story",
+     "at": "the number leads",
+     "accent": 1
+    },
+    {
+     "text": "A stranger learns nothing",
+     "at": "learns nothing"
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "so there are",
+   "bg": "light",
+   "title": "Four layers, none enough alone",
+   "items": [
+    {
+     "label": "Parameters",
+     "at": "parameters",
+     "icon": "shield",
+     "color": "blue"
+    },
+    {
+     "label": "Allowed words",
+     "at": "list of allowed",
+     "icon": "list-checks",
+     "color": "teal"
+    },
+    {
+     "label": "Small rights",
+     "at": "small rights",
+     "icon": "lock",
+     "color": "purple"
+    },
+    {
+     "label": "Quiet errors, good logs",
+     "at": "quiet errors",
+     "icon": "bell",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "and if every",
+   "bg": "sky",
+   "kicker": "One last question",
+   "text": "Every page accepts O’Hara. Are we safe?",
+   "text_at": "accepts ohara"
+  },
+  {
+   "type": "checks",
+   "from": "no that test",
+   "bg": "dark",
+   "title": "No",
+   "items": [
+    {
+     "label": "Finds the obvious cases only",
+     "at": "obvious cases",
+     "icon": "search"
+    },
+    {
+     "label": "Passing isn’t proof",
+     "at": "not proved",
+     "icon": "circle-x",
+     "state": "bad"
+    },
+    {
+     "label": "A harmless first test",
+     "at": "harmless first",
+     "icon": "user"
+    },
+    {
+     "label": "Keep it in your test data",
+     "at": "permanent test",
+     "icon": "database"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "tomorrow morning take",
+   "bg": "teal",
+   "title": "Tomorrow morning",
+   "icon": "flag",
+   "n": 7
+  },
+  {
+   "type": "lines",
+   "from": "application that youre",
+   "bg": "blue",
+   "icon": "files",
+   "lines": [
+    {
+     "text": "One application",
+     "at": "application that"
+    },
+    {
+     "text": "you’re allowed to test",
+     "at": "allowed to test"
+    },
+    {
+     "text": "A copy, not production",
+     "at": "use a copy",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "type the name",
+   "bg": "light",
+   "title": "A short search",
+   "items": [
+    {
+     "label": "Type O’Hara in each box",
+     "at": "each text box",
+     "icon": "pencil",
+     "color": "blue"
+    },
+    {
+     "label": "Note who complains",
+     "at": "every page",
+     "icon": "triangle-alert",
+     "color": "coral"
+    },
+    {
+     "label": "Find joined SQL",
+     "at": "joined with",
+     "icon": "code",
+     "color": "yellow"
+    },
+    {
+     "label": "List it, with an owner",
+     "at": "an owner",
+     "icon": "user",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "if theres time",
+   "media": "media/pixabay_271786.jpg",
+   "lines": [
+    {
+     "text": "Which accounts do programs use?",
+     "at": "which accounts"
+    },
+    {
+     "text": "What may they do?",
+     "at": "may do"
+    },
+    {
+     "text": "They shouldn’t share one",
+     "at": "all share",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "a name should",
+   "bg": "yellow",
+   "icon": "user",
+   "lines": [
+    {
+     "text": "A name should stay a name",
+     "at": "stay a name"
+    },
+    {
+     "text": "all the way to the database",
+     "at": "all the way",
+     "accent": 1
+    },
+    {
+     "text": "That’s the whole idea",
+     "at": "the whole idea"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "the article on",
+   "bg": "dark",
+   "title": "What was tested",
+   "items": [
+    {
+     "label": "Examples and a checklist",
+     "at": "the examples",
+     "icon": "file-text"
+    },
+    {
+     "label": "Python: with SQLite",
+     "at": "with sqlite",
+     "icon": "code"
+    },
+    {
+     "label": "Rights: on PostgreSQL",
+     "at": "the rights",
+     "icon": "lock"
+    },
+    {
+     "label": "SQL SERVER, ORACLE: not run",
+     "at": "sql server",
+     "icon": "circle-x",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "thank you for",
+   "bg": "light",
+   "title": "Good to know",
+   "items": [
+    {
+     "label": "All invented",
+     "at": "were invented",
+     "icon": "users",
+     "color": "blue",
+     "sub": "names, jobs and pages"
+    },
+    {
+     "label": "Your own release",
+     "at": "own release",
+     "icon": "package",
+     "color": "yellow"
+    },
+    {
+     "label": "Only with permission",
+     "at": "have permission",
+     "icon": "key",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "The Name That Broke the Search: Stop SQL Injection",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}

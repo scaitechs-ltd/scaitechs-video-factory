@@ -1,0 +1,2000 @@
+{
+ "title": "Two People, One Record: Lost Updates and Deadlocks",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "How an update gets lost",
+   "scene": 6
+  },
+  {
+   "title": "Send the change",
+   "scene": 14
+  },
+  {
+   "title": "Version or lock",
+   "scene": 21
+  },
+  {
+   "title": "Waiting is normal",
+   "scene": 33
+  },
+  {
+   "title": "A circle of waiting",
+   "scene": 42
+  },
+  {
+   "title": "Try again, completely",
+   "scene": 52
+  },
+  {
+   "title": "Tomorrow: two windows",
+   "scene": 59
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "illustrative": true,
+   "title": "Two People, One Record",
+   "sub": "A store has ten seals",
+   "sub_at": "store has ten",
+   "kicker": "Databases",
+   "icon": "database",
+   "media": "media/pixabay_4480804.jpg"
+  },
+  {
+   "type": "flow",
+   "from": "anna issues four and",
+   "illustrative": true,
+   "title": "The same second",
+   "nodes": [
+    {
+     "label": "Anna issues 4",
+     "at": "anna issues four",
+     "icon": "user",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Ben issues 3",
+     "at": "ben issues three",
+     "icon": "user",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The system: 7 left",
+     "at": "system says that",
+     "icon": "monitor",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The shelf: 3 left",
+     "at": "shelf holds three",
+     "icon": "boxes",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "both screens said saved",
+   "illustrative": true,
+   "bg": "coral",
+   "icon": "monitor",
+   "lines": [
+    {
+     "text": "Both screens said “saved”",
+     "at": "both screens said"
+    },
+    {
+     "text": "Nobody saw an error",
+     "at": "nobody saw an",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "this is general information",
+   "title": "Before we start",
+   "items": [
+    {
+     "label": "General information",
+     "at": "general information not",
+     "icon": "book-open"
+    },
+    {
+     "label": "Sources in the article",
+     "at": "sources are in",
+     "icon": "file-text"
+    },
+    {
+     "label": "People and store: invented",
+     "at": "anna ben and",
+     "icon": "users"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "youll learn how that",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "The lost update",
+     "at": "update got lost",
+     "icon": "search",
+     "color": "teal"
+    },
+    {
+     "label": "Three ways to prevent it",
+     "at": "three ways to",
+     "icon": "shield-check",
+     "color": "yellow"
+    },
+    {
+     "label": "Normal waiting",
+     "at": "one is normal",
+     "icon": "hourglass",
+     "color": "purple"
+    },
+    {
+     "label": "Waiting in a circle",
+     "at": "other is a circle",
+     "icon": "repeat",
+     "color": "navy"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "each screen works in",
+   "title": "How an update gets lost",
+   "icon": "search",
+   "bg": "blue",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "it reads the stock",
+   "title": "What each screen does",
+   "nodes": [
+    {
+     "label": "Reads the stock",
+     "at": "reads the stock",
+     "icon": "eye",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Takes the issue away",
+     "at": "takes the issue",
+     "icon": "arrow-down",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Saves the result",
+     "at": "saves the result",
+     "icon": "download",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "follow the order annas",
+   "illustrative": true,
+   "title": "Follow the order",
+   "items": [
+    {
+     "label": "Anna reads 10",
+     "at": "annas screen reads",
+     "icon": "eye",
+     "color": "teal"
+    },
+    {
+     "label": "Ben reads 10",
+     "at": "bens screen reads",
+     "icon": "eye",
+     "color": "yellow"
+    },
+    {
+     "label": "Anna saves 10 − 4 = 6",
+     "at": "which is six",
+     "icon": "download",
+     "color": "purple"
+    },
+    {
+     "label": "Ben saves 10 − 3 = 7",
+     "at": "which is seven",
+     "icon": "download",
+     "color": "navy"
+    },
+    {
+     "label": "Her 6 is gone",
+     "at": "seven overwrites her",
+     "icon": "triangle-alert",
+     "color": "coral"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "four seals have left",
+   "illustrative": true,
+   "media": "media/pixabay_3129730.jpg",
+   "lines": [
+    {
+     "text": "Four seals have gone",
+     "at": "four seals have"
+    },
+    {
+     "text": "The system doesn’t know",
+     "at": "system knows nothing"
+    },
+    {
+     "text": "A lost update",
+     "at": "lost update",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "surely a transaction prevents",
+   "text": "Isn’t that what transactions are for?",
+   "text_at": "isnt that what",
+   "kicker": "Surely a transaction prevents that",
+   "bg": "sky"
+  },
+  {
+   "type": "flow",
+   "from": "not on its own",
+   "title": "We replayed the steps",
+   "nodes": [
+    {
+     "label": "Not on its own",
+     "at": "not on its",
+     "icon": "circle-x",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Proper transactions",
+     "at": "with proper transactions",
+     "icon": "database",
+     "sub": "PostgreSQL, default setting",
+     "sub_at": "default setting",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "4 seals still lost",
+     "at": "four seals were",
+     "icon": "triangle-alert",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The database obeyed",
+     "at": "did what each",
+     "icon": "server",
+     "sub": "it did what programs asked",
+     "sub_at": "program asked",
+     "color": "navy",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "the mistake came earlier",
+   "illustrative": true,
+   "bg": "coral",
+   "icon": "clock",
+   "lines": [
+    {
+     "text": "The mistake came earlier",
+     "at": "mistake came earlier"
+    },
+    {
+     "text": "Ben used an old number",
+     "at": "with an old",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "and think about when",
+   "illustrative": true,
+   "title": "When will somebody notice?",
+   "items": [
+    {
+     "label": "Not that day",
+     "at": "not that day",
+     "icon": "calendar",
+     "color": "blue"
+    },
+    {
+     "label": "At the next count",
+     "at": "at the next",
+     "icon": "clipboard-list",
+     "color": "teal"
+    },
+    {
+     "label": "Shelf 3, screen 7",
+     "at": "shelf with three",
+     "icon": "boxes",
+     "color": "yellow"
+    },
+    {
+     "label": "Nobody remembers",
+     "at": "nobody remembers the",
+     "icon": "message-circle-question-mark",
+     "color": "purple"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "so dont send the",
+   "title": "Send the change",
+   "icon": "arrow-right",
+   "bg": "teal",
+   "n": 2
+  },
+  {
+   "type": "code",
+   "from": "send the change instead",
+   "illustrative": true,
+   "title": "Not the result, the change",
+   "file": "stock update",
+   "code": [
+    {
+     "text": "SET qty = 7",
+     "at": "set the stock to",
+     "state": "bad"
+    },
+    {
+     "text": "SET qty = qty - 3",
+     "at": "take three away",
+     "state": "ok"
+    },
+    {
+     "text": "AND qty >= 3",
+     "at": "at least three",
+     "state": "ok"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "now bens update waits",
+   "illustrative": true,
+   "title": "Both changes count",
+   "nodes": [
+    {
+     "label": "Ben waits",
+     "at": "bens update waits",
+     "icon": "hourglass",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Anna finishes",
+     "at": "until annas is",
+     "icon": "circle-check",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Ben uses the new value",
+     "at": "uses the new",
+     "icon": "refresh-cw",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "in our test the",
+   "illustrative": true,
+   "bg": "blue",
+   "icon": "boxes",
+   "lines": [
+    {
+     "text": "Stock: 3",
+     "at": "stock was three"
+    },
+    {
+     "text": "That’s right",
+     "at": "thats right",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "the condition at the",
+   "illustrative": true,
+   "title": "The condition protects the shelf",
+   "nodes": [
+    {
+     "label": "At least that many?",
+     "at": "condition at the",
+     "icon": "shield",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Five more, please",
+     "at": "asked for five",
+     "icon": "user",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "0 rows changed",
+     "at": "changed no rows",
+     "icon": "circle-x",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The stock stays at 3",
+     "at": "stock stayed at",
+     "icon": "boxes",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "but listen to that",
+   "vs": "but",
+   "left": {
+    "title": "The database",
+    "icon": "database",
+    "color": "navy",
+    "items": [
+     {
+      "text": "No rows changed",
+      "at": "update that changes"
+     },
+     {
+      "text": "Not an error",
+      "at": "not an error"
+     }
+    ]
+   },
+   "right": {
+    "title": "The program",
+    "icon": "code",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Must read the number of rows",
+      "at": "read the number",
+      "state": "ok"
+     },
+     {
+      "text": "Must tell the user",
+      "at": "tell the user",
+      "state": "ok"
+     }
+    ],
+    "at": "program must read"
+   }
+  },
+  {
+   "type": "grid",
+   "from": "this is the best",
+   "title": "The best repair for…",
+   "items": [
+    {
+     "label": "Stock",
+     "at": "for stock counters",
+     "icon": "boxes",
+     "color": "teal"
+    },
+    {
+     "label": "Counters",
+     "at": "counters and",
+     "icon": "gauge",
+     "color": "yellow"
+    },
+    {
+     "label": "Meter totals",
+     "at": "meter totals",
+     "icon": "activity",
+     "color": "purple"
+    },
+    {
+     "label": "No lock while you think",
+     "at": "no lock is",
+     "icon": "lock",
+     "sub": "and it’s short",
+     "sub_at": "held while a",
+     "color": "navy"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "some changes arent sums",
+   "title": "Version or lock",
+   "icon": "git-branch",
+   "bg": "purple",
+   "n": 3
+  },
+  {
+   "type": "flow",
+   "from": "two planners open the",
+   "illustrative": true,
+   "title": "No sum to send",
+   "nodes": [
+    {
+     "label": "One job, two planners",
+     "at": "two planners open",
+     "icon": "users",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "One changes the text",
+     "at": "changes the text",
+     "icon": "pencil",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The other, the date",
+     "at": "changes the date",
+     "icon": "calendar",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Nothing to add",
+     "at": "nothing to add",
+     "icon": "circle-x",
+     "sub": "or to subtract",
+     "sub_at": "or subtract",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "here give the row",
+   "title": "Give the row a version",
+   "items": [
+    {
+     "label": "A version number",
+     "at": "version number",
+     "icon": "git-branch",
+     "color": "teal"
+    },
+    {
+     "label": "Read it with the data",
+     "at": "reads it together",
+     "icon": "eye",
+     "color": "yellow"
+    },
+    {
+     "label": "Ask for the same number",
+     "at": "asks for the same",
+     "icon": "search",
+     "color": "purple"
+    },
+    {
+     "label": "Raise it by one",
+     "at": "raises it by",
+     "icon": "arrow-up",
+     "color": "navy"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "code",
+   "from": "anna read version one",
+   "illustrative": true,
+   "title": "Two saves, one version",
+   "file": "version check",
+   "code": [
+    {
+     "text": "WHERE row_version = 1   -- Anna",
+     "at": "anna read version"
+    },
+    {
+     "text": "-- 1 row changed",
+     "at": "one row is changed",
+     "state": "ok"
+    },
+    {
+     "text": "-- the row is now version 2",
+     "at": "now version two"
+    },
+    {
+     "text": "WHERE row_version = 1   -- Ben",
+     "at": "then ben saves"
+    },
+    {
+     "text": "-- 0 rows changed",
+     "at": "no row is changed",
+     "state": "bad"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "the program tells ben",
+   "illustrative": true,
+   "title": "What Ben sees",
+   "nodes": [
+    {
+     "label": "Somebody was faster",
+     "at": "somebody was faster",
+     "icon": "timer",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The new values",
+     "at": "shows the new",
+     "icon": "eye",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Ben decides",
+     "at": "lets him decide",
+     "icon": "user",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "perhaps his change still",
+   "vs": "or",
+   "left": {
+    "title": "It still makes sense",
+    "icon": "circle-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Perhaps his change does",
+      "at": "his change still"
+     }
+    ]
+   },
+   "right": {
+    "title": "It doesn’t",
+    "icon": "circle-x",
+    "color": "coral",
+    "items": [
+     {
+      "text": "A person decides",
+      "at": "for a person"
+     },
+     {
+      "text": "not the last click",
+      "at": "for the last"
+     }
+    ],
+    "at": "perhaps it doesnt"
+   }
+  },
+  {
+   "type": "columns",
+   "from": "this is called optimistic",
+   "cols": [
+    {
+     "icon": "git-branch",
+     "color": "yellow",
+     "title": "Optimistic locking"
+    },
+    {
+     "at": "nobody waits and",
+     "icon": "hourglass",
+     "color": "purple",
+     "title": "Nobody waits"
+    },
+    {
+     "at": "nothing is overwritten",
+     "icon": "shield-check",
+     "color": "navy",
+     "title": "No silent overwrite"
+    },
+    {
+     "at": "works for web",
+     "icon": "smartphone",
+     "sub": "a form open an hour",
+     "sub_at": "stay open for",
+     "color": "coral",
+     "title": "Web and phones"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "sometimes a program must",
+   "title": "A lock for a short program",
+   "nodes": [
+    {
+     "label": "Read a row",
+     "at": "read a row",
+     "icon": "eye",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Check several rules",
+     "at": "check several rules",
+     "icon": "list-checks",
+     "sub": "and then write",
+     "sub_at": "and then write",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Milliseconds: lock it",
+     "at": "takes milliseconds it",
+     "icon": "lock",
+     "sub": "at the moment of reading",
+     "sub_at": "moment of reading",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The second one waits",
+     "at": "way waits and",
+     "icon": "hourglass",
+     "sub": "then reads the new value",
+     "sub_at": "then reads the new",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "sql server does this",
+   "vs": "but",
+   "left": {
+    "title": "SQL SERVER",
+    "icon": "database",
+    "color": "navy",
+    "items": [
+     {
+      "text": "A hint on the table",
+      "at": "hint on the"
+     },
+     {
+      "text": "Other words",
+      "at": "words in the"
+     }
+    ]
+   },
+   "right": {
+    "title": "The idea",
+    "icon": "lightbulb",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Is the same",
+      "at": "is the same",
+      "state": "ok"
+     }
+    ],
+    "at": "idea is the"
+   }
+  },
+  {
+   "type": "lines",
+   "from": "theres one strict rule",
+   "bg": "coral",
+   "icon": "lock",
+   "lines": [
+    {
+     "text": "One strict rule",
+     "at": "one strict rule"
+    },
+    {
+     "text": "Never hold a lock",
+     "at": "never hold a"
+    },
+    {
+     "text": "while a person is thinking",
+     "at": "while a person",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "if the user goes",
+   "media": "media/pixabay_2559580.jpg",
+   "lines": [
+    {
+     "text": "The user is at lunch",
+     "at": "goes to lunch"
+    },
+    {
+     "text": "The form is open",
+     "at": "form open"
+    },
+    {
+     "text": "Everybody else waits",
+     "at": "everybody else waits",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "for work that includes",
+   "cols": [
+    {
+     "icon": "user",
+     "sub": "version check",
+     "sub_at": "version check",
+     "color": "teal",
+     "title": "With a person"
+    },
+    {
+     "at": "statement for sums",
+     "icon": "plus",
+     "sub": "one statement",
+     "sub_at": "statement for sums",
+     "color": "yellow",
+     "title": "Sums"
+    },
+    {
+     "at": "version for forms",
+     "icon": "file-text",
+     "sub": "a version",
+     "sub_at": "version for forms",
+     "color": "purple",
+     "title": "Forms"
+    },
+    {
+     "at": "lock for a short",
+     "icon": "lock",
+     "sub": "a short lock",
+     "sub_at": "short program",
+     "color": "navy",
+     "title": "Several rules"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "now lets talk about",
+   "title": "Waiting is normal",
+   "icon": "hourglass",
+   "bg": "blue",
+   "n": 4
+  },
+  {
+   "type": "flow",
+   "from": "one transaction has changed",
+   "title": "Blocking",
+   "nodes": [
+    {
+     "label": "A changed row",
+     "at": "has changed a",
+     "icon": "table",
+     "sub": "not finished yet",
+     "sub_at": "hasnt finished",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The next one waits",
+     "at": "so it waits",
+     "icon": "hourglass",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "This is blocking",
+     "at": "this is blocking",
+     "icon": "lock",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "It protects your data",
+     "at": "protects your data",
+     "icon": "shield-check",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "it becomes a problem",
+   "illustrative": true,
+   "bg": "yellow",
+   "icon": "hourglass",
+   "lines": [
+    {
+     "text": "The first one stays open",
+     "at": "first transaction stays"
+    },
+    {
+     "text": "Ben stood still",
+     "at": "bens update stood"
+    },
+    {
+     "text": "for about two seconds",
+     "at": "about two seconds",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "during that wait we",
+   "title": "Who is blocking whom?",
+   "file": "PostgreSQL",
+   "code": [
+    {
+     "text": "SELECT pid, pg_blocking_pids(pid), state",
+     "at": "who was blocking"
+    },
+    {
+     "text": "FROM pg_stat_activity;",
+     "at": "blocking whom"
+    },
+    {
+     "text": "-- the session that blocked Ben",
+     "at": "named the session"
+    },
+    {
+     "text": "-- and what is it doing?",
+     "at": "looked at that"
+    },
+    {
+     "text": "state: idle in transaction",
+     "at": "idle in transaction",
+     "state": "bad"
+    },
+    {
+     "text": "-- then it did nothing",
+     "at": "then it did nothing"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "thats the first state",
+   "vs": "or",
+   "left": {
+    "title": "A program",
+    "icon": "code",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Look for this state first",
+      "at": "first state to"
+     },
+     {
+      "text": "It forgot to commit",
+      "at": "forgot to commit",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "A person",
+    "icon": "user",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Left a query tool open",
+      "at": "left a query",
+      "state": "bad"
+     }
+    ],
+    "at": "a person who left"
+   }
+  },
+  {
+   "type": "flow",
+   "from": "you can also set",
+   "title": "A limit on waiting",
+   "nodes": [
+    {
+     "label": "Set a limit",
+     "at": "set a limit",
+     "icon": "timer",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "After two seconds",
+     "at": "after two seconds",
+     "icon": "clock",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A clear message",
+     "at": "clear message",
+     "icon": "message-circle",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Try again later",
+     "at": "try again later",
+     "icon": "refresh-cw",
+     "sub": "better than a frozen screen",
+     "sub_at": "than a frozen",
+     "color": "navy",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "so when somebody says",
+   "media": "media/pixabay_6856557.jpg",
+   "lines": [
+    {
+     "text": "“The system is frozen”",
+     "at": "system is frozen"
+    },
+    {
+     "text": "One quiet session?",
+     "at": "one quiet session"
+    },
+    {
+     "text": "First, find out",
+     "at": "find out what",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "what about people who",
+   "text": "What about people who only read?",
+   "text_at": "what about people",
+   "kicker": "A fair question",
+   "bg": "sky"
+  },
+  {
+   "type": "columns",
+   "from": "in postgresql a plain",
+   "cols": [
+    {
+     "icon": "database",
+     "sub": "the last saved value",
+     "sub_at": "last saved value",
+     "color": "teal",
+     "title": "PostgreSQL"
+    },
+    {
+     "at": "oracle works like",
+     "icon": "database",
+     "sub": "works like this too",
+     "sub_at": "like this too",
+     "color": "yellow",
+     "title": "ORACLE"
+    },
+    {
+     "at": "in sql server",
+     "icon": "database",
+     "sub": "depends on a setting",
+     "sub_at": "depends on a",
+     "color": "purple",
+     "title": "SQL SERVER"
+    },
+    {
+     "at": "check it before",
+     "icon": "search",
+     "color": "navy",
+     "title": "Check it first"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "heres the other kind",
+   "title": "A circle of waiting",
+   "icon": "repeat",
+   "bg": "coral",
+   "n": 5
+  },
+  {
+   "type": "cycle",
+   "from": "anna changes the seal",
+   "illustrative": true,
+   "title": "Seal and belt",
+   "center": "The parts",
+   "center_icon": "package",
+   "items": [
+    {
+     "label": "Anna has the seal",
+     "at": "anna changes the",
+     "icon": "lock"
+    },
+    {
+     "label": "She wants the belt",
+     "at": "wants the belt",
+     "icon": "arrow-right"
+    },
+    {
+     "label": "Ben has the belt",
+     "at": "ben changes the",
+     "icon": "lock"
+    },
+    {
+     "label": "He wants the seal",
+     "at": "wants the seal",
+     "icon": "arrow-right"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "each one holds what",
+   "illustrative": true,
+   "vs": "and",
+   "left": {
+    "title": "Anna",
+    "icon": "user",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Holds what Ben needs",
+      "at": "each one holds"
+     },
+     {
+      "text": "Waits for Ben",
+      "at": "anna waits for"
+     }
+    ]
+   },
+   "right": {
+    "title": "Ben",
+    "icon": "user",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Waits for Anna",
+      "at": "ben waits for"
+     },
+     {
+      "text": "More patience won’t help",
+      "at": "more patience wont",
+      "state": "bad"
+     },
+     {
+      "text": "This is a deadlock",
+      "at": "is a deadlock"
+     }
+    ],
+    "at": "what the other"
+   }
+  },
+  {
+   "type": "flow",
+   "from": "postgresql noticed the circle",
+   "title": "What the databases do",
+   "nodes": [
+    {
+     "label": "PostgreSQL notices",
+     "at": "postgresql noticed the",
+     "icon": "database",
+     "sub": "after one second",
+     "sub_at": "after one second",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Anna: cancelled",
+     "at": "it cancelled annas",
+     "icon": "circle-x",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Ben: goes through",
+     "at": "bens went through",
+     "icon": "circle-check",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "SQL SERVER, ORACLE",
+     "at": "sql server and",
+     "icon": "database",
+     "sub": "each has its error number",
+     "sub_at": "own error number",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "question",
+   "from": "so the database broke",
+   "text": "So the database broke?",
+   "text_at": "so the database",
+   "kicker": "And Anna lost her work?",
+   "bg": "sky"
+  },
+  {
+   "type": "lines",
+   "from": "the database isnt broken",
+   "bg": "teal",
+   "icon": "database",
+   "lines": [
+    {
+     "text": "It isn’t broken",
+     "at": "isnt broken"
+    },
+    {
+     "text": "It sent one of the two away",
+     "at": "sending one of"
+    },
+    {
+     "text": "The program decides what’s next",
+     "at": "depends on the program",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "the best prevention is",
+   "title": "Boring, and the best",
+   "nodes": [
+    {
+     "label": "The best prevention",
+     "at": "best prevention is",
+     "icon": "shield-check",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Always the same order",
+     "at": "in the same order",
+     "icon": "list-checks",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Sorted by part number",
+     "at": "sorted by part",
+     "icon": "arrow-down",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "steps",
+   "from": "we repeated the test",
+   "illustrative": true,
+   "title": "The test, repeated",
+   "items": [
+    {
+     "label": "The belt first",
+     "at": "took the belt",
+     "icon": "package",
+     "color": "blue"
+    },
+    {
+     "label": "The seal second",
+     "at": "seal second",
+     "icon": "package",
+     "color": "teal"
+    },
+    {
+     "label": "One waits a moment",
+     "at": "one of them waited",
+     "icon": "hourglass",
+     "color": "yellow"
+    },
+    {
+     "label": "Both finish",
+     "at": "both finished",
+     "icon": "circle-check",
+     "color": "purple"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "there was no new",
+   "bg": "blue",
+   "icon": "handshake",
+   "lines": [
+    {
+     "text": "No new technology",
+     "at": "no new technology"
+    },
+    {
+     "text": "Only an agreement",
+     "at": "only an agreement"
+    },
+    {
+     "text": "about the order",
+     "at": "about the order",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "write that agreement down",
+   "title": "Write it down",
+   "items": [
+    {
+     "label": "An agreement in writing",
+     "at": "write that agreement",
+     "icon": "pencil"
+    },
+    {
+     "label": "Every program follows it",
+     "at": "if every program",
+     "icon": "users"
+    },
+    {
+     "label": "One exception: a circle",
+     "at": "one program with",
+     "icon": "repeat",
+     "state": "bad"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "with that rule deadlocks",
+   "title": "Try again, completely",
+   "icon": "refresh-cw",
+   "bg": "purple",
+   "n": 6
+  },
+  {
+   "type": "flow",
+   "from": "so a program should",
+   "title": "What should it repeat?",
+   "nodes": [
+    {
+     "label": "Expect it, try again",
+     "at": "program should expect",
+     "icon": "refresh-cw",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The whole transaction",
+     "at": "complete transaction",
+     "icon": "database",
+     "sub": "including the reading",
+     "sub_at": "including the reading",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Only the last statement?",
+     "at": "only the last",
+     "icon": "circle-x",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Lost seals again",
+     "at": "back at the lost",
+     "icon": "triangle-alert",
+     "color": "navy",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "the article has a",
+   "title": "The Python example",
+   "items": [
+    {
+     "label": "Sorts the parts",
+     "at": "sorts the parts",
+     "icon": "arrow-down"
+    },
+    {
+     "label": "Takes each, if in stock",
+     "at": "takes each one",
+     "icon": "package"
+    },
+    {
+     "label": "Tries up to three times",
+     "at": "up to three",
+     "icon": "refresh-cw"
+    },
+    {
+     "label": "Waits between the tries",
+     "at": "between the tries",
+     "icon": "hourglass"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "if one part is",
+   "bg": "teal",
+   "icon": "package",
+   "lines": [
+    {
+     "text": "One part missing?",
+     "at": "one part is"
+    },
+    {
+     "text": "All parts go back",
+     "at": "error also takes"
+    },
+    {
+     "text": "Completely, or not at all",
+     "at": "issued completely or",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "one limit is important",
+   "vs": "but",
+   "left": {
+    "title": "Software you bought",
+    "icon": "package",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Its own rules come first",
+      "at": "its own rules"
+     },
+     {
+      "text": "Don’t write from outside",
+      "at": "dont write to",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Your own programs",
+    "icon": "code",
+    "color": "teal",
+    "items": [
+     {
+      "text": "These repairs are for them",
+      "at": "programs that you",
+      "state": "ok"
+     },
+     {
+      "text": "Also: ask your supplier",
+      "at": "questions to your"
+     }
+    ],
+    "at": "these repairs are"
+   }
+  },
+  {
+   "type": "photo",
+   "from": "and databases differ locking",
+   "media": "media/pixabay_8118380.jpg",
+   "lines": [
+    {
+     "text": "Databases differ",
+     "at": "databases differ"
+    },
+    {
+     "text": "Locking differs a lot",
+     "at": "locking changes more"
+    },
+    {
+     "text": "Even between settings",
+     "at": "between settings of",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "all our steps ran",
+   "title": "What we tested",
+   "items": [
+    {
+     "label": "All steps on PostgreSQL",
+     "at": "all our steps",
+     "icon": "database"
+    },
+    {
+     "label": "Other notes: not run",
+     "at": "notes on oracle",
+     "icon": "triangle-alert",
+     "state": "bad"
+    },
+    {
+     "label": "Replay it on your system",
+     "at": "replay the seals",
+     "icon": "play"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "tomorrow morning take one",
+   "title": "Tomorrow: two windows",
+   "icon": "flag",
+   "bg": "teal",
+   "n": 7
+  },
+  {
+   "type": "steps",
+   "from": "one that saves a",
+   "title": "A small test",
+   "items": [
+    {
+     "label": "It saves a number",
+     "at": "saves a number",
+     "icon": "code",
+     "color": "yellow"
+    },
+    {
+     "label": "A test system",
+     "at": "a test system",
+     "icon": "server",
+     "color": "purple"
+    },
+    {
+     "label": "Two windows",
+     "at": "two windows",
+     "icon": "monitor",
+     "color": "navy"
+    },
+    {
+     "label": "Same record in both",
+     "at": "read the same",
+     "icon": "eye",
+     "color": "coral"
+    },
+    {
+     "label": "Save in the first",
+     "at": "save a change",
+     "icon": "download",
+     "color": "blue"
+    },
+    {
+     "label": "Save in the second",
+     "at": "save another one",
+     "icon": "download",
+     "color": "teal"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "now look at the",
+   "vs": "or",
+   "left": {
+    "title": "It warned you",
+    "icon": "bell",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Look at the result",
+      "at": "look at the"
+     },
+     {
+      "text": "The second window spoke",
+      "at": "warn you",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "It won in silence",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "A lost update",
+      "at": "win in silence",
+      "state": "bad"
+     }
+    ],
+    "at": "or did it"
+   }
+  },
+  {
+   "type": "question",
+   "from": "then ask the author",
+   "text": "What does it do when no rows were changed?",
+   "text_at": "what does the program",
+   "kicker": "One question for the author",
+   "bg": "sky"
+  },
+  {
+   "type": "lines",
+   "from": "two people will always",
+   "bg": "yellow",
+   "icon": "users",
+   "lines": [
+    {
+     "text": "Two people, one record, one day",
+     "at": "two people will"
+    },
+    {
+     "text": "Decide now what happens",
+     "at": "decide now what"
+    },
+    {
+     "text": "with only ten seals",
+     "at": "with ten seals",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "the statements the python",
+   "title": "In the article",
+   "items": [
+    {
+     "label": "The statements",
+     "at": "the statements the",
+     "icon": "file-code"
+    },
+    {
+     "label": "The Python example",
+     "at": "the python example",
+     "icon": "code"
+    },
+    {
+     "label": "A checklist",
+     "at": "and a checklist",
+     "icon": "clipboard-check"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "thank you for watching",
+   "bg": "blue",
+   "icon": "database",
+   "lines": [
+    {
+     "text": "People and store: invented",
+     "at": "the people and"
+    },
+    {
+     "text": "Test your own database",
+     "at": "your own database"
+    },
+    {
+     "text": "your settings, your release",
+     "at": "your own settings",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "Two People, One Record: Lost Updates and Deadlocks",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}

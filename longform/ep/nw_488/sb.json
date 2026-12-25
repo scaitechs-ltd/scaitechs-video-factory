@@ -1,0 +1,1817 @@
+{
+ "title": "Count Only the Opening Hours: Working Time in SQL",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Store when you are open",
+   "scene": 5
+  },
+  {
+   "title": "Build the calendar",
+   "scene": 12
+  },
+  {
+   "title": "Measure the open part",
+   "scene": 18
+  },
+  {
+   "title": "The weekend job",
+   "scene": 24
+  },
+  {
+   "title": "When is it due?",
+   "scene": 37
+  },
+  {
+   "title": "Check the calendar",
+   "scene": 46
+  },
+  {
+   "title": "Tomorrow: four real jobs",
+   "scene": 54
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "illustrative": true,
+   "title": "Count Only the Opening Hours",
+   "sub": "A call: Friday, 15:30",
+   "sub_at": "half past three",
+   "kicker": "Working time in SQL",
+   "icon": "clock",
+   "media": "media/pixabay_1074238.jpg"
+  },
+  {
+   "type": "compare",
+   "from": "the job is finished",
+   "illustrative": true,
+   "vs": "or",
+   "left": {
+    "title": "Almost four days?",
+    "icon": "calendar",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Finished Tuesday, 10:15",
+      "at": "quarter past ten"
+     }
+    ]
+   },
+   "right": {
+    "title": "3 hours 45 minutes?",
+    "icon": "clock",
+    "color": "teal",
+    "items": [
+     {
+      "text": "The same job",
+      "at": "forty five minutes"
+     }
+    ],
+    "at": "or was it"
+   }
+  },
+  {
+   "type": "checks",
+   "from": "this is general information",
+   "title": "Before we start",
+   "items": [
+    {
+     "label": "General information",
+     "at": "general information not",
+     "icon": "book-open"
+    },
+    {
+     "label": "Sources in the article",
+     "at": "sources are in",
+     "icon": "file-text"
+    },
+    {
+     "label": "Team and jobs: invented",
+     "at": "team its hours",
+     "icon": "users"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "both answers are true",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Both are true",
+     "at": "both answers are",
+     "icon": "circle-check",
+     "color": "blue"
+    },
+    {
+     "label": "One for the report",
+     "at": "belongs in the",
+     "icon": "file-text",
+     "color": "teal"
+    },
+    {
+     "label": "One small table",
+     "at": "one small table",
+     "icon": "table",
+     "color": "yellow"
+    },
+    {
+     "label": "The working time",
+     "at": "the working time",
+     "icon": "clock",
+     "color": "purple"
+    },
+    {
+     "label": "The due time",
+     "at": "the due time",
+     "icon": "calendar",
+     "color": "navy"
+    },
+    {
+     "label": "The weekend bug",
+     "at": "why the weekend",
+     "icon": "bug",
+     "color": "coral"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "many teams start with",
+   "title": "Store when you are open",
+   "icon": "table",
+   "bg": "blue",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "count the days remove",
+   "title": "The usual formula",
+   "nodes": [
+    {
+     "label": "Count the days",
+     "at": "count the days",
+     "icon": "calendar",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Minus two per weekend",
+     "at": "remove two for",
+     "icon": "arrow-down",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Times nine hours",
+     "at": "multiply by nine",
+     "icon": "clock",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "layers",
+   "from": "its fine until the",
+   "title": "Fine, until…",
+   "items": [
+    {
+     "label": "The first bank holiday",
+     "at": "first bank holiday",
+     "icon": "calendar",
+     "color": "blue"
+    },
+    {
+     "label": "A condition",
+     "at": "adds a condition",
+     "icon": "plus",
+     "color": "teal"
+    },
+    {
+     "label": "An early closing",
+     "at": "an early closing",
+     "icon": "clock",
+     "color": "yellow"
+    },
+    {
+     "label": "A site with other hours",
+     "at": "site with other",
+     "icon": "building",
+     "color": "purple"
+    },
+    {
+     "label": "Nobody dares to touch it",
+     "at": "nobody dares to",
+     "icon": "triangle-alert",
+     "color": "navy"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "pitfall",
+   "from": "so turn the problem",
+   "wrong": "Calculate when you were closed",
+   "wrong_at": "dont calculate when",
+   "right": "Store when you were open",
+   "right_at": "store when you",
+   "code_tag": "one row for each open period",
+   "code_tag_at": "one row for"
+  },
+  {
+   "type": "grid",
+   "from": "a weekend isnt a",
+   "title": "No more exceptions",
+   "items": [
+    {
+     "label": "A weekend",
+     "at": "a weekend isnt",
+     "icon": "calendar",
+     "sub": "a day with no row",
+     "sub_at": "day with no",
+     "color": "yellow"
+    },
+    {
+     "label": "A bank holiday",
+     "at": "a bank holiday is",
+     "icon": "flag",
+     "sub": "a row that you leave out",
+     "sub_at": "row that you",
+     "color": "purple"
+    },
+    {
+     "label": "Another site",
+     "at": "another site gets",
+     "icon": "building",
+     "sub": "its own calendar code",
+     "sub_at": "own calendar code",
+     "color": "navy"
+    },
+    {
+     "label": "The query",
+     "at": "query doesnt need",
+     "icon": "code",
+     "sub": "doesn’t need to know why",
+     "sub_at": "know why you",
+     "color": "coral"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "it only measures how",
+   "bg": "teal",
+   "icon": "clock",
+   "lines": [
+    {
+     "text": "It only measures",
+     "at": "it only measures"
+    },
+    {
+     "text": "the open part of a job",
+     "at": "inside the open",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "all the exceptions have",
+   "vs": "→",
+   "left": {
+    "title": "Out of the formula",
+    "icon": "circle-x",
+    "color": "coral",
+    "items": [
+     {
+      "text": "All the exceptions",
+      "at": "all the exceptions"
+     }
+    ]
+   },
+   "right": {
+    "title": "Into a table",
+    "icon": "table",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Anybody can read it",
+      "at": "anybody can read",
+      "state": "ok"
+     }
+    ],
+    "at": "into a table"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "nobody has to type",
+   "title": "Build the calendar",
+   "icon": "calendar",
+   "bg": "teal",
+   "n": 2
+  },
+  {
+   "type": "flow",
+   "from": "write the normal week",
+   "title": "Build it once",
+   "nodes": [
+    {
+     "label": "The normal week, once",
+     "at": "normal week once",
+     "icon": "calendar",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The closed days",
+     "at": "list the closed",
+     "icon": "circle-x",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The database builds it",
+     "at": "let the database",
+     "icon": "database",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "For PostgreSQL",
+     "at": "statement for postgresql",
+     "icon": "file-code",
+     "sub": "in the article",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "code",
+   "from": "a lunch break is",
+   "illustrative": true,
+   "title": "Special days are just rows",
+   "file": "open periods",
+   "code": [
+    {
+     "text": "08:00 - 12:00   before lunch",
+     "at": "lunch break is"
+    },
+    {
+     "text": "13:00 - 17:00   after lunch",
+     "at": "two rows on"
+    },
+    {
+     "text": "early closing:  a row with an earlier end",
+     "at": "an early closing"
+    },
+    {
+     "text": "22:00 - 06:00   night team",
+     "at": "works from ten"
+    },
+    {
+     "text": "                ends on the next date",
+     "at": "ends on the next",
+     "state": "ok"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "one warning about holidays",
+   "bg": "coral",
+   "icon": "triangle-alert",
+   "lines": [
+    {
+     "text": "A warning about holidays",
+     "at": "one warning about"
+    },
+    {
+     "text": "Not the same everywhere",
+     "at": "arent the same",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "in 2026 the summer",
+   "vs": "but",
+   "left": {
+    "title": "England, Wales, Northern Ireland",
+    "icon": "calendar",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Summer bank holiday 2026",
+      "at": "summer bank holiday"
+     },
+     {
+      "text": "31 August",
+      "at": "thirty first of"
+     }
+    ]
+   },
+   "right": {
+    "title": "Scotland",
+    "icon": "calendar",
+    "color": "purple",
+    "items": [
+     {
+      "text": "At the start of the month",
+      "at": "at the start"
+     }
+    ],
+    "at": "in scotland"
+   }
+  },
+  {
+   "type": "photo",
+   "from": "so take the dates",
+   "media": "media/pixabay_273857.jpg",
+   "lines": [
+    {
+     "text": "Government website",
+     "at": "government website"
+    },
+    {
+     "text": "Check every year",
+     "at": "check them every"
+    },
+    {
+     "text": "Check your contract",
+     "at": "confirm which of"
+    },
+    {
+     "text": "Not always the same list",
+     "at": "isnt always the",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "now the measuring take",
+   "title": "Measure the open part",
+   "icon": "gauge",
+   "bg": "purple",
+   "n": 3
+  },
+  {
+   "type": "flow",
+   "from": "take one job and one",
+   "title": "The part they share",
+   "nodes": [
+    {
+     "label": "One job, one period",
+     "at": "one job and",
+     "icon": "git-compare",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The later start",
+     "at": "later of the",
+     "icon": "play",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The earlier end",
+     "at": "earlier of the",
+     "icon": "flag",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Add up the parts",
+     "at": "add up the",
+     "icon": "plus",
+     "sub": "that’s the working time",
+     "sub_at": "thats the working",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "bars",
+   "from": "our job from friday",
+   "illustrative": true,
+   "title": "Working time, day by day",
+   "code_tag": "Tuesday 8:00 to 10:15",
+   "code_tag_at": "on tuesday from",
+   "max": 160,
+   "items": [
+    {
+     "label": "Friday",
+     "value": 90,
+     "unit": " min",
+     "color": "blue",
+     "at": "gets ninety minutes"
+    },
+    {
+     "label": "Saturday",
+     "value": 0,
+     "unit": " min",
+     "color": "navy",
+     "at": "saturday nothing"
+    },
+    {
+     "label": "Sunday",
+     "value": 0,
+     "unit": " min",
+     "color": "navy",
+     "at": "sunday nothing"
+    },
+    {
+     "label": "Monday, bank holiday",
+     "value": 0,
+     "unit": " min",
+     "color": "navy",
+     "at": "monday is the"
+    },
+    {
+     "label": "Tuesday",
+     "value": 135,
+     "unit": " min",
+     "color": "teal",
+     "at": "a hundred and"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "ninety plus a hundred",
+   "illustrative": true,
+   "vs": "but",
+   "left": {
+    "title": "225 minutes",
+    "icon": "timer",
+    "color": "teal",
+    "items": [
+     {
+      "text": "90 + 135",
+      "at": "ninety plus a"
+     },
+     {
+      "text": "3 hours 45 minutes",
+      "at": "three hours and",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "The clock on the wall",
+    "icon": "clock",
+    "color": "navy",
+    "items": [
+     {
+      "text": "90 hours 45 minutes",
+      "at": "ninety hours and"
+     }
+    ],
+    "at": "clock on the"
+   }
+  },
+  {
+   "type": "flow",
+   "from": "another job runs over",
+   "illustrative": true,
+   "title": "A job over lunch",
+   "nodes": [
+    {
+     "label": "11:30 to 13:30",
+     "at": "from half past",
+     "icon": "calendar",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "2 hours on the clock",
+     "at": "two hours on",
+     "icon": "clock",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "1 hour of working time",
+     "at": "one hour of",
+     "icon": "wrench",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "and a job from",
+   "illustrative": true,
+   "vs": "and",
+   "left": {
+    "title": "9:00 to 11:00",
+    "icon": "clock",
+    "color": "blue",
+    "items": [
+     {
+      "text": "2 hours on the clock",
+      "at": "gives two hours"
+     },
+     {
+      "text": "2 hours of working time",
+      "at": "and two hours"
+     }
+    ]
+   },
+   "right": {
+    "title": "Boring",
+    "icon": "circle-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "And it should be",
+      "at": "it should be",
+      "state": "ok"
+     },
+     {
+      "text": "The simple case works",
+      "at": "simple case still",
+      "state": "ok"
+     }
+    ],
+    "at": "one is boring"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "and one job is",
+   "title": "The weekend job",
+   "icon": "bug",
+   "bg": "coral",
+   "n": 4
+  },
+  {
+   "type": "photo",
+   "from": "the team was closed",
+   "illustrative": true,
+   "media": "media/pixabay_8715739.jpg",
+   "lines": [
+    {
+     "text": "No open period at all",
+     "at": "no open period"
+    },
+    {
+     "text": "Working time: zero",
+     "at": "working time is"
+    },
+    {
+     "text": "At least, it should be",
+     "at": "at least it",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "the query has a",
+   "title": "A small safety line",
+   "file": "working time",
+   "code": [
+    {
+     "text": "CASE WHEN opens_at IS NULL THEN 0",
+     "at": "small safety line",
+     "state": "ok"
+    },
+    {
+     "text": "-- no open period: count zero",
+     "at": "count zero"
+    },
+    {
+     "text": "-- it looks unnecessary",
+     "at": "looks unnecessary"
+    },
+    {
+     "text": "-- empty becomes zero anyway?",
+     "at": "become zero anyway"
+    },
+    {
+     "text": "-- one day, somebody tidies up",
+     "at": "somebody tidies up",
+     "state": "bad"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "in postgresql theres no",
+   "title": "Without the safety line",
+   "nodes": [
+    {
+     "label": "PostgreSQL: no error",
+     "at": "theres no error",
+     "icon": "database",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Empty value ignored",
+     "at": "later start and",
+     "icon": "eye",
+     "sub": "later start, earlier end",
+     "sub_at": "earlier end ignore",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Job end minus job start",
+     "at": "takes the end",
+     "icon": "git-compare",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "metric",
+   "from": "and our weekend job",
+   "illustrative": true,
+   "title": "A weekend job, wrong",
+   "items": [
+    {
+     "value": 1560,
+     "unit": "",
+     "label": "minutes of “working time”",
+     "at": "fifteen hundred and"
+    },
+    {
+     "value": 26,
+     "unit": "h",
+     "label": "the team was at home",
+     "at": "twenty six hours",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "and its hard to",
+   "media": "media/pixabay_1730892.jpg",
+   "lines": [
+    {
+     "text": "Hard to spot",
+     "at": "hard to spot"
+    },
+    {
+     "text": "Every other job is correct",
+     "at": "every other job",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "sql server ignores the",
+   "cols": [
+    {
+     "icon": "database",
+     "sub": "ignores it too",
+     "sub_at": "empty value too",
+     "color": "yellow",
+     "title": "SQL SERVER"
+    },
+    {
+     "at": "oracle doesnt",
+     "icon": "database",
+     "sub": "doesn’t ignore it",
+     "color": "purple",
+     "title": "ORACLE"
+    },
+    {
+     "at": "for db2 check",
+     "icon": "database",
+     "sub": "check, or test",
+     "sub_at": "check the manual",
+     "color": "navy",
+     "title": "DB2"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "or just keep the",
+   "bg": "teal",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "Keep the safety line",
+     "at": "keep the safety"
+    },
+    {
+     "text": "Safe in every product",
+     "at": "safe in every",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "in our invented case",
+   "illustrative": true,
+   "title": "One invented report",
+   "nodes": [
+    {
+     "label": "A monthly report",
+     "at": "a monthly report",
+     "icon": "file-text",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Poor Saturday results",
+     "at": "poor results for",
+     "icon": "trending-down",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "But done quickly",
+     "at": "done quickly",
+     "icon": "timer",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "One missing line",
+     "at": "one missing line",
+     "icon": "code",
+     "color": "navy",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "question",
+   "from": "but they did work",
+   "text": "Is zero really fair?",
+   "text_at": "is zero really",
+   "kicker": "They did work on that Saturday",
+   "bg": "sky"
+  },
+  {
+   "type": "lines",
+   "from": "good question and it",
+   "bg": "yellow",
+   "icon": "handshake",
+   "lines": [
+    {
+     "text": "Not one for the database",
+     "at": "one for the database"
+    },
+    {
+     "text": "Zero is a decision too",
+     "at": "zero is also"
+    },
+    {
+     "text": "No opening hours were used",
+     "at": "used no opening"
+    },
+    {
+     "text": "Agree how the report shows it",
+     "at": "report shows that",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "the same goes for",
+   "cols": [
+    {
+     "icon": "book-open",
+     "color": "teal",
+     "title": "The rules"
+    },
+    {
+     "at": "clock start",
+     "icon": "play",
+     "color": "yellow",
+     "title": "Clock starts"
+    },
+    {
+     "at": "it stop",
+     "icon": "flag",
+     "color": "purple",
+     "title": "Clock stops"
+    },
+    {
+     "at": "which hours count",
+     "icon": "clock",
+     "sub": "in the contract",
+     "sub_at": "to the contract",
+     "color": "navy",
+     "title": "Which hours?"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "not to the person",
+   "bg": "purple",
+   "icon": "code",
+   "lines": [
+    {
+     "text": "Not for the SQL writer",
+     "at": "not to the"
+    },
+    {
+     "text": "at five on a Friday",
+     "at": "at five on",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "the opposite question is",
+   "title": "When is it due?",
+   "icon": "target",
+   "bg": "blue",
+   "n": 5
+  },
+  {
+   "type": "flow",
+   "from": "a job has a",
+   "illustrative": true,
+   "title": "Find the moment",
+   "nodes": [
+    {
+     "label": "Target: 8 working hours",
+     "at": "eight working hours",
+     "icon": "target",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Periods in order",
+     "at": "periods in order",
+     "icon": "calendar",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A running total",
+     "at": "running total",
+     "icon": "plus",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Total reaches target",
+     "at": "reaches the target",
+     "icon": "circle-check",
+     "color": "navy",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "eight hours are four",
+   "illustrative": true,
+   "title": "Eight working hours",
+   "items": [
+    {
+     "label": "8 hours = 480 min",
+     "at": "four hundred and",
+     "icon": "clock",
+     "color": "yellow"
+    },
+    {
+     "label": "Friday uses 90",
+     "at": "friday uses ninety",
+     "icon": "calendar",
+     "color": "purple"
+    },
+    {
+     "label": "Tuesday: 390 more",
+     "at": "tuesday must give",
+     "icon": "calendar",
+     "color": "navy"
+    },
+    {
+     "label": "6.5 hours after 8:00",
+     "at": "six and a half",
+     "icon": "timer",
+     "color": "coral"
+    },
+    {
+     "label": "Due Tuesday, 14:30",
+     "at": "due on tuesday",
+     "icon": "target",
+     "color": "blue"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "now a small decision",
+   "illustrative": true,
+   "title": "A second job",
+   "nodes": [
+    {
+     "label": "A small decision",
+     "at": "a small decision",
+     "icon": "git-branch",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Friday, 9:00",
+     "at": "a second job",
+     "icon": "message-circle",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "8 hours later: 17:00",
+     "at": "exactly five oclock",
+     "icon": "clock",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The team closes",
+     "at": "team closes",
+     "icon": "lock",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "is it due on",
+   "illustrative": true,
+   "vs": "or",
+   "left": {
+    "title": "Friday, closing time",
+    "icon": "clock",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Due on Friday?",
+      "at": "due on friday"
+     },
+     {
+      "text": "Our query: Friday, 17:00",
+      "at": "our query says",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "The next open day",
+    "icon": "calendar",
+    "color": "purple",
+    "items": [
+     {
+      "text": "At the first minute?",
+      "at": "or at the"
+     }
+    ],
+    "at": "or at the"
+   }
+  },
+  {
+   "type": "code",
+   "from": "if your agreement says",
+   "illustrative": true,
+   "title": "Change the comparison",
+   "file": "due time",
+   "code": [
+    {
+     "text": "WHERE total_minutes >= 480",
+     "at": "change the comparison"
+    },
+    {
+     "text": "-- then test it again",
+     "at": "test it again"
+    },
+    {
+     "text": "-- one small sign",
+     "at": "one small sign",
+     "state": "bad"
+    },
+    {
+     "text": "-- moves a due time over a weekend",
+     "at": "over a whole weekend"
+    },
+    {
+     "text": "-- and over a bank holiday",
+     "at": "over a bank"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "so get the answer",
+   "bg": "yellow",
+   "icon": "user",
+   "lines": [
+    {
+     "text": "Ask who owns the agreement",
+     "at": "owner of the"
+    },
+    {
+     "text": "Write it next to the query",
+     "at": "write it next",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "one tip for a",
+   "title": "One tip for a big table",
+   "nodes": [
+    {
+     "label": "Years of calendar",
+     "at": "years of calendar",
+     "icon": "calendar",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Every old job",
+     "at": "every old job",
+     "icon": "files",
+     "sub": "meets every later period",
+     "sub_at": "every later period",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "so add a last",
+   "bg": "teal",
+   "icon": "flag",
+   "lines": [
+    {
+     "text": "Add a last date",
+     "at": "add a last"
+    },
+    {
+     "text": "after your longest target",
+     "at": "your longest target"
+    },
+    {
+     "text": "Report + 30 days, for example",
+     "at": "thirty days after",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "people test the query",
+   "title": "Check the calendar",
+   "icon": "calendar-check",
+   "bg": "purple",
+   "n": 6
+  },
+  {
+   "type": "flow",
+   "from": "do it the other",
+   "title": "A day is missing",
+   "nodes": [
+    {
+     "label": "Test the calendar",
+     "at": "other way round",
+     "icon": "calendar-check",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A row is missing",
+     "at": "row is missing",
+     "icon": "table",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Time comes out short",
+     "at": "comes out too",
+     "icon": "trending-down",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Nothing fails",
+     "at": "nothing fails",
+     "icon": "triangle-alert",
+     "color": "navy",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "the article has two",
+   "title": "Two checks and a gap",
+   "items": [
+    {
+     "label": "Two checks, both empty",
+     "at": "come back empty",
+     "icon": "list-checks"
+    },
+    {
+     "label": "Periods that overlap",
+     "at": "open periods that",
+     "icon": "layers"
+    },
+    {
+     "label": "Jobs outside the dates",
+     "at": "jobs outside the",
+     "icon": "calendar"
+    },
+    {
+     "label": "A day missing inside",
+     "at": "neither of them",
+     "icon": "eye",
+     "state": "bad"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "for that count the",
+   "title": "Find the missing day",
+   "nodes": [
+    {
+     "label": "Count the periods",
+     "at": "count the open",
+     "icon": "calendar",
+     "sub": "of each month",
+     "sub_at": "of each month",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Your week pattern",
+     "at": "your week pattern",
+     "icon": "repeat",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Your closed days",
+     "at": "your closed days",
+     "icon": "circle-x",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "and for due times",
+   "bg": "coral",
+   "icon": "target",
+   "lines": [
+    {
+     "text": "Jobs with no due time",
+     "at": "jobs that got"
+    },
+    {
+     "text": "beyond the calendar’s end",
+     "at": "beyond the end",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "our opening hours change",
+   "text": "Do we rebuild the whole table?",
+   "text_at": "do we rebuild",
+   "kicker": "New opening hours in October",
+   "bg": "sky"
+  },
+  {
+   "type": "compare",
+   "from": "please dont the old",
+   "vs": "and",
+   "left": {
+    "title": "Old jobs",
+    "icon": "clock",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Measured with the old hours",
+      "at": "with the old",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "New hours",
+    "icon": "plus",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Every period has its dates",
+      "at": "own dates"
+     },
+     {
+      "text": "Add new rows",
+      "at": "add new rows",
+      "state": "ok"
+     },
+     {
+      "text": "Leave the past alone",
+      "at": "leave the past",
+      "state": "ok"
+     }
+    ],
+    "at": "every period has"
+   }
+  },
+  {
+   "type": "photo",
+   "from": "one more limit the",
+   "media": "media/pixabay_v43295.mp4",
+   "lines": [
+    {
+     "text": "Local clock time",
+     "at": "local clock time"
+    },
+    {
+     "text": "The night the clocks change",
+     "at": "clocks change"
+    },
+    {
+     "text": "One hour more, or less",
+     "at": "an hour less",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "tomorrow morning find four",
+   "title": "Tomorrow: four real jobs",
+   "icon": "flag",
+   "bg": "teal",
+   "n": 7
+  },
+  {
+   "type": "grid",
+   "from": "one at a weekend",
+   "title": "Four real jobs",
+   "items": [
+    {
+     "label": "At a weekend",
+     "at": "at a weekend",
+     "icon": "calendar",
+     "color": "blue"
+    },
+    {
+     "label": "Over lunch",
+     "at": "over lunch",
+     "icon": "clock",
+     "color": "teal"
+    },
+    {
+     "label": "Over a bank holiday",
+     "at": "over a bank",
+     "icon": "flag",
+     "color": "yellow"
+    },
+    {
+     "label": "A boring morning",
+     "at": "perfectly boring morning",
+     "icon": "circle-check",
+     "color": "purple"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "work out the time",
+   "title": "Compare by hand",
+   "nodes": [
+    {
+     "label": "Work it out by hand",
+     "at": "work out the",
+     "icon": "pencil",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "See your report",
+     "at": "what your report",
+     "icon": "file-text",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The boring one is right?",
+     "at": "if the boring",
+     "icon": "circle-check",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The weekend one isn’t?",
+     "at": "weekend one isnt",
+     "icon": "bug",
+     "sub": "you know where to look",
+     "sub_at": "know where to",
+     "color": "navy",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "and set a yearly",
+   "media": "media/pixabay_3045826.jpg",
+   "lines": [
+    {
+     "text": "A yearly reminder",
+     "at": "a yearly reminder"
+    },
+    {
+     "text": "Add next year’s dates",
+     "at": "next years dates"
+    },
+    {
+     "text": "January is too late",
+     "at": "january is a bad",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "so store when youre",
+   "bg": "blue",
+   "icon": "table",
+   "lines": [
+    {
+     "text": "Store when you’re open",
+     "at": "store when youre"
+    },
+    {
+     "text": "Closed days look after themselves",
+     "at": "closed days take",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "the article on the",
+   "title": "What we tested",
+   "items": [
+    {
+     "label": "Tables and queries",
+     "at": "tables and the",
+     "icon": "table"
+    },
+    {
+     "label": "PostgreSQL and DuckDB",
+     "at": "tested on postgresql",
+     "icon": "database"
+    },
+    {
+     "label": "Other databases: not run",
+     "at": "werent run on",
+     "icon": "triangle-alert",
+     "state": "bad"
+    },
+    {
+     "label": "No maintenance product",
+     "at": "nor on the",
+     "icon": "wrench",
+     "state": "bad"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "it lists the parts",
+   "vs": "and",
+   "left": {
+    "title": "Subtracting times",
+    "icon": "code",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Differs in each product",
+      "at": "way you subtract"
+     }
+    ]
+   },
+   "right": {
+    "title": "Date columns",
+    "icon": "table-2",
+    "color": "purple",
+    "items": [
+     {
+      "text": "The type differs too",
+      "at": "type of the"
+     }
+    ],
+    "at": "so is the"
+   }
+  },
+  {
+   "type": "lines",
+   "from": "thanks for watching the",
+   "bg": "teal",
+   "icon": "calendar-check",
+   "lines": [
+    {
+     "text": "Jobs and hours: invented",
+     "at": "jobs and hours"
+    },
+    {
+     "text": "Test with your own calendar",
+     "at": "your own calendar"
+    },
+    {
+     "text": "and your own release",
+     "at": "your own release",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "Count Only the Opening Hours: Working Time in SQL",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}

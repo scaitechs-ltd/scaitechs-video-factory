@@ -1,0 +1,1995 @@
+{
+ "title": "Why a Small PostgreSQL Table Grows: Dead Rows and Vacuum",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "An update writes a new row",
+   "scene": 7
+  },
+  {
+   "title": "What vacuum really frees",
+   "scene": 14
+  },
+  {
+   "title": "Autovacuum does the daily work",
+   "scene": 25
+  },
+  {
+   "title": "Look at your load first",
+   "scene": 34
+  },
+  {
+   "title": "Refresh the statistics",
+   "scene": 44
+  },
+  {
+   "title": "The Friday transaction",
+   "scene": 51
+  },
+  {
+   "title": "One list, and tomorrow",
+   "scene": 61
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "illustrative": true,
+   "media": "media/pixabay_8118380.jpg",
+   "title": "Why a Small Table Grows",
+   "sub": "200,000 rows, 30 MB",
+   "sub_at": "thirty megabytes we",
+   "kicker": "PostgreSQL",
+   "icon": "database"
+  },
+  {
+   "type": "bars",
+   "from": "we update every row",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "The same 200,000 rows",
+   "items": [
+    {
+     "label": "New table",
+     "value": 30,
+     "at": "update every row",
+     "color": "teal",
+     "unit": " MB"
+    },
+    {
+     "label": "After five full updates",
+     "value": 180,
+     "at": "hundred and eighty",
+     "color": "coral",
+     "unit": " MB"
+    }
+   ],
+   "code_tag": "still 200,000 rows",
+   "code_tag_at": "still two hundred",
+   "max": 198.00000000000003
+  },
+  {
+   "type": "lines",
+   "from": "six times the space",
+   "illustrative": true,
+   "bg": "coral",
+   "icon": "trending-up",
+   "lines": [
+    {
+     "text": "Six times the space",
+     "at": "six times"
+    },
+    {
+     "text": "Not one new row",
+     "at": "not one new",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "this is general information",
+   "bg": "light",
+   "title": "How we measured",
+   "items": [
+    {
+     "label": "Sources in the article",
+     "at": "sources are in",
+     "icon": "book-open"
+    },
+    {
+     "label": "PostgreSQL 16",
+     "at": "on postgresql sixteen",
+     "icon": "database"
+    },
+    {
+     "label": "December 2026",
+     "at": "in december 2026",
+     "icon": "calendar"
+    },
+    {
+     "label": "Invented rows",
+     "at": "invented rows youll",
+     "icon": "table"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "youll learn why",
+   "bg": "dark",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Why a table grows",
+     "at": "a table grows",
+     "icon": "trending-up",
+     "color": "coral"
+    },
+    {
+     "label": "What vacuum can do",
+     "at": "what vacuum can",
+     "icon": "leaf",
+     "color": "teal"
+    },
+    {
+     "label": "What to change at night",
+     "at": "what to change",
+     "icon": "settings",
+     "color": "blue"
+    },
+    {
+     "label": "Reports that stay quick",
+     "at": "reports stay quick",
+     "icon": "gauge",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "to be fair",
+   "illustrative": true,
+   "vs": "but",
+   "left": {
+    "title": "Our test",
+    "icon": "settings",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Automatic cleaning was off",
+      "at": "automatic cleaning for"
+     }
+    ]
+   },
+   "right": {
+    "title": "The real reason",
+    "icon": "lightbulb",
+    "color": "teal",
+    "items": [
+     {
+      "text": "A design choice",
+      "at": "design choice in"
+     },
+     {
+      "text": "And a good one",
+      "at": "good one when",
+      "state": "ok"
+     }
+    ],
+    "at": "the reason it grew"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "when you change a row",
+   "bg": "blue",
+   "title": "An update writes a new row",
+   "icon": "pencil",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "it writes a new",
+   "bg": "light",
+   "title": "What an update does",
+   "nodes": [
+    {
+     "label": "A new version",
+     "at": "writes a new",
+     "icon": "plus",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The old one expires",
+     "at": "old one as",
+     "icon": "hourglass",
+     "color": "yellow",
+     "sub": "marked as expired",
+     "sub_at": "as expired a",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A delete leaves it too",
+     "at": "a delete leaves",
+     "icon": "trash-2",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "why because",
+   "bg": "sky",
+   "kicker": "The reason",
+   "text": "Why keep the old version?",
+   "text_at": "why because"
+  },
+  {
+   "type": "flow",
+   "from": "that started before",
+   "bg": "dark",
+   "title": "Nobody has to wait",
+   "nodes": [
+    {
+     "label": "A report starts",
+     "at": "that started before",
+     "icon": "chart-column",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A row changes",
+     "at": "before the change",
+     "icon": "pencil",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "It sees the old version",
+     "at": "still see the",
+     "icon": "eye",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "No waiting",
+     "at": "dont wait for",
+     "icon": "circle-check",
+     "color": "purple",
+     "sub": "readers and writers",
+     "sub_at": "for each other",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "the bill comes later",
+   "bg": "yellow",
+   "icon": "file-text",
+   "lines": [
+    {
+     "text": "The bill comes later",
+     "at": "the bill comes",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "when no transaction needs",
+   "bg": "light",
+   "title": "A dead row",
+   "nodes": [
+    {
+     "label": "Old version",
+     "at": "the old version",
+     "icon": "file-text",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Nobody needs it",
+     "at": "any more its",
+     "icon": "x",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A dead row",
+     "at": "a dead row",
+     "icon": "trash-2",
+     "color": "coral",
+     "sub": "still takes up space",
+     "sub_at": "still takes up",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "a bit like that",
+   "bg": "purple",
+   "icon": "activity",
+   "lines": [
+    {
+     "text": "Like that exercise bike",
+     "at": "that exercise bike"
+    },
+    {
+     "text": "Something has to clean up",
+     "at": "has to clean"
+    },
+    {
+     "text": "It is called vacuum",
+     "at": "is called vacuum",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "now the part that",
+   "bg": "blue",
+   "title": "What vacuum really frees",
+   "icon": "leaf",
+   "n": 2
+  },
+  {
+   "type": "compare",
+   "from": "a normal vacuum makes",
+   "vs": "not",
+   "left": {
+    "title": "Free space for",
+    "icon": "table",
+    "color": "teal",
+    "items": [
+     {
+      "text": "New rows, same table",
+      "at": "new rows in",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Space back to",
+    "icon": "hard-drive",
+    "color": "coral",
+    "items": [
+     {
+      "text": "The disk: seldom",
+      "at": "to the disk",
+      "state": "bad"
+     }
+    ],
+    "at": "gives space back"
+   }
+  },
+  {
+   "type": "photo",
+   "from": "so we ran it",
+   "illustrative": true,
+   "media": "media/pixabay_4318169.jpg",
+   "lines": [
+    {
+     "text": "The dead rows were gone",
+     "at": "dead rows were"
+    },
+    {
+     "text": "Still 180 MB",
+     "at": "still a hundred",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "but the next full",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "The next full update",
+   "nodes": [
+    {
+     "label": "Next full update",
+     "at": "next full update",
+     "icon": "refresh-cw",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Uses the free space",
+     "at": "used the free",
+     "icon": "table",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The table did not grow",
+     "at": "didnt grow then",
+     "icon": "circle-check",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "then we tried again",
+   "illustrative": true,
+   "bg": "light",
+   "title": "Vacuum after each update",
+   "items": [
+    {
+     "label": "First size",
+     "value": 30,
+     "at": "we tried again",
+     "color": "teal",
+     "unit": " MB"
+    },
+    {
+     "label": "Vacuum after each update",
+     "value": 60,
+     "at": "twice the first",
+     "color": "blue",
+     "unit": " MB"
+    },
+    {
+     "label": "No vacuum",
+     "value": 180,
+     "at": "not six times",
+     "color": "coral",
+     "unit": " MB"
+    }
+   ],
+   "code_tag": "vacuum after each update",
+   "code_tag_at": "after each update",
+   "max": 198.00000000000003
+  },
+  {
+   "type": "lines",
+   "from": "so thats the lesson",
+   "bg": "yellow",
+   "icon": "lightbulb",
+   "lines": [
+    {
+     "text": "The lesson",
+     "at": "thats the lesson"
+    },
+    {
+     "text": "Often, not hard",
+     "at": "often not hard",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "theres a full",
+   "vs": "but",
+   "left": {
+    "title": "A full version",
+    "icon": "package",
+    "color": "blue",
+    "items": [
+     {
+      "text": "It shrinks the table",
+      "at": "that shrinks the",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Every night?",
+    "icon": "message-circle-question-mark",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Everybody locked out",
+      "at": "locks everybody out",
+      "state": "bad"
+     }
+    ],
+    "at": "why not run"
+   }
+  },
+  {
+   "type": "layers",
+   "from": "vacuum full writes a",
+   "bg": "dark",
+   "title": "What VACUUM FULL needs",
+   "items": [
+    {
+     "label": "A complete new copy",
+     "at": "complete new copy",
+     "icon": "files",
+     "color": "blue"
+    },
+    {
+     "label": "Free disk space for it",
+     "at": "free disk space",
+     "icon": "hard-drive",
+     "color": "yellow"
+    },
+    {
+     "label": "No reads, no writes",
+     "at": "nobody can read",
+     "icon": "circle-x",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "it did bring",
+   "illustrative": true,
+   "bg": "light",
+   "title": "It did work",
+   "items": [
+    {
+     "label": "Before",
+     "value": 180,
+     "at": "bring our table",
+     "color": "coral",
+     "unit": " MB"
+    },
+    {
+     "label": "After VACUUM FULL",
+     "value": 30,
+     "at": "thirty megabytes",
+     "color": "teal",
+     "unit": " MB"
+    }
+   ],
+   "max": 198.00000000000003
+  },
+  {
+   "type": "checks",
+   "from": "so it has its place",
+   "bg": "blue",
+   "title": "When it is the right tool",
+   "items": [
+    {
+     "label": "Once",
+     "at": "use it once",
+     "icon": "circle-check"
+    },
+    {
+     "label": "In an agreed window",
+     "at": "agreed window after",
+     "icon": "calendar"
+    },
+    {
+     "label": "After a real accident",
+     "at": "after a real",
+     "icon": "triangle-alert"
+    },
+    {
+     "label": "Such as a large delete",
+     "at": "a large delete",
+     "icon": "trash-2"
+    }
+   ]
+  },
+  {
+   "type": "pitfall",
+   "from": "if you need it every",
+   "wrong": "Every week",
+   "wrong_at": "it every week",
+   "right": "Look for the cause somewhere else",
+   "right_at": "somewhere else"
+  },
+  {
+   "type": "chapter",
+   "from": "the daily work belongs",
+   "bg": "teal",
+   "title": "Autovacuum does the daily work",
+   "icon": "refresh-cw",
+   "n": 3
+  },
+  {
+   "type": "cycle",
+   "from": "its a background process",
+   "bg": "dark",
+   "title": "A background process",
+   "items": [
+    {
+     "label": "Looks at the tables",
+     "at": "looks for tables",
+     "icon": "search",
+     "color": "blue"
+    },
+    {
+     "label": "Too many dead rows?",
+     "at": "too many dead",
+     "icon": "trash-2",
+     "color": "coral"
+    },
+    {
+     "label": "On by default",
+     "at": "on by default",
+     "icon": "circle-check",
+     "color": "teal"
+    },
+    {
+     "label": "Never switch it off",
+     "at": "never switch it",
+     "icon": "shield",
+     "color": "yellow"
+    }
+   ],
+   "center": "Autovacuum",
+   "center_icon": "refresh-cw"
+  },
+  {
+   "type": "question",
+   "from": "but whats too many",
+   "bg": "sky",
+   "kicker": "A fair question",
+   "text": "What is “too many”?",
+   "text_at": "whats too many"
+  },
+  {
+   "type": "metric",
+   "from": "by default its fifty",
+   "bg": "light",
+   "title": "The limit for one table",
+   "items": [
+    {
+     "label": "rows",
+     "value": "50",
+     "at": "fifty rows plus"
+    },
+    {
+     "label": "of the table",
+     "value": "20",
+     "at": "twenty per cent",
+     "unit": "%",
+     "accent": true
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "for a table of",
+   "bg": "dark",
+   "title": "Dead rows before cleaning",
+   "items": [
+    {
+     "label": "1,000 rows",
+     "value": 250,
+     "at": "two hundred and",
+     "color": "teal"
+    },
+    {
+     "label": "200,000 rows",
+     "value": 40050,
+     "at": "about forty thousand",
+     "color": "blue"
+    },
+    {
+     "label": "10 million rows",
+     "value": 2000050,
+     "at": "two million dead",
+     "color": "coral"
+    }
+   ],
+   "code_tag": "before anybody picks up a broom",
+   "code_tag_at": "before anybody picks",
+   "max": 2200055.0
+  },
+  {
+   "type": "code",
+   "from": "you can lower that",
+   "bg": "light",
+   "title": "A lower limit for one table",
+   "file": "one table only",
+   "code": [
+    {
+     "text": "ALTER TABLE mart.job SET (",
+     "at": "limit for one"
+    },
+    {
+     "text": "  autovacuum_vacuum_scale_factor = 0.02",
+     "at": "take two per",
+     "state": "ok"
+    },
+    {
+     "text": ");",
+     "at": "in place of"
+    }
+   ],
+   "code_tag": "2% in place of 20%",
+   "code_tag_at": "place of twenty"
+  },
+  {
+   "type": "metric",
+   "from": "for our table fifty",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "The new sum",
+   "items": [
+    {
+     "label": "rows",
+     "value": "50",
+     "at": "table fifty plus"
+    },
+    {
+     "label": "2% of 200,000",
+     "value": "4,000",
+     "at": "four thousand makes"
+    },
+    {
+     "label": "dead rows",
+     "value": "4,050",
+     "at": "four thousand and",
+     "accent": true
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "the cleaning starts about",
+   "bg": "teal",
+   "icon": "timer",
+   "lines": [
+    {
+     "text": "Cleaning starts",
+     "at": "cleaning starts about"
+    },
+    {
+     "text": "about 10 times earlier",
+     "at": "ten times earlier",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "from version eighteen",
+   "cols": [
+    {
+     "title": "Version 18",
+     "at": "version eighteen",
+     "icon": "settings",
+     "color": "navy"
+    },
+    {
+     "title": "An upper limit",
+     "at": "an upper limit",
+     "icon": "arrow-up",
+     "color": "blue",
+     "sub": "on the number",
+     "sub_at": "on the number"
+    },
+    {
+     "title": "For very large tables",
+     "at": "very large tables",
+     "icon": "table",
+     "color": "purple"
+    },
+    {
+     "title": "Not tested by us",
+     "at": "didnt test that",
+     "icon": "triangle-alert",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "before you tune the",
+   "bg": "yellow",
+   "title": "Look at your load first",
+   "icon": "search",
+   "n": 4
+  },
+  {
+   "type": "lines",
+   "from": "the cheapest dead row",
+   "bg": "blue",
+   "icon": "lightbulb",
+   "lines": [
+    {
+     "text": "The cheapest dead row",
+     "at": "cheapest dead row"
+    },
+    {
+     "text": "is never created",
+     "at": "you never create",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "the most common waste",
+   "bg": "light",
+   "title": "The most common waste",
+   "nodes": [
+    {
+     "label": "The nightly load",
+     "at": "nightly load updates",
+     "icon": "refresh-cw",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Updates every row",
+     "at": "updates every row",
+     "icon": "table",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Changed or not",
+     "at": "whether it changed",
+     "icon": "circle-x",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "in our test only",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "What the load wrote",
+   "items": [
+    {
+     "label": "Rows with a new value",
+     "value": 1000,
+     "at": "only a thousand",
+     "color": "teal"
+    },
+    {
+     "label": "Rows written",
+     "value": 200000,
+     "at": "update wrote all",
+     "color": "coral"
+    }
+   ],
+   "max": 220000.00000000003
+  },
+  {
+   "type": "code",
+   "from": "then we added one",
+   "illustrative": true,
+   "bg": "light",
+   "title": "One extra condition",
+   "file": "nightly load",
+   "code": [
+    {
+     "text": "UPDATE mart.job j",
+     "at": "then we added"
+    },
+    {
+     "text": "SET    hours = s.hours",
+     "at": "we added one"
+    },
+    {
+     "text": "FROM   staging.job s",
+     "at": "added one condition"
+    },
+    {
+     "text": "WHERE  s.job_no = j.job_no",
+     "at": "condition only"
+    },
+    {
+     "text": "AND    j.hours IS DISTINCT FROM s.hours;",
+     "at": "where the value",
+     "state": "ok"
+    }
+   ],
+   "code_tag": "1,000 rows written",
+   "code_tag_at": "wrote one thousand"
+  },
+  {
+   "type": "metric",
+   "from": "same result for",
+   "illustrative": true,
+   "bg": "teal",
+   "title": "Same result for the reader",
+   "items": [
+    {
+     "label": "fewer dead rows",
+     "value": "199,000",
+     "at": "a hundred and ninety"
+    },
+    {
+     "label": "extra line",
+     "value": "1",
+     "at": "one extra line",
+     "accent": true
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "the second habit",
+   "bg": "light",
+   "title": "Staging tables",
+   "nodes": [
+    {
+     "label": "Fill it",
+     "at": "the ones you",
+     "icon": "upload",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Empty it",
+     "at": "and empty every",
+     "icon": "trash-2",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Every night",
+     "at": "every night if",
+     "icon": "refresh-cw",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "DELETE: same size",
+     "at": "keeps its size",
+     "icon": "circle-x",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "in our test a table",
+   "illustrative": true,
+   "vs": "vs",
+   "left": {
+    "title": "DELETE",
+    "icon": "trash-2",
+    "color": "coral",
+    "items": [
+     {
+      "text": "150,000 rows",
+      "at": "fifty thousand rows"
+     },
+     {
+      "text": "Exactly as big as before",
+      "at": "exactly as big",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "TRUNCATE",
+    "icon": "zap",
+    "color": "teal",
+    "items": [
+     {
+      "text": "The table used nothing",
+      "at": "table used nothing",
+      "state": "ok"
+     },
+     {
+      "text": "But it locks out readers",
+      "at": "locks out readers",
+      "state": "bad"
+     }
+    ],
+    "at": "command truncate"
+   }
+  },
+  {
+   "type": "checks",
+   "from": "so use it for",
+   "bg": "dark",
+   "title": "Use it safely",
+   "items": [
+    {
+     "label": "For staging tables",
+     "at": "for staging tables",
+     "icon": "table"
+    },
+    {
+     "label": "In a short transaction",
+     "at": "in a short",
+     "icon": "timer"
+    },
+    {
+     "label": "Keep transactions short",
+     "at": "keep transactions short",
+     "icon": "circle-check"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "youll see why",
+   "bg": "purple",
+   "icon": "hourglass",
+   "lines": [
+    {
+     "text": "You will see why",
+     "at": "youll see why"
+    },
+    {
+     "text": "in a minute",
+     "at": "in a minute",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "postgresql chooses how",
+   "bg": "blue",
+   "title": "Refresh the statistics",
+   "icon": "chart-column",
+   "n": 5
+  },
+  {
+   "type": "flow",
+   "from": "from statistics how many",
+   "bg": "light",
+   "title": "What the database knows",
+   "nodes": [
+    {
+     "label": "Statistics",
+     "at": "from statistics how",
+     "icon": "chart-column",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "How many rows?",
+     "at": "how many rows",
+     "icon": "table",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Common values?",
+     "at": "values are common",
+     "icon": "list-checks",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Old after a load",
+     "at": "statistics are old",
+     "icon": "hourglass",
+     "color": "coral",
+     "sub": "until autovacuum comes",
+     "sub_at": "until autovacuum",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "we loaded fifty thousand",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "Rows it expected",
+   "items": [
+    {
+     "label": "Really loaded",
+     "value": 50000,
+     "at": "loaded fifty thousand",
+     "color": "blue"
+    },
+    {
+     "label": "Before the refresh",
+     "value": 1,
+     "at": "the answer was",
+     "color": "coral"
+    },
+    {
+     "label": "After the refresh",
+     "value": 49515,
+     "at": "forty nine and",
+     "color": "teal"
+    }
+   ],
+   "code_tag": "statistics refreshed",
+   "code_tag_at": "refreshed the statistics",
+   "max": 55000.00000000001
+  },
+  {
+   "type": "compare",
+   "from": "for our simple query",
+   "vs": "but",
+   "left": {
+    "title": "A simple query",
+    "icon": "search",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Same plan either way",
+      "at": "same either way",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Several joins",
+    "icon": "git-merge",
+    "color": "coral",
+    "items": [
+     {
+      "text": "A guess like that",
+      "at": "a guess like"
+     },
+     {
+      "text": "Seconds become minutes",
+      "at": "seconds into minutes",
+      "state": "bad"
+     }
+    ],
+    "at": "in a query with"
+   }
+  },
+  {
+   "type": "code",
+   "from": "so make it the last",
+   "bg": "light",
+   "title": "The last step of each load",
+   "file": "after the load",
+   "code": [
+    {
+     "text": "COMMIT;",
+     "at": "last step"
+    },
+    {
+     "text": "VACUUM (ANALYZE) mart.job;",
+     "at": "vacuum the table",
+     "state": "ok"
+    },
+    {
+     "text": "-- cleans and refreshes statistics",
+     "at": "one command does",
+     "dim": true
+    }
+   ],
+   "code_tag": "run it after the commit",
+   "code_tag_at": "run it after"
+  },
+  {
+   "type": "checks",
+   "from": "and check that the login",
+   "bg": "dark",
+   "title": "Who may run it?",
+   "items": [
+    {
+     "label": "The owner of the table",
+     "at": "owner of the",
+     "icon": "user"
+    },
+    {
+     "label": "Version 17: a privilege",
+     "at": "version seventeen added",
+     "icon": "key"
+    },
+    {
+     "label": "Not tested by us",
+     "at": "we didnt test",
+     "icon": "triangle-alert",
+     "state": "bad"
+    },
+    {
+     "label": "No right: only a warning",
+     "at": "you get a",
+     "icon": "bell",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "two kinds of table",
+   "bg": "light",
+   "title": "Two tables that need you",
+   "items": [
+    {
+     "label": "Temporary tables",
+     "at": "see temporary tables",
+     "icon": "timer",
+     "color": "blue",
+     "sub": "refresh them yourself",
+     "sub_at": "fill a large"
+    },
+    {
+     "label": "Partitioned parent",
+     "at": "in version sixteen",
+     "icon": "layers",
+     "color": "purple",
+     "sub": "add it to your load",
+     "sub_at": "add that to"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "now why short transactions",
+   "bg": "coral",
+   "title": "The Friday transaction",
+   "icon": "lock",
+   "n": 6
+  },
+  {
+   "type": "flow",
+   "from": "heres an invented story",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "Every Monday",
+   "nodes": [
+    {
+     "label": "Monday: larger tables",
+     "at": "every monday the",
+     "icon": "trending-up",
+     "color": "coral",
+     "sub": "much larger",
+     "sub_at": "much larger and",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Vacuum ran",
+     "at": "it ran it",
+     "icon": "leaf",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "No error",
+     "at": "reported no error",
+     "icon": "circle-check",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Still fat",
+     "at": "stayed fat",
+     "icon": "table",
+     "color": "yellow",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "the cause was an",
+   "illustrative": true,
+   "media": "media/pixabay_1255953.jpg",
+   "lines": [
+    {
+     "text": "A transaction opened on Friday",
+     "at": "transaction on friday"
+    },
+    {
+     "text": "Left open for the weekend",
+     "at": "for the weekend",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "vacuum may only remove",
+   "illustrative": true,
+   "vs": "so",
+   "left": {
+    "title": "Vacuum’s rule",
+    "icon": "leaf",
+    "color": "teal",
+    "items": [
+     {
+      "text": "No open transaction sees it",
+      "at": "can still see"
+     }
+    ]
+   },
+   "right": {
+    "title": "Since Friday",
+    "icon": "lock",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Not one new dead row removed",
+      "at": "single new dead",
+      "state": "bad"
+     }
+    ],
+    "at": "so since friday"
+   }
+  },
+  {
+   "type": "metric",
+   "from": "we tested that too",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "One forgotten session",
+   "items": [
+    {
+     "label": "forgotten session",
+     "value": "1",
+     "at": "one forgotten session"
+    },
+    {
+     "label": "dead, not yet removable",
+     "value": "200,000",
+     "at": "two hundred thousand",
+     "accent": true
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "so one person at",
+   "bg": "sky",
+   "kicker": "A fair question",
+   "text": "Can one person at lunch stop the cleaning?",
+   "text_at": "one person at"
+  },
+  {
+   "type": "lines",
+   "from": "for the whole database",
+   "bg": "coral",
+   "icon": "database",
+   "lines": [
+    {
+     "text": "For the whole database",
+     "at": "whole database yes"
+    },
+    {
+     "text": "Yes",
+     "at": "yes the article",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "the article has a query",
+   "bg": "light",
+   "title": "Who holds a transaction open?",
+   "file": "pg_stat_activity",
+   "code": [
+    {
+     "text": "SELECT pid, usename, state,",
+     "at": "has a query"
+    },
+    {
+     "text": "       now() - xact_start AS open_for",
+     "at": "whos holding a"
+    },
+    {
+     "text": "FROM   pg_stat_activity",
+     "at": "a transaction open"
+    },
+    {
+     "text": "WHERE  xact_start IS NOT NULL",
+     "at": "transaction open with"
+    },
+    {
+     "text": "ORDER  BY xact_start;",
+     "at": "with the oldest"
+    },
+    {
+     "text": "-- look for: idle in transaction",
+     "at": "idle in transaction",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "a setting can end",
+   "bg": "dark",
+   "title": "A time limit for idle sessions",
+   "nodes": [
+    {
+     "label": "A setting can end them",
+     "at": "setting can end",
+     "icon": "settings",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Default: never",
+     "at": "it never does",
+     "icon": "clock",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Test it first",
+     "at": "test it first",
+     "icon": "circle-check",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The program gets an error",
+     "at": "gets an error",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "open transactions are the",
+   "vs": "or",
+   "left": {
+    "title": "Usual cause",
+    "icon": "lock",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Open transactions",
+      "at": "open transactions are"
+     }
+    ]
+   },
+   "right": {
+    "title": "Also possible",
+    "icon": "files",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Ask who runs the server",
+      "at": "person who runs"
+     },
+     {
+      "text": "Unused replication slots",
+      "at": "unused replication slots"
+     }
+    ],
+    "at": "not the only one"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "you dont need a big",
+   "bg": "teal",
+   "title": "One list, and tomorrow",
+   "icon": "clipboard-list",
+   "n": 7
+  },
+  {
+   "type": "photo",
+   "from": "you need one list",
+   "media": "media/pixabay_v14900.mp4",
+   "lines": [
+    {
+     "text": "One list a week",
+     "at": "one list a"
+    },
+    {
+     "text": "Most dead rows",
+     "at": "most dead rows"
+    },
+    {
+     "text": "When last cleaned",
+     "at": "when each was",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "read it like this",
+   "bg": "dark",
+   "title": "How to read the list",
+   "cols": [
+    "What it means"
+   ],
+   "rows": [
+    {
+     "label": "Many dead, old vacuum",
+     "at": "many dead rows and an",
+     "cells": [
+      "limit too high"
+     ]
+    },
+    {
+     "label": "Many dead, recent vacuum",
+     "at": "many dead rows and a recent",
+     "cells": [
+      "something holds"
+     ]
+    },
+    {
+     "label": "Few dead, large table",
+     "at": "few dead rows",
+     "cells": [
+      "old accident"
+     ]
+    }
+   ],
+   "code_tag": "plan one VACUUM FULL, if space matters",
+   "code_tag_at": "plan one vacuum"
+  },
+  {
+   "type": "lines",
+   "from": "the counts are estimates",
+   "bg": "yellow",
+   "icon": "trending-up",
+   "lines": [
+    {
+     "text": "The counts are estimates",
+     "at": "counts are estimates"
+    },
+    {
+     "text": "Look at the trend",
+     "at": "at the trend",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "vacuum has a second",
+   "bg": "light",
+   "title": "The second job of vacuum",
+   "nodes": [
+    {
+     "label": "A second job",
+     "at": "a second job",
+     "icon": "shield",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Transaction numbers",
+     "at": "running out of",
+     "icon": "refresh-cw",
+     "color": "purple",
+     "sub": "it keeps them from running out",
+     "sub_at": "transaction numbers for",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Small database: seldom",
+     "at": "seldom a problem",
+     "icon": "circle-check",
+     "color": "teal",
+     "sub": "watch the number",
+     "sub_at": "number to watch",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Far above 200 million?",
+     "at": "far above two",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "sub": "ask for help early",
+     "sub_at": "ask for help",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "an ai assistant can",
+   "vs": "but",
+   "left": {
+    "title": "AI is good for",
+    "icon": "lightbulb",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Explaining vacuum’s report",
+      "at": "what vacuum reports",
+      "state": "ok"
+     },
+     {
+      "text": "Line by line",
+      "at": "line by line"
+     }
+    ]
+   },
+   "right": {
+    "title": "Be careful with",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "An old version",
+      "at": "an old version",
+      "state": "bad"
+     },
+     {
+      "text": "A much larger server",
+      "at": "much larger than",
+      "state": "bad"
+     }
+    ],
+    "at": "tuning advice"
+   }
+  },
+  {
+   "type": "pitfall",
+   "from": "and if it tells",
+   "wrong": "Switch autovacuum off",
+   "wrong_at": "switch autovacuum off",
+   "right": "No, thank you",
+   "right_at": "no thank you"
+  },
+  {
+   "type": "photo",
+   "from": "tomorrow morning open",
+   "media": "media/pixabay_2838921.jpg",
+   "lines": [
+    {
+     "text": "Tomorrow morning",
+     "at": "tomorrow morning open"
+    },
+    {
+     "text": "Open your nightly load",
+     "at": "your nightly load",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "find one update",
+   "bg": "light",
+   "title": "One update, one question",
+   "items": [
+    {
+     "label": "Find one update",
+     "at": "find one update",
+     "icon": "search",
+     "color": "blue"
+    },
+    {
+     "label": "Rows that did not change?",
+     "at": "rows that didnt",
+     "icon": "message-circle-question-mark",
+     "color": "yellow"
+    },
+    {
+     "label": "Add the condition",
+     "at": "add the condition",
+     "icon": "plus",
+     "color": "teal"
+    },
+    {
+     "label": "Compare the row count",
+     "at": "compare the number",
+     "icon": "git-compare",
+     "color": "purple"
+    }
+   ],
+   "code_tag": "in a test database",
+   "code_tag_at": "in a test database"
+  },
+  {
+   "type": "flow",
+   "from": "then run the weekly",
+   "bg": "dark",
+   "title": "The weekly list",
+   "nodes": [
+    {
+     "label": "Run it",
+     "at": "run the weekly",
+     "icon": "play",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Save it",
+     "at": "save it and",
+     "icon": "download",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Look again in 7 days",
+     "at": "look again in",
+     "icon": "calendar",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "your table isnt eating",
+   "media": "media/pixabay_2160321.jpg",
+   "lines": [
+    {
+     "text": "It never throws anything away",
+     "at": "never throws anything"
+    },
+    {
+     "text": "until somebody cleans",
+     "at": "comes to clean",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "the queries the measurements",
+   "bg": "light",
+   "title": "With the article",
+   "items": [
+    {
+     "label": "The queries",
+     "at": "the queries the",
+     "icon": "code",
+     "color": "blue"
+    },
+    {
+     "label": "The measurements",
+     "at": "the measurements and",
+     "icon": "chart-column",
+     "color": "teal"
+    },
+    {
+     "label": "The checklist",
+     "at": "the checklist are",
+     "icon": "list-checks",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "the rows and the monday",
+   "bg": "dark",
+   "title": "Before you change anything",
+   "items": [
+    {
+     "label": "Invented rows and story",
+     "at": "were invented",
+     "icon": "table"
+    },
+    {
+     "label": "Your sizes will differ",
+     "at": "sizes will differ",
+     "icon": "scale"
+    },
+    {
+     "label": "One setting, one table",
+     "at": "change one setting",
+     "icon": "settings"
+    },
+    {
+     "label": "Measure for a week",
+     "at": "measure for a",
+     "icon": "calendar"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "Why a Small PostgreSQL Table Grows",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}

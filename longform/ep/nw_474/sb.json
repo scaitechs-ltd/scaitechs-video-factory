@@ -1,0 +1,1823 @@
+{
+ "title": "Delete Millions of Old Rows Without Stopping the Day’s Work",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Before the first delete",
+   "scene": 6
+  },
+  {
+   "title": "One large delete",
+   "scene": 12
+  },
+  {
+   "title": "Small steps",
+   "scene": 19
+  },
+  {
+   "title": "A clean-up you can stop",
+   "scene": 33
+  },
+  {
+   "title": "Two surprises",
+   "scene": 42
+  },
+  {
+   "title": "Divide the table by date",
+   "scene": 56
+  },
+  {
+   "title": "Tomorrow: three questions",
+   "scene": 63
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "Delete Millions of Old Rows",
+   "sub": "1.8 of 2.4 million rows can go",
+   "sub_at": "About one point",
+   "kicker": "Database clean-up",
+   "icon": "database",
+   "media": "media/pixabay_2160321.jpg"
+  },
+  {
+   "type": "code",
+   "from": "You write one line",
+   "illustrative": true,
+   "bg": "light",
+   "title": "One line",
+   "file": "sensor_log",
+   "code": [
+    {
+     "text": "DELETE FROM sensor_log",
+     "at": "write one line"
+    },
+    {
+     "text": "WHERE  logged_at < '2026-06-01';",
+     "at": "press Enter"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "On a quiet test",
+   "media": "media/pixabay_1587673.jpg",
+   "lines": [
+    {
+     "text": "A quiet test server",
+     "at": "quiet test"
+    },
+    {
+     "text": "About three seconds",
+     "at": "three seconds",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "On a busy system",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "On a busy system",
+   "nodes": [
+    {
+     "label": "Busy system",
+     "at": "busy system",
+     "icon": "server",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Old rows",
+     "at": "those old rows",
+     "icon": "table",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Others must wait",
+     "at": "work I'm Mei",
+     "icon": "hourglass",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Several ways, measured",
+     "at": "measured several",
+     "icon": "timer",
+     "color": "teal",
+     "sub": "the same rows",
+     "sub_at": "the same rows",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "You'll learn which",
+   "code_tag": "all the data is invented",
+   "code_tag_at": "All the data",
+   "bg": "light",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Keep the waiting short",
+     "at": "waiting short",
+     "icon": "timer",
+     "color": "blue"
+    },
+    {
+     "label": "Stop and start again",
+     "at": "stop and start",
+     "icon": "play",
+     "color": "teal"
+    },
+    {
+     "label": "Two surprises",
+     "at": "two surprises",
+     "icon": "triangle-alert",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Let's begin before",
+   "title": "Before the first delete",
+   "icon": "clipboard-check",
+   "bg": "blue",
+   "n": 1
+  },
+  {
+   "type": "compare",
+   "from": "Our rule says",
+   "illustrative": true,
+   "vs": "and",
+   "left": {
+    "title": "Keep",
+    "at": "keep everything",
+    "icon": "shield-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "From 1 June 2026",
+      "at": "first of June",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Delete",
+    "at": "delete the rest",
+    "icon": "trash-2",
+    "color": "coral",
+    "items": [
+     {
+      "text": "The rest",
+      "at": "the rest"
+     }
+    ]
+   }
+  },
+  {
+   "type": "checks",
+   "from": "That date isn't",
+   "bg": "dark",
+   "title": "Who decides the date?",
+   "items": [
+    {
+     "label": "Not a technical choice",
+     "at": "technical choice",
+     "icon": "x",
+     "state": "bad"
+    },
+    {
+     "label": "The owner decides",
+     "at": "owner of the",
+     "icon": "user"
+    },
+    {
+     "label": "No contract, no law",
+     "at": "no contract",
+     "icon": "file-text"
+    },
+    {
+     "label": "No open dispute",
+     "at": "open dispute",
+     "icon": "scale"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Write the rule down",
+   "illustrative": true,
+   "media": "media/pixabay_2561217.jpg",
+   "lines": [
+    {
+     "text": "A rule in writing",
+     "at": "Write the rule"
+    },
+    {
+     "text": "with a name and a date",
+     "at": "name and a"
+    },
+    {
+     "text": "Somebody signed it",
+     "at": "somebody signed",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "A delete is final",
+   "bg": "light",
+   "title": "No way back after the commit",
+   "nodes": [
+    {
+     "label": "Commit: final",
+     "at": "after the commit",
+     "icon": "lock",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Make a backup",
+     "at": "make a backup",
+     "icon": "hard-drive",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Restore it, as proof",
+     "at": "can restore",
+     "icon": "refresh-cw",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "And if the table",
+   "bg": "yellow",
+   "icon": "package",
+   "lines": [
+    {
+     "text": "A product you bought?",
+     "at": "product that you"
+    },
+    {
+     "text": "Use the vendor’s clean-up",
+     "at": "use the clean",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "So why is one",
+   "title": "One large delete",
+   "icon": "triangle-alert",
+   "bg": "coral",
+   "n": 2
+  },
+  {
+   "type": "lines",
+   "from": "if it only takes",
+   "bg": "dark",
+   "icon": "timer",
+   "lines": [
+    {
+     "text": "It only takes seconds",
+     "at": "only takes"
+    },
+    {
+     "text": "Look at what happens around it",
+     "at": "what happens around",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "First, locks",
+   "bg": "light",
+   "title": "1. Locks",
+   "nodes": [
+    {
+     "label": "You delete the rows",
+     "at": "First locks",
+     "icon": "trash-2",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Others want them",
+     "at": "wants to change",
+     "icon": "users",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "They wait until the end",
+     "at": "until the end",
+     "icon": "hourglass",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Second, the log",
+   "cols": [
+    {
+     "title": "2. The log",
+     "icon": "hard-drive",
+     "color": "navy",
+     "sub": "one huge transaction",
+     "sub_at": "keep the changes"
+    },
+    {
+     "title": "3. Failure",
+     "at": "Third failure",
+     "icon": "triangle-alert",
+     "color": "yellow",
+     "sub": "after an hour",
+     "sub_at": "after an hour"
+    },
+    {
+     "title": "All undone",
+     "at": "whole hour is",
+     "icon": "repeat",
+     "color": "coral",
+     "sub": "the whole hour",
+     "sub_at": "is undone"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "And fourth, copies",
+   "bg": "dark",
+   "title": "4. Copies",
+   "nodes": [
+    {
+     "label": "Your database",
+     "at": "fourth copies",
+     "icon": "database",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A replica",
+     "at": "have a replica",
+     "icon": "files",
+     "color": "teal",
+     "sub": "repeats the work",
+     "sub_at": "repeats the",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "It can fall behind",
+     "at": "fall behind",
+     "icon": "clock",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "SQL SERVER adds",
+   "code_tag": "many locks may be replaced",
+   "code_tag_at": "may replace",
+   "bg": "blue",
+   "title": "SQL SERVER: one more risk",
+   "items": [
+    {
+     "value": "5000",
+     "label": "locks on one table, about",
+     "at": "holds about"
+    },
+    {
+     "value": "1",
+     "label": "lock on the whole table",
+     "at": "a single lock",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Then even people",
+   "bg": "purple",
+   "icon": "users",
+   "lines": [
+    {
+     "text": "Even for new rows",
+     "at": "only work with"
+    },
+    {
+     "text": "people have to wait",
+     "at": "have to wait",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "The usual answer",
+   "title": "Small steps",
+   "icon": "repeat",
+   "bg": "teal",
+   "n": 3
+  },
+  {
+   "type": "cycle",
+   "from": "Delete a few thousand",
+   "code_tag": "finished steps stay finished",
+   "code_tag_at": "finished steps",
+   "bg": "dark",
+   "title": "A loop of small steps",
+   "items": [
+    {
+     "label": "Delete a few",
+     "at": "few thousand",
+     "icon": "trash-2",
+     "color": "coral"
+    },
+    {
+     "label": "Commit",
+     "at": "commit and",
+     "icon": "check",
+     "color": "teal"
+    },
+    {
+     "label": "Others can work",
+     "at": "other people",
+     "icon": "users",
+     "color": "blue"
+    },
+    {
+     "label": "Repeat",
+     "at": "if the loop",
+     "icon": "repeat",
+     "color": "purple"
+    }
+   ],
+   "center": "Loop"
+  },
+  {
+   "type": "lines",
+   "from": "It sounds simple",
+   "bg": "yellow",
+   "icon": "lightbulb",
+   "lines": [
+    {
+     "text": "It sounds simple",
+     "at": "sounds simple"
+    },
+    {
+     "text": "Our first version was, too",
+     "at": "Our first version",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "It made a list",
+   "illustrative": true,
+   "bg": "light",
+   "title": "Our first version",
+   "file": "a list of keys in every step",
+   "code": [
+    {
+     "text": "DELETE FROM sensor_log WHERE log_id IN (",
+     "at": "made a list"
+    },
+    {
+     "text": "  SELECT log_id FROM sensor_log ...",
+     "at": "of the ten"
+    },
+    {
+     "text": "  ORDER BY logged_at LIMIT 10000);",
+     "at": "deleted them"
+    },
+    {
+     "text": "-- about 2 minutes",
+     "at": "two minutes",
+     "state": "bad"
+    },
+    {
+     "text": "-- some 40 times as long",
+     "at": "forty times",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "What happened? We",
+   "bg": "sky",
+   "kicker": "A slow surprise",
+   "text": "What happened?",
+   "text_at": "What happened"
+  },
+  {
+   "type": "flow",
+   "from": "which shows how",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "What the plan showed",
+   "nodes": [
+    {
+     "label": "To remove 10,000 rows",
+     "at": "remove ten thousand",
+     "icon": "trash-2",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "it read 2.4 million",
+     "at": "read all two",
+     "icon": "table",
+     "color": "coral",
+     "sub": "every row",
+     "sub_at": "two point four",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "in each of 179 steps",
+     "at": "every one of",
+     "icon": "repeat",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "The second version finds",
+   "illustrative": true,
+   "bg": "light",
+   "title": "The second version",
+   "file": "step by date",
+   "code": [
+    {
+     "text": "SELECT max(logged_at) INTO upto ...",
+     "at": "finds the date"
+    },
+    {
+     "text": "DELETE FROM sensor_log",
+     "at": "Then it deletes"
+    },
+    {
+     "text": "WHERE  logged_at <= upto;",
+     "at": "by that date"
+    },
+    {
+     "text": "-- the index on the date leads there",
+     "at": "index on the",
+     "state": "ok"
+    },
+    {
+     "text": "-- nothing is read again and again",
+     "at": "Nothing else",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "Now let's compare",
+   "bg": "purple",
+   "kicker": "Three methods",
+   "text": "How do the three compare?",
+   "text_at": "compare the three"
+  },
+  {
+   "type": "lines",
+   "from": "Look at the longest",
+   "bg": "dark",
+   "icon": "timer",
+   "lines": [
+    {
+     "text": "The longest transaction",
+     "at": "longest single"
+    },
+    {
+     "text": "decides how long others wait",
+     "at": "decides how",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "One large delete",
+   "illustrative": true,
+   "code_tag": "by date: 57 milliseconds",
+   "code_tag_at": "milliseconds",
+   "bg": "light",
+   "title": "Longest single transaction",
+   "items": [
+    {
+     "label": "One large delete",
+     "value": 3,
+     "color": "coral",
+     "unit": " s",
+     "at": "about three seconds"
+    },
+    {
+     "label": "Steps with a list",
+     "value": 1.9,
+     "color": "yellow",
+     "unit": " s",
+     "at": "almost two"
+    },
+    {
+     "label": "Steps by date",
+     "value": 0.057,
+     "color": "teal",
+     "unit": " s",
+     "at": "fifty seven"
+    }
+   ],
+   "max": 3.6
+  },
+  {
+   "type": "question",
+   "from": "So small steps",
+   "code_tag": "No: please don’t promise that",
+   "code_tag_at": "No and please",
+   "bg": "sky",
+   "kicker": "A fair question",
+   "text": "Is the whole job faster?",
+   "text_at": "small steps make"
+  },
+  {
+   "type": "metric",
+   "from": "In total, the",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "The whole job",
+   "items": [
+    {
+     "value": "4.6",
+     "unit": "s",
+     "label": "steps by date",
+     "at": "four point six"
+    },
+    {
+     "value": "3.1",
+     "unit": "s",
+     "label": "single delete",
+     "at": "three point one",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Small steps have",
+   "bg": "teal",
+   "icon": "check",
+   "lines": [
+    {
+     "text": "Another value",
+     "at": "another value"
+    },
+    {
+     "text": "No single step is long",
+     "at": "No single step",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "These are middle values",
+   "code_tag": "the order of the three methods",
+   "code_tag_at": "order of the",
+   "bg": "light",
+   "title": "How we measured",
+   "items": [
+    {
+     "label": "Middle of 3 runs",
+     "at": "three runs",
+     "icon": "chart-column"
+    },
+    {
+     "label": "A small, busy server",
+     "at": "small server",
+     "icon": "server"
+    },
+    {
+     "label": "The times vary a lot",
+     "at": "vary a lot",
+     "icon": "activity"
+    },
+    {
+     "label": "Same order in every run",
+     "at": "the same in",
+     "icon": "list-checks"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now we can build",
+   "title": "A clean-up you can stop",
+   "icon": "wrench",
+   "bg": "blue",
+   "n": 4
+  },
+  {
+   "type": "code",
+   "from": "The article has a",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "You tell it three things",
+   "file": "PostgreSQL",
+   "code": [
+    {
+     "text": "CALL purge_log(",
+     "at": "complete procedure"
+    },
+    {
+     "text": "  TIMESTAMP '2026-06-01 00:00:00',",
+     "at": "the date"
+    },
+    {
+     "text": "  10000,  -- size of a step",
+     "at": "size of a"
+    },
+    {
+     "text": "  50);    -- largest number of steps",
+     "at": "largest number"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "After each step",
+   "bg": "light",
+   "title": "After each step",
+   "nodes": [
+    {
+     "label": "One line in a table",
+     "at": "one line",
+     "icon": "table",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Commit",
+     "at": "and commits",
+     "icon": "check",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "You know how far it got",
+     "at": "how far it",
+     "icon": "map-pin",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Even if it’s stopped",
+     "at": "even if somebody",
+     "icon": "clock",
+     "color": "navy",
+     "sub": "in the middle of the night",
+     "sub_at": "middle of",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "We asked for fifty",
+   "illustrative": true,
+   "code_tag": "later: a higher limit",
+   "code_tag_at": "Later we",
+   "bg": "blue",
+   "title": "The first call",
+   "items": [
+    {
+     "value": "50",
+     "label": "steps",
+     "at": "for fifty"
+    },
+    {
+     "value": "500000",
+     "label": "rows removed, then it stopped",
+     "at": "five hundred thousand",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "It found the other",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "The count fits",
+   "file": "rows in the test",
+   "code": [
+    {
+     "text": "  500,000  first call",
+     "at": "It found",
+     "dim": true
+    },
+    {
+     "text": "1,283,295  second call",
+     "at": "hundred and eighty"
+    },
+    {
+     "text": "then it ended by itself",
+     "at": "ended by itself",
+     "dim": true
+    },
+    {
+     "text": "about 617,000 left",
+     "at": "About six"
+    },
+    {
+     "text": "= the rows to keep",
+     "at": "Exactly the ones",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Two details are",
+   "vs": "and",
+   "left": {
+    "title": "Same time, same step",
+    "at": "All the rows",
+    "icon": "layers",
+    "color": "blue",
+    "items": [
+     {
+      "text": "A step can be a little larger",
+      "at": "a little larger"
+     }
+    ]
+   },
+   "right": {
+    "title": "It remembers the end",
+    "at": "each step remembers",
+    "icon": "map-pin",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Where the last one ended",
+      "at": "last one ended",
+      "state": "ok"
+     },
+     {
+      "text": "Without that: slower",
+      "at": "became slower",
+      "state": "bad"
+     }
+    ]
+   }
+  },
+  {
+   "type": "lines",
+   "from": "One more point",
+   "bg": "yellow",
+   "icon": "play",
+   "lines": [
+    {
+     "text": "One more point",
+     "at": "One more"
+    },
+    {
+     "text": "Call it outside a transaction",
+     "at": "outside an open"
+    },
+    {
+     "text": "or the commit fails",
+     "at": "the commit inside",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "So a good evening",
+   "bg": "purple",
+   "kicker": "In practice",
+   "text": "What does a good evening look like?",
+   "text_at": "good evening"
+  },
+  {
+   "type": "steps",
+   "from": "Count the rows to",
+   "bg": "light",
+   "title": "One evening of clean-up",
+   "items": [
+    {
+     "label": "Count: delete, keep",
+     "at": "Count the",
+     "icon": "scale",
+     "color": "blue"
+    },
+    {
+     "label": "A few steps: who waits?",
+     "at": "and watch",
+     "icon": "users",
+     "color": "yellow"
+    },
+    {
+     "label": "A quiet hour, a limit",
+     "at": "quiet hour",
+     "icon": "clock",
+     "color": "navy"
+    },
+    {
+     "label": "Count again",
+     "at": "Count again",
+     "icon": "circle-check",
+     "color": "teal"
+    },
+    {
+     "label": "Tidy the free space",
+     "at": "tidy the",
+     "icon": "refresh-cw",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "I promised you",
+   "title": "Two surprises",
+   "icon": "triangle-alert",
+   "bg": "coral",
+   "n": 5
+  },
+  {
+   "type": "flow",
+   "from": "The first one comes",
+   "bg": "dark",
+   "title": "Surprise 1: another table",
+   "nodes": [
+    {
+     "label": "Inspections",
+     "at": "table of inspections",
+     "icon": "clipboard-check",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Answers",
+     "at": "table of answers",
+     "icon": "message-circle",
+     "color": "yellow",
+     "sub": "point to an inspection",
+     "sub_at": "points to its",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Foreign key",
+     "at": "foreign key",
+     "icon": "key",
+     "color": "teal",
+     "sub": "the name of this link",
+     "sub_at": "foreign key",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n1",
+     "to": "n0"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Now you delete some",
+   "bg": "purple",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "Delete an inspection",
+     "at": "delete some"
+    },
+    {
+     "text": "Do any answers point to it?",
+     "at": "for every single"
+    },
+    {
+     "text": "Checked for every single one",
+     "at": "still point",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "We deleted one thousand",
+   "illustrative": true,
+   "bg": "light",
+   "title": "Our test",
+   "items": [
+    {
+     "label": "1,000 inspections",
+     "at": "one thousand",
+     "icon": "clipboard-check",
+     "color": "blue"
+    },
+    {
+     "label": "None had answers",
+     "at": "None of",
+     "icon": "check",
+     "color": "teal"
+    },
+    {
+     "label": "300,000 answer rows",
+     "at": "three hundred thousand",
+     "icon": "table",
+     "color": "yellow"
+    },
+    {
+     "label": "No index on the link",
+     "at": "had no index",
+     "icon": "triangle-alert",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "It took more than",
+   "illustrative": true,
+   "vs": "vs",
+   "left": {
+    "title": "No index",
+    "icon": "hourglass",
+    "color": "coral",
+    "items": [
+     {
+      "text": "More than 24 seconds",
+      "at": "twenty four seconds",
+      "state": "bad"
+     },
+     {
+      "text": "For 1,000 rows",
+      "at": "thousand rows"
+     }
+    ]
+   },
+   "right": {
+    "title": "With an index",
+    "at": "with an index",
+    "icon": "zap",
+    "color": "teal",
+    "items": [
+     {
+      "text": "13 milliseconds",
+      "at": "Thirteen",
+      "state": "ok"
+     },
+     {
+      "text": "One short look each",
+      "at": "one short look",
+      "state": "ok"
+     }
+    ]
+   }
+  },
+  {
+   "type": "checks",
+   "from": "PostgreSQL doesn't",
+   "bg": "dark",
+   "title": "Is the index there by itself?",
+   "items": [
+    {
+     "label": "PostgreSQL: no",
+     "at": "PostgreSQL",
+     "icon": "database",
+     "state": "bad"
+    },
+    {
+     "label": "SQL SERVER: no",
+     "at": "neither does",
+     "icon": "database",
+     "state": "bad"
+    },
+    {
+     "label": "Others: check it",
+     "at": "check it",
+     "icon": "search"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "So before you start",
+   "bg": "light",
+   "title": "Before you start",
+   "nodes": [
+    {
+     "label": "List the foreign keys",
+     "at": "list the foreign",
+     "icon": "key",
+     "color": "blue",
+     "sub": "that point to your table",
+     "sub_at": "point to",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Answers? No delete",
+     "at": "does have answers",
+     "icon": "x",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The error names it",
+     "at": "error message",
+     "icon": "message-circle",
+     "color": "yellow",
+     "sub": "the other table",
+     "sub_at": "names the table",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Delete answers first",
+     "at": "Delete those",
+     "icon": "trash-2",
+     "color": "teal",
+     "sub": "by the same rule",
+     "sub_at": "same rule",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "The second surprise",
+   "bg": "coral",
+   "icon": "hard-drive",
+   "lines": [
+    {
+     "text": "Surprise 2",
+     "at": "second surprise"
+    },
+    {
+     "text": "It comes at the end",
+     "at": "at the end",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "You've deleted almost",
+   "illustrative": true,
+   "media": "media/pixabay_4318169.jpg",
+   "lines": [
+    {
+     "text": "Almost three quarters deleted",
+     "at": "three quarters"
+    },
+    {
+     "text": "Now look at the disk",
+     "at": "look at the disk",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "And the file is",
+   "illustrative": true,
+   "code_tag": "exactly as large as before",
+   "code_tag_at": "exactly as",
+   "bg": "dark",
+   "title": "The size of the file",
+   "items": [
+    {
+     "value": "138",
+     "unit": "MB",
+     "label": "before",
+     "at": "hundred and thirty"
+    },
+    {
+     "value": "138",
+     "unit": "MB",
+     "label": "after",
+     "at": "and after",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "So was the whole",
+   "code_tag": "Not at all",
+   "code_tag_at": "Not at all",
+   "bg": "sky",
+   "kicker": "For nothing?",
+   "text": "Was the clean-up for nothing?",
+   "text_at": "So was"
+  },
+  {
+   "type": "flow",
+   "from": "In PostgreSQL, the",
+   "illustrative": true,
+   "bg": "light",
+   "title": "The space is used again",
+   "nodes": [
+    {
+     "label": "Marked as free",
+     "at": "marked as free",
+     "icon": "circle-check",
+     "color": "teal",
+     "sub": "inside the file",
+     "sub_at": "space inside",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Used again",
+     "at": "used again",
+     "icon": "refresh-cw",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "500,000 new rows",
+     "at": "five hundred",
+     "icon": "plus",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The file didn’t grow",
+     "at": "didn't grow",
+     "icon": "file-text",
+     "color": "navy",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "If you must give",
+   "bg": "dark",
+   "title": "To give the space back",
+   "items": [
+    {
+     "label": "Write the table again",
+     "at": "writes the whole",
+     "icon": "pencil",
+     "color": "blue"
+    },
+    {
+     "label": "It locks completely",
+     "at": "locks the table",
+     "icon": "lock",
+     "color": "coral"
+    },
+    {
+     "label": "Needs room for a copy",
+     "at": "needs room",
+     "icon": "files",
+     "color": "yellow"
+    },
+    {
+     "label": "Plan it like a release",
+     "at": "plan it",
+     "icon": "calendar",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "For a table that",
+   "bg": "teal",
+   "icon": "trending-up",
+   "lines": [
+    {
+     "text": "A table that keeps growing",
+     "at": "keeps growing"
+    },
+    {
+     "text": "Free space is useful",
+     "at": "free space",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "If you do this",
+   "title": "Divide the table by date",
+   "icon": "layers",
+   "bg": "purple",
+   "n": 6
+  },
+  {
+   "type": "layers",
+   "from": "Divide the table",
+   "bg": "dark",
+   "title": "Partitioning",
+   "items": [
+    {
+     "label": "Divide by date",
+     "at": "by date",
+     "icon": "calendar",
+     "color": "blue"
+    },
+    {
+     "label": "Partitioning",
+     "at": "called partitioning",
+     "icon": "layers",
+     "color": "teal",
+     "sub": "its name",
+     "sub_at": "called"
+    },
+    {
+     "label": "One part for each period",
+     "at": "Each period",
+     "icon": "box",
+     "color": "yellow",
+     "sub": "stored separately",
+     "sub_at": "own part"
+    },
+    {
+     "label": "An old part goes as a whole",
+     "at": "an old part",
+     "icon": "trash-2",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "In our test, the same",
+   "illustrative": true,
+   "code_tag": "the files are gone from the disk, too",
+   "code_tag_at": "files disappeared",
+   "bg": "blue",
+   "title": "Removing the old parts",
+   "items": [
+    {
+     "value": "2",
+     "label": "parts held the same rows",
+     "at": "two such parts"
+    },
+    {
+     "value": "0.03",
+     "unit": "s",
+     "label": "to remove both",
+     "at": "three hundredths",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "It isn't free",
+   "bg": "light",
+   "title": "What it costs",
+   "items": [
+    {
+     "label": "More design work",
+     "at": "more design",
+     "icon": "pencil",
+     "color": "yellow"
+    },
+    {
+     "label": "Queries filter by date",
+     "at": "Queries should",
+     "icon": "filter",
+     "color": "blue"
+    },
+    {
+     "label": "A new part",
+     "at": "a new part",
+     "icon": "plus",
+     "color": "teal",
+     "sub": "before its first row",
+     "sub_at": "first row"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "SQL SERVER, ORACLE and DB2 each",
+   "code_tag": "each has its own way",
+   "code_tag_at": "own way",
+   "bg": "yellow",
+   "kicker": "Other databases",
+   "text": "How do they write one small step?",
+   "text_at": "SQL SERVER ORACLE"
+  },
+  {
+   "type": "code",
+   "from": "You'll find a line",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "One small step",
+   "file": "from the article",
+   "code": [
+    {
+     "text": "SQL SERVER  DELETE TOP (4000) ...",
+     "at": "a line for"
+    },
+    {
+     "text": "ORACLE      ... AND ROWNUM <= 10000",
+     "at": "for each"
+    },
+    {
+     "text": "DB2         FETCH FIRST 10000 ROWS ONLY",
+     "at": "in the article"
+    },
+    {
+     "text": "-- we didn’t run these three",
+     "at": "didn't run",
+     "state": "bad"
+    },
+    {
+     "text": "-- check your version",
+     "at": "documentation of",
+     "dim": true
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "The idea stays",
+   "code_tag": "on a copy",
+   "code_tag_at": "on a copy",
+   "bg": "light",
+   "title": "The idea stays the same",
+   "items": [
+    {
+     "label": "Commit each step",
+     "at": "Commit after",
+     "icon": "check",
+     "color": "teal"
+    },
+    {
+     "label": "Stop at zero rows",
+     "at": "removes nothing",
+     "icon": "flag",
+     "color": "coral"
+    },
+    {
+     "label": "Try several sizes",
+     "at": "several sizes",
+     "icon": "scale",
+     "color": "blue"
+    },
+    {
+     "label": "Avoid the table lock",
+     "at": "one table lock",
+     "icon": "lock",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Tomorrow, don't delete",
+   "title": "Tomorrow: three questions",
+   "icon": "message-circle-question-mark",
+   "bg": "teal",
+   "n": 7
+  },
+  {
+   "type": "checks",
+   "from": "Choose your largest",
+   "bg": "dark",
+   "title": "Your largest log table",
+   "items": [
+    {
+     "label": "Who owns the rule?",
+     "at": "Who owns",
+     "icon": "user"
+    },
+    {
+     "label": "How many rows go?",
+     "at": "rows would go",
+     "icon": "trash-2"
+    },
+    {
+     "label": "How many stay?",
+     "at": "would stay",
+     "icon": "shield-check"
+    },
+    {
+     "label": "An index on the date?",
+     "at": "is there an",
+     "icon": "key"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "Then ask when",
+   "media": "media/pixabay_7880077.jpg",
+   "lines": [
+    {
+     "text": "When was the backup restored?",
+     "at": "last restored"
+    },
+    {
+     "text": "Nobody remembers?",
+     "at": "nobody remembers"
+    },
+    {
+     "text": "That’s your first job",
+     "at": "first job",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "The best clean-up",
+   "cols": [
+    {
+     "title": "Nobody notices it",
+     "icon": "eye",
+     "color": "navy"
+    },
+    {
+     "title": "Small steps",
+     "at": "Small steps",
+     "icon": "repeat",
+     "color": "blue"
+    },
+    {
+     "title": "Clear numbers",
+     "at": "clear numbers",
+     "icon": "chart-column",
+     "color": "yellow"
+    },
+    {
+     "title": "A way to stop",
+     "at": "a way to",
+     "icon": "octagon-alert",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "The procedure, the",
+   "bg": "light",
+   "title": "In the article",
+   "items": [
+    {
+     "label": "The procedure",
+     "at": "The procedure",
+     "icon": "code",
+     "color": "blue"
+    },
+    {
+     "label": "Measurements",
+     "at": "the measurements",
+     "icon": "timer",
+     "color": "yellow"
+    },
+    {
+     "label": "The checklist",
+     "at": "the checklist",
+     "icon": "list-checks",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Thanks for watching",
+   "illustrative": true,
+   "bg": "blue",
+   "icon": "server",
+   "lines": [
+    {
+     "text": "Invented data",
+     "at": "data was"
+    },
+    {
+     "text": "One small test server",
+     "at": "one small"
+    },
+    {
+     "text": "Proportions, not promises",
+     "at": "proportions not",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "The foreign key and",
+   "code_tag": "foreign key and partition times",
+   "code_tag_at": "partition times",
+   "bg": "dark",
+   "title": "Before you use this",
+   "items": [
+    {
+     "label": "Two tests ran only once",
+     "at": "one run each",
+     "icon": "repeat",
+     "state": "bad"
+    },
+    {
+     "label": "Test each step yourself",
+     "at": "Test every",
+     "icon": "check"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "Delete Millions of Old Rows Without Stopping the Day’s Work",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}

@@ -1,0 +1,1798 @@
+{
+ "title": "Read a DB2 Access Plan: Five Things to Look at First",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "A plan is a route",
+   "scene": 6
+  },
+  {
+   "title": "Get the plan, safely",
+   "scene": 12
+  },
+  {
+   "title": "Read the tree",
+   "scene": 20
+  },
+  {
+   "title": "Five looks: start here",
+   "scene": 27
+  },
+  {
+   "title": "Looks two to five",
+   "scene": 35
+  },
+  {
+   "title": "Correct the cause",
+   "scene": 46
+  },
+  {
+   "title": "Which statement first?",
+   "scene": 54
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "Read a DB2 Access Plan",
+   "sub": "Forty minutes, every month",
+   "sub_at": "forty minutes",
+   "kicker": "Slow reports",
+   "icon": "route",
+   "media": "media/pixabay_4570804.jpg"
+  },
+  {
+   "type": "flow",
+   "from": "the team adds two",
+   "bg": "light",
+   "title": "A quick answer",
+   "nodes": [
+    {
+     "label": "Two new indexes",
+     "at": "two indexes",
+     "icon": "plus",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Still 40 minutes",
+     "at": "still runs",
+     "icon": "hourglass",
+     "state": "bad",
+     "state_at": "forty minutes",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The nightly load",
+     "at": "nightly load",
+     "icon": "truck",
+     "sub": "slower too",
+     "sub_at": "slower",
+     "state": "bad",
+     "state_at": "slower",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "the team is invented",
+   "bg": "yellow",
+   "icon": "message-circle",
+   "lines": [
+    {
+     "text": "The team is invented",
+     "at": "invented"
+    },
+    {
+     "text": "The problem is common",
+     "at": "common"
+    },
+    {
+     "text": "“Add an index”",
+     "at": "add an index",
+     "accent": 1
+    },
+    {
+     "text": "Has anybody looked?",
+     "at": "looked"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "youll learn how",
+   "bg": "light",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Get the access plan",
+     "at": "access plan",
+     "icon": "route",
+     "color": "navy"
+    },
+    {
+     "label": "Without running the query",
+     "at": "without running",
+     "icon": "shield-check",
+     "color": "blue"
+    },
+    {
+     "label": "Read it",
+     "at": "read it",
+     "icon": "eye",
+     "color": "teal"
+    },
+    {
+     "label": "Five things to look at",
+     "at": "five things",
+     "icon": "list-checks",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "its about db2",
+   "bg": "dark",
+   "title": "Before we start",
+   "items": [
+    {
+     "label": "Linux, UNIX, Windows",
+     "at": "linux",
+     "icon": "server"
+    },
+    {
+     "label": "You needn’t be a DBA",
+     "at": "need to be",
+     "icon": "user"
+    },
+    {
+     "label": "General information",
+     "at": "general information",
+     "icon": "book-open"
+    },
+    {
+     "label": "Sources: in the article",
+     "at": "sources",
+     "icon": "file-text"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "in sql you say",
+   "title": "A plan is a route",
+   "icon": "route",
+   "bg": "blue",
+   "n": 1
+  },
+  {
+   "type": "lines",
+   "from": "db2 decides how",
+   "bg": "purple",
+   "icon": "database",
+   "lines": [
+    {
+     "text": "You say what",
+     "at": "db2 decides"
+    },
+    {
+     "text": "DB2 decides how",
+     "at": "how to get"
+    },
+    {
+     "text": "One part decides",
+     "at": "optimizer",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "it compares many",
+   "media": "media/pixabay_2278471.jpg",
+   "lines": [
+    {
+     "text": "Many routes",
+     "at": "many routes"
+    },
+    {
+     "text": "Each one has a cost",
+     "at": "a cost"
+    },
+    {
+     "text": "The cheapest wins",
+     "at": "cheapest",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "that route is the",
+   "bg": "light",
+   "title": "The access plan",
+   "nodes": [
+    {
+     "label": "The access plan",
+     "at": "access plan",
+     "icon": "route",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The answer? Not seen",
+     "at": "never sees",
+     "icon": "eye",
+     "sub": "before the start",
+     "sub_at": "before it starts",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Only estimates",
+     "at": "estimates",
+     "icon": "gauge",
+     "sub": "rows for each step",
+     "sub_at": "how many rows",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "when an estimate is",
+   "bg": "coral",
+   "icon": "trending-down",
+   "lines": [
+    {
+     "text": "Far from the truth?",
+     "at": "far from"
+    },
+    {
+     "text": "A sensible choice turns slow",
+     "at": "sensible",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "so reading a plan",
+   "bg": "sky",
+   "kicker": "Mostly one question",
+   "text": "Where does the estimate leave reality?",
+   "text_at": "where does"
+  },
+  {
+   "type": "chapter",
+   "from": "db2 can prepare",
+   "title": "Get the plan, safely",
+   "icon": "shield-check",
+   "bg": "teal",
+   "n": 2
+  },
+  {
+   "type": "lines",
+   "from": "store the plan",
+   "bg": "yellow",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "The plan is stored",
+     "at": "the plan"
+    },
+    {
+     "text": "The query isn’t run",
+     "at": "without running"
+    },
+    {
+     "text": "Safe for a one-hour report",
+     "at": "its safe",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "the command is called",
+   "bg": "dark",
+   "title": "Two commands",
+   "file": "DB2 command line",
+   "code": [
+    {
+     "text": "EXPLAIN PLAN FOR",
+     "at": "explain plan"
+    },
+    {
+     "text": "  SELECT ...            -- your query",
+     "at": "and a"
+    },
+    {
+     "text": "db2exfmt -d APPDB -1 -o plan.txt",
+     "at": "writes the",
+     "state": "ok"
+    }
+   ],
+   "code_tag": "many SQL tools draw it",
+   "code_tag_at": "many sql"
+  },
+  {
+   "type": "checks",
+   "from": "you need two things",
+   "bg": "light",
+   "title": "You need two things first",
+   "items": [
+    {
+     "label": "Explain tables, by a DBA",
+     "at": "explain tables",
+     "icon": "table-2"
+    },
+    {
+     "label": "Once for each database",
+     "at": "once for",
+     "icon": "database"
+    },
+    {
+     "label": "Right to insert into them",
+     "at": "right to insert",
+     "icon": "key"
+    },
+    {
+     "label": "Rights of the query itself",
+     "at": "rights that",
+     "icon": "lock"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "can i test it",
+   "bg": "sky",
+   "kicker": "A fair question",
+   "text": "Can I test a similar, shorter query?",
+   "text_at": "similar"
+  },
+  {
+   "type": "compare",
+   "from": "please dont explain",
+   "bg": "dark",
+   "vs": "not",
+   "left": {
+    "title": "The exact statement",
+    "icon": "file-text",
+    "color": "teal",
+    "items": [
+     {
+      "text": "The one that is slow",
+      "at": "that is slow",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "A similar one",
+    "icon": "files",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Perhaps a different plan",
+      "at": "different plan",
+      "state": "bad"
+     }
+    ],
+    "at": "a similar one"
+   }
+  },
+  {
+   "type": "code",
+   "from": "and theres a hidden",
+   "bg": "light",
+   "title": "The hidden difference",
+   "file": "one condition, two forms",
+   "code": [
+    {
+     "text": "WHERE  j.siteid = ?",
+     "at": "question mark"
+    },
+    {
+     "text": "-- DB2 doesn’t know the value",
+     "at": "without knowing",
+     "state": "bad"
+    },
+    {
+     "text": "WHERE  j.siteid = 'S007'",
+     "at": "real site code"
+    },
+    {
+     "text": "-- perhaps another plan",
+     "at": "another plan",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "explain both versions",
+   "media": "media/pixabay_1850170.jpg",
+   "lines": [
+    {
+     "text": "Explain both versions",
+     "at": "both versions"
+    },
+    {
+     "text": "Compare them",
+     "at": "compare them"
+    },
+    {
+     "text": "Keep the file with the ticket",
+     "at": "keep the file",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "a plan looks like",
+   "title": "Read the tree",
+   "icon": "git-branch",
+   "bg": "purple",
+   "n": 3
+  },
+  {
+   "type": "layers",
+   "from": "the data starts at",
+   "bg": "light",
+   "title": "From the bottom to the top",
+   "items": [
+    {
+     "label": "The data starts here",
+     "at": "bottom",
+     "icon": "database",
+     "color": "navy"
+    },
+    {
+     "label": "Each step moves it up",
+     "at": "moves up",
+     "icon": "arrow-up",
+     "color": "blue"
+    },
+    {
+     "label": "RETURN",
+     "at": "called return",
+     "icon": "flag",
+     "sub": "that’s you",
+     "sub_at": "thats you",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "each step shows its",
+   "cols": [
+    {
+     "title": "Each step",
+     "icon": "git-branch",
+     "color": "navy"
+    },
+    {
+     "title": "Estimated rows",
+     "at": "estimated rows",
+     "icon": "table-2",
+     "color": "blue"
+    },
+    {
+     "title": "A cost",
+     "at": "a cost",
+     "icon": "scale",
+     "sub": "in timerons",
+     "sub_at": "timeron",
+     "color": "teal"
+    },
+    {
+     "title": "Not seconds",
+     "at": "seconds",
+     "icon": "timer",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "use it to compare",
+   "bg": "dark",
+   "vs": "not",
+   "left": {
+    "title": "Compare two plans",
+    "icon": "git-compare",
+    "color": "teal",
+    "items": [
+     {
+      "text": "For the same query",
+      "at": "same query",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Promise a duration",
+    "icon": "clock",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Not what it’s for",
+      "at": "a duration",
+      "state": "bad"
+     }
+    ],
+    "at": "dont use"
+   }
+  },
+  {
+   "type": "grid",
+   "from": "youll soon know",
+   "bg": "light",
+   "title": "The common steps",
+   "items": [
+    {
+     "label": "Index scan",
+     "at": "index scan",
+     "icon": "search",
+     "sub": "reads an index",
+     "sub_at": "reads an",
+     "color": "blue"
+    },
+    {
+     "label": "Fetch",
+     "at": "fetch",
+     "icon": "download",
+     "sub": "rows from the table",
+     "sub_at": "rows from",
+     "color": "teal"
+    },
+    {
+     "label": "Table scan",
+     "at": "table scan",
+     "icon": "table-2",
+     "sub": "reads the whole table",
+     "sub_at": "whole table",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "that last one has",
+   "bg": "yellow",
+   "icon": "table-2",
+   "lines": [
+    {
+     "text": "A bad name",
+     "at": "bad name"
+    },
+    {
+     "text": "Not always deserved",
+     "at": "always deserve"
+    },
+    {
+     "text": "A small table?",
+     "at": "table is small"
+    },
+    {
+     "text": "Most of the rows?",
+     "at": "most of"
+    },
+    {
+     "text": "Then it’s the fastest route",
+     "at": "fastest",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "a nested loop join",
+   "bg": "dark",
+   "title": "Two joins and a sort",
+   "nodes": [
+    {
+     "label": "Nested loop join",
+     "at": "nested loop",
+     "icon": "repeat",
+     "sub": "repeats the right side",
+     "sub_at": "repeats the",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Hash join",
+     "at": "hash join",
+     "icon": "memory-stick",
+     "sub": "lookup table in memory",
+     "sub_at": "lookup table",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Sort",
+     "at": "sort",
+     "icon": "arrow-down",
+     "sub": "rows in order",
+     "sub_at": "in order",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "now the five looks",
+   "title": "Five looks: start here",
+   "icon": "eye",
+   "bg": "blue",
+   "n": 4
+  },
+  {
+   "type": "steps",
+   "from": "the first one explains",
+   "bg": "light",
+   "title": "Look one: estimated or real?",
+   "items": [
+    {
+     "label": "Start with this one",
+     "at": "the most",
+     "icon": "flag",
+     "color": "navy"
+    },
+    {
+     "label": "Lowest step + condition",
+     "at": "lowest step",
+     "icon": "filter",
+     "color": "blue"
+    },
+    {
+     "label": "Count the real rows",
+     "at": "count the real",
+     "icon": "search",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "our invented table",
+   "bg": "dark",
+   "title": "One invented table",
+   "items": [
+    {
+     "value": 200000,
+     "label": "jobs in the table",
+     "at": "two hundred thousand"
+    },
+    {
+     "value": 2000,
+     "label": "at one site: 1%",
+     "at": "two thousand jobs which",
+     "accent": 1
+    },
+    {
+     "value": 2000,
+     "label": "on hold: also 1%",
+     "at": "two thousand jobs in"
+    }
+   ],
+   "illustrative": true,
+   "code_tag": "one site, jobs on hold",
+   "code_tag_at": "jobs of one"
+  },
+  {
+   "type": "code",
+   "from": "if those two facts",
+   "bg": "light",
+   "title": "The estimate",
+   "file": "if the two facts are unrelated",
+   "code": [
+    {
+     "text": "200,000 jobs",
+     "at": "nothing to do"
+    },
+    {
+     "text": "  x 1%   -- the site",
+     "at": "youd expect"
+    },
+    {
+     "text": "  x 1%   -- on hold",
+     "at": "one per cent of one"
+    },
+    {
+     "text": "= 20 rows",
+     "at": "twenty rows",
+     "state": "ok"
+    },
+    {
+     "text": "-- a fair estimate",
+     "at": "fair estimate"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "bars",
+   "from": "the real count is",
+   "bg": "dark",
+   "title": "Estimate and reality, in rows",
+   "max": 2100,
+   "items": [
+    {
+     "label": "Estimate",
+     "value": 20,
+     "at": "the real count",
+     "color": "blue"
+    },
+    {
+     "label": "Real count",
+     "value": 1900,
+     "at": "one thousand nine",
+     "color": "teal"
+    }
+   ],
+   "illustrative": true,
+   "code_tag": "one site: nearly all its jobs on hold",
+   "code_tag_at": "nearly all"
+  },
+  {
+   "type": "flow",
+   "from": "so the two conditions",
+   "bg": "light",
+   "title": "What DB2 didn’t know",
+   "nodes": [
+    {
+     "label": "Two conditions",
+     "at": "two conditions",
+     "icon": "filter",
+     "sub": "they belong together",
+     "sub_at": "belong together",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "DB2 didn’t know it",
+     "at": "didnt know",
+     "icon": "database",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "95 times too low",
+     "at": "ninety five",
+     "icon": "trending-down",
+     "sub": "1,900 / 20",
+     "sub_at": "too low",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "not every difference",
+   "bg": "dark",
+   "vs": "or",
+   "left": {
+    "title": "2 or 3 times",
+    "icon": "check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Too high or too low",
+      "at": "too high"
+     },
+     {
+      "text": "Common",
+      "at": "common"
+     },
+     {
+      "text": "Often harmless",
+      "at": "harmless",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "10 times and more",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Look here",
+      "at": "ten times",
+      "state": "bad"
+     }
+    ],
+    "at": "look for"
+   }
+  },
+  {
+   "type": "flow",
+   "from": "for a hard case",
+   "bg": "light",
+   "title": "For a hard case",
+   "nodes": [
+    {
+     "label": "DB2 can record",
+     "at": "can also record",
+     "icon": "activity",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The real rows",
+     "at": "real rows",
+     "icon": "table-2",
+     "sub": "of each step",
+     "sub_at": "each step",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "While the query runs",
+     "at": "while the",
+     "icon": "play",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "IBM’s page",
+     "at": "ibms page",
+     "icon": "book-open",
+     "sub": "link in the article",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "remember the nested loop",
+   "title": "Looks two to five",
+   "icon": "eye",
+   "bg": "teal",
+   "n": 5
+  },
+  {
+   "type": "steps",
+   "from": "which repeats its",
+   "bg": "dark",
+   "title": "2: how often does it repeat?",
+   "items": [
+    {
+     "label": "For each row on the left",
+     "at": "each row",
+     "icon": "repeat",
+     "color": "navy"
+    },
+    {
+     "label": "20 rows: excellent",
+     "at": "twenty rows",
+     "icon": "check",
+     "color": "blue"
+    },
+    {
+     "label": "1,900: a different story",
+     "at": "one thousand nine",
+     "icon": "hourglass",
+     "color": "teal"
+    },
+    {
+     "label": "190,000: all morning",
+     "at": "ninety thousand",
+     "icon": "clock",
+     "color": "yellow"
+    }
+   ],
+   "climb": true,
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "so check the number",
+   "bg": "yellow",
+   "icon": "arrow-right-left",
+   "lines": [
+    {
+     "text": "First: the number on the left",
+     "at": "number on"
+    },
+    {
+     "text": "Was that join a good idea?",
+     "at": "that join",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "further down in the",
+   "media": "media/pixabay_194280.jpg",
+   "lines": [
+    {
+     "text": "3: how conditions are used",
+     "at": "conditions"
+    },
+    {
+     "text": "Best: a start or stop key",
+     "at": "start key"
+    },
+    {
+     "text": "Straight to the right part",
+     "at": "straight",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "the next word is",
+   "bg": "dark",
+   "vs": "vs",
+   "left": {
+    "title": "Sargable",
+    "icon": "filter",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Checked while reading",
+      "at": "while it reads"
+     },
+     {
+      "text": "Removes rows early",
+      "at": "rows early",
+      "state": "ok"
+     },
+     {
+      "text": "The scan isn’t shorter",
+      "at": "scan shorter"
+     }
+    ]
+   },
+   "right": {
+    "title": "Residual",
+    "icon": "hourglass",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Checked even later",
+      "at": "even later"
+     },
+     {
+      "text": "At a higher price",
+      "at": "higher price",
+      "state": "bad"
+     }
+    ],
+    "at": "a residual"
+   },
+   "code_tag": "sargable: a word in the plan",
+   "code_tag_at": "sargable"
+  },
+  {
+   "type": "code",
+   "from": "a function around a",
+   "bg": "light",
+   "title": "Same rows, two conditions",
+   "file": "condition on the report date",
+   "code": [
+    {
+     "text": "-- a function around the column",
+     "at": "best use"
+    },
+    {
+     "text": "WHERE  YEAR(reported) = 2026",
+     "at": "the year",
+     "state": "bad"
+    },
+    {
+     "text": "-- hides the column from the index",
+     "at": "hides the"
+    },
+    {
+     "text": "WHERE  reported >= '2026-01-01'",
+     "at": "ask for dates",
+     "state": "ok"
+    },
+    {
+     "text": "AND    reported <  '2027-01-01'",
+     "at": "not including",
+     "state": "ok"
+    },
+    {
+     "text": "-- the index can be used",
+     "at": "index can be"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "we checked that pair",
+   "bg": "dark",
+   "title": "Checked in SQLite",
+   "nodes": [
+    {
+     "label": "SQLite",
+     "at": "sqlite",
+     "icon": "database",
+     "sub": "200,000 invented rows",
+     "sub_at": "two hundred thousand",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Exactly the same rows",
+     "at": "both versions",
+     "icon": "check",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "First: the whole table",
+     "at": "whole table",
+     "icon": "table-2",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Second: the index",
+     "at": "used the index",
+     "icon": "search",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "db2 chooses for itself",
+   "bg": "purple",
+   "icon": "route",
+   "lines": [
+    {
+     "text": "DB2 chooses for itself",
+     "at": "chooses"
+    },
+    {
+     "text": "Perhaps the table scan",
+     "at": "table scan"
+    },
+    {
+     "text": "The second form: a choice",
+     "at": "second form",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "the fourth look is",
+   "media": "media/pixabay_4318169.jpg",
+   "lines": [
+    {
+     "text": "4: sorts",
+     "at": "sorts"
+    },
+    {
+     "text": "A few thousand rows: fine",
+     "at": "few thousand"
+    },
+    {
+     "text": "Millions of wide rows",
+     "at": "millions"
+    },
+    {
+     "text": "They may go to disk",
+     "at": "then the sort",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "often the cure is",
+   "bg": "teal",
+   "icon": "wrench",
+   "lines": [
+    {
+     "text": "Select fewer columns",
+     "at": "fewer columns"
+    },
+    {
+     "text": "Remove a sort nobody needs",
+     "at": "remove a",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "the fifth look is",
+   "bg": "light",
+   "title": "5: the end of the file",
+   "nodes": [
+    {
+     "label": "The end of the file",
+     "at": "end of",
+     "icon": "file-text",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Notes by DB2",
+     "at": "write notes",
+     "icon": "message-circle",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "“No statistics”",
+     "at": "no statistics",
+     "icon": "octagon-alert",
+     "state": "bad",
+     "state_at": "stop reading",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Refresh them first",
+     "at": "refresh",
+     "icon": "refresh-cw",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "code_tag": "or the rest is guesses",
+   "code_tag_at": "rest of"
+  },
+  {
+   "type": "chapter",
+   "from": "so what do you",
+   "title": "Correct the cause",
+   "icon": "wrench",
+   "bg": "coral",
+   "n": 6
+  },
+  {
+   "type": "steps",
+   "from": "if the statistics are",
+   "bg": "light",
+   "title": "In this order",
+   "items": [
+    {
+     "label": "Old numbers? Refresh",
+     "at": "refresh them",
+     "icon": "refresh-cw",
+     "color": "navy"
+    },
+    {
+     "label": "Rebind, explain again",
+     "at": "rebind",
+     "icon": "package",
+     "color": "blue"
+    },
+    {
+     "label": "A function? Rewrite it",
+     "at": "function hides",
+     "icon": "pencil",
+     "color": "teal"
+    },
+    {
+     "label": "Only then: an index",
+     "at": "only then",
+     "icon": "plus",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "if two columns belong",
+   "bg": "dark",
+   "title": "Statistics on a pair",
+   "file": "DB2 command, shortened",
+   "code": [
+    {
+     "text": "RUNSTATS ON TABLE app.job",
+     "at": "two columns"
+    },
+    {
+     "text": "  ON ALL COLUMNS",
+     "at": "db2 can"
+    },
+    {
+     "text": "  AND COLUMNS ((siteid, status))",
+     "at": "on the pair",
+     "state": "ok"
+    },
+    {
+     "text": "-- helps if related in the whole table",
+     "at": "related across"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "in our example only",
+   "bg": "yellow",
+   "icon": "gauge",
+   "lines": [
+    {
+     "text": "Only one site is unusual",
+     "at": "one site"
+    },
+    {
+     "text": "Perhaps a small gain",
+     "at": "may be small"
+    },
+    {
+     "text": "Measure, keep what works",
+     "at": "measure",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "question",
+   "from": "db2 has a tool",
+   "bg": "sky",
+   "kicker": "DB2 can propose indexes",
+   "text": "Why not just accept its answer?",
+   "text_at": "why not"
+  },
+  {
+   "type": "grid",
+   "from": "because its a proposal",
+   "bg": "dark",
+   "title": "An index has a price",
+   "items": [
+    {
+     "label": "Only a proposal",
+     "at": "proposal",
+     "icon": "message-circle",
+     "color": "blue"
+    },
+    {
+     "label": "It costs space",
+     "at": "costs space",
+     "icon": "hard-drive",
+     "color": "teal"
+    },
+    {
+     "label": "Every insert maintains it",
+     "at": "every insert",
+     "icon": "repeat",
+     "color": "yellow"
+    },
+    {
+     "label": "Ask the supplier",
+     "at": "supplier",
+     "icon": "handshake",
+     "sub": "is it allowed?",
+     "sub_at": "allowed",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "lets return to our",
+   "bg": "light",
+   "title": "What went wrong",
+   "nodes": [
+    {
+     "label": "Two new indexes",
+     "at": "two new",
+     "icon": "plus",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "20 rows estimated",
+     "at": "twenty rows",
+     "icon": "gauge",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "1,900 real rows",
+     "at": "one thousand nine",
+     "icon": "table-2",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Every join: worse",
+     "at": "grew at",
+     "icon": "trending-up",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "illustrative": true,
+   "code_tag": "the new indexes didn’t help",
+   "code_tag_at": "new indexes didnt"
+  },
+  {
+   "type": "steps",
+   "from": "so the team removed",
+   "bg": "dark",
+   "title": "What the team did",
+   "items": [
+    {
+     "label": "Both indexes removed",
+     "at": "removed both",
+     "icon": "trash-2",
+     "color": "navy"
+    },
+    {
+     "label": "A temporary table",
+     "at": "temporary table",
+     "icon": "table-2",
+     "color": "blue"
+    },
+    {
+     "label": "With its own statistics",
+     "at": "own statistics",
+     "icon": "chart-column",
+     "color": "teal"
+    },
+    {
+     "label": "Join from there",
+     "at": "joined",
+     "icon": "git-merge",
+     "color": "yellow"
+    },
+    {
+     "label": "Keep both plan files",
+     "at": "both plan",
+     "icon": "files",
+     "color": "purple"
+    }
+   ],
+   "illustrative": true,
+   "code_tag": "before and after",
+   "code_tag_at": "from before"
+  },
+  {
+   "type": "chapter",
+   "from": "dont start with the",
+   "title": "Which statement first?",
+   "icon": "list-checks",
+   "bg": "blue",
+   "n": 7
+  },
+  {
+   "type": "pitfall",
+   "from": "people complain about",
+   "wrong": "The one people complain about",
+   "wrong_at": "people complain",
+   "right": "The most time in total",
+   "right_at": "most time"
+  },
+  {
+   "type": "code",
+   "from": "db2 remembers recent",
+   "bg": "light",
+   "title": "The top ten",
+   "file": "package cache query, shortened",
+   "code": [
+    {
+     "text": "SELECT total_act_time, rows_read, rows_returned",
+     "at": "recent"
+    },
+    {
+     "text": "FROM   TABLE(MON_GET_PKG_CACHE_STMT(",
+     "at": "package cache"
+    },
+    {
+     "text": "         NULL, NULL, NULL, -2)) AS t",
+     "at": "the article"
+    },
+    {
+     "text": "ORDER  BY total_act_time DESC",
+     "at": "lists",
+     "state": "ok"
+    },
+    {
+     "text": "FETCH  FIRST 10 ROWS ONLY",
+     "at": "top ten",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "compare the rows read",
+   "bg": "dark",
+   "vs": "to",
+   "left": {
+    "title": "Rows read",
+    "icon": "table-2",
+    "color": "coral",
+    "items": [
+     {
+      "text": "5 million",
+      "at": "five million"
+     }
+    ]
+   },
+   "right": {
+    "title": "Rows returned",
+    "icon": "check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "12",
+      "at": "return twelve"
+     },
+     {
+      "text": "It deserves a plan",
+      "at": "deserves"
+     }
+    ],
+    "at": "rows returned"
+   },
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "a total is the",
+   "bg": "purple",
+   "icon": "chart-column",
+   "lines": [
+    {
+     "text": "The exception: a total",
+     "at": "exception"
+    },
+    {
+     "text": "Many rows read, one back",
+     "at": "many rows",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "be careful with that",
+   "media": "media/pixabay_1591018.jpg",
+   "lines": [
+    {
+     "text": "Real values in the text",
+     "at": "the text of"
+    },
+    {
+     "text": "Names, for example",
+     "at": "names"
+    },
+    {
+     "text": "Treat it as confidential",
+     "at": "confidential",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "for tomorrow choose one",
+   "bg": "light",
+   "title": "Tomorrow",
+   "items": [
+    {
+     "label": "One slow statement",
+     "at": "slow statement",
+     "icon": "timer",
+     "color": "navy"
+    },
+    {
+     "label": "Get its plan",
+     "at": "get its",
+     "icon": "route",
+     "color": "blue"
+    },
+    {
+     "label": "Lowest step + condition",
+     "at": "lowest step",
+     "icon": "filter",
+     "color": "teal"
+    },
+    {
+     "label": "Count the real rows",
+     "at": "real rows",
+     "icon": "table-2",
+     "color": "yellow"
+    },
+    {
+     "label": "Bigger ÷ smaller",
+     "at": "divide",
+     "icon": "scale",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "if the answer is",
+   "bg": "dark",
+   "vs": "or",
+   "left": {
+    "title": "2 or 3",
+    "icon": "check",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Look elsewhere",
+      "at": "elsewhere"
+     }
+    ]
+   },
+   "right": {
+    "title": "10 or more",
+    "icon": "search",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Probably the place",
+      "at": "probably"
+     },
+     {
+      "text": "The plan leaves reality",
+      "at": "leaves reality"
+     }
+    ],
+    "at": "its ten"
+   }
+  },
+  {
+   "type": "lines",
+   "from": "an index is a",
+   "bg": "yellow",
+   "icon": "message-circle-question-mark",
+   "lines": [
+    {
+     "text": "An index is a good answer",
+     "at": "good answer"
+    },
+    {
+     "text": "to some questions",
+     "at": "some questions"
+    },
+    {
+     "text": "Has somebody asked first?",
+     "at": "somebody has asked",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "the commands the words",
+   "bg": "dark",
+   "title": "What we checked",
+   "items": [
+    {
+     "label": "Commands and checklist",
+     "at": "commands",
+     "icon": "clipboard-check",
+     "sub": "in the article",
+     "sub_at": "in the article",
+     "color": "blue"
+    },
+    {
+     "label": "Nothing run on DB2",
+     "at": "ran nothing",
+     "icon": "server",
+     "color": "teal"
+    },
+    {
+     "label": "Commands: IBM’s documents",
+     "at": "ibms documents",
+     "icon": "file-text",
+     "sub": "version 11.5",
+     "sub_at": "version eleven",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "the team the plan",
+   "bg": "sky",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "Team, plan, counts: invented",
+     "at": "invented"
+    },
+    {
+     "text": "Your version may show more",
+     "at": "more detail"
+    },
+    {
+     "text": "Test each step first",
+     "at": "test each",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "Read a DB2 Access Plan: Five Things to Look at First",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}

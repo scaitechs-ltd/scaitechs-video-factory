@@ -1,0 +1,1830 @@
+{
+ "title": "One Slow List, One Good Index: Read the Plan First",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Start with the plan",
+   "scene": 5
+  },
+  {
+   "title": "Four indexes, measured",
+   "scene": 16
+  },
+  {
+   "title": "The phone book rule",
+   "scene": 26
+  },
+  {
+   "title": "Leave the column alone",
+   "scene": 34
+  },
+  {
+   "title": "Index only the open jobs",
+   "scene": 41
+  },
+  {
+   "title": "What each index costs",
+   "scene": 46
+  },
+  {
+   "title": "Tomorrow: two numbers",
+   "scene": 61
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "media": "media/pixabay_2588137.jpg",
+   "title": "One Slow List, One Good Index",
+   "sub": "One million work orders, 50 rows",
+   "sub_at": "one million work",
+   "kicker": "SQL performance",
+   "icon": "database"
+  },
+  {
+   "type": "flow",
+   "from": "to find those fifty",
+   "bg": "light",
+   "illustrative": true,
+   "title": "The work behind the list",
+   "nodes": [
+    {
+     "label": "50 rows needed",
+     "icon": "list-checks",
+     "at": "fifty rows",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Whole table read",
+     "icon": "table",
+     "at": "the whole table",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "998,733 rows",
+     "icon": "trash-2",
+     "at": "nine hundred and",
+     "color": "coral",
+     "sub": "thrown away",
+     "sub_at": "others",
+     "state": "bad",
+     "state_at": "others",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "when a list is slow",
+   "bg": "coral",
+   "icon": "hourglass",
+   "lines": [
+    {
+     "text": "The list is slow",
+     "at": "list is slow"
+    },
+    {
+     "text": "Everybody suggests an index",
+     "at": "everybody",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "so we measured four",
+   "bg": "dark",
+   "title": "What you will see",
+   "items": [
+    {
+     "label": "Four indexes measured",
+     "icon": "gauge",
+     "at": "measured four",
+     "color": "navy"
+    },
+    {
+     "label": "Order of the columns",
+     "icon": "columns-3",
+     "at": "order of the columns",
+     "color": "yellow"
+    },
+    {
+     "label": "How to read a plan",
+     "icon": "scan-search",
+     "at": "read a plan",
+     "color": "sky"
+    },
+    {
+     "label": "What each index costs",
+     "icon": "scale",
+     "at": "extra index costs",
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "lets start with the",
+   "bg": "blue",
+   "title": "Start with the plan",
+   "icon": "route",
+   "n": 1
+  },
+  {
+   "type": "grid",
+   "from": "a planner opens it",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "The list",
+   "items": [
+    {
+     "label": "Open all day",
+     "icon": "monitor",
+     "at": "all day",
+     "color": "sky"
+    },
+    {
+     "label": "50 oldest open jobs",
+     "icon": "list-checks",
+     "at": "fifty oldest",
+     "color": "blue",
+     "sub": "of one site",
+     "sub_at": "one site"
+    },
+    {
+     "label": "40 sites",
+     "icon": "building-2",
+     "at": "forty sites",
+     "color": "purple"
+    },
+    {
+     "label": "About 5% are open",
+     "icon": "chart-pie",
+     "at": "five per cent",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "pitfall",
+   "from": "its tempting to add",
+   "wrong": "Add an index straight away",
+   "wrong_at": "add an index",
+   "right": "Start with the plan",
+   "right_at": "start with the plan"
+  },
+  {
+   "type": "code",
+   "from": "the plan shows how",
+   "bg": "dark",
+   "title": "Ask for the plan",
+   "file": "PostgreSQL",
+   "code": [
+    {
+     "text": "EXPLAIN (ANALYZE, BUFFERS)",
+     "at": "called explain analyse",
+     "state": "ok"
+    },
+    {
+     "text": "SELECT wo_id, due_date, asset",
+     "at": "database finds"
+    },
+    {
+     "text": "FROM   work_order",
+     "at": "database finds"
+    },
+    {
+     "text": "WHERE  site = 'S07'",
+     "at": "database finds"
+    },
+    {
+     "text": "AND    status = 'OPEN'",
+     "at": "database finds"
+    },
+    {
+     "text": "AND    due_date < TIMESTAMP '2026-12-24 00:00:00'",
+     "at": "database finds"
+    },
+    {
+     "text": "ORDER  BY due_date",
+     "at": "database finds"
+    },
+    {
+     "text": "LIMIT  50;",
+     "at": "database finds"
+    }
+   ],
+   "note": "One command in front of the query",
+   "note_at": "one command in front"
+  },
+  {
+   "type": "columns",
+   "from": "db2 oracle and sql",
+   "cols": [
+    {
+     "title": "DB2",
+     "icon": "database",
+     "color": "teal",
+     "sub": "Its own tools",
+     "sub_at": "their own tools"
+    },
+    {
+     "title": "ORACLE",
+     "icon": "database",
+     "at": "oracle",
+     "color": "navy",
+     "sub": "Its own tools",
+     "sub_at": "their own tools"
+    },
+    {
+     "title": "SQL SERVER",
+     "icon": "database",
+     "at": "sql server",
+     "color": "yellow",
+     "sub": "Its own tools",
+     "sub_at": "their own tools"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "but be careful this",
+   "bg": "light",
+   "code_tag": "inside a transaction",
+   "code_tag_at": "inside a transaction",
+   "title": "Careful: it runs the statement",
+   "items": [
+    {
+     "label": "It really runs",
+     "icon": "play",
+     "at": "really runs"
+    },
+    {
+     "label": "SELECT: fine",
+     "icon": "search",
+     "at": "thats fine"
+    },
+    {
+     "label": "UPDATE: roll back",
+     "icon": "refresh-cw",
+     "at": "update or a delete"
+    },
+    {
+     "label": "Never first on production",
+     "icon": "server",
+     "at": "never try it",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "a plan can look",
+   "bg": "blue",
+   "icon": "scan-search",
+   "lines": [
+    {
+     "text": "A plan can look frightening",
+     "at": "look frightening"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "you need only three",
+   "bg": "purple",
+   "illustrative": true,
+   "title": "Three lines are enough",
+   "file": "The plan, shortened",
+   "code": [
+    {
+     "text": "Limit (rows=50)",
+     "at": "need only three",
+     "dim": 1
+    },
+    {
+     "text": "  -> Sort (rows=50)",
+     "at": "need only three",
+     "dim": 1
+    },
+    {
+     "text": "       Sort Key: due_date",
+     "at": "need only three",
+     "dim": 1
+    },
+    {
+     "text": "       -> Seq Scan on work_order",
+     "at": "sequential scan",
+     "state": "bad",
+     "state_at": "whole table"
+    },
+    {
+     "text": "            Rows Removed by Filter: 998733",
+     "at": "rows removed by",
+     "state": "bad",
+     "state_at": "wasted work"
+    }
+   ],
+   "note": "Almost a million rows of wasted work",
+   "note_at": "almost a million"
+  },
+  {
+   "type": "photo",
+   "from": "and look for the",
+   "media": "media/pixabay_4318169.jpg",
+   "lines": [
+    {
+     "text": "Buffers: pages touched",
+     "at": "count the pages"
+    },
+    {
+     "text": "One page: a small block",
+     "at": "small block"
+    },
+    {
+     "text": "8 KB here",
+     "at": "eight kilobytes",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "our query touched eighteen",
+   "bg": "blue",
+   "illustrative": true,
+   "title": "Our query",
+   "items": [
+    {
+     "value": "18,182",
+     "unit": "pages",
+     "label": "touched for 50 rows",
+     "at": "eighteen thousand",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "i like pages better",
+   "left": {
+    "title": "Milliseconds",
+    "icon": "timer",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Load on the server",
+      "at": "load on the server"
+     },
+     {
+      "text": "What is in memory",
+      "at": "already in memory"
+     }
+    ]
+   },
+   "right": {
+    "title": "Pages",
+    "icon": "file-text",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Much steadier",
+      "at": "much steadier",
+      "state": "ok"
+     }
+    ],
+    "at": "the number of pages"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "chapter",
+   "from": "now the experiment",
+   "bg": "teal",
+   "title": "Four indexes, measured",
+   "icon": "gauge",
+   "n": 2
+  },
+  {
+   "type": "cycle",
+   "from": "we built one index",
+   "bg": "dark",
+   "title": "The experiment",
+   "center": "Four times",
+   "items": [
+    {
+     "label": "Build one index",
+     "icon": "hammer",
+     "at": "built one index",
+     "color": "yellow"
+    },
+    {
+     "label": "Run the query",
+     "icon": "play",
+     "at": "ran the same query",
+     "color": "sky"
+    },
+    {
+     "label": "Run it again",
+     "icon": "repeat",
+     "at": "twice each time",
+     "color": "blue"
+    },
+    {
+     "label": "Note the second run",
+     "icon": "pencil",
+     "at": "second run",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "with no index eighteen",
+   "bg": "yellow",
+   "illustrative": true,
+   "icon": "calendar",
+   "lines": [
+    {
+     "text": "No index: 18,000 pages",
+     "at": "eighteen thousand pages"
+    },
+    {
+     "text": "First: index on the due date",
+     "at": "index on the due"
+    },
+    {
+     "text": "The list is sorted by date",
+     "at": "sorted by date"
+    },
+    {
+     "text": "It sounds sensible",
+     "at": "sounds sensible",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "it touched more than",
+   "bg": "light",
+   "illustrative": true,
+   "title": "Pages touched",
+   "items": [
+    {
+     "label": "Index on due date",
+     "value": 32518,
+     "unit": "",
+     "at": "thirty two thousand",
+     "color": "coral"
+    },
+    {
+     "label": "No index",
+     "value": 18182,
+     "unit": "",
+     "at": "no index at all",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "why the index gives",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "Why more pages?",
+   "nodes": [
+    {
+     "label": "The right order",
+     "icon": "calendar",
+     "at": "right order",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Oldest job first",
+     "icon": "clock",
+     "at": "starts at the oldest",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Is it open?",
+     "icon": "lock",
+     "at": "is it open",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Is it our site?",
+     "icon": "building",
+     "at": "is it our site",
+     "color": "yellow",
+     "x": 2,
+     "y": 1,
+     "id": "n3"
+    },
+    {
+     "label": "32,000+ discarded",
+     "icon": "trash-2",
+     "at": "discard over thirty",
+     "color": "coral",
+     "state": "bad",
+     "x": 1,
+     "y": 1,
+     "id": "n4"
+    },
+    {
+     "label": "50 rows found",
+     "icon": "circle-check",
+     "at": "before it had",
+     "color": "teal",
+     "x": 0,
+     "y": 1,
+     "id": "n5"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    },
+    {
+     "from": "n3",
+     "to": "n4"
+    },
+    {
+     "from": "n4",
+     "to": "n5"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "on the clock it",
+   "bg": "purple",
+   "illustrative": true,
+   "code_tag": "check the pages as well",
+   "code_tag_at": "check the pages",
+   "title": "On the clock",
+   "items": [
+    {
+     "value": "46",
+     "unit": "ms",
+     "label": "with the due date index",
+     "at": "forty six"
+    },
+    {
+     "value": "156",
+     "unit": "ms",
+     "label": "with no index",
+     "at": "a hundred and fifty",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "second an index on",
+   "bg": "light",
+   "illustrative": true,
+   "title": "Second: index on the site",
+   "items": [
+    {
+     "label": "Index on the site",
+     "icon": "building",
+     "at": "index on the site",
+     "color": "navy"
+    },
+    {
+     "label": "25,000 jobs, quickly",
+     "icon": "zap",
+     "at": "twenty five thousand",
+     "color": "yellow"
+    },
+    {
+     "label": "All over the table",
+     "icon": "shuffle",
+     "at": "all over the table",
+     "color": "sky"
+    },
+    {
+     "label": "Every page visited",
+     "icon": "files",
+     "at": "visited every page",
+     "color": "blue"
+    },
+    {
+     "label": "18,000 pages again",
+     "icon": "file-text",
+     "at": "eighteen thousand again",
+     "color": "coral"
+    },
+    {
+     "label": "80 milliseconds",
+     "icon": "timer",
+     "at": "eighty milliseconds",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "third an index on",
+   "illustrative": true,
+   "code_tag": "212 pages",
+   "code_tag_at": "two hundred and twelve",
+   "cols": [
+    {
+     "title": "Due date",
+     "icon": "calendar",
+     "color": "yellow"
+    },
+    {
+     "title": "Site",
+     "icon": "building",
+     "at": "then site",
+     "color": "sky"
+    },
+    {
+     "title": "Status",
+     "icon": "flag",
+     "at": "then status",
+     "color": "blue"
+    }
+   ],
+   "title": "Third: three columns"
+  },
+  {
+   "type": "flow",
+   "from": "and the fourth has",
+   "bg": "yellow",
+   "illustrative": true,
+   "title": "Fourth: another order",
+   "nodes": [
+    {
+     "label": "Site",
+     "icon": "building",
+     "at": "site then",
+     "color": "sky",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Status",
+     "icon": "flag",
+     "at": "status then",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Due date",
+     "icon": "calendar",
+     "at": "due date",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "53 pages",
+     "icon": "circle-check",
+     "at": "fifty three pages",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "in time the list",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "The time for the list",
+   "items": [
+    {
+     "value": "156",
+     "unit": "ms",
+     "label": "with no index",
+     "at": "a hundred and fifty"
+    },
+    {
+     "value": "< 1",
+     "unit": "ms",
+     "label": "with the fourth index",
+     "at": "small part",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "think of a phone",
+   "bg": "purple",
+   "title": "The phone book rule",
+   "icon": "book-open",
+   "n": 3
+  },
+  {
+   "type": "compare",
+   "from": "its sorted by the",
+   "left": {
+    "title": "You know the last name",
+    "icon": "book-open",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Last name comes first",
+      "at": "last name first"
+     },
+     {
+      "text": "Then the first name",
+      "at": "by the first name"
+     },
+     {
+      "text": "There in seconds",
+      "at": "there in seconds",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Only the first name",
+    "icon": "search",
+    "color": "teal",
+    "items": [
+     {
+      "text": "A long evening",
+      "at": "long evening",
+      "state": "bad"
+     }
+    ],
+    "at": "only know the first"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "code",
+   "from": "an index works in",
+   "bg": "blue",
+   "title": "Equals first, then the range",
+   "file": "The fourth index",
+   "code": [
+    {
+     "text": "CREATE INDEX ix_wo_site_status_due",
+     "at": "works in the same"
+    },
+    {
+     "text": "ON work_order (",
+     "at": "works in the same"
+    },
+    {
+     "text": "  site,       -- equals",
+     "at": "thats the site",
+     "state": "ok"
+    },
+    {
+     "text": "  status,     -- equals",
+     "at": "the status",
+     "state": "ok"
+    },
+    {
+     "text": "  due_date    -- range and sorting",
+     "at": "range and the sorting",
+     "state": "ok",
+     "state_at": "the due date"
+    },
+    {
+     "text": ");",
+     "at": "range and the sorting"
+    }
+   ],
+   "note": "Columns with an equals sign first",
+   "note_at": "columns with an equals"
+  },
+  {
+   "type": "steps",
+   "from": "now all the open",
+   "bg": "purple",
+   "title": "Read fifty and stop",
+   "items": [
+    {
+     "label": "Side by side",
+     "icon": "columns-3",
+     "at": "side by side",
+     "color": "yellow"
+    },
+    {
+     "label": "In date order",
+     "icon": "calendar",
+     "at": "in date order",
+     "color": "sky"
+    },
+    {
+     "label": "Go to the first",
+     "icon": "arrow-right",
+     "at": "goes to the first",
+     "color": "blue"
+    },
+    {
+     "label": "Read fifty",
+     "icon": "list-checks",
+     "at": "reads fifty",
+     "color": "purple"
+    },
+    {
+     "label": "Stop",
+     "icon": "circle-check",
+     "at": "stops",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "it doesnt even need",
+   "bg": "teal",
+   "icon": "check",
+   "lines": [
+    {
+     "text": "No sorting needed",
+     "at": "need to sort"
+    },
+    {
+     "text": "The step has gone",
+     "at": "gone from the plan",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "that index helps other",
+   "bg": "light",
+   "title": "Which searches does it help?",
+   "cols": [
+    "The same index"
+   ],
+   "rows": [
+    {
+     "label": "Site alone",
+     "cells": [
+      "yes"
+     ],
+     "at": "site alone"
+    },
+    {
+     "label": "Site and status",
+     "cells": [
+      "yes"
+     ],
+     "at": "site and the status"
+    },
+    {
+     "label": "Without the site",
+     "cells": [
+      "much less"
+     ],
+     "at": "helps much less"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "we counted the open",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "A count without the site",
+   "nodes": [
+    {
+     "label": "One day, all sites",
+     "icon": "calendar",
+     "at": "one day",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Almost 5,000 index pages",
+     "icon": "files",
+     "at": "almost five thousand",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "56 rows found",
+     "icon": "list-checks",
+     "at": "fifty six rows",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "this can change with",
+   "bg": "purple",
+   "icon": "refresh-cw",
+   "lines": [
+    {
+     "text": "Versions change",
+     "at": "change with the version"
+    },
+    {
+     "text": "Makers improve the reading",
+     "at": "makers improve"
+    },
+    {
+     "text": "We tested PostgreSQL 16",
+     "at": "postgresql sixteen"
+    },
+    {
+     "text": "Look at the plan on yours",
+     "at": "look at the plan",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "heres a mistake that",
+   "bg": "coral",
+   "title": "Leave the column alone",
+   "icon": "columns-3",
+   "n": 4
+  },
+  {
+   "type": "photo",
+   "from": "an index stores the",
+   "media": "media/pixabay_194280.jpg",
+   "lines": [
+    {
+     "text": "It stores the value",
+     "at": "value of the column"
+    },
+    {
+     "text": "Changed in the query?",
+     "at": "changes the value first"
+    },
+    {
+     "text": "The order may not help",
+     "at": "sorted order may",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "for example somebody turns",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "Capital letters, to be safe",
+   "file": "The site code",
+   "code": [
+    {
+     "text": "WHERE  UPPER(site) = 'S07'",
+     "at": "turns the site code",
+     "state": "bad",
+     "state_at": "one small function"
+    },
+    {
+     "text": "AND    status = 'OPEN'",
+     "at": "inside the query"
+    }
+   ],
+   "note": "Almost 5,000 pages for one function",
+   "note_at": "almost five thousand"
+  },
+  {
+   "type": "photo",
+   "from": "dates have the same",
+   "media": "media/pixabay_1867752.jpg",
+   "lines": [
+    {
+     "text": "The same trap: dates",
+     "at": "dates have"
+    },
+    {
+     "text": "Each date turned into text",
+     "at": "turn each date"
+    },
+    {
+     "text": "Then the text is compared",
+     "at": "compare the text",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "but the text isnt",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "What the index holds",
+   "nodes": [
+    {
+     "label": "Text: not in the index",
+     "icon": "file-text",
+     "at": "text isnt in",
+     "color": "coral",
+     "state": "bad",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Only the date is in it",
+     "icon": "calendar",
+     "at": "only the date",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "1,276 open jobs read",
+     "icon": "list-checks",
+     "at": "one thousand two",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "30 kept",
+     "icon": "filter",
+     "at": "kept thirty",
+     "color": "yellow",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "write a start date",
+   "bg": "purple",
+   "illustrative": true,
+   "title": "A start and an end",
+   "file": "November",
+   "code": [
+    {
+     "text": "WHERE due_date >= TIMESTAMP '2026-11-01 00:00:00'",
+     "at": "write a start date",
+     "state": "ok",
+     "state_at": "leave the column"
+    },
+    {
+     "text": "AND   due_date <  TIMESTAMP '2026-12-01 00:00:00'",
+     "at": "an end date",
+     "state": "ok",
+     "state_at": "leave the column"
+    }
+   ],
+   "note": "4 pages of the index, not 10",
+   "note_at": "touched four pages"
+  },
+  {
+   "type": "lines",
+   "from": "and if you must",
+   "bg": "sky",
+   "icon": "cog",
+   "lines": [
+    {
+     "text": "A calculated value?",
+     "at": "calculated value"
+    },
+    {
+     "text": "Some databases can index it",
+     "at": "can index that"
+    },
+    {
+     "text": "Clean data is still better",
+     "at": "clean data",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "remember that only five",
+   "bg": "blue",
+   "title": "Index only the open jobs",
+   "icon": "filter",
+   "n": 5
+  },
+  {
+   "type": "question",
+   "from": "the list never asks",
+   "bg": "sky",
+   "text": "Why should the index hold closed jobs?",
+   "kicker": "The list never asks for them",
+   "text_at": "so why should"
+  },
+  {
+   "type": "code",
+   "from": "a partial index holds",
+   "bg": "blue",
+   "title": "A partial index",
+   "file": "Open jobs only",
+   "code": [
+    {
+     "text": "CREATE INDEX ix_wo_open",
+     "at": "partial index holds"
+    },
+    {
+     "text": "ON work_order (site, due_date)",
+     "at": "the site and the"
+    },
+    {
+     "text": "WHERE status = 'OPEN';",
+     "at": "for open jobs only",
+     "state": "ok"
+    }
+   ],
+   "note": "Only rows that match a condition",
+   "note_at": "match a condition"
+  },
+  {
+   "type": "bars",
+   "from": "it read fifty two",
+   "bg": "dark",
+   "illustrative": true,
+   "code_tag": "52 pages for our list",
+   "code_tag_at": "almost the same as",
+   "title": "The size of the index",
+   "items": [
+    {
+     "label": "Partial index",
+     "value": 1.5,
+     "unit": " MB",
+     "at": "one and a half",
+     "color": "teal"
+    },
+    {
+     "label": "Full index",
+     "value": 39,
+     "unit": " MB",
+     "at": "thirty nine",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "sql server has the",
+   "bg": "blue",
+   "title": "One condition",
+   "items": [
+    {
+     "label": "SQL SERVER: filtered index",
+     "icon": "filter",
+     "at": "filtered index"
+    },
+    {
+     "label": "Same rule in the query",
+     "icon": "file-code",
+     "at": "contain the same rule"
+    },
+    {
+     "label": "Or it can’t be used",
+     "icon": "database",
+     "at": "cant use it",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "if indexes are this",
+   "bg": "teal",
+   "title": "What each index costs",
+   "icon": "scale",
+   "n": 6
+  },
+  {
+   "type": "question",
+   "from": "add all of them",
+   "bg": "yellow",
+   "text": "Why not add all of them?",
+   "kicker": "A fair question"
+  },
+  {
+   "type": "lines",
+   "from": "because every index is",
+   "bg": "coral",
+   "icon": "files",
+   "lines": [
+    {
+     "text": "A second copy",
+     "at": "second copy"
+    },
+    {
+     "text": "Each copy must stay correct",
+     "at": "keep each copy",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "we loaded two hundred",
+   "illustrative": true,
+   "left": {
+    "title": "Without an index",
+    "icon": "table",
+    "color": "teal",
+    "items": [
+     {
+      "text": "200,000 rows loaded",
+      "at": "two hundred thousand"
+     },
+     {
+      "text": "Into an empty table",
+      "at": "empty table"
+     },
+     {
+      "text": "Under a third of a second",
+      "at": "less than a third",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "With four indexes",
+    "icon": "layers",
+    "color": "navy",
+    "items": [
+     {
+      "text": "3 to 4 seconds",
+      "at": "between three and",
+      "state": "bad"
+     }
+    ],
+    "at": "with four indexes"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "steps",
+   "from": "each new row can",
+   "bg": "dark",
+   "code_tag": "each time a job is saved",
+   "code_tag_at": "each time somebody",
+   "title": "Up to five writes for each row",
+   "items": [
+    {
+     "label": "Table",
+     "icon": "table",
+     "at": "one for the table",
+     "color": "purple"
+    },
+    {
+     "label": "Index 1",
+     "icon": "key",
+     "at": "one for each",
+     "color": "teal"
+    },
+    {
+     "label": "Index 2",
+     "icon": "key",
+     "at": "for each index",
+     "color": "navy"
+    },
+    {
+     "label": "Index 3",
+     "icon": "key",
+     "at": "each index",
+     "color": "yellow"
+    },
+    {
+     "label": "Index 4",
+     "icon": "key",
+     "at": "index the database",
+     "color": "sky"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "so an index has",
+   "bg": "light",
+   "code_tag": "one copy to keep correct, not two",
+   "code_tag_at": "one copy to keep",
+   "title": "It has to earn its place",
+   "items": [
+    {
+     "label": "It earns its place",
+     "icon": "award",
+     "at": "earn its place"
+    },
+    {
+     "label": "Look for an existing one",
+     "icon": "search",
+     "at": "existing index"
+    },
+    {
+     "label": "Same first columns?",
+     "icon": "columns-3",
+     "at": "same columns"
+    },
+    {
+     "label": "One can replace the other",
+     "icon": "arrow-right-left",
+     "at": "replace the other"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "and before you remove",
+   "left": {
+    "title": "Before you remove one",
+    "icon": "calendar",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Check a full business cycle",
+      "at": "full business cycle"
+     },
+     {
+      "text": "It looks unused in March",
+      "at": "unused in march"
+     }
+    ]
+   },
+   "right": {
+    "title": "End of the year",
+    "icon": "file-text",
+    "color": "teal",
+    "items": [
+     {
+      "text": "The report may need it",
+      "at": "end of the year",
+      "state": "ok"
+     }
+    ],
+    "at": "may serve the report"
+   },
+   "vs": "but"
+  },
+  {
+   "type": "lines",
+   "from": "a few cautions before",
+   "bg": "blue",
+   "icon": "table",
+   "lines": [
+    {
+     "text": "A few cautions",
+     "at": "few cautions"
+    },
+    {
+     "text": "Use realistic data",
+     "at": "use realistic"
+    },
+    {
+     "text": "500 rows: reading all is fast",
+     "at": "five hundred rows"
+    },
+    {
+     "text": "The database is right",
+     "at": "database is right",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "compare what the plan",
+   "bg": "yellow",
+   "illustrative": true,
+   "code_tag": "every database has a command",
+   "code_tag_at": "has a command",
+   "title": "Expected and found",
+   "nodes": [
+    {
+     "label": "Plan expects 10 rows",
+     "icon": "route",
+     "at": "expects ten rows",
+     "color": "sky",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "It finds 100,000",
+     "icon": "triangle-alert",
+     "at": "finds a hundred",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Update the statistics",
+     "icon": "refresh-cw",
+     "at": "update the statistics",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "A much smaller step",
+     "icon": "circle-check",
+     "at": "much smaller step",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "and if the table",
+   "bg": "purple",
+   "text": "A product that we bought?",
+   "kicker": "What if"
+  },
+  {
+   "type": "columns",
+   "from": "then ask the vendor",
+   "cols": [
+    {
+     "title": "Ask the vendor first",
+     "icon": "message-circle",
+     "color": "purple"
+    },
+    {
+     "title": "An upgrade may remove it",
+     "icon": "trash-2",
+     "at": "upgrade may remove",
+     "color": "teal"
+    },
+    {
+     "title": "Support may ask about it",
+     "icon": "headphones",
+     "at": "support may ask",
+     "color": "navy"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "our own test has",
+   "media": "media/pixabay_1587673.jpg",
+   "lines": [
+    {
+     "text": "Our test has limits",
+     "at": "test has limits"
+    },
+    {
+     "text": "One small server",
+     "at": "one small server"
+    },
+    {
+     "text": "The table was in memory",
+     "at": "table in memory",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "nothing ran on db2",
+   "bg": "light",
+   "title": "Not tested there",
+   "cols": [
+    "Run by us?"
+   ],
+   "rows": [
+    {
+     "label": "DB2",
+     "cells": [
+      "no"
+     ],
+     "at": "db2"
+    },
+    {
+     "label": "ORACLE",
+     "cells": [
+      "no"
+     ],
+     "at": "oracle"
+    },
+    {
+     "label": "SQL SERVER",
+     "cells": [
+      "no"
+     ],
+     "at": "sql server"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "your times will be",
+   "bg": "yellow",
+   "icon": "gauge",
+   "lines": [
+    {
+     "text": "Your times will differ",
+     "at": "times will be"
+    },
+    {
+     "text": "Other ways to choose plans",
+     "at": "choose their plans"
+    },
+    {
+     "text": "Repeat it on yours",
+     "at": "repeat the measurement",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "pitfall",
+   "from": "and for heavy reports",
+   "wrong": "A heavy report: only an index?",
+   "wrong_at": "an index isnt",
+   "right": "Take it off production",
+   "right_at": "take the report off"
+  },
+  {
+   "type": "chapter",
+   "from": "tomorrow take one complaint",
+   "bg": "purple",
+   "title": "Tomorrow: two numbers",
+   "icon": "calendar-check",
+   "n": 7
+  },
+  {
+   "type": "steps",
+   "from": "get the exact query",
+   "bg": "light",
+   "title": "Your first measurement",
+   "items": [
+    {
+     "label": "Exact query",
+     "icon": "file-code",
+     "at": "exact query",
+     "color": "purple"
+    },
+    {
+     "label": "Exact slow values",
+     "icon": "target",
+     "at": "exact values",
+     "color": "teal"
+    },
+    {
+     "label": "A test copy",
+     "icon": "files",
+     "at": "test copy",
+     "color": "navy"
+    },
+    {
+     "label": "The plan",
+     "icon": "scan-search",
+     "at": "look at the plan",
+     "color": "yellow"
+    },
+    {
+     "label": "Rows removed",
+     "icon": "trash-2",
+     "at": "rows removed",
+     "color": "sky"
+    },
+    {
+     "label": "Pages",
+     "icon": "file-text",
+     "at": "the pages",
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "those two numbers will",
+   "media": "media/pixabay_1680905.jpg",
+   "lines": [
+    {
+     "text": "Two numbers",
+     "at": "two numbers"
+    },
+    {
+     "text": "More than five opinions",
+     "at": "five opinions",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "if you do add",
+   "bg": "light",
+   "title": "After a new index",
+   "items": [
+    {
+     "label": "Measure again, twice",
+     "icon": "gauge",
+     "at": "measure again",
+     "color": "navy"
+    },
+    {
+     "label": "The same values",
+     "icon": "target",
+     "at": "the same values",
+     "color": "yellow"
+    },
+    {
+     "label": "Write down its query",
+     "icon": "pencil",
+     "at": "write down which",
+     "color": "sky"
+    },
+    {
+     "label": "A thank you, in two years",
+     "icon": "star",
+     "at": "in two years",
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "equal columns first then",
+   "bg": "teal",
+   "icon": "key",
+   "lines": [
+    {
+     "text": "Equal columns first",
+     "at": "equal columns"
+    },
+    {
+     "text": "Then the date",
+     "at": "then the date"
+    },
+    {
+     "text": "Only what you can explain",
+     "at": "only as many",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "the queries the plan",
+   "bg": "light",
+   "code_tag": "www.scaitechs.com",
+   "code_tag_at": "scaitechs website",
+   "title": "In the article",
+   "items": [
+    {
+     "label": "The queries",
+     "icon": "file-code",
+     "at": "the queries"
+    },
+    {
+     "label": "The plan",
+     "icon": "scan-search",
+     "at": "the plan"
+    },
+    {
+     "label": "All measurements",
+     "icon": "gauge",
+     "at": "all the measurements"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "thanks for watching the",
+   "bg": "purple",
+   "icon": "server",
+   "lines": [
+    {
+     "text": "Thanks for watching",
+     "at": "thanks for"
+    },
+    {
+     "text": "Invented work orders",
+     "at": "work orders and"
+    },
+    {
+     "text": "One test server",
+     "at": "one test server"
+    },
+    {
+     "text": "Test on your own release",
+     "at": "on your own release",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "One Slow List, One Good Index: Read the Plan First",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}

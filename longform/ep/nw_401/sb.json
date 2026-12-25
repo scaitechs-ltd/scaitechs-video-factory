@@ -1,0 +1,1849 @@
+{
+ "title": "DB2 Slow After a Big Load? Statistics First, Reorg Second",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "DB2 plans with old numbers",
+   "scene": 5
+  },
+  {
+   "title": "How old are the numbers?",
+   "scene": 13
+  },
+  {
+   "title": "Refresh the numbers",
+   "scene": 24
+  },
+  {
+   "title": "Can DB2 do it by itself?",
+   "scene": 31
+  },
+  {
+   "title": "When REORG is right",
+   "scene": 36
+  },
+  {
+   "title": "Two ways to reorganise",
+   "scene": 45
+  },
+  {
+   "title": "Back to the team",
+   "scene": 53
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "DB2 Slow After a Big Load?",
+   "sub": "1.5 million new job lines",
+   "sub_at": "one and a half",
+   "kicker": "Statistics first",
+   "icon": "gauge",
+   "media": "media/pixabay_2160321.jpg"
+  },
+  {
+   "type": "flow",
+   "from": "the next day the",
+   "bg": "light",
+   "title": "Three nights of work",
+   "nodes": [
+    {
+     "label": "The list screen: slow",
+     "at": "list screen",
+     "icon": "monitor",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Reorganise the table",
+     "at": "reorganise",
+     "icon": "wrench",
+     "sub": "three nights in a row",
+     "sub_at": "three nights",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Nothing improves",
+     "at": "nothing",
+     "icon": "circle-x",
+     "state": "bad",
+     "state_at": "improves",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "the team is invented",
+   "bg": "yellow",
+   "icon": "message-circle",
+   "lines": [
+    {
+     "text": "The team is invented",
+     "at": "invented"
+    },
+    {
+     "text": "A lot of careful work",
+     "at": "careful work"
+    },
+    {
+     "text": "on the wrong problem",
+     "at": "wrong problem",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "by the end of",
+   "bg": "light",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Are the numbers old?",
+     "at": "old numbers",
+     "icon": "search",
+     "color": "navy"
+    },
+    {
+     "label": "Refresh them",
+     "at": "refresh them",
+     "icon": "refresh-cw",
+     "color": "blue"
+    },
+    {
+     "label": "Does a table need REORG?",
+     "at": "really needs",
+     "icon": "wrench",
+     "color": "teal"
+    },
+    {
+     "label": "Sources: in the article",
+     "at": "sources",
+     "icon": "book-open",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "before db2 runs a",
+   "title": "DB2 plans with old numbers",
+   "icon": "route",
+   "bg": "blue",
+   "n": 1
+  },
+  {
+   "type": "columns",
+   "from": "it chooses a route",
+   "cols": [
+    {
+     "title": "A route",
+     "icon": "route",
+     "color": "navy"
+    },
+    {
+     "title": "Which index?",
+     "at": "which index",
+     "icon": "search",
+     "color": "blue"
+    },
+    {
+     "title": "Which join?",
+     "at": "which join",
+     "icon": "git-merge",
+     "color": "teal"
+    },
+    {
+     "title": "Which table first?",
+     "at": "which table",
+     "icon": "table-2",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "it doesnt count the",
+   "bg": "light",
+   "title": "Where the numbers come from",
+   "nodes": [
+    {
+     "label": "No count now",
+     "at": "doesnt count",
+     "icon": "table-2",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Statistics",
+     "at": "reads statistics",
+     "icon": "chart-column",
+     "sub": "a saved set of numbers",
+     "sub_at": "set of numbers",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The last collection",
+     "at": "last time",
+     "icon": "calendar",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "A big load",
+     "at": "big load",
+     "icon": "truck",
+     "sub": "the numbers can be wrong",
+     "sub_at": "can be wrong",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "a table that had",
+   "bg": "dark",
+   "vs": "vs",
+   "left": {
+    "title": "DB2 believes",
+    "icon": "database",
+    "color": "coral",
+    "items": [
+     {
+      "text": "4,000 rows",
+      "at": "four thousand"
+     },
+     {
+      "text": "The plan still fits that",
+      "at": "still fits",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "The table today",
+    "icon": "table-2",
+    "color": "teal",
+    "items": [
+     {
+      "text": "4 million rows",
+      "at": "four million"
+     },
+     {
+      "text": "No error, only slow",
+      "at": "no error"
+     }
+    ],
+    "at": "now has"
+   },
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "its like planning a",
+   "media": "media/pixabay_2181979.jpg",
+   "lines": [
+    {
+     "text": "Planning a dinner",
+     "at": "planning"
+    },
+    {
+     "text": "with last year’s guest list",
+     "at": "last years",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "two maintenance jobs get",
+   "bg": "light",
+   "title": "Two jobs, often mixed up",
+   "items": [
+    {
+     "label": "Job one: RUNSTATS",
+     "at": "runstats",
+     "icon": "refresh-cw",
+     "color": "blue"
+    },
+    {
+     "label": "It refreshes the numbers",
+     "at": "refreshes",
+     "icon": "chart-column",
+     "color": "teal"
+    },
+    {
+     "label": "It moves nothing",
+     "at": "moves nothing",
+     "icon": "lock",
+     "sub": "usually, people keep working",
+     "sub_at": "while people",
+     "color": "yellow"
+    },
+    {
+     "label": "First step after a load",
+     "at": "first step",
+     "icon": "flag",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "the second is reorg",
+   "bg": "dark",
+   "title": "The other job",
+   "items": [
+    {
+     "label": "Job two: REORG",
+     "at": "reorg",
+     "icon": "wrench",
+     "color": "blue"
+    },
+    {
+     "label": "It rebuilds the storage",
+     "at": "rebuilds",
+     "icon": "hard-drive",
+     "color": "teal"
+    },
+    {
+     "label": "Rows back in order",
+     "at": "back in order",
+     "icon": "list-checks",
+     "color": "yellow"
+    },
+    {
+     "label": "Needs space, log, a plan",
+     "at": "needs space",
+     "icon": "clipboard-list",
+     "color": "purple"
+    },
+    {
+     "label": "Only when a check asks",
+     "at": "when a check",
+     "icon": "check",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "everything here is about",
+   "bg": "light",
+   "title": "Which DB2 is this about?",
+   "cols": [
+    "This film"
+   ],
+   "rows": [
+    {
+     "label": "Linux, UNIX, Windows",
+     "at": "linux",
+     "cells": [
+      "yes"
+     ]
+    },
+    {
+     "label": "DB2 on the mainframe",
+     "at": "mainframe",
+     "cells": [
+      "no"
+     ]
+    },
+    {
+     "label": "DB2 on IBM i",
+     "at": "ibm i",
+     "cells": [
+      "no"
+     ]
+    }
+   ],
+   "code_tag": "those have other commands",
+   "code_tag_at": "other commands"
+  },
+  {
+   "type": "chapter",
+   "from": "db2s own catalog",
+   "title": "How old are the numbers?",
+   "icon": "calendar",
+   "bg": "teal",
+   "n": 2
+  },
+  {
+   "type": "code",
+   "from": "how many rows it",
+   "bg": "dark",
+   "title": "Ask the catalog",
+   "file": "shortened",
+   "code": [
+    {
+     "text": "SELECT card,",
+     "at": "how many rows"
+    },
+    {
+     "text": "       stats_time",
+     "at": "when the statistics"
+    },
+    {
+     "text": "FROM   syscat.tables",
+     "at": "collected"
+    },
+    {
+     "text": "-- card = -1: never collected",
+     "at": "minus one",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "db2 also counts the",
+   "bg": "light",
+   "title": "A second number",
+   "nodes": [
+    {
+     "label": "Rows that changed",
+     "at": "rows that changed",
+     "icon": "pencil",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "since the last RUNSTATS",
+     "at": "last runstats",
+     "icon": "calendar",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Both together",
+     "at": "put the two",
+     "icon": "git-merge",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "A short list",
+     "at": "short list",
+     "icon": "list-checks",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "the query is in",
+   "bg": "yellow",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "The query: in the article",
+     "at": "the query"
+    },
+    {
+     "text": "It only reads",
+     "at": "only reads"
+    },
+    {
+     "text": "First: no statistics",
+     "at": "no statistics"
+    },
+    {
+     "text": "They need you most",
+     "at": "need you",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "heres an invented result",
+   "bg": "light",
+   "title": "The table of job lines",
+   "nodes": [
+    {
+     "label": "An invented result",
+     "at": "invented result",
+     "icon": "search",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Job lines",
+     "at": "job lines",
+     "icon": "table-2",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "No statistics at all",
+     "at": "no statistics",
+     "icon": "octagon-alert",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "bars",
+   "from": "the job table has",
+   "bg": "dark",
+   "title": "Rows changed, in per cent",
+   "max": 72,
+   "items": [
+    {
+     "label": "Job table: stale",
+     "value": 65,
+     "at": "sixty five",
+     "unit": "%",
+     "color": "blue"
+    },
+    {
+     "label": "Status log: fine",
+     "value": 2,
+     "at": "two per cent",
+     "unit": "%",
+     "color": "teal"
+    }
+   ],
+   "illustrative": true,
+   "code_tag": "jobs: 260,000 of 400,000 rows",
+   "code_tag_at": "two hundred and sixty"
+  },
+  {
+   "type": "question",
+   "from": "so below ten per",
+   "bg": "sky",
+   "kicker": "A fair question",
+   "text": "Below 10%: can I forget it?",
+   "text_at": "forget"
+  },
+  {
+   "type": "flow",
+   "from": "no ten per cent",
+   "bg": "light",
+   "title": "No, not always",
+   "nodes": [
+    {
+     "label": "10%: a starting point",
+     "at": "starting point",
+     "icon": "flag",
+     "sub": "not an IBM rule",
+     "sub_at": "not an ibm",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A small change",
+     "at": "small change",
+     "icon": "trending-up",
+     "sub": "it can matter",
+     "sub_at": "can matter",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "1% new rows",
+     "at": "one per cent",
+     "icon": "plus",
+     "sub": "all with this month’s date",
+     "sub_at": "this months",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Planned as if empty",
+     "at": "may be planned",
+     "icon": "octagon-alert",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "code",
+   "from": "there are other gaps",
+   "bg": "dark",
+   "title": "After a table is emptied",
+   "file": "what the counter shows",
+   "code": [
+    {
+     "text": "TRUNCATE TABLE",
+     "at": "emptied"
+    },
+    {
+     "text": "-- rows changed: -1",
+     "at": "minus one",
+     "state": "bad"
+    },
+    {
+     "text": "-- until somebody runs RUNSTATS",
+     "at": "until somebody"
+    },
+    {
+     "text": "-- the query gives its own verdict",
+     "at": "own verdict",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "a table can also",
+   "bg": "light",
+   "title": "More gaps",
+   "items": [
+    {
+     "label": "Missing from the list",
+     "at": "missing",
+     "icon": "eye",
+     "color": "navy"
+    },
+    {
+     "label": "Not used since a restart",
+     "at": "since a restart",
+     "icon": "server",
+     "color": "blue"
+    },
+    {
+     "label": "Loaded rows left out",
+     "at": "leave out",
+     "icon": "truck",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "so after a planned",
+   "bg": "teal",
+   "icon": "book-open",
+   "lines": [
+    {
+     "text": "After a planned load",
+     "at": "planned load"
+    },
+    {
+     "text": "Always run RUNSTATS",
+     "at": "run runstats"
+    },
+    {
+     "text": "IBM recommends it",
+     "at": "recommends"
+    },
+    {
+     "text": "if LOAD collected none",
+     "at": "didnt collect",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "the article has the",
+   "title": "Refresh the numbers",
+   "icon": "refresh-cw",
+   "bg": "purple",
+   "n": 3
+  },
+  {
+   "type": "code",
+   "from": "three choices in it",
+   "bg": "light",
+   "title": "One good command",
+   "file": "DB2 command line",
+   "code": [
+    {
+     "text": "RUNSTATS ON TABLE app.job",
+     "at": "three choices"
+    },
+    {
+     "text": "  WITH DISTRIBUTION",
+     "at": "most common"
+    },
+    {
+     "text": "  -- a status for most rows, or for a few",
+     "at": "one status"
+    },
+    {
+     "text": "  AND SAMPLED DETAILED INDEXES ALL",
+     "at": "every index"
+    },
+    {
+     "text": "  -- a sample: less extra work",
+     "at": "keeps the"
+    },
+    {
+     "text": "  ALLOW WRITE ACCESS",
+     "at": "lets people"
+    },
+    {
+     "text": "  -- people keep working",
+     "at": "while it runs"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "it still reads a",
+   "bg": "dark",
+   "title": "When to run it",
+   "nodes": [
+    {
+     "label": "It reads a lot",
+     "at": "lot of data",
+     "icon": "database",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "After the load",
+     "at": "after the load",
+     "icon": "truck",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Before the users",
+     "at": "before the users",
+     "icon": "users",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "for a very large",
+   "media": "media/pixabay_4318169.jpg",
+   "lines": [
+    {
+     "text": "A very large table?",
+     "at": "very large"
+    },
+    {
+     "text": "Ask your DBA",
+     "at": "ask your"
+    },
+    {
+     "text": "about reading only a part",
+     "at": "only a part",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "youve refreshed the numbers",
+   "bg": "sky",
+   "kicker": "The numbers are new",
+   "text": "Why is one screen still slow?",
+   "text_at": "still slow"
+  },
+  {
+   "type": "compare",
+   "from": "new numbers dont change",
+   "bg": "light",
+   "vs": "and",
+   "left": {
+    "title": "Fixed SQL",
+    "icon": "package",
+    "color": "blue",
+    "items": [
+     {
+      "text": "An old plan can stay",
+      "at": "old plan"
+     },
+     {
+      "text": "In a stored procedure",
+      "at": "stored procedure"
+     },
+     {
+      "text": "Rebind the package",
+      "at": "rebinds",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Other statements",
+    "icon": "terminal",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Perhaps from a cache",
+      "at": "from a cache"
+     },
+     {
+      "text": "Measure with a fresh run",
+      "at": "measure again",
+      "state": "ok"
+     }
+    ],
+    "at": "other statements"
+   }
+  },
+  {
+   "type": "steps",
+   "from": "after every big load",
+   "bg": "dark",
+   "title": "After every big load",
+   "items": [
+    {
+     "label": "Load the data",
+     "at": "load the data",
+     "icon": "truck",
+     "color": "blue"
+    },
+    {
+     "label": "Compare row counts",
+     "at": "compare",
+     "icon": "scale",
+     "color": "teal"
+    },
+    {
+     "label": "RUNSTATS",
+     "at": "run runstats",
+     "icon": "refresh-cw",
+     "color": "yellow"
+    },
+    {
+     "label": "Rebind the packages",
+     "at": "rebind",
+     "icon": "package",
+     "color": "purple"
+    },
+    {
+     "label": "Time three queries",
+     "at": "time three",
+     "icon": "timer",
+     "color": "coral"
+    },
+    {
+     "label": "Note the times",
+     "at": "write the",
+     "icon": "pencil",
+     "color": "navy"
+    }
+   ],
+   "code_tag": "step 3: people forget it",
+   "code_tag_at": "people forget"
+  },
+  {
+   "type": "chapter",
+   "from": "it can db2 has",
+   "title": "Can DB2 do it by itself?",
+   "icon": "cog",
+   "bg": "blue",
+   "n": 4
+  },
+  {
+   "type": "flow",
+   "from": "controlled by four settings",
+   "bg": "light",
+   "title": "Four settings in one line",
+   "nodes": [
+    {
+     "label": "Setting 1",
+     "at": "four settings",
+     "icon": "settings",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Setting 2",
+     "at": "depend on",
+     "icon": "settings",
+     "state": "bad",
+     "state_at": "is off",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Setting 3",
+     "at": "like switches",
+     "icon": "settings",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Setting 4",
+     "at": "one line",
+     "icon": "settings",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "code_tag": "check all four",
+   "code_tag_at": "check all"
+  },
+  {
+   "type": "lines",
+   "from": "its a good safety",
+   "bg": "teal",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "A good safety net",
+     "at": "safety net"
+    },
+    {
+     "text": "It can’t see your timetable",
+     "at": "timetable",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "say your load ends",
+   "media": "media/pixabay_2559580.jpg",
+   "lines": [
+    {
+     "text": "The load ends at 5.40",
+     "at": "five forty"
+    },
+    {
+     "text": "The first user: 6.00",
+     "at": "at six"
+    },
+    {
+     "text": "Twenty minutes: no promise",
+     "at": "cant promise",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "so make runstats the",
+   "bg": "dark",
+   "vs": "and",
+   "left": {
+    "title": "RUNSTATS",
+    "icon": "refresh-cw",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Last step of the load",
+      "at": "last step",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Automatic REORG",
+    "icon": "wrench",
+    "color": "coral",
+    "items": [
+     {
+      "text": "A separate switch",
+      "at": "separate switch"
+     },
+     {
+      "text": "Your DBA decides",
+      "at": "your dba"
+     },
+     {
+      "text": "It can disturb users",
+      "at": "disturb",
+      "state": "bad"
+     }
+    ],
+    "at": "automatic reorganisation"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "so when is reorg",
+   "title": "When REORG is right",
+   "icon": "wrench",
+   "bg": "teal",
+   "n": 5
+  },
+  {
+   "type": "flow",
+   "from": "rows move over time",
+   "bg": "light",
+   "title": "How rows move",
+   "nodes": [
+    {
+     "label": "An update",
+     "at": "an update",
+     "icon": "pencil",
+     "sub": "the row gets longer",
+     "sub_at": "longer",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "It no longer fits",
+     "at": "no longer fits",
+     "icon": "file-text",
+     "sub": "on its page",
+     "sub_at": "its page",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Moved elsewhere",
+     "at": "somewhere else",
+     "icon": "arrow-right",
+     "sub": "a pointer stays",
+     "sub_at": "pointer",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Overflow record",
+     "at": "overflow record",
+     "icon": "octagon-alert",
+     "sub": "perhaps an extra read",
+     "sub_at": "extra read",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "deleted rows leave empty",
+   "bg": "coral",
+   "icon": "trash-2",
+   "lines": [
+    {
+     "text": "Deleted rows",
+     "at": "deleted rows"
+    },
+    {
+     "text": "leave empty space",
+     "at": "empty space",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "a check called reorgchk",
+   "bg": "dark",
+   "title": "The check: REORGCHK",
+   "file": "DB2 command line",
+   "code": [
+    {
+     "text": "REORGCHK ON SCHEMA app",
+     "at": "reorgchk"
+    },
+    {
+     "text": "-- formulas for tables and indexes",
+     "at": "set of"
+    },
+    {
+     "text": "-- a star on the ones to look at",
+     "at": "a star"
+    },
+    {
+     "text": "-- the default: new statistics first",
+     "at": "dont ask for",
+     "state": "bad"
+    },
+    {
+     "text": "-- a large schema at 10 am: not quiet",
+     "at": "large schema",
+     "state": "bad"
+    },
+    {
+     "text": "REORGCHK CURRENT STATISTICS ON SCHEMA app",
+     "at": "quiet check",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "and a star is",
+   "bg": "yellow",
+   "icon": "star",
+   "lines": [
+    {
+     "text": "A star is a question",
+     "at": "star is"
+    },
+    {
+     "text": "It isn’t an order",
+     "at": "not an order"
+    },
+    {
+     "text": "Does it touch your work?",
+     "at": "touches",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "stars about row order",
+   "bg": "light",
+   "title": "Stars that say little",
+   "items": [
+    {
+     "label": "Row order: often normal",
+     "at": "often normal",
+     "icon": "star",
+     "color": "blue"
+    },
+    {
+     "label": "Only one index fits",
+     "at": "only one index",
+     "icon": "list-checks",
+     "color": "teal"
+    },
+    {
+     "label": "Five indexes: a few stars",
+     "at": "five indexes",
+     "icon": "search",
+     "color": "yellow"
+    },
+    {
+     "label": "Very small tables",
+     "at": "very small",
+     "icon": "table-2",
+     "sub": "no REORG recommended",
+     "sub_at": "never",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "one formula is easy",
+   "bg": "dark",
+   "title": "One formula by hand",
+   "file": "overflow records / rows",
+   "code": [
+    {
+     "text": "-- one formula by hand",
+     "at": "by hand"
+    },
+    {
+     "text": "limit: below 5%",
+     "at": "below five",
+     "state": "ok"
+    },
+    {
+     "text": "PART: 50,000 rows",
+     "at": "table of parts"
+    },
+    {
+     "text": "      9,000 overflow records",
+     "at": "nine thousand"
+    },
+    {
+     "text": "      = 18%",
+     "at": "eighteen",
+     "state": "bad"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "its statistics are fresh",
+   "bg": "purple",
+   "icon": "boxes",
+   "lines": [
+    {
+     "text": "Its statistics are fresh",
+     "at": "fresh"
+    },
+    {
+     "text": "So: REORG",
+     "at": "needs reorg"
+    },
+    {
+     "text": "Not RUNSTATS",
+     "at": "not runstats",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "the job table has",
+   "bg": "light",
+   "title": "The job table",
+   "nodes": [
+    {
+     "label": "1,200 overflow records",
+     "at": "twelve hundred",
+     "icon": "table-2",
+     "sub": "in 400,000 rows",
+     "sub_at": "four hundred",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "That’s 0.3%",
+     "at": "nought point",
+     "icon": "gauge",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "REORG? It solves nothing",
+     "at": "a reorg",
+     "icon": "circle-x",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "RUNSTATS first",
+     "at": "are old",
+     "icon": "refresh-cw",
+     "sub": "then check again",
+     "sub_at": "repeat the",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "chapter",
+   "from": "if a table does",
+   "title": "Two ways to reorganise",
+   "icon": "git-branch",
+   "bg": "coral",
+   "n": 6
+  },
+  {
+   "type": "grid",
+   "from": "choose the way with",
+   "bg": "dark",
+   "title": "The classic way",
+   "items": [
+    {
+     "label": "It builds a new copy",
+     "at": "new copy",
+     "icon": "files",
+     "color": "blue"
+    },
+    {
+     "label": "It needs room for it",
+     "at": "needs room",
+     "icon": "hard-drive",
+     "color": "teal"
+    },
+    {
+     "label": "People read at most",
+     "at": "read at most",
+     "icon": "eye",
+     "sub": "blocked for the last part",
+     "sub_at": "last part",
+     "color": "yellow"
+    },
+    {
+     "label": "Indexes: rebuilt at the end",
+     "at": "indexes are",
+     "icon": "list-checks",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "the other way works",
+   "bg": "light",
+   "title": "The other way: in place",
+   "items": [
+    {
+     "label": "In place",
+     "at": "in place",
+     "icon": "map-pin",
+     "color": "navy"
+    },
+    {
+     "label": "Small steps",
+     "at": "small steps",
+     "icon": "arrow-right",
+     "color": "blue"
+    },
+    {
+     "label": "People read and write",
+     "at": "read and write",
+     "icon": "users",
+     "color": "teal"
+    },
+    {
+     "label": "Log space, more time",
+     "at": "log space",
+     "icon": "clock",
+     "color": "yellow"
+    },
+    {
+     "label": "Indexes: separately",
+     "at": "separately",
+     "icon": "list-checks",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "in place then and",
+   "bg": "sky",
+   "kicker": "In place, then",
+   "text": "And nobody notices anything?",
+   "text_at": "nobody notices"
+  },
+  {
+   "type": "flow",
+   "from": "nearly at the end",
+   "bg": "dark",
+   "title": "Nearly nobody",
+   "nodes": [
+    {
+     "label": "At the end",
+     "at": "at the end",
+     "icon": "flag",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Changes are blocked",
+     "at": "blocks changes",
+     "icon": "lock",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Empty pages go back",
+     "at": "gives back",
+     "icon": "file-text",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "An option avoids it",
+     "at": "an option",
+     "icon": "settings",
+     "sub": "the table keeps its size",
+     "sub_at": "keeps its",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "and theres a small",
+   "bg": "light",
+   "title": "A small trap",
+   "file": "in-place REORG",
+   "code": [
+    {
+     "text": "REORG TABLE app.part INPLACE",
+     "at": "in place command"
+    },
+    {
+     "text": "-- returns at once",
+     "at": "returns at"
+    },
+    {
+     "text": "-- works on in the background",
+     "at": "the background"
+    },
+    {
+     "text": "\"Command completed\"",
+     "at": "command completed",
+     "state": "bad"
+    },
+    {
+     "text": "-- table finished? follow the progress",
+     "at": "table finished"
+    },
+    {
+     "text": "-- RUNSTATS only when it is done",
+     "at": "run runstats",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "ibm also advises you",
+   "media": "media/pixabay_1834406.jpg",
+   "lines": [
+    {
+     "text": "Then the indexes",
+     "at": "the indexes"
+    },
+    {
+     "text": "As a separate step",
+     "at": "separate step",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "for our table of",
+   "bg": "dark",
+   "title": "A lighter way",
+   "nodes": [
+    {
+     "label": "The table of parts",
+     "at": "table of",
+     "icon": "boxes",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "One star: overflow",
+     "at": "only the overflow",
+     "icon": "star",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A lighter option",
+     "at": "an option",
+     "icon": "leaf",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "It repairs those records",
+     "at": "repairs",
+     "icon": "wrench",
+     "sub": "and leaves the rest alone",
+     "sub_at": "the rest",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "chapter",
+   "from": "remember our team and",
+   "title": "Back to the team",
+   "icon": "users",
+   "bg": "blue",
+   "n": 7
+  },
+  {
+   "type": "lines",
+   "from": "the new table had",
+   "bg": "coral",
+   "icon": "table-2",
+   "lines": [
+    {
+     "text": "The table had no statistics",
+     "at": "no statistics"
+    },
+    {
+     "text": "A tidy table",
+     "at": "tidy"
+    },
+    {
+     "text": "Still a poor plan",
+     "at": "poor plan",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "steps",
+   "from": "one runstats and a",
+   "bg": "light",
+   "title": "What helped",
+   "items": [
+    {
+     "label": "One RUNSTATS",
+     "at": "one runstats",
+     "icon": "refresh-cw",
+     "color": "navy"
+    },
+    {
+     "label": "And a rebind",
+     "at": "rebind",
+     "icon": "package",
+     "color": "blue"
+    },
+    {
+     "label": "The screen is back",
+     "at": "screen back",
+     "icon": "monitor",
+     "color": "teal"
+    },
+    {
+     "label": "Now last in every load",
+     "at": "last step",
+     "icon": "check",
+     "color": "yellow"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "so tomorrow find your",
+   "media": "media/pixabay_273857.jpg",
+   "lines": [
+    {
+     "text": "Find your last big load",
+     "at": "find your"
+    },
+    {
+     "text": "Statistics newer than it?",
+     "at": "are newer"
+    },
+    {
+     "text": "If not: talk to your DBA",
+     "at": "arent",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "and if a supplier",
+   "bg": "purple",
+   "icon": "handshake",
+   "lines": [
+    {
+     "text": "A supplier’s application?",
+     "at": "supplier"
+    },
+    {
+     "text": "Read its advice first",
+     "at": "maintenance advice",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "refresh the numbers first",
+   "media": "media/pixabay_5893176.jpg",
+   "lines": [
+    {
+     "text": "Refresh the numbers first",
+     "at": "refresh"
+    },
+    {
+     "text": "Move the furniture second",
+     "at": "furniture"
+    },
+    {
+     "text": "only if somebody falls over it",
+     "at": "only if",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "the article on the",
+   "bg": "dark",
+   "title": "What we tested",
+   "items": [
+    {
+     "label": "Every command",
+     "at": "every command",
+     "icon": "book-open",
+     "sub": "in the article",
+     "color": "blue"
+    },
+    {
+     "label": "Query logic: on DuckDB",
+     "at": "duckdb",
+     "icon": "check",
+     "color": "teal"
+    },
+    {
+     "label": "Nothing run on DB2",
+     "at": "ran nothing",
+     "icon": "server",
+     "color": "yellow"
+    },
+    {
+     "label": "Limits: IBM’s manuals",
+     "at": "ibms manuals",
+     "icon": "file-text",
+     "sub": "version 11.5",
+     "sub_at": "version eleven",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "the team tables and",
+   "bg": "yellow",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "The figures are invented",
+     "at": "invented"
+    },
+    {
+     "text": "Use your own test system",
+     "at": "own test"
+    },
+    {
+     "text": "And your own release",
+     "at": "own release",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "DB2 Slow After a Big Load? Statistics First, Reorg Second",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}

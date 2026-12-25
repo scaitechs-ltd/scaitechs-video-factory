@@ -1,0 +1,2003 @@
+{
+ "title": "One Join, Double the Cost: Why SQL Totals Grow",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Three tables, one question",
+   "scene": 5
+  },
+  {
+   "title": "What happened?",
+   "scene": 11
+  },
+  {
+   "title": "Three quick repairs",
+   "scene": 19
+  },
+  {
+   "title": "Add up first, then join",
+   "scene": 31
+  },
+  {
+   "title": "What is one row?",
+   "scene": 39
+  },
+  {
+   "title": "Checks and traps",
+   "scene": 44
+  },
+  {
+   "title": "Tomorrow",
+   "scene": 61
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "media": "media/pixabay_1680905.jpg",
+   "title": "One Join, Double the Cost",
+   "sub": "The report total: 1,000",
+   "sub_at": "one thousand",
+   "kicker": "SQL totals",
+   "icon": "git-merge"
+  },
+  {
+   "type": "bars",
+   "from": "but the cost lines",
+   "bg": "light",
+   "illustrative": true,
+   "code_tag": "nobody typed a wrong number",
+   "code_tag_at": "nobody typed",
+   "title": "Two totals",
+   "items": [
+    {
+     "label": "The report",
+     "value": 1000,
+     "unit": "",
+     "at": "but the cost",
+     "color": "coral"
+    },
+    {
+     "label": "The cost lines",
+     "value": 585,
+     "unit": "",
+     "at": "five hundred and eighty",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "the report added some",
+   "bg": "dark",
+   "title": "The mistake",
+   "nodes": [
+    {
+     "label": "The report",
+     "icon": "file-text",
+     "at": "report added",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Some cost lines",
+     "icon": "list-checks",
+     "at": "some of the lines",
+     "color": "navy",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Added again",
+     "icon": "repeat",
+     "at": "more than once",
+     "color": "coral",
+     "state": "bad",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "well look at five",
+   "bg": "light",
+   "code_tag": "before anybody else reads it",
+   "code_tag_at": "before anybody",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "5 small work orders",
+     "icon": "clipboard-list",
+     "at": "five small work",
+     "color": "navy"
+    },
+    {
+     "label": "Step by step",
+     "icon": "route",
+     "at": "step by step",
+     "color": "yellow"
+    },
+    {
+     "label": "Why the total grows",
+     "icon": "trending-up",
+     "at": "the total grows",
+     "color": "sky"
+    },
+    {
+     "label": "Why quick repairs fail",
+     "icon": "wrench",
+     "at": "quick repairs fail",
+     "color": "blue"
+    },
+    {
+     "label": "Two short checks",
+     "icon": "list-checks",
+     "at": "two short checks",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "our database has three",
+   "bg": "blue",
+   "title": "Three tables, one question",
+   "icon": "database",
+   "n": 1
+  },
+  {
+   "type": "columns",
+   "from": "the first has one",
+   "code_tag": "one job, many lines",
+   "code_tag_at": "many lines",
+   "cols": [
+    {
+     "title": "Work orders",
+     "icon": "clipboard-list",
+     "color": "sky",
+     "sub": "one row per job",
+     "sub_at": "one row for each"
+    },
+    {
+     "title": "Labour costs",
+     "icon": "users",
+     "at": "labour costs",
+     "color": "blue"
+    },
+    {
+     "title": "Material costs",
+     "icon": "package",
+     "at": "material costs",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "somebody asks for the",
+   "bg": "dark",
+   "title": "The cost of each job",
+   "file": "The first attempt",
+   "code": [
+    {
+     "text": "SELECT w.wo_id, SUM(l.cost) + SUM(m.cost) AS total",
+     "at": "cost of each job"
+    },
+    {
+     "text": "FROM   work_order w",
+     "at": "join the three"
+    },
+    {
+     "text": "JOIN   labour   l ON l.wo_id = w.wo_id",
+     "at": "three tables"
+    },
+    {
+     "text": "JOIN   material m ON m.wo_id = w.wo_id",
+     "at": "on the job number"
+    },
+    {
+     "text": "GROUP  BY w.wo_id;",
+     "at": "add up the costs"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "it looks right it",
+   "media": "media/pixabay_5933101.jpg",
+   "lines": [
+    {
+     "text": "It looks right",
+     "at": "it looks right"
+    },
+    {
+     "text": "It even runs",
+     "at": "it even runs",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "now look at one",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "One job",
+   "nodes": [
+    {
+     "label": "2 labour lines",
+     "icon": "users",
+     "at": "two labour lines",
+     "color": "teal",
+     "x": 0,
+     "y": 0,
+     "sub": "worth 200",
+     "sub_at": "worth two hundred",
+     "id": "n0"
+    },
+    {
+     "label": "3 material lines",
+     "icon": "package",
+     "at": "three material lines",
+     "color": "navy",
+     "x": 0,
+     "y": 1,
+     "sub": "worth 100",
+     "sub_at": "worth one hundred",
+     "id": "n1"
+    },
+    {
+     "label": "True cost: 300",
+     "icon": "circle-check",
+     "at": "cost is three",
+     "color": "teal",
+     "x": 1,
+     "y": 0.5,
+     "id": "n2"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "the report says eight",
+   "bg": "blue",
+   "illustrative": true,
+   "code_tag": "nothing looks strange",
+   "code_tag_at": "nothing on the page",
+   "title": "The same job in the report",
+   "items": [
+    {
+     "value": "800",
+     "unit": "",
+     "label": "the report says",
+     "at": "eight hundred"
+    },
+    {
+     "value": "500",
+     "unit": "",
+     "label": "too much, on one job",
+     "at": "five hundred more",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "what happened nothing connects",
+   "bg": "teal",
+   "title": "What happened?",
+   "icon": "search",
+   "n": 2
+  },
+  {
+   "type": "flow",
+   "from": "connects one labour line",
+   "bg": "yellow",
+   "illustrative": true,
+   "code_tag": "2 × 3 = 6 rows",
+   "code_tag_at": "makes six rows",
+   "title": "Each line meets each line",
+   "nodes": [
+    {
+     "label": "Labour 1",
+     "icon": "users",
+     "at": "one labour line",
+     "color": "sky",
+     "x": 0,
+     "y": -0.5,
+     "id": "n0"
+    },
+    {
+     "label": "Labour 2",
+     "icon": "users",
+     "at": "one labour line",
+     "color": "blue",
+     "x": 0,
+     "y": 0.5,
+     "id": "n1"
+    },
+    {
+     "label": "Material 1",
+     "icon": "package",
+     "at": "one material line",
+     "color": "teal",
+     "x": 1,
+     "y": -1,
+     "id": "n2"
+    },
+    {
+     "label": "Material 2",
+     "icon": "package",
+     "at": "only share",
+     "color": "teal",
+     "x": 1,
+     "y": 0,
+     "id": "n3"
+    },
+    {
+     "label": "Material 3",
+     "icon": "package",
+     "at": "the job number",
+     "color": "teal",
+     "x": 1,
+     "y": 1,
+     "id": "n4"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n2",
+     "at": "pairs each"
+    },
+    {
+     "from": "n0",
+     "to": "n3",
+     "at": "each with each"
+    },
+    {
+     "from": "n0",
+     "to": "n4",
+     "at": "with each two"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "two labour lines"
+    },
+    {
+     "from": "n1",
+     "to": "n3",
+     "at": "times three"
+    },
+    {
+     "from": "n1",
+     "to": "n4",
+     "at": "three material lines"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "each labour line now",
+   "illustrative": true,
+   "code_tag": "600 + 200 = 800",
+   "code_tag_at": "is eight hundred",
+   "left": {
+    "title": "Labour, three times",
+    "icon": "users",
+    "color": "navy",
+    "items": [
+     {
+      "text": "200 becomes 600",
+      "at": "six hundred",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Material, twice",
+    "icon": "package",
+    "color": "purple",
+    "items": [
+     {
+      "text": "100 becomes 200",
+      "at": "two hundred",
+      "state": "bad"
+     }
+    ],
+    "at": "each material line"
+   },
+   "vs": "+"
+  },
+  {
+   "type": "lines",
+   "from": "this is often called",
+   "bg": "coral",
+   "icon": "fan",
+   "lines": [
+    {
+     "text": "A fan-out",
+     "at": "a fan out"
+    },
+    {
+     "text": "No error: the query is valid",
+     "at": "no error"
+    },
+    {
+     "text": "It hides well",
+     "at": "hides well",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "if a job has",
+   "bg": "light",
+   "title": "Why a quick test passes",
+   "nodes": [
+    {
+     "label": "1 labour line",
+     "icon": "users",
+     "at": "one labour line",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "1 material line",
+     "icon": "package",
+     "at": "one material line",
+     "color": "navy",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The answer is right",
+     "icon": "circle-check",
+     "at": "answer is right",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The report goes out",
+     "icon": "mail",
+     "at": "report goes out",
+     "color": "sky",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "the error only appears",
+   "bg": "blue",
+   "icon": "clipboard-check",
+   "lines": [
+    {
+     "text": "Only with several lines",
+     "at": "several lines"
+    },
+    {
+     "text": "Your test had no such job",
+     "at": "your test",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "theres a second fault",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "A second fault",
+   "items": [
+    {
+     "label": "Only 2 jobs shown",
+     "icon": "file-text",
+     "at": "only two jobs",
+     "color": "coral"
+    },
+    {
+     "label": "We have 5",
+     "icon": "database",
+     "at": "we have five",
+     "color": "sky"
+    },
+    {
+     "label": "A plain join",
+     "icon": "git-merge",
+     "at": "plain join",
+     "color": "blue",
+     "sub": "needs both kinds of line",
+     "sub_at": "both kinds"
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "one of our jobs",
+   "bg": "light",
+   "illustrative": true,
+   "code_tag": "no message about that",
+   "code_tag_at": "have disappeared",
+   "title": "Three jobs disappear",
+   "cols": [
+    "Labour",
+    "Material",
+    "In the report"
+   ],
+   "rows": [
+    {
+     "label": "Labour only",
+     "cells": [
+      "yes",
+      "no",
+      "no"
+     ],
+     "at": "has only labour"
+    },
+    {
+     "label": "Material only",
+     "cells": [
+      "no",
+      "yes",
+      "no"
+     ],
+     "at": "has only material"
+    },
+    {
+     "label": "No cost yet",
+     "cells": [
+      "no",
+      "no",
+      "no"
+     ],
+     "at": "no cost yet"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "when people see this",
+   "bg": "purple",
+   "title": "Three quick repairs",
+   "icon": "wrench",
+   "n": 3
+  },
+  {
+   "type": "lines",
+   "from": "one of three quick",
+   "bg": "yellow",
+   "icon": "wrench",
+   "lines": [
+    {
+     "text": "One of three quick repairs",
+     "at": "one of three"
+    },
+    {
+     "text": "Let’s test them",
+     "at": "lets test",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "the first is a",
+   "illustrative": true,
+   "left": {
+    "title": "First: a left join",
+    "icon": "git-merge",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Missing jobs are back",
+      "at": "jobs that were missing",
+      "state": "ok"
+     },
+     {
+      "text": "That looks better",
+      "at": "looks better"
+     },
+     {
+      "text": "Labour is still 600",
+      "at": "still six hundred",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Two jobs that came back",
+    "icon": "clipboard-list",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Their total is empty",
+      "at": "total is empty",
+      "state": "bad"
+     }
+    ],
+    "at": "two of the jobs"
+   },
+   "vs": "and"
+  },
+  {
+   "type": "code",
+   "from": "a number plus nothing",
+   "bg": "purple",
+   "title": "A number plus nothing",
+   "file": "In SQL",
+   "code": [
+    {
+     "text": "60 + NULL",
+     "at": "a number plus"
+    },
+    {
+     "text": "-- NULL",
+     "at": "the result is",
+     "state": "bad"
+    }
+   ],
+   "note": "The result is nothing",
+   "note_at": "is nothing"
+  },
+  {
+   "type": "lines",
+   "from": "the second repair is",
+   "bg": "teal",
+   "icon": "filter",
+   "lines": [
+    {
+     "text": "Second: distinct costs only",
+     "at": "distinct costs"
+    },
+    {
+     "text": "Our big job becomes right",
+     "at": "big job becomes",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "well if its right",
+   "bg": "sky",
+   "text": "Isn’t the problem solved?",
+   "kicker": "Our big job is right"
+  },
+  {
+   "type": "code",
+   "from": "its right by luck",
+   "bg": "blue",
+   "title": "Right by luck",
+   "file": "The second repair",
+   "code": [
+    {
+     "text": "SUM(DISTINCT l.cost)",
+     "at": "right by luck"
+    },
+    {
+     "text": "-- removes equal amounts",
+     "at": "removes equal amounts",
+     "state": "bad"
+    },
+    {
+     "text": "-- not repeated rows",
+     "at": "not repeated rows",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "another job has two",
+   "bg": "dark",
+   "illustrative": true,
+   "code_tag": "two people or visits, same cost",
+   "code_tag_at": "with the same cost",
+   "title": "Another job",
+   "items": [
+    {
+     "label": "Labour line 1",
+     "value": 75,
+     "unit": "",
+     "at": "two real labour",
+     "color": "blue"
+    },
+    {
+     "label": "Labour line 2",
+     "value": 75,
+     "unit": "",
+     "at": "seventy five each",
+     "color": "blue"
+    },
+    {
+     "label": "Correct sum",
+     "value": 150,
+     "unit": "",
+     "at": "hundred and fifty",
+     "color": "teal"
+    },
+    {
+     "label": "The repair gives",
+     "value": 75,
+     "unit": "",
+     "at": "gives seventy five",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "so it takes away",
+   "bg": "purple",
+   "icon": "triangle-alert",
+   "lines": [
+    {
+     "text": "It takes away real money",
+     "at": "takes away"
+    },
+    {
+     "text": "Silently",
+     "at": "silently"
+    },
+    {
+     "text": "Test only the big job?",
+     "at": "if you test"
+    },
+    {
+     "text": "You’ll believe it works",
+     "at": "youll believe",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "the third repair is",
+   "bg": "dark",
+   "title": "Third: divide by the rows",
+   "nodes": [
+    {
+     "label": "Divide by the rows",
+     "icon": "cog",
+     "at": "divide by the",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Works for one report",
+     "icon": "file-text",
+     "at": "work for one",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A third cost table",
+     "icon": "table",
+     "at": "third cost table",
+     "color": "sky",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Wrong again",
+     "icon": "circle-x",
+     "at": "wrong again",
+     "color": "coral",
+     "state": "bad",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "what do the three",
+   "bg": "yellow",
+   "text": "What do the three have in common?",
+   "kicker": "Three repairs"
+  },
+  {
+   "type": "pitfall",
+   "from": "they all try to",
+   "wrong": "Clean up after the repeat",
+   "wrong_at": "clean up after",
+   "right": "Never repeat the rows",
+   "right_at": "never repeat"
+  },
+  {
+   "type": "chapter",
+   "from": "so heres the real",
+   "bg": "coral",
+   "title": "Add up first, then join",
+   "icon": "layers",
+   "n": 4
+  },
+  {
+   "type": "flow",
+   "from": "before the join bring",
+   "bg": "yellow",
+   "title": "One row for each job",
+   "nodes": [
+    {
+     "label": "Labour lines",
+     "icon": "users",
+     "at": "each cost table",
+     "color": "purple",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Material lines",
+     "icon": "package",
+     "at": "cost table down",
+     "color": "teal",
+     "x": 0,
+     "y": 1,
+     "id": "n1"
+    },
+    {
+     "label": "Labour for each job",
+     "icon": "plus",
+     "at": "add up the labour",
+     "color": "navy",
+     "x": 1,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "Material for each job",
+     "icon": "plus",
+     "at": "add up the material",
+     "color": "navy",
+     "x": 1,
+     "y": 1,
+     "id": "n3"
+    },
+    {
+     "label": "Work orders",
+     "icon": "clipboard-list",
+     "at": "to the work orders",
+     "color": "teal",
+     "x": 2,
+     "y": 0.5,
+     "sub": "one row meets one row",
+     "sub_at": "one row meets",
+     "id": "n4"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n3"
+    },
+    {
+     "from": "n2",
+     "to": "n4"
+    },
+    {
+     "from": "n3",
+     "to": "n4"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "its a few more",
+   "bg": "dark",
+   "title": "The real repair",
+   "file": "One row for each job, then the join",
+   "code": [
+    {
+     "text": "WITH l AS (SELECT wo_id, SUM(cost) AS labour",
+     "at": "few more lines"
+    },
+    {
+     "text": "           FROM labour GROUP BY wo_id),",
+     "at": "few more lines"
+    },
+    {
+     "text": "     m AS (SELECT wo_id, SUM(cost) AS material",
+     "at": "lines to write"
+    },
+    {
+     "text": "           FROM material GROUP BY wo_id)",
+     "at": "lines to write"
+    },
+    {
+     "text": "SELECT w.wo_id, l.labour, m.material",
+     "at": "lines to write"
+    },
+    {
+     "text": "FROM   work_order w",
+     "at": "use a left join"
+    },
+    {
+     "text": "LEFT JOIN l ON l.wo_id = w.wo_id",
+     "at": "left join for this",
+     "state": "ok",
+     "state_at": "stay in the list"
+    },
+    {
+     "text": "LEFT JOIN m ON m.wo_id = w.wo_id;",
+     "at": "join for this",
+     "state": "ok",
+     "state_at": "stay in the list"
+    }
+   ],
+   "note": "It still works with a third table",
+   "note_at": "third cost table"
+  },
+  {
+   "type": "bars",
+   "from": "the result has all",
+   "bg": "light",
+   "illustrative": true,
+   "code_tag": "300 + 60 + 50 + 0 + 175 = 585",
+   "code_tag_at": "five hundred and eighty five",
+   "title": "All five jobs",
+   "items": [
+    {
+     "label": "Our big job",
+     "value": 300,
+     "unit": "",
+     "at": "costs three hundred",
+     "color": "teal"
+    },
+    {
+     "label": "Labour only",
+     "value": 60,
+     "unit": "",
+     "at": "sixty",
+     "color": "blue"
+    },
+    {
+     "label": "Material only",
+     "value": 50,
+     "unit": "",
+     "at": "fifty",
+     "color": "purple"
+    },
+    {
+     "label": "No cost yet",
+     "value": 0,
+     "unit": "",
+     "at": "zero",
+     "color": "blue"
+    },
+    {
+     "label": "Two equal lines",
+     "value": 175,
+     "unit": "",
+     "at": "a hundred and seventy",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "thats exactly what the",
+   "bg": "sky",
+   "illustrative": true,
+   "icon": "circle-check",
+   "lines": [
+    {
+     "text": "The report: 585",
+     "at": "thats exactly"
+    },
+    {
+     "text": "The cost lines: 585",
+     "at": "the cost lines",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "theres a small choice",
+   "bg": "purple",
+   "title": "A small choice",
+   "file": "Nothing, or zero?",
+   "code": [
+    {
+     "text": "COALESCE(l.labour, 0)   AS labour",
+     "at": "in this query"
+    },
+    {
+     "text": "COALESCE(m.material, 0) AS material",
+     "at": "in this query"
+    }
+   ],
+   "note": "“No lines” becomes zero",
+   "note_at": "no lines into zero"
+  },
+  {
+   "type": "lines",
+   "from": "but talk to the",
+   "bg": "coral",
+   "icon": "message-circle",
+   "lines": [
+    {
+     "text": "Talk to the reader",
+     "at": "person who reads"
+    },
+    {
+     "text": "One job is still open",
+     "at": "still open"
+    },
+    {
+     "text": "Nobody recorded a cost",
+     "at": "nobody has recorded",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "zero sounds like a",
+   "left": {
+    "title": "“Zero”",
+    "icon": "circle-x",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Sounds like a cheap job",
+      "at": "cheap job"
+     }
+    ]
+   },
+   "right": {
+    "title": "“No cost recorded yet”",
+    "icon": "clock",
+    "color": "teal",
+    "items": [
+     {
+      "text": "May be more honest",
+      "at": "more honest",
+      "state": "ok"
+     }
+    ],
+    "at": "no cost recorded"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "chapter",
+   "from": "you can avoid most",
+   "bg": "blue",
+   "title": "What is one row?",
+   "icon": "table-2",
+   "n": 5
+  },
+  {
+   "type": "question",
+   "from": "with one question before",
+   "bg": "purple",
+   "text": "What does one row stand for?",
+   "kicker": "Before each join",
+   "text_at": "what does one"
+  },
+  {
+   "type": "columns",
+   "from": "one job one labour",
+   "code_tag": "the grain of the table",
+   "code_tag_at": "the grain",
+   "cols": [
+    {
+     "title": "One job?",
+     "icon": "clipboard-list",
+     "color": "yellow"
+    },
+    {
+     "title": "One labour line?",
+     "icon": "users",
+     "at": "one labour line",
+     "color": "sky"
+    },
+    {
+     "title": "One delivery?",
+     "icon": "truck",
+     "at": "one delivery",
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "say it aloud for",
+   "bg": "light",
+   "title": "Hear the difference",
+   "nodes": [
+    {
+     "label": "Say it aloud",
+     "icon": "message-circle",
+     "at": "say it aloud",
+     "color": "sky",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "One row: one job",
+     "icon": "clipboard-list",
+     "at": "one row is one job",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "One row: one material line",
+     "icon": "package",
+     "at": "one material line",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Different: danger",
+     "icon": "triangle-alert",
+     "at": "theyre different",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "then ask one more",
+   "bg": "blue",
+   "icon": "key",
+   "lines": [
+    {
+     "text": "Is the job number unique?",
+     "at": "job number unique"
+    },
+    {
+     "text": "Don’t guess",
+     "at": "dont guess"
+    },
+    {
+     "text": "Check it",
+     "at": "check it",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "now the two checks",
+   "bg": "teal",
+   "title": "Checks and traps",
+   "icon": "list-checks",
+   "n": 6
+  },
+  {
+   "type": "code",
+   "from": "the first one takes",
+   "bg": "blue",
+   "illustrative": true,
+   "title": "Check one: repeated jobs",
+   "file": "Before you join",
+   "code": [
+    {
+     "text": "SELECT wo_id, COUNT(*) AS lines",
+     "at": "takes seconds"
+    },
+    {
+     "text": "FROM   material",
+     "at": "before you join"
+    },
+    {
+     "text": "GROUP  BY wo_id",
+     "at": "which job numbers"
+    },
+    {
+     "text": "HAVING COUNT(*) > 1;",
+     "at": "more than once",
+     "state": "ok"
+    },
+    {
+     "text": "-- job 1001: 3 lines",
+     "at": "one has three"
+    },
+    {
+     "text": "-- job 1003: 2 lines",
+     "at": "one has two"
+    }
+   ],
+   "note": "Two jobs in the material table",
+   "note_at": "two jobs do"
+  },
+  {
+   "type": "flow",
+   "from": "one row in that",
+   "bg": "dark",
+   "title": "What the answer tells you",
+   "nodes": [
+    {
+     "label": "One row is enough",
+     "icon": "table",
+     "at": "one row in",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The join can repeat jobs",
+     "icon": "repeat",
+     "at": "direct join",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "So add up first",
+     "icon": "plus",
+     "at": "add up first",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "if the answer is",
+   "bg": "yellow",
+   "icon": "calendar",
+   "lines": [
+    {
+     "text": "An empty answer? Careful",
+     "at": "answer is empty"
+    },
+    {
+     "text": "It’s today’s data only",
+     "at": "todays data"
+    },
+    {
+     "text": "Tomorrow: a second line",
+     "at": "second line",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "if the column must",
+   "bg": "light",
+   "title": "Keep it true",
+   "items": [
+    {
+     "label": "Always unique?",
+     "icon": "key",
+     "at": "always be unique",
+     "color": "sky"
+    },
+    {
+     "label": "A rule in the database",
+     "icon": "database",
+     "at": "rule in the",
+     "color": "blue"
+    },
+    {
+     "label": "Unique constraint",
+     "icon": "lock",
+     "at": "unique constraint",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "the second check proves",
+   "media": "media/pixabay_385506.jpg",
+   "lines": [
+    {
+     "text": "Check two: the total",
+     "at": "second check"
+    },
+    {
+     "text": "Each cost table alone",
+     "at": "cost table alone"
+    },
+    {
+     "text": "No join at all",
+     "at": "no join",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "in our case labour",
+   "bg": "purple",
+   "illustrative": true,
+   "code_tag": "410 + 175 = 585",
+   "code_tag_at": "control figures",
+   "title": "Your control figures",
+   "items": [
+    {
+     "value": "410",
+     "unit": "",
+     "label": "labour",
+     "at": "four hundred and ten"
+    },
+    {
+     "value": "175",
+     "unit": "",
+     "label": "material",
+     "at": "a hundred and seventy",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "if the report covers",
+   "left": {
+    "title": "All jobs",
+    "icon": "clipboard-list",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Its columns",
+      "at": "its columns"
+     },
+     {
+      "text": "The same two numbers",
+      "at": "same two numbers",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "With filters",
+    "icon": "filter",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Same filters in the control",
+      "at": "the same filters",
+      "state": "ok"
+     }
+    ],
+    "at": "report has filters"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "question",
+   "from": "isnt it enough to",
+   "bg": "sky",
+   "text": "Isn’t the grand total enough?",
+   "kicker": "A fair question"
+  },
+  {
+   "type": "flow",
+   "from": "no compare each column",
+   "bg": "yellow",
+   "title": "Errors can hide each other",
+   "nodes": [
+    {
+     "label": "Compare each column",
+     "icon": "columns-3",
+     "at": "compare each column",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Two hidden errors",
+     "icon": "eye",
+     "at": "two errors",
+     "color": "sky",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "One is too high",
+     "icon": "arrow-up",
+     "at": "too high",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "One is too low",
+     "icon": "arrow-down",
+     "at": "too low",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "this check finds something",
+   "bg": "purple",
+   "title": "It finds lost lines, too",
+   "items": [
+    {
+     "label": "A cost line",
+     "icon": "file-text",
+     "at": "a cost line",
+     "color": "sky"
+    },
+    {
+     "label": "Its job doesn’t exist",
+     "icon": "circle-x",
+     "at": "doesnt exist",
+     "color": "coral"
+    },
+    {
+     "label": "The report misses it",
+     "icon": "eye",
+     "at": "never show it",
+     "color": "purple"
+    },
+    {
+     "label": "Here: a difference",
+     "icon": "scale",
+     "at": "as a difference",
+     "color": "teal"
+    },
+    {
+     "label": "Go and find it",
+     "icon": "search",
+     "at": "find it",
+     "color": "navy"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "theres one more situation",
+   "media": "media/pixabay_4746950.jpg",
+   "lines": [
+    {
+     "text": "One more situation",
+     "at": "one more"
+    },
+    {
+     "text": "Jobs that used material?",
+     "at": "how many jobs",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "thats a yes or",
+   "bg": "light",
+   "illustrative": true,
+   "title": "Counting jobs with a join",
+   "items": [
+    {
+     "label": "A yes or no question",
+     "icon": "message-circle-question-mark",
+     "at": "yes or no",
+     "color": "purple"
+    },
+    {
+     "label": "A join, rows counted",
+     "icon": "git-merge",
+     "at": "with a join",
+     "color": "teal"
+    },
+    {
+     "label": "6 joined rows",
+     "icon": "table",
+     "at": "gives six",
+     "color": "coral",
+     "state": "bad",
+     "sub": "not six jobs",
+     "sub_at": "not six jobs"
+    },
+    {
+     "label": "Only 5 jobs exist",
+     "icon": "clipboard-list",
+     "at": "only have five",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "the right answer is",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "Ask whether there is any",
+   "file": "EXISTS",
+   "code": [
+    {
+     "text": "-- the right answer: 3 jobs",
+     "at": "answer is three",
+     "state": "ok"
+    },
+    {
+     "text": "SELECT COUNT(*) FROM work_order w",
+     "at": "sql has a word"
+    },
+    {
+     "text": "WHERE  EXISTS (",
+     "at": "its exists"
+    },
+    {
+     "text": "  SELECT 1 FROM material m",
+     "at": "at least one"
+    },
+    {
+     "text": "  WHERE  m.wo_id = w.wo_id);",
+     "at": "least one line"
+    }
+   ],
+   "note": "It repeats nothing",
+   "note_at": "doesnt repeat"
+  },
+  {
+   "type": "compare",
+   "from": "you could also remove",
+   "left": {
+    "title": "Remove repeats at the end",
+    "icon": "trash-2",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Also gives three",
+      "at": "get three"
+     },
+     {
+      "text": "Builds them first",
+      "at": "builds them"
+     },
+     {
+      "text": "Hides the reason",
+      "at": "cant see why",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "EXISTS",
+    "icon": "circle-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Says what you mean",
+      "at": "what you mean",
+      "state": "ok"
+     }
+    ],
+    "at": "exists says"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "flow",
+   "from": "and one last trap",
+   "bg": "light",
+   "illustrative": true,
+   "title": "One last trap",
+   "nodes": [
+    {
+     "label": "A left join",
+     "icon": "git-merge",
+     "at": "left join",
+     "color": "yellow",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Every job stays",
+     "icon": "clipboard-list",
+     "at": "every job stays",
+     "color": "sky",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "A condition",
+     "icon": "filter",
+     "at": "add a condition",
+     "color": "blue",
+     "x": 2,
+     "y": 0,
+     "sub": "more than 20",
+     "sub_at": "more than twenty",
+     "id": "n2"
+    },
+    {
+     "label": "At the end of the query",
+     "icon": "arrow-down",
+     "at": "wrong place",
+     "color": "coral",
+     "x": 2,
+     "y": 1,
+     "id": "n3"
+    },
+    {
+     "label": "Jobs disappear again",
+     "icon": "circle-x",
+     "at": "disappear again",
+     "color": "coral",
+     "x": 1,
+     "y": 1,
+     "state": "bad",
+     "id": "n4"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    },
+    {
+     "from": "n3",
+     "to": "n4"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "put that condition inside",
+   "bg": "purple",
+   "illustrative": true,
+   "title": "Inside the join",
+   "file": "The right place",
+   "code": [
+    {
+     "text": "LEFT JOIN material m",
+     "at": "put that"
+    },
+    {
+     "text": "  ON  m.wo_id = w.wo_id",
+     "at": "put that"
+    },
+    {
+     "text": "  AND m.cost > 20",
+     "at": "inside the join",
+     "state": "ok"
+    }
+   ],
+   "note": "All five jobs stayed",
+   "note_at": "five jobs then"
+  },
+  {
+   "type": "chapter",
+   "from": "tomorrow choose one cost",
+   "bg": "coral",
+   "title": "Tomorrow",
+   "icon": "calendar-check",
+   "n": 7
+  },
+  {
+   "type": "steps",
+   "from": "find the tables behind",
+   "bg": "dark",
+   "title": "Check one trusted report",
+   "items": [
+    {
+     "label": "Find its tables",
+     "icon": "search",
+     "at": "find the tables",
+     "color": "purple"
+    },
+    {
+     "label": "Add up each one alone",
+     "icon": "plus",
+     "at": "add up each",
+     "color": "teal"
+    },
+    {
+     "label": "Use the same filters",
+     "icon": "filter",
+     "at": "same filters",
+     "color": "navy"
+    },
+    {
+     "label": "Compare each column",
+     "icon": "columns-3",
+     "at": "compare each column",
+     "color": "yellow"
+    },
+    {
+     "label": "Write the figures down",
+     "icon": "pencil",
+     "at": "write the control",
+     "color": "sky"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "if they dont look",
+   "media": "media/pixabay_1238598.jpg",
+   "lines": [
+    {
+     "text": "They don’t agree?",
+     "at": "if they dont"
+    },
+    {
+     "text": "Many lines on both sides",
+     "at": "several lines"
+    },
+    {
+     "text": "There the money has grown",
+     "at": "money has grown",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "and put a job",
+   "left": {
+    "title": "A job like that",
+    "icon": "clipboard-list",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Put it in your test data",
+      "at": "your test data",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "One line on each side",
+    "icon": "file-text",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Will always smile at you",
+      "at": "always smile",
+      "state": "bad"
+     }
+    ],
+    "at": "a test with one"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "lines",
+   "from": "a valid query can",
+   "bg": "teal",
+   "icon": "table-2",
+   "lines": [
+    {
+     "text": "Valid, and still wrong",
+     "at": "wrong answer"
+    },
+    {
+     "text": "Know what one row means",
+     "at": "know what"
+    },
+    {
+     "text": "Add up before you join",
+     "at": "add up before",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "all the queries and",
+   "bg": "light",
+   "code_tag": "www.scaitechs.com",
+   "code_tag_at": "scaitechs website",
+   "title": "In the article",
+   "items": [
+    {
+     "label": "All the queries",
+     "icon": "file-code",
+     "at": "the queries"
+    },
+    {
+     "label": "The five small jobs",
+     "icon": "clipboard-list",
+     "at": "five small jobs"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "thanks for watching the",
+   "bg": "purple",
+   "icon": "play",
+   "lines": [
+    {
+     "text": "Thanks for watching",
+     "at": "thanks for"
+    },
+    {
+     "text": "Invented jobs and costs",
+     "at": "jobs and the costs",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "we ran the queries",
+   "bg": "light",
+   "code_tag": "test on your own release",
+   "code_tag_at": "test them",
+   "title": "Where we ran the queries",
+   "cols": [
+    "Run by us?"
+   ],
+   "rows": [
+    {
+     "label": "PostgreSQL",
+     "cells": [
+      "yes"
+     ],
+     "at": "postgresql"
+    },
+    {
+     "label": "SQLite, DuckDB",
+     "cells": [
+      "yes"
+     ],
+     "at": "sqlite"
+    },
+    {
+     "label": "DB2",
+     "cells": [
+      "no"
+     ],
+     "at": "db2"
+    },
+    {
+     "label": "ORACLE, SQL SERVER",
+     "cells": [
+      "no"
+     ],
+     "at": "oracle"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "One Join, Double the Cost: Why SQL Totals Grow",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}
