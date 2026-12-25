@@ -1,0 +1,20 @@
+<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="en-GB">
+<voice name="en-GB-OllieMultilingualNeural"><mstts:silence type="Leading-exact" value="400ms"/>
+<p><prosody rate="-5%">For our simple query, the plan was the same either way. But in a query with several joins, a guess like that can turn seconds into minutes.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">So make it the last step of each load: vacuum the table, and refresh its statistics. One command does both jobs. Run it after the commit, because vacuum can't run inside a transaction.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">And check that the login is allowed to do it. Normally, that's the owner of the table. Version seventeen added a privilege that you can grant instead, though we didn't test it. Without the right, you get a warning, and nothing is cleaned.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Two kinds of table need you as well. Autovacuum can't see temporary tables, so refresh the statistics yourself after you fill a large one. And in version sixteen, it doesn't refresh the parent of a partitioned table. So add that to your load.</prosody></p>
+<break time="350ms"/><break time="700ms"/><p><prosody rate="-5%">Now, why short transactions? Here's an invented story.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Every Monday, the reporting tables were much larger, and vacuum seemed to do nothing. It ran. It reported no error. The tables stayed fat.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">The cause was an analyst, who started a transaction on Friday and left the window open for the weekend. Vacuum may only remove a version that no open transaction can still see. So since Friday, it couldn't remove a single new dead row.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">We tested that, too. One forgotten session, and vacuum told us that two hundred thousand rows were dead, but not yet removable.</prosody></p>
+<break time="500ms"/></voice>
+<voice name="en-GB-ThomasNeural">
+<p>So one person at lunch can stop the cleaning for everyone?</p>
+<break time="500ms"/></voice>
+<voice name="en-GB-OllieMultilingualNeural">
+<p><prosody rate="-5%">For the whole database, yes. The article has a query that shows who's holding a transaction open, with the oldest first. Look for the state "idle in transaction".</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">A setting can end such sessions after a time. By default, it never does. Test it first, because the program that owns the session gets an error.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Open transactions are the usual cause, but not the only one. If you find none, ask the person who runs the server about unused replication slots.</prosody></p>
+<break time="600ms"/></voice>
+</speak>
