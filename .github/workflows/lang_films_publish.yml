@@ -1,0 +1,70 @@
+name: Films in Italian, Spanish and French to website storage
+
+# 25 Dec 2026. publish/lang_films.txt lists the films; tools/publish_lang_films.py takes only those that passed every test (see its header).
+# Up to 30 films a run; the next push or the hourly run takes the rest. YouTube is not touched.
+on:
+  push:
+    branches: [main]
+    paths: [publish/lang_films.txt]
+  schedule:
+    - cron: "35 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+  actions: read
+concurrency:
+  group: lang-films
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            tools
+            publish/lang_films.txt
+            uploads
+            status
+      - uses: actions/checkout@v4
+        with:
+          ref: i18n-results
+          path: res
+          sparse-checkout: |
+            films/it
+            films/es
+            films/fr
+            voice
+            film_reviews
+            picture_reviews
+      - id: p
+        run: |
+          python3 -c "import requests" 2>/dev/null || python3 -m pip install --quiet --break-system-packages requests
+          echo "items=$(python3 tools/publish_lang_films.py pending res)" | tee -a "$GITHUB_OUTPUT"
+      - name: Fetch the films from the runs that drew them
+        if: steps.p.outputs.items != ''
+        env: { ITEMS: "${{ steps.p.outputs.items }}" }
+        run: |
+          mkdir -p /tmp/films
+          for i in $ITEMS; do echo "$i"; done | xargs -P4 -I{} bash -c 'IFS=: read l k r <<< "{}"; gh run download "$r" -R "$GITHUB_REPOSITORY" -n "film-$l-$k" -D "/tmp/films/${k}_$l" || echo "::warning::film-$l-$k not found in run $r"'
+      - uses: azure/login@v2
+        if: steps.p.outputs.items != ''
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Upload
+        if: steps.p.outputs.items != ''
+        run: python3 -u tools/publish_lang_films.py upload res /tmp/films
+      - name: Records
+        if: always() && steps.p.outputs.items != ''
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add uploads/lang_films_uploaded.json status/lang_films.json && git diff --cached --quiet && exit 0
+          git commit -qm "Films in Italian, Spanish or French on the website [upload]"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main && exit 0; git rebase --abort 2>/dev/null || true; sleep $((i*6)); done
+          echo "::error::records not pushed"; exit 1
