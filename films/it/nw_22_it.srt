@@ -1,0 +1,917 @@
+1
+00:00:01,100 --> 00:00:02,880
+Le otto del mattino.
+
+2
+00:00:02,920 --> 00:00:07,260
+Sessanta ordini di acquisto partono
+da Maximo verso la contabilità.
+
+3
+00:00:07,300 --> 00:00:11,830
+Alle nove meno venti, qualcuno,
+con le migliori intenzioni,
+
+4
+00:00:11,870 --> 00:00:14,420
+preme reinvia su otto di loro.
+
+5
+00:00:14,460 --> 00:00:17,330
+Ora la contabilità ha sessantotto ordini.
+
+6
+00:00:17,370 --> 00:00:22,270
+E la coda in mezzo era proprio di
+quelle che eliminano i duplicati.
+
+7
+00:00:22,410 --> 00:00:27,210
+Sono Mark, un presentatore creato
+con l'intelligenza artificiale.
+
+8
+00:00:27,440 --> 00:00:31,080
+Queste sono informazioni
+generali, non una consulenza,
+
+9
+00:00:31,120 --> 00:00:33,570
+e le fonti sono nell'articolo.
+
+10
+00:00:33,830 --> 00:00:39,180
+Costruiremo tre collegamenti tra Maximo
+Application Suite e il cloud di Amazon.
+
+11
+00:00:39,220 --> 00:00:42,780
+Vedrete perché le impostazioni
+predefinite non vanno bene,
+
+12
+00:00:42,820 --> 00:00:48,060
+come calcolare quelle giuste, e quali
+cinque test fare prima del go-live.
+
+13
+00:00:48,780 --> 00:00:53,890
+Maximo Manage è la parte della suite che
+contiene ordini di lavoro e acquisti.
+
+14
+00:00:53,930 --> 00:00:58,610
+Parla HTTP, JMS, Kafka e file.
+
+15
+00:00:58,650 --> 00:01:03,470
+Non ci abbiamo trovato un connettore
+pronto per le code e gli eventi di Amazon.
+
+16
+00:01:03,510 --> 00:01:07,510
+Chiedete conferma a IBM
+per la vostra versione.
+
+17
+00:01:07,560 --> 00:01:10,120
+Quindi mettete in mezzo
+un piccolo componente,
+
+18
+00:01:10,160 --> 00:01:12,220
+e quel componente è vostro.
+
+19
+00:01:12,260 --> 00:01:16,660
+Di solito è API Gateway,
+la porta sorvegliata,
+
+20
+00:01:16,700 --> 00:01:18,400
+con Lambda dietro.
+
+21
+00:01:18,440 --> 00:01:23,110
+Lambda fa girare un piccolo programma
+solo quando c'è qualcosa da fare.
+
+22
+00:01:23,150 --> 00:01:26,590
+Poi date a ogni servizio un solo mestiere.
+
+23
+00:01:26,790 --> 00:01:28,650
+SQS è la coda.
+
+24
+00:01:28,690 --> 00:01:31,710
+Tiene il lavoro finché non è fatto.
+
+25
+00:01:31,790 --> 00:01:33,840
+EventBridge è l'annunciatore.
+
+26
+00:01:34,030 --> 00:01:37,740
+Racconta a molti ascoltatori
+che cosa è successo.
+
+27
+00:01:37,780 --> 00:01:42,880
+S tre, invece, è il magazzino,
+dove arrivano i file.
+
+28
+00:01:42,920 --> 00:01:43,690
+E Kafka?
+
+29
+00:01:43,730 --> 00:01:47,310
+La suite può usare la
+versione gestita da Amazon?
+
+30
+00:01:47,350 --> 00:01:47,870
+Sì.
+
+31
+00:01:47,910 --> 00:01:54,570
+Si chiama MSK, e a dicembre 2026 è uno
+dei quattro fornitori di Kafka indicati
+
+32
+00:01:54,610 --> 00:01:56,810
+dal programma d'installazione di IBM.
+
+33
+00:01:56,850 --> 00:02:01,670
+L'automazione di IBM può
+perfino creare il cluster.
+
+34
+00:02:01,710 --> 00:02:04,550
+Controllate però la versione di Kafka.
+
+35
+00:02:04,590 --> 00:02:07,930
+Lì quella predefinita è la
+tre punto tre punto uno,
+
+36
+00:02:07,970 --> 00:02:11,350
+più vecchia di quella che
+IBM propone per Strimzi,
+
+37
+00:02:11,390 --> 00:02:13,560
+un altro fornitore dell'elenco.
+
+38
+00:02:13,680 --> 00:02:16,800
+Ma prima chiedetevi se
+Kafka vi serve davvero.
+
+39
+00:02:16,840 --> 00:02:21,060
+Il programma d'installazione lo richiede
+quando scegliete lo strumento IoT,
+
+40
+00:02:21,100 --> 00:02:26,290
+oppure l'elaboratore di immagini di
+Civil Infrastructure in Manage nove punto
+
+41
+00:02:26,330 --> 00:02:26,830
+due.
+
+42
+00:02:26,720 --> 00:02:30,880
+Molte organizzazioni non
+usano né l'uno né l'altro.
+
+43
+00:02:31,380 --> 00:02:32,860
+Primo collegamento.
+
+44
+00:02:32,980 --> 00:02:37,160
+La contabilità deve ricevere ogni
+ordine approvato una volta sola,
+
+45
+00:02:37,200 --> 00:02:41,400
+e la revisione due deve
+arrivare dopo la revisione uno.
+
+46
+00:02:41,440 --> 00:02:46,000
+SQS ha un tipo di coda fatto
+apposta, che si chiama FIFO.
+
+47
+00:02:46,040 --> 00:02:49,120
+Il primo che entra è il primo che esce.
+
+48
+00:02:49,160 --> 00:02:54,480
+A ogni messaggio date un gruppo, e
+dentro il gruppo l'ordine è rigoroso.
+
+49
+00:02:54,560 --> 00:02:58,000
+Usate come gruppo il numero
+dell'ordine di acquisto.
+
+50
+00:02:58,040 --> 00:03:02,060
+Se un ordine si blocca,
+gli altri vanno avanti.
+
+51
+00:03:02,100 --> 00:03:04,610
+FIFO elimina anche i duplicati.
+
+52
+00:03:04,650 --> 00:03:08,550
+E allora che cosa è andato
+storto nella nostra storia?
+
+53
+00:03:08,590 --> 00:03:11,330
+È inventata, tra parentesi.
+
+54
+00:03:11,370 --> 00:03:13,400
+L'aritmetica no.
+
+55
+00:03:13,440 --> 00:03:17,220
+Alle otto, tutti e sessanta gli
+ordini hanno raggiunto la coda.
+
+56
+00:03:17,260 --> 00:03:22,560
+Per otto di loro, la risposta a Maximo
+si è persa in un guasto di rete.
+
+57
+00:03:22,600 --> 00:03:25,820
+Così Maximo mostrava otto errori.
+
+58
+00:03:25,860 --> 00:03:30,820
+Alle otto e quaranta, un analista ha
+fatto la cosa più sensata e li ha inviati
+
+59
+00:03:30,860 --> 00:03:31,940
+di nuovo.
+
+60
+00:03:31,980 --> 00:03:35,880
+La coda cerca i duplicati
+nell'arco di cinque minuti.
+
+61
+00:03:35,920 --> 00:03:37,570
+Non quaranta.
+
+62
+00:03:37,670 --> 00:03:38,620
+Cinque.
+
+63
+00:03:38,660 --> 00:03:42,590
+Per la coda, quegli otto
+erano messaggi nuovi.
+
+64
+00:03:42,630 --> 00:03:47,560
+Su Azure Service Bus potete allungare
+quella finestra fino a sette giorni.
+
+65
+00:03:47,600 --> 00:03:51,320
+Qui i cinque minuti
+fanno parte del servizio.
+
+66
+00:03:51,360 --> 00:03:54,960
+Quindi la memoria deve
+stare da un'altra parte.
+
+67
+00:03:55,000 --> 00:03:58,820
+La funzione Lambda tiene un proprio
+elenco degli ordini completati,
+
+68
+00:03:58,860 --> 00:04:01,340
+per numero d'ordine e revisione.
+
+69
+00:04:01,380 --> 00:04:05,140
+Prima di chiamare la
+contabilità, guarda l'elenco.
+
+70
+00:04:05,180 --> 00:04:06,460
+Già visto?
+
+71
+00:04:06,500 --> 00:04:08,960
+Lo conferma e lo salta.
+
+72
+00:04:09,000 --> 00:04:12,620
+Nel nuovo test, con gli
+stessi otto inviati di nuovo,
+
+73
+00:04:12,660 --> 00:04:14,650
+ne arrivano sessanta.
+
+74
+00:04:14,690 --> 00:04:17,920
+L'elenco può stare in una
+piccola tabella di database,
+
+75
+00:04:17,960 --> 00:04:20,240
+con una scadenza a qualche mese.
+
+76
+00:04:20,280 --> 00:04:24,480
+E chiedete alla contabilità di
+controllare la stessa chiave.
+
+77
+00:04:24,520 --> 00:04:28,200
+Due serrature su una
+porta costano pochissimo.
+
+78
+00:04:28,950 --> 00:04:31,440
+Altra impostazione predefinita.
+
+79
+00:04:31,620 --> 00:04:35,860
+Di norma, Lambda legge fino
+a dieci messaggi alla volta.
+
+80
+00:04:35,900 --> 00:04:40,200
+Se uno fallisce e il vostro programma
+si limita a segnalare un errore,
+
+81
+00:04:40,240 --> 00:04:43,780
+tornano indietro tutti e
+dieci, e si ricomincia.
+
+82
+00:04:43,890 --> 00:04:47,980
+C'è un'impostazione che permette alla
+funzione di restituire solo quelli
+
+83
+00:04:48,020 --> 00:04:49,100
+falliti.
+
+84
+00:04:49,140 --> 00:04:52,280
+Si chiama Report Batch Item Failures.
+
+85
+00:04:52,520 --> 00:04:53,620
+Attivatela.
+
+86
+00:04:53,970 --> 00:04:57,020
+Con una coda FIFO c'è una regola in più.
+
+87
+00:04:57,060 --> 00:05:02,360
+Fermatevi al primo errore, e restituite
+quel messaggio e tutti quelli dietro.
+
+88
+00:05:02,400 --> 00:05:05,740
+Altrimenti la revisione due
+sorpassa la revisione uno,
+
+89
+00:05:05,780 --> 00:05:08,840
+mentre voi siete lì a essere efficienti.
+
+90
+00:05:09,570 --> 00:05:13,340
+Ora mettiamo che la contabilità
+sia ferma per due ore.
+
+91
+00:05:13,380 --> 00:05:15,900
+I vostri messaggi sopravvivono?
+
+92
+00:05:16,300 --> 00:05:17,840
+Si può calcolare.
+
+93
+00:05:17,880 --> 00:05:22,840
+Ogni volta che un tentativo fallisce,
+il messaggio resta nascosto per un po'
+
+94
+00:05:22,880 --> 00:05:24,420
+prima del successivo.
+
+95
+00:05:24,620 --> 00:05:27,880
+AWS lo chiama visibility timeout.
+
+96
+00:05:28,440 --> 00:05:32,620
+Moltiplicatelo per il numero di
+tentativi, e sapete più o meno quanto può
+
+97
+00:05:32,660 --> 00:05:34,460
+resistere un messaggio.
+
+98
+00:05:34,560 --> 00:05:39,880
+AWS consiglia almeno sei volte il
+limite di tempo della vostra funzione.
+
+99
+00:05:39,920 --> 00:05:43,890
+Mettiamo che la funzione possa
+girare per sessanta secondi.
+
+100
+00:05:43,930 --> 00:05:47,250
+Sei per sessanta fa sei minuti.
+
+101
+00:05:47,290 --> 00:05:51,150
+Con dieci tentativi, sono
+circa sessanta minuti.
+
+102
+00:05:51,190 --> 00:05:54,350
+La contabilità è ferma per due ore.
+
+103
+00:05:54,390 --> 00:05:56,170
+Avete perso.
+
+104
+00:05:56,250 --> 00:06:00,310
+Con trenta tentativi, sono
+circa centottanta minuti.
+
+105
+00:06:00,350 --> 00:06:03,800
+Ce l'avete fatta, con un'ora di margine.
+
+106
+00:06:03,840 --> 00:06:08,020
+Quando i tentativi finiscono, il
+messaggio passa nella dead-letter queue,
+
+107
+00:06:08,060 --> 00:06:11,000
+una stanza a parte per i messaggi
+che non si è riusciti a gestire.
+
+108
+00:06:12,040 --> 00:06:14,760
+È pensata per i messaggi difettosi.
+
+109
+00:06:14,800 --> 00:06:18,740
+Un'interruzione lunga la
+riempie di messaggi buoni.
+
+110
+00:06:18,780 --> 00:06:23,360
+Quindi, per un fermo programmato,
+staccate il collegamento tra la coda e la
+
+111
+00:06:23,400 --> 00:06:26,480
+funzione, e lasciate tutto in attesa.
+
+112
+00:06:26,520 --> 00:06:29,760
+Quindi una dead-letter queue
+è sempre una buona idea?
+
+113
+00:06:29,800 --> 00:06:31,040
+Quasi sempre.
+
+114
+00:06:31,080 --> 00:06:34,840
+Ma quando la revisione uno
+finisce nella stanza a parte,
+
+115
+00:06:34,880 --> 00:06:37,640
+la revisione due può passare avanti.
+
+116
+00:06:37,680 --> 00:06:43,200
+AWS dice di non usarla con una coda FIFO,
+se l'ordine esatto non deve rompersi
+
+117
+00:06:43,240 --> 00:06:44,010
+mai.
+
+118
+00:06:44,050 --> 00:06:45,410
+Quindi scegliete.
+
+119
+00:06:45,450 --> 00:06:50,270
+O la contabilità rifiuta una revisione
+che arriva senza la precedente.
+
+120
+00:06:50,310 --> 00:06:55,310
+Oppure fate a meno della stanza a parte,
+e impostate un avviso sull'età del
+
+121
+00:06:55,350 --> 00:06:57,170
+messaggio più vecchio.
+
+122
+00:06:57,660 --> 00:06:59,480
+Secondo collegamento.
+
+123
+00:06:59,520 --> 00:07:02,480
+Un ordine di lavoro viene completato.
+
+124
+00:07:02,620 --> 00:07:06,900
+Lo vuole sapere la fatturazione, lo
+vuole sapere l'archivio per i report,
+
+125
+00:07:06,940 --> 00:07:09,500
+e anche il portale clienti.
+
+126
+00:07:09,570 --> 00:07:12,530
+Potreste inviare tre messaggi da Maximo.
+
+127
+00:07:12,570 --> 00:07:18,250
+Poi spunta un quarto ascoltatore, ed
+eccovi di nuovo a modificare Maximo.
+
+128
+00:07:18,330 --> 00:07:21,770
+Inviate invece un solo
+evento a EventBridge.
+
+129
+00:07:21,870 --> 00:07:26,610
+Ogni ascoltatore ha la sua
+regola, e dietro la sua coda.
+
+130
+00:07:26,650 --> 00:07:30,590
+EventBridge ci prova al massimo per
+ventiquattr'ore e centottantacinque
+
+131
+00:07:30,630 --> 00:07:31,630
+tentativi.
+
+132
+00:07:31,670 --> 00:07:36,970
+Dopo, l'evento è perso, a meno che non
+gli abbiate dato un posto dove andare.
+
+133
+00:07:37,010 --> 00:07:40,930
+Con una coda dietro la regola,
+l'evento viene salvato in fretta,
+
+134
+00:07:40,970 --> 00:07:44,270
+e l'ascoltatore può assentarsi per giorni.
+
+135
+00:07:44,310 --> 00:07:47,960
+EventBridge può anche tenere
+un archivio e riprodurlo.
+
+136
+00:07:48,000 --> 00:07:52,080
+Una vera benedizione, dopo
+un rilascio andato male.
+
+137
+00:07:52,120 --> 00:07:55,540
+La riproduzione può non
+rispettare l'ordine originale,
+
+138
+00:07:55,580 --> 00:08:00,500
+quindi chi ascolta deve confrontare
+le date e ignorare le notizie vecchie.
+
+139
+00:08:00,990 --> 00:08:02,590
+Terzo collegamento.
+
+140
+00:08:02,710 --> 00:08:06,750
+La nostra azienda inventata
+riceve anche, ogni notte,
+
+141
+00:08:06,790 --> 00:08:09,410
+un file con quarantamila
+letture di contatori,
+
+142
+00:08:09,450 --> 00:08:11,300
+tramite S tre.
+
+143
+00:08:11,340 --> 00:08:14,410
+Dividetelo in ottanta
+lotti da cinquecento.
+
+144
+00:08:14,450 --> 00:08:18,310
+Mettiamo che ogni lotto
+richieda dodici secondi.
+
+145
+00:08:18,350 --> 00:08:21,810
+Uno alla volta, sono sedici minuti.
+
+146
+00:08:21,930 --> 00:08:24,850
+Quattro alla volta, quattro minuti.
+
+147
+00:08:24,970 --> 00:08:27,670
+E perché non tutti e ottanta insieme?
+
+148
+00:08:27,730 --> 00:08:30,210
+Lambda lo farebbe volentieri.
+
+149
+00:08:30,510 --> 00:08:33,590
+Maximo no, e nemmeno chi lo sta usando.
+
+150
+00:08:33,630 --> 00:08:37,710
+Qui il limite è Maximo, quindi
+il numero lo decidete voi,
+
+151
+00:08:37,750 --> 00:08:39,330
+e poi misurate.
+
+152
+00:08:39,370 --> 00:08:42,250
+Quando ogni lotto comincia
+a metterci di più,
+
+153
+00:08:42,290 --> 00:08:44,450
+avete trovato il confine.
+
+154
+00:08:44,500 --> 00:08:48,160
+Poi chiudete con una riga che
+una persona legga davvero.
+
+155
+00:08:48,200 --> 00:08:50,170
+Quarantamila ricevute.
+
+156
+00:08:50,210 --> 00:08:53,680
+Trentanovemilasettecentosessanta caricate.
+
+157
+00:08:53,720 --> 00:08:55,960
+Duecentoquaranta rifiutate.
+
+158
+00:08:56,800 --> 00:09:01,000
+Se i tre numeri non tornano,
+la notte non è finita.
+
+159
+00:09:01,590 --> 00:09:05,190
+Ancora un'impostazione
+predefinita, la mia preferita,
+
+160
+00:09:05,230 --> 00:09:07,270
+perché è così silenziosa.
+
+161
+00:09:07,600 --> 00:09:11,340
+SQS conserva un messaggio
+per quattro giorni.
+
+162
+00:09:11,380 --> 00:09:15,320
+Mettiamo che il programma che legge
+la coda si fermi giovedì sera,
+
+163
+00:09:15,360 --> 00:09:17,140
+prima di un ponte.
+
+164
+00:09:17,180 --> 00:09:18,960
+Sono tutti via.
+
+165
+00:09:19,000 --> 00:09:22,880
+Lunedì sera i primi messaggi
+cominciano a sparire.
+
+166
+00:09:22,920 --> 00:09:24,640
+Nessun errore.
+
+167
+00:09:24,680 --> 00:09:26,710
+Scadono e basta.
+
+168
+00:09:26,750 --> 00:09:29,570
+Potete portarlo a quattordici giorni.
+
+169
+00:09:29,610 --> 00:09:33,280
+Fatelo, soprattutto
+sulle dead-letter queue.
+
+170
+00:09:33,320 --> 00:09:35,340
+E occhio alle dimensioni.
+
+171
+00:09:35,380 --> 00:09:40,440
+Un messaggio può contenere un mebibyte,
+più o meno un milione di byte.
+
+172
+00:09:40,480 --> 00:09:45,180
+Foto e disegni vanno in S tre,
+con un link nel messaggio.
+
+173
+00:09:45,220 --> 00:09:50,260
+Questi limiti vengono da
+AWS, letti a dicembre 2026,
+
+174
+00:09:50,420 --> 00:09:54,540
+quindi ricontrollateli prima
+di dimensionare qualsiasi cosa.
+
+175
+00:09:54,920 --> 00:09:59,250
+Domani mattina, guardate tre
+impostazioni su ogni coda.
+
+176
+00:09:59,290 --> 00:10:02,190
+Per quanto tempo conserva i messaggi.
+
+177
+00:10:02,230 --> 00:10:06,210
+Per quanto resta nascosto
+un messaggio dopo un errore.
+
+178
+00:10:06,250 --> 00:10:08,320
+Quanti tentativi ha.
+
+179
+00:10:08,360 --> 00:10:10,570
+Moltiplicate le ultime due.
+
+180
+00:10:10,610 --> 00:10:14,630
+Se il risultato è più corto della
+vostra interruzione più lunga,
+
+181
+00:10:14,670 --> 00:10:16,850
+sapete che cosa sistemare.
+
+182
+00:10:17,000 --> 00:10:19,220
+Poi fate cinque test.
+
+183
+00:10:19,280 --> 00:10:22,980
+Inviate di nuovo lo stesso
+ordine dopo quaranta minuti.
+
+184
+00:10:23,020 --> 00:10:26,290
+La contabilità lo riceve una volta.
+
+185
+00:10:26,330 --> 00:10:29,320
+Fate fallire il terzo
+messaggio di un lotto.
+
+186
+00:10:29,360 --> 00:10:32,260
+I primi due non devono ripartire.
+
+187
+00:10:32,470 --> 00:10:35,300
+Fermate la contabilità per due ore.
+
+188
+00:10:35,340 --> 00:10:40,180
+La dead-letter queue resta vuota,
+e la coda principale si svuota.
+
+189
+00:10:40,220 --> 00:10:42,430
+Mettete un messaggio
+nella dead-letter queue,
+
+190
+00:10:42,470 --> 00:10:45,610
+e guardate se qualcuno viene avvisato.
+
+191
+00:10:45,730 --> 00:10:48,910
+E caricate un file con
+dieci righe sbagliate.
+
+192
+00:10:48,950 --> 00:10:51,730
+I tre totali devono tornare.
+
+193
+00:10:52,430 --> 00:10:56,470
+Nell'articolo sul sito SCAITECHS
+trovate la tabella completa dei limiti,
+
+194
+00:10:56,510 --> 00:11:00,930
+e un programma Python gratuito che legge
+la coda e tiene l'elenco degli ordini
+
+195
+00:11:00,970 --> 00:11:01,950
+completati.
+
+196
+00:11:01,990 --> 00:11:05,670
+Ha un test integrato che
+non richiede un account AWS,
+
+197
+00:11:05,710 --> 00:11:10,570
+così potete vederlo gestire un doppione
+e un errore sul vostro portatile.
+
+198
+00:11:10,630 --> 00:11:12,860
+Fatelo prima di colazione.
+
+199
+00:11:12,900 --> 00:11:17,780
+Così, dopo, nessuno dovrà
+spiegare sessantotto ordini.
+
+200
+00:11:17,920 --> 00:11:19,980
+Grazie per averci seguito.
+
+201
+00:11:20,020 --> 00:11:24,820
+L'azienda e i suoi ordini erano
+inventati, quindi provate prima queste
+
+202
+00:11:24,860 --> 00:11:27,720
+impostazioni fuori dalla produzione.
