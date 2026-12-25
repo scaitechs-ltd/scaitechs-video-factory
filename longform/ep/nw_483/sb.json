@@ -1,0 +1,1949 @@
+{
+ "title": "The System Is Frozen: Find the Session That Blocks the Others",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "What blocking is",
+   "scene": 6
+  },
+  {
+   "title": "Which problem is it?",
+   "scene": 10
+  },
+  {
+   "title": "Follow the line",
+   "scene": 16
+  },
+  {
+   "title": "The next five minutes",
+   "scene": 30
+  },
+  {
+   "title": "Correct the cause",
+   "scene": 44
+  },
+  {
+   "title": "Readers and writers",
+   "scene": 57
+  },
+  {
+   "title": "Catch the next one",
+   "scene": 64
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "The System Is Frozen",
+   "media": "media/pixabay_2559580.jpg",
+   "sub": "Find the first session",
+   "kicker": "SQL SERVER",
+   "icon": "lock"
+  },
+  {
+   "type": "lines",
+   "from": "the server is almost",
+   "bg": "sky",
+   "icon": "server",
+   "lines": [
+    {
+     "text": "The server"
+    },
+    {
+     "text": "is almost idle",
+     "at": "almost idle",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "somebody is holding a",
+   "lines": [
+    {
+     "text": "Somebody holds a door shut",
+     "at": "holding a door"
+    },
+    {
+     "text": "perhaps not even at their desk",
+     "at": "a person who",
+     "accent": 1
+    }
+   ],
+   "media": "media/pixabay_1587863.jpg"
+  },
+  {
+   "type": "grid",
+   "from": "im mei an",
+   "bg": "dark",
+   "title": "Before we start",
+   "items": [
+    {
+     "label": "General information",
+     "at": "this is general",
+     "icon": "book-open",
+     "color": "blue"
+    },
+    {
+     "label": "Not advice",
+     "at": "not advice",
+     "icon": "scale",
+     "color": "purple"
+    },
+    {
+     "label": "Sources in the article",
+     "at": "sources are",
+     "icon": "files",
+     "color": "teal"
+    },
+    {
+     "label": "Sessions and numbers invented",
+     "at": "numbers are",
+     "icon": "users",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "youll learn how to",
+   "bg": "light",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Find the first session",
+     "at": "one session at",
+     "icon": "search",
+     "color": "blue"
+    },
+    {
+     "label": "The next five minutes",
+     "at": "next five minutes",
+     "icon": "timer",
+     "color": "yellow"
+    },
+    {
+     "label": "Stop it coming back",
+     "at": "same call",
+     "icon": "shield-check",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "a database protects",
+   "bg": "blue",
+   "title": "What blocking is",
+   "icon": "lock",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "while one session changes",
+   "bg": "light",
+   "title": "One record, two sessions",
+   "nodes": [
+    {
+     "label": "Session 1",
+     "at": "one session changes",
+     "icon": "pencil",
+     "color": "navy",
+     "sub": "changes a record",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Session 2",
+     "at": "another session",
+     "icon": "user",
+     "color": "blue",
+     "sub": "needs the same record",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Waits",
+     "at": "record waits",
+     "icon": "hourglass",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Blocking",
+     "at": "called blocking",
+     "icon": "lock",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "its normal and it",
+   "left": {
+    "title": "Normal",
+    "at": "its normal",
+    "icon": "circle-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "A few milliseconds",
+      "at": "few milliseconds",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "A problem",
+    "at": "becomes a problem",
+    "icon": "octagon-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "The first session doesn’t finish",
+      "at": "doesnt finish",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "but"
+  },
+  {
+   "type": "layers",
+   "from": "others wait for it",
+   "bg": "dark",
+   "title": "How it grows",
+   "items": [
+    {
+     "label": "Others wait",
+     "at": "others wait",
+     "icon": "user",
+     "color": "blue"
+    },
+    {
+     "label": "More wait for those",
+     "at": "more sessions",
+     "icon": "users",
+     "color": "yellow"
+    },
+    {
+     "label": "Users: all is frozen",
+     "at": "to the users",
+     "icon": "octagon-alert",
+     "color": "coral"
+    },
+    {
+     "label": "Server: almost nothing",
+     "at": "to the server",
+     "icon": "server",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "so before you do",
+   "bg": "purple",
+   "title": "Which problem is it?",
+   "icon": "search",
+   "n": 2
+  },
+  {
+   "type": "question",
+   "from": "ask which problem",
+   "bg": "sky",
+   "text": "Which problem do you have?",
+   "kicker": "Ask first"
+  },
+  {
+   "type": "compare",
+   "from": "if the server is",
+   "left": {
+    "title": "Slow",
+    "at": "if the server",
+    "icon": "gauge",
+    "color": "navy",
+    "items": [
+     {
+      "text": "The server is busy",
+      "at": "is busy"
+     },
+     {
+      "text": "Everybody is a little slower",
+      "at": "little slower"
+     },
+     {
+      "text": "Look for the heaviest queries",
+      "at": "heaviest queries",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Blocked",
+    "at": "if the server is quiet",
+    "icon": "lock",
+    "color": "coral",
+    "items": [
+     {
+      "text": "The server is quiet",
+      "at": "is quiet"
+     },
+     {
+      "text": "Some people hang completely",
+      "at": "hang completely"
+     },
+     {
+      "text": "Look for the first session",
+      "at": "first session",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "or"
+  },
+  {
+   "type": "cycle",
+   "from": "and theres a third",
+   "bg": "dark",
+   "title": "A third case",
+   "center": "Deadlock",
+   "center_icon": "lock",
+   "items": [
+    {
+     "label": "Two sessions",
+     "at": "two sessions",
+     "icon": "users",
+     "color": "blue"
+    },
+    {
+     "label": "wait for each other",
+     "at": "wait for each",
+     "icon": "repeat",
+     "color": "purple"
+    },
+    {
+     "label": "Neither can finish",
+     "at": "neither can",
+     "icon": "circle-x",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "sql server notices that",
+   "bg": "light",
+   "title": "A deadlock ends by itself",
+   "nodes": [
+    {
+     "label": "SQL SERVER notices",
+     "at": "notices",
+     "icon": "eye",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "One is cancelled",
+     "at": "cancels one",
+     "icon": "circle-x",
+     "color": "coral",
+     "sub": "error 1205",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The other continues",
+     "at": "other continues",
+     "icon": "play",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Correct the order",
+     "at": "correct the order",
+     "icon": "code",
+     "color": "yellow",
+     "sub": "of the work in the code",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "blocking has no such",
+   "bg": "coral",
+   "icon": "hourglass",
+   "lines": [
+    {
+     "text": "Blocking has no such end",
+     "at": "no such end"
+    },
+    {
+     "text": "It lasts until somebody acts",
+     "at": "until somebody acts"
+    },
+    {
+     "text": "So we act",
+     "at": "ones who act",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "sql server will tell",
+   "bg": "teal",
+   "title": "Follow the line",
+   "icon": "route",
+   "n": 3
+  },
+  {
+   "type": "pitfall",
+   "from": "but theres a trap",
+   "wrong": "It shows only the next session",
+   "wrong_at": "only the next",
+   "right": "You need the first one",
+   "right_at": "first one"
+  },
+  {
+   "type": "photo",
+   "from": "imagine four sessions",
+   "lines": [
+    {
+     "text": "Imagine four sessions",
+     "at": "imagine four"
+    }
+   ],
+   "media": "media/pixabay_1767416.jpg"
+  },
+  {
+   "type": "flow",
+   "from": "ninety five waits for",
+   "bg": "light",
+   "title": "Who waits for whom?",
+   "illustrative": true,
+   "code_tag": "72: unfinished work, doing nothing",
+   "code_tag_at": "unfinished work",
+   "nodes": [
+    {
+     "label": "Session 95",
+     "at": "ninety five",
+     "icon": "hourglass",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Session 90",
+     "at": "for ninety",
+     "icon": "hourglass",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Session 81",
+     "at": "for eighty one",
+     "icon": "hourglass",
+     "color": "blue",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Session 72",
+     "at": "for seventy two",
+     "icon": "lock",
+     "color": "coral",
+     "state": "wait",
+     "state_at": "doing nothing",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "if you end session",
+   "bg": "blue",
+   "title": "Which one helps?",
+   "illustrative": true,
+   "items": [
+    {
+     "label": "End 95: the line stays",
+     "at": "line stays",
+     "icon": "circle-x",
+     "state": "bad"
+    },
+    {
+     "label": "End 90: it still stays",
+     "at": "still stays",
+     "icon": "circle-x",
+     "state": "bad"
+    },
+    {
+     "label": "Two people annoyed",
+     "at": "annoyed two",
+     "icon": "users",
+     "state": "bad"
+    },
+    {
+     "label": "72 finishes: everything moves",
+     "at": "when seventy two",
+     "icon": "play"
+    }
+   ],
+   "rows": true
+  },
+  {
+   "type": "code",
+   "from": "the article has a",
+   "bg": "dark",
+   "title": "Back to the start",
+   "file": "read-only",
+   "code": [
+    {
+     "text": "FROM   sys.dm_exec_requests",
+     "at": "a query that"
+    },
+    {
+     "text": "WHERE  blocking_session_id > 0",
+     "at": "follows every line"
+    }
+   ],
+   "note": "It only reads: run it during the problem",
+   "note_at": "only reads"
+  },
+  {
+   "type": "lines",
+   "from": "in our example it",
+   "bg": "yellow",
+   "illustrative": true,
+   "icon": "search",
+   "lines": [
+    {
+     "text": "It finds two lines",
+     "at": "two lines"
+    },
+    {
+     "text": "First: session 72",
+     "at": "is session seventy"
+    },
+    {
+     "text": "Five sessions wait behind it",
+     "at": "five sessions",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "the longest has waited",
+   "bg": "purple",
+   "title": "The longest wait",
+   "illustrative": true,
+   "items": [
+    {
+     "value": "412",
+     "label": "seconds",
+     "at": "four hundred and twelve"
+    },
+    {
+     "value": "7",
+     "label": "minutes, almost",
+     "at": "almost seven"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "the second line has",
+   "illustrative": true,
+   "left": {
+    "title": "Line 2: running",
+    "at": "the second line",
+    "icon": "play",
+    "color": "teal",
+    "items": [
+     {
+      "text": "One session, 8 seconds",
+      "at": "eight seconds"
+     },
+     {
+      "text": "It may simply be busy",
+      "at": "simply be"
+     }
+    ]
+   },
+   "right": {
+    "title": "Line 1: session 72",
+    "at": "which one",
+    "icon": "lock",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Look at this one",
+      "at": "look at",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "not"
+  },
+  {
+   "type": "grid",
+   "from": "the status of session",
+   "bg": "blue",
+   "title": "Session 72",
+   "illustrative": true,
+   "items": [
+    {
+     "label": "Status: sleeping",
+     "at": "is sleeping",
+     "icon": "clock",
+     "color": "blue"
+    },
+    {
+     "label": "It runs nothing",
+     "at": "runs nothing",
+     "icon": "circle-x",
+     "color": "purple"
+    },
+    {
+     "label": "An open transaction",
+     "at": "open transaction",
+     "icon": "file-text",
+     "color": "yellow"
+    },
+    {
+     "label": "It keeps its locks",
+     "at": "keeps its locks",
+     "icon": "lock",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "a second small query",
+   "bg": "dark",
+   "title": "What did it send last?",
+   "file": "read-only",
+   "code": [
+    {
+     "text": "SELECT event_info",
+     "at": "a second small"
+    },
+    {
+     "text": "FROM   sys.dm_exec_input_buffer(72, NULL);",
+     "at": "last statement"
+    }
+   ],
+   "note": "Be careful with it",
+   "note_at": "be careful"
+  },
+  {
+   "type": "pitfall",
+   "from": "its the last command",
+   "wrong": "The last command took the lock",
+   "wrong_at": "last command",
+   "right": "Not always",
+   "right_at": "not always"
+  },
+  {
+   "type": "lines",
+   "from": "one more thing and",
+   "bg": "yellow",
+   "icon": "key",
+   "lines": [
+    {
+     "text": "Do it before you need it",
+     "at": "before you need"
+    },
+    {
+     "text": "To see other people’s sessions",
+     "at": "other peoples"
+    },
+    {
+     "text": "you need a special right",
+     "at": "special right",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "without it you may",
+   "cols": [
+    {
+     "title": "Only your own session",
+     "at": "without",
+     "icon": "user",
+     "color": "coral",
+     "sub": "without the right"
+    },
+    {
+     "title": "Everything looks fine",
+     "at": "looks fine",
+     "icon": "eye",
+     "color": "navy"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "youve found the first",
+   "bg": "blue",
+   "title": "The next five minutes",
+   "icon": "timer",
+   "n": 4
+  },
+  {
+   "type": "lines",
+   "from": "save the result before",
+   "bg": "teal",
+   "icon": "download",
+   "lines": [
+    {
+     "text": "Save the result first",
+     "at": "save the result"
+    },
+    {
+     "text": "before you touch anything",
+     "at": "touch anything"
+    },
+    {
+     "text": "No line, no evidence",
+     "at": "evidence is gone",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "now look at what",
+   "bg": "sky",
+   "text": "What is the session doing?",
+   "kicker": "Look now"
+  },
+  {
+   "type": "flow",
+   "from": "if its sleeping with",
+   "bg": "light",
+   "title": "1. Sleeping",
+   "nodes": [
+    {
+     "label": "Open transaction",
+     "at": "open transaction",
+     "icon": "lock",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Won’t finish by itself",
+     "at": "wont finish",
+     "icon": "circle-x",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Call user or owner",
+     "at": "call the user",
+     "icon": "phone",
+     "color": "blue",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "End it if nobody can",
+     "at": "if nobody can",
+     "icon": "flag",
+     "color": "navy",
+     "sub": "close it",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "if its running perhaps",
+   "cols": [
+    {
+     "title": "2. Running",
+     "at": "if its",
+     "icon": "play",
+     "color": "blue",
+     "sub": "a report or update",
+     "sub_at": "long report"
+    },
+    {
+     "title": "It will finish",
+     "at": "finish in the",
+     "icon": "flag",
+     "color": "teal"
+    },
+    {
+     "title": "How much is left?",
+     "at": "how much is",
+     "icon": "gauge",
+     "color": "purple"
+    },
+    {
+     "title": "End it?",
+     "at": "end it only",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "sub": "if waiting is worse",
+     "sub_at": "if the wait"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "and if its rolling",
+   "left": {
+    "title": "3. Rolling back",
+    "at": "rolling back",
+    "icon": "refresh-cw",
+    "color": "purple",
+    "items": [
+     {
+      "text": "It undoes its own work",
+      "at": "undoing"
+     }
+    ]
+   },
+   "right": {
+    "title": "It can look like “running”",
+    "at": "can show",
+    "icon": "eye",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Check the current command",
+      "at": "current command"
+     },
+     {
+      "text": "Look for ROLLBACK",
+      "at": "word rollback"
+     },
+     {
+      "text": "You see it? Wait",
+      "at": "if you see",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "but"
+  },
+  {
+   "type": "checks",
+   "from": "dont end it again",
+   "bg": "coral",
+   "title": "While it rolls back",
+   "items": [
+    {
+     "label": "Don’t end it again",
+     "at": "end it",
+     "icon": "circle-x",
+     "state": "bad"
+    },
+    {
+     "label": "Don’t restart the server",
+     "at": "restart the",
+     "icon": "server",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "a database administrator can",
+   "bg": "light",
+   "title": "Ending a session",
+   "nodes": [
+    {
+     "label": "An administrator",
+     "at": "database administrator",
+     "icon": "user-cog",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "KILL",
+     "at": "called kill",
+     "icon": "terminal",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The work is undone",
+     "at": "then undoes",
+     "icon": "refresh-cw",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Unsaved work is lost",
+     "at": "what wasnt",
+     "icon": "trash-2",
+     "color": "yellow",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "if the session changed",
+   "left": {
+    "title": "One hour of changes",
+    "at": "for an hour",
+    "icon": "pencil",
+    "color": "navy",
+    "items": []
+   },
+   "right": {
+    "title": "One hour to undo",
+    "at": "the undo can",
+    "icon": "refresh-cw",
+    "color": "coral",
+    "items": [
+     {
+      "text": "or more",
+      "at": "or more"
+     }
+    ]
+   },
+   "vs": "then"
+  },
+  {
+   "type": "lines",
+   "from": "check the session number",
+   "bg": "yellow",
+   "icon": "target",
+   "lines": [
+    {
+     "text": "Check the number again",
+     "at": "number again"
+    },
+    {
+     "text": "A closed number can go",
+     "at": "when a session"
+    },
+    {
+     "text": "to a new connection",
+     "at": "new connection"
+    },
+    {
+     "text": "Don’t end an innocent one",
+     "at": "innocent one",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "twenty people are waiting",
+   "bg": "sky",
+   "text": "Isn’t a restart faster?",
+   "kicker": "A fair question",
+   "text_at": "isnt a restart"
+  },
+  {
+   "type": "photo",
+   "from": "rarely when the server",
+   "lines": [
+    {
+     "text": "Rarely",
+     "at": "rarely"
+    },
+    {
+     "text": "It still has to undo the work",
+     "at": "still has to"
+    },
+    {
+     "text": "The database may stay closed",
+     "at": "stay closed",
+     "accent": 1
+    }
+   ],
+   "media": "media/pixabay_2784907.jpg"
+  },
+  {
+   "type": "lines",
+   "from": "theres an option since",
+   "bg": "purple",
+   "icon": "rocket",
+   "lines": [
+    {
+     "text": "Since SQL SERVER 2019",
+     "at": "since sql"
+    },
+    {
+     "text": "Accelerated Database Recovery",
+     "at": "accelerated database"
+    },
+    {
+     "text": "makes this much shorter",
+     "at": "much shorter",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "check now whether your",
+   "cols": [
+    {
+     "title": "Check it now",
+     "at": "check now",
+     "icon": "search",
+     "color": "teal"
+    },
+    {
+     "title": "Not on a Friday",
+     "at": "not at half",
+     "icon": "clock",
+     "color": "coral",
+     "sub": "at half past four"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "if you end the",
+   "bg": "teal",
+   "title": "Correct the cause",
+   "icon": "wrench",
+   "n": 5
+  },
+  {
+   "type": "lines",
+   "from": "the same call comes",
+   "bg": "coral",
+   "icon": "phone",
+   "lines": [
+    {
+     "text": "The same call comes back",
+     "at": "same call comes"
+    },
+    {
+     "text": "So correct the cause",
+     "at": "correct the cause"
+    },
+    {
+     "text": "Four usual ones",
+     "at": "four usual",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "the first is an",
+   "bg": "light",
+   "title": "1. An error with no rollback",
+   "items": [
+    {
+     "label": "The program stops waiting",
+     "at": "stops waiting",
+     "icon": "timer",
+     "color": "blue"
+    },
+    {
+     "label": "The query is cancelled",
+     "at": "cancels the",
+     "icon": "circle-x",
+     "color": "coral"
+    },
+    {
+     "label": "The transaction stays open",
+     "at": "leaves the",
+     "icon": "lock",
+     "color": "purple"
+    },
+    {
+     "label": "Roll it back",
+     "at": "must roll it",
+     "icon": "refresh-cw",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "for your own procedures",
+   "bg": "dark",
+   "title": "A setting for your own procedures",
+   "file": "procedure",
+   "code": [
+    {
+     "text": "SET XACT_ABORT ON",
+     "at": "a setting"
+    },
+    {
+     "text": "-- rolls back after most run-time errors",
+     "at": "roll back by"
+    },
+    {
+     "text": "-- test it first",
+     "at": "test it first"
+    }
+   ],
+   "note": "Statements after the error no longer run",
+   "note_at": "because the statements"
+  },
+  {
+   "type": "compare",
+   "from": "the second is a",
+   "left": {
+    "title": "2. Forgotten query window",
+    "at": "forgotten query",
+    "icon": "terminal",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Changed by hand",
+      "at": "by hand"
+     },
+     {
+      "text": "No commit",
+      "at": "didnt commit",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "What helps",
+    "at": "a read only",
+    "icon": "shield-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "A read-only login",
+      "at": "login helps",
+      "state": "ok"
+     },
+     {
+      "text": "Commit at once",
+      "at": "at once",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "so"
+  },
+  {
+   "type": "columns",
+   "from": "the third is one",
+   "cols": [
+    {
+     "title": "3. One huge update",
+     "at": "the third",
+     "icon": "layers",
+     "color": "coral",
+     "sub": "in the day",
+     "sub_at": "middle of"
+    },
+    {
+     "title": "Small parts",
+     "at": "small parts",
+     "icon": "boxes",
+     "color": "teal"
+    },
+    {
+     "title": "Or at night",
+     "at": "at night",
+     "icon": "clock",
+     "color": "navy"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "the fourth is a",
+   "bg": "light",
+   "title": "4. A long report",
+   "nodes": [
+    {
+     "label": "On the live tables",
+     "at": "live tables",
+     "icon": "file-text",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Move it",
+     "at": "move it",
+     "icon": "truck",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Or row versions",
+     "at": "row versions",
+     "icon": "layers-2",
+     "color": "teal",
+     "sub": "for the readers",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "and look for a",
+   "bg": "purple",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "A missing index",
+     "at": "missing index"
+    },
+    {
+     "text": "An update can’t find its rows",
+     "at": "cant find"
+    },
+    {
+     "text": "It reads many others",
+     "at": "read many others",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "it takes longer and",
+   "bg": "dark",
+   "title": "Before you blame the author",
+   "code_tag": "the plan of the first statement",
+   "code_tag_at": "first statement",
+   "items": [
+    {
+     "label": "It takes longer",
+     "at": "takes longer",
+     "icon": "clock",
+     "state": "bad"
+    },
+    {
+     "label": "It may lock more",
+     "at": "may lock more",
+     "icon": "lock",
+     "state": "bad"
+    },
+    {
+     "label": "Look at the plan",
+     "at": "look at the plan",
+     "icon": "route"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "heres an invented story",
+   "illustrative": true,
+   "lines": [
+    {
+     "text": "Most Fridays",
+     "at": "most fridays"
+    },
+    {
+     "text": "no jobs saved for ten minutes",
+     "at": "couldnt save",
+     "accent": 1
+    }
+   ],
+   "media": "media/pixabay_8715739.jpg"
+  },
+  {
+   "type": "flow",
+   "from": "a restart of the",
+   "bg": "light",
+   "title": "The help desk story",
+   "illustrative": true,
+   "nodes": [
+    {
+     "label": "A restart helped",
+     "at": "restart",
+     "icon": "refresh-cw",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Nobody looked further",
+     "at": "nobody looked",
+     "icon": "circle-x",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Reports collected",
+     "at": "collected reports",
+     "icon": "file-text",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Always the same",
+     "at": "each time",
+     "icon": "target",
+     "color": "coral",
+     "sub": "first session",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "it was a query",
+   "bg": "coral",
+   "illustrative": true,
+   "icon": "terminal",
+   "lines": [
+    {
+     "text": "A query tool on one desk",
+     "at": "query tool"
+    },
+    {
+     "text": "A few records corrected",
+     "at": "corrected a few"
+    },
+    {
+     "text": "and no commit",
+     "at": "forgot to",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "now that person has",
+   "illustrative": true,
+   "cols": [
+    {
+     "title": "A small script",
+     "at": "now that",
+     "icon": "file-code",
+     "color": "teal",
+     "sub": "commits by itself",
+     "sub_at": "commits by"
+    },
+    {
+     "title": "A read-only login",
+     "at": "read only login",
+     "icon": "lock",
+     "color": "navy",
+     "sub": "for all other work",
+     "sub_at": "for everything"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "by default on sql",
+   "bg": "purple",
+   "title": "Readers and writers",
+   "icon": "users",
+   "n": 6
+  },
+  {
+   "type": "compare",
+   "from": "a reader waits for",
+   "left": {
+    "title": "By default",
+    "at": "a reader waits",
+    "icon": "hourglass",
+    "color": "coral",
+    "items": [
+     {
+      "text": "The reader waits",
+      "at": "for a writer",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "With a database option",
+    "at": "a database option",
+    "icon": "settings",
+    "color": "teal",
+    "items": [
+     {
+      "text": "It gets the last saved version",
+      "at": "last saved",
+      "state": "ok"
+     },
+     {
+      "text": "It doesn’t wait",
+      "at": "doesnt wait",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "or"
+  },
+  {
+   "type": "lines",
+   "from": "two writers of the",
+   "bg": "yellow",
+   "icon": "pencil",
+   "lines": [
+    {
+     "text": "Two writers of one row",
+     "at": "two writers"
+    },
+    {
+     "text": "still wait for each other",
+     "at": "still wait"
+    },
+    {
+     "text": "Reports block much less",
+     "at": "remove much",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "but it changes the",
+   "bg": "light",
+   "title": "Treat it as a project",
+   "items": [
+    {
+     "label": "The whole database changes",
+     "at": "whole database",
+     "icon": "database"
+    },
+    {
+     "label": "Ask the vendor",
+     "at": "ask the vendor",
+     "icon": "phone"
+    },
+    {
+     "label": "Test code that reads, then decides",
+     "at": "test any code",
+     "icon": "code"
+    },
+    {
+     "label": "“Is there enough stock?”",
+     "at": "such as is",
+     "icon": "package"
+    },
+    {
+     "label": "It may read an older version",
+     "at": "an older version",
+     "icon": "clock"
+    },
+    {
+     "label": "Plan space",
+     "at": "plan space",
+     "icon": "hard-drive"
+    },
+    {
+     "label": "Plan a short stop",
+     "at": "short stop",
+     "icon": "calendar"
+    },
+    {
+     "label": "No other active connection",
+     "at": "no other connection",
+     "icon": "network"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "cant we just add",
+   "bg": "sky",
+   "text": "Can’t we just add NOLOCK to our reports?",
+   "kicker": "A fair question",
+   "text_at": "just add"
+  },
+  {
+   "type": "checks",
+   "from": "please dont add it",
+   "bg": "dark",
+   "title": "Not everywhere",
+   "items": [
+    {
+     "label": "Ignores other locks",
+     "at": "ignores other",
+     "icon": "lock",
+     "state": "bad"
+    },
+    {
+     "label": "Values never saved",
+     "at": "never saved",
+     "icon": "file-text",
+     "state": "bad"
+    },
+    {
+     "label": "A row counted twice",
+     "at": "row twice",
+     "icon": "files",
+     "state": "bad"
+    },
+    {
+     "label": "A row missed",
+     "at": "miss one",
+     "icon": "search",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "a total thats wrong",
+   "left": {
+    "title": "A wrong total",
+    "at": "a total",
+    "icon": "circle-x",
+    "color": "coral",
+    "items": [
+     {
+      "text": "No error is shown",
+      "at": "without any error",
+      "state": "bad"
+     },
+     {
+      "text": "This is worse",
+      "at": "is worse",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "A report that waits",
+    "at": "a report that",
+    "icon": "hourglass",
+    "color": "navy",
+    "items": []
+   },
+   "vs": "or"
+  },
+  {
+   "type": "chapter",
+   "from": "blocking often ends before",
+   "bg": "teal",
+   "title": "Catch the next one",
+   "icon": "bell",
+   "n": 7
+  },
+  {
+   "type": "flow",
+   "from": "sql server can report",
+   "bg": "light",
+   "title": "SQL SERVER can report it",
+   "nodes": [
+    {
+     "label": "Each task",
+     "at": "each task",
+     "icon": "clipboard-list",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "that waits too long",
+     "at": "waits longer",
+     "icon": "hourglass",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "You choose: 20 s",
+     "at": "twenty seconds",
+     "icon": "timer",
+     "color": "blue",
+     "sub": "for example",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "5 s or more",
+     "at": "five seconds",
+     "icon": "scale",
+     "color": "purple",
+     "sub": "Microsoft’s own rule",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "this is off by",
+   "bg": "coral",
+   "title": "The option alone",
+   "items": [
+    {
+     "label": "Off by default",
+     "at": "off by",
+     "icon": "zap",
+     "state": "bad"
+    },
+    {
+     "label": "Stores nothing",
+     "at": "stores nothing",
+     "icon": "database",
+     "state": "bad"
+    },
+    {
+     "label": "So collect the reports",
+     "at": "something to collect",
+     "icon": "filter"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "then set an alert",
+   "bg": "dark",
+   "title": "After that",
+   "items": [
+    {
+     "label": "An alert for long lines",
+     "at": "an alert",
+     "icon": "bell",
+     "color": "yellow"
+    },
+    {
+     "label": "A look once a month",
+     "at": "once a month",
+     "icon": "calendar",
+     "color": "blue"
+    },
+    {
+     "label": "An owner for each cause",
+     "at": "an owner",
+     "icon": "user",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "tomorrow morning when nothing",
+   "bg": "sky",
+   "icon": "calendar-check",
+   "lines": [
+    {
+     "text": "Tomorrow morning",
+     "at": "tomorrow morning"
+    },
+    {
+     "text": "Run the query once",
+     "at": "run the query"
+    },
+    {
+     "text": "on a test system",
+     "at": "test system",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "see if you have",
+   "cols": [
+    {
+     "title": "Do you have the right?",
+     "at": "see if",
+     "icon": "key",
+     "color": "blue"
+    },
+    {
+     "title": "Only yourself?",
+     "at": "only yourself",
+     "icon": "user",
+     "color": "coral"
+    },
+    {
+     "title": "Ask",
+     "at": "ask your",
+     "icon": "message-circle",
+     "color": "teal",
+     "sub": "your administrator"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "then put a short",
+   "lines": [
+    {
+     "text": "A short list",
+     "at": "short list"
+    },
+    {
+     "text": "near the phone",
+     "at": "near the phone",
+     "accent": 1
+    }
+   ],
+   "media": "media/pixabay_1074238.jpg"
+  },
+  {
+   "type": "checks",
+   "from": "save the result find",
+   "bg": "light",
+   "title": "The first five minutes",
+   "items": [
+    {
+     "label": "Save the result",
+     "at": "save the",
+     "icon": "download"
+    },
+    {
+     "label": "Find the first session",
+     "at": "find the first",
+     "icon": "search"
+    },
+    {
+     "label": "Call its owner",
+     "at": "call its",
+     "icon": "phone"
+    },
+    {
+     "label": "Check the number again",
+     "at": "check the number",
+     "icon": "target"
+    },
+    {
+     "label": "Statement, program, time",
+     "at": "write down",
+     "icon": "pencil"
+    },
+    {
+     "label": "Give it to somebody who can correct it",
+     "at": "give the cause",
+     "icon": "wrench"
+    }
+   ]
+  },
+  {
+   "type": "pitfall",
+   "from": "so when everybody is",
+   "wrong": "Look for the one who shouts",
+   "wrong_at": "the person who",
+   "right": "Look for the one who’s silent",
+   "right_at": "the one whos"
+  },
+  {
+   "type": "grid",
+   "from": "the query is with",
+   "bg": "dark",
+   "title": "The query",
+   "items": [
+    {
+     "label": "In the article",
+     "at": "with the article",
+     "icon": "file-code",
+     "color": "blue"
+    },
+    {
+     "label": "Logic tested on SQLite",
+     "at": "on sqlite",
+     "icon": "database",
+     "color": "teal",
+     "state": "ok"
+    },
+    {
+     "label": "Not on a live SQL SERVER",
+     "at": "not on a live",
+     "icon": "server",
+     "color": "navy"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "thanks for watching",
+   "bg": "yellow",
+   "icon": "play",
+   "lines": [
+    {
+     "text": "All of it was invented",
+     "at": "the sessions times"
+    },
+    {
+     "text": "Try the queries first",
+     "at": "try the queries",
+     "accent": 1
+    },
+    {
+     "text": "on your own release",
+     "at": "own release"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "The System Is Frozen: Find the Session That Blocks the Others",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}
