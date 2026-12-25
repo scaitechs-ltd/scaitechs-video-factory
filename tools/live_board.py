@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.8, 25 Dec 2026). Author: Flavio Negri.
+"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.9, 25 Dec 2026). Author: Flavio Negri.
 
 Run by .github/workflows/live_status.yml after tools/live_status.py. Writes board.csv, published on the branch
 "live-status" and loaded by the Video Master Plan sheet (tab "12 LIVE BOARD"). Read-only: it never narrates, renders,
@@ -38,6 +38,8 @@ COLS = ["Kind", "Key", "Label", "Group", "Done", "Total", "State", "Note", "Link
 STEPS = ["voice", "storyboard", "picture", "finished", "film_live", "short_ok", "short_live", "reel_ok", "reel_live"]
 LANGS = {"es": "Spanish", "fr": "French", "it": "Italian"}
 PROBLEMS = []
+os.environ.setdefault("GIT_HTTP_LOW_SPEED_LIMIT", "1000")   # a download that stands still for a minute is given up and tried again at the next look
+os.environ.setdefault("GIT_HTTP_LOW_SPEED_TIME", "60")
 EXTRA = re.compile(r"(trap|ada)_(r|s)?(\d+)")   # keys of the extra series: trap_01, ada_r01 (reel), ada_s01 (short)
 
 
@@ -104,7 +106,7 @@ def show_many(name, paths):
     paths, out, i = sorted(paths), {}, 0
     if not paths:
         return out
-    ids = [l.split()[2] for l in (sh("git", "ls-tree", "-r", f"board/{name}", *sorted({x.rsplit("/", 1)[0] + "/" for x in paths})) or "").splitlines() if l.split("\t")[1] in set(paths)]
+    ids = [l.split()[2] for l in (sh("git", "ls-tree", "-r", f"board/{name}", *sorted({x.rsplit("/", 1)[0] + "/" if "/" in x else x for x in paths})) or "").splitlines() if l.split("\t")[1] in set(paths)]
     subprocess.run(["git", "-c", "fetch.negotiationAlgorithm=noop", "fetch", "-q", "origin", "--no-tags", "--no-write-fetch-head", "--filter=blob:none", "--stdin"],
                    input="\n".join(ids).encode(), capture_output=True, cwd=ROOT)   # one download instead of one per file; what is missing is fetched below
     raw = subprocess.run(["git", "cat-file", "--batch"], input="".join(f"board/{name}:{x}\n" for x in paths).encode(),
@@ -118,6 +120,16 @@ def show_many(name, paths):
         out[x] = raw[j + 1:j + 1 + n].decode("utf-8")
         i = j + 2 + n
     return out
+
+
+def read_ahead(name, files, form):
+    """Brings all files of one form in a single download. Reading them one by one asked GitHub up to 2,000 times
+    whenever a branch had changed, which took minutes."""
+    wanted = [p for p in files or () if re.fullmatch(form, p)]
+    try:
+        show_many(name, wanted)
+    except SystemExit:
+        pass   # each file is read on its own below
 
 
 def new_version(name):
@@ -243,7 +255,9 @@ def job_log(job):
     if r.returncode:
         PROBLEMS.append(f"review log {job} not readable: {r.stderr.decode('utf-8', 'replace').strip()[:80]}")
         return ""
-    return r.stdout.decode("utf-8", "replace")
+    # Results stand at the start of a line. Since 25 December 2026 some logs hold whole pictures as text, lines of half a
+    # million characters without a space: the search for a result in them never ended and the figures stood still from 10:47 UTC.
+    return "\n".join(line[:1000] for line in r.stdout.decode("utf-8", "replace").split("\n"))
 
 
 _jobs = {}   # finished run -> (time of its last change, its jobs): the live job keeps this module loaded and asks once
@@ -350,6 +364,11 @@ def main(out_dir):
     ready_sb = branch("storyboards-140-168", needed=False) or set()          # reviewed storyboards nw_140 to nw_187, some of them waiting for the voice
     ai = branch("ai-series-reels", needed=False)
     branch("i18n-v1", needed=False)
+    read_ahead("content-v4", content, r"episodes/[^/]+/v4/narration\.md")
+    read_ahead("ada-reels", ada, r"episodes/(?:trap|ada)_[^/]+/v4/narration\.md")
+    read_ahead("shorts-render", shorts, r"kit/reviews/\w+_(?:short|reel)\.json")
+    read_ahead("i18n-results", tr, r"texts/\w+\.json")
+    read_ahead("ai-series-reels", ai, r"review/[A-Z]\d+\.json")
     try:
         FILM_NAMES.update({k: re.split(r"_v\d", v, maxsplit=1)[0] for k, v in json.loads(show("long-videos-v5", "longform/filmnames.json")).items()})
     except (ValueError, AttributeError):
@@ -527,6 +546,27 @@ def main(out_dir):
         film = {p.split("/")[2][:-15]: json.loads(x) for p, x in show_many("i18n-results", [f"films/{l}/{k}_{l}.result.json" for k in rec if f"films/{l}/{k}_{l}.result.json" in tr]).items()}
         ready = sum(bool((j.get("automatic") or {}).get("pass")) and j.get("voice_sig") == rec[k].get("sig") for k, j in film.items()) if cast else None
         gauge(f"fi_{l}", f"{label} films", "languages", ready, T, "Long films drawn with sound and captions, in the chosen voice, whose recording and automatic checks passed. Not yet reviewed or published.")
+
+    # Italian shorts and reels (25 December 2026, Flavio 10:52): plan on branch it-clips, results on i18n-results. The same
+    # rules as its own jobs: a text counts when a second editor has read it, a clip when its automatic checks passed with no
+    # error, a review when it belongs to the newest drawing.
+    itc = branch("it-clips", needed=False)
+    if itc is not None:
+        try:
+            planned = len(json.loads(show("it-clips", "itc/live.json")))
+        except (ValueError, TypeError):
+            planned = 0
+            PROBLEMS.append("list of the Italian clips not readable")
+        total = max(planned, sum(r["Done"] for r in rows if r["Key"] in ("short_live", "reel_live", "x3_live", "extra_live", "ai_reel_live", "ai_more_live") and r["Done"] != ""))
+        name_of = lambda p: p.rsplit("/", 1)[1][:-5]
+        def results(form):
+            return {name_of(p): json.loads(x) for p, x in show_many("i18n-results", [p for p in tr if re.fullmatch(form, p)]).items()}
+        text, clip, look = results(r"shorts_it/\w+\.json"), results(r"itc/\w+\.json"), results(r"itc_rev/\w+\.json")
+        drawn = {k: j for k, j in clip.items() if f"{k} PASS |" in (j.get("check") or "") and not j.get("error")}
+        gauge("itc_text", "Italian shorts and reels: texts ready", "languages", sum(bool(j.get("en_sig") and j.get("reviewed")) for j in text.values()), total, "Italian texts of shorts and reels read by a second editor, out of every English short and reel on the website.")
+        gauge("itc_made", "Italian shorts and reels: made", "languages", len(drawn), total, "Italian shorts and reels with voice, pictures and captions whose automatic checks passed. Not yet reviewed or published.")
+        gauge("itc_ok", "Italian shorts and reels: passed review", "languages", sum(j.get("verdict") == "GREEN" and k in drawn and j.get("run") == drawn[k].get("run") for k, j in look.items()), total, "Italian shorts and reels with a GREEN result from the Gemini review of their newest drawing.")
+        gauge("itc_live", "Italian shorts and reels: published", "languages", len({base(x) for x in reels if new_version(x) and re.search(r"_IT_v\d", x)}), total, "Italian shorts and reels in the website's video storage.")
 
     try:   # recordings in English: characters sent to Azure this month against the limit in force
         cap, used = (json.load(open(os.path.join(ROOT, "status", f), encoding="utf-8")) for f in ("azure_budget.json", "tts_usage.json"))
