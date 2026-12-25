@@ -98,7 +98,7 @@ def clean(t):
 HANDLED = {"SCAITECHS", "DB2", "SERVER", "SQL", "CAFM", "MRI", "ORACLE"}
 
 
-HOUSE_FORMS = {"SFG20": "S F G twenty", "PPM": "P P M", "BIRT": "birt", "IOPS": "eye ops", "PM": "P M",
+HOUSE_FORMS = {"ora2pg": "ora two P G", "SFG20": "S F G twenty", "PPM": "P P M", "BIRT": "birt", "IOPS": "eye ops", "PM": "P M",
                "PMs": "P Ms"}   # house defaults (from the v4 notes); an episode's own note wins
 
 
