@@ -1,0 +1,156 @@
+p1s1	Two storage areas in the same database.
+p1s2	One is a hundred per cent full.
+p1s3	The other is seventy-four per cent full.
+p1s4	Which one do you worry about?
+p1s5	The second one.
+p1s6	The first may be perfectly healthy.
+p1s7	The second has about four months to live.
+p1s8	I'm Mark, an AI-generated presenter.
+p1s9	This is general information, checked against the ORACLE Database nineteen c documentation in December 2026.
+p1s10	The sources are in the article.
+p1s11	You'll learn what the three kinds of ORACLE space are for, which number to trust in each, and how to see a problem weeks before your users do.
+p2s1	"The database is full" isn't one problem.
+p2s2	ORACLE keeps its data in tablespaces.
+p2s3	A tablespace is a named storage area, made of one or more files.
+p2s4	Three kinds matter to you.
+p2s5	Data tablespaces hold tables and indexes.
+p2s6	The question there is, when will it reach its limit?
+p2s7	Undo holds the earlier version of changed rows.
+p2s8	The question is, does it keep enough history?
+p2s9	And temporary space holds the big sorts and joins that don't fit in memory.
+p2s10	There you ask, which statement is using it?
+p2s11	So take one alert: ninety-five per cent used.
+p2s12	For data, that's a warning.
+p2s13	For the other two, it may mean nothing at all.
+p2s14	Now, a data file can be allowed to grow by itself, up to a maximum.
+p2s15	So you get two percentages.
+p2s16	One compares the used space with the files as they are today.
+p2s17	The other compares it with the size they may reach.
+p2s18	Here's an invented example.
+p2s19	The application data uses forty-six gigabytes.
+p2s20	Its files are fifty, so it's ninety-two per cent full.
+p2s21	But the files may grow to sixty-two.
+p2s22	Against that limit, it's about seventy-four per cent.
+p2s23	Both numbers are true.
+p2s24	Before a meeting about space, agree which one you all mean.
+p2s25	Otherwise you'll have a very lively hour about nothing.
+p2s26	And there's a third limit, outside the database.
+p2s27	Files may be allowed to grow to sixty-two gigabytes, on a disk with only ten left.
+p2s28	So ask the infrastructure team for the free space too, and add up the limits of all the files that share that disk.
+p3s1	One detail catches many teams.
+p3s2	In a normal tablespace, one file holds about four million blocks.
+p3s3	With the common block size of eight kilobytes, that's just under thirty-two gigabytes.
+p3s4	So a file that's set to grow without a limit still stops there.
+p3s5	The usual answer is to add another file.
+p3s6	There's another type, called bigfile, with one file that can grow much larger.
+p3s7	Check which type you have first.
+p3s8	Back to our two storage areas.
+p3s9	The archive is full, at forty gigabytes of forty.
+p3s10	But nobody writes to it any more.
+p3s11	It isn't growing.
+p3s12	Leave it in peace.
+p3s13	The application data was thirty-four gigabytes on the first of September, and forty-six on the first of December.
+p3s14	That's twelve gigabytes in ninety-one days.
+p3s15	Sixteen are left.
+p3s16	At that speed, it reaches the limit in about a hundred and twenty-one days.
+p3s17	Then there's the index space.
+p3s18	It's fuller, at eighty-four per cent.
+p3s19	But it grew by less than half a gigabyte in the same time.
+p3s20	It has more than eleven hundred days.
+p3s21	So the fuller one has more time.
+p3s22	You can only see that if you keep the numbers.
+p3s23	Save them once a week, with the date.
+p3s24	[challenger] Can you really trust a forecast made from two numbers?
+p3s25	As a first guess, yes.
+p3s26	As a promise, no.
+p3s27	It's a straight line, and life isn't.
+p3s28	A yearly import or a new interface changes the speed.
+p3s29	So look at the forecast every month, and add the big loads you already know about by hand.
+p4s1	Users don't report a tablespace.
+p4s2	They report a number.
+p4s3	And the number tells you which space is involved.
+p4s4	ORA one six five three means a table can't grow.
+p4s5	Ask whether the file hit its limit, or the disk is full.
+p4s6	ORA one five three six means the account used up its own quota.
+p4s7	That's often a new account, where somebody forgot to set one.
+p4s8	ORA one six five two means a large operation ran out of space.
+p4s9	It's usually the temporary kind, but building a big table or index can raise it for data too.
+p4s10	So read the whole message, because it names the tablespace.
+p4s11	Now undo, the one that causes false alarms.
+p4s12	When somebody changes a row, ORACLE writes the earlier version to undo.
+p4s13	It needs that to roll a change back.
+p4s14	It also needs it to show other users the data as it was when their query started.
+p4s15	After the commit, the old version stays for a while.
+p4s16	Then it's written over.
+p4s17	So a healthy undo tablespace is nearly always full of old versions that may be reused.
+p4s18	On a simple percentage chart, health looks exactly like a crisis.
+p4s19	So don't ask how full it is.
+p4s20	Ask for the state of the space.
+p4s21	Expired space is free for reuse.
+p4s22	Unexpired space is history that ORACLE would like to keep a little longer.
+p4s23	Active space belongs to open changes, and can't be reused.
+p4s24	The query is in the article.
+p5s1	There's one undo error that report users know well.
+p5s2	ORA one five five five, "snapshot too old".
+p5s3	Picture an invented report that starts at nine o'clock and runs for an hour.
+p5s4	It has to show the data of nine o'clock.
+p5s5	At twenty past nine, somebody changes a row.
+p5s6	The old version goes to undo.
+p5s7	At a quarter to ten, it's written over.
+p5s8	At ten, the report reaches that row, and the version it needs is gone.
+p5s9	So ORACLE stops the report.
+p5s10	That's annoying, but it's a good thing.
+p5s11	It won't show you mixed data.
+p5s12	You have three answers, and the order matters.
+p5s13	First, make the report shorter.
+p5s14	An hour is often a sign of a bad plan.
+p5s15	Second, move it to a time with few changes, or to a copy for reporting.
+p5s16	Third, give undo more room.
+p5s17	[challenger] Why not just raise the retention setting and be done?
+p5s18	Because alone, it may change nothing.
+p5s19	The setting only counts while there's enough space.
+p5s20	With a fixed-size undo tablespace, even your exact release update matters.
+p5s21	And there's a stricter option, a guarantee.
+p5s22	Then ORACLE never writes over history that's too young, even if people's changes fail because the space runs out.
+p5s23	So look at the size, and at how much history was really kept.
+p5s24	Check your own code as well.
+p5s25	A program that reads a table in a loop, and commits after every row, can cause this error to itself.
+p5s26	Temporary space has its own trap.
+p5s27	One report without a filter can take all of it, and then other people get the error.
+p5s28	The space goes back to a shared pool when the statement or the session ends.
+p5s29	But the files don't shrink by themselves.
+p5s30	They stay as large as on the worst day.
+p5s31	So look while the problem is happening.
+p5s32	The article has a query that shows who's using the space now.
+p5s33	Before you add files, read that statement.
+p5s34	Often a join condition is missing, or somebody asked for ten years when they wanted ten days.
+p5s35	More space would only help the wrong query run longer.
+p6s1	Here's a classic.
+p6s2	A team deletes half of a large table, and looks at the percentage.
+p6s3	It hasn't moved.
+p6s4	The empty blocks still belong to that table.
+p6s5	New rows in the same table can use them.
+p6s6	Other tables can't.
+p6s7	If the table will fill up again, do nothing.
+p6s8	It costs nothing and risks nothing.
+p6s9	If it'll stay smaller, an administrator can shrink it in place, or move it and write it again.
+p6s10	Shrinking causes load while it runs.
+p6s11	Moving needs space for the copy, and the indexes must be updated or rebuilt.
+p6s12	Both are work for a quiet period, after a test.
+p6s13	For a packaged application, read the vendor's rules first.
+p6s14	And dropped tables may still be there, in a recycle bin, taking up space.
+p6s15	Ask the administrator to remove what nobody needs.
+p7s1	Tomorrow morning, start your own history.
+p7s2	Save the used space and the limit for each tablespace, with today's date.
+p7s3	Do it again next week, and you have your first speed.
+p7s4	After that, it's about fifteen minutes a month.
+p7s5	List everything with less than ninety days left.
+p7s6	Ninety is only a suggestion, so use the time your organisation needs to buy storage.
+p7s7	Then write down who'll act, and by when.
+p7s8	So the next time a screen turns red, ask two things.
+p7s9	Which kind of space is it, and how fast is it moving?
+p7s10	The queries and the monthly checklist are with the article on the SCAITECHS website.
+p7s11	Thanks for watching.
+p7s12	The figures were invented.
+p7s13	Only the first query and the forecast were tried, on small copies in SQLite.
+p7s14	So test every query on your own release, on a test system, before you rely on it.

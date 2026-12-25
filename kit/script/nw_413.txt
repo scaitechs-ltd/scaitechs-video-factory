@@ -1,0 +1,147 @@
+p1s1	A load runs every hour, and it needs forty minutes.
+p1s2	One slow night, it needs eighty.
+p1s3	So the next copy starts while the first is still working.
+p1s4	Both read the same new rows.
+p1s5	Both insert them.
+p1s6	There's no bug in the job.
+p1s7	It did perfect work, twice.
+p1s8	I'm Mark, an AI-generated presenter.
+p1s9	This is general information, not advice, and the sources are linked from the article.
+p1s10	Most teams test the job with care, and few test the schedule around it.
+p1s11	So you'll learn how to stop a second copy, how to chain jobs without guessing, how to repeat a night that was missed, and what to do when the clocks change.
+p2s1	Four things can go wrong with a schedule.
+p2s2	The runs can overlap, as you've just heard.
+p2s3	A job can start too early, before its input is complete.
+p2s4	A start can be missed, because the server was off.
+p2s5	And twice a year, the hour itself changes.
+p2s6	None of those needs a mistake in the job.
+p2s7	So testing the job won't find them.
+p2s8	You can read the code all afternoon, and it'll look innocent, because it is.
+p2s9	Let's start with overlaps.
+p2s10	Your scheduler may protect you, or it may not.
+p2s11	Cron, the classic scheduler on Linux, simply starts a second copy.
+p2s12	The cure is a small tool called flock.
+p2s13	It holds a lock file for as long as the load runs, and the second copy gives up at once.
+p2s14	You can even give that case its own exit code, so your alert knows the difference between "already running" and "failed".
+p2s15	But the lock works on one machine only.
+p2s16	SQL Server Agent runs only one instance of a job at a time.
+p2s17	Good.
+p2s18	But it has the opposite weakness.
+p2s19	A start can be skipped, and the job history may show nothing.
+p2s20	And in Azure Data Factory, a schedule trigger has no limit by default.
+p2s21	So set the concurrency of the pipeline to one.
+p2s22	Extra runs then wait politely in a queue.
+p2s23	That queue holds at most a hundred runs, and one run that hangs will hold back all the others.
+p2s24	So a hanging run needs an alert.
+p2s25	There's also a tumbling window trigger in Data Factory.
+p2s26	There, you set the limit on the trigger itself.
+p2s27	Set it to one.
+p3s1	[challenger] We use SQL Server Agent.
+p3s2	[challenger] So an overlap can't happen to us?
+p3s3	The Agent job can't overlap with itself.
+p3s4	But somebody can still start the same package by hand, from another tool.
+p3s5	So put one lock where every route passes, in the target database.
+p3s6	Make a small table with the job name and the business date.
+p3s7	The first step of the job claims the night, by adding one row.
+p3s8	The primary key allows only one row for each job and each night.
+p3s9	That suits a load that runs once a night.
+p3s10	It won't stop the next night's run if this one is still working.
+p3s11	And it would refuse an hourly load after its first run.
+p3s12	For those, use flock, the scheduler's own limit, or the named lock I'll come to.
+p3s13	We ran that in SQLite.
+p3s14	The first claim worked.
+p3s15	The second claim for the same night failed with an error.
+p3s16	Commit the claim at once, before the load begins.
+p3s17	If you wait until the end, the second copy sees an empty table and thinks it's alone.
+p3s18	There's one catch.
+p3s19	A run that crashes leaves its claim behind.
+p3s20	So decide who may remove it, and only after checking that no copy still works.
+p3s21	Don't let the job delete old claims by itself.
+p3s22	SQL SERVER also offers a named lock that can disappear when the session ends.
+p3s23	So a crash leaves nothing behind.
+p3s24	But it only helps if your tool keeps the same connection open for the whole load.
+p3s25	And check its return value.
+p3s26	A negative number means you didn't get the lock, and no error tells you so.
+p4s1	Next, look at a typical night plan.
+p4s2	Extract at one.
+p4s3	Load at two.
+p4s4	Report at three.
+p4s5	It looks tidy.
+p4s6	But each gap is a guess.
+p4s7	On a slow night, the extract isn't finished at two.
+p4s8	The load reads half a file, and ends without an error.
+p4s9	The report then presents half a night, in very nice colours.
+p4s10	So join jobs by result.
+p4s11	The load starts when the extract reports success.
+p4s12	If the extract fails, the chain stops, and somebody gets an alert.
+p4s13	And a slow night only means a later finish.
+p4s14	In cron, put the steps in one script, and stop at the first failure.
+p4s15	In SQL Server Agent, use the steps of one job, and set what happens on success and on failure.
+p4s16	In Data Factory, let one parent pipeline call the others.
+p4s17	Then check that the caller really waits.
+p4s18	This surprises people.
+p4s19	In Data Factory, a schedule trigger counts as successful as soon as the pipeline has started.
+p4s20	Not finished.
+p4s21	Started.
+p4s22	And when you start a package from the SSIS catalog, there's an option that decides whether the caller waits for the end.
+p4s23	What if the input comes from another team?
+p4s24	Ask them to send a small "ready" file last, with the row count inside.
+p4s25	Your job waits for that file, up to a time limit.
+p4s26	After that, it sends an alert.
+p4s27	Now a late file is a message to a person, and not half a report.
+p5s1	Now for the night that was missed.
+p5s2	The server was off, and Tuesday isn't there.
+p5s3	If your job calculates "yesterday" from the clock, you have a problem.
+p5s4	On Friday, it can't repeat Tuesday.
+p5s5	It only knows Thursday.
+p5s6	So pass the business date as a parameter.
+p5s7	On a normal night, the schedule fills it in.
+p5s8	After a missed night, a person does.
+p5s9	Then the repair is calm work.
+p5s10	Find the missing date in the run log.
+p5s11	Check that the source still holds the data for that date, because some sources overwrite it.
+p5s12	If it's gone, no parameter in the world will bring it back.
+p5s13	Run the job with that date, and compare the counts with a normal night.
+p5s14	Then run the later nights in order, oldest first.
+p5s15	[challenger] Won't the scheduler catch up by itself?
+p5s16	It depends on which one you have.
+p5s17	Plain cron doesn't look back.
+p5s18	If the machine was off, that start is gone.
+p5s19	A schedule trigger in Data Factory starts runs only from now on.
+p5s20	The tumbling window trigger is different.
+p5s21	It keeps a list of its time windows, and it creates the missing ones, from oldest to newest.
+p5s22	It's helpful, and it's very obedient.
+p5s23	Give it a start date one year back, and it creates one run for every missed window.
+p5s24	So set its concurrency first.
+p5s25	And agree the hours with whoever runs the source system, before they call you.
+p6s1	Then there are the two nights when the clock changes.
+p6s2	In the United Kingdom, on the twenty-eighth of March 2027, the local times from one o'clock to one fifty-nine don't exist.
+p6s3	On the thirty-first of October, they come twice.
+p6s4	So a job at half past one sits in the worst place.
+p6s5	In central Europe, the hour from two o'clock has the same problem.
+p6s6	What does your scheduler do?
+p6s7	The cron of Debian and Ubuntu runs a skipped fixed-time job soon after the change, and doesn't repeat it in autumn.
+p6s8	Other versions can differ.
+p6s9	In Data Factory, daily schedules with a time zone adjust, but hourly ones keep a regular interval.
+p6s10	For SQL Server Agent, test it on your version, or stay out of that hour.
+p6s11	And that's the best habit anyway.
+p6s12	If you can choose, start nothing between half past midnight and half past three, local time.
+p6s13	If you use UTC, write "UTC" in the name of the schedule, because in summer the job runs one hour later on a British clock.
+p6s14	And look at the run log on the Monday after each change.
+p7s1	Tomorrow morning, look backwards first.
+p7s2	You may already have overlaps, and not know it.
+p7s3	If your runs are logged with a start and an end, the article has a query for this.
+p7s4	It lists every run that began before an earlier run of the same job had ended.
+p7s5	If a crashed run never got an end time, close that row first, or it'll appear again and again.
+p7s6	If the query finds something, check those nights for double rows.
+p7s7	Then start one job twice in a test system, on purpose.
+p7s8	The second copy should stop.
+p7s9	If it doesn't, you've learned that on a quiet morning, and not from a doubled report.
+p7s10	And write one name beside each schedule.
+p7s11	A schedule without an owner is the one that nobody misses.
+p7s12	A good job deserves a good schedule.
+p7s13	Otherwise, it only makes the same mistake very reliably.
+p7s14	You'll find the lock, the claim table, the overlap query and a checklist with the article on the SCAITECHS website.
+p7s15	Thanks for watching.
+p7s16	The example load was invented, and the queries were tested in SQLite.
+p7s17	Schedulers differ between versions, so test every rule on your own release.

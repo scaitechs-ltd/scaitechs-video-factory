@@ -1,0 +1,145 @@
+p1s1	A job was reported on the first of July 2026, at midnight.
+p1s2	After the migration, the new system says the thirtieth of June, at eleven in the evening.
+p1s3	One hour is missing.
+p1s4	So the day is wrong, the month is wrong, and the quarter is wrong too.
+p1s5	Not bad for one hour.
+p1s6	I'm Mei, an AI-generated presenter.
+p1s7	You'll learn why dates move when nobody touches them, how one query shows you the cause, and which ten dates belong in every rehearsal.
+p2s1	In our example, the June report now has one job more, and the July report has one less.
+p2s2	A due date can move from today to yesterday, and suddenly a job is late.
+p2s3	The cause is almost always the same.
+p2s4	One program believed that a time was in one time zone, and another program believed something else.
+p2s5	It helps to know that people say "date" for four different things.
+p2s6	The first is a day.
+p2s7	"Installed on the fourth of May." It has no time, and you must never convert it.
+p2s8	The second is a local time.
+p2s9	"Visit at nine o'clock, at the site." It belongs to a place.
+p2s10	The third is a moment.
+p2s11	A record was saved at this instant, and that instant is the same everywhere in the world.
+p2s12	And the fourth is a placeholder.
+p2s13	The first of January 1900 doesn't mean that your pump is a museum piece.
+p2s14	It means that nobody knew the date.
+p2s15	Most errors come from mixing the first and the third.
+p2s16	A system stores a day as midnight.
+p2s17	A tool sees a time, and converts it, very politely.
+p2s18	Midnight becomes eleven in the evening, and you're in yesterday.
+p2s19	So before the mapping, list all your date columns, and give each one a kind.
+p2s20	Reported, started, finished, due, installed, warranty end, last changed.
+p2s21	The list is often longer than people expect.
+p3s1	A column rarely tells you its time zone.
+p3s2	So ask three questions.
+p3s3	Which zone does the database write?
+p3s4	It may be the zone of the server, the application or the user.
+p3s5	Or it may be UTC, the world reference time, which has no summer time.
+p3s6	Did the answer ever change?
+p3s7	A move to another data centre, or to the cloud, can change it.
+p3s8	Then old rows and new rows follow different rules.
+p3s9	And what do the interfaces send?
+p3s10	A mobile app may send UTC, while the desktop saves local time.
+p3s11	Both land in the same column.
+p3s12	Don't trust the answers until you've tested them.
+p3s13	On a summer day, save a record at a time you write down.
+p3s14	Then read the raw value in the database.
+p3s15	Do it once from the screen, once from mobile, and once from an interface.
+p3s16	If you use Maximo Manage, there's an IBM support note about this.
+p3s17	It says that the server's time zone must be the same as the database's time zone.
+p3s18	Otherwise, parts of the application can show different times.
+p3s19	An older note, for versions seven point five and seven point six, is about sites in different time zones.
+p3s20	You'll need an IBM login to read either of them in full.
+p3s21	Twice a year, the clock itself is the problem.
+p3s22	In the UK, clocks change on the last Sunday in March, and on the last Sunday in October.
+p3s23	On the twenty-ninth of March 2026, the clock jumps from one o'clock to two.
+p3s24	Half past one doesn't exist.
+p3s25	If a record says half past one, it's an error, or it wasn't in local time.
+p3s26	List those records, and ask where they came from.
+p3s27	On the twenty-fifth of October, half past one happens twice.
+p3s28	Once in summer time, and again an hour later, in winter time.
+p3s29	The local time alone can't say which one it was.
+p3s30	So agree one rule, and write it down.
+p4s1	Now, the query.
+p4s2	It compares the source with the target, record by record, and counts how many minutes each date moved.
+p4s3	Then it groups the result by month.
+p4s4	It also counts how many records landed on a different day.
+p4s5	One wrong date tells you little.
+p4s6	A pattern tells you the cause.
+p4s7	We tested it on six invented jobs.
+p4s8	January and February didn't move.
+p4s9	July and August moved back by sixty minutes.
+p4s10	Summer only, exactly one hour.
+p4s11	That's local time and UTC, mixed.
+p4s12	Correct the conversion, and load again.
+p4s13	If everything moves by the same amount, all year, look for two fixed zones.
+p4s14	Check the setting of each tool.
+p4s15	If only the seconds differ, one side keeps less detail.
+p4s16	Agree a limit in writing, and move on.
+p4s17	And then there was one job in May.
+p4s18	It moved by forty-one thousand seven hundred and sixty minutes.
+p4s19	That's twenty-nine days.
+p4s20	[challenger] Surely no time zone is twenty-nine days wide?
+p4s21	No.
+p4s22	The job was reported on the fourth of May, and it arrived as the fifth of April.
+p4s23	Somebody read the month as the day, and the day as the month.
+p4s24	This one hides well.
+p4s25	Only days from one to twelve can be swapped.
+p4s26	From the thirteenth on, the load gives an error, and people notice.
+p4s27	So if your load rejected dates after the twelfth, look at the ones it accepted, too.
+p4s28	Those are the ones that said nothing.
+p5s1	On its way, a date can pass through five tools.
+p5s2	The extract, a CSV file, a staging table, a transformation, and the target.
+p5s3	Each of them may try to help.
+p5s4	Two corrections in different places can hide each other.
+p5s5	Everything looks right, until the clocks change.
+p5s6	So convert once, in one place.
+p5s7	Extract the value as it's stored, as text.
+p5s8	Write the source zone beside it.
+p5s9	Convert it in the transformation, and nowhere else.
+p5s10	Load it with its offset, or in UTC.
+p5s11	Then read it back, and compare.
+p5s12	In files, use a format that can't be read in two ways.
+p5s13	RFC thirty-three thirty-nine describes one.
+p5s14	It starts with the year, and it carries the offset from UTC.
+p5s15	For a value that's only a day, write the day, and nothing more.
+p5s16	[challenger] So if we store the offset, we've stored the time zone?
+p5s17	Not quite.
+p5s18	An offset says how far a clock was from UTC at that moment.
+p5s19	It doesn't say which country, so it can't tell you the right time after the next clock change.
+p5s20	For a future visit, store the local time and the name of the zone, such as Europe, London.
+p5s21	Database functions can apply the clock changes for you.
+p5s22	But read what yours does with the missing hour, and with the double hour.
+p5s23	For the missing hour, SQL SERVER uses the offset after the change.
+p5s24	For the double hour, we couldn't confirm which one it uses.
+p5s25	So test half past one, on the October night, on your own version.
+p5s26	Other products may choose differently.
+p5s27	And if your migration calculates durations, do it in UTC, or with a type that stores the offset.
+p5s28	A night shift across a clock change is an hour shorter or longer than the clock on the wall says.
+p6s1	Here's an invented team.
+p6s2	In February, their rehearsal was perfect.
+p6s3	In April, they went live, and every new job was one hour late.
+p6s4	One tool treated local time as UTC.
+p6s5	In winter, UK time and UTC are the same.
+p6s6	So the test couldn't see the fault.
+p6s7	Now their test set always holds records from January and July, and one from each clock change.
+p6s8	Placeholders need a decision too.
+p6s9	Convert the first of January 1900, and it can become the last day of 1899.
+p6s10	Your new system may refuse it.
+p6s11	Other old systems use the last day of the year 9999, or the day of the last migration.
+p6s12	To find them, count the most frequent values in each date column.
+p6s13	A real installation date appears a few times.
+p6s14	A placeholder appears thousands of times.
+p6s15	Ask the owner what it means, and load it as empty, if the target allows that.
+p6s16	An asset that seems to be a hundred and twenty-six years old will distort every report on age.
+p7s1	Tomorrow morning, start your list of ten difficult dates.
+p7s2	Noon in winter, and noon in summer.
+p7s3	Midnight in summer.
+p7s4	Half past one, on both strange nights.
+p7s5	The fourth of May, and the thirteenth.
+p7s6	A day without a time, and your most common placeholder.
+p7s7	Put them in every rehearsal.
+p7s8	Then check them where people see them.
+p7s9	On the screen, in a report, and in the mobile app, because each of those may convert again.
+p7s10	And add the pattern query to your automatic checks, so it runs after every load.
+p7s11	Ten awkward dates will find more than ten thousand easy ones.
+p7s12	You'll find the query, the full list and the table of patterns on the SCAITECHS website, with the article.
+p7s13	Thanks for watching.
+p7s14	The jobs and the project were invented.
+p7s15	Clock rules and functions differ, so test with your own systems and your own release.

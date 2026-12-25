@@ -1,0 +1,164 @@
+p1s1	January, seventy-five per cent on time.
+p1s2	February, fifty per cent.
+p1s3	The report says that both months together are sixty-two and a half.
+p1s4	Every month is right.
+p1s5	The total is wrong.
+p1s6	The true answer is seventy.
+p1s7	I'm Ada, an AI-generated presenter.
+p1s8	This is general information, and the sources are in the article.
+p1s9	You'll learn how to test your Power BI measures with one query that says PASS or FAIL.
+p1s10	And you'll see why one test should be a month with no data at all.
+p2s1	Measures use other measures.
+p2s2	"Late Share" uses "Jobs Done", and "Jobs Done" may feed ten more.
+p2s3	Somebody makes a small repair in the middle, and all of them change.
+p2s4	It's like moving one brick at the bottom of a wall.
+p2s5	Nobody opens every page after each change.
+p2s6	So the mistake is found by a reader, weeks later, usually in a meeting.
+p2s7	Most checks are done by eye.
+p2s8	You open a page, and the number looks right.
+p2s9	But "looks right" isn't a test.
+p2s10	A test needs an answer that you agreed before you looked.
+p2s11	So start with data so small that you can count it with a pencil.
+p2s12	Ours has eleven invented tasks, in two months and two sites.
+p2s13	One was cancelled, and cancelled tasks don't count.
+p2s14	That leaves ten tasks due.
+p2s15	Seven were completed by their target.
+p2s16	Seven of ten is seventy per cent.
+p2s17	January has eight tasks due, and six on time.
+p2s18	That's seventy-five per cent.
+p2s19	February has two due, and one on time.
+p2s20	That's fifty.
+p2s21	The south site has five due, and two on time.
+p2s22	That's forty.
+p2s23	And March?
+p2s24	No tasks, so no percentage.
+p2s25	The right answer is blank.
+p2s26	You could give these eleven tasks to a colleague on a sheet of paper, and get the same answers back.
+p2s27	That's the test of good test data.
+p2s28	Write those answers down before you open Power BI.
+p2s29	It feels like homework.
+p2s30	It's the whole trick.
+p3s1	Why these questions?
+p3s2	Because each one catches a different fault.
+p3s3	The total catches an average of averages.
+p3s4	Remember the beginning.
+p3s5	Take the average of seventy-five and fifty, and you get sixty-two and a half.
+p3s6	That measure passes both monthly tests, and fails only in the total.
+p3s7	The month catches a wrong date column.
+p3s8	The site catches a missing relationship.
+p3s9	If south shows the same number as the total, you know where to look.
+p3s10	And the empty month catches a measure that says zero per cent, where it should say nothing.
+p3s11	Zero per cent means that you were late every time.
+p3s12	Blank means that there was nothing to do.
+p3s13	A manager reads those two very differently.
+p3s14	There's an opposite case, too.
+p3s15	In February, the south site has one task due, and it isn't on time.
+p3s16	There, zero is the right answer, not a blank.
+p3s17	Add that as your fifth test, when the first four pass.
+p3s18	A good measure can tell "nothing to do" from "nothing done in time".
+p3s19	Now put the checks into one DAX query.
+p3s20	A DAX query returns a table.
+p3s21	In Power BI Desktop, you write it in a place called DAX query view.
+p3s22	It works much like an SQL query.
+p3s23	Each check is one row.
+p3s24	It has a name, the expected value, and the actual value from the measure.
+p3s25	Then one more column compares them, and says PASS or FAIL.
+p3s26	Sort by that column.
+p3s27	"FAIL" comes before "PASS" in the alphabet, so the problems stand at the top.
+p3s28	The alphabet is on our side, for once.
+p4s1	Two details make this query trustworthy.
+p4s2	The first is the blank.
+p4s3	In a DAX calculation, a blank normally behaves like zero.
+p4s4	So if you only compare the numbers, a measure that wrongly says zero per cent for March would pass.
+p4s5	The query must also ask: are both of them blank, or neither?
+p4s6	That line looks unnecessary.
+p4s7	It's the most important one.
+p4s8	The second is a small tolerance.
+p4s9	Decimal results can differ in a far decimal place.
+p4s10	So never compare percentages with a plain equals sign.
+p4s11	For counts, set the tolerance to zero.
+p4s12	Ten tasks are ten tasks, and never nearly ten.
+p4s13	[challenger] Eleven invented tasks pass.
+p4s14	[challenger] What does that prove about my real data?
+p4s15	Nothing about the data.
+p4s16	That's why you need three kinds of test.
+p4s17	Known answers are the first kind.
+p4s18	They use the small sample, and they catch wrong logic.
+p4s19	For them, keep a copy of the model that reads the sample, in a test workspace, away from your readers.
+p4s20	A parameter can switch between the sample and the live source.
+p4s21	The second kind is rules that always hold.
+p4s22	They run on the real data.
+p4s23	Tasks on time can never be more than tasks due.
+p4s24	The sum of all sites equals the total.
+p4s25	No task has an unknown site.
+p4s26	For a rule like that, you count the exceptions, and you expect zero.
+p4s27	But be careful.
+p4s28	In DAX, a count of no rows is blank, not zero.
+p4s29	So the article adds a plain zero to the count.
+p4s30	Otherwise the strict check would call a perfect result a failure.
+p4s31	These rules catch a broken load.
+p4s32	They don't prove that the logic is right.
+p4s33	The third kind compares old with new.
+p4s34	It shows you the side effects of a change.
+p4s35	But it can't tell you which version is right.
+p4s36	A person has to do that.
+p5s1	Old against new is my favourite, because it's so safe.
+p5s2	You can define a measure inside a query.
+p5s3	It exists only in that query.
+p5s4	So you can try the new version without touching the model.
+p5s5	That's a calm way to work.
+p5s6	Nobody sees your experiment, and nothing has to be repaired afterwards.
+p5s7	The query puts both versions side by side, for every month and every site.
+p5s8	Then it shows only the rows where they differ.
+p5s9	An empty result means they agree, for every month and site.
+p5s10	[challenger] So an empty list means the change is safe?
+p5s11	Not yet.
+p5s12	It says nothing about the totals.
+p5s13	Think of our sixty-two and a half again.
+p5s14	That mistake was invisible in the months.
+p5s15	So run the comparison once more, without the months and sites, and look at the total.
+p5s16	If rows do appear, that isn't always bad.
+p5s17	Perhaps you wanted them to change.
+p5s18	The owner of the measure decides if each difference was intended.
+p5s19	Where do the tests live?
+p5s20	Not in your head, please.
+p5s21	Power BI Desktop saves the query tabs inside the file.
+p5s22	If you save the model as a Power BI project, each tab becomes its own small file, in a folder.
+p5s23	Then Git can show who changed a test, and when.
+p5s24	And treat an expected value like a rule.
+p5s25	If somebody changes it, they need a reason, and an owner who agrees.
+p5s26	Otherwise, there's a very easy way to make a red test green.
+p5s27	So one change has a clear order.
+p5s28	Write the expected value.
+p5s29	Change the measure.
+p5s30	Run the known answers.
+p5s31	Compare old and new on real data.
+p5s32	Then publish, and run the rules.
+p6s1	You can also run the same query without a person.
+p6s2	Microsoft documents two routes.
+p6s3	One is a web interface called Execute Queries.
+p6s4	The other is a notebook in Microsoft Fabric.
+p6s5	Check your licence and the settings of your tenant first.
+p6s6	Both routes have limits, and they're in the article.
+p6s7	The notebook, for example, needs read access through a special endpoint.
+p6s8	If you automate, count the tests.
+p6s9	A query that returns nothing has no failure either.
+p6s10	Silence looks exactly like success.
+p6s11	So the script must know how many tests should run, and complain if one is missing.
+p6s12	With the web interface, blank values are left out of the answer, unless you ask for them.
+p6s13	For our empty March, that matters.
+p6s14	In a notebook, you can also run a query as a security role.
+p6s15	Count the sites that the role can see, and compare it with the number that it should see.
+p7s1	Tomorrow morning, choose one percentage that your managers read.
+p7s2	Take ten or twelve invented rows, and work out the answers with a pencil.
+p7s3	The total, one month, one site, and one empty month.
+p7s4	Write them on paper, and put a name beside each one.
+p7s5	Who says that this is right?
+p7s6	Then load the sample into a copy of the model, and ask it the same four questions.
+p7s7	Anyone can say that a number looks right.
+p7s8	You'll be able to say what it should have been, before you looked.
+p7s9	The query, the sample tasks and the checklist are with the article on the SCAITECHS website.
+p7s10	Thanks for watching.
+p7s11	The tasks were invented.
+p7s12	We checked the expected values in SQLite, but we didn't run the DAX or the connection to Fabric.
+p7s13	So test the query on your own model and your own release first.

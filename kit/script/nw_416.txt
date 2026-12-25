@@ -1,0 +1,148 @@
+p1s1	At two in the morning, a job picks up a file.
+p1s2	The sender is still writing it.
+p1s3	The job reads what's there, finds good rows, and ends with a green light.
+p1s4	At breakfast, a tenth of the maintenance jobs is missing.
+p1s5	I'm Mark, an AI-generated presenter.
+p1s6	This is general information, not advice, and the sources are in the article.
+p1s7	Half a file can look exactly like a whole one.
+p1s8	So you'll learn how a sender can publish a file only when it's finished.
+p1s9	You'll see how one tiny extra file proves that nothing is missing.
+p1s10	And you'll learn how to refuse a file that you've already loaded.
+p2s1	We took an invented export with ten thousand job records, and damaged it in four ways.
+p2s2	Then we ran a structure check on each copy.
+p2s3	That check counts the fields in every record.
+p2s4	First, we cut the file at the end of a line.
+p2s5	Nine thousand records were left.
+p2s6	The structure check found no problem.
+p2s7	Then we cut it in the middle of a value.
+p2s8	Seven thousand six hundred and ninety-five records.
+p2s9	No problem, it said.
+p2s10	The cut had fallen inside the last field, so all the fields were there.
+p2s11	The last one was only shorter.
+p2s12	Then we changed a single digit.
+p2s13	And finally, we changed the line endings.
+p2s14	No problem.
+p2s15	No problem.
+p2s16	Before you're angry with the check, it did its job.
+p2s17	Every record that arrived had the right number of fields.
+p2s18	The real lesson is this.
+p2s19	A check that looks only at the file can't know what should have been in it.
+p2s20	The sender has to tell you.
+p2s21	The size of the file finds three of those four cases.
+p2s22	For the changed digit, the size is the same, so you need something sharper.
+p2s23	We'll get there.
+p2s24	And please notice how quiet all of this is.
+p2s25	Four damaged files, and not one error message.
+p2s26	If the structure check is your only guard, every one of them goes into the database.
+p3s1	The first protection is a habit, and it belongs to the sender.
+p3s2	Write the file under a temporary name.
+p3s3	Give it the real name only at the end.
+p3s4	The receiver looks only for real names, so it never sees the unfinished one.
+p3s5	Keep the temporary file in the same place as the final one.
+p3s6	A rename inside one folder is normally a single, quick action.
+p3s7	A move to another disk or another server is really a copy, and then somebody can meet half a file again.
+p3s8	[challenger] Couldn't we just wait until the file stops growing?
+p3s9	Some teams do, and it's better than nothing.
+p3s10	But think of a transfer that hangs.
+p3s11	Its size doesn't change either.
+p3s12	It isn't finished.
+p3s13	It's stuck.
+p3s14	From the outside, those two look the same.
+p3s15	So here's the better signal.
+p3s16	The sender writes a second, very small file, called a manifest.
+p3s17	And it arrives last.
+p3s18	When the manifest is there, the receiver may start.
+p3s19	Four facts are enough.
+p3s20	The name says which delivery this is.
+p3s21	The size in bytes is a quick test for a cut file.
+p3s22	The number of records says whether the export itself was complete.
+p3s23	And the checksum says whether every byte arrived unchanged.
+p3s24	If one delivery has several files, put them all in one manifest.
+p3s25	Then a missing file is as easy to see as a damaged one.
+p3s26	And let the sender write the manifest with a temporary name too, for the same reason as before.
+p4s1	A checksum sounds like mathematics, and it is.
+p4s2	But you don't have to do any of it.
+p4s3	The common method, called SHA two fifty-six, turns a file of any size into sixty-four characters.
+p4s4	Change one byte, and the result changes completely.
+p4s5	So our single wrong digit had nowhere to hide.
+p4s6	Same size, same number of records, but a different checksum.
+p4s7	The tools are already on your computer, in Windows and in Linux.
+p4s8	One small trap.
+p4s9	Windows PowerShell writes the result in capitals, and the Linux command uses small letters.
+p4s10	It means the same, but a program sees two different texts.
+p4s11	So change both to small letters before you compare.
+p4s12	Now two limits, and they matter.
+p4s13	First, a checksum proves that you have the same file as the sender.
+p4s14	It doesn't prove that the file is complete.
+p4s15	If the export forgot one site, the checksum of that incomplete file is still correct.
+p4s16	That's why the record count has to come from a query on the source, and not from counting the exported file.
+p4s17	Second, a checksum isn't a signature.
+p4s18	If a person can change the file, they can also write a new manifest.
+p4s19	If you must prove who sent the data, use a protected transfer and a digital signature, and ask your security team.
+p4s20	And don't choose the old methods, MD5 or SHA one, for that purpose.
+p5s1	Then the receiver decides, and it should decide by rule, not by mood.
+p5s2	If there's no manifest yet, wait.
+p5s3	Try again later, and raise an alarm after an agreed time.
+p5s4	If the size or the checksum is different, reject the file.
+p5s5	Move it to a separate folder, keep it, and tell the sender the exact reason.
+p5s6	"It didn't work" is not an exact reason.
+p5s7	If you've loaded the same content before, skip it.
+p5s8	Write that in the log, and do nothing else.
+p5s9	Otherwise, accept.
+p5s10	And even then, the load still compares its own record count with the manifest.
+p5s11	After that, you compare the totals in the target with the source.
+p5s12	The article has code for these rules.
+p5s13	It checks the size first, because that takes almost no time, and only then the checksum.
+p5s14	And it reads a large file in small blocks, so the memory doesn't fill up.
+p5s15	Why do we need that "skip"?
+p5s16	Here's an invented cost report.
+p5s17	One month shows exactly double the normal contractor cost.
+p5s18	Somebody had asked the sender a question about the invoices.
+p5s19	So the sender, trying to be helpful, delivered the file again, under a new name.
+p5s20	The load checked only the name.
+p5s21	New name, new costs.
+p5s22	Now it checks the content.
+p5s23	Keep one row for each accepted file, with a unique rule on the checksum.
+p5s24	A second copy is refused, even if the program forgets to ask.
+p5s25	But mark the row as loaded only when the load has ended correctly, and skip only the marked files.
+p5s26	Otherwise, after a failed load, the next attempt is skipped, and the data is missing.
+p5s27	[challenger] What if two different days really produce the same file?
+p5s28	Fair point, and it can happen.
+p5s29	A quiet day may give you only the header line, and two such files are identical.
+p5s30	So if that's possible, put the business date into the unique rule as well.
+p5s31	A corrected file is a different matter.
+p5s32	Same date, new checksum.
+p5s33	Agree with the sender whether it replaces the first one, or adds to it, and put that word into the manifest.
+p6s1	Large files need a few more manners.
+p6s2	Don't check them in Excel.
+p6s3	A worksheet holds one million, forty-eight thousand, five hundred and seventy-six rows.
+p6s4	A longer file is cut on the screen.
+p6s5	And if somebody saves it, the rest is lost.
+p6s6	Compress before the transfer, and calculate the checksum of the file that you really transfer.
+p6s7	But keep the checksum of the CSV file too.
+p6s8	If somebody creates the ZIP file again, its checksum can change, although the content is the same.
+p6s9	If you split a file, split it between records, and not between lines.
+p6s10	A note can contain a line break.
+p6s11	Every part needs the header, its own record count, and a place in the manifest.
+p6s12	And transfer in binary mode.
+p6s13	The text mode of old FTP programs can change the line endings.
+p6s14	In our test, that removed ten thousand and one bytes, and changed no value at all.
+p6s15	The size check rejected the file anyway.
+p6s16	Good.
+p6s17	That's its job, and now you know that somebody's transfer settings need a look.
+p7s1	Tomorrow morning, think of the one file whose failure costs you a whole morning.
+p7s2	You know which one.
+p7s3	Start with that one, and leave the others for later.
+p7s4	Call its sender, and agree on two things.
+p7s5	A temporary name while the file is being written.
+p7s6	And a small manifest that arrives last, with a record count from the source system.
+p7s7	It's a short conversation, and it replaces many long ones.
+p7s8	If that works for a month, add the checksum, and the list of files you've already accepted.
+p7s9	And keep each original file unchanged, for a period that you both agree.
+p7s10	Don't ask a file whether it's complete.
+p7s11	It'll always say yes.
+p7s12	Ask the sender, and then compare.
+p7s13	The article on the SCAITECHS website has a manifest you can copy, the commands, the receiving code and a checklist.
+p7s14	Thanks for watching.
+p7s15	The file and the cases were invented.
+p7s16	The code was tested on a small file, not on a live maintenance system, so test it on your own release first.

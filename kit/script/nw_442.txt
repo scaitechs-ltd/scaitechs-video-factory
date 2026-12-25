@@ -1,0 +1,141 @@
+p1s1	Oracle expected twelve rows.
+p1s2	It got forty-eight thousand.
+p1s3	The query was the same as last week.
+p1s4	The screen was fast last week.
+p1s5	And somebody has already asked for a new index.
+p1s6	I'm Ada, an AI-generated presenter.
+p1s7	Please don't create that index yet.
+p1s8	You'll learn how to read the plan that really ran, how to find the line where the estimate went wrong, and how to decide between fresh statistics, a better query, and an index.
+p2s1	Oracle doesn't run your SQL word by word.
+p2s2	First, a component called the optimizer chooses a route.
+p2s3	Which table comes first?
+p2s4	Which index is used?
+p2s5	How are the rows joined?
+p2s6	That route is the execution plan.
+p2s7	It chooses by estimating how many rows each step will return.
+p2s8	If the guess is far too low, a good route becomes a very bad one.
+p2s9	The text of the query hasn't changed.
+p2s10	Only the guess is wrong.
+p2s11	So don't ask which index is missing.
+p2s12	Ask where the estimate stopped matching reality.
+p2s13	Users report a screen.
+p2s14	You need the SQL behind it.
+p2s15	Oracle keeps recent statements in memory, and each one has an identifier.
+p2s16	The article has a query that lists the heavy ones.
+p2s17	You may have to ask your database administrator to run it, because it needs extra rights.
+p2s18	Look at the time, but look at the blocks too.
+p2s19	That's how much data each run reads from memory.
+p2s20	The time depends on how busy the server is.
+p2s21	The block count depends mainly on the plan and the data.
+p2s22	So it's often the more useful number.
+p2s23	One warning about licences.
+p2s24	Some history and monitoring views need an extra licence.
+p2s25	In Oracle Database nineteen c, they belong to the Diagnostics Pack and the Tuning Pack.
+p2s26	A view that opens without an error is not proof that you may use it.
+p2s27	Ask before you run a query on it.
+p3s1	There are two ways to see a plan, and they answer different questions.
+p3s2	"Explain plan" is a prediction.
+p3s3	It doesn't run the query.
+p3s4	It shows estimated rows only, and it can differ from the plan that really runs.
+p3s5	"Display cursor" is a record.
+p3s6	It reads the real plan from memory.
+p3s7	It can show the estimated rows and the actual rows together.
+p3s8	That's the one you want when you're looking for a cause.
+p3s9	To get the actual rows, you run the statement once, with a hint that asks Oracle to count them.
+p3s10	Then you ask for the plan, in the same session.
+p3s11	In SQL Plus, switch the server output off before you start, so that your query stays the last statement.
+p3s12	Three cautions.
+p3s13	Fetch all the rows first.
+p3s14	If your tool stops after fifty, you get the counts for fifty.
+p3s15	Remember that this runs the query for real, and that the counting itself can make it clearly slower.
+p3s16	For a very heavy statement, use a test copy with realistic data.
+p3s17	And never do this with an update or a delete that you don't want.
+p4s1	Now the invented plan.
+p4s2	It reads the open jobs, and then it finds the site for each job.
+p4s3	On the step that uses the status index, Oracle expected twelve rows.
+p4s4	It got forty-eight thousand.
+p4s5	That's four thousand times the estimate.
+p4s6	The next step, which reads the job table, shows the same two numbers.
+p4s7	On the step that reads the site, it expected one row.
+p4s8	It got forty-eight thousand there, too.
+p4s9	[challenger] So the site step is even worse, isn't it?
+p4s10	It looks worse, but it's exactly right.
+p4s11	The estimate is for one start of the step.
+p4s12	The actual figure is the total for all the starts.
+p4s13	That step started forty-eight thousand times, and it found one site each time.
+p4s14	So multiply the starts by the estimate, and then compare.
+p4s15	The mistake was born earlier, at the status index.
+p4s16	Oracle expected twelve open jobs, so it chose to look up each site, one by one.
+p4s17	For twelve rows, that's a good plan.
+p4s18	For forty-eight thousand, it's a poor one.
+p4s19	So look for the deepest line with a large difference.
+p4s20	The lines above it only inherit the error.
+p4s21	Two or three times is normal.
+p4s22	A hundred times deserves your attention.
+p5s1	There are four usual reasons.
+p5s2	The statistics may be old.
+p5s3	Those are the numbers that the optimizer uses, such as how many rows a table has, and how the values are spread.
+p5s4	If many rows have changed since, gather them again.
+p5s5	The values may be uneven.
+p5s6	When one status holds most of the rows, check whether the column has a histogram.
+p5s7	That's a picture of how the values are spread.
+p5s8	Two conditions may always go together, like a town and its region.
+p5s9	Ask your administrator about extended statistics.
+p5s10	Or a function may hide the column.
+p5s11	If your query cuts the time off every date, a normal index on that date can't be used for the search.
+p5s12	Write a range instead.
+p5s13	From the start of the day, up to the start of the next day.
+p5s14	You'll get the same rows, and the index can be used.
+p5s15	We tested that idea on another database, not on Oracle, with ten thousand invented jobs.
+p5s16	Both forms returned the same twenty-nine rows.
+p5s17	The first read the whole table, and the second searched the index.
+p5s18	Your own Oracle plan will show if the same happens for you.
+p5s19	And if you can't change the query, Oracle can also index the expression itself.
+p5s20	Oracle normally refreshes statistics in maintenance windows.
+p5s21	From Monday to Friday, by default, they open at ten in the evening, for four hours.
+p5s22	At the weekend, they open at six in the morning, for twenty hours.
+p5s23	And by default, a table counts as stale when more than ten per cent of its rows have changed.
+p5s24	An administrator can change that limit, so read the value on your own database.
+p5s25	That leaves two gaps.
+p5s26	A big load at ten in the morning often works with old statistics until the night.
+p5s27	And a small but important change may stay below the limit for weeks.
+p5s28	Think of a new status that suddenly holds thousands of rows.
+p5s29	The article has a query that lists the tables with old, missing or locked statistics.
+p5s30	In releases before twelve point two, that list can be a little behind.
+p6s1	You can gather statistics for one table with a short call.
+p6s2	Keep the default settings, unless you've measured a reason to change them.
+p6s3	The call also commits your open transaction.
+p6s4	So in an import job, place it after the job's own commit.
+p6s5	New statistics can change the plan of every query on that table, not only yours.
+p6s6	By default, Oracle keeps the old ones for thirty-one days, so you can put them back.
+p6s7	Check the real number on your database before you rely on it.
+p6s8	The next automatic collection may replace the numbers you restored, so use the time to find the cause.
+p6s9	If the application comes from a vendor, read their rules first, and make the change in test.
+p6s10	And if the statistics are locked, somebody did that on purpose.
+p6s11	Find out why before you change it.
+p6s12	[challenger] I refreshed them, and nothing changed.
+p6s13	[challenger] So was it the wrong idea?
+p6s14	Maybe not.
+p6s15	A statement in memory may keep its old plan for some time.
+p6s16	Oracle does that on purpose, so that all the plans don't change in the same minute.
+p6s17	Don't decide after thirty seconds.
+p6s18	In our invented case, a morning import had set forty-eight thousand jobs to "open".
+p6s19	The statistics still said twelve.
+p6s20	The team now gathers statistics at the end of the import.
+p6s21	They didn't need a new index.
+p6s22	An index is still the right answer sometimes.
+p6s23	That's when the estimates are good, and the plan reads a large table to return a few rows.
+p6s24	But an index has a price.
+p6s25	Every insert, every delete and every change to its columns must also maintain it.
+p6s26	And if heavy reports are the real cause, moving them off the production database may help more than any tuning.
+p7s1	Tomorrow morning, take one slow query, on a test system.
+p7s2	Get the plan that ran, with the actual rows.
+p7s3	Multiply the starts by the estimate, line by line, and mark the deepest line that's far out.
+p7s4	Then change one thing only, and measure again.
+p7s5	Keep both plans with the ticket, with the blocks read before and after.
+p7s6	The next person will be grateful.
+p7s7	Before you ask for an index, ask Oracle what it expected.
+p7s8	The queries and the example plan are in the article on the SCAITECHS website.
+p7s9	Thanks for watching.
+p7s10	The tables, jobs and figures were invented.
+p7s11	The dictionary queries and statistics calls weren't run on a live Oracle database, so test them on your own release, on a test system, first.

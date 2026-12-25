@@ -1,0 +1,147 @@
+p1s1	Five people can't save a job.
+p1s2	Everyone else is working normally.
+p1s3	The processor is quiet, and the server looks as if it's on holiday.
+p1s4	So it isn't slow.
+p1s5	It's waiting for somebody.
+p1s6	And that somebody may be at lunch.
+p1s7	I'm Mark, an AI-generated presenter.
+p1s8	You'll learn how to find the first person in the queue, how to decide safely whether to end their session, and how to stop it happening again next week.
+p1s9	We checked the main facts against the Oracle Database nineteen c documentation, so read the pages for your own version.
+p2s1	When a session changes a row, Oracle locks that row.
+p2s2	The lock stays until the session ends its transaction.
+p2s3	It either commits, which keeps the change, or it rolls back, which undoes it.
+p2s4	If a second session wants to change the same row, it waits.
+p2s5	By default, it waits with no time limit.
+p2s6	No error, no message.
+p2s7	Just a screen that won't move.
+p2s8	Slow feels different.
+p2s9	Many users often notice it, the processor or the disks are busy, and the statement finishes in the end.
+p2s10	Blocked is felt by the people who change the same rows.
+p2s11	It ends only when the holder lets go.
+p2s12	And reading is different again.
+p2s13	In Oracle, a normal query doesn't wait for a writer, and a writer doesn't wait for a reader.
+p2s14	So if a plain report hangs, look first for a slow plan, and not for a lock.
+p2s15	Here's an invented queue.
+p2s16	Session one four oh waits for one two five.
+p2s17	One two five waits for one one two.
+p2s18	And one one two waits for session one oh one.
+p2s19	It's tempting to end the nearest one.
+p2s20	Say you end one two five.
+p2s21	Its user loses work.
+p2s22	One one two is still waiting.
+p2s23	At best, one person can go on.
+p2s24	The one to look at is one oh one.
+p2s25	It's idle, and it holds the lock.
+p2s26	A fifth session waits for it directly as well.
+p2s27	So one idle session is stopping four others.
+p3s1	You don't have to follow the chain by hand.
+p3s2	Oracle works out the end of it for you, in a column called final blocking session.
+p3s3	There's a second column beside it, with a status.
+p3s4	Trust the answer only when that status says "valid".
+p3s5	The article has the query.
+p3s6	It shows who's waiting, for whom, and for how long.
+p3s7	It also shows the wait event, which is Oracle's name for the kind of wait.
+p3s8	One kind means that two sessions want the same row, the same new unique key, or rows under the same bitmap index entry.
+p3s9	Another means a lock on a whole table, and most often that comes from a foreign key without an index.
+p3s10	We'll get to that.
+p3s11	If you run a cluster, one session can wait for a session on another server.
+p3s12	So use the cluster view, and read the server numbers too.
+p3s13	A session number alone isn't unique there.
+p3s14	Now you've got the first blocker.
+p3s15	Look at its status, because it tells you which story you're in.
+p3s16	"Active" means it's working right now.
+p3s17	It's probably a long update or an import.
+p3s18	Ask its owner how long it needs.
+p3s19	"Killed" means somebody has already ended it, and Oracle is undoing its work.
+p3s20	Wait, and watch the number of undo records go down.
+p3s21	And "inactive", with an open transaction, is the classic one.
+p3s22	Someone opened a record, changed it, and went for a sandwich.
+p3s23	Inactive doesn't mean harmless.
+p3s24	It only means that no statement is running at this moment.
+p3s25	The query also shows the last statement that the session ran.
+p3s26	Be careful with it.
+p3s27	It isn't always the one that took the lock.
+p4s1	Ending a session rolls back its open transaction.
+p4s2	The person loses unsaved work.
+p4s3	An import may stop in the middle of a file.
+p4s4	So follow the same order, every time, especially when somebody is standing behind you.
+p4s5	Save the results of both queries.
+p4s6	Find the person or the program that owns the session.
+p4s7	Ask them to save, cancel or close.
+p4s8	Pick up the phone before you pick up the command.
+p4s9	Then check how much work would be undone.
+p4s10	The undo records show you.
+p4s11	Twenty records are nothing.
+p4s12	Twenty million mean a long rollback, and the locks stay until it's finished.
+p4s13	[challenger] So killing it can be slower than waiting?
+p4s14	Yes.
+p4s15	Undoing can take as long as doing.
+p4s16	Sometimes it's quicker to let the job finish.
+p4s17	Then end it, or decide to wait, and write down who decided.
+p4s18	If the decision is to end it, that's a job for an administrator, with two choices.
+p4s19	The first lets the current transaction finish, and then ends the session.
+p4s20	That's kinder.
+p4s21	But it's no help with an abandoned screen, because that transaction will never finish by itself.
+p4s22	The second ends the session now, and rolls the work back.
+p4s23	If there's no open transaction, the first one ends the session at once, just like the second.
+p4s24	On a cluster, read the article's note about server numbers before you run either.
+p4s25	Check the session number and the serial number, twice.
+p4s26	Oracle uses session numbers again.
+p4s27	The serial number makes sure that you end the right one.
+p4s28	And never kill a session only because it says inactive.
+p4s29	Web applications keep a pool of connections, and most of them are inactive most of the time.
+p4s30	Never end Oracle's background processes, either.
+p4s31	If you're not sure what a session is, stop, and ask.
+p5s1	Ending a session solves today.
+p5s2	For next week, look at four usual causes.
+p5s3	A screen that locks a record while the user thinks.
+p5s4	Make the program lock and save in one short step, and check for changes made by others.
+p5s5	A big job in office hours, with one commit at the end.
+p5s6	Move it to the night, or split it into parts that can restart.
+p5s7	Split with care, though.
+p5s8	A commit after every row is slow, and it leaves half a file behind when it fails.
+p5s9	One site, or one day, is a sensible part.
+p5s10	Record which parts are done.
+p5s11	A program that fails, and doesn't roll back.
+p5s12	Always roll back in the error handling.
+p5s13	And your own programs shouldn't wait for ever.
+p5s14	They can ask Oracle to wait five seconds for a lock, and then return an error.
+p5s15	"Another user is editing this record" is much better than a frozen screen.
+p5s16	The fourth cause is that foreign key.
+p5s17	A job line belongs to a job.
+p5s18	Suppose the job number in the line table has no index.
+p5s19	Now somebody deletes a job, changes its key, or merges rows into the job table.
+p5s20	For that statement, Oracle needs a lock on the whole table of lines.
+p5s21	People who are adding lines to completely different jobs can be blocked too.
+p5s22	The article has a query that lists foreign keys without a supporting index.
+p5s23	The key columns must come first in that index, and their order among themselves doesn't matter.
+p5s24	The query doesn't look at the type of index, and a bitmap index doesn't give the same protection.
+p5s25	So check that yourself.
+p6s1	[challenger] So we create an index for every line in that list?
+p6s2	Not automatically.
+p6s3	Oracle advises one almost always.
+p6s4	The exception is a parent whose key never changes, and whose rows are never deleted.
+p6s5	Start with the tables that really appeared in a table lock.
+p6s6	And if it's a packaged application, ask the vendor before you add anything.
+p6s7	In a deadlock, two sessions each hold what the other one needs.
+p6s8	Waiting would never end.
+p6s9	Oracle notices that by itself, and stops one of the statements with an error.
+p6s10	It undoes only that statement, not the whole transaction.
+p6s11	So the program should then normally roll back, and try again.
+p6s12	It usually comes from two programs that change the same tables in a different order.
+p6s13	Agree one order for everybody.
+p6s14	For example, the job first, and the lines second.
+p6s15	Your administrator can find the details in a trace file on the server.
+p6s16	The two statements in it show you the order.
+p7s1	Tomorrow morning, before anything freezes, try the first query on a test system.
+p7s2	Find out who has the right to run it, and who may decide to end a session.
+p7s3	It's a much nicer conversation on a quiet day.
+p7s4	And from now on, keep one line for each event.
+p7s5	When it started, how long it lasted, which program held the lock, and what ended it.
+p7s6	The program, please, and not a person to blame.
+p7s7	After a month, you'll see the same import, the same screen, or the same hour.
+p7s8	Repair that one first.
+p7s9	All the queries are in the article on the SCAITECHS website.
+p7s10	Thanks for watching.
+p7s11	The sessions and events were invented.
+p7s12	Only the index query was tested, on small copies in another database, so try every statement on your own release, on a test system first.

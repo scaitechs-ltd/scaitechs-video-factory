@@ -1,0 +1,139 @@
+p1s1	Somebody tests the masked copy of a maintenance system.
+p1s2	Sixty columns were hidden with care.
+p1s3	And there, in a field called "spare three", is a real mobile number.
+p1s4	I'm Ada, an AI-generated presenter.
+p1s5	That case is invented, but the trap is worth knowing.
+p1s6	We'll come back to it.
+p1s7	This is general information, not legal advice.
+p1s8	Your data protection lead decides what you may use for testing, and you should ask before the first extract.
+p1s9	You'll learn how to mask people without breaking the test, and how to prove that the copy is both safe and useful.
+p2s1	A migration is rehearsed several times.
+p2s2	Each time, you make an extract, a staging database, a test system, and a few spreadsheets for the people who check.
+p2s3	Every copy holds the names, phone numbers and notes of real people.
+p2s4	A maintenance system looks harmless.
+p2s5	But think about where people appear in it.
+p2s6	There are the people tables, of course.
+p2s7	Then the work orders, with who reported and who worked.
+p2s8	Then free text, with door codes, complaints, and sometimes somebody's illness.
+p2s9	Attachments, with signatures and photos.
+p2s10	In most rehearsals, small dummy files with the same names and types can replace those.
+p2s11	And history tables, with the old values of everything.
+p2s12	You have three choices.
+p2s13	A masked copy has the real volume, and the real errors.
+p2s14	But every personal field must be found.
+p2s15	Invented data has no real people in it.
+p2s16	It also has none of the strange old cases that make a migration difficult.
+p2s17	A subset is a small part of the real data.
+p2s18	It's quick to work with, but it still needs masking, and it must keep complete families of records.
+p2s19	Most migrations need two of these.
+p2s20	Use invented data for the first weeks.
+p2s21	Then use a masked copy for the rehearsals that measure time and quality.
+p2s22	[challenger] And for the last rehearsal, can't we just use the real thing?
+p2s23	Put that question to your data protection lead first.
+p2s24	If the answer is yes, protect the copy like production, with the same access rules, and with a date for its deletion.
+p3s1	Imagine a technician called Ann Example.
+p3s2	She's in the people table, on four hundred work orders, and in the approval history.
+p3s3	If each table gives her a different random name, the joins break.
+p3s4	Then your rehearsal shows errors that don't exist in reality.
+p3s5	So the mask must be consistent.
+p3s6	The same input always gives the same output.
+p3s7	A good tool for this is a keyed hash.
+p3s8	It mixes the value with a secret key, and returns a code.
+p3s9	Without the key, nobody can repeat the calculation.
+p3s10	The article has a short Python example.
+p3s11	We tested it on invented people.
+p3s12	The same staff code, in small letters, with an extra space, or in another table, always gave the same result.
+p3s13	So the joins still worked.
+p3s14	We also ran two hundred thousand different codes, and no two gave the same result.
+p3s15	With a much larger set, use a longer code, and check again.
+p3s16	The example changes only four fields: the code, the name, the email and the phone.
+p3s17	It copies every other column as it is.
+p3s18	So use it only behind a list that classifies every column.
+p3s19	And the key never goes in the script.
+p3s20	It comes from a secret store.
+p3s21	A few details matter.
+p3s22	Empty stays empty, because a mask that fills empty fields will hide missing data.
+p3s23	The false email address can't work, so no message reaches a real mailbox.
+p3s24	And the code has twelve characters.
+p3s25	If your field is shorter, the load fails for a reason that production doesn't have.
+p3s26	Then use a table of false codes in the right length, kept in a closed area.
+p3s27	The mask also tidies spaces and small letters.
+p3s28	That can hide a real problem, if the source has two versions of one code.
+p3s29	Test for that on the source, before you mask.
+p3s30	And please don't use a plain hash, without a key.
+p3s31	Staff numbers are easy to guess.
+p3s32	On a small test machine, we calculated the plain hashes of one million staff numbers in a few seconds.
+p3s33	Anyone could build that list, and look a person up.
+p4s1	Some databases can hide values when a query shows them.
+p4s2	In SQL SERVER, this is called dynamic data masking.
+p4s3	The name sounds perfect.
+p4s4	But it changes only what a user sees.
+p4s5	The real values stay in the table, and a backup still holds them all.
+p4s6	Administrators see the real values.
+p4s7	And Microsoft warns that a user who can write free queries may work them out.
+p4s8	For a rehearsal, the values themselves must change, and they must change before the copy travels.
+p4s9	Take the data from production into a closed area, where very few people have access.
+p4s10	Mask it there.
+p4s11	Search it for real values.
+p4s12	Only then does it go to the rehearsal team.
+p4s13	If the team masks after the copy arrives, the real copy has already travelled.
+p4s14	Keep the key in the closed area too.
+p4s15	If you want to compare rehearsals, use the same key each time.
+p4s16	When the project ends, destroy it.
+p4s17	A name in a name field is easy.
+p4s18	Now read this note.
+p4s19	"Spoke to Ann in room twelve, back after her operation." That can be health information, inside a work order.
+p4s20	The safest answer is to replace all the text with invented text of the same length.
+p4s21	The length matters, because a target field that's too short is something a rehearsal must find.
+p4s22	Keep accents and line breaks too, because they break loads.
+p4s23	You could also keep only what a rule can prove safe, such as standard job descriptions from a closed list.
+p4s24	Search and replace always misses something.
+p4s25	Don't use it alone.
+p5s1	A masked rehearsal isn't a full proof, so say openly what it doesn't test.
+p5s2	If your false names are short, you won't find the real name that's too long for the new field.
+p5s3	Measure the longest value on the source.
+p5s4	If every phone number is false, you won't find the wrong formats.
+p5s5	Check the format before you mask.
+p5s6	Sorting and searching by name are hidden too, so test those with invented names.
+p5s7	Duplicate emails are another trap.
+p5s8	Our example script builds the email from the person's code.
+p5s9	So two people who really share an address will look different.
+p5s10	If that matters to you, build the false address from the email itself.
+p5s11	The general rule is this.
+p5s12	Run your quality checks on the real source, inside the closed area.
+p5s13	Take only the counts out.
+p5s14	Now, that mobile number.
+p5s15	For years, someone had used a custom field as a second phone number.
+p5s16	It wasn't on the team's list.
+p5s17	And the script copied unknown columns exactly as they were.
+p5s18	The repair is a habit.
+p5s19	Put every column on a list.
+p5s20	It's masked, or it's safe, or it's removed.
+p5s21	When the script meets a column that isn't on the list, it stops.
+p5s22	Without that rule, the first upgrade will let real data through.
+p6s1	False names feel anonymous.
+p6s2	[challenger] And if every name is false, aren't we free to share the copy?
+p6s3	No.
+p6s4	If extra information, such as the key, can lead back to the person, the data is only pseudonymised.
+p6s5	The UK GDPR defines that word.
+p6s6	The extra information must be kept separately, and protected.
+p6s7	And its recital twenty-six says that data of this kind should be treated as information about an identifiable person.
+p6s8	To judge that, look at all the means that someone is reasonably likely to use, with their cost and time.
+p6s9	So start from the safe side.
+p6s10	Treat a masked copy as personal data, with an owner, limited access and an end date.
+p6s11	Your data protection lead decides if a copy is really anonymous.
+p6s12	The UK regulator is now called the Information Commission.
+p6s13	It took over from the Information Commissioner's Office in September 2026, and it publishes guidance on pseudonymisation.
+p6s14	The EU GDPR has its own version of these rules, so ask which one applies to you.
+p7s1	Tomorrow morning, open one table, and look for the spare fields.
+p7s2	The custom ones, with names that mean nothing.
+p7s3	Read what's really in them, inside the protected system, and give each column a label.
+p7s4	Masked, safe, or removed.
+p7s5	Before anyone gets a copy, search all text columns for fifty real names and phone numbers.
+p7s6	The right answer is no result.
+p7s7	Then check that the row counts, the joins and the empty values are the same as before.
+p7s8	A good copy keeps the joins, and lets the people go.
+p7s9	The Python example and the list of checks are with the article on the SCAITECHS website.
+p7s10	Thanks for watching.
+p7s11	The people and the project were invented.
+p7s12	Test the mask on your own release, and let your data protection lead decide before real data moves.
