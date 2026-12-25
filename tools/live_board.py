@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.7, 24 Dec 2026). Author: Flavio Negri.
+"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.8, 25 Dec 2026). Author: Flavio Negri.
 
 Run by .github/workflows/live_status.yml after tools/live_status.py. Writes board.csv, published on the branch
 "live-status" and loaded by the Video Master Plan sheet (tab "12 LIVE BOARD"). Read-only: it never narrates, renders,
@@ -270,6 +270,24 @@ def jobs_of(workflow, wanted):
                 yield job, m
 
 
+_size = {}   # finished website update -> (MB built, MB allowed), or None when it had nothing to build
+
+
+def site_size():
+    """Size of the website against its limit, from the result line of the newest finished website update that built it."""
+    for r in gh("actions/workflows/website_deploy.yml/runs?status=success&per_page=20")["workflow_runs"]:   # newest first
+        if r["id"] not in _size:
+            text = "".join(job_log(str(j["id"])) for j in gh(f"actions/runs/{r['id']}/jobs?per_page=100")["jobs"])
+            if not text:
+                continue   # log not readable just now: tried again next time
+            m = re.search(r"Built: (\d+) MB of (\d+)", text)
+            _size[r["id"]] = tuple(map(int, m.groups())) if m else None
+        if _size[r["id"]]:
+            return _size[r["id"]]
+    PROBLEMS.append("size of the website not readable")
+    return None, ""
+
+
 def film_verdicts(published=lambda key: False):
     """film name -> (job id, GREEN|HOLD): the newest result line of the jobs that finish and review the films. New films go
     through long_videos_v5_new.yml since 23 December; of those only the films not yet published are looked up."""
@@ -473,13 +491,13 @@ def main(out_dir):
         pages = None if art is None else len(ai_pages)
         gauge("ai_art", "New AI series articles", "ai", pages, max(plan["articles"], pages or 0), "Pages of the AI series found on the live website, against those written and reviewed so far. A page is known by its address or by the list in status/board_targets.json.")
         for key, label, pat, how in (("ai_reel_sb", "First AI reels: storyboards", r"boards/[A-Z]\d+_reel\.json", "Storyboards"), ("ai_reel_vo", "First AI reels: voice", r"audio/[A-Z]\d+\.mp3", "Voice recordings")):
-            gauge(key, label, "ai", None if ai is None else sum(bool(re.fullmatch(pat, x)) for x in ai), plan["reels"], f"{how} of the first twelve AI reels on branch ai-series-reels.")
+            gauge(key, label, "ai", None if ai is None else sum(bool(re.fullmatch(pat, x)) for x in ai), plan["reels"], f"{how} of the first AI reels on branch ai-series-reels.")
         def ai_green(x):
             try:
                 return json.loads(show("ai-series-reels", x)).get("verdict") == "GREEN"
             except ValueError:
                 return False
-        gauge("ai_reel_ok", "First AI reels: passed review", "ai", None if ai is None else sum(ai_green(x) for x in ai if re.fullmatch(r"review/[A-Z]\d+\.json", x)), plan["reels"], "First twelve AI reels with a GREEN result from the Gemini review on branch ai-series-reels. Publishing comes after it.")
+        gauge("ai_reel_ok", "First AI reels: passed review", "ai", None if ai is None else sum(ai_green(x) for x in ai if re.fullmatch(r"review/[A-Z]\d+\.json", x)), plan["reels"], "First AI reels with a GREEN result from the Gemini review on branch ai-series-reels. Publishing comes after it.")
         gauge("ai_reel_live", "First AI reels: published", "ai", None if ai is None or seen is None else len(ai_live), max(plan["reels"], len(ai_live)), "AI reels found on the live page of their article.")
         rv = show_many("ai-series-reels", [p for p in ai or () if re.fullmatch(r"reviews_extra/(second/)?\w+(\.review|\.checks|)\.(json|txt)", p)])
 
@@ -516,6 +534,8 @@ def main(out_dir):
             gauge("azure_en", "English recording limit used", "limits", used[now[:7]]["azure_chars"], cap["credit"]["ceiling"], f"Characters recorded in English this month against the limit, valid until {cap['credit']['until']}.")
     except (OSError, ValueError, KeyError):
         PROBLEMS.append("recording limit not readable")
+    size, room = site_size()
+    gauge("site_mb", "Website size", "limits", size, room, "Megabytes of the website in its newest update, against the most its hosting takes.")
     try:
         held = json.load(open(os.path.join(ROOT, "status", "content_holds.json"), encoding="utf-8"))["holds"]
     except (OSError, ValueError, KeyError):
