@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write   # 26 Dec 2026: keyless login for the video storage, which also holds the PDFs and covers
 
 concurrency:
   group: website-deploy
@@ -94,6 +95,26 @@ jobs:
             exit 1
           fi
 
+      # 26 Dec 2026 (Flavio): PDFs and clip covers go to the video storage, so the 500 MB of one site package are no limit any more.
+      # The site changes only when every file is in the storage and compared. If a step here fails, the site is published complete, as before.
+      - name: Storage login
+        id: login
+        if: steps.go.outputs.go == 'true'
+        continue-on-error: true
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Files to the storage
+        if: steps.go.outputs.go == 'true' && steps.login.outcome == 'success'
+        timeout-minutes: 12
+        continue-on-error: true
+        run: |
+          [ -f site/tools/storage_files.py ] || exit 0
+          if python3 site/tools/storage_files.py site/dist site/api > "$RUNNER_TEMP/files.log" 2>&1; then grep '^storage files' "$RUNNER_TEMP/files.log"; echo "Package: $(du -sm site/dist | cut -f1) MB of 500"
+          else echo "::warning::PDFs and covers stay in the site package this time: $(tail -1 "$RUNNER_TEMP/files.log" | cut -c1-120)"; fi
+
       - name: Publish
         if: steps.go.outputs.go == 'true'
         uses: Azure/static-web-apps-deploy@v1
@@ -114,6 +135,15 @@ jobs:
             sleep 15
           done
           echo "::error::Published, but the live site does not show the new version after 5 minutes"; exit 1
+
+      # 26 Dec 2026: ten PDFs as a visitor gets them, at their usual address
+      - name: Do the PDFs open?
+        if: steps.go.outputs.go == 'true'
+        run: |
+          [ -f site/api/src/library_map.json ] || exit 0
+          python3 -c 'import json,random; print("\n".join(random.sample(sorted(json.load(open("site/api/src/library_map.json"))["files"]),10)))' | while read -r n; do
+            curl -fsSL --retry 5 --retry-all-errors --max-time 60 "https://www.scaitechs.com/library/$n" | head -c 5 | grep -q '%PDF-' || { echo "::error::A PDF does not open: $n"; exit 1; }
+          done && echo "10 of 10 PDFs open"
 
       - name: Mark this version as failed
         if: failure() && steps.check.outputs.id != ''
