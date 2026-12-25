@@ -37,6 +37,8 @@ def numbers(o,k=''):
         if n=='code' or n in cues.SKIP or n=='value' or n=='at' or str(n).endswith('_at'): continue   # values are formatted when drawn
         if n=='unit' and isinstance(v,str) and v.strip() in('m','bn') and lang=='it' and isinstance(o,dict) and (v.strip()=='bn' or re.search('[£$€]',str(o.get('pre',''))) or key in('nw_09','a2_nt02')): o[a]=' mln' if v.strip()=='m' else ' mld'; continue   # millions, not metres
         if n=='vs' and v=='&': o[a]='e'; continue
+        if lang=='it' and isinstance(v,str) and re.fullmatch(r'(\d{1,2})(?:[:.](\d\d))? ?([ap])\.?m\.?',v.strip()):
+            z=re.fullmatch(r'(\d{1,2})(?:[:.](\d\d))? ?([ap])\.?m\.?',v.strip()); o[a]=f"{int(z[1])%12+12*(z[3]=='p')}:{z[2] or '00'}"; continue
         if n not in('cells','value') and v in('yes','Yes'): o[a]={'it':'sì','es':'sí','fr':'oui'}[lang] if v=='yes' else {'it':'Sì','es':'Sí','fr':'Oui'}[lang]; continue
         if n=='value' and isinstance(v,str) and re.search(r'\d',v) and not re.fullmatch(r'[\d.,]+',v): o[a]=num(v+'%')[:-1] if not re.search('[A-Za-z]{2}',v) else v; continue   # "+123,456.78", "1,500+"
         if n=='unit' and isinstance(v,str) and v.strip()=='d': o[a]=v.replace('d',{'it':'g','es':'d','fr':'j'}[lang]); continue   # days
