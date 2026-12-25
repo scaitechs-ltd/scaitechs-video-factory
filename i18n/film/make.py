@@ -9,7 +9,7 @@ FIX={'it':{'Illustrative example':'Esempio illustrativo','Good question':'Bella 
 'es':{'Illustrative example':'Ejemplo ilustrativo','Good question':'Buena pregunta','AI-generated voice':'Voz generada por IA','Watch next':'A continuación','The voice in this video is AI-generated.':'La voz de este vídeo está generada por inteligencia artificial.','Worked examples are illustrative.':'Los ejemplos son ilustrativos.','Check the vendor documentation for your release.':'Consulten la documentación del fabricante para su versión.','General information only, not professional advice.':'Información general, no asesoramiento profesional.','SCAITECHS LTD accepts no responsibility for errors in, or reliance on, this content.':'SCAITECHS LTD no se responsabiliza de errores en este contenido ni del uso que se haga de él.','Product names are trademarks of their owners.':'Los nombres de productos son marcas de sus propietarios.'},
 'fr':{'Illustrative example':'Exemple illustratif','Good question':'Bonne question','AI-generated voice':'Voix générée par IA','Watch next':'À voir ensuite','The voice in this video is AI-generated.':'La voix de cette vidéo est générée par intelligence artificielle.','Worked examples are illustrative.':'Les exemples sont illustratifs.','Check the vendor documentation for your release.':'Consultez la documentation de l’éditeur pour votre version.','General information only, not professional advice.':'Informations générales, sans valeur de conseil professionnel.','SCAITECHS LTD accepts no responsibility for errors in, or reliance on, this content.':'SCAITECHS LTD décline toute responsabilité en cas d’erreur ou d’utilisation de ce contenu.','Product names are trademarks of their owners.':'Les noms de produits sont des marques de leurs propriétaires.'}}
 _f=lambda a:next(x for x in(f'{RES}/{a}_{lang}/{key}.json',f'{RES}/{a}/{key}.json') if os.path.exists(x)); D=rd(_f('texts')); B=rd(_f('boards'))
-if os.path.dirname(_f('boards')).endswith(lang): B=dict(texts={a:{lang:b} for a,b in B['texts'].items()},cues={})
+if os.path.dirname(_f('boards')).endswith(lang): B=dict(texts={a:{lang:b} for a,b in B['texts'].items()},cues={},at=B.get('at',{}))
 W=rd(WF); d=f'{ENG}/ep/{key}'; sb=rd(d+'/sb.json'); EN=rd(d+'/words.json')
 cues.c.units=lambda k:(D['presenter'],D['units'])   # 25 Dec 2026: the English kept beside the translation already has the later corrections
 _,T,C=cues.scan(key,sb,EN); titles={}
@@ -20,7 +20,7 @@ VERLAB=re.compile(r'(lowest|highest) OpenShift|OpenShift version|DB2 version|^ve
 for s_ in sb['scenes']:
     for x_ in s_.get('items') or []:
         if isinstance(x_,dict) and VERLAB.search(str(x_.get('label',''))) and re.fullmatch(r'\d+\.\d+',str(x_.get('value',''))): x_['ver']=1
-out,miss=cues.apply(sb,D['units'],lang,T,C,[re.match(r'\s*',t)[0]+B['texts'][t][lang].strip()+(re.search(r'\s*$',t)[0] if t.strip() else '') for _,t in T],[B['cues'].get(str(i),{}).get(lang) for i in range(len(C))],titles,W)
+out,miss=cues.apply(sb,D['units'],lang,T,C,[re.match(r'\s*',t)[0]+(B.get('at',{}).get(str(p_[1]+1) if p_[0]=='scenes' else 'film',{}).get(t) or B['texts'][t][lang]).strip()+(re.search(r'\s*$',t)[0] if t.strip() else '') for p_,t in T],[B['cues'].get(str(i),{}).get(lang) for i in range(len(C))],titles,W)
 print(f'{len(C)} cues, {miss} placed by position')
 # 25 Dec 2026: numbers on screen follow the language (1,185 -> it 1.185, es 1185, fr 1 185; 3.5 -> 3,5; versions stay)
 TS={'it':'.','es':'.','fr':'\u202f'}[lang]; VER=re.compile(r'^(?:7\.6|8\.\d+|9\.[0-2])$')
@@ -53,7 +53,12 @@ for s in S:
     if s['type']=='end': continue
     a=max(0,s['start']); 
     for f in ('items','lines','nodes','cols','rows','code'):
-        if isinstance(s.get(f),list): order(s[f])
+        if isinstance(s.get(f),list) and s['type']!='layers': order(s[f])   # layers are listed from the bottom, spoken in any order
+    if s['end']-a>3:                     # 25 Dec 2026: the last thing of a scene stays visible for a moment before the cut
+        for f in ('items','lines','nodes','rows'):
+            L_=[x for x in (s.get(f) if isinstance(s.get(f),list) else []) if isinstance(x,dict) and isinstance(x.get('at'),(int,float))]
+            if s['type']=='layers': L_=sorted(L_,key=lambda x:x['at'])
+            for i_,x in enumerate(L_): x['at']=round(max(a+.2+.1*i_,min(x['at'],s['end']-1.7-.35*(len(L_)-1-i_))),2)
     num_=lambda v:isinstance(v,(int,float))
     for f in ('items','nodes','cols'):   # 25 Dec 2026: a tick or cross never comes before its box
         for x in s.get(f) or []:
