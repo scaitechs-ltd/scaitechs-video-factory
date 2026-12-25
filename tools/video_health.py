@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Daily check that every video on scaitechs.com and YouTube can be played. Reads only, changes nothing."""
-import concurrent.futures as cf, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures as cf, glob, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 SITE = "https://www.scaitechs.com"
 UA = {"User-Agent": "Mozilla/5.0 (SCAITECHS video check)"}
@@ -86,7 +86,13 @@ def speed(url):
 
 def youtube():
     d = json.load(open("uploads/uploaded.json", encoding="utf-8"))["uploaded"]
-    ids = {v["video_id"]: k for k, v in d.items() if v.get("video_id") and v.get("privacy_now") == "public"}
+    hidden = {i for v in d.values() for i in v.get("replaced") or []}  # hidden on purpose
+    for f in glob.glob("academy/*/privacy.json"):
+        p = json.load(open(f, encoding="utf-8"))
+        if p.get("privacy") != "public":
+            hidden.update(p.get("videos", []))
+    ids = {v["video_id"]: k for k, v in d.items()
+           if v.get("video_id") and v.get("privacy_now") == "public" and v["video_id"] not in hidden}
     bad = []
     for i, name in ids.items():
         q = urllib.parse.quote("https://www.youtube.com/watch?v=" + i)
