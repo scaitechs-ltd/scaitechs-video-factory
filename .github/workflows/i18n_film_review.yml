@@ -1,0 +1,23 @@
+# Gemini watches every finished Italian film as soon as it is drawn, with proof points (same rule as the English films). Nothing is published.
+name: Languages, film review by Gemini (nothing published)
+on:
+  push:
+    branches: [i18n-v1]
+    paths: [i18n/film_review_queue.json]
+permissions: { contents: write, actions: read }
+concurrency: { group: i18n-film-review, cancel-in-progress: true }
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy: { fail-fast: false, matrix: { s: [0, 1] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "i18n\n.github/actions" }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res }
+      - uses: ./.github/actions/fast-ffmpeg
+      - run: |
+          pip install -q requests; git -C res config user.name "scaitechs-video-factory[bot]"; git -C res config user.email "video-factory@users.noreply.github.com"
+          python3 -u i18n/film/review.py res it ${{ matrix.s }} 2 340
+        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GH_TOKEN: "${{ github.token }}" }
