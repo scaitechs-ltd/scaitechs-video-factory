@@ -47,7 +47,7 @@ def site_videos():
     return len(pages), vids, bad
 
 
-def check_video(url, speed=False):
+def check_video(url):
     # what a browser asks when somebody jumps to the middle: an open range must give 206
     code, h, head = get(url, {"Range": "bytes=0-"}, 262144)
     if code not in (200, 206):
@@ -71,13 +71,17 @@ def check_video(url, speed=False):
     if kinds.index(b"moov") > kinds.index(b"mdat"):
         return "starts slowly (index at the end of the file)"
     mid = size // 2
-    t = time.time()
-    code, _, part = get(url, {"Range": f"bytes={mid}-"}, 1500000 if speed else 65536)
+    code, _, part = get(url, {"Range": f"bytes={mid}-"}, 65536)
     if code != 206 or not part:
         return "cannot play from the middle"
-    if len(part) > 500000 and len(part) * 8 / (time.time() - t) < 4e6:
-        return "slow: under 4 Mbit/s from the storage"
     return ""
+
+
+def speed(url):
+    # one at a time, for information only: GitHub's machines are far from the storage
+    t = time.time()
+    n = len(get(url, {"Range": "bytes=0-7999999"})[2])
+    return f"{n * 8 / 1e6 / (time.time() - t):.0f} Mbit/s"
 
 
 def youtube():
@@ -98,18 +102,18 @@ def main():
     if len(vids) < 100:
         bad.append(f"only {len(vids)} videos found on the website, expected over 100")
     with cf.ThreadPoolExecutor(6) as ex:
-        for u, r in zip(vids, ex.map(check_video, vids, [i % 20 == 0 for i in range(len(vids))])):
+        for u, r in zip(vids, ex.map(check_video, vids)):
             if r:
                 bad.append(f"{r}: {u} (on {vids[u]})")
     n, yt = youtube()
     bad += yt
-    out = [f"{pages} pages read, {len(vids)} website videos and {n} YouTube videos checked, {len(bad)} problems"]
+    out = [f"{pages} pages read, {len(vids)} website videos and {n} YouTube videos checked, {len(bad)} problems; "
+           "download speed " + ", ".join(speed(u) for u in list(vids)[:3])]
     out += ["- " + b for b in bad]
     print("\n".join(out))
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         open(os.environ["GITHUB_STEP_SUMMARY"], "a").write("### Video check\n" + "\n".join(out[:200]) + "\n")
-    for b in bad[:10]:
-        print("::error::" + b)
+    print(("::error::" if bad else "::notice::") + "%0A".join(out[:60]))
     return 1 if bad else 0
 
 
