@@ -27,6 +27,7 @@ def numbers(o,k=''):
     for a in (o if isinstance(o,dict) else range(len(o))):
         v=o[a]; n=a if isinstance(o,dict) else k
         if n=='code' or n in cues.SKIP or n=='value' or n=='at' or str(n).endswith('_at'): continue   # values are formatted when drawn
+        if n=='unit' and isinstance(v,str) and v.strip()=='d': o[a]=v.replace('d',{'it':'g','es':'d','fr':'j'}[lang]); continue   # days
         if isinstance(v,(dict,list)): numbers(v,n)
         elif isinstance(v,str) and not re.search('[A-Za-z]{2}',v): o[a]=num(v,n=='cells')
 numbers(out['scenes'])
