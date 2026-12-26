@@ -1,0 +1,18 @@
+# Prints the picture sheet, the review and the automatic check of finished clips into the log (kit/sheets.txt: "run artifact clip" per line). Read only.
+name: Finished shorts and reels, picture sheets in the log (nothing published)
+on:
+  push:
+    branches: [shorts-render]
+    paths: [kit/sheets.txt]
+permissions: { contents: read, actions: read }
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: kit/sheets.txt, sparse-checkout-cone-mode: false }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          awk '{print $1,$2}' kit/sheets.txt | sort -u | xargs -P6 -L1 sh -c 'gh run download "$0" -R "$GITHUB_REPOSITORY" -n "$1" -D "/tmp/a/$0/$1"'
+          while read r a n; do d=/tmp/a/$r/$a; cat $d/$n.txt; cat $d/$n.review.json || true; echo; echo "SHEET $n $(base64 -w0 $d/$n.jpg)"; done < kit/sheets.txt
