@@ -1,0 +1,809 @@
+1
+00:00:01,100 --> 00:00:05,700
+Un fascicolo settimanale di ordini di
+lavoro contiene quattrocento interventi.
+
+2
+00:00:06,270 --> 00:00:10,750
+Per stamparlo, il report manda
+al database ottocentouno query.
+
+3
+00:00:10,790 --> 00:00:12,730
+Ogni query è veloce.
+
+4
+00:00:12,770 --> 00:00:17,410
+Il report è così lento che la gente
+lo lancia e va a prendersi un caffè.
+
+5
+00:00:17,450 --> 00:00:20,810
+Sono Mei, una presentatrice
+creata con l'IA.
+
+6
+00:00:20,850 --> 00:00:24,440
+Il team è inventato, e le
+fonti sono nell'articolo.
+
+7
+00:00:24,580 --> 00:00:28,520
+Imparerete a riconoscere questo difetto
+in BIRT e in SQL Server Reporting
+
+8
+00:00:28,560 --> 00:00:29,660
+Services.
+
+9
+00:00:30,080 --> 00:00:34,700
+Vedrete come dimostrarlo, come sostituire
+tutte quelle query con una sola,
+
+10
+00:00:34,740 --> 00:00:38,980
+e come evitare una riparazione
+veloce, ordinata e sbagliata.
+
+11
+00:00:39,580 --> 00:00:41,830
+Il fascicolo sembra semplice.
+
+12
+00:00:41,870 --> 00:00:46,110
+Per ogni intervento c'è il titolo,
+poi le righe di manodopera,
+
+13
+00:00:46,150 --> 00:00:47,690
+poi i materiali.
+
+14
+00:00:47,730 --> 00:00:50,890
+Lo sviluppatore l'ha provato
+con dieci interventi,
+
+15
+00:00:50,930 --> 00:00:53,030
+ed erano tutti contenti.
+
+16
+00:00:53,150 --> 00:00:54,920
+Ma guardate dentro.
+
+17
+00:00:54,960 --> 00:00:57,900
+La prima query legge gli interventi.
+
+18
+00:00:58,020 --> 00:01:01,710
+Le altre due stanno dentro
+la riga dell'intervento.
+
+19
+00:01:02,100 --> 00:01:05,700
+Chiedono la manodopera e i
+materiali di quell'unico intervento,
+
+20
+00:01:05,740 --> 00:01:09,170
+poi del successivo, poi
+di quello dopo ancora.
+
+21
+00:01:09,210 --> 00:01:11,580
+Quindi, una query per l'elenco.
+
+22
+00:01:11,620 --> 00:01:16,310
+Quattrocento per la manodopera,
+e quattrocento per i materiali.
+
+23
+00:01:16,350 --> 00:01:18,890
+In tutto fanno ottocentouno.
+
+24
+00:01:19,730 --> 00:01:23,570
+Immaginate che vi servano
+quattrocento cose da un negozio.
+
+25
+00:01:23,610 --> 00:01:26,490
+Potete portarvi una lunga lista.
+
+26
+00:01:26,530 --> 00:01:31,290
+Oppure andarci a piedi quattrocento
+volte, per una cosa alla volta.
+
+27
+00:01:31,330 --> 00:01:33,910
+Il negozio non è lento.
+
+28
+00:01:33,950 --> 00:01:36,290
+Siete voi che camminate.
+
+29
+00:01:36,360 --> 00:01:40,710
+Per un database, quella camminata
+è il viaggio di andata e ritorno.
+
+30
+00:01:41,170 --> 00:01:44,810
+Mandare, aspettare,
+ricevere, e ricominciare.
+
+31
+00:01:45,030 --> 00:01:48,650
+Diciamo che un'andata e ritorno
+richieda dodici millisecondi.
+
+32
+00:01:48,950 --> 00:01:54,610
+Ottocentouno fanno quasi dieci secondi,
+prima che il report disegni qualcosa.
+
+33
+00:01:54,910 --> 00:01:58,190
+Su un collegamento lento,
+a cento millisecondi,
+
+34
+00:01:58,230 --> 00:02:00,850
+la sola attesa è di ottanta secondi.
+
+35
+00:02:00,900 --> 00:02:05,470
+Ma chi gestisce il database non può
+semplicemente aggiungere un indice?
+
+36
+00:02:05,510 --> 00:02:08,790
+Può farlo, e potrebbe non cambiare nulla.
+
+37
+00:02:08,910 --> 00:02:13,720
+Nessuna singola query è lenta, quindi
+l'indice non ha niente da riparare.
+
+38
+00:02:13,760 --> 00:02:18,420
+In un altro team inventato, un
+fascicolo ci metteva quattro minuti.
+
+39
+00:02:18,460 --> 00:02:22,520
+Hanno aggiunto un indice, e
+il tempo è rimasto uguale.
+
+40
+00:02:22,560 --> 00:02:26,560
+Il report mandava migliaia di
+query veloci, una dopo l'altra,
+
+41
+00:02:26,600 --> 00:02:29,440
+su un collegamento lento tra due edifici.
+
+42
+00:02:29,660 --> 00:02:32,560
+Una sola query combinata le ha sostituite.
+
+43
+00:02:32,760 --> 00:02:36,400
+Da lì in poi il tempo se ne
+andava nel disegno delle pagine,
+
+44
+00:02:36,440 --> 00:02:39,080
+e l'indice l'hanno tolto di nuovo.
+
+45
+00:02:39,450 --> 00:02:42,710
+Allora, che aspetto ha
+nel progetto del report?
+
+46
+00:02:42,750 --> 00:02:47,090
+In BIRT, cercate una tabella o un elenco
+dentro la riga di dettaglio di un'altra
+
+47
+00:02:47,130 --> 00:02:48,230
+tabella.
+
+48
+00:02:48,270 --> 00:02:52,830
+Il suo data set ha un parametro, e quel
+parametro prende un valore dalla riga
+
+49
+00:02:52,870 --> 00:02:56,530
+esterna, per esempio il
+numero dell'ordine di lavoro.
+
+50
+00:02:57,070 --> 00:03:00,710
+Aspettatevi che la query interna
+riparta per ogni riga esterna.
+
+51
+00:03:00,750 --> 00:03:04,930
+Questo in BIRT non l'abbiamo provato,
+e impostazioni come una cache dei dati
+
+52
+00:03:04,970 --> 00:03:07,010
+possono cambiare le cose.
+
+53
+00:03:07,290 --> 00:03:11,480
+Quindi confermatelo con un conteggio,
+che vi spiego tra un attimo.
+
+54
+00:03:11,520 --> 00:03:14,200
+Alcuni report usano degli script.
+
+55
+00:03:14,240 --> 00:03:18,340
+Lì, la stessa cosa può
+nascondersi dentro un ciclo.
+
+56
+00:03:18,380 --> 00:03:22,530
+In Reporting Services, e nei
+report impaginati di Power BI,
+
+57
+00:03:22,570 --> 00:03:25,730
+cercate un sottoreport
+in una riga di dettaglio.
+
+58
+00:03:25,790 --> 00:03:30,590
+La documentazione di Microsoft dice che
+un sottoreport messo lì viene elaborato
+
+59
+00:03:30,630 --> 00:03:32,360
+una volta per ogni riga.
+
+60
+00:03:32,400 --> 00:03:35,370
+Un'area dati annidata è un'altra storia.
+
+61
+00:03:35,470 --> 00:03:38,610
+Usa lo stesso data set
+dell'area che la contiene,
+
+62
+00:03:38,650 --> 00:03:40,730
+quindi non manda query in più.
+
+63
+00:03:40,770 --> 00:03:44,810
+Perciò non contate ogni tabella
+interna come un difetto.
+
+64
+00:03:45,050 --> 00:03:47,550
+Guardate quale data set usa.
+
+65
+00:03:48,100 --> 00:03:50,930
+E adesso, non tirate a indovinare.
+
+66
+00:03:51,350 --> 00:03:56,230
+Lanciate il report due volte, una
+per dieci interventi e una per cento.
+
+67
+00:03:56,270 --> 00:03:59,890
+Se il tempo cresce quasi di
+pari passo con gli interventi,
+
+68
+00:03:59,930 --> 00:04:02,340
+forse qualcosa riparte a ogni riga.
+
+69
+00:04:02,380 --> 00:04:05,580
+Ma anche disegnare le
+pagine richiede più tempo.
+
+70
+00:04:05,620 --> 00:04:08,060
+Quindi non fermatevi lì.
+
+71
+00:04:08,100 --> 00:04:13,380
+Chiedete a chi gestisce il database di
+contare le istruzioni durante un lancio.
+
+72
+00:04:13,480 --> 00:04:15,560
+Vi servono due numeri.
+
+73
+00:04:15,600 --> 00:04:18,380
+Quante istruzioni sono arrivate?
+
+74
+00:04:18,600 --> 00:04:22,580
+E quante avevano lo stesso
+testo, con una chiave diversa?
+
+75
+00:04:22,620 --> 00:04:26,910
+Reporting Services ha anche un log che
+divide ogni lancio in recupero dei dati,
+
+76
+00:04:26,950 --> 00:04:29,010
+elaborazione e rendering.
+
+77
+00:04:29,050 --> 00:04:32,010
+Dà il tempo totale di ogni fase.
+
+78
+00:04:32,050 --> 00:04:36,550
+Quindi usatelo per scegliere quali
+report guardare più da vicino.
+
+79
+00:04:37,020 --> 00:04:39,590
+Le riparazioni possibili sono tre.
+
+80
+00:04:39,630 --> 00:04:42,470
+La prima è combinare tutto in SQL.
+
+81
+00:04:42,650 --> 00:04:45,950
+Una sola query porta gli
+interventi e tutte le loro righe,
+
+82
+00:04:45,990 --> 00:04:49,550
+ordinati per intervento,
+e il report li raggruppa.
+
+83
+00:04:49,590 --> 00:04:54,150
+Per la maggior parte dei fascicoli
+stampati, è la scelta migliore.
+
+84
+00:04:54,190 --> 00:04:57,240
+La seconda è abbinare i dati nel report.
+
+85
+00:04:57,660 --> 00:05:02,800
+BIRT può unire due data set, e Reporting
+Services ha le funzioni di ricerca.
+
+86
+00:05:03,000 --> 00:05:06,280
+Serve quando i dati
+arrivano da due database.
+
+87
+00:05:06,320 --> 00:05:09,840
+Ma entrambi gli strumenti prima
+leggono gli insiemi completi,
+
+88
+00:05:09,880 --> 00:05:12,800
+e poi li abbinano nel motore di report.
+
+89
+00:05:12,840 --> 00:05:17,440
+Va bene per un elenco di nomi, è
+pesante per un milione di righe.
+
+90
+00:05:17,480 --> 00:05:20,000
+La terza è un link al dettaglio.
+
+91
+00:05:20,380 --> 00:05:24,040
+Pochi leggono quattrocento
+interventi su uno schermo.
+
+92
+00:05:24,260 --> 00:05:29,020
+Quindi mostrate l'elenco, e aprite
+il dettaglio quando qualcuno fa clic.
+
+93
+00:05:29,060 --> 00:05:31,840
+Su uno schermo funziona bene.
+
+94
+00:05:31,880 --> 00:05:35,360
+Sulla carta, il clic è meno efficace.
+
+95
+00:05:35,450 --> 00:05:38,790
+Qualunque scegliate,
+l'obiettivo è lo stesso.
+
+96
+00:05:38,830 --> 00:05:43,670
+Il numero di query deve restare piccolo
+quando il numero di interventi cresce.
+
+97
+00:05:43,710 --> 00:05:47,570
+Con tre query abbinate nel
+report, ne mandate tre.
+
+98
+00:05:47,610 --> 00:05:51,370
+Con una query combinata, ne mandate una.
+
+99
+00:05:51,650 --> 00:05:56,430
+Dieci interventi o quattrocento, per
+quel conteggio non cambia niente.
+
+100
+00:05:56,930 --> 00:05:58,910
+E ora la parte pericolosa.
+
+101
+00:05:59,390 --> 00:06:02,610
+Di solito la prima idea è
+unire tutto in un colpo:
+
+102
+00:06:02,650 --> 00:06:05,510
+interventi, manodopera e materiali.
+
+103
+00:06:05,550 --> 00:06:10,110
+Prendete un intervento con due righe
+di manodopera e tre righe di materiale.
+
+104
+00:06:10,730 --> 00:06:13,910
+Unitele entrambe, e ottenete sei righe.
+
+105
+00:06:13,950 --> 00:06:18,700
+Ogni ora di manodopera è contata
+tre volte, e ogni materiale due.
+
+106
+00:06:18,740 --> 00:06:22,320
+L'abbiamo provato su quattrocento
+interventi inventati.
+
+107
+00:06:22,560 --> 00:06:27,380
+I totali veri erano seicento ore,
+e seimila di costo dei materiali.
+
+108
+00:06:27,430 --> 00:06:30,240
+La join unica ha dato
+millequarantotto ore e mezza,
+
+109
+00:06:30,280 --> 00:06:32,360
+e un costo di ottomila.
+
+110
+00:06:32,400 --> 00:06:37,700
+Era una sola query, era veloce, e il
+report sembrava del tutto normale.
+
+111
+00:06:38,230 --> 00:06:41,700
+Il progetto migliore mette
+le righe una sotto l'altra.
+
+112
+00:06:41,740 --> 00:06:46,260
+Prima una riga per l'intervento
+stesso, poi le sue righe di manodopera,
+
+113
+00:06:46,300 --> 00:06:48,020
+poi i suoi materiali.
+
+114
+00:06:48,160 --> 00:06:52,230
+In SQL, il comando che le
+impila si chiama UNION ALL.
+
+115
+00:06:52,270 --> 00:06:56,730
+Ore e costo stanno in colonne separate,
+quindi ogni riga viene sommata una volta
+
+116
+00:06:56,770 --> 00:06:57,750
+sola.
+
+117
+00:06:57,790 --> 00:07:02,490
+Nella nostra prova, i totali sono
+tornati a seicento e seimila.
+
+118
+00:07:02,530 --> 00:07:05,640
+La stessa verità, con una query.
+
+119
+00:07:05,680 --> 00:07:08,670
+Perché ci serve una riga
+a parte per l'intervento?
+
+120
+00:07:08,710 --> 00:07:10,970
+Non ha ore e non ha costi.
+
+121
+00:07:11,010 --> 00:07:14,460
+Perché alcuni interventi non
+hanno proprio nessuna riga.
+
+122
+00:07:14,500 --> 00:07:19,220
+Nella nostra prova, centotrentatré dei
+quattrocento interventi non avevano
+
+123
+00:07:19,260 --> 00:07:20,140
+manodopera.
+
+124
+00:07:20,180 --> 00:07:23,490
+Una semplice inner join li avrebbe persi.
+
+125
+00:07:23,530 --> 00:07:26,350
+Quindi la riga dell'intervento
+li tiene nel fascicolo,
+
+126
+00:07:26,390 --> 00:07:29,050
+e il report quella riga la nasconde.
+
+127
+00:07:29,090 --> 00:07:31,790
+Se vi servono solo i
+totali di ogni intervento,
+
+128
+00:07:31,830 --> 00:07:33,730
+è ancora più semplice.
+
+129
+00:07:34,130 --> 00:07:38,430
+Sommate la manodopera in una
+sottoquery e i materiali in un'altra.
+
+130
+00:07:38,470 --> 00:07:43,010
+Poi unite i due risultati agli
+interventi con una left join.
+
+131
+00:07:43,090 --> 00:07:46,110
+Ogni lato ha al massimo
+una riga per intervento,
+
+132
+00:07:46,150 --> 00:07:48,370
+quindi non si moltiplica niente.
+
+133
+00:07:48,410 --> 00:07:52,220
+Abbiamo eseguito queste soluzioni
+su un solo piccolo database,
+
+134
+00:07:52,260 --> 00:07:53,360
+SQLite.
+
+135
+00:07:53,520 --> 00:07:57,480
+Non le abbiamo eseguite su
+DB2, ORACLE o SQL SERVER,
+
+136
+00:07:57,520 --> 00:08:00,650
+e alcune potrebbero
+richiedere piccole modifiche.
+
+137
+00:08:00,690 --> 00:08:03,700
+Ancora una cosa, per IBM Maximo.
+
+138
+00:08:03,980 --> 00:08:08,240
+Se i vostri ordini di lavoro sono
+unici solo all'interno di un sito,
+
+139
+00:08:08,280 --> 00:08:12,540
+unite e raggruppate sia per sito sia
+per numero dell'ordine di lavoro.
+
+140
+00:08:12,980 --> 00:08:17,060
+Un report più veloce che mostra un
+altro numero non è un miglioramento.
+
+141
+00:08:17,320 --> 00:08:20,600
+Quindi confrontate, prima di sostituire.
+
+142
+00:08:20,780 --> 00:08:23,860
+Lanciate il vecchio e il nuovo
+report sugli stessi dati,
+
+143
+00:08:23,900 --> 00:08:25,840
+con gli stessi parametri.
+
+144
+00:08:26,140 --> 00:08:30,460
+Confrontate il numero di interventi,
+e le righe di ogni intervento.
+
+145
+00:08:30,920 --> 00:08:35,320
+Poi confrontate i totali, perché
+una join sbagliata li moltiplica.
+
+146
+00:08:35,660 --> 00:08:38,960
+E cercate un intervento
+senza nessuna riga.
+
+147
+00:08:39,000 --> 00:08:41,230
+Deve esserci ancora.
+
+148
+00:08:41,270 --> 00:08:43,490
+Cambiano anche altre tre cose.
+
+149
+00:08:43,530 --> 00:08:48,330
+La tabella interna aveva un suo ordinamento,
+quindi mettetelo nella query e nel
+
+150
+00:08:48,370 --> 00:08:49,310
+gruppo.
+
+151
+00:08:49,350 --> 00:08:52,890
+Un intervento lungo ora può
+spezzarsi su due pagine,
+
+152
+00:08:52,930 --> 00:08:56,250
+quindi ripetete la sua
+intestazione nella pagina dopo.
+
+153
+00:08:56,290 --> 00:08:59,090
+E spostate i filtri nella query.
+
+154
+00:08:59,130 --> 00:09:03,910
+In un report impaginato, un filtro
+nel report prima legge tutte le righe,
+
+155
+00:09:03,950 --> 00:09:06,150
+e poi le butta via.
+
+156
+00:09:06,430 --> 00:09:10,170
+Domani, prendete il fascicolo
+più lento che avete.
+
+157
+00:09:10,410 --> 00:09:13,490
+Lanciatelo per dieci
+interventi, poi per cento,
+
+158
+00:09:13,530 --> 00:09:15,950
+e scrivete tutti e due i tempi.
+
+159
+00:09:15,990 --> 00:09:20,310
+Se il secondo è molto più
+lungo, chiedete quel conteggio.
+
+160
+00:09:20,390 --> 00:09:22,690
+Poi cercate i suoi parenti.
+
+161
+00:09:22,730 --> 00:09:27,070
+Un progetto BIRT e un file
+RDL sono entrambi testo XML,
+
+162
+00:09:27,110 --> 00:09:31,070
+quindi una semplice ricerca può mostrare
+quali progetti hanno una tabella dentro
+
+163
+00:09:31,110 --> 00:09:33,530
+una tabella, o un sottoreport.
+
+164
+00:09:34,010 --> 00:09:39,150
+Cominciate dai report che girano più
+spesso, e da quelli che girano a fine mese.
+
+165
+00:09:39,190 --> 00:09:42,580
+E aggiungete una regola
+alla revisione dei report.
+
+166
+00:09:42,680 --> 00:09:45,940
+Ogni report si prova con un
+numero realistico di righe,
+
+167
+00:09:45,980 --> 00:09:47,570
+non con dieci.
+
+168
+00:09:47,840 --> 00:09:51,800
+La prossima volta che qualcuno va a
+prendersi un caffè mentre gira un report,
+
+169
+00:09:51,840 --> 00:09:54,580
+chiedetegli quanti interventi contiene.
+
+170
+00:09:54,660 --> 00:09:57,560
+Forse saprete già quante sono le query.
+
+171
+00:09:57,600 --> 00:10:01,570
+La query impilata e le domande per la
+revisione sono nell'articolo sul sito
+
+172
+00:10:01,610 --> 00:10:02,710
+SCAITECHS.
+
+173
+00:10:02,770 --> 00:10:04,990
+Grazie per averci seguito.
+
+174
+00:10:05,050 --> 00:10:09,070
+I team, gli interventi e
+i tempi erano inventati.
+
+175
+00:10:09,290 --> 00:10:12,870
+Provate il comportamento e i
+totali nella vostra versione,
+
+176
+00:10:12,910 --> 00:10:15,510
+prima di sostituire un report.
