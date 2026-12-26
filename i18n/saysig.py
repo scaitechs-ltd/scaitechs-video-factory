@@ -1,7 +1,7 @@
 """Which films contain terms whose Italian pronunciation Flavio corrected on 26 Dec 2026, and the fingerprint a recording must have. Author: Flavio Negri."""
 import re,hashlib
 SAY='say2'
-BAD={'Mark':r'DB2|APIs?|AWS|Azure|assets?|cutover|files?|Maximo Application Suite|MRI Evolution|MRI','*':r'DB2|APIs?|AWS|Azure|dashboards?|cutover|MRI Evolution|MRI|Demo Estates|row ?stamp'}
+BAD={'Mark':r'SSIS|nvarchar|DB2|APIs?|AWS|Azure|assets?|cutover|files?|Maximo Application Suite|MRI Evolution|MRI','*':r'SSIS|nvarchar|DB2|APIs?|AWS|Azure|dashboards?|cutover|MRI Evolution|MRI|Demo Estates|row ?stamp'}
 def bad(presenter): return re.compile(r'(?<!\w)(?:'+BAD.get(presenter,BAD['*'])+r')(?!\w)',re.I)
 def sig(D,lang='it'):
     t='|'.join(u['t'][lang] for u in D['units'])
