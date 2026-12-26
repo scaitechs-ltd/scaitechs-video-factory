@@ -1,0 +1,830 @@
+1
+00:00:01,100 --> 00:00:04,080
+Un report mensile gira
+per quaranta minuti.
+
+2
+00:00:04,120 --> 00:00:07,920
+Il team aggiunge due indici
+per renderlo più veloce.
+
+3
+00:00:07,960 --> 00:00:12,560
+Il report gira ancora per quaranta
+minuti, e adesso è più lento anche il
+
+4
+00:00:12,600 --> 00:00:14,290
+caricamento notturno.
+
+5
+00:00:14,330 --> 00:00:17,690
+Sono Mei, una presentatrice
+creata con l'IA.
+
+6
+00:00:17,730 --> 00:00:19,500
+Il team è inventato.
+
+7
+00:00:19,880 --> 00:00:22,060
+Il problema è comunissimo.
+
+8
+00:00:22,380 --> 00:00:26,800
+Qualcuno dice "aggiungete un indice"
+prima che qualcuno abbia guardato che cosa
+
+9
+00:00:26,840 --> 00:00:29,040
+sta facendo davvero il database.
+
+10
+00:00:29,080 --> 00:00:32,650
+Vedrete come ottenere un piano di
+accesso senza eseguire la query,
+
+11
+00:00:32,690 --> 00:00:35,710
+come leggerlo, e quali cinque
+cose guardare per prime.
+
+12
+00:00:35,750 --> 00:00:42,610
+Si parla di DB2 per Linux, UNIX e
+Windows, e non serve essere un DBA.
+
+13
+00:00:42,650 --> 00:00:46,940
+Queste sono informazioni generali,
+con le fonti nell'articolo.
+
+14
+00:00:47,690 --> 00:00:50,720
+In SQL, voi dite che cosa volete.
+
+15
+00:00:51,060 --> 00:00:53,560
+DB2 decide come ottenerlo.
+
+16
+00:00:53,860 --> 00:00:56,800
+La parte che decide si
+chiama ottimizzatore.
+
+17
+00:00:57,380 --> 00:01:00,620
+Confronta molti percorsi,
+dà a ognuno un costo,
+
+18
+00:01:00,660 --> 00:01:02,640
+e tiene il più economico.
+
+19
+00:01:02,760 --> 00:01:05,740
+Quel percorso è il piano di accesso.
+
+20
+00:01:05,780 --> 00:01:09,700
+Ma l'ottimizzatore non vede mai
+la risposta prima di partire.
+
+21
+00:01:09,960 --> 00:01:13,860
+Lavora con stime di quante
+righe restituirà ogni passo.
+
+22
+00:01:13,900 --> 00:01:18,760
+Quando una stima è lontana dalla verità,
+una scelta sensata diventa una scelta
+
+23
+00:01:18,800 --> 00:01:19,700
+lenta.
+
+24
+00:01:19,740 --> 00:01:23,180
+Quindi leggere un piano è
+soprattutto una domanda.
+
+25
+00:01:23,480 --> 00:01:26,320
+Dove la stima si stacca dalla realtà?
+
+26
+00:01:26,840 --> 00:01:31,230
+DB2 può preparare la vostra query
+e salvare il piano senza eseguirla.
+
+27
+00:01:31,430 --> 00:01:35,810
+Quindi non ci sono rischi, nemmeno
+per un report che dura un'ora.
+
+28
+00:01:35,850 --> 00:01:40,970
+Il comando si chiama explain plan, e un
+secondo strumento scrive il risultato in
+
+29
+00:01:41,010 --> 00:01:42,730
+un file di testo.
+
+30
+00:01:42,790 --> 00:01:46,760
+Molti strumenti SQL possono
+disegnarlo come immagine.
+
+31
+00:01:46,800 --> 00:01:48,970
+Prima vi servono due cose.
+
+32
+00:01:49,010 --> 00:01:53,710
+Un DBA crea le tabelle di explain,
+una volta per ogni database.
+
+33
+00:01:53,750 --> 00:01:57,450
+E il vostro account ha bisogno
+del diritto di inserirvi dati,
+
+34
+00:01:57,490 --> 00:02:00,240
+più i diritti che servono
+alla query stessa.
+
+35
+00:02:00,280 --> 00:02:03,850
+Posso provarlo con una
+query simile, più corta?
+
+36
+00:02:03,890 --> 00:02:05,650
+Per favore, no.
+
+37
+00:02:05,690 --> 00:02:08,810
+Fate l'explain dell'istruzione
+esatta che è lenta,
+
+38
+00:02:08,850 --> 00:02:11,720
+perché una simile può
+avere un piano diverso.
+
+39
+00:02:11,760 --> 00:02:14,040
+E c'è una differenza nascosta.
+
+40
+00:02:14,160 --> 00:02:18,800
+Le applicazioni spesso mandano un punto
+interrogativo al posto di un valore,
+
+41
+00:02:18,840 --> 00:02:22,300
+quindi DB2 pianifica senza
+conoscere quel valore.
+
+42
+00:02:22,340 --> 00:02:27,880
+Se invece scrivete il vero codice del
+sito, potreste ottenere un altro piano.
+
+43
+00:02:28,160 --> 00:02:31,920
+Fate l'explain di tutte e due
+le versioni, e confrontatele.
+
+44
+00:02:32,320 --> 00:02:35,580
+Poi tenete il file insieme al ticket.
+
+45
+00:02:36,030 --> 00:02:38,520
+Un piano assomiglia a un albero.
+
+46
+00:02:38,640 --> 00:02:43,760
+I dati partono dal basso, e salgono
+fino a un passo che si chiama return.
+
+47
+00:02:44,000 --> 00:02:47,040
+Quello siete voi, che aspettate in cima.
+
+48
+00:02:47,080 --> 00:02:49,810
+Ogni passo mostra le righe stimate.
+
+49
+00:02:49,990 --> 00:02:54,070
+Mostra anche un costo, in
+un'unità che si chiama timeron.
+
+50
+00:02:54,190 --> 00:02:57,630
+Suona come un tempo, ma non sono secondi.
+
+51
+00:02:58,050 --> 00:03:01,610
+Usatelo per confrontare due
+piani della stessa query.
+
+52
+00:03:01,650 --> 00:03:05,290
+Non usatelo per promettere
+a qualcuno una durata.
+
+53
+00:03:05,330 --> 00:03:08,320
+Presto riconoscerete i passi più comuni.
+
+54
+00:03:08,480 --> 00:03:11,640
+Una scansione indice legge un indice.
+
+55
+00:03:11,780 --> 00:03:14,560
+Un fetch prende le righe dalla tabella.
+
+56
+00:03:14,600 --> 00:03:17,840
+Una scansione tabella la legge tutta.
+
+57
+00:03:17,880 --> 00:03:21,900
+Quest'ultima ha una cattiva
+fama, e non sempre se la merita.
+
+58
+00:03:21,940 --> 00:03:26,680
+Se la tabella è piccola, o se al
+report servono gran parte delle righe,
+
+59
+00:03:26,720 --> 00:03:29,910
+leggere tutto una volta
+è il percorso più veloce.
+
+60
+00:03:29,950 --> 00:03:32,950
+Un nested loop join prende
+ogni riga dal lato sinistro,
+
+61
+00:03:32,990 --> 00:03:35,650
+e per ognuna ripete il lato destro.
+
+62
+00:03:35,690 --> 00:03:39,570
+Un hash join costruisce in
+memoria, da uno dei due lati,
+
+63
+00:03:39,610 --> 00:03:41,470
+una tabella di ricerca.
+
+64
+00:03:41,510 --> 00:03:45,090
+E un ordinamento mette in ordine le righe.
+
+65
+00:03:45,420 --> 00:03:47,980
+E ora le cinque cose da guardare.
+
+66
+00:03:48,120 --> 00:03:51,670
+La prima spiega di più,
+quindi partite da lì.
+
+67
+00:03:51,710 --> 00:03:54,370
+Prendete il passo più basso
+che ha una condizione,
+
+68
+00:03:54,410 --> 00:03:57,090
+e contate voi stessi le righe reali.
+
+69
+00:03:57,130 --> 00:04:00,630
+La nostra tabella inventata
+ha duecentomila lavori.
+
+70
+00:04:00,670 --> 00:04:04,530
+Il report vuole i lavori di
+un sito che sono sospesi.
+
+71
+00:04:04,630 --> 00:04:08,470
+Quel sito ha duemila lavori,
+cioè l'uno per cento.
+
+72
+00:04:08,510 --> 00:04:11,710
+E nella tabella i lavori
+sospesi sono duemila,
+
+73
+00:04:11,750 --> 00:04:13,750
+di nuovo l'uno per cento.
+
+74
+00:04:13,790 --> 00:04:17,380
+Se questi due fatti non avessero
+niente a che fare l'uno con l'altro,
+
+75
+00:04:17,420 --> 00:04:20,860
+vi aspettereste l'uno per
+cento dell'uno per cento.
+
+76
+00:04:20,900 --> 00:04:22,840
+Sono venti righe.
+
+77
+00:04:23,080 --> 00:04:26,760
+Senza altre informazioni,
+è una stima ragionevole.
+
+78
+00:04:27,510 --> 00:04:29,940
+Il conteggio reale è millenovecento.
+
+79
+00:04:30,240 --> 00:04:33,640
+Un sito aveva sospeso
+quasi tutti i suoi lavori.
+
+80
+00:04:33,860 --> 00:04:38,580
+Quindi le due condizioni vanno
+insieme, e DB2 non lo sapeva.
+
+81
+00:04:38,740 --> 00:04:42,170
+La stima era novantacinque
+volte troppo bassa.
+
+82
+00:04:42,210 --> 00:04:44,670
+Non tutte le differenze contano.
+
+83
+00:04:44,730 --> 00:04:49,370
+Due o tre volte in più o in meno
+è normale, e spesso innocuo.
+
+84
+00:04:49,650 --> 00:04:52,020
+Cercate da dieci volte in su.
+
+85
+00:04:52,060 --> 00:04:56,510
+Per un caso difficile, DB2 può anche
+registrare le righe reali di ogni passo
+
+86
+00:04:56,550 --> 00:04:57,970
+mentre la query gira.
+
+87
+00:04:58,010 --> 00:05:02,390
+L'articolo rimanda alla
+pagina IBM che ne parla.
+
+88
+00:05:02,830 --> 00:05:07,680
+Ricordate il nested loop, che ripete il
+lato destro per ogni riga a sinistra.
+
+89
+00:05:07,720 --> 00:05:10,540
+Con venti righe, è ottimo.
+
+90
+00:05:10,580 --> 00:05:14,160
+Con millenovecento, è un'altra storia.
+
+91
+00:05:14,220 --> 00:05:18,270
+Con centonovantamila, può
+metterci tutta la mattina.
+
+92
+00:05:18,310 --> 00:05:21,510
+Quindi controllate prima
+il numero a sinistra.
+
+93
+00:05:21,590 --> 00:05:24,930
+Vi dice se quel join era una buona idea.
+
+94
+00:05:25,330 --> 00:05:30,330
+Più in basso nel file, vedrete come viene
+usata ognuna delle vostre condizioni.
+
+95
+00:05:30,580 --> 00:05:34,150
+L'uso migliore è come
+start key o stop key.
+
+96
+00:05:34,290 --> 00:05:38,000
+DB2 salta direttamente alla
+parte giusta dell'indice.
+
+97
+00:05:38,080 --> 00:05:40,580
+La parola successiva è sargable.
+
+98
+00:05:40,660 --> 00:05:44,940
+Vuol dire che DB2 verifica
+la condizione mentre legge.
+
+99
+00:05:44,980 --> 00:05:49,440
+Così elimina presto delle righe,
+ma la scansione non si accorcia.
+
+100
+00:05:49,480 --> 00:05:53,420
+E una condizione residua viene
+verificata ancora più tardi,
+
+101
+00:05:53,460 --> 00:05:55,220
+a un prezzo più alto.
+
+102
+00:05:55,260 --> 00:05:59,640
+Una funzione intorno a una colonna
+spesso impedisce l'uso migliore.
+
+103
+00:05:59,960 --> 00:06:03,300
+Mettiamo che chiediate l'anno
+della data di segnalazione.
+
+104
+00:06:03,620 --> 00:06:07,700
+La funzione nasconde la
+colonna a un indice normale.
+
+105
+00:06:07,880 --> 00:06:11,900
+Chiedete le date dal primo gennaio
+fino al primo gennaio successivo,
+
+106
+00:06:11,940 --> 00:06:14,920
+escluso, e l'indice si può usare.
+
+107
+00:06:15,360 --> 00:06:20,510
+Abbiamo verificato questa coppia in
+SQLite, con duecentomila righe inventate.
+
+108
+00:06:20,870 --> 00:06:24,950
+Le due versioni hanno restituito
+esattamente le stesse righe.
+
+109
+00:06:24,990 --> 00:06:30,230
+La prima ha letto tutta la tabella,
+e la seconda ha usato l'indice.
+
+110
+00:06:30,270 --> 00:06:35,330
+DB2 sceglie per conto suo, e può
+comunque preferire la scansione tabella.
+
+111
+00:06:35,370 --> 00:06:39,270
+Ma la seconda forma gli dà
+la possibilità di scegliere.
+
+112
+00:06:39,310 --> 00:06:42,370
+La quarta cosa da guardare
+sono gli ordinamenti.
+
+113
+00:06:42,750 --> 00:06:45,750
+Qualche migliaio di righe non è niente.
+
+114
+00:06:45,950 --> 00:06:48,870
+Milioni di righe larghe
+possono non stare in memoria,
+
+115
+00:06:48,910 --> 00:06:51,710
+e allora l'ordinamento va su disco.
+
+116
+00:06:51,750 --> 00:06:56,310
+Spesso la cura è selezionare meno
+colonne, o togliere un ordinamento che non
+
+117
+00:06:56,350 --> 00:06:57,760
+serve a nessuno.
+
+118
+00:06:57,800 --> 00:07:03,110
+La quinta cosa è subito sotto l'albero,
+dove DB2 può scrivere delle note.
+
+119
+00:07:03,150 --> 00:07:06,790
+Una di queste dice che una
+tabella non ha statistiche.
+
+120
+00:07:06,910 --> 00:07:10,130
+Se la vedete, smettete di leggere.
+
+121
+00:07:10,470 --> 00:07:14,610
+Aggiornate prima le statistiche, perché
+il resto del piano è costruito su
+
+122
+00:07:14,650 --> 00:07:15,750
+supposizioni.
+
+123
+00:07:16,640 --> 00:07:20,000
+Allora, che cosa si fa
+con una stima sbagliata?
+
+124
+00:07:20,060 --> 00:07:22,770
+Se le statistiche sono
+vecchie, aggiornatele,
+
+125
+00:07:22,810 --> 00:07:26,490
+rifate il bind dei package,
+e fate di nuovo l'explain.
+
+126
+00:07:26,530 --> 00:07:31,170
+Se una funzione nasconde una
+colonna, riscrivete la condizione.
+
+127
+00:07:31,510 --> 00:07:34,170
+Solo dopo pensate a un indice.
+
+128
+00:07:34,210 --> 00:07:39,520
+Se due colonne vanno insieme, DB2 può
+raccogliere statistiche sulla coppia.
+
+129
+00:07:39,580 --> 00:07:42,520
+Aiuta quando sono collegate
+in tutta la tabella.
+
+130
+00:07:42,560 --> 00:07:47,860
+Nel nostro esempio è insolito un solo
+sito, quindi il miglioramento può essere
+
+131
+00:07:47,900 --> 00:07:49,000
+piccolo.
+
+132
+00:07:49,440 --> 00:07:52,840
+Misuratelo, e tenete
+solo quello che funziona.
+
+133
+00:07:52,900 --> 00:07:56,180
+DB2 ha uno strumento
+che propone gli indici.
+
+134
+00:07:56,220 --> 00:07:59,620
+Perché non accettare la
+sua risposta e basta?
+
+135
+00:07:59,660 --> 00:08:01,510
+Perché è una proposta.
+
+136
+00:08:01,550 --> 00:08:06,670
+Un indice costa spazio, e ogni
+inserimento deve tenerlo aggiornato.
+
+137
+00:08:06,940 --> 00:08:10,990
+E se l'applicazione è di un fornitore,
+chiedete se un indice in più è
+
+138
+00:08:11,030 --> 00:08:12,130
+consentito.
+
+139
+00:08:12,890 --> 00:08:17,010
+Torniamo al nostro team inventato,
+e ai suoi due nuovi indici.
+
+140
+00:08:17,050 --> 00:08:19,890
+Il loro piano stimava
+venti righe al primo passo,
+
+141
+00:08:19,930 --> 00:08:22,320
+e ne ha trovate millenovecento.
+
+142
+00:08:22,550 --> 00:08:25,750
+L'errore cresceva a ogni join più in alto.
+
+143
+00:08:25,790 --> 00:08:28,790
+I nuovi indici non
+correggevano quella stima,
+
+144
+00:08:28,830 --> 00:08:30,650
+quindi non hanno aiutato.
+
+145
+00:08:30,690 --> 00:08:33,530
+Così il team li ha tolti tutti e due.
+
+146
+00:08:33,570 --> 00:08:36,890
+Ha salvato il primo passo
+in una tabella temporanea,
+
+147
+00:08:36,930 --> 00:08:40,450
+con statistiche proprie,
+e ha fatto i join da lì.
+
+148
+00:08:40,490 --> 00:08:44,710
+E ha conservato insieme al ticket
+tutti e due i file del piano,
+
+149
+00:08:44,750 --> 00:08:47,170
+quello di prima e quello di dopo.
+
+150
+00:08:47,540 --> 00:08:50,780
+Non partite dalla query
+di cui tutti si lamentano.
+
+151
+00:08:51,080 --> 00:08:55,360
+Partite da quella che, in
+totale, porta via più tempo.
+
+152
+00:08:55,820 --> 00:08:59,120
+DB2 ricorda le istruzioni
+recenti nella sua package cache,
+
+153
+00:08:59,160 --> 00:09:02,340
+e l'articolo ha una query
+che elenca le prime dieci.
+
+154
+00:09:02,380 --> 00:09:05,580
+Confrontate le righe lette
+con le righe restituite.
+
+155
+00:09:05,620 --> 00:09:10,520
+Un'istruzione che legge cinque milioni
+di righe per restituirne dodici merita un
+
+156
+00:09:10,560 --> 00:09:11,480
+piano.
+
+157
+00:09:11,520 --> 00:09:16,870
+Un totale è l'eccezione, perché legge
+sempre molte righe per restituirne una.
+
+158
+00:09:16,910 --> 00:09:18,900
+Attenzione a quell'elenco.
+
+159
+00:09:18,940 --> 00:09:22,520
+Il testo di un'istruzione
+può contenere valori reali,
+
+160
+00:09:22,560 --> 00:09:24,120
+come dei nomi.
+
+161
+00:09:24,160 --> 00:09:27,240
+Trattate il risultato come riservato.
+
+162
+00:09:27,960 --> 00:09:31,250
+Per domani, scegliete un'istruzione lenta.
+
+163
+00:09:31,510 --> 00:09:33,690
+Ottenete il suo piano.
+
+164
+00:09:33,730 --> 00:09:36,530
+Trovate il passo più
+basso con una condizione,
+
+165
+00:09:36,570 --> 00:09:38,790
+e contate le righe reali.
+
+166
+00:09:38,830 --> 00:09:42,710
+Poi dividete il numero più
+grande per il più piccolo.
+
+167
+00:09:42,750 --> 00:09:46,440
+Se il risultato è due o
+tre, guardate altrove.
+
+168
+00:09:46,520 --> 00:09:51,340
+Se è dieci o più, probabilmente avete
+trovato il punto in cui il piano si stacca
+
+169
+00:09:51,380 --> 00:09:52,680
+dalla realtà.
+
+170
+00:09:53,170 --> 00:09:56,510
+Un indice è una buona
+risposta ad alcune domande.
+
+171
+00:09:57,070 --> 00:10:01,320
+Assicuratevi solo che qualcuno,
+prima, abbia fatto la domanda.
+
+172
+00:10:01,360 --> 00:10:05,760
+I comandi, le parole di un piano e la
+checklist sono nell'articolo sul sito di
+
+173
+00:10:05,800 --> 00:10:06,900
+SCAITECHS.
+
+174
+00:10:07,220 --> 00:10:10,600
+Non abbiamo eseguito
+niente su un server DB2.
+
+175
+00:10:10,880 --> 00:10:15,880
+I comandi sono stati verificati nei
+documenti IBM per la versione undici punto
+
+176
+00:10:15,920 --> 00:10:16,770
+cinque.
+
+177
+00:10:16,810 --> 00:10:20,380
+Il team, il piano e i
+conteggi erano inventati.
+
+178
+00:10:20,790 --> 00:10:23,500
+La vostra versione può
+mostrare più dettagli,
+
+179
+00:10:23,540 --> 00:10:27,280
+quindi provate prima ogni
+passo sulla vostra versione.
