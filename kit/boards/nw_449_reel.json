@@ -1,0 +1,319 @@
+{
+ "title": "The rows that did not change",
+ "theme": "other",
+ "next": "Why a Small PostgreSQL Table Grows: Dead Rows, Vacuum and Statistics",
+ "scenes": [
+  {
+   "type": "versus",
+   "say": [
+    "p4s4"
+   ],
+   "bg": "deep",
+   "a": {
+    "label": "Rows that changed",
+    "value": "1,000",
+    "tone": "good",
+    "icon": "pencil",
+    "count": false
+   },
+   "b": {
+    "label": "Rows written",
+    "value": "200,000",
+    "tone": "bad"
+   },
+   "ask": "Every night",
+   "ask_at": "whether"
+  },
+  {
+   "type": "talk",
+   "say": [
+    "p4s5",
+    "p4s6"
+   ],
+   "bg": "light",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "1,000 of 200,000",
+     "l2": "had a new value",
+     "l2_at": "new"
+    },
+    {
+     "at": "simple",
+     "l1": "The update",
+     "l2": "wrote them all",
+     "l2_at": "all",
+     "tone": "bad"
+    }
+   ],
+   "people": [
+    {
+     "skin": "#c98d63",
+     "hair": "#2b1c16",
+     "style": "curly",
+     "top": "#E0A100"
+    },
+    {
+     "skin": "#f0c7a4",
+     "hair": "#7a4a2a",
+     "style": "bob",
+     "top": "#6A48C9",
+     "glasses": true
+    }
+   ],
+   "says": [
+    {
+     "who": 0,
+     "text": "Only 1,000 rows changed",
+     "at": 0.3
+    },
+    {
+     "who": 1,
+     "text": "But you wrote all 200,000",
+     "at": "simple",
+     "tone": "bad"
+    }
+   ],
+   "moods": [
+    {
+     "who": 0,
+     "mood": "sad",
+     "at": "all"
+    }
+   ],
+   "props": [
+    {
+     "text": "Invented rows",
+     "icon": "lightbulb",
+     "at": 0.5,
+     "tone": "main"
+    }
+   ]
+  },
+  {
+   "type": "diagram",
+   "say": [
+    "p2s3",
+    "p2s4",
+    "p2s11"
+   ],
+   "bg": "navy",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "A change does not",
+     "l2": "overwrite the row",
+     "l2_at": "overwrite",
+     "tone": "warn"
+    },
+    {
+     "at": "it",
+     "l1": "It writes",
+     "l2": "a new version",
+     "l2_at": "version"
+    },
+    {
+     "at": "when#2",
+     "l1": "The old one becomes",
+     "l2": "a dead row",
+     "l2_at": "dead",
+     "tone": "bad"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "u",
+     "label": "An update",
+     "icon": "pencil",
+     "x": 1,
+     "y": 0.1,
+     "at": 0.3,
+     "w": 440
+    },
+    {
+     "id": "o",
+     "label": "Old version",
+     "icon": "clock",
+     "x": 0.3,
+     "y": 1.35,
+     "at": "row",
+     "w": 380
+    },
+    {
+     "id": "n",
+     "label": "New version",
+     "icon": "plus",
+     "x": 1.7,
+     "y": 1.35,
+     "at": "new",
+     "w": 380,
+     "tone": "good"
+    }
+   ],
+   "links": [
+    {
+     "a": "u",
+     "b": "o"
+    },
+    {
+     "a": "u",
+     "b": "n"
+    }
+   ],
+   "events": [
+    {
+     "node": "o",
+     "state": "wait",
+     "at": "expired"
+    },
+    {
+     "node": "o",
+     "state": "dead",
+     "at": "dead"
+    }
+   ],
+   "pills": [
+    {
+     "text": "Dead, but it takes space",
+     "icon": "hard-drive",
+     "at": "dead",
+     "tone": "bad"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "say": [
+    "p4s7",
+    "p4s8"
+   ],
+   "bg": "purple",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "The fix:",
+     "l2": "one condition",
+     "l2_at": "condition",
+     "tone": "good"
+    },
+    {
+     "at": "only",
+     "l1": "Write only",
+     "l2": "what is different",
+     "l2_at": "different",
+     "tone": "good"
+    }
+   ],
+   "title": "Nightly load",
+   "lines": [
+    "UPDATE mart.job j",
+    "SET    hours = s.hours",
+    "FROM   staging.job s",
+    "WHERE  s.job_no = j.job_no",
+    "AND    j.hours",
+    "  IS DISTINCT FROM s.hours;"
+   ],
+   "at": 0.1,
+   "cps": 60,
+   "hi": [
+    {
+     "text": "IS DISTINCT FROM",
+     "tone": "good"
+    }
+   ],
+   "verdicts": [
+    {
+     "text": "Now: 1,000 rows written",
+     "icon": "circle-check",
+     "at": "wrote",
+     "tone": "good"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "say": [
+    "p4s10"
+   ],
+   "bg": "teal",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "199,000 fewer",
+     "l2": "dead rows",
+     "l2_at": "dead",
+     "tone": "good"
+    }
+   ],
+   "cols": [
+    {
+     "label": "All rows",
+     "value": 200000,
+     "text": "200,000",
+     "tone": "bad",
+     "at": 0.3
+    },
+    {
+     "label": "Changed only",
+     "value": 1000,
+     "text": "1,000",
+     "tone": "warn",
+     "at": "fewer"
+    }
+   ]
+  },
+  {
+   "type": "big",
+   "say": [
+    "p4s2"
+   ],
+   "bg": "deep",
+   "media": "disk",
+   "lines": [
+    {
+     "text": "The cheapest dead row:",
+     "size": "m",
+     "at": 0.1
+    },
+    {
+     "text": "the one you",
+     "size": "m",
+     "at": "one"
+    },
+    {
+     "text": "never create.",
+     "size": "l",
+     "at": "never",
+     "tone": "good"
+    }
+   ]
+  },
+  {
+   "type": "validate",
+   "say": [
+    "p1s9"
+   ],
+   "rows": [
+    {
+     "text": "Tested on PostgreSQL 16",
+     "icon": "database",
+     "at": 0.2
+    },
+    {
+     "text": "Invented rows",
+     "icon": "lightbulb",
+     "at": "invented"
+    },
+    {
+     "text": "Your sizes will differ",
+     "icon": "scale",
+     "at": "rows"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "dur": 5
+  }
+ ]
+}

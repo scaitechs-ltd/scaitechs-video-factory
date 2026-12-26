@@ -1,0 +1,739 @@
+{
+ "title": "Four traps in access rights",
+ "theme": "other",
+ "next": "Who May Read What: Roles in a PostgreSQL Reporting Database",
+ "scenes": [
+  {
+   "type": "versus",
+   "say": [
+    "p3s22",
+    "p3s23",
+    "p3s24"
+   ],
+   "bg": "deep",
+   "a": {
+    "label": "Friday: Anna's new table",
+    "value": "Works",
+    "tone": "good",
+    "icon": "table",
+    "count": false
+   },
+   "b": {
+    "label": "Monday: the dashboard",
+    "value": "No access",
+    "tone": "bad",
+    "count": false
+   },
+   "ask": "What happened?",
+   "ask_at": "read"
+  },
+  {
+   "type": "steps",
+   "say": [
+    "p3s25",
+    "p3s16",
+    "p3s17",
+    "p3s18",
+    "p3s19",
+    "p3s20"
+   ],
+   "bg": "light",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Four traps in",
+     "l2": "access rights",
+     "l2_at": "postgresql",
+     "tone": "bad"
+    },
+    {
+     "at": "called",
+     "l1": "Trap 1:",
+     "l2": "default privileges",
+     "l2_at": "default",
+     "tone": "bad"
+    },
+    {
+     "at": "new",
+     "l1": "They cover",
+     "l2": "new tables only",
+     "l2_at": "only",
+     "tone": "warn"
+    },
+    {
+     "at": "exact",
+     "l1": "And only tables made",
+     "l2": "by the named role",
+     "l2_at": "named",
+     "tone": "warn"
+    }
+   ],
+   "part": 1,
+   "rows": [
+    {
+     "text": "Rights given in advance",
+     "icon": "key",
+     "at": "advance"
+    },
+    {
+     "text": "Default privileges",
+     "icon": "settings",
+     "at": "default"
+    },
+    {
+     "text": "Limit 1: new tables only",
+     "icon": "table",
+     "at": "new",
+     "tone": "warn"
+    },
+    {
+     "text": "Limit 2: one named role",
+     "icon": "user-cog",
+     "at": "exact",
+     "tone": "warn"
+    }
+   ],
+   "pills": [
+    {
+     "text": "Invented story",
+     "icon": "lightbulb",
+     "at": 0.4,
+     "tone": "main"
+    }
+   ]
+  },
+  {
+   "type": "talk",
+   "say": [
+    "p3s26",
+    "p3s27",
+    "p3s28"
+   ],
+   "bg": "navy",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Anna is a member of",
+     "l2": "the owner role",
+     "l2_at": "owner"
+    },
+    {
+     "at": "but",
+     "l1": "But she isn't",
+     "l2": "the owner role",
+     "l2_at": "role#2",
+     "tone": "bad"
+    },
+    {
+     "at": "under",
+     "l1": "Her table missed",
+     "l2": "the default rights",
+     "l2_at": "default",
+     "tone": "bad"
+    }
+   ],
+   "part": 1,
+   "people": [
+    {
+     "skin": "#f0c7a4",
+     "hair": "#7a4a2a",
+     "style": "bob",
+     "top": "#6A48C9",
+     "glasses": true
+    },
+    {
+     "skin": "#f0c7a4",
+     "hair": "#b8b4ae",
+     "style": "short",
+     "top": "#0F6CBD",
+     "arm": true
+    }
+   ],
+   "says": [
+    {
+     "who": 0,
+     "text": "I belong to the owner role",
+     "at": 0.3
+    },
+    {
+     "who": 1,
+     "text": "But the table is in your name",
+     "at": "created",
+     "tone": "warn"
+    }
+   ],
+   "moods": [
+    {
+     "who": 0,
+     "mood": "sad",
+     "at": "name"
+    }
+   ],
+   "props": [
+    {
+     "text": "Rights missing",
+     "icon": "lock",
+     "at": "apply",
+     "tone": "bad"
+    }
+   ],
+   "pills": []
+  },
+  {
+   "type": "code",
+   "say": [
+    "p3s32",
+    "p3s33"
+   ],
+   "bg": "light",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "The cure:",
+     "l2": "one line at the start",
+     "l2_at": "start",
+     "tone": "good"
+    },
+    {
+     "at": "switches",
+     "l1": "Switch to",
+     "l2": "the owner role first",
+     "l2_at": "owner",
+     "tone": "good"
+    }
+   ],
+   "part": 1,
+   "title": "Deployment script",
+   "lines": [
+    "SET ROLE rep_owner;",
+    "CREATE TABLE mart.job (",
+    "  job_no    int PRIMARY KEY,",
+    "  site      text,",
+    "  closed_on date",
+    ");",
+    "RESET ROLE;"
+   ],
+   "at": 0.4,
+   "cps": 40,
+   "hi": [
+    {
+     "text": "SET ROLE rep_owner;",
+     "tone": "good"
+    }
+   ],
+   "verdicts": [
+    {
+     "text": "Now the owner is right",
+     "icon": "circle-check",
+     "at": "role",
+     "tone": "good"
+    }
+   ]
+  },
+  {
+   "type": "counter",
+   "say": [
+    "p4s1",
+    "p4s2",
+    "p4s3",
+    "p4s4",
+    "p4s5"
+   ],
+   "bg": "teal",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Trap 2:",
+     "l2": "one heavy query",
+     "l2_at": "query",
+     "tone": "bad"
+    },
+    {
+     "at": "hour",
+     "l1": "It can keep",
+     "l2": "the server busy",
+     "l2_at": "give",
+     "tone": "bad"
+    },
+    {
+     "at": "one#2",
+     "l1": "Stop any query",
+     "l2": "after 60 seconds",
+     "l2_at": "sixty",
+     "tone": "good"
+    },
+    {
+     "at": "choose",
+     "l1": "Longer than your",
+     "l2": "longest good report",
+     "l2_at": "longest",
+     "tone": "warn"
+    }
+   ],
+   "part": 2,
+   "from": 0,
+   "to": 60,
+   "at": 0.8,
+   "at2": "sixty",
+   "suffix": " s",
+   "label": "limit for one query",
+   "tone": "good",
+   "pills": [
+    {
+     "text": "Busy for an hour",
+     "until": "one#2",
+     "icon": "hourglass",
+     "at": "hour",
+     "tone": "bad"
+    },
+    {
+     "text": "For the dashboard login",
+     "until": "choose",
+     "icon": "key",
+     "at": "one#2",
+     "tone": "main"
+    },
+    {
+     "text": "Fit your longest good report",
+     "icon": "file-text",
+     "at": "choose",
+     "tone": "warn"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "say": [
+    "p4s6",
+    "p4s9",
+    "p4s10",
+    "p4s14"
+   ],
+   "bg": "purple",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Trap 3: trusting",
+     "l2": "“read-only” alone",
+     "l2_at": "read-only",
+     "tone": "bad"
+    },
+    {
+     "at": "seat",
+     "l1": "Seat belts,",
+     "l2": "not locks",
+     "l2_at": "locks",
+     "tone": "warn"
+    },
+    {
+     "at": "rights",
+     "l1": "The rights",
+     "l2": "are the lock",
+     "l2_at": "lock",
+     "tone": "good"
+    }
+   ],
+   "part": 3,
+   "a": {
+    "title": "Settings",
+    "icon": "settings",
+    "tone": "warn",
+    "at": 0.3,
+    "points": [
+     {
+      "text": "Read-only at start",
+      "at": "transaction",
+      "tone": "good"
+     },
+     {
+      "text": "The login can change it",
+      "at": "change",
+      "tone": "bad"
+     }
+    ]
+   },
+   "b": {
+    "title": "Rights",
+    "icon": "lock",
+    "tone": "good",
+    "at": 0.7,
+    "points": [
+     {
+      "text": "No right to write",
+      "at": "rights",
+      "tone": "good"
+     }
+    ]
+   },
+   "winner": {
+    "side": "b",
+    "text": "The lock",
+    "at": "lock"
+   }
+  },
+  {
+   "type": "diagram",
+   "say": [
+    "p4s15",
+    "p4s16",
+    "p4s17",
+    "p4s18"
+   ],
+   "bg": "light",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Trap 4: a door that",
+     "l2": "looks innocent",
+     "l2_at": "innocent",
+     "tone": "bad"
+    },
+    {
+     "at": "view",
+     "l1": "A view is",
+     "l2": "a saved query",
+     "l2_at": "saved"
+    },
+    {
+     "at": "default",
+     "l1": "It uses the rights",
+     "l2": "of its owner",
+     "l2_at": "owner",
+     "tone": "warn"
+    },
+    {
+     "at": "not",
+     "l1": "And not those",
+     "l2": "of the reader",
+     "l2_at": "reading",
+     "tone": "bad"
+    }
+   ],
+   "part": 4,
+   "nodes": [
+    {
+     "id": "r",
+     "label": "The reader",
+     "icon": "user",
+     "x": 1,
+     "y": 0.1,
+     "at": "door",
+     "w": 440
+    },
+    {
+     "id": "v",
+     "label": "A view",
+     "icon": "eye",
+     "x": 1,
+     "y": 1.2,
+     "at": "view",
+     "w": 440,
+     "tone": "warn"
+    },
+    {
+     "id": "t",
+     "label": "The tables below",
+     "icon": "table",
+     "x": 1,
+     "y": 2.3,
+     "at": "tables",
+     "w": 520
+    }
+   ],
+   "links": [
+    {
+     "a": "r",
+     "b": "v",
+     "at": "view+0.3"
+    },
+    {
+     "a": "v",
+     "b": "t",
+     "at": "tables+0.3"
+    }
+   ],
+   "events": [
+    {
+     "node": "v",
+     "state": "bad",
+     "at": "person"
+    }
+   ],
+   "pills": []
+  },
+  {
+   "type": "lanes",
+   "say": [
+    "p4s22",
+    "p4s23",
+    "p4s26"
+   ],
+   "bg": "navy",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Read it directly?",
+     "l2": "Refused",
+     "l2_at": "directly",
+     "tone": "good"
+    },
+    {
+     "at": "then",
+     "l1": "But our view",
+     "l2": "showed all of it",
+     "l2_at": "showed",
+     "tone": "bad"
+    },
+    {
+     "at": "so",
+     "l1": "So review every view",
+     "l2": "as if it were a table",
+     "l2_at": "table#2",
+     "tone": "good"
+    }
+   ],
+   "part": 4,
+   "rows": [
+    {
+     "label": "Direct",
+     "chip": "Refused",
+     "icon": "lock",
+     "tone": "good",
+     "at": "directly"
+    },
+    {
+     "label": "Through a view",
+     "chip": "All visible",
+     "icon": "eye",
+     "tone": "bad",
+     "at": "showed"
+    },
+    {
+     "label": "Every view",
+     "chip": "Review it",
+     "icon": "scan-search",
+     "tone": "warn",
+     "at": "review"
+    }
+   ],
+   "pills": [
+    {
+     "text": "Our test",
+     "icon": "clipboard-check",
+     "at": 0.4,
+     "tone": "main"
+    }
+   ]
+  },
+  {
+   "type": "talk",
+   "say": [
+    "p5s1",
+    "p5s2",
+    "p5s3",
+    "p5s4"
+   ],
+   "bg": "purple",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "“My report opens.”",
+     "l2": "That is half a test",
+     "l2_at": "opens",
+     "tone": "warn"
+    },
+    {
+     "at": "please",
+     "l1": "Test the opposite,",
+     "l2": "too",
+     "l2_at": "opposite",
+     "tone": "good"
+    },
+    {
+     "at": "log",
+     "l1": "Try what each login",
+     "l2": "must not do",
+     "l2_at": "not",
+     "tone": "good"
+    }
+   ],
+   "people": [
+    {
+     "skin": "#c98d63",
+     "hair": "#2b1c16",
+     "style": "curly",
+     "top": "#E0A100"
+    },
+    {
+     "skin": "#8d5a3b",
+     "hair": "#1d1512",
+     "style": "bun",
+     "top": "#1F9E8A"
+    }
+   ],
+   "says": [
+    {
+     "who": 0,
+     "text": "My report opens. Done?",
+     "at": 0.3
+    },
+    {
+     "who": 1,
+     "text": "Please test the opposite, too",
+     "at": "please",
+     "tone": "good"
+    },
+    {
+     "who": 1,
+     "text": "Try what it must not do",
+     "at": "try",
+     "tone": "good"
+    }
+   ],
+   "moods": [
+    {
+     "who": 0,
+     "mood": "happy",
+     "at": 0.3
+    },
+    {
+     "who": 0,
+     "mood": "ok",
+     "at": "please"
+    }
+   ],
+   "props": [
+    {
+     "text": "About 10 minutes",
+     "icon": "timer",
+     "at": "ten",
+     "tone": "warn"
+    }
+   ]
+  },
+  {
+   "type": "checklist",
+   "say": [
+    "p5s5",
+    "p5s6",
+    "p5s7",
+    "p5s8",
+    "p5s12"
+   ],
+   "bg": "teal",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "As the dashboard,",
+     "l2": "try four things",
+     "l2_at": "write"
+    },
+    {
+     "at": "all",
+     "l1": "All four",
+     "l2": "must be refused",
+     "l2_at": "refused",
+     "tone": "good"
+    },
+    {
+     "at": "refusal",
+     "l1": "Here, a refusal",
+     "l2": "is a good result",
+     "l2_at": "good",
+     "tone": "good"
+    }
+   ],
+   "rows": [
+    {
+     "text": "Write a row",
+     "sub": "Refused",
+     "icon": "pencil",
+     "at": "write",
+     "tone": "good"
+    },
+    {
+     "text": "Read staging",
+     "sub": "Refused",
+     "icon": "database",
+     "at": "staging",
+     "tone": "good"
+    },
+    {
+     "text": "Create a table",
+     "sub": "Refused",
+     "icon": "table",
+     "at": "create",
+     "tone": "good"
+    },
+    {
+     "text": "Drop a table",
+     "sub": "Refused",
+     "icon": "trash-2",
+     "at": "drop",
+     "tone": "good"
+    }
+   ]
+  },
+  {
+   "type": "big",
+   "say": [
+    "p7s8",
+    "p7s9"
+   ],
+   "bg": "deep",
+   "media": "network",
+   "lines": [
+    {
+     "text": "Good access rights",
+     "size": "m",
+     "at": 0.1
+    },
+    {
+     "text": "are a little boring.",
+     "size": "m",
+     "at": "boring"
+    },
+    {
+     "text": "Do the job,",
+     "size": "m",
+     "at": "job",
+     "tone": "good"
+    },
+    {
+     "text": "nothing else.",
+     "size": "l",
+     "at": "nothing",
+     "tone": "warn"
+    }
+   ]
+  },
+  {
+   "type": "validate",
+   "say": [
+    "p7s13",
+    "p7s14"
+   ],
+   "rows": [
+    {
+     "text": "Invented names and story",
+     "icon": "lightbulb",
+     "at": 0.2
+    },
+    {
+     "text": "Use a test database first",
+     "icon": "shield-check",
+     "at": "test"
+    },
+    {
+     "text": "Try your own version",
+     "icon": "search",
+     "at": "version"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "dur": 5
+  }
+ ]
+}

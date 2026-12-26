@@ -1,0 +1,704 @@
+{
+"title": "Four steps when screens freeze",
+"theme": "other",
+"next": "SQL0911N in DB2: Find Who Holds the Lock, Then Fix the Cause",
+"scenes": [
+{
+"type": "versus",
+"say": [
+"p7s10"
+],
+"a": {
+"label": "Error in the log",
+"value": "Innocent?",
+"tone": "good",
+"icon": "message-circle"
+},
+"b": {
+"label": "Nothing in the log",
+"value": "The cause?",
+"tone": "bad"
+},
+"ask": "Very often",
+"ask_at": "often",
+"bg": "deep"
+},
+{
+"type": "quote",
+"say": [
+"p2s4",
+"p2s7",
+"p2s9"
+],
+"text": "SQL0911N",
+"icon": "terminal",
+"at": "when",
+"fields": [
+{
+"label": "Lock held",
+"value": "for minutes",
+"at": 0.5,
+"tone": "warn"
+},
+{
+"label": "Message",
+"value": "SQL0911N",
+"at": "message",
+"tone": "bad"
+},
+{
+"label": "Look here",
+"value": "Reason code",
+"at": "reason",
+"tone": "good"
+}
+],
+"bg": "navy",
+"heads": [
+{
+"at": 0.1,
+"l1": "Locked for minutes?",
+"l2": "4 steps to the cause",
+"l2_at": 0.8
+},
+{
+"at": "when+.4",
+"l1": "Step 1: don't stop",
+"l2": "at the message",
+"l2_at": "message"
+},
+{
+"at": "important",
+"l1": "Read the",
+"l2": "reason code",
+"l2_at": "code",
+"tone": "good"
+}
+],
+"part": 1
+},
+{
+"type": "compare",
+"say": [
+"p2s10",
+"p2s11",
+"p2s13",
+"p2s14",
+"p2s15",
+"p2s16"
+],
+"a": {
+"title": "Code 2",
+"icon": "refresh-cw",
+"tone": "bad",
+"at": "two",
+"points": [
+{
+"text": "Both wait",
+"icon": "user",
+"at": "wait"
+},
+{
+"text": "Neither can move",
+"icon": "lock",
+"at": "neither"
+},
+{
+"text": "Order of changes?",
+"icon": "search",
+"at": "order"
+}
+]
+},
+"b": {
+"title": "Code 68",
+"icon": "hourglass",
+"tone": "warn",
+"at": 0.7,
+"points": [
+{
+"text": "One waited too long",
+"icon": "user",
+"at": "one"
+},
+{
+"text": "Long transaction elsewhere?",
+"icon": "search",
+"at": "transaction"
+}
+]
+},
+"bg": "light",
+"heads": [
+{
+"at": 0.1,
+"l1": "Code 2:",
+"l2": "a deadlock",
+"l2_at": "deadlock",
+"tone": "bad"
+},
+{
+"at": "look",
+"l1": "So check the order",
+"l2": "of the changes",
+"l2_at": "order"
+},
+{
+"at": "different",
+"l1": "A different order",
+"l2": "can cause it"
+},
+{
+"at": "sixtyeight",
+"l1": "Code 68:",
+"l2": "a timeout",
+"l2_at": "timeout",
+"tone": "warn"
+},
+{
+"at": "look#2",
+"l1": "So look for a",
+"l2": "long transaction",
+"l2_at": "long"
+}
+],
+"part": 1
+},
+{
+"type": "diagram",
+"say": [
+"p3s1",
+"p3s2",
+"p3s3",
+"p3s4",
+"p3s5",
+"p3s6"
+],
+"nodes": [
+{
+"id": "i",
+"label": "101: import",
+"icon": "upload",
+"x": 1,
+"y": 0.1,
+"at": "one",
+"w": 420
+},
+{
+"id": "w",
+"label": "202: web user",
+"icon": "user",
+"x": 1,
+"y": 1.15,
+"at": "two",
+"w": 420
+},
+{
+"id": "a",
+"label": "303",
+"icon": "users",
+"x": 0.35,
+"y": 2.2,
+"at": "three"
+},
+{
+"id": "b",
+"label": "304",
+"icon": "users",
+"x": 1.65,
+"y": 2.2,
+"at": "four"
+}
+],
+"links": [
+{
+"a": "i",
+"b": "w"
+},
+{
+"a": "w",
+"b": "a"
+},
+{
+"a": "w",
+"b": "b"
+}
+],
+"events": [
+{
+"node": "i",
+"state": "bad",
+"at": "lock"
+},
+{
+"node": "w",
+"state": "wait",
+"at": "waiting"
+},
+{
+"node": "a",
+"state": "wait",
+"at": "behind"
+},
+{
+"node": "b",
+"state": "wait",
+"at": "behind+.2"
+}
+],
+"pills": [
+{
+"text": "Invented example",
+"icon": "lightbulb",
+"at": "invented",
+"tone": "main"
+}
+],
+"bg": "navy",
+"heads": [
+{
+"at": 0.1,
+"l1": "Step 2: find the",
+"l2": "head of the queue",
+"l2_at": "chains"
+},
+{
+"at": "session",
+"l1": "101, an import,",
+"l2": "waits for nobody",
+"l2_at": "nobody"
+},
+{
+"at": "session#2",
+"l1": "202 waits",
+"l2": "for the import",
+"l2_at": "waiting"
+},
+{
+"at": "holds#2",
+"l1": "And 202 holds up",
+"l2": "303 and 304",
+"l2_at": "four",
+"tone": "bad"
+}
+],
+"part": 2
+},
+{
+"type": "talk",
+"say": [
+"p3s10",
+"p3s11"
+],
+"people": [
+{
+"skin": "#e8b48c",
+"hair": "#3a2a22",
+"style": "bob",
+"top": "#B3261E"
+},
+{
+"skin": "#8d5a3b",
+"hair": "#1d1512",
+"style": "short",
+"top": "#1FA56B"
+}
+],
+"says": [
+{
+"who": 0,
+"text": "Let's stop 202",
+"at": "stop"
+},
+{
+"who": 1,
+"text": "Then the next user waits",
+"at": "next",
+"tone": "warn"
+},
+{
+"who": 1,
+"text": "Deal with 101",
+"at": "deal",
+"tone": "good"
+}
+],
+"moods": [
+{
+"who": 0,
+"mood": "sad",
+"at": "waits"
+},
+{
+"who": 0,
+"mood": "happy",
+"at": "clears"
+}
+],
+"bg": "light",
+"heads": [
+{
+"at": 0.1,
+"l1": "Stop 202?",
+"l2": "The next user waits",
+"l2_at": "next",
+"tone": "bad"
+},
+{
+"at": "deal",
+"l1": "Deal with 101,",
+"l2": "and the queue clears",
+"l2_at": "clears",
+"tone": "good"
+}
+],
+"part": 2
+},
+{
+"type": "table",
+"say": [
+"p3s13",
+"p3s17"
+],
+"head": [
+"Head of the queue",
+"Result"
+],
+"widths": [
+0.55,
+0.45
+],
+"rows": [
+[
+"Session",
+"101"
+],
+[
+"Program",
+"import.exe"
+],
+[
+"Waits for",
+"Nobody"
+],
+[
+"Longest wait",
+"610 s"
+]
+],
+"marks": [
+{
+"r": 0,
+"tone": "warn",
+"at": "blocks"
+},
+{
+"r": 2,
+"tone": "warn",
+"at": "nobody"
+},
+{
+"r": 1,
+"tone": "bad",
+"at": "import"
+},
+{
+"r": 3,
+"tone": "bad",
+"at": "six"
+}
+],
+"bg": "purple",
+"heads": [
+{
+"at": 0.1,
+"l1": "Who blocks,",
+"l2": "but doesn't wait?",
+"l2_at": "nobody"
+},
+{
+"at": "import",
+"l1": "The import: somebody",
+"l2": "waits 610 seconds",
+"l2_at": "ten",
+"tone": "bad"
+}
+],
+"part": 2
+},
+{
+"type": "talk",
+"say": [
+"p4s1",
+"p4s2",
+"p4s6"
+],
+"people": [
+{
+"skin": "#f0c7a4",
+"hair": "#7a3b1d",
+"style": "curly",
+"top": "#E0A100",
+"arm": true
+}
+],
+"says": [
+{
+"who": 0,
+"text": "My SQL tool is still open",
+"at": "open"
+},
+{
+"who": 0,
+"text": "Lunch time!",
+"at": "lunch",
+"tone": "warn"
+}
+],
+"props": [
+{
+"text": "Start time",
+"icon": "clock",
+"at": "began"
+},
+{
+"text": "State",
+"icon": "activity",
+"at": "state"
+},
+{
+"text": "Automatic commit off",
+"icon": "circle-x",
+"at": "automatic",
+"tone": "bad"
+}
+],
+"moods": [
+{
+"who": 0,
+"mood": "happy",
+"at": "lunch"
+}
+],
+"bg": "navy",
+"heads": [
+{
+"at": 0.1,
+"l1": "Step 3: ask",
+"l2": "what it's doing",
+"l2_at": "state"
+},
+{
+"at": "perhaps",
+"l1": "Is an SQL tool",
+"l2": "still open?",
+"l2_at": "open",
+"tone": "warn"
+},
+{
+"at": "went",
+"l1": "Out at lunch, and",
+"l2": "the locks stay",
+"l2_at": "lunch",
+"tone": "bad"
+}
+],
+"part": 3
+},
+{
+"type": "steps",
+"say": [
+"p4s11",
+"p4s13",
+"p4s14"
+],
+"rows": [
+{
+"text": "Save the query result",
+"icon": "download",
+"at": "save"
+},
+{
+"text": "Find the head",
+"icon": "search",
+"at": "head"
+},
+{
+"text": "Read state and start",
+"icon": "clock",
+"at": "state"
+},
+{
+"text": "Call its owner",
+"icon": "phone",
+"at": "call"
+},
+{
+"text": "Wait, or stop it",
+"icon": "scale",
+"at": "decide"
+}
+],
+"bg": "light",
+"heads": [
+{
+"at": 0.1,
+"l1": "First, save",
+"l2": "the evidence",
+"l2_at": "result",
+"tone": "good"
+},
+{
+"at": "find",
+"l1": "Find the head,",
+"l2": "call its owner",
+"l2_at": "call"
+},
+{
+"at": "only",
+"l1": "Only then decide:",
+"l2": "wait, or stop it",
+"l2_at": "stop"
+}
+],
+"part": 3
+},
+{
+"type": "checklist",
+"say": [
+"p6s2",
+"p6s9",
+"p6s10",
+"p6s11"
+],
+"rows": [
+{
+"text": "Commit in blocks",
+"icon": "layers",
+"at": "blocks",
+"tone": "good"
+},
+{
+"text": "Measure the size",
+"icon": "gauge",
+"at": "measure",
+"tone": "good"
+},
+{
+"text": "Know where to restart",
+"icon": "flag",
+"at": "restart",
+"tone": "good"
+},
+{
+"text": "Job first, asset second",
+"icon": "list-checks",
+"at": "first",
+"tone": "good"
+}
+],
+"bg": "navy",
+"heads": [
+{
+"at": 0.1,
+"l1": "Step 4: correct",
+"l2": "the program",
+"l2_at": "program"
+},
+{
+"at": "commit",
+"l1": "Commit in blocks,",
+"l2": "and measure",
+"l2_at": "measure",
+"tone": "good"
+},
+{
+"at": "must",
+"l1": "Know where",
+"l2": "to restart",
+"l2_at": "restart"
+},
+{
+"at": "stay",
+"l1": "Finished blocks",
+"l2": "stay saved"
+},
+{
+"at": "agree",
+"l1": "Agree on",
+"l2": "one order",
+"l2_at": "order",
+"tone": "good"
+},
+{
+"at": "second",
+"l1": "Then this cause of",
+"l2": "deadlocks disappears",
+"l2_at": "disappears",
+"tone": "good"
+}
+],
+"part": 4
+},
+{
+"type": "big",
+"say": [
+"p7s11"
+],
+"media": "cluster",
+"lines": [
+{
+"text": "Look for",
+"size": "m",
+"at": 0.05
+},
+{
+"text": "the quiet one",
+"size": "l",
+"at": "quiet",
+"tone": "warn"
+},
+{
+"text": "at the front",
+"size": "m",
+"at": "front"
+},
+{
+"text": "of the queue.",
+"size": "m",
+"at": "queue"
+}
+],
+"hold": 0.7,
+"bg": "deep"
+},
+{
+"type": "validate",
+"say": [
+"p7s15",
+"p7s16"
+],
+"rows": [
+{
+"text": "Invented company, times",
+"icon": "building-2",
+"at": 0.2
+},
+{
+"text": "Try it on a test system",
+"icon": "search",
+"at": 1.2
+},
+{
+"text": "Check your own release",
+"icon": "shield-check",
+"at": 2.2
+}
+]
+},
+{
+"type": "end",
+"dur": 5
+}
+]
+}
