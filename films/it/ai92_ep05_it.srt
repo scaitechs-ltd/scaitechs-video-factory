@@ -438,760 +438,760 @@ dovrebbe dover indovinare.
 Una trappola su DB2.
 
 96
-00:05:10,230 --> 00:05:14,660
+00:05:10,230 --> 00:05:14,710
 Sottrarre due timestamp
 non restituisce i giorni.
 
 97
-00:05:15,080 --> 00:05:16,000
+00:05:15,130 --> 00:05:17,030
 Restituisce una durata compressa:
 
 98
-00:05:17,040 --> 00:05:20,710
+00:05:17,070 --> 00:05:20,770
 anni, mesi, giorni e
 ora in un unico numero.
 
 99
-00:05:20,750 --> 00:05:25,090
+00:05:20,810 --> 00:05:25,150
 Quindi «ora meno ultima lettura, maggiore
 di novanta» tratta una lettura di due
 
 100
-00:05:25,130 --> 00:05:29,810
+00:05:25,190 --> 00:05:29,870
 minuti fa come più vecchia di novanta,
 e ogni contatore sembra obsoleto.
 
 101
-00:05:29,850 --> 00:05:32,070
+00:05:29,910 --> 00:05:32,130
 Tenete il calcolo da una parte sola:
 
 102
-00:05:32,110 --> 00:05:35,260
+00:05:32,170 --> 00:05:35,320
 ultima lettura anteriore
 a ora meno novanta giorni.
 
 103
-00:05:35,300 --> 00:05:39,930
+00:05:35,360 --> 00:05:39,990
 Nell'articolo trovate la
 sintassi per ORACLE e SQL SERVER.
 
 104
-00:05:40,510 --> 00:05:44,570
+00:05:40,570 --> 00:05:44,630
 Un contatore può sembrare a posto quanto
 a obsolescenza e avere comunque dei
 
 105
-00:05:44,610 --> 00:05:45,690
+00:05:44,670 --> 00:05:45,750
 buchi.
 
 106
-00:05:45,730 --> 00:05:49,910
+00:05:45,790 --> 00:05:49,970
 Ecco una stazione le cui letture si
 sono fermate per nove settimane dopo la
 
 107
-00:05:49,950 --> 00:05:53,180
+00:05:50,010 --> 00:05:53,240
 sostituzione di un
 gateway, poi sono riprese.
 
 108
-00:05:53,220 --> 00:05:57,880
+00:05:53,280 --> 00:05:57,940
 L'ultima lettura è recente, quindi il
 controllo di obsolescenza dà verde.
 
 109
-00:05:57,920 --> 00:06:02,250
+00:05:57,980 --> 00:06:02,310
 Ma qualsiasi tendenza in quelle
 nove settimane è un'invenzione.
 
 110
-00:06:02,470 --> 00:06:06,200
+00:06:02,530 --> 00:06:06,260
 Quindi come si trovano buchi del
 genere in migliaia di contatori?
 
 111
-00:06:06,260 --> 00:06:08,440
+00:06:06,320 --> 00:06:08,500
 La query sei li trova.
 
 112
-00:06:08,500 --> 00:06:13,180
+00:06:08,560 --> 00:06:13,240
 Per ogni contatore, confrontate la data
 di ogni lettura con quella precedente,
 
 113
-00:06:13,220 --> 00:06:17,900
+00:06:13,280 --> 00:06:17,960
 usando una funzione finestra, ed elencate
 i vuoti più lunghi di trenta giorni,
 
 114
-00:06:17,940 --> 00:06:21,300
+00:06:18,000 --> 00:06:21,360
 o di quarantacinque se
 leggete una volta al mese.
 
 115
-00:06:21,340 --> 00:06:26,180
+00:06:21,400 --> 00:06:26,240
 Poi ordinate per stazione, perché i vuoti
 di solito si raggruppano dove un unico
 
 116
-00:06:26,220 --> 00:06:28,290
+00:06:26,280 --> 00:06:28,350
 gateway serve un intero sito.
 
 117
-00:06:28,330 --> 00:06:32,230
+00:06:28,390 --> 00:06:32,360
 Funziona allo stesso modo
 su DB2, ORACLE e SQL SERVER,
 
 118
-00:06:32,270 --> 00:06:35,130
+00:06:32,400 --> 00:06:35,220
 a parte il calcolo della
 differenza tra date.
 
 119
-00:06:35,170 --> 00:06:37,750
+00:06:35,260 --> 00:06:37,840
 E attenzione al problema opposto.
 
 120
-00:06:37,890 --> 00:06:41,750
+00:06:37,980 --> 00:06:41,840
 Alcune pompe mostrano
 quattromila letture all'anno.
 
 121
-00:06:41,790 --> 00:06:46,590
+00:06:41,880 --> 00:06:46,680
 Sembra perfetto, finché non notate che
 due interfacce separate scrivono sullo
 
 122
-00:06:46,630 --> 00:06:50,570
+00:06:46,720 --> 00:06:50,660
 stesso contatore, una che invia
 incrementi e l'altra che invia il totale
 
 123
-00:06:50,610 --> 00:06:51,710
+00:06:50,700 --> 00:06:51,800
 progressivo.
 
 124
-00:06:52,410 --> 00:06:56,560
+00:06:52,500 --> 00:06:56,650
 Concordate una fonte per
 contatore, e disattivate l'altra.
 
 125
-00:06:57,000 --> 00:06:59,280
+00:06:57,090 --> 00:06:59,370
 Ora lo storico delle riparazioni.
 
 126
-00:06:59,800 --> 00:07:04,040
+00:06:59,890 --> 00:07:04,130
 Prendete tre anni di lavori per
 guasto completati sulle pompe.
 
 127
-00:07:04,140 --> 00:07:07,260
+00:07:04,230 --> 00:07:07,350
 Quale quota ha una classe
 di guasto, un problema,
 
 128
-00:07:07,300 --> 00:07:10,310
+00:07:07,390 --> 00:07:10,400
 una causa e un rimedio, tutti e quattro?
 
 129
-00:07:10,350 --> 00:07:14,620
+00:07:10,440 --> 00:07:14,710
 Poi controllate quanti di questi usano
 un codice di problema come «altro» o
 
 130
-00:07:14,660 --> 00:07:15,760
+00:07:14,750 --> 00:07:15,850
 «sconosciuto».
 
 131
-00:07:16,040 --> 00:07:19,330
+00:07:16,130 --> 00:07:19,420
 Questi sembrano completi
 e non dicono nulla.
 
 132
-00:07:19,370 --> 00:07:23,990
+00:07:19,460 --> 00:07:24,080
 Da Demo Water, circa una scheda su
 sei, tra quelle con codifica completa,
 
 133
-00:07:24,030 --> 00:07:26,110
+00:07:24,120 --> 00:07:26,200
 usava un codice generico.
 
 134
-00:07:26,470 --> 00:07:29,370
+00:07:26,560 --> 00:07:29,460
 Togliete quelle e la cifra reale scende.
 
 135
-00:07:29,410 --> 00:07:31,080
+00:07:29,500 --> 00:07:31,170
 Poi la gerarchia.
 
 136
-00:07:31,490 --> 00:07:35,540
+00:07:31,580 --> 00:07:35,630
 La tabella location ancestor vi permette
 di elencare ogni pompa che non ha
 
 137
-00:07:35,580 --> 00:07:38,470
+00:07:35,670 --> 00:07:38,560
 alcuna stazione a nessun
 livello sopra di essa.
 
 138
-00:07:38,510 --> 00:07:42,230
+00:07:38,600 --> 00:07:42,320
 Nella maggior parte dei casi si tratta
 di pompe create in fretta durante un
 
 139
-00:07:42,270 --> 00:07:46,850
+00:07:42,360 --> 00:07:46,940
 progetto, parcheggiate in un'ubicazione
 di primo livello e mai spostate.
 
 140
-00:07:46,900 --> 00:07:50,840
+00:07:46,990 --> 00:07:50,930
 Le tabelle ancestor contengono tutti i
 livelli superiori di ogni ubicazione,
 
 141
-00:07:50,880 --> 00:07:55,720
+00:07:50,970 --> 00:07:55,810
 quindi non serve SQL ricorsivo, e la
 query funziona allo stesso modo su tutti e
 
 142
-00:07:55,760 --> 00:07:57,110
+00:07:55,850 --> 00:07:57,200
 tre i database.
 
 143
-00:07:57,150 --> 00:08:01,820
+00:07:57,240 --> 00:08:01,910
 Da Demo Water, ottantasette pompe non
 avevano alcuna stazione sopra di esse.
 
 144
-00:08:01,860 --> 00:08:06,810
+00:08:01,950 --> 00:08:06,900
 Condition Insight non può confrontare
 pompa in servizio e pompa di riserva se
 
 145
-00:08:06,850 --> 00:08:09,290
+00:08:06,940 --> 00:08:09,380
 non sa che condividono una stazione.
 
 146
-00:08:09,890 --> 00:08:14,560
+00:08:09,980 --> 00:08:14,650
 Due elementi nell'elenco di IBM di solito
 non esistono in una forma utilizzabile
 
 147
-00:08:14,600 --> 00:08:16,600
+00:08:14,690 --> 00:08:16,690
 sulla sette punto sei.
 
 148
-00:08:16,640 --> 00:08:19,990
+00:08:16,730 --> 00:08:20,080
 Le ispezioni e gli studi
 sui modi di guasto.
 
 149
-00:08:20,030 --> 00:08:24,480
+00:08:20,120 --> 00:08:24,570
 Per le ispezioni, leggete duecento
 registri di lavoro delle pompe e trovate i
 
 150
-00:08:24,520 --> 00:08:27,340
+00:08:24,610 --> 00:08:27,430
 controlli di cui le
 persone scrivono davvero.
 
 151
-00:08:27,380 --> 00:08:31,360
+00:08:27,470 --> 00:08:31,450
 Da Demo Water, dieci controlli
 coprivano la maggior parte del testo:
 
 152
-00:08:31,400 --> 00:08:36,100
+00:08:31,490 --> 00:08:36,190
 perdite dalle tenute, rumore dei
 cuscinetti, vibrazioni avvertite a mano,
 
 153
-00:08:36,140 --> 00:08:38,740
+00:08:36,230 --> 00:08:38,830
 temperatura del premistoppa e così via.
 
 154
-00:08:38,780 --> 00:08:42,120
+00:08:38,870 --> 00:08:42,210
 Trasformate ognuno in una
 domanda con una risposta fissa,
 
 155
-00:08:42,160 --> 00:08:44,930
+00:08:42,250 --> 00:08:45,020
 come nessuna, gocciolamento o getto.
 
 156
-00:08:44,970 --> 00:08:48,540
+00:08:45,060 --> 00:08:48,630
 Poi ricostruiteli come moduli
 di ispezione nel nuovo sistema,
 
 157
-00:08:48,580 --> 00:08:52,240
+00:08:48,670 --> 00:08:52,330
 così ogni risultato è un valore
 che un modello può confrontare,
 
 158
-00:08:52,280 --> 00:08:54,540
+00:08:52,370 --> 00:08:54,630
 non una frase che deve indovinare.
 
 159
-00:08:54,600 --> 00:08:57,010
+00:08:54,690 --> 00:08:57,100
 Un valore, non una frase.
 
 160
-00:08:57,110 --> 00:08:59,430
+00:08:57,200 --> 00:08:59,520
 Tutto il cambiamento è qui.
 
 161
-00:08:59,470 --> 00:09:03,900
+00:08:59,560 --> 00:09:03,990
 Per gli studi sui modi di guasto,
 elencate ogni foglio di calcolo esistente,
 
 162
-00:09:03,940 --> 00:09:08,200
+00:09:04,030 --> 00:09:08,290
 chi lo possiede, e mappate le sue colonne
 sui campi della strategia che userete
 
 163
-00:09:08,240 --> 00:09:09,570
+00:09:08,330 --> 00:09:09,660
 dopo l'upgrade.
 
 164
-00:09:09,610 --> 00:09:11,870
+00:09:09,700 --> 00:09:11,960
 Non caricate ancora nulla.
 
 165
-00:09:11,970 --> 00:09:16,710
+00:09:12,060 --> 00:09:16,800
 Sappiate solo cosa avete, così il lavoro
 sulla strategia dopo il go-live partirà
 
 166
-00:09:16,750 --> 00:09:20,930
+00:09:16,840 --> 00:09:21,020
 dalla conoscenza dei vostri
 ingegneri, non da una pagina bianca.
 
 167
-00:09:21,450 --> 00:09:24,770
+00:09:21,540 --> 00:09:24,860
 I numeri aiutano solo se
 portano a una decisione.
 
 168
-00:09:24,870 --> 00:09:28,970
+00:09:24,960 --> 00:09:29,060
 Quindi il team costruisce una griglia
 per capire chi è pronto e fissa i pesi e
 
 169
-00:09:29,010 --> 00:09:33,220
+00:09:29,100 --> 00:09:33,310
 le soglie di superamento prima che
 un singolo risultato sia sul tavolo.
 
 170
-00:09:33,260 --> 00:09:37,540
+00:09:33,350 --> 00:09:37,630
 I contatori continui aggiornati e la
 registrazione completa dei guasti pesano
 
 171
-00:09:37,580 --> 00:09:39,280
+00:09:37,670 --> 00:09:39,370
 per un quarto ciascuno.
 
 172
-00:09:39,320 --> 00:09:43,560
+00:09:39,410 --> 00:09:43,650
 Le letture dei contatori a indicatore
 e la gerarchia il quindici per cento
 
 173
-00:09:43,600 --> 00:09:44,700
+00:09:43,690 --> 00:09:44,790
 ciascuna.
 
 174
-00:09:44,840 --> 00:09:48,970
+00:09:44,930 --> 00:09:49,060
 Le unità e le ispezioni
 strutturate il dieci ciascuna.
 
 175
-00:09:49,010 --> 00:09:53,030
+00:09:49,100 --> 00:09:53,120
 Nel complesso Demo North è arancione,
 e due delle sue celle raccontano la
 
 176
-00:09:53,070 --> 00:09:53,570
+00:09:53,160 --> 00:09:53,660
 storia:
 
 177
-00:09:53,500 --> 00:09:57,010
+00:09:53,590 --> 00:09:57,100
 l'ottantuno per cento delle pompe
 con un contatore aggiornato,
 
 178
-00:09:57,050 --> 00:10:00,190
+00:09:57,140 --> 00:10:00,280
 e letture costanti dei
 contatori a indicatore.
 
 179
-00:10:00,490 --> 00:10:04,270
+00:10:00,580 --> 00:10:04,360
 Ma solo il quarantanove per cento
 delle sue riparazioni è completamente
 
 180
-00:10:04,310 --> 00:10:05,410
+00:10:04,400 --> 00:10:05,500
 codificato.
 
 181
-00:10:05,780 --> 00:10:09,250
+00:10:05,870 --> 00:10:09,340
 Demo South mostra il rosso
 in quattro delle sei colonne,
 
 182
-00:10:09,290 --> 00:10:12,760
+00:10:09,380 --> 00:10:12,860
 con il trentotto per cento
 e il ventuno per cento.
 
 183
-00:10:12,800 --> 00:10:15,110
+00:10:12,900 --> 00:10:15,220
 Demo East sta nel mezzo.
 
 184
-00:10:15,150 --> 00:10:19,660
+00:10:15,260 --> 00:10:19,750
 Una media dell'intera azienda avrebbe
 nascosto tutte e tre le storie.
 
 185
-00:10:19,700 --> 00:10:23,080
+00:10:19,790 --> 00:10:23,170
 Quella scheda di
 valutazione la fornisce IBM?
 
 186
-00:10:23,540 --> 00:10:27,750
+00:10:23,630 --> 00:10:27,840
 No, è un metodo che usiamo
 noi, e potete cambiare i pesi.
 
 187
-00:10:27,790 --> 00:10:32,490
+00:10:27,880 --> 00:10:32,580
 La regola che conta è fissarli prima,
 così nessuno può cambiare le regole del
 
 188
-00:10:32,530 --> 00:10:35,180
+00:10:32,620 --> 00:10:35,270
 gioco dopo che sono apparsi i punteggi.
 
 189
-00:10:35,220 --> 00:10:37,520
+00:10:35,310 --> 00:10:37,610
 Dopodiché, nessuno discute.
 
 190
-00:10:37,560 --> 00:10:42,340
+00:10:37,650 --> 00:10:42,530
 Demo North ospita il pilota e Demo
 South si unisce nella seconda ondata,
 
 191
-00:10:42,380 --> 00:10:45,840
+00:10:42,570 --> 00:10:45,930
 una volta che i suoi contatori
 saranno letti correttamente.
 
 192
-00:10:46,090 --> 00:10:48,720
+00:10:46,180 --> 00:10:48,810
 E il team non pulisce ogni pompa.
 
 193
-00:10:48,900 --> 00:10:52,390
+00:10:48,990 --> 00:10:52,480
 Le classifica per criticità e
 pulisce i primi due livelli:
 
 194
-00:10:52,430 --> 00:10:54,560
+00:10:52,520 --> 00:10:54,650
 ottocentosessanta pompe.
 
 195
-00:10:54,600 --> 00:10:57,500
+00:10:54,690 --> 00:10:57,590
 Ottocentosessanta pompe sono un progetto.
 
 196
-00:10:57,540 --> 00:11:00,810
+00:10:57,630 --> 00:11:00,900
 Quarantamila asset sono una carriera.
 
 197
-00:11:01,360 --> 00:11:06,480
+00:11:01,450 --> 00:11:06,570
 La pulizia è volutamente ordinaria,
 e passa dalle applicazioni di Maximo.
 
 198
-00:11:06,520 --> 00:11:09,280
+00:11:06,610 --> 00:11:09,370
 Mai aggiornamenti diretti al database.
 
 199
-00:11:09,580 --> 00:11:13,780
+00:11:09,670 --> 00:11:13,870
 Scavalcano le regole di business, non
 lasciano audit trail e non cambiano le
 
 200
-00:11:13,820 --> 00:11:16,580
+00:11:13,910 --> 00:11:16,670
 abitudini che hanno
 creato i dati sbagliati.
 
 201
-00:11:16,620 --> 00:11:19,200
+00:11:16,710 --> 00:11:19,290
 Disattivate i contatori duplicati.
 
 202
-00:11:19,580 --> 00:11:23,520
+00:11:19,670 --> 00:11:23,610
 Concordate una frequenza minima
 di lettura per criticità.
 
 203
-00:11:23,560 --> 00:11:26,280
+00:11:23,650 --> 00:11:26,370
 Un'unica unità per grandezza.
 
 204
-00:11:26,380 --> 00:11:28,900
+00:11:26,470 --> 00:11:28,990
 Una gerarchia dei guasti
 delle pompe più breve,
 
 205
-00:11:28,940 --> 00:11:33,230
+00:11:29,030 --> 00:11:33,320
 con un ripasso di dieci minuti per i
 responsabili che chiudono il lavoro.
 
 206
-00:11:33,270 --> 00:11:37,070
+00:11:33,360 --> 00:11:37,160
 I dieci controlli in testo libero
 più comuni ricostruiti come moduli di
 
 207
-00:11:37,110 --> 00:11:40,010
+00:11:37,200 --> 00:11:40,100
 ispezione strutturati
 per il nuovo sistema.
 
 208
-00:11:40,290 --> 00:11:43,430
+00:11:40,380 --> 00:11:43,520
 E le pompe spostate
 nella stazione corretta.
 
 209
-00:11:43,470 --> 00:11:48,010
+00:11:43,560 --> 00:11:48,100
 Una volta che l'upgrade è operativo, il
 team pilota ripete le sue cinque domande
 
 210
-00:11:48,050 --> 00:11:52,370
+00:11:48,140 --> 00:11:52,460
 ogni settimana, e registra cosa ha
 fatto l'ingegnere con ogni suggerimento:
 
 211
-00:11:52,410 --> 00:11:56,270
+00:11:52,500 --> 00:11:56,360
 l'ha accettato, modificato
 o rifiutato, e perché.
 
 212
-00:11:56,310 --> 00:11:59,220
+00:11:56,400 --> 00:11:59,310
 Misurate l'accettazione, non l'utilizzo.
 
 213
-00:11:59,260 --> 00:12:03,840
+00:11:59,350 --> 00:12:03,930
 Un suggerimento rifiutato con un
 motivo, come «letture obsolete»,
 
 214
-00:12:03,880 --> 00:12:07,230
+00:12:03,970 --> 00:12:07,320
 punta dritto al lavoro sui
 dati che ancora dovete fare.
 
 215
-00:12:07,270 --> 00:12:11,650
+00:12:07,360 --> 00:12:11,740
 Nel nostro risultato illustrativo, la
 quota di pompe critiche con una lettura
 
 216
-00:12:11,690 --> 00:12:15,670
+00:12:11,780 --> 00:12:15,760
 delle ore di funzionamento aggiornata
 sale dall'ottantuno al novantasei per
 
 217
-00:12:15,710 --> 00:12:16,550
+00:12:15,800 --> 00:12:16,640
 cento.
 
 218
-00:12:16,590 --> 00:12:20,330
+00:12:16,680 --> 00:12:20,420
 Il lavoro correttivo completamente
 codificato sale dal quarantanove
 
 219
-00:12:20,370 --> 00:12:22,180
+00:12:20,460 --> 00:12:22,270
 all'ottantatré per cento.
 
 220
-00:12:22,220 --> 00:12:26,450
+00:12:22,310 --> 00:12:26,540
 E ogni pompa pilota ha finalmente
 una stazione sopra di sé.
 
 221
-00:12:26,670 --> 00:12:31,290
+00:12:26,760 --> 00:12:31,380
 L'analisi dei dati si fa in una
 settimana, e nulla tocca la produzione.
 
 222
-00:12:31,440 --> 00:12:33,930
+00:12:31,530 --> 00:12:34,020
 Ecco come si svolge la settimana.
 
 223
-00:12:33,990 --> 00:12:37,570
+00:12:34,080 --> 00:12:37,660
 Lunedì, concordate le cinque
 domande e fissate il perimetro,
 
 224
-00:12:37,610 --> 00:12:41,190
+00:12:37,700 --> 00:12:41,280
 e inviate la query del perimetro
 a chiunque leggerà i risultati,
 
 225
-00:12:41,230 --> 00:12:45,630
+00:12:41,320 --> 00:12:45,720
 così nessuno discuterà in seguito
 su quali pompe siano state contate.
 
 226
-00:12:45,670 --> 00:12:49,370
+00:12:45,760 --> 00:12:49,460
 Martedì, profilate entrambi
 i percorsi dei contatori.
 
 227
-00:12:49,460 --> 00:12:52,750
+00:12:49,550 --> 00:12:52,840
 Mercoledì, vuoti, densità e unità.
 
 228
-00:12:52,790 --> 00:12:55,830
+00:12:52,880 --> 00:12:55,920
 Giovedì, codici di guasto e gerarchia.
 
 229
-00:12:55,870 --> 00:13:00,600
+00:12:55,960 --> 00:13:00,690
 Venerdì, la scheda di valutazione e un
 sito pilota su cui tutti sono d'accordo
 
 230
-00:13:00,640 --> 00:13:01,950
+00:13:00,730 --> 00:13:02,040
 prima di pranzo.
 
 231
-00:13:01,990 --> 00:13:05,790
+00:13:02,080 --> 00:13:05,880
 Un analista e una replica per la
 reportistica sono sufficienti.
 
 232
-00:13:05,950 --> 00:13:08,590
+00:13:06,040 --> 00:13:08,680
 La parte costosa non sono le query.
 
 233
-00:13:08,630 --> 00:13:12,950
+00:13:08,720 --> 00:13:13,040
 È la riunione in cui un responsabile di
 sito vede una riga rossa per la prima
 
 234
-00:13:12,990 --> 00:13:13,950
+00:13:13,080 --> 00:13:14,040
 volta.
 
 235
-00:13:13,990 --> 00:13:17,510
+00:13:14,080 --> 00:13:17,620
 Quindi fissate presto quella
 riunione, e portate la query,
 
 236
-00:13:17,550 --> 00:13:19,080
+00:13:17,660 --> 00:13:19,170
 non solo il colore.
 
 237
-00:13:19,120 --> 00:13:21,890
+00:13:19,210 --> 00:13:21,980
 Un responsabile può contestare un colore.
 
 238
-00:13:21,930 --> 00:13:26,630
+00:13:22,020 --> 00:13:26,720
 È molto più difficile contestare un
 elenco di ottantasette pompe identificate
 
 239
-00:13:26,670 --> 00:13:27,990
+00:13:26,760 --> 00:13:28,080
 per nome.
 
 240
-00:13:28,320 --> 00:13:30,650
+00:13:28,410 --> 00:13:30,740
 Cinque abitudini da mantenere.
 
 241
-00:13:31,050 --> 00:13:35,310
+00:13:31,140 --> 00:13:35,400
 Controllate entrambe le tabelle dei
 contatori prima di etichettare un sito come
 
 242
-00:13:35,350 --> 00:13:36,910
+00:13:35,440 --> 00:13:37,000
 privo di dati.
 
 243
-00:13:36,970 --> 00:13:39,590
+00:13:37,060 --> 00:13:39,680
 Un unico perimetro per ogni query.
 
 244
-00:13:39,630 --> 00:13:43,990
+00:13:39,720 --> 00:13:44,080
 Cercate i buchi nel flusso, non
 solo le ultime letture obsolete.
 
 245
-00:13:44,590 --> 00:13:47,630
+00:13:44,680 --> 00:13:47,720
 Concordate i pesi prima
 di vedere i risultati.
 
 246
-00:13:47,710 --> 00:13:52,190
+00:13:47,800 --> 00:13:52,280
 E correggete passando dal processo,
 mai con script sul database.
 
 247
-00:13:52,230 --> 00:13:55,650
+00:13:52,320 --> 00:13:55,740
 L'upgrade trasferirà i vostri
 dati esattamente come sono,
 
 248
-00:13:55,690 --> 00:13:59,490
+00:13:55,780 --> 00:13:59,580
 quindi il momento migliore per
 sistemarli è prima del trasferimento.
 
 249
-00:13:59,780 --> 00:14:04,260
+00:13:59,870 --> 00:14:04,350
 Nel prossimo video, quegli studi sui modi
 di guasto su foglio di calcolo trovano
 
 250
-00:14:04,300 --> 00:14:05,990
+00:14:04,390 --> 00:14:06,080
 finalmente una casa.
 
 251
-00:14:06,030 --> 00:14:08,760
+00:14:06,120 --> 00:14:08,850
 Reliability Strategies
 nella nove punto due:
 
 252
-00:14:08,800 --> 00:14:11,560
+00:14:08,890 --> 00:14:11,650
 una pompa con centodiciannove
 modi di guasto,
 
 253
-00:14:11,600 --> 00:14:14,830
+00:14:11,690 --> 00:14:14,920
 e come decidere quali sono
 i quattro che contano.
 
 254
-00:14:14,870 --> 00:14:18,630
+00:14:14,960 --> 00:14:18,720
 Tutte le otto query, con la sintassi
 delle date per ogni database,
 
 255
-00:14:18,670 --> 00:14:21,250
+00:14:18,760 --> 00:14:21,340
 sono nella guida sul sito di SCAITECHS.
 
 256
-00:14:21,290 --> 00:14:23,510
+00:14:21,380 --> 00:14:23,600
 Grazie per averci seguito.
 
 257
-00:14:23,850 --> 00:14:28,110
+00:14:23,940 --> 00:14:28,200
 Verificate sempre con la documentazione
 di IBM per la vostra versione,
 
 258
-00:14:28,150 --> 00:14:31,570
+00:14:28,240 --> 00:14:31,660
 e testate ogni query prima su una copia.
