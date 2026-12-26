@@ -1,0 +1,2567 @@
+{
+ "title": "DataStage Tips and Tricks: Faster, Simpler, Easier to Restart Jobs",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Measure three parts",
+   "scene": 9
+  },
+  {
+   "title": "Rows that never meet",
+   "scene": 25
+  },
+  {
+   "title": "Sort once, match well",
+   "scene": 45
+  },
+  {
+   "title": "Every refused row",
+   "scene": 61
+  },
+  {
+   "title": "Restart points",
+   "scene": 69
+  },
+  {
+   "title": "One code, two meanings",
+   "scene": 76
+  },
+  {
+   "title": "Is it worth it?",
+   "scene": 82
+  },
+  {
+   "title": "Tomorrow morning",
+   "scene": 91
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "illustrative": true,
+   "title": "DataStage Jobs: Faster, Simpler, Easier to Restart",
+   "sub": "Friday: a faster job",
+   "sub_at": "on friday",
+   "kicker": "Tips and tricks",
+   "icon": "gauge",
+   "media": "media/pixabay_2588137.jpg"
+  },
+  {
+   "type": "bars",
+   "from": "it ran for twenty",
+   "bg": "light",
+   "illustrative": true,
+   "title": "Minutes for one job",
+   "items": [
+    {
+     "label": "Before",
+     "icon": "clock",
+     "at": "ran for twenty",
+     "color": "coral",
+     "value": 20,
+     "unit": " min"
+    },
+    {
+     "label": "After",
+     "icon": "zap",
+     "at": "only twelve",
+     "color": "teal",
+     "value": 12,
+     "unit": " min"
+    }
+   ],
+   "max": 23
+  },
+  {
+   "type": "metric",
+   "from": "on monday thirty thousand",
+   "bg": "coral",
+   "illustrative": true,
+   "title": "On Monday",
+   "items": [
+    {
+     "value": "30000",
+     "label": "work orders with no asset name",
+     "at": "thirty thousand"
+    }
+   ],
+   "code_tag": "out of 40,000 work orders",
+   "code_tag_at": "of forty thousand"
+  },
+  {
+   "type": "lines",
+   "from": "and no error appeared",
+   "bg": "dark",
+   "illustrative": true,
+   "icon": "circle-check",
+   "lines": [
+    {
+     "text": "No error",
+     "at": "no error"
+    },
+    {
+     "text": "Anywhere",
+     "at": "anywhere",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "im mei an",
+   "bg": "sky",
+   "title": "Before we start",
+   "items": [
+    {
+     "label": "Mei: AI-generated presenter",
+     "icon": "user",
+     "at": "im mei",
+     "color": "navy"
+    },
+    {
+     "label": "The story is invented",
+     "icon": "pencil",
+     "at": "that story",
+     "color": "coral"
+    },
+    {
+     "label": "And the other examples",
+     "icon": "files",
+     "at": "the other examples",
+     "color": "purple"
+    },
+    {
+     "label": "General information",
+     "icon": "book-open",
+     "at": "general information",
+     "color": "teal"
+    },
+    {
+     "label": "Sources: in the article",
+     "icon": "file-text",
+     "at": "the sources are",
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "youll learn which part",
+   "bg": "dark",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "What to measure first",
+     "icon": "gauge",
+     "at": "which part",
+     "color": "blue"
+    },
+    {
+     "label": "Divide without losing matches",
+     "icon": "git-branch",
+     "at": "how to divide",
+     "color": "teal"
+    },
+    {
+     "label": "A safe restart point",
+     "icon": "flag",
+     "at": "where to put",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "one honest note we",
+   "vs": "and",
+   "left": {
+    "title": "IBM’s documentation",
+    "icon": "book-open",
+    "color": "navy",
+    "items": [
+     {
+      "text": "We read parts",
+      "at": "we read parts"
+     },
+     {
+      "text": "Not all of it",
+      "at": "not all of",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Our own tests",
+    "icon": "code",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Python and SQLite",
+      "at": "in python",
+      "state": "ok"
+     },
+     {
+      "text": "Not in DataStage",
+      "at": "not in datastage",
+      "state": "bad"
+     }
+    ],
+    "at": "the test results"
+   }
+  },
+  {
+   "type": "lines",
+   "from": "so check ibms official",
+   "bg": "yellow",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "Check IBM’s official pages",
+     "at": "check ibms"
+    },
+    {
+     "text": "for your own release",
+     "at": "your own release",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "a job is as",
+   "bg": "blue",
+   "title": "Measure three parts",
+   "icon": "gauge",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "if the source database",
+   "bg": "light",
+   "title": "A slow source stays slow",
+   "nodes": [
+    {
+     "label": "Source database",
+     "icon": "database",
+     "at": "source database",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0,
+     "sub": "sends rows slowly",
+     "sub_at": "rows slowly"
+    },
+    {
+     "label": "More parallel work",
+     "icon": "cpu",
+     "at": "more parallel",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "No help",
+     "icon": "circle-x",
+     "at": "doesnt help",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "so before you change",
+   "bg": "purple",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "Before you change anything",
+     "at": "before you change"
+    },
+    {
+     "text": "find the slow part",
+     "at": "find the slow",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "first run the full",
+   "media": "media/pixabay_7683808.jpg",
+   "lines": [
+    {
+     "text": "Run the full job",
+     "at": "run the full"
+    },
+    {
+     "text": "Note the time",
+     "at": "note the time",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "then make two test",
+   "cols": [
+    {
+     "title": "Test copy 1",
+     "icon": "files",
+     "at": "then make",
+     "color": "blue",
+     "sub": "no writing",
+     "sub_at": "make two"
+    },
+    {
+     "title": "Test copy 2",
+     "icon": "files",
+     "at": "two test copies",
+     "color": "teal",
+     "sub": "no source",
+     "sub_at": "copies"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "in the first copy",
+   "bg": "dark",
+   "title": "Test copy 1",
+   "nodes": [
+    {
+     "label": "Source",
+     "icon": "database",
+     "at": "the first copy",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The same job",
+     "icon": "workflow",
+     "at": "replace the target",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Rows thrown away",
+     "icon": "trash-2",
+     "at": "throws the rows",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "code_tag": "the job without the writing",
+   "code_tag_at": "without the writing"
+  },
+  {
+   "type": "matrix",
+   "from": "in the second copy",
+   "bg": "light",
+   "title": "What is inside each run",
+   "cols": [
+    "Source",
+    "Work",
+    "Target"
+   ],
+   "rows": [
+    {
+     "label": "Full job",
+     "cells": [
+      "yes",
+      "yes",
+      "yes"
+     ],
+     "at": "in the second"
+    },
+    {
+     "label": "Test copy 1",
+     "cells": [
+      "yes",
+      "yes",
+      "no"
+     ],
+     "at": "read from"
+    },
+    {
+     "label": "Test copy 2",
+     "cells": [
+      "saved file",
+      "yes",
+      "yes"
+     ],
+     "at": "now you see"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "please do this in",
+   "vs": "not",
+   "left": {
+    "title": "Test project",
+    "icon": "shield-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "A test target",
+      "at": "a test target",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Live target",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Real rows are written",
+      "at": "writes real rows"
+     },
+     {
+      "text": "Run it again",
+      "at": "repeat it on"
+     },
+     {
+      "text": "The same rows twice",
+      "at": "same rows twice",
+      "state": "bad"
+     }
+    ],
+    "at": "the full job writes"
+   }
+  },
+  {
+   "type": "metric",
+   "from": "heres an invented job",
+   "bg": "blue",
+   "illustrative": true,
+   "items": [
+    {
+     "value": "90",
+     "unit": "min",
+     "label": "one invented job",
+     "at": "ninety minutes"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "reading takes sixty",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "Where the 90 minutes go",
+   "items": [
+    {
+     "label": "Reading",
+     "icon": "database",
+     "at": "reading takes",
+     "color": "coral",
+     "value": 60,
+     "unit": " min"
+    },
+    {
+     "label": "Sorting",
+     "icon": "filter",
+     "at": "sorting takes",
+     "color": "yellow",
+     "value": 20,
+     "unit": " min"
+    },
+    {
+     "label": "Loading",
+     "icon": "upload",
+     "at": "loading takes",
+     "color": "teal",
+     "value": 10,
+     "unit": " min"
+    }
+   ],
+   "max": 68
+  },
+  {
+   "type": "compare",
+   "from": "make the sort twice",
+   "illustrative": true,
+   "vs": "or",
+   "left": {
+    "title": "Sort twice as fast",
+    "icon": "arrow-down",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Saves 10 minutes",
+      "at": "save ten minutes"
+     }
+    ]
+   },
+   "right": {
+    "title": "Read fewer rows",
+    "icon": "filter",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Reading: 60 to 20",
+      "at": "reading drops"
+     },
+     {
+      "text": "Saves 40 minutes",
+      "at": "to twenty",
+      "state": "ok"
+     }
+    ],
+    "at": "read only the rows"
+   }
+  },
+  {
+   "type": "bars",
+   "from": "now the job takes",
+   "bg": "light",
+   "illustrative": true,
+   "title": "The whole job",
+   "items": [
+    {
+     "label": "Before",
+     "icon": "clock",
+     "at": "now the job",
+     "color": "coral",
+     "value": 90,
+     "unit": " min"
+    },
+    {
+     "label": "Now",
+     "icon": "zap",
+     "at": "takes fifty",
+     "color": "teal",
+     "value": 50,
+     "unit": " min"
+    }
+   ],
+   "max": 103
+  },
+  {
+   "type": "lines",
+   "from": "in real life the",
+   "bg": "teal",
+   "icon": "layers-2",
+   "lines": [
+    {
+     "text": "The parts overlap",
+     "at": "parts overlap"
+    },
+    {
+     "text": "You can’t simply add them",
+     "at": "simply add"
+    },
+    {
+     "text": "It still shows where to look",
+     "at": "where to look",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "so name the columns",
+   "bg": "dark",
+   "title": "Ask for less",
+   "nodes": [
+    {
+     "label": "Columns by name",
+     "icon": "columns-3",
+     "at": "name the columns",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Filter",
+     "icon": "filter",
+     "at": "and filter",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "In the source query",
+     "icon": "database",
+     "at": "source query",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "if the source is",
+   "cols": [
+    {
+     "title": "Busy source?",
+     "icon": "database",
+     "at": "if the source",
+     "color": "coral"
+    },
+    {
+     "title": "Ask its owner first",
+     "icon": "message-circle",
+     "at": "ask its owner",
+     "color": "blue"
+    },
+    {
+     "title": "Heavy query: others slow down",
+     "icon": "users",
+     "at": "a heavy query",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "cycle",
+   "from": "then change one thing",
+   "bg": "light",
+   "center": "One job",
+   "center_icon": "workflow",
+   "items": [
+    {
+     "label": "Change one thing",
+     "icon": "settings",
+     "at": "change one",
+     "color": "blue"
+    },
+    {
+     "label": "Measure",
+     "icon": "timer",
+     "at": "and measure",
+     "color": "teal"
+    },
+    {
+     "label": "Again",
+     "icon": "repeat",
+     "at": "again",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "back to our friday",
+   "bg": "coral",
+   "title": "Rows that never meet",
+   "icon": "shuffle",
+   "n": 2
+  },
+  {
+   "type": "question",
+   "from": "what went wrong",
+   "bg": "dark",
+   "text": "What went wrong?",
+   "kicker": "The Friday job"
+  },
+  {
+   "type": "flow",
+   "from": "a parallel job divides",
+   "bg": "light",
+   "title": "A parallel job",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "All the rows",
+     "icon": "table",
+     "color": "navy",
+     "x": 0,
+     "y": 0,
+     "at": "a parallel job"
+    },
+    {
+     "id": "p1",
+     "label": "Partition 1",
+     "icon": "boxes",
+     "color": "blue",
+     "x": 1,
+     "y": -1,
+     "at": "divides its rows"
+    },
+    {
+     "id": "p2",
+     "label": "Partition 2",
+     "icon": "boxes",
+     "color": "teal",
+     "x": 1,
+     "y": 0,
+     "at": "into parts"
+    },
+    {
+     "id": "p3",
+     "label": "Partition 3",
+     "icon": "boxes",
+     "color": "purple",
+     "x": 1,
+     "y": 1,
+     "at": "called partitions"
+    },
+    {
+     "id": "z",
+     "label": "All at the same time",
+     "icon": "clock",
+     "color": "yellow",
+     "x": 2,
+     "y": 0,
+     "at": "works on them"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "p1"
+    },
+    {
+     "from": "a",
+     "to": "p2"
+    },
+    {
+     "from": "a",
+     "to": "p3"
+    },
+    {
+     "from": "p1",
+     "to": "z"
+    },
+    {
+     "from": "p2",
+     "to": "z"
+    },
+    {
+     "from": "p3",
+     "to": "z"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "a match happens inside",
+   "bg": "blue",
+   "icon": "package",
+   "lines": [
+    {
+     "text": "A match happens",
+     "at": "a match happens"
+    },
+    {
+     "text": "inside one partition",
+     "at": "inside one",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "if the work order",
+   "cols": [
+    {
+     "title": "Work order",
+     "icon": "clipboard-list",
+     "at": "if the work",
+     "color": "blue",
+     "sub": "in partition 1",
+     "sub_at": "in part one"
+    },
+    {
+     "title": "Its asset",
+     "icon": "cog",
+     "at": "its asset",
+     "color": "purple",
+     "sub": "in partition 3",
+     "sub_at": "in part three"
+    },
+    {
+     "title": "They never meet",
+     "icon": "circle-x",
+     "at": "they never meet",
+     "color": "coral",
+     "sub": "and no error",
+     "sub_at": "without an error"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "we tried this in",
+   "media": "media/pixabay_4333398.jpg",
+   "lines": [
+    {
+     "text": "Our small test",
+     "at": "we tried"
+    },
+    {
+     "text": "A Python program",
+     "at": "python program",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "we used a hundred",
+   "bg": "purple",
+   "illustrative": true,
+   "title": "Our test data",
+   "items": [
+    {
+     "value": "100000",
+     "label": "jobs",
+     "at": "a hundred thousand"
+    },
+    {
+     "value": "2000",
+     "label": "assets",
+     "at": "two thousand"
+    },
+    {
+     "value": "4",
+     "label": "partitions",
+     "at": "four partitions"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "every job had an",
+   "bg": "light",
+   "illustrative": true,
+   "icon": "target",
+   "lines": [
+    {
+     "text": "Every job had an asset",
+     "at": "every job"
+    },
+    {
+     "text": "So the right answer:",
+     "at": "the right answer"
+    },
+    {
+     "text": "100,000 matches",
+     "at": "a hundred thousand",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "first we dealt the",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "Dealt out in turn",
+   "items": [
+    {
+     "label": "Row 1: partition 1",
+     "icon": "boxes",
+     "at": "first we dealt",
+     "color": "blue"
+    },
+    {
+     "label": "Row 2: partition 2",
+     "icon": "boxes",
+     "at": "the rows out",
+     "color": "teal"
+    },
+    {
+     "label": "Row 3: partition 3",
+     "icon": "boxes",
+     "at": "in turn",
+     "color": "purple"
+    },
+    {
+     "label": "Row 4: partition 4",
+     "icon": "boxes",
+     "at": "playing cards",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "we found fewer than",
+   "bg": "light",
+   "illustrative": true,
+   "title": "Matches found",
+   "items": [
+    {
+     "label": "Right answer",
+     "icon": "target",
+     "at": "we found",
+     "color": "teal",
+     "value": 100000
+    },
+    {
+     "label": "Dealt in turn",
+     "icon": "shuffle",
+     "at": "twenty five thousand",
+     "color": "coral",
+     "value": 25000,
+     "pre": "under "
+    }
+   ],
+   "max": 115000,
+   "code_tag": "three matches in four: gone",
+   "code_tag_at": "four were gone"
+  },
+  {
+   "type": "flow",
+   "from": "then we divided both",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "Divided by the same key",
+   "nodes": [
+    {
+     "id": "j",
+     "label": "Jobs",
+     "icon": "clipboard-list",
+     "color": "blue",
+     "x": 0,
+     "y": -0.5,
+     "at": "then we divided"
+    },
+    {
+     "id": "a",
+     "label": "Assets",
+     "icon": "cog",
+     "color": "purple",
+     "x": 0,
+     "y": 0.5,
+     "at": "both sides"
+    },
+    {
+     "id": "k",
+     "label": "Asset key",
+     "icon": "key",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": "the asset key"
+    },
+    {
+     "id": "r",
+     "label": "100,000 matches",
+     "icon": "circle-check",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "at": "all hundred thousand"
+    }
+   ],
+   "links": [
+    {
+     "from": "j",
+     "to": "k"
+    },
+    {
+     "from": "a",
+     "to": "k"
+    },
+    {
+     "from": "k",
+     "to": "r"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "but if rows disappear",
+   "bg": "sky",
+   "text": "Wouldn’t somebody notice?",
+   "kicker": "A fair question",
+   "text_at": "wouldnt somebody"
+  },
+  {
+   "type": "flow",
+   "from": "not always in our",
+   "bg": "light",
+   "illustrative": true,
+   "title": "Why nobody noticed",
+   "nodes": [
+    {
+     "label": "Outer join",
+     "icon": "git-merge",
+     "at": "the outer join",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Every work order kept",
+     "icon": "clipboard-list",
+     "at": "kept every",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Asset name empty",
+     "icon": "circle-x",
+     "at": "name empty",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Row count perfect",
+     "icon": "circle-check",
+     "at": "row count",
+     "color": "navy",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "so add a check",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "A check on the matches",
+   "items": [
+    {
+     "label": "Add a check",
+     "icon": "list-checks",
+     "at": "add a check",
+     "color": "blue"
+    },
+    {
+     "label": "It stops the job",
+     "icon": "octagon-alert",
+     "at": "stops the job",
+     "color": "coral"
+    },
+    {
+     "label": "Too many rows, no match",
+     "icon": "circle-x",
+     "at": "too many rows",
+     "color": "purple"
+    },
+    {
+     "label": "Limit in the story: 1%",
+     "icon": "gauge",
+     "at": "one per cent",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "the key must be",
+   "cols": [
+    {
+     "title": "A correct key",
+     "icon": "key",
+     "at": "the key",
+     "color": "teal"
+    },
+    {
+     "title": "A key that spreads the rows",
+     "icon": "arrow-right-left",
+     "at": "also spread",
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "we divided the same",
+   "bg": "purple",
+   "illustrative": true,
+   "title": "A weak key: status",
+   "nodes": [
+    {
+     "label": "The same jobs",
+     "icon": "clipboard-list",
+     "at": "the same jobs",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Divided by status",
+     "icon": "git-branch",
+     "at": "by status",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "About 80% are closed",
+     "icon": "archive",
+     "at": "about eighty",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "one partition received almost",
+   "bg": "light",
+   "illustrative": true,
+   "title": "Rows in a partition",
+   "items": [
+    {
+     "label": "One partition",
+     "icon": "boxes",
+     "at": "one partition",
+     "color": "coral",
+     "value": 80000,
+     "pre": "almost "
+    },
+    {
+     "label": "Another partition",
+     "icon": "boxes",
+     "at": "another received",
+     "color": "teal",
+     "value": 0
+    }
+   ],
+   "max": 92000
+  },
+  {
+   "type": "flow",
+   "from": "so if only one",
+   "bg": "dark",
+   "title": "Look at the key first",
+   "nodes": [
+    {
+     "label": "Only one is busy",
+     "icon": "cpu",
+     "at": "if only one",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Look at the key",
+     "icon": "key",
+     "at": "look at the key",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Then processors",
+     "icon": "server",
+     "at": "more processors",
+     "color": "blue",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "and give the key",
+   "bg": "light",
+   "title": "The key, on both sides",
+   "items": [
+    {
+     "label": "Same type",
+     "icon": "database",
+     "at": "same type"
+    },
+    {
+     "label": "Same length",
+     "icon": "scale",
+     "at": "length"
+    },
+    {
+     "label": "Same spelling",
+     "icon": "pencil",
+     "at": "spelling"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "a seven and a",
+   "illustrative": true,
+   "vs": "vs",
+   "left": {
+    "title": "7",
+    "icon": "key",
+    "color": "navy",
+    "items": [
+     {
+      "text": "One side",
+      "at": "a seven"
+     }
+    ]
+   },
+   "right": {
+    "title": "007",
+    "icon": "key",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Two zeros in front",
+      "at": "two zeros"
+     },
+     {
+      "text": "May never match",
+      "at": "never find",
+      "state": "bad"
+     }
+    ],
+    "at": "and a seven with"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "sorting is expensive",
+   "bg": "teal",
+   "title": "Sort once",
+   "icon": "filter",
+   "n": 3
+  },
+  {
+   "type": "photo",
+   "from": "because the engine may",
+   "media": "media/pixabay_4318169.jpg",
+   "lines": [
+    {
+     "text": "Sorting may have to",
+     "at": "because the engine"
+    },
+    {
+     "text": "write to disk",
+     "at": "write to disk",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "so try to sort",
+   "bg": "light",
+   "title": "One sort, three uses",
+   "nodes": [
+    {
+     "id": "s",
+     "label": "Sort once",
+     "icon": "filter",
+     "color": "yellow",
+     "x": 0,
+     "y": 0,
+     "at": "to sort once",
+     "sub": "one key",
+     "sub_at": "choose a key"
+    },
+    {
+     "id": "j",
+     "label": "The join",
+     "icon": "git-merge",
+     "color": "blue",
+     "x": 1,
+     "y": -1,
+     "at": "the join"
+    },
+    {
+     "id": "t",
+     "label": "The total",
+     "icon": "chart-column",
+     "color": "teal",
+     "x": 1,
+     "y": 0,
+     "at": "the total"
+    },
+    {
+     "id": "d",
+     "label": "The duplicate check",
+     "icon": "files",
+     "color": "purple",
+     "x": 1,
+     "y": 1,
+     "at": "the duplicate check"
+    }
+   ],
+   "links": [
+    {
+     "from": "s",
+     "to": "j"
+    },
+    {
+     "from": "s",
+     "to": "t"
+    },
+    {
+     "from": "s",
+     "to": "d"
+    }
+   ]
+  },
+  {
+   "type": "pitfall",
+   "from": "and remove the fields",
+   "wrong": "Unused fields travel into the sort",
+   "wrong_at": "the fields you",
+   "right": "Remove them before the sort",
+   "right_at": "before the sort"
+  },
+  {
+   "type": "question",
+   "from": "now how do you",
+   "bg": "purple",
+   "text": "How do you match two sets of records?",
+   "kicker": "Lookup, join or merge"
+  },
+  {
+   "type": "flow",
+   "from": "a lookup keeps the",
+   "bg": "dark",
+   "title": "Lookup",
+   "nodes": [
+    {
+     "label": "Rows come in",
+     "icon": "table",
+     "at": "a lookup",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Reference data in memory",
+     "icon": "memory-stick",
+     "at": "reference data in",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Good when it is small",
+     "icon": "circle-check",
+     "at": "that data is",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "a join works on",
+   "cols": [
+    {
+     "title": "Join: sorted data",
+     "icon": "git-merge",
+     "at": "a join",
+     "color": "blue",
+     "sub": "two large sets",
+     "sub_at": "two large"
+    },
+    {
+     "title": "Merge: one master",
+     "icon": "git-branch",
+     "at": "a merge",
+     "color": "purple",
+     "sub": "and several updates",
+     "sub_at": "several updates"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "for the lookup and",
+   "bg": "light",
+   "title": "Where this comes from",
+   "items": [
+    {
+     "label": "Lookup and join",
+     "icon": "git-merge",
+     "at": "the lookup and",
+     "color": "blue"
+    },
+    {
+     "label": "Independent sources agree",
+     "icon": "users",
+     "at": "independent sources",
+     "color": "teal"
+    },
+    {
+     "label": "Confirm in IBM’s own page",
+     "icon": "book-open",
+     "at": "so confirm it",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "how many rows is",
+   "bg": "coral",
+   "text": "How many rows is “large”?",
+   "kicker": "Challenge",
+   "code_tag": "give me a number",
+   "code_tag_at": "give me a"
+  },
+  {
+   "type": "grid",
+   "from": "there isnt one it",
+   "bg": "dark",
+   "title": "No single number",
+   "items": [
+    {
+     "label": "Width of the rows",
+     "icon": "columns-3",
+     "at": "width of the",
+     "color": "blue"
+    },
+    {
+     "label": "Free memory",
+     "icon": "memory-stick",
+     "at": "free memory",
+     "color": "teal"
+    },
+    {
+     "label": "Number of partitions",
+     "icon": "boxes",
+     "at": "number of partitions",
+     "color": "purple"
+    },
+    {
+     "label": "Other jobs at that hour",
+     "icon": "clock",
+     "at": "other jobs",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "test with the real",
+   "bg": "sky",
+   "icon": "timer",
+   "lines": [
+    {
+     "text": "Test the real size",
+     "at": "test with the"
+    },
+    {
+     "text": "at the real time",
+     "at": "at the real time",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "but whichever you choose",
+   "bg": "light",
+   "illustrative": true,
+   "title": "Double keys",
+   "items": [
+    {
+     "label": "Lookup, join or merge",
+     "icon": "git-merge",
+     "at": "whichever you",
+     "color": "blue"
+    },
+    {
+     "label": "Look for double keys",
+     "icon": "search",
+     "at": "double keys",
+     "color": "yellow"
+    },
+    {
+     "label": "In the reference data",
+     "icon": "database",
+     "at": "reference data",
+     "color": "teal"
+    },
+    {
+     "label": "One key, there twice",
+     "icon": "files",
+     "at": "there twice",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "three jobs became four",
+   "illustrative": true,
+   "vs": "vs",
+   "left": {
+    "title": "Correct",
+    "icon": "circle-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "3 jobs",
+      "at": "three jobs"
+     },
+     {
+      "text": "6 hours of work",
+      "at": "six hours"
+     }
+    ]
+   },
+   "right": {
+    "title": "With a double key",
+    "icon": "files",
+    "color": "coral",
+    "items": [
+     {
+      "text": "4 jobs",
+      "at": "became four",
+      "state": "bad"
+     },
+     {
+      "text": "9 hours of work",
+      "at": "became nine",
+      "state": "bad"
+     }
+    ],
+    "at": "became four"
+   }
+  },
+  {
+   "type": "lines",
+   "from": "dont count on an",
+   "bg": "dark",
+   "icon": "triangle-alert",
+   "lines": [
+    {
+     "text": "No error message",
+     "at": "error message"
+    },
+    {
+     "text": "The total is just wrong",
+     "at": "the total is",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "the article has a",
+   "media": "media/pixabay_5933101.jpg",
+   "lines": [
+    {
+     "text": "In the article",
+     "at": "the article"
+    },
+    {
+     "text": "A query for double keys",
+     "at": "short query",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "we ran it on",
+   "bg": "light",
+   "title": "Where we ran the query",
+   "cols": [
+    "Tested by us"
+   ],
+   "rows": [
+    {
+     "label": "SQLite",
+     "cells": [
+      "yes"
+     ],
+     "at": "on sqlite"
+    },
+    {
+     "label": "DB2",
+     "cells": [
+      "not tested"
+     ],
+     "at": "db2"
+    },
+    {
+     "label": "ORACLE",
+     "cells": [
+      "not tested"
+     ],
+     "at": "oracle"
+    },
+    {
+     "label": "SQL SERVER",
+     "cells": [
+      "not tested"
+     ],
+     "at": "sql server"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "some rows cant be",
+   "bg": "purple",
+   "title": "Every refused row",
+   "icon": "circle-x",
+   "n": 4
+  },
+  {
+   "type": "columns",
+   "from": "a code is unknown",
+   "cols": [
+    {
+     "title": "Unknown code",
+     "icon": "message-circle-question-mark",
+     "at": "a code",
+     "color": "coral"
+    },
+    {
+     "title": "Empty date",
+     "icon": "calendar",
+     "at": "a date is",
+     "color": "blue"
+    },
+    {
+     "title": "Where do they go?",
+     "icon": "route",
+     "at": "where do they",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "a reject link is",
+   "bg": "light",
+   "title": "The reject link",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "Rows",
+     "icon": "table",
+     "color": "navy",
+     "x": 0,
+     "y": -0.5,
+     "at": "a reject link"
+    },
+    {
+     "id": "b",
+     "label": "Stage",
+     "icon": "cog",
+     "color": "blue",
+     "x": 1,
+     "y": -0.5,
+     "at": "link is"
+    },
+    {
+     "id": "c",
+     "label": "Target",
+     "icon": "database",
+     "color": "teal",
+     "x": 2,
+     "y": -0.5,
+     "at": "is an exit"
+    },
+    {
+     "id": "d",
+     "label": "Refused rows",
+     "icon": "circle-x",
+     "color": "coral",
+     "x": 1,
+     "y": 0.5,
+     "at": "for those rows"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "c"
+    },
+    {
+     "from": "b",
+     "to": "d"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "without one a row",
+   "vs": "or",
+   "left": {
+    "title": "A row is dropped",
+    "icon": "trash-2",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Without a reject link",
+      "at": "a row may"
+     }
+    ]
+   },
+   "right": {
+    "title": "The whole job stops",
+    "icon": "octagon-alert",
+    "color": "navy",
+    "items": [
+     {
+      "text": "The stage decides",
+      "at": "on the stage"
+     },
+     {
+      "text": "And its settings",
+      "at": "its settings"
+     }
+    ],
+    "at": "or the whole job"
+   }
+  },
+  {
+   "type": "code",
+   "from": "give each refused row",
+   "bg": "blue",
+   "title": "Beside each refused row",
+   "file": "Refused row",
+   "code": [
+    {
+     "text": "run number",
+     "at": "run number"
+    },
+    {
+     "text": "step name",
+     "at": "step name"
+    },
+    {
+     "text": "reason",
+     "at": "a reason"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "then count at the",
+   "title": "Count at the end",
+   "cols": [
+    {
+     "title": "Rows read",
+     "icon": "table",
+     "at": "then count",
+     "color": "navy"
+    },
+    {
+     "title": "= rows written",
+     "icon": "database",
+     "at": "must equal",
+     "color": "teal"
+    },
+    {
+     "title": "+ rows refused",
+     "icon": "circle-x",
+     "at": "plus the rows",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "if the job also",
+   "bg": "light",
+   "title": "Count these steps separately",
+   "items": [
+    {
+     "label": "Filters",
+     "icon": "filter",
+     "at": "filters"
+    },
+    {
+     "label": "Groups",
+     "icon": "boxes",
+     "at": "groups"
+    },
+    {
+     "label": "Multiplies rows",
+     "icon": "files",
+     "at": "multiplies"
+    }
+   ],
+   "code_tag": "each step has its own count",
+   "code_tag_at": "count those steps"
+  },
+  {
+   "type": "compare",
+   "from": "and send the number",
+   "vs": "or",
+   "left": {
+    "title": "Send the number",
+    "icon": "mail",
+    "color": "teal",
+    "items": [
+     {
+      "text": "To a person",
+      "at": "to a person",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "A file nobody opens",
+    "icon": "archive",
+    "color": "coral",
+    "items": [
+     {
+      "text": "A tidy way",
+      "at": "a tidy way"
+     },
+     {
+      "text": "To lose data",
+      "at": "lose data",
+      "state": "bad"
+     }
+    ],
+    "at": "a reject file"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "now imagine that the",
+   "bg": "sky",
+   "title": "Restart points",
+   "icon": "flag",
+   "n": 5
+  },
+  {
+   "type": "flow",
+   "from": "if your job extracts",
+   "bg": "dark",
+   "title": "One piece",
+   "nodes": [
+    {
+     "label": "Extract",
+     "icon": "database",
+     "at": "job extracts",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Change",
+     "icon": "settings",
+     "at": "changes and",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Load",
+     "icon": "upload",
+     "at": "and loads",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "One restart point",
+     "icon": "flag",
+     "at": "one restart",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0,
+     "sub": "the beginning",
+     "sub_at": "the beginning"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "so cut it where",
+   "bg": "yellow",
+   "icon": "target",
+   "lines": [
+    {
+     "text": "Cut the job",
+     "at": "so cut it"
+    },
+    {
+     "text": "where the work is expensive",
+     "at": "where the work",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "save the raw rows",
+   "bg": "light",
+   "title": "Two safe places",
+   "nodes": [
+    {
+     "label": "Extract",
+     "icon": "database",
+     "at": "save the raw",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Raw rows saved",
+     "icon": "hard-drive",
+     "at": "after the extract",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Clean rows saved",
+     "icon": "hard-drive",
+     "at": "save the clean",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Load",
+     "icon": "upload",
+     "at": "before the load",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0,
+     "state": "bad",
+     "state_at": "the load fails"
+    }
+   ],
+   "code_tag": "only the load runs again",
+   "code_tag_at": "only the load"
+  },
+  {
+   "type": "checks",
+   "from": "beside each saved result",
+   "bg": "dark",
+   "title": "Beside each saved result",
+   "items": [
+    {
+     "label": "Run number",
+     "icon": "file-text",
+     "at": "the run number"
+    },
+    {
+     "label": "Row count",
+     "icon": "table",
+     "at": "the row count"
+    },
+    {
+     "label": "Job ended well",
+     "icon": "workflow",
+     "at": "its job ended"
+    },
+    {
+     "label": "Count is right",
+     "icon": "scale",
+     "at": "the count is"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "a saved file from",
+   "media": "media/pixabay_7880077.jpg",
+   "lines": [
+    {
+     "text": "A file from another run",
+     "at": "a saved file"
+    },
+    {
+     "text": "Not a shortcut",
+     "at": "not a shortcut"
+    },
+    {
+     "text": "A new problem",
+     "at": "new problem",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "the load itself must",
+   "bg": "teal",
+   "title": "Keep it safe",
+   "items": [
+    {
+     "label": "A load you can repeat",
+     "icon": "repeat",
+     "at": "the load itself",
+     "color": "navy"
+    },
+    {
+     "label": "Delete old results",
+     "icon": "trash-2",
+     "at": "delete old",
+     "color": "coral"
+    },
+    {
+     "label": "They use disk space",
+     "icon": "hard-drive",
+     "at": "use disk",
+     "color": "blue"
+    },
+    {
+     "label": "Perhaps personal data",
+     "icon": "user",
+     "at": "personal data",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "heres a small trap",
+   "bg": "coral",
+   "title": "One code, two meanings",
+   "icon": "terminal",
+   "n": 6
+  },
+  {
+   "type": "flow",
+   "from": "the script waits and",
+   "bg": "light",
+   "title": "Starting a job from a script",
+   "nodes": [
+    {
+     "label": "A script starts the job",
+     "icon": "terminal",
+     "at": "the script",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "It waits",
+     "icon": "hourglass",
+     "at": "waits and",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "It gets a return code",
+     "icon": "file-code",
+     "at": "a return code",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "by default zero is",
+   "vs": "vs",
+   "left": {
+    "title": "By default",
+    "icon": "settings",
+    "color": "navy",
+    "items": [
+     {
+      "text": "0 = success",
+      "at": "zero is success",
+      "state": "ok"
+     },
+     {
+      "text": "1 = warnings",
+      "at": "one means warnings",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Older codes on",
+    "icon": "archive",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Codes of the older version",
+      "at": "older version"
+     },
+     {
+      "text": "1 = success",
+      "at": "means success",
+      "state": "ok"
+     }
+    ],
+    "at": "theres a setting"
+   }
+  },
+  {
+   "type": "question",
+   "from": "so the same number",
+   "bg": "purple",
+   "text": "1: good news or a warning?",
+   "kicker": "The same number",
+   "text_at": "the same number",
+   "code_tag": "find out which one you have",
+   "code_tag_at": "find out"
+  },
+  {
+   "type": "flow",
+   "from": "and if the waiting",
+   "bg": "dark",
+   "title": "Look before you restart",
+   "nodes": [
+    {
+     "label": "Waiting time runs out",
+     "icon": "timer",
+     "at": "waiting time",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Connection breaks",
+     "icon": "plug",
+     "at": "the connection",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "It may still be running",
+     "icon": "play",
+     "at": "still be running",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Look at the run",
+     "icon": "eye",
+     "at": "look at the",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "if you dont two",
+   "cols": [
+    {
+     "title": "Run 1",
+     "icon": "play",
+     "at": "if you dont",
+     "color": "blue"
+    },
+    {
+     "title": "Run 2",
+     "icon": "play",
+     "at": "two runs",
+     "color": "purple"
+    },
+    {
+     "title": "The same target",
+     "icon": "database",
+     "at": "the same target",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "this sounds like a",
+   "bg": "yellow",
+   "title": "Is it worth it?",
+   "icon": "scale",
+   "n": 7
+  },
+  {
+   "type": "question",
+   "from": "cant we just add",
+   "bg": "sky",
+   "text": "More partitions, or AI?",
+   "kicker": "A fair question",
+   "code_tag": "let AI tune the job",
+   "code_tag_at": "let ai"
+  },
+  {
+   "type": "compare",
+   "from": "more partitions can use",
+   "vs": "but",
+   "left": {
+    "title": "More partitions",
+    "icon": "boxes",
+    "color": "teal",
+    "items": [
+     {
+      "text": "More processors at work",
+      "at": "more processors",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "The limits",
+    "icon": "memory-stick",
+    "color": "coral",
+    "items": [
+     {
+      "text": "More memory",
+      "at": "more memory"
+     },
+     {
+      "text": "No help for a slow source",
+      "at": "a slow source",
+      "state": "bad"
+     }
+    ],
+    "at": "they also need"
+   }
+  },
+  {
+   "type": "columns",
+   "from": "ai can explain a",
+   "cols": [
+    {
+     "title": "Explains a log message",
+     "icon": "file-text",
+     "at": "ai can",
+     "color": "blue"
+    },
+    {
+     "title": "Suggests test rows",
+     "icon": "table",
+     "at": "suggest test",
+     "color": "teal"
+    },
+    {
+     "title": "Invents a setting",
+     "icon": "triangle-alert",
+     "at": "also invent",
+     "color": "coral",
+     "sub": "that doesn’t exist",
+     "sub_at": "doesnt exist"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "so remove server names",
+   "media": "media/pixabay_1591018.jpg",
+   "lines": [
+    {
+     "text": "Remove server names",
+     "at": "remove server"
+    },
+    {
+     "text": "Passwords",
+     "at": "passwords"
+    },
+    {
+     "text": "Personal data",
+     "at": "personal data",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "then check each suggestion",
+   "bg": "dark",
+   "title": "A suggestion from AI",
+   "items": [
+    {
+     "label": "Check IBM’s documentation",
+     "icon": "book-open",
+     "at": "check each",
+     "color": "blue"
+    },
+    {
+     "label": "Test it on one job",
+     "icon": "workflow",
+     "at": "test it on",
+     "color": "teal"
+    },
+    {
+     "label": "Whole project: never first",
+     "icon": "octagon-alert",
+     "at": "never change",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "and will it save",
+   "bg": "light",
+   "text": "Will it save money?",
+   "kicker": "And the cost?"
+  },
+  {
+   "type": "compare",
+   "from": "perhaps where you pay",
+   "vs": "vs",
+   "left": {
+    "title": "Pay for use",
+    "icon": "gauge",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Perhaps a saving",
+      "at": "pay for use"
+     }
+    ]
+   },
+   "right": {
+    "title": "Fixed capacity",
+    "icon": "server",
+    "color": "navy",
+    "items": [
+     {
+      "text": "A shorter job",
+      "at": "a shorter job"
+     },
+     {
+      "text": "Saves nothing",
+      "at": "saves nothing",
+      "state": "bad"
+     }
+    ],
+    "at": "pay for fixed"
+   }
+  },
+  {
+   "type": "photo",
+   "from": "prices depend on your",
+   "media": "media/pixabay_5710164.jpg",
+   "lines": [
+    {
+     "text": "It depends on your edition",
+     "at": "prices depend"
+    },
+    {
+     "text": "Ask for a written offer",
+     "at": "written offer",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "tomorrow morning choose one",
+   "bg": "teal",
+   "title": "Tomorrow: one job",
+   "icon": "calendar-check",
+   "n": 8
+  },
+  {
+   "type": "columns",
+   "from": "take the slowest one",
+   "cols": [
+    {
+     "title": "The slowest one",
+     "icon": "hourglass",
+     "at": "take the slowest",
+     "color": "blue"
+    },
+    {
+     "title": "The one people fear",
+     "icon": "triangle-alert",
+     "at": "or the one",
+     "color": "coral",
+     "sub": "afraid to restart",
+     "sub_at": "afraid to"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "make the two test",
+   "bg": "light",
+   "rows": true,
+   "title": "Look at this job",
+   "items": [
+    {
+     "label": "Two test copies",
+     "icon": "files",
+     "at": "two test copies"
+    },
+    {
+     "label": "Where the time goes",
+     "icon": "timer",
+     "at": "where the time"
+    },
+    {
+     "label": "Each match in the job",
+     "icon": "git-merge",
+     "at": "look at each"
+    },
+    {
+     "label": "Same key on both sides?",
+     "icon": "key",
+     "at": "the same key"
+    },
+    {
+     "label": "Double keys?",
+     "icon": "search",
+     "at": "double keys"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "change one thing compare",
+   "bg": "dark",
+   "title": "The safe order",
+   "nodes": [
+    {
+     "label": "Change one thing",
+     "icon": "settings",
+     "at": "change one",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Rows and one total",
+     "icon": "table",
+     "at": "compare the rows",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Then the time",
+     "icon": "timer",
+     "at": "only then compare",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Keep the old version",
+     "icon": "archive",
+     "at": "keep the old",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "the article on the",
+   "media": "media/pixabay_2945401.jpg",
+   "lines": [
+    {
+     "text": "Tables and the query",
+     "at": "has the tables"
+    },
+    {
+     "text": "A release checklist",
+     "at": "a checklist",
+     "accent": 1
+    }
+   ],
+   "code_tag": "www.scaitechs.com",
+   "code_tag_at": "scaitechs website"
+  },
+  {
+   "type": "pitfall",
+   "from": "a faster wrong answer",
+   "wrong": "A faster wrong answer",
+   "wrong_at": "a faster wrong",
+   "right": "First the result, then the time",
+   "right_at": "compare the result"
+  },
+  {
+   "type": "grid",
+   "from": "thanks for watching the",
+   "bg": "blue",
+   "title": "Before you try it",
+   "items": [
+    {
+     "label": "Invented examples",
+     "icon": "pencil",
+     "at": "examples were",
+     "color": "yellow"
+    },
+    {
+     "label": "Tests not run in DataStage",
+     "icon": "code",
+     "at": "the tests werent",
+     "color": "purple"
+    },
+    {
+     "label": "Check IBM’s documentation",
+     "icon": "book-open",
+     "at": "check ibms",
+     "color": "navy"
+    },
+    {
+     "label": "For your own release",
+     "icon": "flag",
+     "at": "your release",
+     "color": "coral"
+    },
+    {
+     "label": "Test project first",
+     "icon": "shield-check",
+     "at": "a test project",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "DataStage Tips and Tricks: Faster, Simpler, Easier to Restart Jobs",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}
