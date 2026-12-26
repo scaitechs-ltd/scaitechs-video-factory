@@ -86,6 +86,8 @@ def own_codes(key):
     m = re.fullmatch(r"([a-z0-9]+?)_?(ep|video)?(\d+)", k)
     if k.startswith("nt"):
         return {"NT" + re.sub(r"\D", "", k)}
+    if not m:   # ais_j05 -> AIS_J05: a name of another shape is published as it is, in capitals
+        return {k.upper()}
     fam, kind, n = m.groups()
     fam = fam.rstrip("_").upper()
     out = {f"{fam}_{(kind or '').title()}{n}"}
