@@ -1,0 +1,22 @@
+# Prints the review remarks and small picture sheets of finished films into the log, for the person who decides on the remarks. Read only.
+name: Long videos, read the remarks (nothing published)
+on:
+  push:
+    branches: [long-videos-v5]
+    paths: [longform/read_queue.json]
+permissions: { contents: read, actions: read }
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: longform/read_queue.json, sparse-checkout-cone-mode: false }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          command -v ffmpeg >/dev/null || { sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null; }
+          jq -r '.items[]|"\(.key) \(.run)"' longform/read_queue.json | while read k r; do
+            d=/tmp/l/$k; mkdir -p $d; gh run download $r -R $GITHUB_REPOSITORY -n look-$k -D $d </dev/null || { echo "NONE $k"; continue; }
+            f=$(find $d -name result.json | head -1); echo "RESULT $k $(jq -c '{name,verdict,auto:.automatic.pass,listen:.listening,model:.film.model,film:.film.verdict,score:.film.score,proof:.film.proof_ok,issues:.film.issues}' "$f")"
+            for p in $(find $d -name 'look_*.jpg' | sort); do ffmpeg -nostdin -v error -y -i $p -vf scale=1700:-2 -q:v 7 /tmp/s.jpg; echo "SHEET ${k}_$(basename $p .jpg) $(base64 -w0 /tmp/s.jpg)"; done
+          done
