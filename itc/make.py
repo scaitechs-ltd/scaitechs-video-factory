@@ -32,7 +32,28 @@ def voice(n):
     o=rd(f'{V}/{n}_it.json'); o['artifact_run']=int(RUN); o['artifact']=ART; wr(f'{V}/{n}_it.json',o)
     for z in('.json','.words.json'): shutil.copy(f'{V}/{n}_it{z}',f'res/voice/it_shorts/{n}_it{z}')
     return True
-def layout(n,K): return json.loads(sh(['python3','-c',f"import kit,json;d=json.load(open('timed/{n}.json'));print('@@'+json.dumps(kit.visual('{n}',d)))"],cwd=K,capture_output=True,text=True,check=True).stdout.split('@@')[1])
+def layout(n,K):
+    """faults of the drawing; a text that is only sliding in at that moment is measured again when it has stopped"""
+    p=f"""import kit,json,re
+d=json.load(open('timed/{n}.json')); F=kit.visual('{n}',d); Q=[]
+for f in F:
+    m=re.match(r'([\\d.]+) s: (off-screen|out of its box): "(.*)"$',f,re.S)
+    if m:
+        t=float(m[1]); s=next((x for x in d['scenes'] if x['s']<=t<x['e']+.05),None)
+        Q.append((f,m[2],m[3],[min(t+z,s['e']-.04) for z in (.35,.8)] if s else []))
+def fn(g):
+    o=[]
+    for f,k,x,T in Q:
+        still=not T
+        for t in T:
+            g.evaluate(f'seek({{t}})'); still=any(a[0]==k and a[1]==x for a in g.evaluate('audit()'))
+        if still: o.append(f)
+    return o
+keep=kit.browser('{n}',fn)[0] if Q else []; q={{x[0] for x in Q}}
+print('@@'+json.dumps([f for f in F if f not in q or f in keep]))"""
+    r=sh(['python3','-c',p],cwd=K,capture_output=True,text=True)
+    if r.returncode: raise RuntimeError('layout check: '+r.stderr[-200:])
+    return json.loads(r.stdout.split('@@')[1])
 def shorter(n,F,t):
     """texts that do not fit are written shorter, never smaller"""
     d=texts(n); hit=[]; nz=lambda s:re.sub(r'\W','',re.sub(r'<[^>]+>','',s)).lower()

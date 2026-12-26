@@ -3,7 +3,7 @@ python3 itc/review.py RESDIR   Results: itc_rev/NAME.json on i18n-results and /t
 import os,sys,json,re,time,glob,subprocess,base64,shutil,threading
 import gem
 R=sys.argv[1]; T0=time.time(); rd=lambda f:json.load(open(f,encoding='utf8')); REPO=os.environ['GITHUB_REPOSITORY']; LK=threading.RLock(); O=rd('itc/order.json'); LIMIT=int(os.environ.get('MINUTES','300'))*60
-MODELS=['gemini-3.8-flash','gemini-3.7-flash','gemini-4-helium','gemini-4-argon','gemini-4-carbon','gemini-4-hydrogen','gemini-4-neon','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview','gemini-flash-latest']
+MODELS=['gemini-3.8-flash','gemini-3.7-flash','gemini-4-helium','gemini-4-argon','gemini-4-carbon','gemini-4-hydrogen','gemini-4-neon','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview']
 os.makedirs(R+'/itc_rev',exist_ok=True); os.makedirs('/tmp/rev',exist_ok=True); J=[]
 for n in O:
     f=f'{R}/itc/{n}.json'
@@ -47,7 +47,7 @@ git=lambda *a:subprocess.run(['git','-C',R,*a],capture_output=True,text=True); F
 def worker(m):
     err=idle=0
     while time.time()-T0<LIMIT and err<3:
-        with LK: N=[J.pop(0) for _ in range(min(len(J),3 if J and J[0]['seconds']<80 else 1))]
+        with LK: N=[J.pop(0) for _ in range(min(len(J),6 if J and J[0]['seconds']<80 else 2))]
         if not N:
             if idle>8: return
             idle+=1; time.sleep(20); continue
