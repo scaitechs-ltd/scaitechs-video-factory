@@ -1,0 +1,2195 @@
+{
+ "title": "Tuning Maximo Manage on OpenShift: Pods, JVM, Database and Limits",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Measure first",
+   "scene": 7
+  },
+  {
+   "title": "The right work in the right pod",
+   "scene": 18
+  },
+  {
+   "title": "Requests and limits",
+   "scene": 27
+  },
+  {
+   "title": "Java and the heap",
+   "scene": 35
+  },
+  {
+   "title": "Count the connections",
+   "scene": 48
+  },
+  {
+   "title": "More, bigger or less",
+   "scene": 60
+  },
+  {
+   "title": "Five days, two changes",
+   "scene": 67
+  },
+  {
+   "title": "Tomorrow morning",
+   "scene": 78
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "Tuning Maximo Manage on OpenShift",
+   "sub": "Double the pods. Still slow?",
+   "sub_at": "somebody doubles",
+   "kicker": "Pods, Java memory, database and limits",
+   "icon": "gauge",
+   "media": "media/pixabay_2160321.jpg",
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "And at nine the next",
+   "media": "media/pixabay_v7549.mp4",
+   "lines": [
+    {
+     "text": "Nine, the next morning",
+     "at": "nine the next"
+    },
+    {
+     "text": "Still slow",
+     "at": "still slow",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "More pods won’t repair",
+   "vs": "and",
+   "left": {
+    "title": "More pods",
+    "icon": "boxes",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Won’t repair a slow query",
+      "at": "slow query",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "More memory",
+    "icon": "memory-stick",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Won’t repair a busy processor",
+      "at": "busy processor",
+      "state": "bad"
+     }
+    ],
+    "at": "More memory"
+   }
+  },
+  {
+   "type": "checks",
+   "from": "I’m Ada, an AI-generated",
+   "title": "Before we start",
+   "items": [
+    {
+     "label": "Ada, an AI-generated presenter",
+     "icon": "headphones",
+     "at": "I’m Ada"
+    },
+    {
+     "label": "General information",
+     "icon": "book-open",
+     "at": "general information"
+    },
+    {
+     "label": "Sources in the article",
+     "icon": "file-text",
+     "at": "sources are"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "The teams and figures in",
+   "icon": "users",
+   "lines": [
+    {
+     "text": "Invented teams",
+     "at": "The teams"
+    },
+    {
+     "text": "Invented figures",
+     "at": "figures in",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "Today we’re tuning Maximo",
+   "title": "Today’s plan",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "Maximo Manage",
+     "icon": "cog",
+     "at": "Maximo Manage",
+     "color": "blue",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "On OpenShift",
+     "icon": "container",
+     "at": "on OpenShift",
+     "color": "navy",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "n2",
+     "label": "Find the first limit",
+     "icon": "search",
+     "at": "which limit",
+     "color": "yellow",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "id": "n3",
+     "label": "Change one thing",
+     "icon": "settings",
+     "at": "one thing at",
+     "color": "teal",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "chapter",
+   "from": "Which setting should you",
+   "title": "Measure first",
+   "icon": "gauge",
+   "bg": "blue",
+   "n": 1
+  },
+  {
+   "type": "lines",
+   "from": "None. First, you measure",
+   "icon": "gauge",
+   "lines": [
+    {
+     "text": "None.",
+     "at": "None"
+    },
+    {
+     "text": "First, measure",
+     "at": "First you measure",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "photo",
+   "from": "Take one busy hour",
+   "media": "media/pixabay_3699318.jpg",
+   "lines": [
+    {
+     "text": "One busy hour",
+     "at": "one busy hour"
+    },
+    {
+     "text": "Five things to measure",
+     "at": "five things",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "How long do three fixed",
+   "title": "Five measurements, same hour",
+   "items": [
+    {
+     "label": "Three user actions",
+     "icon": "timer",
+     "at": "three fixed",
+     "color": "blue"
+    },
+    {
+     "label": "Processor held back",
+     "icon": "cpu",
+     "at": "processor held",
+     "color": "coral"
+    },
+    {
+     "label": "Java memory after clean-up",
+     "icon": "memory-stick",
+     "at": "How much memory",
+     "color": "purple"
+    },
+    {
+     "label": "Time in the database",
+     "icon": "database",
+     "at": "How much time",
+     "color": "teal"
+    },
+    {
+     "label": "Connections per pod",
+     "icon": "plug",
+     "at": "how many database",
+     "color": "yellow"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "columns",
+   "from": "A pod is one running",
+   "title": "What is a pod?",
+   "cols": [
+    {
+     "title": "Pod 1",
+     "icon": "container",
+     "at": "A pod",
+     "color": "blue",
+     "sub": "a copy of Manage"
+    },
+    {
+     "title": "Pod 2",
+     "icon": "container",
+     "at": "one running",
+     "color": "teal",
+     "sub": "another copy"
+    },
+    {
+     "title": "Pod 3",
+     "icon": "container",
+     "at": "copy of",
+     "color": "purple",
+     "sub": "another copy"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Then name the one limit",
+   "title": "One limit, one change",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "Name the limit",
+     "icon": "target",
+     "at": "name the one limit",
+     "color": "yellow",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "Change only that",
+     "icon": "settings",
+     "at": "Change only that",
+     "color": "blue",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "n2",
+     "label": "Test system first",
+     "icon": "shield-check",
+     "at": "test system first",
+     "color": "teal",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "id": "n3",
+     "label": "No name? No change",
+     "icon": "octagon-alert",
+     "at": "can’t name",
+     "color": "coral",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "metric",
+   "from": "Our pods use only forty",
+   "items": [
+    {
+     "value": "40",
+     "unit": "%",
+     "label": "of the processor used",
+     "at": "forty per cent"
+    }
+   ],
+   "illustrative": true,
+   "bg": "yellow"
+  },
+  {
+   "type": "question",
+   "from": "So the processor can’t be",
+   "text": "Can the processor still be the problem?",
+   "kicker": "Only 40% used",
+   "text_at": "processor can’t",
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "It can. An average hides",
+   "icon": "chart-line",
+   "lines": [
+    {
+     "text": "It can",
+     "at": "It can"
+    },
+    {
+     "text": "An average hides",
+     "at": "An average"
+    },
+    {
+     "text": "short peaks",
+     "at": "short peaks",
+     "accent": 1
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "A pod can use up",
+   "title": "What throttling means",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "Share used up",
+     "icon": "cpu",
+     "at": "use up its share",
+     "color": "blue",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "The pod waits",
+     "icon": "hourglass",
+     "at": "has to wait",
+     "color": "yellow",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "n2",
+     "label": "Throttling",
+     "icon": "gauge",
+     "at": "called throttling",
+     "color": "purple",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "id": "n3",
+     "label": "Every user waits",
+     "icon": "users",
+     "at": "every user",
+     "color": "coral",
+     "x": 3,
+     "y": 0,
+     "state": "bad",
+     "state_at": "on it waits"
+    }
+   ],
+   "code_tag": "but the pod looks healthy",
+   "code_tag_at": "looks healthy",
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "And if only one screen",
+   "vs": "not",
+   "left": {
+    "title": "One slow screen",
+    "icon": "monitor",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Look at its query",
+      "at": "its query"
+     },
+     {
+      "text": "or its script",
+      "at": "its script"
+     }
+    ]
+   },
+   "right": {
+    "title": "The platform",
+    "icon": "server",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Probably not the cause",
+      "at": "platform problem"
+     }
+    ],
+    "at": "probably not"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "Before you change a number",
+   "title": "The right work in the right pod",
+   "icon": "boxes",
+   "bg": "teal",
+   "n": 2
+  },
+  {
+   "type": "compare",
+   "from": "look at who shares",
+   "vs": "+",
+   "left": {
+    "title": "One shared pod",
+    "icon": "container",
+    "color": "coral",
+    "items": [
+     {
+      "text": "A heavy report",
+      "at": "heavy report"
+     },
+     {
+      "text": "Fifty users",
+      "at": "fifty users"
+     }
+    ]
+   },
+   "right": {
+    "title": "More memory",
+    "icon": "memory-stick",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Doesn’t solve it",
+      "at": "solves that",
+      "state": "bad"
+     }
+    ],
+    "at": "no memory setting"
+   },
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "IBM calls it best practice",
+   "media": "media/pixabay_2588137.jpg",
+   "lines": [
+    {
+     "text": "IBM: best practice",
+     "at": "best practice"
+    },
+    {
+     "text": "Separate the work",
+     "at": "to separate"
+    },
+    {
+     "text": "Four kinds",
+     "at": "four kinds",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "screens, scheduled tasks, integration",
+   "title": "Four kinds of work",
+   "items": [
+    {
+     "label": "Screens",
+     "icon": "monitor",
+     "at": "screens",
+     "color": "blue"
+    },
+    {
+     "label": "Scheduled tasks",
+     "icon": "calendar",
+     "at": "scheduled tasks",
+     "color": "teal"
+    },
+    {
+     "label": "Integration",
+     "icon": "arrow-right-left",
+     "at": "integration",
+     "color": "purple"
+    },
+    {
+     "label": "Reports",
+     "icon": "chart-column",
+     "at": "reports",
+     "color": "coral"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "Each kind gets its own",
+   "title": "One bundle for each kind",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "One kind of work",
+     "icon": "file-text",
+     "at": "Each kind",
+     "color": "blue",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "Its own pods",
+     "icon": "boxes",
+     "at": "own group",
+     "color": "teal",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "n2",
+     "label": "A server bundle",
+     "icon": "server",
+     "at": "server bundle",
+     "color": "yellow",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "checks",
+   "from": "But creating a bundle",
+   "title": "Scheduled tasks: two halves",
+   "items": [
+    {
+     "label": "Create the task bundle",
+     "icon": "server",
+     "at": "creating a bundle"
+    },
+    {
+     "label": "Stop them on the screen pods",
+     "icon": "monitor",
+     "at": "must also stop"
+    }
+   ],
+   "code_tag": "creating it is only half the job",
+   "code_tag_at": "half the job",
+   "bg": "sky"
+  },
+  {
+   "type": "flow",
+   "from": "Be careful here on",
+   "title": "Before you move a task",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "Live system",
+     "icon": "triangle-alert",
+     "at": "live system",
+     "color": "yellow",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "Take a task away",
+     "icon": "calendar",
+     "at": "take a task away",
+     "color": "blue",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "n2",
+     "label": "Another bundle runs it?",
+     "icon": "server",
+     "at": "another running bundle",
+     "color": "teal",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "id": "n3",
+     "label": "If not, it runs nowhere",
+     "icon": "circle-x",
+     "at": "runs nowhere",
+     "color": "coral",
+     "x": 3,
+     "y": 0,
+     "state": "bad",
+     "state_at": "nowhere"
+    }
+   ],
+   "code_tag": "and no pod shows an error",
+   "code_tag_at": "no pod shows",
+   "bg": "light"
+  },
+  {
+   "type": "columns",
+   "from": "Escalations and integration queues",
+   "cols": [
+    {
+     "title": "Escalations",
+     "icon": "bell",
+     "at": "Escalations",
+     "color": "blue"
+    },
+    {
+     "title": "Integration queues",
+     "icon": "arrow-right-left",
+     "at": "integration queues",
+     "color": "purple",
+     "sub": "depend on tasks too",
+     "sub_at": "such tasks"
+    },
+    {
+     "title": "Interfaces stop quietly",
+     "icon": "plug",
+     "at": "one mistake",
+     "color": "coral",
+     "sub": "after one mistake",
+     "sub_at": "quietly"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "After the change, look",
+   "icon": "eye",
+   "lines": [
+    {
+     "text": "After the change",
+     "at": "After the change"
+    },
+    {
+     "text": "What really ran?",
+     "at": "what really ran"
+    },
+    {
+     "text": "And when?",
+     "at": "and when",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "A pod has a request",
+   "title": "Requests and limits",
+   "icon": "scale",
+   "bg": "purple",
+   "n": 3
+  },
+  {
+   "type": "compare",
+   "from": "The request is what",
+   "vs": "vs",
+   "left": {
+    "title": "Request",
+    "icon": "lock",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Reserved by the cluster",
+      "at": "cluster reserves"
+     }
+    ]
+   },
+   "right": {
+    "title": "Limit",
+    "icon": "gauge",
+    "color": "coral",
+    "items": [
+     {
+      "text": "The most it can take",
+      "at": "the most"
+     }
+    ],
+    "at": "The limit is"
+   },
+   "code_tag": "two settings, two different questions",
+   "code_tag_at": "change both"
+  },
+  {
+   "type": "matrix",
+   "from": "The request decides where",
+   "title": "Who decides what?",
+   "cols": [
+    "It decides"
+   ],
+   "rows": [
+    {
+     "label": "Request",
+     "at": "The request",
+     "cells": [
+      "where a pod can start"
+     ]
+    },
+    {
+     "label": "Processor limit",
+     "at": "The processor limit",
+     "cells": [
+      "who waits"
+     ]
+    },
+    {
+     "label": "Memory limit",
+     "at": "the memory limit",
+     "cells": [
+      "who is stopped"
+     ]
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "A container that goes above",
+   "title": "Above the memory limit",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "Over the limit",
+     "icon": "memory-stick",
+     "at": "goes above",
+     "color": "yellow",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "Container is stopped",
+     "icon": "circle-x",
+     "at": "is stopped",
+     "color": "coral",
+     "x": 1,
+     "y": 0,
+     "state": "bad",
+     "state_at": "stopped"
+    },
+    {
+     "id": "n2",
+     "label": "Users log in again",
+     "icon": "user",
+     "at": "log in again",
+     "color": "blue",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "Now the warning for",
+   "media": "media/pixabay_838385.jpg",
+   "lines": [
+    {
+     "text": "Warning: live system",
+     "at": "the warning"
+    },
+    {
+     "text": "Most changes restart pods",
+     "at": "Most of these",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "The user’s session lives",
+   "cols": [
+    {
+     "title": "Session lives in the pod",
+     "icon": "user",
+     "at": "session lives",
+     "color": "blue"
+    },
+    {
+     "title": "Unsaved work can be lost",
+     "icon": "file-text",
+     "at": "lose unsaved",
+     "color": "coral"
+    },
+    {
+     "title": "Choose a quiet hour",
+     "icon": "clock",
+     "at": "quiet hour",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Before you raise a request",
+   "title": "Before raising a request",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "A higher request",
+     "icon": "trending-up",
+     "at": "raise a request",
+     "color": "blue",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "Room on the machines?",
+     "icon": "server",
+     "at": "machines have room",
+     "color": "yellow",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "n2",
+     "label": "No room",
+     "icon": "circle-x",
+     "at": "If they don’t",
+     "color": "coral",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "id": "n3",
+     "label": "The new pod waits",
+     "icon": "hourglass",
+     "at": "new pod waits",
+     "color": "purple",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "Before you lower a memory",
+   "icon": "memory-stick",
+   "lines": [
+    {
+     "text": "Lower a memory limit?",
+     "at": "lower a memory"
+    },
+    {
+     "text": "Compare it first",
+     "at": "compare it"
+    },
+    {
+     "text": "with the highest use",
+     "at": "highest use",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "Java keeps its objects",
+   "title": "Java and the heap",
+   "icon": "memory-stick",
+   "bg": "sky",
+   "n": 4
+  },
+  {
+   "type": "compare",
+   "from": "But the pod needs memory",
+   "vs": "+",
+   "left": {
+    "title": "The heap",
+    "icon": "box",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Java’s objects",
+      "at": "the pod"
+     }
+    ]
+   },
+   "right": {
+    "title": "Outside the heap",
+    "icon": "package",
+    "color": "yellow",
+    "items": [
+     {
+      "text": "Needs memory as well",
+      "at": "as well"
+     }
+    ],
+    "at": "outside the heap"
+   }
+  },
+  {
+   "type": "bars",
+   "from": "If nobody sets the heap",
+   "title": "If nobody sets the heap",
+   "items": [
+    {
+     "label": "Pod memory",
+     "value": 100,
+     "unit": "%",
+     "color": "teal",
+     "at": "nobody sets"
+    },
+    {
+     "label": "Java takes",
+     "value": 75,
+     "unit": "%",
+     "color": "coral",
+     "at": "Java takes"
+    }
+   ],
+   "max": 115,
+   "bg": "sky"
+  },
+  {
+   "type": "photo",
+   "from": "That comes from an IBM",
+   "media": "media/pixabay_4333398.jpg",
+   "lines": [
+    {
+     "text": "From an IBM page",
+     "at": "IBM page"
+    },
+    {
+     "text": "Version 8 of the suite",
+     "at": "version eight"
+    },
+    {
+     "text": "Check your own log",
+     "at": "check the real",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "Here’s an invented pod",
+   "items": [
+    {
+     "value": "10",
+     "unit": " GB",
+     "label": "one invented pod",
+     "at": "ten gigabytes"
+    }
+   ],
+   "illustrative": true,
+   "bg": "teal"
+  },
+  {
+   "type": "layers",
+   "from": "If Java takes seven",
+   "title": "Inside the 10 GB pod",
+   "items": [
+    {
+     "label": "7.5 GB for Java",
+     "icon": "box",
+     "at": "seven and a half",
+     "color": "blue"
+    },
+    {
+     "label": "Almost 2 GB for the rest",
+     "icon": "package",
+     "at": "almost two",
+     "color": "yellow"
+    },
+    {
+     "label": "Just over 0.5 GB free",
+     "icon": "minus",
+     "at": "only a little",
+     "color": "coral"
+    }
+   ],
+   "code_tag": "very tight",
+   "code_tag_at": "very tight",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "question",
+   "from": "So we give Java more",
+   "text": "More memory for Java, and we’re safe?",
+   "kicker": "The easy answer",
+   "text_at": "more memory",
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "It depends on what",
+   "title": "Stable, but nearly full",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "What do you see?",
+     "icon": "eye",
+     "at": "what you see",
+     "color": "navy",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "Stable, nearly full",
+     "icon": "gauge",
+     "at": "stable but nearly",
+     "color": "yellow",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "n2",
+     "label": "Raise the heap",
+     "icon": "arrow-up",
+     "at": "raise the heap",
+     "color": "blue",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "id": "n3",
+     "label": "And the pod’s limit",
+     "icon": "container",
+     "at": "limit together",
+     "color": "teal",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "If it grows every day",
+   "title": "It grows every day",
+   "climb": true,
+   "items": [
+    {
+     "label": "It grows",
+     "icon": "trending-up",
+     "at": "it grows",
+     "color": "blue"
+    },
+    {
+     "label": "Maybe a leak",
+     "icon": "droplets",
+     "at": "a leak",
+     "color": "yellow"
+    },
+    {
+     "label": "More memory",
+     "icon": "memory-stick",
+     "at": "more memory",
+     "color": "purple"
+    },
+    {
+     "label": "Only a delay",
+     "icon": "hourglass",
+     "at": "only delays",
+     "color": "coral"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "And if the pod was",
+   "vs": "+",
+   "left": {
+    "title": "The pod was stopped",
+    "icon": "circle-x",
+    "color": "navy",
+    "items": [
+     {
+      "text": "The heap was half empty",
+      "at": "half empty"
+     }
+    ]
+   },
+   "right": {
+    "title": "A larger heap",
+    "icon": "arrow-up",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Makes it worse",
+      "at": "worse",
+      "state": "bad"
+     }
+    ],
+    "at": "a larger heap"
+   }
+  },
+  {
+   "type": "lines",
+   "from": "So never raise the heap",
+   "icon": "triangle-alert",
+   "lines": [
+    {
+     "text": "Never the heap alone",
+     "at": "never raise"
+    },
+    {
+     "text": "The pod could be stopped",
+     "at": "could be stopped"
+    },
+    {
+     "text": "at the busiest moment",
+     "at": "busiest moment",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "And don’t copy old Java",
+   "vs": "not",
+   "left": {
+    "title": "Maximo 7",
+    "icon": "archive",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Old Java settings",
+      "at": "old Java settings"
+     }
+    ]
+   },
+   "right": {
+    "title": "The suite",
+    "icon": "cloud",
+    "color": "blue",
+    "items": [
+     {
+      "text": "They may not apply",
+      "at": "may not apply",
+      "state": "bad"
+     }
+    ],
+    "at": "IBM warns"
+   }
+  },
+  {
+   "type": "question",
+   "from": "Fine. But surely two",
+   "text": "Surely two more pods can’t hurt?",
+   "kicker": "One more try",
+   "text_at": "surely two",
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "They can hurt the database",
+   "title": "Count the connections",
+   "icon": "plug",
+   "bg": "coral",
+   "n": 5
+  },
+  {
+   "type": "flow",
+   "from": "Each pod keeps its own",
+   "title": "The database sees them all",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "Pod 1",
+     "icon": "container",
+     "color": "blue",
+     "x": 0,
+     "y": -1,
+     "at": "Each pod"
+    },
+    {
+     "id": "b",
+     "label": "Pod 2",
+     "icon": "container",
+     "color": "teal",
+     "x": 0,
+     "y": 0,
+     "at": "keeps its own"
+    },
+    {
+     "id": "c",
+     "label": "Pod 3",
+     "icon": "container",
+     "color": "purple",
+     "x": 0,
+     "y": 1,
+     "at": "open connections"
+    },
+    {
+     "id": "d",
+     "label": "Database",
+     "sub": "all together",
+     "sub_at": "together",
+     "icon": "database",
+     "color": "yellow",
+     "x": 1.4,
+     "y": 0,
+     "at": "the database sees"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "d",
+     "at": "all of them"
+    },
+    {
+     "from": "b",
+     "to": "d",
+     "at": "all of them"
+    },
+    {
+     "from": "c",
+     "to": "d",
+     "at": "all of them"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "grid",
+   "from": "Take an invented system",
+   "title": "An invented system",
+   "items": [
+    {
+     "label": "11 pods",
+     "icon": "boxes",
+     "at": "eleven pods",
+     "color": "blue"
+    },
+    {
+     "label": "300 connections accepted",
+     "icon": "database",
+     "at": "three hundred",
+     "color": "teal"
+    }
+   ],
+   "illustrative": true,
+   "bg": "sky"
+  },
+  {
+   "type": "bars",
+   "from": "At the peak, with",
+   "title": "Connections at the peak",
+   "items": [
+    {
+     "label": "Database limit",
+     "value": 300,
+     "color": "teal",
+     "at": "At the peak"
+    },
+    {
+     "label": "Needed",
+     "value": 257,
+     "color": "blue",
+     "at": "two hundred and"
+    }
+   ],
+   "max": 345,
+   "code_tag": "with an update and reporting tools",
+   "code_tag_at": "reporting tools",
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "Now somebody adds four",
+   "icon": "plus",
+   "lines": [
+    {
+     "text": "Four more pods",
+     "at": "four pods"
+    },
+    {
+     "text": "for the screens",
+     "at": "the screens",
+     "accent": 1
+    }
+   ],
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "bars",
+   "from": "The total goes to three",
+   "title": "After four more pods",
+   "items": [
+    {
+     "label": "Database limit",
+     "value": 300,
+     "color": "teal",
+     "at": "The total"
+    },
+    {
+     "label": "Needed",
+     "value": 329,
+     "color": "coral",
+     "at": "three hundred and"
+    }
+   ],
+   "max": 345,
+   "code_tag": "a normal day: nobody may notice",
+   "code_tag_at": "nobody may",
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "But during an update",
+   "title": "During an update",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "New pods start",
+     "icon": "play",
+     "at": "new pods can",
+     "color": "blue",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "Old pods still run",
+     "icon": "container",
+     "at": "the old ones",
+     "color": "navy",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "n2",
+     "label": "Connections refused",
+     "icon": "database",
+     "at": "refuse connections",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "state": "bad",
+     "state_at": "worst moment"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "question",
+   "from": "So why not simply raise",
+   "text": "Why not raise the database limit?",
+   "kicker": "The next idea",
+   "text_at": "simply raise",
+   "bg": "blue"
+  },
+  {
+   "type": "steps",
+   "from": "Talk to your database",
+   "title": "Before a higher database limit",
+   "items": [
+    {
+     "label": "Ask your database administrator",
+     "icon": "user-cog",
+     "at": "Talk to your",
+     "color": "blue"
+    },
+    {
+     "label": "It needs memory",
+     "icon": "memory-stick",
+     "at": "needs memory",
+     "color": "purple"
+    },
+    {
+     "label": "ORACLE: a restart",
+     "icon": "refresh-cw",
+     "at": "on ORACLE",
+     "color": "coral"
+    },
+    {
+     "label": "Not a small change",
+     "icon": "triangle-alert",
+     "at": "not a small",
+     "color": "yellow"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "Also ask why the connections",
+   "title": "Why are they busy?",
+   "nodes": [
+    {
+     "id": "a",
+     "label": "A slow statement",
+     "icon": "hourglass",
+     "color": "yellow",
+     "x": 0,
+     "y": -0.6,
+     "at": "A slow statement"
+    },
+    {
+     "id": "b",
+     "label": "A lock",
+     "icon": "lock",
+     "color": "purple",
+     "x": 0,
+     "y": 0.6,
+     "at": "a lock"
+    },
+    {
+     "id": "c",
+     "label": "Busy connections",
+     "icon": "plug",
+     "color": "blue",
+     "x": 1,
+     "y": 0,
+     "at": "connections are busy"
+    },
+    {
+     "id": "d",
+     "label": "A bigger pool",
+     "sub": "more waiting work",
+     "sub_at": "more waiting",
+     "icon": "database",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "at": "A bigger pool"
+    }
+   ],
+   "links": [
+    {
+     "from": "a",
+     "to": "c",
+     "at": "holding them"
+    },
+    {
+     "from": "b",
+     "to": "c",
+     "at": "holding them"
+    },
+    {
+     "from": "c",
+     "to": "d",
+     "at": "A bigger pool"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "An older IBM guide",
+   "vs": "?",
+   "left": {
+    "title": "Maximo 7.6",
+    "icon": "book-open",
+    "color": "navy",
+    "items": [
+     {
+      "text": "An older IBM guide",
+      "at": "older IBM"
+     },
+     {
+      "text": "Default pool values",
+      "at": "default values"
+     }
+    ]
+   },
+   "right": {
+    "title": "Manage 9.2",
+    "icon": "message-circle-question-mark",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Not confirmed",
+      "at": "still apply",
+      "state": "bad"
+     }
+    ],
+    "at": "It isn’t confirmed"
+   }
+  },
+  {
+   "type": "lines",
+   "from": "So ask IBM before you change",
+   "icon": "message-circle",
+   "lines": [
+    {
+     "text": "Ask IBM",
+     "at": "ask IBM"
+    },
+    {
+     "text": "before you change one",
+     "at": "before you change",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "So you have three ways",
+   "title": "More, bigger or less",
+   "icon": "scale",
+   "bg": "yellow",
+   "n": 6
+  },
+  {
+   "type": "columns",
+   "from": "Add pods when every pod",
+   "cols": [
+    {
+     "title": "Add pods",
+     "icon": "plus",
+     "at": "Add pods",
+     "color": "blue",
+     "sub": "all pods busy, database not",
+     "sub_at": "every pod is"
+    },
+    {
+     "title": "Bigger pods",
+     "icon": "arrow-up",
+     "at": "Make pods bigger",
+     "color": "purple",
+     "sub": "throttled or short of memory",
+     "sub_at": "throttled or"
+    },
+    {
+     "title": "Do less work",
+     "icon": "leaf",
+     "at": "But when the time",
+     "color": "teal",
+     "sub": "a slow query or script",
+     "sub_at": "a query or"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "That costs nothing extra",
+   "title": "Why less work is best",
+   "items": [
+    {
+     "label": "No extra platform cost",
+     "icon": "leaf",
+     "at": "costs nothing"
+    },
+    {
+     "label": "Helps every user",
+     "icon": "users",
+     "at": "helps every"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "flow",
+   "from": "Don’t plan on automatic",
+   "title": "Screen pods: no automatic scaling",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "Automatic scaling",
+     "icon": "refresh-cw",
+     "at": "automatic scaling",
+     "color": "blue",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "A pod is removed",
+     "icon": "trash-2",
+     "at": "pod is removed",
+     "color": "yellow",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "n2",
+     "label": "Its sessions go too",
+     "icon": "users",
+     "at": "its sessions",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "state": "bad",
+     "state_at": "go with it"
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "lines",
+   "from": "The IBM pages that we",
+   "icon": "book-open",
+   "lines": [
+    {
+     "text": "The IBM pages we read",
+     "at": "The IBM pages"
+    },
+    {
+     "text": "don’t describe it for Manage",
+     "at": "don’t describe"
+    },
+    {
+     "text": "Ask IBM first",
+     "at": "ask IBM before",
+     "accent": 1
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "And look at the router",
+   "title": "The router chooses the pod",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "User",
+     "icon": "user",
+     "at": "each user",
+     "color": "blue",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "Router",
+     "icon": "route",
+     "at": "the router",
+     "color": "yellow",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "n2",
+     "label": "Pod",
+     "icon": "container",
+     "at": "to a pod",
+     "color": "teal",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "code_tag": "session cookies: leave them on",
+   "code_tag_at": "session cookies",
+   "bg": "dark"
+  },
+  {
+   "type": "steps",
+   "from": "Without them, the next",
+   "title": "Without session cookies",
+   "items": [
+    {
+     "label": "Cookies off",
+     "icon": "circle-x",
+     "at": "Without them",
+     "color": "coral"
+    },
+    {
+     "label": "The next click",
+     "icon": "laptop",
+     "at": "next click",
+     "color": "blue"
+    },
+    {
+     "label": "Another pod",
+     "icon": "container",
+     "at": "another pod",
+     "color": "purple"
+    },
+    {
+     "label": "User not known",
+     "icon": "user",
+     "at": "doesn’t know",
+     "color": "yellow"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "Let’s follow an invented",
+   "title": "Five days, two changes",
+   "icon": "calendar",
+   "bg": "blue",
+   "n": 7,
+   "illustrative": true
+  },
+  {
+   "type": "metric",
+   "from": "Saving a work order takes",
+   "title": "Saving a work order",
+   "items": [
+    {
+     "value": "5",
+     "pre": "almost ",
+     "unit": " s",
+     "label": "at nine in the morning",
+     "at": "almost five"
+    },
+    {
+     "value": "2",
+     "pre": "under ",
+     "unit": " s",
+     "label": "in the afternoon",
+     "at": "In the afternoon",
+     "accent": 1
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "On day one, they only",
+   "media": "media/pixabay_1836990.jpg",
+   "lines": [
+    {
+     "text": "Day 1: only measure",
+     "at": "only measure"
+    },
+    {
+     "text": "Screen pods held back",
+     "at": "screen pods are"
+    },
+    {
+     "text": "in over a third of periods",
+     "at": "more than a third",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "On day two, they move",
+   "title": "Day 2: move the report",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "Heavy report at nine",
+     "icon": "chart-column",
+     "at": "heavy report",
+     "color": "coral",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "Moved to six",
+     "icon": "clock",
+     "at": "to six",
+     "color": "blue",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "n2",
+     "label": "Saving: 3.4 s",
+     "icon": "timer",
+     "at": "three point four",
+     "color": "teal",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "On day three, they raise",
+   "vs": "to",
+   "left": {
+    "title": "2 cores",
+    "icon": "cpu",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Day 3: processor limit",
+      "at": "processor limit"
+     },
+     {
+      "text": "Saving: 3.4 s",
+      "at": "two cores"
+     }
+    ]
+   },
+   "right": {
+    "title": "4 cores",
+    "icon": "cpu",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Saving: 1.9 s",
+      "at": "one point nine",
+      "state": "ok"
+     }
+    ],
+    "at": "to four"
+   },
+   "illustrative": true
+  },
+  {
+   "type": "lines",
+   "from": "On day four, they change",
+   "icon": "calendar",
+   "lines": [
+    {
+     "text": "Day 4",
+     "at": "On day four"
+    },
+    {
+     "text": "They change nothing",
+     "at": "change nothing",
+     "accent": 1
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "question",
+   "from": "Nothing? That sounds like",
+   "text": "Isn’t that a lost day?",
+   "kicker": "Nothing?",
+   "text_at": "sounds like",
+   "bg": "sky"
+  },
+  {
+   "type": "checks",
+   "from": "It’s the day that proves",
+   "title": "Why day 4 matters",
+   "items": [
+    {
+     "label": "Proves the result",
+     "icon": "circle-check",
+     "at": "proves the result"
+    },
+    {
+     "label": "One morning can be luck",
+     "icon": "shuffle",
+     "at": "One good morning"
+    },
+    {
+     "label": "Same numbers",
+     "icon": "repeat",
+     "at": "stayed the same"
+    },
+    {
+     "label": "Day 5: record and keep",
+     "icon": "clipboard-check",
+     "at": "recorded the change"
+    }
+   ],
+   "illustrative": true,
+   "bg": "teal"
+  },
+  {
+   "type": "compare",
+   "from": "They had wanted to double",
+   "vs": "but",
+   "left": {
+    "title": "Double the pods",
+    "icon": "boxes",
+    "color": "navy",
+    "items": [
+     {
+      "text": "The first idea",
+      "at": "double the pods"
+     }
+    ]
+   },
+   "right": {
+    "title": "The heavy report",
+    "icon": "chart-column",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Still there at nine",
+      "at": "still have been",
+      "state": "bad"
+     }
+    ],
+    "at": "The report"
+   },
+   "illustrative": true
+  },
+  {
+   "type": "photo",
+   "from": "In real life, try this",
+   "media": "media/pixabay_273857.jpg",
+   "lines": [
+    {
+     "text": "Try it on a copy first",
+     "at": "on a copy"
+    },
+    {
+     "text": "Wait for the same weekday",
+     "at": "same weekday",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "pitfall",
+   "from": "And never run a load",
+   "wrong": "A load test on the live system",
+   "wrong_at": "load test",
+   "right": "Wait for one normal week",
+   "right_at": "new version",
+   "code_tag": "no tuning during an update either",
+   "code_tag_at": "during an update"
+  },
+  {
+   "type": "chapter",
+   "from": "Tomorrow morning, don’t tune",
+   "title": "Tomorrow morning",
+   "icon": "calendar-check",
+   "bg": "teal",
+   "n": 8
+  },
+  {
+   "type": "photo",
+   "from": "Choose three actions that",
+   "media": "media/pixabay_7683808.jpg",
+   "lines": [
+    {
+     "text": "Three daily actions",
+     "at": "three actions"
+    },
+    {
+     "text": "Time them in the busy hour",
+     "at": "time them",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Then ask your database",
+   "title": "Ask your database expert",
+   "items": [
+    {
+     "label": "Used at the peak?",
+     "icon": "trending-up",
+     "at": "How many connections",
+     "color": "blue"
+    },
+    {
+     "label": "How many can we have?",
+     "icon": "database",
+     "at": "how many can",
+     "color": "teal"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "Save those numbers for",
+   "title": "Know what slow means",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "Save the numbers",
+     "icon": "clipboard-list",
+     "at": "Save those",
+     "color": "blue",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "A normal week",
+     "icon": "calendar",
+     "at": "normal week",
+     "color": "teal",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "id": "n2",
+     "label": "Now “slow” has a meaning",
+     "icon": "gauge",
+     "at": "what slow means",
+     "color": "yellow",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "AI can summarise a log",
+   "cols": [
+    {
+     "title": "Summarise a log",
+     "icon": "file-text",
+     "at": "summarise a log",
+     "color": "blue"
+    },
+    {
+     "title": "Compare two weeks",
+     "icon": "git-compare",
+     "at": "compare two",
+     "color": "purple"
+    },
+    {
+     "title": "Names and records out first",
+     "icon": "shield",
+     "at": "remove names",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "pitfall",
+   "from": "But never let it change",
+   "wrong": "AI changes production",
+   "wrong_at": "change production",
+   "right": "A person decides",
+   "right_at": "by itself"
+  },
+  {
+   "type": "lines",
+   "from": "Settings and defaults change",
+   "icon": "book-open",
+   "lines": [
+    {
+     "text": "Defaults change",
+     "at": "defaults change"
+    },
+    {
+     "text": "between versions",
+     "at": "between versions"
+    },
+    {
+     "text": "Check the official page",
+     "at": "official page",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "checks",
+   "from": "The article on the SCAITECHS",
+   "title": "In the article",
+   "items": [
+    {
+     "label": "The full checklist",
+     "icon": "list-checks",
+     "at": "full checklist"
+    },
+    {
+     "label": "Connection queries",
+     "icon": "database",
+     "at": "the queries"
+    },
+    {
+     "label": "We did not run them",
+     "icon": "octagon-alert",
+     "at": "We didn’t run",
+     "state": "bad"
+    },
+    {
+     "label": "Test system first",
+     "icon": "shield-check",
+     "at": "test system"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "No limit named, no change",
+   "icon": "octagon-alert",
+   "lines": [
+    {
+     "text": "No limit named",
+     "at": "No limit"
+    },
+    {
+     "text": "No change",
+     "at": "no change",
+     "accent": 1
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "checks",
+   "from": "Thanks for watching",
+   "title": "Remember",
+   "rows": true,
+   "items": [
+    {
+     "label": "Thanks for watching",
+     "icon": "play",
+     "at": "Thanks"
+    },
+    {
+     "label": "Invented teams and figures",
+     "icon": "users",
+     "at": "teams and figures"
+    },
+    {
+     "label": "Manage 9.2 pool defaults: not confirmed",
+     "icon": "message-circle-question-mark",
+     "at": "pool defaults",
+     "state": "bad"
+    },
+    {
+     "label": "Test outside production",
+     "icon": "shield-check",
+     "at": "Test every"
+    },
+    {
+     "label": "Keep a way back",
+     "icon": "repeat",
+     "at": "a way back"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "end",
+   "title": "Tuning Maximo Manage on OpenShift",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}
