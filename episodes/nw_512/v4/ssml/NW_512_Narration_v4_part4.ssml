@@ -1,0 +1,19 @@
+<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="en-GB">
+<voice name="en-GB-BellaNeural"><mstts:silence type="Leading-exact" value="400ms"/>
+<p><prosody rate="-5%">Daily flows move changes, not whole tables. There are three common ways to find them.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">The first is a column with the date of the last change. It's simple, and it works in any database. But it doesn't see deletes. And it misses rows that were committed late, unless you add a safety margin.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">The other two are features of <sub alias="sequel server">SQL SERVER</sub>. Change tracking is light. It sees a delete, but it only tells you the key. And it gives you the newest values, not the history. Change data capture keeps the full history of the changes. It needs more storage, and more care.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%"><phoneme alphabet="ipa" ph="ˈɔːrəkəl">ORACLE</phoneme>, <phoneme alphabet="ipa" ph="ˌdiː ˌbiː ˈtuː">DB2</phoneme> and PostgreSQL have their own methods.</prosody></p>
+<break time="350ms"/><break time="700ms"/><p><prosody rate="-5%">Now, back to that Friday. <sub alias="sequel server">SQL SERVER</sub> doesn't keep changes for ever. By default, change data capture keeps them for three days, and change tracking for two. You can change both periods.</prosody></p>
+<break time="500ms"/></voice>
+<voice name="en-GB-ThomasNeural">
+<p>But if the changes are gone, the load will fail, and we'll see it.</p>
+<break time="500ms"/></voice>
+<voice name="en-GB-BellaNeural">
+<p><prosody rate="-5%">Not always. It can return an incomplete list, and look fine. So the first step of each run must ask one question. Is my last position still valid?</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">The article has a query for change tracking that asks exactly that. If the position is too old, it says stop, a full reload is needed. If not, it lists the changes. It only reads, but we didn't run it, so test it first.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">And a full reload has its own trap. It must also remove the records that no longer exist in the source. The deletes from the gap aren't in any list.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">So a safe run has five steps. Check the last position. Read the changes up to a fixed point. Write by key, so that a repeat does no harm. Compare the counts. And save the new position only at the end.</prosody></p>
+<break time="350ms"/><p><prosody rate="-5%">Set that retention period longer than your longest holiday. More days need more storage, so agree the number with your database administrator. And send an alert when the last good run is older than half of the retention period.</prosody></p>
+<break time="600ms"/></voice>
+</speak>
