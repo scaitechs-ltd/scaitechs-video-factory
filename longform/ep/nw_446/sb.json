@@ -1,0 +1,1957 @@
+{
+ "title": "Load a Daily File Into PostgreSQL Without Losing a Row",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "The COPY command",
+   "scene": 7
+  },
+  {
+   "title": "Build a waiting room",
+   "scene": 13
+  },
+  {
+   "title": "One transaction",
+   "scene": 19
+  },
+  {
+   "title": "Small decisions inside",
+   "scene": 23
+  },
+  {
+   "title": "Count, and add up",
+   "scene": 35
+  },
+  {
+   "title": "Set a limit",
+   "scene": 42
+  },
+  {
+   "title": "The green light trap",
+   "scene": 48
+  },
+  {
+   "title": "A load needs a reader",
+   "scene": 51
+  },
+  {
+   "title": "Not in today’s file: delete?",
+   "scene": 56
+  },
+  {
+   "title": "Do you always need this?",
+   "scene": 59
+  },
+  {
+   "title": "House rules",
+   "scene": 63
+  },
+  {
+   "title": "Tomorrow morning",
+   "scene": 69
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "illustrative": true,
+   "title": "Load a Daily File Without Losing a Row",
+   "sub": "Seven rows arrive",
+   "sub_at": "seven rows",
+   "kicker": "PostgreSQL",
+   "icon": "database",
+   "media": "media/pixabay_506756.jpg"
+  },
+  {
+   "type": "code",
+   "from": "one number has a",
+   "illustrative": true,
+   "bg": "light",
+   "title": "One comma in the wrong place",
+   "file": "jobs.csv",
+   "code": [
+    {
+     "text": "1002,South,1.0,2026-11-02",
+     "at": "one number"
+    },
+    {
+     "text": "1003,North,\"3,5\",2026-11-03",
+     "at": "has a comma",
+     "state": "bad"
+    }
+   ],
+   "note": "The database wants a point",
+   "note_at": "wants a point"
+  },
+  {
+   "type": "question",
+   "from": "how many rows are",
+   "bg": "teal",
+   "text": "How many rows are loaded?"
+  },
+  {
+   "type": "lines",
+   "from": "none not six",
+   "illustrative": true,
+   "bg": "purple",
+   "icon": "circle-x",
+   "lines": [
+    {
+     "text": "None",
+     "at": "none"
+    },
+    {
+     "text": "Not six",
+     "at": "not six"
+    },
+    {
+     "text": "None at all",
+     "at": "at all",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "im mark an",
+   "bg": "dark",
+   "title": "Before we start",
+   "items": [
+    {
+     "label": "Mark, AI-generated presenter",
+     "icon": "user",
+     "at": "im mark",
+     "color": "blue"
+    },
+    {
+     "label": "General information",
+     "icon": "file-text",
+     "at": "general information",
+     "color": "teal"
+    },
+    {
+     "label": "Sources in the article",
+     "icon": "book-open",
+     "at": "the sources",
+     "color": "coral"
+    },
+    {
+     "label": "PostgreSQL 16, December 2026",
+     "icon": "database",
+     "at": "postgresql sixteen",
+     "color": "purple"
+    },
+    {
+     "label": "Invented files",
+     "icon": "flag",
+     "at": "invented files",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "youll learn how to",
+   "bg": "blue",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Load a daily file",
+     "icon": "calendar",
+     "at": "daily file",
+     "color": "coral"
+    },
+    {
+     "label": "Good rows go in",
+     "icon": "circle-check",
+     "at": "good rows",
+     "color": "purple"
+    },
+    {
+     "label": "Bad rows: with a reason",
+     "icon": "archive",
+     "at": "bad rows",
+     "color": "yellow"
+    },
+    {
+     "label": "Counts must add up",
+     "icon": "scale",
+     "at": "counts must",
+     "color": "navy"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "postgresql has a command",
+   "bg": "yellow",
+   "title": "The COPY command",
+   "n": 1,
+   "icon": "database"
+  },
+  {
+   "type": "flow",
+   "from": "it loads a file",
+   "bg": "light",
+   "title": "Fast and strict",
+   "nodes": [
+    {
+     "label": "A file into a table",
+     "icon": "file-text",
+     "at": "loads a file",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Fast",
+     "icon": "zap",
+     "at": "its fast",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Strict",
+     "icon": "shield",
+     "at": "its strict",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "One misfit: nothing loads",
+     "icon": "circle-x",
+     "at": "nothing is loaded",
+     "color": "navy",
+     "state": "bad",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "thats honest but it",
+   "bg": "blue",
+   "icon": "scale",
+   "lines": [
+    {
+     "text": "Honest",
+     "at": "thats honest"
+    },
+    {
+     "text": "But not practical",
+     "at": "isnt practical",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "our small file has",
+   "illustrative": true,
+   "bg": "purple",
+   "title": "Four problems in one file",
+   "items": [
+    {
+     "label": "A decimal comma",
+     "icon": "circle-x",
+     "at": "decimal comma",
+     "color": "yellow"
+    },
+    {
+     "label": "An empty site",
+     "icon": "map-pin",
+     "at": "empty site",
+     "color": "navy"
+    },
+    {
+     "label": "31 November",
+     "icon": "calendar",
+     "at": "thirty first",
+     "color": "blue",
+     "sub": "doesn’t exist"
+    },
+    {
+     "label": "A job number twice",
+     "icon": "files",
+     "at": "one job number",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "cycle",
+   "from": "copy shows you only",
+   "bg": "dark",
+   "title": "One error at a time",
+   "center": "COPY",
+   "center_icon": "database",
+   "items": [
+    {
+     "label": "COPY shows the first",
+     "icon": "eye",
+     "at": "only the first",
+     "color": "yellow"
+    },
+    {
+     "label": "You repair it",
+     "icon": "wrench",
+     "at": "repair it",
+     "color": "blue"
+    },
+    {
+     "label": "You start again",
+     "icon": "repeat",
+     "at": "start again",
+     "color": "teal"
+    },
+    {
+     "label": "You meet the next",
+     "icon": "circle-x",
+     "at": "meet the next",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "its like a car",
+   "media": "media/pixabay_1575939.jpg",
+   "lines": [
+    {
+     "text": "A car mechanic",
+     "at": "car mechanic"
+    },
+    {
+     "text": "who phones four times",
+     "at": "four times",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "so put a waiting",
+   "bg": "coral",
+   "title": "Build a waiting room",
+   "n": 2,
+   "icon": "table"
+  },
+  {
+   "type": "layers",
+   "from": "its called a staging",
+   "bg": "teal",
+   "title": "The staging table",
+   "items": [
+    {
+     "label": "A staging table",
+     "icon": "table",
+     "at": "staging table",
+     "color": "blue"
+    },
+    {
+     "label": "All columns are text",
+     "icon": "file-text",
+     "at": "columns are text",
+     "color": "coral"
+    },
+    {
+     "label": "Nothing stops the load",
+     "icon": "circle-check",
+     "at": "cant stop",
+     "color": "purple"
+    },
+    {
+     "label": "Text accepts everything",
+     "icon": "package",
+     "at": "accepts everything",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "then the checks run",
+   "bg": "light",
+   "title": "Check first, then sort",
+   "nodes": [
+    {
+     "label": "Checks in SQL",
+     "icon": "list-checks",
+     "at": "checks run",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Reasons, or none",
+     "icon": "clipboard-list",
+     "at": "its reasons",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Good: the final table",
+     "icon": "circle-check",
+     "at": "final table",
+     "color": "coral",
+     "state": "ok",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Bad: the reject table",
+     "icon": "archive",
+     "at": "reject table",
+     "color": "purple",
+     "state": "bad",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "and a load log",
+   "bg": "dark",
+   "title": "Four tables, four clear jobs",
+   "items": [
+    {
+     "label": "Load log",
+     "icon": "clipboard-list",
+     "at": "load log",
+     "color": "coral",
+     "sub": "the counts"
+    },
+    {
+     "label": "Staging",
+     "icon": "table",
+     "at": "four tables",
+     "color": "purple",
+     "sub": "as it arrived"
+    },
+    {
+     "label": "Final",
+     "icon": "circle-check",
+     "at": "each has",
+     "color": "yellow",
+     "sub": "for your reports"
+    },
+    {
+     "label": "Reject",
+     "icon": "archive",
+     "at": "clear job",
+     "color": "blue",
+     "sub": "with reasons"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "now you see all",
+   "vs": "and",
+   "left": {
+    "title": "All the problems",
+    "icon": "eye",
+    "items": [
+     {
+      "text": "In one go",
+      "at": "one go",
+      "state": "ok"
+     }
+    ],
+    "color": "coral"
+   },
+   "right": {
+    "title": "The good rows",
+    "icon": "circle-check",
+    "items": [
+     {
+      "text": "No wait for the bad ones",
+      "at": "have to wait",
+      "state": "ok"
+     }
+    ],
+    "at": "the good rows",
+    "color": "purple"
+   }
+  },
+  {
+   "type": "code",
+   "from": "each row also gets",
+   "illustrative": true,
+   "bg": "blue",
+   "title": "Every row has a number",
+   "file": "staging.job_file",
+   "code": [
+    {
+     "text": "line_no  job_no  hours",
+     "at": "gets a number"
+    },
+    {
+     "text": "3        1003    3,5",
+     "at": "a rejected row",
+     "state": "bad"
+    }
+   ],
+   "note": "Find it in the file again",
+   "note_at": "find it"
+  },
+  {
+   "type": "chapter",
+   "from": "all of this happens",
+   "bg": "dark",
+   "title": "One transaction",
+   "n": 3,
+   "icon": "layers"
+  },
+  {
+   "type": "flow",
+   "from": "thats a group of",
+   "bg": "light",
+   "title": "All, or nothing",
+   "nodes": [
+    {
+     "label": "A group of steps",
+     "icon": "boxes",
+     "at": "group of steps",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Succeeds or fails as one",
+     "icon": "layers",
+     "at": "fails as one",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A step fails",
+     "icon": "circle-x",
+     "at": "step fails",
+     "color": "navy",
+     "state": "bad",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Yesterday’s data stays",
+     "icon": "shield-check",
+     "at": "data of yesterday",
+     "color": "blue",
+     "state": "ok",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "old data is a",
+   "vs": "but",
+   "left": {
+    "title": "Old data",
+    "icon": "clock",
+    "items": [
+     {
+      "text": "A nuisance",
+      "at": "nuisance"
+     }
+    ],
+    "color": "yellow"
+   },
+   "right": {
+    "title": "Half of today",
+    "icon": "circle-x",
+    "items": [
+     {
+      "text": "A trap",
+      "at": "a trap",
+      "state": "bad"
+     }
+    ],
+    "at": "half of todays",
+    "color": "navy"
+   }
+  },
+  {
+   "type": "photo",
+   "from": "the script is in",
+   "media": "media/pixabay_5933101.jpg",
+   "lines": [
+    {
+     "text": "The script: in the article",
+     "at": "script is"
+    },
+    {
+     "text": "I won’t read it out",
+     "at": "wont read",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "but a few small",
+   "bg": "sky",
+   "title": "Small decisions inside",
+   "n": 4,
+   "icon": "settings"
+  },
+  {
+   "type": "compare",
+   "from": "the header is checked",
+   "vs": "or",
+   "left": {
+    "title": "Header checked",
+    "icon": "shield-check",
+    "items": [
+     {
+      "text": "Two columns swapped?",
+      "at": "swaps two"
+     },
+     {
+      "text": "The load stops",
+      "at": "load stops",
+      "state": "ok"
+     }
+    ],
+    "color": "navy"
+   },
+   "right": {
+    "title": "First line skipped",
+    "icon": "circle-x",
+    "items": [
+     {
+      "text": "Without reading it",
+      "at": "without reading"
+     },
+     {
+      "text": "Hours in the wrong place",
+      "at": "wrong place",
+      "state": "bad"
+     },
+     {
+      "text": "Nobody hears a thing",
+      "at": "nobody would",
+      "state": "bad"
+     }
+    ],
+    "at": "theres a simpler",
+    "color": "blue"
+   }
+  },
+  {
+   "type": "flow",
+   "from": "the same file cant",
+   "bg": "purple",
+   "title": "No file loads twice",
+   "nodes": [
+    {
+     "label": "The same file",
+     "icon": "file-text",
+     "at": "same file",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Its fingerprint",
+     "icon": "scan-search",
+     "at": "a fingerprint",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The load log",
+     "icon": "clipboard-list",
+     "at": "the log accepts",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Only once",
+     "icon": "circle-check",
+     "at": "only once",
+     "color": "blue",
+     "state": "ok",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "a date must have",
+   "bg": "dark",
+   "title": "Test a date twice",
+   "items": [
+    {
+     "label": "One shape",
+     "icon": "calendar",
+     "at": "one shape",
+     "color": "purple"
+    },
+    {
+     "label": "It must exist",
+     "icon": "circle-check",
+     "at": "must exist",
+     "color": "yellow"
+    },
+    {
+     "label": "Can PostgreSQL read it?",
+     "icon": "database",
+     "at": "able to read",
+     "color": "blue"
+    },
+    {
+     "label": "Alone: too friendly",
+     "icon": "triangle-alert",
+     "at": "too friendly",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "it accepts the word",
+   "bg": "teal",
+   "title": "What “too friendly” accepts",
+   "file": "Read as a date",
+   "code": [
+    {
+     "text": "now",
+     "at": "word now",
+     "state": "bad"
+    },
+    {
+     "text": "02/11/2026",
+     "at": "oh two",
+     "state": "bad"
+    },
+    {
+     "text": "  2 November?",
+     "at": "for some readers"
+    },
+    {
+     "text": "  11 February?",
+     "at": "eleventh of"
+    }
+   ],
+   "code_tag": "common date settings",
+   "code_tag_at": "common date"
+  },
+  {
+   "type": "lines",
+   "from": "so the script checks",
+   "bg": "purple",
+   "icon": "list-checks",
+   "lines": [
+    {
+     "text": "First the pattern",
+     "at": "pattern first"
+    },
+    {
+     "text": "Then: is the day real?",
+     "at": "asks if",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "one job appears twice",
+   "illustrative": true,
+   "bg": "light",
+   "title": "One job, twice",
+   "file": "jobs.csv",
+   "code": [
+    {
+     "text": "1002,South,1.0,2026-11-02",
+     "at": "appears twice",
+     "state": "bad"
+    },
+    {
+     "text": "1002,South,1.5,2026-11-04",
+     "at": "different hours",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "why not just keep",
+   "bg": "yellow",
+   "text": "Why not keep the last one?"
+  },
+  {
+   "type": "flow",
+   "from": "because the script cant",
+   "bg": "dark",
+   "title": "Don’t guess",
+   "nodes": [
+    {
+     "label": "It can’t know",
+     "icon": "circle-x",
+     "at": "cant know",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Both are rejected",
+     "icon": "archive",
+     "at": "rejects both",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A person looks",
+     "icon": "user",
+     "at": "person looks",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "if your file has",
+   "bg": "blue",
+   "icon": "clock",
+   "lines": [
+    {
+     "text": "A time of change?",
+     "at": "time of change"
+    },
+    {
+     "text": "Agree a rule: keep the latest",
+     "at": "agree a rule"
+    },
+    {
+     "text": "Not just the row order",
+     "at": "order of the",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "job numbers have a",
+   "illustrative": true,
+   "vs": "and",
+   "left": {
+    "title": "1002",
+    "icon": "circle-check",
+    "items": [
+     {
+      "text": "No zero in front",
+      "at": "no zero",
+      "state": "ok"
+     }
+    ],
+    "color": "purple"
+   },
+   "right": {
+    "title": "01002",
+    "icon": "triangle-alert",
+    "items": [
+     {
+      "text": "Different as text",
+      "at": "different as text"
+     },
+     {
+      "text": "Later the same job",
+      "at": "same job",
+      "state": "bad"
+     }
+    ],
+    "at": "otherwise two",
+    "color": "yellow"
+   }
+  },
+  {
+   "type": "lines",
+   "from": "and one more a",
+   "bg": "coral",
+   "icon": "files",
+   "lines": [
+    {
+     "text": "An unchanged row",
+     "at": "hasnt changed"
+    },
+    {
+     "text": "isn’t written again",
+     "at": "isnt written"
+    },
+    {
+     "text": "No new copy for nothing",
+     "at": "new copy",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "now the part i",
+   "bg": "dark",
+   "title": "Count, and add up",
+   "n": 5,
+   "icon": "scale"
+  },
+  {
+   "type": "photo",
+   "from": "count the rows in",
+   "media": "media/pixabay_1238598.jpg",
+   "lines": [
+    {
+     "text": "Count the file first",
+     "at": "count the rows"
+    },
+    {
+     "text": "Without the header",
+     "at": "without the header"
+    },
+    {
+     "text": "Outside the database",
+     "at": "outside the",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "that number must equal",
+   "bg": "blue",
+   "title": "Rows in the file must equal…",
+   "nodes": [
+    {
+     "label": "Rejected",
+     "icon": "archive",
+     "at": "equal rejected",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "+ new",
+     "icon": "plus",
+     "at": "plus new",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "+ changed",
+     "icon": "pencil",
+     "at": "plus changed",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "+ the same",
+     "icon": "files",
+     "at": "plus the same",
+     "color": "navy",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "our first file had",
+   "illustrative": true,
+   "bg": "light",
+   "title": "First file: 5 + 2 = 7",
+   "items": [
+    {
+     "label": "In the file",
+     "value": 7,
+     "unit": "",
+     "at": "seven rows",
+     "color": "navy"
+    },
+    {
+     "label": "Rejected",
+     "value": 5,
+     "unit": "",
+     "at": "five were",
+     "color": "blue"
+    },
+    {
+     "label": "New",
+     "value": 2,
+     "unit": "",
+     "at": "two were",
+     "color": "teal"
+    }
+   ],
+   "max": 7.840000000000001
+  },
+  {
+   "type": "metric",
+   "from": "the next day a",
+   "illustrative": true,
+   "bg": "sky",
+   "title": "Second file: four rows",
+   "items": [
+    {
+     "value": "2",
+     "label": "new",
+     "at": "two were new"
+    },
+    {
+     "value": "1",
+     "label": "changed",
+     "at": "one had"
+    },
+    {
+     "value": "1",
+     "label": "the same",
+     "at": "one was"
+    }
+   ],
+   "code_tag": "2 + 1 + 1 = 4",
+   "code_tag_at": "two plus"
+  },
+  {
+   "type": "steps",
+   "from": "if that sum is",
+   "bg": "purple",
+   "title": "What you need",
+   "items": [
+    {
+     "label": "The sum is wrong?",
+     "icon": "circle-x",
+     "at": "sum is",
+     "color": "yellow"
+    },
+    {
+     "label": "The load stops",
+     "icon": "octagon-alert",
+     "at": "load stops",
+     "color": "navy"
+    },
+    {
+     "label": "Nothing is written",
+     "icon": "shield-check",
+     "at": "nothing is written",
+     "color": "blue"
+    },
+    {
+     "label": "An addition",
+     "icon": "plus",
+     "at": "an addition",
+     "color": "teal"
+    },
+    {
+     "label": "One count from outside",
+     "icon": "file-text",
+     "at": "one number",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "if the database counts",
+   "vs": "but",
+   "left": {
+    "title": "One side counts both",
+    "icon": "database",
+    "items": [
+     {
+      "text": "The sum can look right",
+      "at": "look right"
+     }
+    ],
+    "color": "teal"
+   },
+   "right": {
+    "title": "A row is missing",
+    "icon": "circle-x",
+    "items": [
+     {
+      "text": "It never arrived",
+      "at": "never arrived",
+      "state": "bad"
+     }
+    ],
+    "at": "even when",
+    "color": "coral"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "of course two rows",
+   "bg": "teal",
+   "title": "Set a limit",
+   "n": 6,
+   "icon": "gauge"
+  },
+  {
+   "type": "lines",
+   "from": "we built that file",
+   "illustrative": true,
+   "bg": "purple",
+   "icon": "hammer",
+   "lines": [
+    {
+     "text": "Built to fail",
+     "at": "built that file"
+    },
+    {
+     "text": "Real files have bad days too",
+     "at": "bad days",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "so agree a limit",
+   "illustrative": true,
+   "bg": "dark",
+   "title": "A limit for rejected rows",
+   "code_tag": "the right number depends on the report",
+   "code_tag_at": "depends on",
+   "nodes": [
+    {
+     "label": "Agree a limit",
+     "icon": "handshake",
+     "at": "agree a limit",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "More than 2%?",
+     "icon": "gauge",
+     "at": "two per cent",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The load stops",
+     "icon": "octagon-alert",
+     "at": "load stops",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "A person looks",
+     "icon": "user",
+     "at": "person looks",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "this has a price",
+   "bg": "teal",
+   "title": "The price of cancelling",
+   "items": [
+    {
+     "label": "The load is cancelled",
+     "icon": "octagon-alert",
+     "at": "is cancelled",
+     "color": "coral"
+    },
+    {
+     "label": "Notes on bad rows vanish",
+     "icon": "archive",
+     "at": "disappear",
+     "color": "purple"
+    },
+    {
+     "label": "Same transaction",
+     "icon": "layers",
+     "at": "same transaction",
+     "color": "yellow"
+    },
+    {
+     "label": "So write it outside",
+     "icon": "upload",
+     "at": "somewhere outside",
+     "color": "navy"
+    },
+    {
+     "label": "In the scheduler’s log",
+     "icon": "clock",
+     "at": "your scheduler",
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "and in a test",
+   "media": "media/pixabay_1808082.jpg",
+   "lines": [
+    {
+     "text": "In a test: no limit",
+     "at": "take the limit"
+    },
+    {
+     "text": "Read all the reasons",
+     "at": "all the reasons",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "and think about an",
+   "vs": "so",
+   "left": {
+    "title": "Only a header",
+    "icon": "file-text",
+    "items": [
+     {
+      "text": "It passes every check",
+      "at": "passes every"
+     },
+     {
+      "text": "No bad rows!",
+      "at": "no bad rows"
+     }
+    ],
+    "color": "yellow"
+   },
+   "right": {
+    "title": "Never empty?",
+    "icon": "octagon-alert",
+    "items": [
+     {
+      "text": "Count is zero: stop",
+      "at": "count is zero",
+      "state": "ok"
+     }
+    ],
+    "at": "if your file",
+    "color": "navy"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "heres the trap id",
+   "bg": "yellow",
+   "title": "The green light trap",
+   "n": 7,
+   "icon": "triangle-alert"
+  },
+  {
+   "type": "code",
+   "from": "the script runs with",
+   "bg": "light",
+   "title": "The switch you need",
+   "file": "Command line",
+   "code": [
+    {
+     "text": "psql -d report_db",
+     "at": "command line tool"
+    },
+    {
+     "text": "     -v ON_ERROR_STOP=1",
+     "at": "theres a switch",
+     "state": "ok"
+    },
+    {
+     "text": "     -f load.sql",
+     "at": "tells it to"
+    }
+   ],
+   "note": "By default, it continues after an error",
+   "note_at": "tool continues"
+  },
+  {
+   "type": "steps",
+   "from": "we tested without it",
+   "bg": "dark",
+   "title": "Our test without the switch",
+   "items": [
+    {
+     "label": "A broken file",
+     "icon": "file-text",
+     "at": "broken file",
+     "color": "purple"
+    },
+    {
+     "label": "Database rolled back",
+     "icon": "database",
+     "at": "rolled everything",
+     "color": "yellow"
+    },
+    {
+     "label": "Tool said “success”",
+     "icon": "terminal",
+     "at": "means success",
+     "color": "blue"
+    },
+    {
+     "label": "Green light",
+     "icon": "circle-check",
+     "at": "green light",
+     "color": "teal"
+    },
+    {
+     "label": "Nothing was loaded",
+     "icon": "circle-x",
+     "at": "never happened",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "and a careful load",
+   "bg": "blue",
+   "title": "A load needs a reader",
+   "n": 8,
+   "icon": "eye"
+  },
+  {
+   "type": "flow",
+   "from": "heres an invented example",
+   "illustrative": true,
+   "bg": "light",
+   "title": "One job, one week",
+   "nodes": [
+    {
+     "label": "Dashboard: open",
+     "icon": "chart-column",
+     "at": "dashboard showed",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Really: closed, day one",
+     "icon": "circle-check",
+     "at": "was closed",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Rejected every night",
+     "icon": "archive",
+     "at": "rejected every",
+     "color": "coral",
+     "state": "bad",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "A decimal comma",
+     "icon": "triangle-alert",
+     "at": "decimal comma",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "the final table kept",
+   "illustrative": true,
+   "bg": "coral",
+   "icon": "table",
+   "lines": [
+    {
+     "text": "The old version stayed",
+     "at": "old version"
+    },
+    {
+     "text": "Nobody read the rejects",
+     "at": "nobody read",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "now the daily report",
+   "illustrative": true,
+   "media": "media/pixabay_1836990.jpg",
+   "lines": [
+    {
+     "text": "Rejected rows, every day",
+     "at": "rejected rows"
+    },
+    {
+     "text": "Beside the last load date",
+     "at": "last load"
+    },
+    {
+     "text": "Each reason has an owner",
+     "at": "has an owner",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "a reject table without",
+   "bg": "dark",
+   "icon": "archive",
+   "lines": [
+    {
+     "text": "No reader?",
+     "at": "without a reader"
+    },
+    {
+     "text": "A polite way to lose data",
+     "at": "polite way",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "if a job isnt",
+   "bg": "sky",
+   "title": "Not in today’s file: delete?",
+   "n": 9,
+   "icon": "trash-2"
+  },
+  {
+   "type": "grid",
+   "from": "this script never deletes",
+   "bg": "purple",
+   "title": "Why it never deletes",
+   "items": [
+    {
+     "label": "It never deletes",
+     "icon": "shield-check",
+     "at": "never deletes",
+     "color": "blue"
+    },
+    {
+     "label": "Really gone?",
+     "icon": "circle-x",
+     "at": "really be",
+     "color": "teal"
+    },
+    {
+     "label": "Export cut short?",
+     "icon": "file-text",
+     "at": "cut short",
+     "color": "coral"
+    },
+    {
+     "label": "Only the changes?",
+     "icon": "refresh-cw",
+     "at": "only the changes",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "if you get a",
+   "bg": "dark",
+   "title": "A complete list every day?",
+   "items": [
+    {
+     "label": "Complete list",
+     "icon": "files",
+     "at": "complete list",
+     "color": "teal"
+    },
+    {
+     "label": "Confirmed in writing",
+     "icon": "mail",
+     "at": "in writing",
+     "color": "coral"
+    },
+    {
+     "label": "Mark missing rows",
+     "icon": "flag",
+     "at": "mark the",
+     "color": "purple"
+    },
+    {
+     "label": "A mark can be reversed",
+     "icon": "repeat",
+     "at": "reverse a mark",
+     "color": "yellow"
+    },
+    {
+     "label": "A delete is harder",
+     "icon": "trash-2",
+     "at": "a delete",
+     "color": "blue"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "do you always need",
+   "bg": "teal",
+   "title": "Do you always need this?",
+   "n": 10,
+   "icon": "scale"
+  },
+  {
+   "type": "lines",
+   "from": "for a file you",
+   "bg": "purple",
+   "icon": "zap",
+   "lines": [
+    {
+     "text": "A file you trust?",
+     "at": "file you trust"
+    },
+    {
+     "text": "Plain COPY",
+     "at": "plain copy"
+    },
+    {
+     "text": "One line, and that’s fine",
+     "at": "one line",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "newer versions can skip",
+   "bg": "teal",
+   "title": "Newer versions of COPY",
+   "nodes": [
+    {
+     "label": "Skip bad rows",
+     "icon": "filter",
+     "at": "skip bad",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Version 17",
+     "icon": "plus",
+     "at": "version seventeen",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Version 18: a limit",
+     "icon": "gauge",
+     "at": "version eighteen",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Not tested here",
+     "icon": "circle-x",
+     "at": "didnt test",
+     "color": "blue",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "theyre helpful for a",
+   "bg": "light",
+   "title": "Which one does more?",
+   "cols": [
+    "COPY, skip errors",
+    "Staging table"
+   ],
+   "rows": [
+    {
+     "label": "A quick look at a file",
+     "at": "quick look",
+     "cells": [
+      "helpful",
+      "more SQL"
+     ]
+    },
+    {
+     "label": "Keeps the bad row",
+     "at": "dont store",
+     "cells": [
+      "no",
+      "yes"
+     ]
+    },
+    {
+     "label": "Knows your own rules",
+     "at": "your own rules",
+     "cells": [
+      "no",
+      "yes"
+     ]
+    },
+    {
+     "label": "A daily load",
+     "at": "daily load",
+     "cells": [
+      "less",
+      "more"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "then a few house",
+   "bg": "yellow",
+   "title": "House rules",
+   "n": 11,
+   "icon": "list-checks"
+  },
+  {
+   "type": "photo",
+   "from": "rejected rows can hold",
+   "media": "media/pixabay_3859388.jpg",
+   "lines": [
+    {
+     "text": "Rejects can hold personal data",
+     "at": "personal data"
+    },
+    {
+     "text": "Keep them how long?",
+     "at": "how long"
+    },
+    {
+     "text": "Who may read them?",
+     "at": "who may",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "give each load its",
+   "bg": "blue",
+   "icon": "files",
+   "lines": [
+    {
+     "text": "One folder per load",
+     "at": "own folder"
+    },
+    {
+     "text": "No fight over a file name",
+     "at": "dont fight",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "if the load runs",
+   "bg": "dark",
+   "title": "A login for the load",
+   "nodes": [
+    {
+     "label": "Its own login",
+     "icon": "user-cog",
+     "at": "own login",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Owns the staging table",
+     "icon": "key",
+     "at": "own the staging",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Fewer rights",
+     "icon": "lock",
+     "at": "fewer rights",
+     "color": "blue",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Reset row numbers: error",
+     "icon": "circle-x",
+     "at": "couldnt reset",
+     "color": "teal",
+     "state": "bad",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "and after a large",
+   "bg": "coral",
+   "icon": "refresh-cw",
+   "lines": [
+    {
+     "text": "After a large load",
+     "at": "large load"
+    },
+    {
+     "text": "Refresh the statistics",
+     "at": "refresh the"
+    },
+    {
+     "text": "for a good query plan",
+     "at": "good plan",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "an ai assistant can",
+   "vs": "and",
+   "left": {
+    "title": "AI assistant",
+    "icon": "message-circle",
+    "items": [
+     {
+      "text": "Drafts the checks",
+      "at": "draft the"
+     },
+     {
+      "text": "Gets invented rows only",
+      "at": "invented rows"
+     }
+    ],
+    "color": "navy"
+   },
+   "right": {
+    "title": "A person",
+    "icon": "user",
+    "items": [
+     {
+      "text": "What counts as a fault",
+      "at": "counts as"
+     },
+     {
+      "text": "Which limit is acceptable",
+      "at": "which limit"
+     }
+    ],
+    "at": "a person decides",
+    "color": "blue"
+   }
+  },
+  {
+   "type": "chapter",
+   "from": "tomorrow morning take the",
+   "bg": "dark",
+   "title": "Tomorrow morning",
+   "n": 12,
+   "icon": "calendar-check"
+  },
+  {
+   "type": "steps",
+   "from": "you know the one",
+   "bg": "blue",
+   "title": "Start with your worst file",
+   "items": [
+    {
+     "label": "The file that fails",
+     "icon": "triangle-alert",
+     "at": "you know",
+     "color": "teal"
+    },
+    {
+     "label": "Text columns only",
+     "icon": "table",
+     "at": "text columns",
+     "color": "coral"
+    },
+    {
+     "label": "One check per known fault",
+     "icon": "list-checks",
+     "at": "one check",
+     "color": "purple"
+    },
+    {
+     "label": "Count the file itself",
+     "icon": "file-text",
+     "at": "count the rows",
+     "color": "yellow"
+    },
+    {
+     "label": "Add the database counts",
+     "icon": "plus",
+     "at": "add the counts",
+     "color": "navy"
+    },
+    {
+     "label": "Does the sum work?",
+     "icon": "scale",
+     "at": "sum works",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "when it does run",
+   "bg": "light",
+   "title": "Then load it again",
+   "nodes": [
+    {
+     "label": "The same file",
+     "icon": "file-text",
+     "at": "same file",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "On purpose",
+     "icon": "target",
+     "at": "on purpose",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "It should be refused",
+     "icon": "shield-check",
+     "at": "be refused",
+     "color": "purple",
+     "state": "ok",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "a good load isnt",
+   "bg": "sky",
+   "icon": "award",
+   "lines": [
+    {
+     "text": "A good load",
+     "at": "good load"
+    },
+    {
+     "text": "can complain",
+     "at": "never complains"
+    },
+    {
+     "text": "It accounts for every row",
+     "at": "every row",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "the full script and",
+   "bg": "purple",
+   "title": "Before you go",
+   "items": [
+    {
+     "label": "Script and checklist: website",
+     "icon": "book-open",
+     "at": "scaitechs website",
+     "color": "coral"
+    },
+    {
+     "label": "Files and example: invented",
+     "icon": "flag",
+     "at": "files and",
+     "color": "yellow"
+    },
+    {
+     "label": "Version 16 or later",
+     "icon": "database",
+     "at": "version sixteen",
+     "color": "navy"
+    },
+    {
+     "label": "Test on your own release",
+     "icon": "bug",
+     "at": "test it",
+     "color": "blue"
+    },
+    {
+     "label": "With your own faults",
+     "icon": "list-checks",
+     "at": "own faults",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "end",
+   "title": "Load a Daily File Into PostgreSQL Without Losing a Row",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}
