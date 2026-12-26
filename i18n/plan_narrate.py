@@ -13,6 +13,7 @@ for l in Q['langs']:
         if os.path.exists(v) and json.load(open(v)).get('sig')==sig and not Q.get('again'): continue
         n=int(sum(len(u['t'][l]) for u in d['units'])*1.45)
         b=int(n*1.7)
-        if used+tot+b>cap: print(k,l,'would pass the agreed ceiling: not recorded',file=sys.stderr); continue
+        if os.path.exists(v): n=int(n*.35)   # good paragraphs are kept from the last recording
+        if used+tot+n*1.2>cap: print(k,l,'would pass the agreed ceiling: not recorded',file=sys.stderr); continue
         tot+=n; J.append(dict(key=k,lang=l,budget=b,text=f[len(R):]))
 J=J[:250]; print('m='+json.dumps(J)); print('n=%d'%len(J)); print(len(J),'recordings planned, about',tot,'characters; used so far',used,'of',cap,file=sys.stderr)
