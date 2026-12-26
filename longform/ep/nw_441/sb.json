@@ -1,0 +1,2264 @@
+{
+ "title": "Copy an ORACLE Schema With Data Pump, and Prove That the Copy Is Right",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Permission first",
+   "scene": 9
+  },
+  {
+   "title": "One moment in time",
+   "scene": 23
+  },
+  {
+   "title": "Licences and versions",
+   "scene": 35
+  },
+  {
+   "title": "Look before you load",
+   "scene": 39
+  },
+  {
+   "title": "Cut the wires",
+   "scene": 54
+  },
+  {
+   "title": "Read the log",
+   "scene": 63
+  },
+  {
+   "title": "Prove it with counts",
+   "scene": 70
+  },
+  {
+   "title": "Not your backup",
+   "scene": 79
+  },
+  {
+   "title": "Tomorrow morning",
+   "scene": 82
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "media": "media/pixabay_8118380.jpg",
+   "title": "Copy an ORACLE Schema, and Prove It",
+   "sub": "26 real orders, by mistake",
+   "sub_at": "a supplier receives",
+   "kicker": "ORACLE Data Pump",
+   "icon": "database",
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "they look perfectly normal",
+   "left": {
+    "title": "26 orders",
+    "icon": "file-text",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Look normal",
+      "at": "perfectly normal",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "The sender",
+    "icon": "server",
+    "color": "coral",
+    "at": "they came from",
+    "items": [
+     {
+      "text": "The test system",
+      "at": "test system",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "but",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "i'm mei an",
+   "icon": "user",
+   "lines": [
+    {
+     "text": "Mei, AI-generated presenter",
+     "at": "i'm mei"
+    },
+    {
+     "text": "An invented case",
+     "at": "that case is"
+    },
+    {
+     "text": "The copy did its job",
+     "at": "the copy did",
+     "accent": 1
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "it believed that it",
+   "cols": [
+    {
+     "title": "The test copy",
+     "icon": "database",
+     "at": "it believed",
+     "color": "navy"
+    },
+    {
+     "title": "Believed it was production",
+     "icon": "triangle-alert",
+     "at": "it was production",
+     "color": "teal"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "steps",
+   "from": "you'll learn how to",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Copy a schema",
+     "icon": "database",
+     "at": "how to copy",
+     "color": "coral"
+    },
+    {
+     "label": "One moment in time",
+     "icon": "clock",
+     "at": "how to give all",
+     "color": "blue"
+    },
+    {
+     "label": "Cut the wires",
+     "icon": "plug",
+     "at": "cut the wires",
+     "color": "purple"
+    },
+    {
+     "label": "Prove nothing got lost",
+     "icon": "scale",
+     "at": "how to prove",
+     "color": "yellow"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "grid",
+   "from": "a schema is the set",
+   "title": "What is a schema?",
+   "items": [
+    {
+     "label": "Tables",
+     "icon": "table",
+     "at": "set of tables",
+     "color": "navy"
+    },
+    {
+     "label": "Indexes",
+     "icon": "list-checks",
+     "at": "indexes",
+     "color": "teal"
+    },
+    {
+     "label": "Views",
+     "icon": "eye",
+     "at": "views and",
+     "color": "coral"
+    },
+    {
+     "label": "Code",
+     "icon": "code",
+     "at": "code that",
+     "color": "blue"
+    }
+   ],
+   "code_tag": "all in one ORACLE account",
+   "code_tag_at": "one oracle account",
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "data pump copies it",
+   "title": "Two commands",
+   "nodes": [
+    {
+     "label": "Source schema",
+     "icon": "database",
+     "at": "data pump copies",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "expdp",
+     "icon": "upload",
+     "at": "one exports",
+     "color": "yellow",
+     "sub": "exports",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "impdp",
+     "icon": "download",
+     "at": "one imports",
+     "color": "navy",
+     "sub": "imports",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "one exports"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "one imports"
+    }
+   ],
+   "code_tag": "two commands",
+   "code_tag_at": "two commands",
+   "bg": "purple"
+  },
+  {
+   "type": "photo",
+   "from": "the commands are short",
+   "media": "media/pixabay_5933101.jpg",
+   "lines": [
+    {
+     "text": "Short commands",
+     "at": "the commands"
+    },
+    {
+     "text": "The trouble is around them",
+     "at": "the trouble",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "begin with permission",
+   "title": "Permission first",
+   "icon": "shield-check",
+   "bg": "teal",
+   "n": 1
+  },
+  {
+   "type": "photo",
+   "from": "a copy of production is",
+   "media": "media/pixabay_2588137.jpg",
+   "lines": [
+    {
+     "text": "A copy of production",
+     "at": "a copy"
+    },
+    {
+     "text": "is production data",
+     "at": "is production data",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "it holds the same",
+   "title": "The same personal details",
+   "items": [
+    {
+     "label": "Names",
+     "icon": "user",
+     "at": "same names",
+     "color": "yellow"
+    },
+    {
+     "label": "Phone numbers",
+     "icon": "phone",
+     "at": "phone numbers",
+     "color": "coral"
+    },
+    {
+     "label": "Notes",
+     "icon": "file-text",
+     "at": "and notes",
+     "color": "blue"
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "steps",
+   "from": "so ask who may see",
+   "title": "Agree this first",
+   "items": [
+    {
+     "label": "Who may see it?",
+     "icon": "eye",
+     "at": "so ask who",
+     "color": "purple"
+    },
+    {
+     "label": "Mask what isn’t needed",
+     "icon": "lock",
+     "at": "mask what",
+     "color": "yellow"
+    },
+    {
+     "label": "Set a deletion date",
+     "icon": "calendar",
+     "at": "agree the date",
+     "color": "navy"
+    },
+    {
+     "label": "Copy and dump file",
+     "icon": "trash-2",
+     "at": "the copy and the dump",
+     "color": "teal"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "data pump works on",
+   "left": {
+    "title": "Database server",
+    "icon": "server",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Works here",
+      "at": "database server",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Your laptop",
+    "icon": "laptop",
+    "color": "coral",
+    "at": "and not on",
+    "items": [
+     {
+      "text": "Not here",
+      "at": "your laptop",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "not",
+   "bg": "blue"
+  },
+  {
+   "type": "code",
+   "from": "the export writes its",
+   "title": "Name the folder",
+   "file": "Run once by an administrator",
+   "code": [
+    {
+     "text": "-- the export writes its file",
+     "at": "the export writes"
+    },
+    {
+     "text": "-- to a folder on the server",
+     "at": "to a folder"
+    },
+    {
+     "text": "CREATE DIRECTORY copy_dir",
+     "at": "a directory object"
+    },
+    {
+     "text": "  AS '/data/copies';",
+     "at": "gives the folder"
+    }
+   ],
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "the folder must exist",
+   "title": "Two things to check",
+   "items": [
+    {
+     "label": "The folder exists already",
+     "icon": "archive",
+     "at": "the folder must",
+     "color": "coral"
+    },
+    {
+     "label": "The ORACLE software owner can write there",
+     "icon": "pencil",
+     "at": "the owner of",
+     "color": "blue"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "pitfall",
+   "from": "if your first try says",
+   "wrong": "“invalid file operation”",
+   "wrong_at": "invalid file operation",
+   "right": "Check the folder and its rights",
+   "right_at": "often the simple cause",
+   "bg": "sky"
+  },
+  {
+   "type": "lines",
+   "from": "to export somebody else's",
+   "icon": "key",
+   "lines": [
+    {
+     "text": "Someone else’s schema",
+     "at": "somebody else's"
+    },
+    {
+     "text": "A powerful role",
+     "at": "a powerful role"
+    },
+    {
+     "text": "Reads almost everything",
+     "at": "read almost everything",
+     "accent": 1
+    }
+   ],
+   "code_tag": "DATAPUMP_EXP_FULL_DATABASE",
+   "code_tag_at": "powerful role",
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "so give it to",
+   "left": {
+    "title": "Named administrator",
+    "icon": "user-cog",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Gets the role",
+      "at": "a named administrator",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "The application",
+    "icon": "monitor",
+    "color": "coral",
+    "at": "and never to",
+    "items": [
+     {
+      "text": "Never gets it",
+      "at": "the application",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "not",
+   "bg": "purple"
+  },
+  {
+   "type": "pitfall",
+   "from": "oracle also advises against",
+   "wrong": "Running the tool as SYSDBA",
+   "wrong_at": "running the tool",
+   "right": "Only if ORACLE support asks you to",
+   "right_at": "unless its support",
+   "bg": "teal"
+  },
+  {
+   "type": "code",
+   "from": "before the real run",
+   "title": "Ask for the size first",
+   "file": "Command line",
+   "code": [
+    {
+     "text": "expdp app_copy schemas=APP",
+     "at": "before the real"
+    },
+    {
+     "text": "  directory=copy_dir",
+     "at": "ask for an"
+    },
+    {
+     "text": "  estimate_only=yes",
+     "at": "estimate of the size",
+     "state": "ok"
+    },
+    {
+     "text": "  logfile=app_estimate.log",
+     "at": "that writes"
+    }
+   ],
+   "note": "Writes no data file",
+   "note_at": "no data file",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "and leave the password",
+   "icon": "lock",
+   "lines": [
+    {
+     "text": "No password in the command",
+     "at": "leave the password"
+    },
+    {
+     "text": "The tool will ask",
+     "at": "the tool will",
+     "accent": 1
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "a password in a command",
+   "title": "Where a password stays",
+   "nodes": [
+    {
+     "label": "Password in a command",
+     "icon": "key",
+     "at": "a password in",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Command history",
+     "icon": "terminal",
+     "at": "command history",
+     "color": "yellow",
+     "state": "bad",
+     "state_at": "command history",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "List of processes",
+     "icon": "activity",
+     "at": "list of processes",
+     "color": "navy",
+     "state": "bad",
+     "state_at": "list of processes",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "command history"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "list of processes"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "here's a surprise",
+   "title": "One moment in time",
+   "icon": "clock",
+   "bg": "purple",
+   "n": 2
+  },
+  {
+   "type": "compare",
+   "from": "by default data pump makes",
+   "left": {
+    "title": "Each object",
+    "icon": "box",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Consistent by itself",
+      "at": "consistent by itself",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "All the tables",
+    "icon": "boxes",
+    "color": "coral",
+    "at": "it doesn't promise",
+    "items": [
+     {
+      "text": "Not the same moment",
+      "at": "the same moment",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "but",
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "even the parts of one",
+   "icon": "table",
+   "lines": [
+    {
+     "text": "One large table",
+     "at": "one large table"
+    },
+    {
+     "text": "Its parts can differ too",
+     "at": "can differ",
+     "accent": 1
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "columns",
+   "from": "so on a busy system",
+   "cols": [
+    {
+     "title": "A busy system",
+     "icon": "activity",
+     "at": "so on",
+     "color": "teal"
+    },
+    {
+     "title": "Job table",
+     "icon": "clipboard-list",
+     "at": "the job table",
+     "color": "coral",
+     "sub": "20:01",
+     "sub_at": "one minute past"
+    },
+    {
+     "title": "Line table",
+     "icon": "table",
+     "at": "the line table",
+     "color": "blue",
+     "sub": "20:09",
+     "sub_at": "nine minutes"
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "now your copy has",
+   "title": "A bug that is not there",
+   "nodes": [
+    {
+     "label": "Lines without a job",
+     "icon": "circle-x",
+     "at": "now your copy",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A bug report",
+     "icon": "bug",
+     "at": "will report",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "It doesn’t exist",
+     "icon": "search",
+     "at": "doesn't exist",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "A day lost",
+     "icon": "hourglass",
+     "at": "spend a day",
+     "color": "teal",
+     "state": "bad",
+     "state_at": "looking for",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "will report"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "doesn't exist"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "spend a day"
+    }
+   ],
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "code",
+   "from": "oracle numbers its changes",
+   "title": "The system change number",
+   "file": "Note it in the ticket",
+   "code": [
+    {
+     "text": "-- ORACLE numbers its changes",
+     "at": "oracle numbers"
+    },
+    {
+     "text": "SELECT current_scn",
+     "at": "system change number"
+    },
+    {
+     "text": "FROM   v$database;",
+     "at": "change number"
+    },
+    {
+     "text": "-- example: 48211930",
+     "at": "note it before"
+    },
+    {
+     "text": "flashback_scn=48211930",
+     "at": "give it to the export",
+     "state": "ok"
+    }
+   ],
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "compare",
+   "from": "then count the rows",
+   "left": {
+    "title": "Source",
+    "icon": "database",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Rows at exactly that number",
+      "at": "exactly that number",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Target",
+    "icon": "server",
+    "color": "teal",
+    "at": "now you can",
+    "items": [
+     {
+      "text": "Compare one by one",
+      "at": "one by one",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "then",
+   "bg": "teal"
+  },
+  {
+   "type": "checks",
+   "from": "the account that counts",
+   "title": "The counting account needs",
+   "items": [
+    {
+     "label": "Right to read the tables",
+     "icon": "eye",
+     "at": "the right to",
+     "color": "coral"
+    },
+    {
+     "label": "FLASHBACK privilege",
+     "icon": "clock",
+     "at": "flashback privilege",
+     "color": "blue"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "there's a price",
+   "title": "The price of one moment",
+   "nodes": [
+    {
+     "label": "One fixed moment",
+     "icon": "clock",
+     "at": "there's a",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Older row versions",
+     "icon": "layers",
+     "at": "rebuild older",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A long export",
+     "icon": "hourglass",
+     "at": "a long export",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "“Snapshot too old”",
+     "icon": "triangle-alert",
+     "at": "snapshot too old",
+     "color": "teal",
+     "state": "bad",
+     "state_at": "too old",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "rebuild older"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "a long export"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "snapshot too old"
+    }
+   ],
+   "code_tag": "worse on a busy evening",
+   "code_tag_at": "on a busy evening",
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "so choose a quiet hour",
+   "media": "media/pixabay_257911.jpg",
+   "lines": [
+    {
+     "text": "Choose a quiet hour",
+     "at": "so choose"
+    },
+    {
+     "text": "Count soon after",
+     "at": "take your counts",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "put the settings in",
+   "title": "A small settings file",
+   "file": "app_export.par",
+   "code": [
+    {
+     "text": "schemas=APP",
+     "at": "put the settings"
+    },
+    {
+     "text": "dumpfile=app_20261224.dmp",
+     "at": "in a small"
+    },
+    {
+     "text": "flashback_scn=48211930",
+     "at": "keep it with"
+    },
+    {
+     "text": "exclude=statistics",
+     "at": "then the next"
+    }
+   ],
+   "note": "The next person can repeat it",
+   "note_at": "can repeat",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "columns",
+   "from": "ask for times and",
+   "cols": [
+    {
+     "title": "Times",
+     "icon": "clock",
+     "at": "ask for",
+     "color": "coral",
+     "sub": "logtime=all",
+     "sub_at": "times and"
+    },
+    {
+     "title": "Object counts",
+     "icon": "boxes",
+     "at": "object counts",
+     "color": "blue",
+     "sub": "metrics=yes",
+     "sub_at": "in the log"
+    },
+    {
+     "title": "Plan the next run",
+     "icon": "calendar",
+     "at": "plan the next",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "some options look like",
+   "title": "Licences and versions",
+   "icon": "award",
+   "bg": "coral",
+   "n": 3
+  },
+  {
+   "type": "matrix",
+   "from": "in oracle database nineteen",
+   "title": "ORACLE Database 19c",
+   "cols": [
+    "Enterprise Edition",
+    "Extra paid option"
+   ],
+   "rows": [
+    {
+     "label": "Parallel export",
+     "cells": [
+      "yes",
+      "not needed"
+     ],
+     "at": "a parallel export"
+    },
+    {
+     "label": "Compressed table data",
+     "cells": [
+      "yes",
+      "yes"
+     ],
+     "at": "compressed table data"
+    },
+    {
+     "label": "Encrypted dump files",
+     "cells": [
+      "yes",
+      "yes"
+     ],
+     "at": "encrypted dump files"
+    }
+   ],
+   "code_tag": "the last two need more",
+   "code_tag_at": "the last two",
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "don't add any of them",
+   "media": "media/pixabay_5710164.jpg",
+   "lines": [
+    {
+     "text": "First, check your contract",
+     "at": "don't add"
+    },
+    {
+     "text": "Then add the option",
+     "at": "has checked",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "and if the target is",
+   "title": "An older target",
+   "nodes": [
+    {
+     "label": "Older target",
+     "icon": "server",
+     "at": "the target is",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Newer source",
+     "icon": "database",
+     "at": "than the source",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Tell the export",
+     "icon": "upload",
+     "at": "tell the export",
+     "color": "teal",
+     "sub": "version parameter",
+     "sub_at": "version parameter",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Newer format: unreadable",
+     "icon": "circle-x",
+     "at": "can't read a",
+     "color": "coral",
+     "state": "bad",
+     "state_at": "newer format",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "than the source"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "tell the export"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "can't read a"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "the import can write",
+   "title": "Look before you load",
+   "icon": "scan-search",
+   "bg": "blue",
+   "n": 4
+  },
+  {
+   "type": "code",
+   "from": "and change nothing in",
+   "title": "Preview the import",
+   "file": "Type it on one line",
+   "code": [
+    {
+     "text": "impdp app_admin",
+     "at": "and change"
+    },
+    {
+     "text": "  directory=copy_dir",
+     "at": "in the database"
+    },
+    {
+     "text": "  dumpfile=app_20261224.dmp",
+     "at": "do that first"
+    },
+    {
+     "text": "  sqlfile=app_preview.sql",
+     "at": "it's the cheapest",
+     "state": "ok"
+    }
+   ],
+   "note": "Changes nothing in the database",
+   "note_at": "safety check",
+   "illustrative": true,
+   "bg": "sky"
+  },
+  {
+   "type": "lines",
+   "from": "to load into another",
+   "icon": "key",
+   "lines": [
+    {
+     "text": "Another account’s schema",
+     "at": "to load"
+    },
+    {
+     "text": "A powerful role again",
+     "at": "a powerful role",
+     "accent": 1
+    }
+   ],
+   "code_tag": "DATAPUMP_IMP_FULL_DATABASE",
+   "code_tag_at": "here as well",
+   "bg": "light"
+  },
+  {
+   "type": "grid",
+   "from": "then search that text file",
+   "title": "Search the preview for",
+   "items": [
+    {
+     "label": "Storage areas that don’t exist",
+     "icon": "hard-drive",
+     "at": "storage areas",
+     "color": "blue"
+    },
+    {
+     "label": "Database links",
+     "icon": "cable",
+     "at": "database links",
+     "color": "coral"
+    },
+    {
+     "label": "Scheduled jobs",
+     "icon": "calendar",
+     "at": "scheduled jobs",
+     "color": "yellow"
+    },
+    {
+     "label": "Rights for missing accounts",
+     "icon": "user",
+     "at": "for rights given",
+     "color": "navy"
+    },
+    {
+     "label": "Web or mail addresses in code",
+     "icon": "mail",
+     "at": "for web or",
+     "color": "teal"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "compare",
+   "from": "the import can put everything",
+   "left": {
+    "title": "Schema name",
+    "icon": "database",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Changed by the import",
+      "at": "new schema name",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Name inside code",
+    "icon": "code",
+    "color": "coral",
+    "at": "but it doesn't",
+    "items": [
+     {
+      "text": "Stays as it was written",
+      "at": "a developer wrote",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "but",
+   "bg": "teal"
+  },
+  {
+   "type": "code",
+   "from": "if the code says",
+   "title": "The old name stays",
+   "file": "A function on the copy",
+   "code": [
+    {
+     "text": "-- before the import",
+     "at": "if the code"
+    },
+    {
+     "text": "FROM app.job",
+     "at": "app dot job"
+    },
+    {
+     "text": "-- after the import",
+     "at": "it still says"
+    },
+    {
+     "text": "FROM app.job",
+     "at": "after the import",
+     "state": "bad"
+    }
+   ],
+   "note": "Search the code for the old name",
+   "note_at": "so search for",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "you can also ask",
+   "icon": "plug",
+   "lines": [
+    {
+     "text": "Leave out links and jobs",
+     "at": "leave out database"
+    },
+    {
+     "text": "The line is in the article",
+     "at": "our article"
+    },
+    {
+     "text": "One part is uncertain",
+     "at": "honest about",
+     "accent": 1
+    }
+   ],
+   "code_tag": "exclude=db_link,job,procobj",
+   "code_tag_at": "shows the line",
+   "bg": "blue"
+  },
+  {
+   "type": "columns",
+   "from": "the oracle nineteen c manuals",
+   "cols": [
+    {
+     "title": "procobj",
+     "icon": "package",
+     "at": "the oracle",
+     "color": "coral"
+    },
+    {
+     "title": "Not described in the 19c manuals we read",
+     "icon": "book-open",
+     "at": "don't describe",
+     "color": "blue"
+    },
+    {
+     "title": "Can leave out other objects",
+     "icon": "triangle-alert",
+     "at": "leave out other",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "the line is in the",
+   "text": "It’s in the article. Can’t I trust it?",
+   "kicker": "A fair question",
+   "text_at": "the line is",
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "please don't test it",
+   "title": "Don’t trust it. Test it.",
+   "items": [
+    {
+     "label": "Test it",
+     "icon": "target",
+     "at": "test it",
+     "color": "yellow"
+    },
+    {
+     "label": "Preview again",
+     "icon": "repeat",
+     "at": "run the preview",
+     "color": "purple"
+    },
+    {
+     "label": "Search the new file",
+     "icon": "search",
+     "at": "search the new",
+     "color": "teal"
+    },
+    {
+     "label": "Link or job there?",
+     "icon": "cable",
+     "at": "if a link",
+     "color": "coral"
+    },
+    {
+     "label": "Don’t import yet",
+     "icon": "octagon-alert",
+     "at": "don't import",
+     "color": "blue"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "a job can start",
+   "icon": "zap",
+   "lines": [
+    {
+     "text": "A job can start",
+     "at": "a job can"
+    },
+    {
+     "text": "as soon as it exists",
+     "at": "as soon as",
+     "accent": 1
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "question",
+   "from": "and what about tables",
+   "text": "Tables already on the target?",
+   "kicker": "One more choice",
+   "text_at": "what about",
+   "bg": "light"
+  },
+  {
+   "type": "grid",
+   "from": "you can skip them",
+   "title": "Existing tables: four choices",
+   "items": [
+    {
+     "label": "SKIP",
+     "icon": "arrow-right",
+     "at": "skip them",
+     "color": "coral",
+     "sub": "leave it as it is"
+    },
+    {
+     "label": "APPEND",
+     "icon": "plus",
+     "at": "add rows",
+     "color": "yellow",
+     "sub": "add the new rows"
+    },
+    {
+     "label": "TRUNCATE",
+     "icon": "minus",
+     "at": "empty them",
+     "color": "navy",
+     "sub": "empty, then load"
+    },
+    {
+     "label": "REPLACE",
+     "icon": "refresh-cw",
+     "at": "replace them",
+     "color": "teal",
+     "sub": "drop and create again"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "for a clean test copy",
+   "icon": "database",
+   "lines": [
+    {
+     "text": "For a clean test copy",
+     "at": "for a clean"
+    },
+    {
+     "text": "an empty schema is better",
+     "at": "an empty schema",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "checks",
+   "from": "but before you drop",
+   "title": "Before you drop anything",
+   "items": [
+    {
+     "label": "Check three times",
+     "icon": "list-checks",
+     "at": "check three times",
+     "color": "coral"
+    },
+    {
+     "label": "Connected to the target",
+     "icon": "server",
+     "at": "you're connected",
+     "color": "blue"
+    },
+    {
+     "label": "Never production",
+     "icon": "database",
+     "at": "never to production",
+     "color": "purple",
+     "state": "bad"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "now back to those",
+   "title": "Cut the wires",
+   "icon": "plug",
+   "bg": "coral",
+   "n": 5
+  },
+  {
+   "type": "flow",
+   "from": "the import had brought",
+   "title": "What came with the copy",
+   "nodes": [
+    {
+     "label": "The import",
+     "icon": "download",
+     "at": "the import",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "26 waiting messages",
+     "icon": "message-circle",
+     "at": "twenty six waiting",
+     "color": "navy",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Live supplier address",
+     "icon": "truck",
+     "at": "the live address",
+     "color": "teal",
+     "state": "bad",
+     "state_at": "of the supplier",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "twenty six waiting"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "the live address"
+    }
+   ],
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "grid",
+   "from": "a fresh copy has",
+   "title": "A fresh copy has the same",
+   "items": [
+    {
+     "label": "Addresses",
+     "icon": "map-pin",
+     "at": "same addresses",
+     "color": "coral"
+    },
+    {
+     "label": "Jobs",
+     "icon": "calendar",
+     "at": "same jobs",
+     "color": "blue"
+    },
+    {
+     "label": "Message queue",
+     "icon": "message-circle",
+     "at": "same queue",
+     "color": "purple"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "so before anyone signs",
+   "title": "Five checks before sign-in",
+   "items": [
+    {
+     "label": "Scheduled jobs",
+     "icon": "calendar",
+     "at": "the scheduled jobs",
+     "color": "yellow"
+    },
+    {
+     "label": "Database links",
+     "icon": "cable",
+     "at": "the database links",
+     "color": "purple"
+    },
+    {
+     "label": "Mail settings",
+     "icon": "mail",
+     "at": "the mail settings",
+     "color": "teal"
+    },
+    {
+     "label": "Interface addresses, keys",
+     "icon": "key",
+     "at": "the addresses and keys",
+     "color": "coral"
+    },
+    {
+     "label": "Waiting messages",
+     "icon": "message-circle",
+     "at": "the messages that",
+     "color": "blue"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "code",
+   "from": "you can query the first",
+   "title": "The first two",
+   "file": "ORACLE dictionary",
+   "code": [
+    {
+     "text": "SELECT job_name, enabled, state",
+     "at": "you can query"
+    },
+    {
+     "text": "FROM   dba_scheduler_jobs",
+     "at": "the first two"
+    },
+    {
+     "text": "SELECT db_link, host",
+     "at": "in oracles"
+    },
+    {
+     "text": "FROM   dba_db_links",
+     "at": "own dictionary"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "flow",
+   "from": "the other three live",
+   "title": "The other three",
+   "nodes": [
+    {
+     "label": "Application tables",
+     "icon": "table",
+     "at": "the other three",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Ask its support team",
+     "icon": "headphones",
+     "at": "ask its support",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Turn it into a script",
+     "icon": "file-code",
+     "at": "turn it into",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Run after every copy",
+     "icon": "repeat",
+     "at": "after every copy",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "ask its support"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "turn it into"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "after every copy"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "don't rely on memory",
+   "icon": "memory-stick",
+   "lines": [
+    {
+     "text": "Don’t rely on memory",
+     "at": "don't rely",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "steps",
+   "from": "in our invented case",
+   "title": "The script now",
+   "items": [
+    {
+     "label": "Empties the queue",
+     "icon": "trash-2",
+     "at": "empties the queue",
+     "color": "coral"
+    },
+    {
+     "label": "Sets test addresses",
+     "icon": "map-pin",
+     "at": "sets test",
+     "color": "blue"
+    },
+    {
+     "label": "Then the application starts",
+     "icon": "play",
+     "at": "before the application",
+     "color": "purple"
+    }
+   ],
+   "illustrative": true,
+   "bg": "teal"
+  },
+  {
+   "type": "photo",
+   "from": "and check that real users",
+   "media": "media/pixabay_1591018.jpg",
+   "lines": [
+    {
+     "text": "Real users",
+     "at": "real users"
+    },
+    {
+     "text": "must not sign in",
+     "at": "can't sign in"
+    },
+    {
+     "text": "with their old rights",
+     "at": "old rights",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "the final line of",
+   "title": "Read the log",
+   "icon": "file-text",
+   "bg": "teal",
+   "n": 6
+  },
+  {
+   "type": "columns",
+   "from": "if the job completed",
+   "cols": [
+    {
+     "title": "Did it complete?",
+     "icon": "circle-check",
+     "at": "if the job",
+     "color": "yellow"
+    },
+    {
+     "title": "How many errors?",
+     "icon": "bug",
+     "at": "how many errors",
+     "color": "navy"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "completed with fourteen errors",
+   "left": {
+    "title": "Not a failure",
+    "icon": "circle-check",
+    "color": "navy",
+    "items": [
+     {
+      "text": "14 errors, by itself",
+      "at": "isn't a failure"
+     }
+    ]
+   },
+   "right": {
+    "title": "Not a success",
+    "icon": "circle-x",
+    "color": "coral",
+    "at": "it isn't a success",
+    "items": [
+     {
+      "text": "Read each error",
+      "at": "success either"
+     }
+    ]
+   },
+   "vs": "and",
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "grid",
+   "from": "give each error a",
+   "title": "One word for each error",
+   "items": [
+    {
+     "label": "Expected",
+     "icon": "eye",
+     "at": "expected corrected",
+     "color": "teal"
+    },
+    {
+     "label": "Corrected",
+     "icon": "wrench",
+     "at": "corrected or",
+     "color": "coral"
+    },
+    {
+     "label": "Open",
+     "icon": "circle-x",
+     "at": "or open",
+     "color": "blue"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "some are quite usual",
+   "icon": "user",
+   "lines": [
+    {
+     "text": "Quite usual",
+     "at": "some are"
+    },
+    {
+     "text": "Account doesn’t exist",
+     "at": "doesn't exist"
+    },
+    {
+     "text": "Object already there",
+     "at": "an object is",
+     "accent": 1
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "code",
+   "from": "then look for objects",
+   "title": "What doesn’t compile?",
+   "file": "Run on copy and source",
+   "code": [
+    {
+     "text": "SELECT object_type, object_name",
+     "at": "then look"
+    },
+    {
+     "text": "FROM   dba_objects",
+     "at": "objects that don't"
+    },
+    {
+     "text": "WHERE  status = 'INVALID'",
+     "at": "don't compile",
+     "state": "bad"
+    },
+    {
+     "text": "-- compare with the source",
+     "at": "compare them"
+    }
+   ],
+   "note": "Broken in production? Not the copy’s fault",
+   "note_at": "already broken",
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "and gather fresh statistics",
+   "icon": "chart-column",
+   "lines": [
+    {
+     "text": "Gather fresh statistics",
+     "at": "gather fresh"
+    },
+    {
+     "text": "The export left them out",
+     "at": "left the old",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "put the counts from",
+   "title": "Prove it with counts",
+   "icon": "scale",
+   "bg": "purple",
+   "n": 7
+  },
+  {
+   "type": "lines",
+   "from": "and let sql compare",
+   "icon": "database",
+   "lines": [
+    {
+     "text": "Let SQL compare them",
+     "at": "let sql",
+     "accent": 1
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "metric",
+   "from": "in our invented example",
+   "title": "Job lines: source and target",
+   "items": [
+    {
+     "value": "640,210",
+     "label": "rows on the source",
+     "at": "thousand two hundred"
+    },
+    {
+     "value": "640,198",
+     "label": "rows on the target",
+     "at": "the target has"
+    }
+   ],
+   "code_tag": "640,210 − 640,198 = 12",
+   "code_tag_at": "one hundred and ninety",
+   "bg": "dark",
+   "illustrative": true
+  },
+  {
+   "type": "question",
+   "from": "twelve rows surely",
+   "text": "Only twelve rows? Somebody was just working?",
+   "kicker": "A doubt",
+   "text_at": "surely somebody",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "pitfall",
+   "from": "no both counts use",
+   "wrong": "“Somebody was working”",
+   "wrong_at": "no both",
+   "right": "12 missing rows are a real fault",
+   "right_at": "twelve missing rows",
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "that's what your system",
+   "icon": "clock",
+   "lines": [
+    {
+     "text": "The system change number",
+     "at": "that's what"
+    },
+    {
+     "text": "bought you this proof",
+     "at": "bought you",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "matrix",
+   "from": "the comparison also finds",
+   "title": "Two more findings",
+   "cols": [
+    "Source rows",
+    "Target rows"
+   ],
+   "rows": [
+    {
+     "label": "SITE: never arrived",
+     "cells": [
+      "312",
+      "no table"
+     ],
+     "at": "a table that never"
+    },
+    {
+     "label": "OLD_TMP: not wanted",
+     "cells": [
+      "no table",
+      "55"
+     ],
+     "at": "one that shouldn't"
+    }
+   ],
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "equal counts don't prove",
+   "left": {
+    "title": "Equal counts",
+    "icon": "scale",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Not proof of equal content",
+      "at": "equal content",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Look deeper",
+    "icon": "search",
+    "color": "teal",
+    "at": "for the most important",
+    "items": [
+     {
+      "text": "Add a total",
+      "at": "a total",
+      "state": "ok"
+     },
+     {
+      "text": "Add a last date",
+      "at": "a last date",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "so",
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "then check the sequences",
+   "title": "Check the sequences",
+   "nodes": [
+    {
+     "label": "Sequence",
+     "icon": "list-checks",
+     "at": "the sequences",
+     "color": "purple",
+     "sub": "next free number",
+     "sub_at": "next free number",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Highest key",
+     "icon": "key",
+     "at": "the highest key",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "One test record",
+     "icon": "circle-check",
+     "at": "one test record",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "the highest key"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "one test record"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "a dump file is",
+   "title": "Not your backup",
+   "icon": "archive",
+   "bg": "coral",
+   "n": 8
+  },
+  {
+   "type": "compare",
+   "from": "it is not your backup",
+   "left": {
+    "title": "Dump file",
+    "icon": "file-text",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Not your backup",
+      "at": "not your backup",
+      "state": "bad"
+     },
+     {
+      "text": "Can’t go back to 14:35",
+      "at": "two thirty five",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Real backups",
+    "icon": "database",
+    "color": "teal",
+    "at": "only real backups",
+    "items": [
+     {
+      "text": "With archived log files",
+      "at": "archived log files",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "vs",
+   "bg": "dark"
+  },
+  {
+   "type": "layers",
+   "from": "it isn't a full move",
+   "title": "Not in the dump file",
+   "items": [
+    {
+     "label": "Other schemas",
+     "icon": "database",
+     "at": "other schemas",
+     "color": "teal"
+    },
+    {
+     "label": "Attachments outside",
+     "icon": "files",
+     "at": "and attachments",
+     "color": "coral"
+    },
+    {
+     "label": "Public synonyms",
+     "icon": "book-open",
+     "at": "public synonyms",
+     "color": "blue",
+     "sub": "create them by hand",
+     "sub_at": "by hand"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "chapter",
+   "from": "tomorrow morning look at",
+   "title": "Tomorrow morning",
+   "icon": "calendar-check",
+   "bg": "blue",
+   "n": 9
+  },
+  {
+   "type": "photo",
+   "from": "that somebody made",
+   "media": "media/pixabay_8118382.jpg",
+   "lines": [
+    {
+     "text": "The last test copy",
+     "at": "that somebody"
+    },
+    {
+     "text": "Three questions",
+     "at": "ask three",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "can it still send",
+   "title": "Ask of the last test copy",
+   "items": [
+    {
+     "label": "Can it message a real person?",
+     "icon": "message-circle",
+     "at": "can it still",
+     "color": "purple"
+    },
+    {
+     "label": "Did anyone read the log?",
+     "icon": "file-text",
+     "at": "did anyone",
+     "color": "yellow"
+    },
+    {
+     "label": "When is the file deleted?",
+     "icon": "trash-2",
+     "at": "and when will",
+     "color": "navy"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "if nobody knows",
+   "icon": "flag",
+   "lines": [
+    {
+     "text": "Nobody knows?",
+     "at": "if nobody"
+    },
+    {
+     "text": "Start with question one",
+     "at": "start with"
+    },
+    {
+     "text": "Today, preferably",
+     "at": "today preferably",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "columns",
+   "from": "the commands the parameter",
+   "cols": [
+    {
+     "title": "Commands",
+     "icon": "terminal",
+     "at": "the commands",
+     "color": "teal"
+    },
+    {
+     "title": "Parameter files",
+     "icon": "file-code",
+     "at": "the parameter files",
+     "color": "coral"
+    },
+    {
+     "title": "Full checklist",
+     "icon": "list-checks",
+     "at": "full checklist",
+     "color": "blue"
+    }
+   ],
+   "code_tag": "www.scaitechs.com",
+   "code_tag_at": "scaitechs website"
+  },
+  {
+   "type": "lines",
+   "from": "the orders tables and",
+   "icon": "flag",
+   "lines": [
+    {
+     "text": "Orders, tables, counts",
+     "at": "the orders"
+    },
+    {
+     "text": "All invented",
+     "at": "were invented",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "steps",
+   "from": "the data pump commands and",
+   "title": "Before you use them",
+   "items": [
+    {
+     "label": "Not run on live ORACLE",
+     "icon": "octagon-alert",
+     "at": "were not run",
+     "color": "purple"
+    },
+    {
+     "label": "Try a small test schema",
+     "icon": "database",
+     "at": "so try them",
+     "color": "yellow"
+    },
+    {
+     "label": "On your own release",
+     "icon": "server",
+     "at": "your own release",
+     "color": "coral"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "end",
+   "title": "Copy an ORACLE Schema With Data Pump, and Prove That the Copy Is Right",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}

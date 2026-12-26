@@ -1,0 +1,2070 @@
+{
+ "title": "Full, or Only Looks Full? ORACLE Tablespaces, Undo and Temporary Space",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Three kinds of space",
+   "scene": 7
+  },
+  {
+   "title": "Which limit?",
+   "scene": 13
+  },
+  {
+   "title": "Watch the speed",
+   "scene": 26
+  },
+  {
+   "title": "Read the error number",
+   "scene": 36
+  },
+  {
+   "title": "When undo looks full",
+   "scene": 42
+  },
+  {
+   "title": "Snapshot too old",
+   "scene": 49
+  },
+  {
+   "title": "Temporary space",
+   "scene": 62
+  },
+  {
+   "title": "After a large delete",
+   "scene": 68
+  },
+  {
+   "title": "Start tomorrow",
+   "scene": 76
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "illustrative": true,
+   "media": "media/pixabay_2160321.jpg",
+   "title": "Full, or Only Looks Full?",
+   "sub": "Two storage areas, one database",
+   "sub_at": "the same database",
+   "kicker": "ORACLE space",
+   "icon": "database"
+  },
+  {
+   "type": "bars",
+   "from": "one is a hundred",
+   "bg": "light",
+   "illustrative": true,
+   "title": "How full are they?",
+   "max": 100,
+   "items": [
+    {
+     "label": "First area",
+     "value": 100,
+     "unit": "%",
+     "color": "blue",
+     "at": "a hundred per"
+    },
+    {
+     "label": "Second area",
+     "value": 74,
+     "unit": "%",
+     "color": "yellow",
+     "at": "seventy four per"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "which one do you worry",
+   "bg": "sky",
+   "text": "Which one do you worry about?",
+   "kicker": "100% or 74%?"
+  },
+  {
+   "type": "lines",
+   "from": "the second one",
+   "bg": "coral",
+   "illustrative": true,
+   "icon": "hourglass",
+   "lines": [
+    {
+     "text": "The second one",
+     "at": "the second one",
+     "accent": 1
+    },
+    {
+     "text": "The first may be healthy",
+     "at": "perfectly healthy"
+    },
+    {
+     "text": "Second: about four months left",
+     "at": "four months"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "i’m mark an",
+   "bg": "dark",
+   "items": [
+    {
+     "label": "AI-generated presenter",
+     "icon": "user",
+     "at": "i’m mark"
+    },
+    {
+     "label": "General information",
+     "icon": "book-open",
+     "at": "general information"
+    },
+    {
+     "label": "ORACLE Database 19c documentation",
+     "icon": "database",
+     "at": "checked against"
+    },
+    {
+     "label": "Checked in December 2026",
+     "icon": "calendar-check",
+     "at": "december"
+    },
+    {
+     "label": "Sources: in the article",
+     "icon": "file-text",
+     "at": "sources are"
+    }
+   ],
+   "rows": true,
+   "title": "Before we start"
+  },
+  {
+   "type": "steps",
+   "from": "you’ll learn what the",
+   "bg": "light",
+   "items": [
+    {
+     "label": "What each space is for",
+     "icon": "database",
+     "at": "three kinds of",
+     "color": "blue"
+    },
+    {
+     "label": "Which number to trust",
+     "icon": "gauge",
+     "at": "which number",
+     "color": "teal"
+    },
+    {
+     "label": "See a problem weeks earlier",
+     "icon": "calendar",
+     "at": "weeks before",
+     "color": "coral"
+    }
+   ],
+   "title": "What you will learn"
+  },
+  {
+   "type": "chapter",
+   "from": "the database is full",
+   "bg": "blue",
+   "title": "Three kinds of space",
+   "icon": "database",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "oracle keeps its data",
+   "bg": "light",
+   "title": "Where the data lives",
+   "nodes": [
+    {
+     "label": "Database",
+     "icon": "database",
+     "at": "oracle keeps",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Tablespace",
+     "icon": "hard-drive",
+     "at": "in tablespaces",
+     "sub": "a named storage area",
+     "sub_at": "named storage",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Files",
+     "icon": "files",
+     "at": "one or more",
+     "sub": "one or more",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "three kinds matter",
+   "cols": [
+    {
+     "icon": "table-2",
+     "at": "three kinds",
+     "sub": "tables and indexes",
+     "sub_at": "tables and indexes",
+     "color": "blue",
+     "title": "1. Data"
+    },
+    {
+     "icon": "gauge",
+     "at": "when will it",
+     "color": "yellow",
+     "title": "When is the limit reached?"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "undo holds the earlier",
+   "bg": "dark",
+   "title": "2. Undo",
+   "nodes": [
+    {
+     "label": "Changed rows",
+     "icon": "pencil",
+     "at": "undo holds",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Earlier versions",
+     "icon": "archive",
+     "at": "earlier version",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Enough history?",
+     "icon": "clock",
+     "at": "enough history",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "and temporary space holds",
+   "bg": "light",
+   "items": [
+    {
+     "label": "Temporary space",
+     "icon": "hourglass",
+     "at": "temporary space",
+     "color": "coral"
+    },
+    {
+     "label": "Big sorts and joins",
+     "icon": "shuffle",
+     "at": "big sorts",
+     "color": "navy"
+    },
+    {
+     "label": "Too big for memory",
+     "icon": "memory-stick",
+     "at": "fit in memory",
+     "color": "blue"
+    },
+    {
+     "label": "Which statement uses it?",
+     "icon": "search",
+     "at": "which statement",
+     "color": "yellow"
+    }
+   ],
+   "title": "3. Temporary space"
+  },
+  {
+   "type": "flow",
+   "from": "so take one alert",
+   "bg": "purple",
+   "illustrative": true,
+   "title": "One alert: 95% used",
+   "nodes": [
+    {
+     "label": "Data",
+     "icon": "table-2",
+     "at": "for data",
+     "sub": "a warning",
+     "sub_at": "that’s a warning",
+     "color": "blue",
+     "state": "wait",
+     "state_at": "a warning",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Undo",
+     "icon": "archive",
+     "at": "the other two",
+     "sub": "may mean nothing",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Temporary",
+     "icon": "hourglass",
+     "at": "it may mean",
+     "sub": "may mean nothing",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": []
+  },
+  {
+   "type": "chapter",
+   "from": "now a data file",
+   "bg": "teal",
+   "title": "Which limit?",
+   "icon": "gauge",
+   "n": 2
+  },
+  {
+   "type": "lines",
+   "from": "allowed to grow",
+   "bg": "dark",
+   "icon": "trending-up",
+   "lines": [
+    {
+     "text": "Files can grow",
+     "at": "grow by itself"
+    },
+    {
+     "text": "Up to a maximum",
+     "at": "up to a"
+    },
+    {
+     "text": "So: two percentages",
+     "at": "two percentages",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "one compares the used",
+   "vs": "vs",
+   "left": {
+    "title": "Files today",
+    "icon": "file-text",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Used space / size now",
+      "at": "as they are"
+     }
+    ]
+   },
+   "right": {
+    "title": "Files at the limit",
+    "icon": "arrow-up",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Used space / largest size",
+      "at": "may reach"
+     }
+    ],
+    "at": "the other compares"
+   }
+  },
+  {
+   "type": "metric",
+   "from": "here’s an invented example",
+   "bg": "blue",
+   "illustrative": true,
+   "items": [
+    {
+     "value": "46",
+     "unit": "GB",
+     "label": "used",
+     "at": "forty six"
+    },
+    {
+     "value": "50",
+     "unit": "GB",
+     "label": "files today",
+     "at": "fifty"
+    },
+    {
+     "value": "92",
+     "unit": "%",
+     "label": "full",
+     "at": "ninety two",
+     "accent": 1
+    }
+   ],
+   "title": "The application data"
+  },
+  {
+   "type": "bars",
+   "from": "but the files may grow",
+   "bg": "light",
+   "illustrative": true,
+   "code_tag": "46 GB of 62 GB",
+   "code_tag_at": "sixty two",
+   "title": "The same 46 GB",
+   "max": 100,
+   "items": [
+    {
+     "label": "Of the files today",
+     "value": 92,
+     "unit": "%",
+     "color": "coral",
+     "at": "but the files"
+    },
+    {
+     "label": "Of the limit",
+     "value": 74,
+     "unit": "%",
+     "color": "teal",
+     "at": "seventy four"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "both numbers are true",
+   "bg": "yellow",
+   "icon": "handshake",
+   "lines": [
+    {
+     "text": "Both are true",
+     "at": "both numbers"
+    },
+    {
+     "text": "Agree which one you mean",
+     "at": "agree which one",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "otherwise you’ll have a",
+   "media": "media/pixabay_2181951.jpg",
+   "lines": [
+    {
+     "text": "A very lively hour",
+     "at": "lively hour"
+    },
+    {
+     "text": "about nothing",
+     "at": "about nothing",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "and there’s a third limit",
+   "media": "media/pixabay_1587673.jpg",
+   "lines": [
+    {
+     "text": "A third limit",
+     "at": "third limit"
+    },
+    {
+     "text": "Outside the database",
+     "at": "outside the database",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "files may be allowed",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "The disk may stop you first",
+   "nodes": [
+    {
+     "label": "Data files",
+     "icon": "files",
+     "at": "files may be",
+     "sub": "may grow",
+     "sub_at": "allowed to grow",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Limit: 62 GB",
+     "icon": "arrow-up",
+     "at": "sixty two",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Disk: 10 GB left",
+     "icon": "hard-drive",
+     "at": "with only ten",
+     "color": "navy",
+     "state": "bad",
+     "state_at": "ten left",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "so ask the infrastructure",
+   "bg": "teal",
+   "items": [
+    {
+     "label": "Ask for the free space",
+     "icon": "users",
+     "at": "ask the infrastructure",
+     "color": "navy"
+    },
+    {
+     "label": "Add up the file limits",
+     "icon": "plus",
+     "at": "add up the",
+     "color": "yellow"
+    },
+    {
+     "label": "All files on that disk",
+     "icon": "hard-drive",
+     "at": "share that disk",
+     "color": "coral"
+    }
+   ],
+   "title": "Check the disk too"
+  },
+  {
+   "type": "photo",
+   "from": "one detail catches many",
+   "media": "media/pixabay_4318169.jpg",
+   "lines": [
+    {
+     "text": "A normal tablespace",
+     "at": "normal tablespace"
+    },
+    {
+     "text": "One file: about 4 million blocks",
+     "at": "four million",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "with the common block size",
+   "bg": "purple",
+   "code_tag": "no limit set: it still stops there",
+   "code_tag_at": "set to grow",
+   "items": [
+    {
+     "value": "8",
+     "unit": "KB",
+     "label": "the common block size",
+     "at": "eight kilobytes"
+    },
+    {
+     "value": "32",
+     "unit": "GB",
+     "label": "just under this, for one file",
+     "at": "thirty two",
+     "accent": 1
+    }
+   ],
+   "title": "Where one normal file stops"
+  },
+  {
+   "type": "columns",
+   "from": "the usual answer is",
+   "cols": [
+    {
+     "icon": "plus",
+     "at": "the usual answer",
+     "color": "blue",
+     "title": "Add another file"
+    },
+    {
+     "icon": "file-text",
+     "at": "another type",
+     "sub": "one file, much larger",
+     "sub_at": "much larger",
+     "color": "teal",
+     "title": "Or: a bigfile type"
+    },
+    {
+     "icon": "search",
+     "at": "check which type",
+     "color": "yellow",
+     "title": "Check your type first"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "back to our two",
+   "bg": "coral",
+   "title": "Watch the speed",
+   "icon": "trending-up",
+   "n": 3
+  },
+  {
+   "type": "checks",
+   "from": "the archive is full",
+   "bg": "light",
+   "illustrative": true,
+   "items": [
+    {
+     "label": "Full: 40 GB of 40",
+     "icon": "archive",
+     "at": "the archive is"
+    },
+    {
+     "label": "Nobody writes to it",
+     "icon": "pencil",
+     "at": "nobody writes"
+    },
+    {
+     "label": "It is not growing",
+     "icon": "chart-line",
+     "at": "it isn’t growing"
+    },
+    {
+     "label": "Leave it in peace",
+     "icon": "leaf",
+     "at": "leave it"
+    }
+   ],
+   "title": "The archive"
+  },
+  {
+   "type": "bars",
+   "from": "the application data was thirty",
+   "bg": "dark",
+   "illustrative": true,
+   "code_tag": "+12 GB in 91 days",
+   "code_tag_at": "twelve gigabytes",
+   "title": "The application data",
+   "max": 62,
+   "items": [
+    {
+     "label": "1 September",
+     "value": 34,
+     "unit": " GB",
+     "color": "blue",
+     "at": "thirty four"
+    },
+    {
+     "label": "1 December",
+     "value": 46,
+     "unit": " GB",
+     "color": "coral",
+     "at": "forty six"
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "sixteen are left",
+   "bg": "blue",
+   "illustrative": true,
+   "code_tag": "about 0.13 GB a day",
+   "code_tag_at": "at that speed",
+   "items": [
+    {
+     "value": "16",
+     "unit": "GB",
+     "label": "left",
+     "at": "sixteen are"
+    },
+    {
+     "value": "121",
+     "label": "days to the limit, about",
+     "at": "a hundred and twenty",
+     "accent": 1
+    }
+   ],
+   "title": "At that speed"
+  },
+  {
+   "type": "flow",
+   "from": "then there’s the index",
+   "bg": "light",
+   "illustrative": true,
+   "title": "The index space",
+   "nodes": [
+    {
+     "label": "Index space",
+     "icon": "search",
+     "at": "the index space",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "84% full",
+     "icon": "gauge",
+     "at": "eighty four",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Slow growth",
+     "icon": "trending-up",
+     "at": "less than half",
+     "sub": "under 0.5 GB",
+     "sub_at": "half a gigabyte",
+     "color": "blue",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "1,100+ days",
+     "icon": "calendar",
+     "at": "eleven hundred",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "so the fuller one has",
+   "bg": "dark",
+   "illustrative": true,
+   "code_tag": "only if you keep the numbers",
+   "code_tag_at": "keep the numbers",
+   "title": "Days left at this speed",
+   "max": 1138,
+   "items": [
+    {
+     "label": "Application data: 74% full",
+     "value": 121,
+     "color": "coral",
+     "at": "so the fuller"
+    },
+    {
+     "label": "Index space: 84% full",
+     "value": 1138,
+     "color": "teal",
+     "at": "more time"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "save them once a week",
+   "media": "media/pixabay_1255953.jpg",
+   "lines": [
+    {
+     "text": "Save them once a week",
+     "at": "save them"
+    },
+    {
+     "text": "With the date",
+     "at": "with the date",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "can you really trust",
+   "bg": "sky",
+   "text": "Can you trust a forecast from two numbers?",
+   "kicker": "A fair doubt"
+  },
+  {
+   "type": "compare",
+   "from": "as a first guess",
+   "vs": "but",
+   "left": {
+    "title": "A first guess",
+    "icon": "lightbulb",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Yes",
+      "at": "guess yes",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "A promise",
+    "icon": "handshake",
+    "color": "coral",
+    "items": [
+     {
+      "text": "No",
+      "at": "promise no",
+      "state": "bad"
+     },
+     {
+      "text": "Life is not a straight line",
+      "at": "straight line"
+     }
+    ],
+    "at": "as a promise"
+   }
+  },
+  {
+   "type": "grid",
+   "from": "a yearly import or",
+   "bg": "light",
+   "items": [
+    {
+     "label": "Yearly import",
+     "icon": "download",
+     "at": "a yearly import",
+     "color": "coral"
+    },
+    {
+     "label": "New interface",
+     "icon": "plug",
+     "at": "new interface",
+     "color": "purple"
+    },
+    {
+     "label": "Look every month",
+     "icon": "calendar-check",
+     "at": "every month",
+     "color": "blue"
+    },
+    {
+     "label": "Add big loads by hand",
+     "icon": "truck",
+     "at": "add the big",
+     "color": "teal"
+    }
+   ],
+   "title": "What changes the speed"
+  },
+  {
+   "type": "chapter",
+   "from": "users don’t report a",
+   "bg": "purple",
+   "title": "Read the error number",
+   "icon": "octagon-alert",
+   "n": 4
+  },
+  {
+   "type": "lines",
+   "from": "they report a number",
+   "bg": "dark",
+   "icon": "message-circle",
+   "lines": [
+    {
+     "text": "They report a number",
+     "at": "they report"
+    },
+    {
+     "text": "It shows which space",
+     "at": "which space is",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "ora one six five three",
+   "bg": "blue",
+   "title": "A table cannot grow",
+   "file": "Error message",
+   "code": [
+    {
+     "text": "ORA-01653",
+     "at": "ora one six",
+     "state": "bad"
+    },
+    {
+     "text": "the table cannot grow",
+     "at": "a table can’t"
+    },
+    {
+     "text": "did the file hit its limit?",
+     "at": "the file hit"
+    },
+    {
+     "text": "or is the disk full?",
+     "at": "the disk is"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "ora one five three six",
+   "bg": "light",
+   "title": "ORA-01536",
+   "nodes": [
+    {
+     "label": "The account",
+     "icon": "user",
+     "at": "means the account",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Own quota used up",
+     "icon": "gauge",
+     "at": "used up its",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A new account?",
+     "icon": "key",
+     "at": "new account",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Quota forgotten",
+     "icon": "circle-x",
+     "at": "somebody forgot",
+     "color": "purple",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "ora one six five two",
+   "cols": [
+    {
+     "icon": "octagon-alert",
+     "at": "ora one six",
+     "sub": "a large operation ran out of space",
+     "sub_at": "a large operation",
+     "color": "coral",
+     "title": "ORA-01652"
+    },
+    {
+     "icon": "hourglass",
+     "at": "usually the temporary",
+     "sub": "the usual case",
+     "color": "blue",
+     "title": "Temporary"
+    },
+    {
+     "icon": "table-2",
+     "at": "building a big",
+     "sub": "a big table or index",
+     "sub_at": "table or index",
+     "color": "teal",
+     "title": "Data too"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "so read the whole message",
+   "bg": "yellow",
+   "icon": "eye",
+   "lines": [
+    {
+     "text": "Read the whole message",
+     "at": "read the whole"
+    },
+    {
+     "text": "It names the tablespace",
+     "at": "it names the",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "now undo the one",
+   "bg": "blue",
+   "title": "When undo looks full",
+   "icon": "archive",
+   "n": 5
+  },
+  {
+   "type": "flow",
+   "from": "when somebody changes a row",
+   "bg": "light",
+   "title": "What undo is for",
+   "nodes": [
+    {
+     "label": "A row changes",
+     "icon": "pencil",
+     "at": "somebody changes",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Undo",
+     "icon": "archive",
+     "at": "the earlier version",
+     "sub": "the earlier version",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Roll back",
+     "icon": "repeat",
+     "at": "roll a change",
+     "color": "blue",
+     "x": 2,
+     "y": -0.5,
+     "id": "n2"
+    },
+    {
+     "label": "Other users",
+     "icon": "users",
+     "at": "show other users",
+     "sub": "data from the query start",
+     "sub_at": "their query started",
+     "color": "teal",
+     "x": 2,
+     "y": 0.5,
+     "id": "n3"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n3"
+    }
+   ]
+  },
+  {
+   "type": "cycle",
+   "from": "after the commit the",
+   "bg": "dark",
+   "items": [
+    {
+     "label": "Commit",
+     "icon": "check",
+     "at": "after the commit",
+     "color": "teal"
+    },
+    {
+     "label": "Kept for a while",
+     "icon": "clock",
+     "at": "stays for a",
+     "color": "blue"
+    },
+    {
+     "label": "Written over",
+     "icon": "refresh-cw",
+     "at": "written over",
+     "color": "coral"
+    },
+    {
+     "label": "Nearly always full",
+     "icon": "gauge",
+     "at": "nearly always full",
+     "color": "purple"
+    }
+   ],
+   "center": "Undo",
+   "center_icon": "archive",
+   "title": "Old versions come and go"
+  },
+  {
+   "type": "compare",
+   "from": "on a simple percentage",
+   "vs": "=",
+   "left": {
+    "title": "Health",
+    "icon": "activity",
+    "color": "teal",
+    "items": [
+     {
+      "text": "The chart looks full",
+      "at": "percentage chart"
+     }
+    ]
+   },
+   "right": {
+    "title": "Crisis",
+    "icon": "octagon-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "The chart looks full",
+      "at": "a crisis"
+     }
+    ],
+    "at": "exactly like"
+   }
+  },
+  {
+   "type": "pitfall",
+   "from": "so don’t ask how full",
+   "wrong": "How full is it?",
+   "wrong_at": "how full",
+   "right": "What state is the space in?",
+   "right_at": "the state of"
+  },
+  {
+   "type": "grid",
+   "from": "expired space is free",
+   "bg": "light",
+   "items": [
+    {
+     "label": "Expired",
+     "icon": "check",
+     "at": "expired space",
+     "sub": "free for reuse",
+     "sub_at": "free for reuse",
+     "color": "teal",
+     "state": "ok",
+     "state_at": "for reuse"
+    },
+    {
+     "label": "Unexpired",
+     "icon": "clock",
+     "at": "unexpired space",
+     "sub": "history to keep longer",
+     "sub_at": "history that",
+     "color": "blue",
+     "state": "wait",
+     "state_at": "a little longer"
+    },
+    {
+     "label": "Active",
+     "icon": "lock",
+     "at": "active space",
+     "sub": "open changes",
+     "sub_at": "open changes",
+     "color": "coral",
+     "state": "bad",
+     "state_at": "can’t be reused"
+    }
+   ],
+   "title": "Three states of undo"
+  },
+  {
+   "type": "photo",
+   "from": "the query is in the article",
+   "media": "media/pixabay_5933101.jpg",
+   "lines": [
+    {
+     "text": "Ask for the state",
+     "at": "the query"
+    },
+    {
+     "text": "Query: in the article",
+     "at": "in the article",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "there’s one undo error",
+   "bg": "teal",
+   "title": "Snapshot too old",
+   "icon": "clock",
+   "n": 6
+  },
+  {
+   "type": "lines",
+   "from": "ora one five five five",
+   "bg": "coral",
+   "icon": "clock",
+   "lines": [
+    {
+     "text": "ORA-01555",
+     "at": "ora one five"
+    },
+    {
+     "text": "“Snapshot too old”",
+     "at": "snapshot too old",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "picture an invented report",
+   "illustrative": true,
+   "media": "media/pixabay_v7549.mp4",
+   "lines": [
+    {
+     "text": "9:00: the report starts",
+     "at": "starts at nine"
+    },
+    {
+     "text": "It runs for an hour",
+     "at": "for an hour"
+    },
+    {
+     "text": "It must show 9:00 data",
+     "at": "the data of",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "at twenty past nine",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "Why the report stops",
+   "nodes": [
+    {
+     "label": "9:20",
+     "icon": "pencil",
+     "at": "at twenty past",
+     "sub": "a row changes",
+     "sub_at": "changes a row",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Undo",
+     "icon": "archive",
+     "at": "goes to undo",
+     "sub": "old version kept",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "9:45",
+     "icon": "refresh-cw",
+     "at": "a quarter to",
+     "sub": "written over",
+     "sub_at": "written over",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "10:00",
+     "icon": "file-text",
+     "at": "at ten",
+     "sub": "version is gone",
+     "sub_at": "is gone",
+     "color": "navy",
+     "state": "bad",
+     "state_at": "it needs is",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "so oracle stops the report",
+   "cols": [
+    {
+     "icon": "octagon-alert",
+     "at": "so oracle",
+     "color": "coral",
+     "title": "The report stops"
+    },
+    {
+     "icon": "clock",
+     "at": "that’s annoying",
+     "color": "yellow",
+     "title": "Annoying"
+    },
+    {
+     "icon": "shield-check",
+     "at": "show you mixed",
+     "color": "teal",
+     "ok": 1,
+     "ok_at": "mixed data",
+     "title": "No mixed data"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "you have three answers",
+   "bg": "blue",
+   "icon": "timer",
+   "lines": [
+    {
+     "text": "Three answers, in order",
+     "at": "three answers"
+    },
+    {
+     "text": "1. Make it shorter",
+     "at": "first make the",
+     "accent": 1
+    },
+    {
+     "text": "An hour? Often a bad plan",
+     "at": "an hour is"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "second move it to",
+   "bg": "light",
+   "items": [
+    {
+     "label": "2. A quiet time",
+     "icon": "calendar",
+     "at": "a time with",
+     "sub": "few changes",
+     "sub_at": "few changes",
+     "color": "blue"
+    },
+    {
+     "label": "Or a reporting copy",
+     "icon": "database",
+     "at": "a copy for",
+     "color": "teal"
+    },
+    {
+     "label": "3. More room for undo",
+     "icon": "plus",
+     "at": "give undo more",
+     "color": "purple"
+    }
+   ],
+   "title": "Then these two"
+  },
+  {
+   "type": "question",
+   "from": "why not just raise",
+   "bg": "sky",
+   "text": "Why not just raise the retention setting?",
+   "kicker": "A shortcut?"
+  },
+  {
+   "type": "pitfall",
+   "from": "because alone it may",
+   "wrong": "Only raising the setting",
+   "wrong_at": "because alone",
+   "right": "It counts while there is enough space",
+   "right_at": "the setting only"
+  },
+  {
+   "type": "columns",
+   "from": "with a fixed size undo",
+   "cols": [
+    {
+     "icon": "lock",
+     "at": "with a fixed",
+     "color": "navy",
+     "title": "Fixed-size undo"
+    },
+    {
+     "icon": "search",
+     "at": "exact release",
+     "color": "yellow",
+     "title": "Check the exact release update"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "and there’s a stricter option",
+   "code_tag": "a stricter option",
+   "code_tag_at": "a guarantee",
+   "vs": "but",
+   "left": {
+    "title": "A guarantee",
+    "icon": "shield-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Young history is kept",
+      "at": "never writes over",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "The price",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Changes can fail",
+      "at": "changes fail",
+      "state": "bad"
+     },
+     {
+      "text": "When the space runs out",
+      "at": "space runs out"
+     }
+    ],
+    "at": "even if people’s"
+   }
+  },
+  {
+   "type": "lines",
+   "from": "so look at the size",
+   "bg": "sky",
+   "icon": "eye",
+   "lines": [
+    {
+     "text": "Look at the size",
+     "at": "look at the"
+    },
+    {
+     "text": "And the history really kept",
+     "at": "how much history",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "check your own code",
+   "bg": "dark",
+   "illustrative": true,
+   "title": "Your own code",
+   "file": "Loop, simplified",
+   "code": [
+    {
+     "text": "read the table, row by row:",
+     "at": "check your own"
+    },
+    {
+     "text": "    change the row",
+     "at": "in a loop"
+    },
+    {
+     "text": "    commit",
+     "at": "commits after every",
+     "state": "bad"
+    }
+   ],
+   "note": "It can remove its own old versions",
+   "note_at": "cause this error"
+  },
+  {
+   "type": "chapter",
+   "from": "temporary space has its",
+   "bg": "coral",
+   "title": "Temporary space",
+   "icon": "hourglass",
+   "n": 7
+  },
+  {
+   "type": "flow",
+   "from": "one report without a",
+   "bg": "light",
+   "title": "One report, many victims",
+   "nodes": [
+    {
+     "label": "One report",
+     "icon": "file-text",
+     "at": "one report",
+     "sub": "no filter",
+     "sub_at": "without a filter",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Takes all the space",
+     "icon": "hourglass",
+     "at": "take all of",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Others get the error",
+     "icon": "users",
+     "at": "other people",
+     "color": "blue",
+     "state": "bad",
+     "state_at": "the error",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "the space goes back",
+   "vs": "but",
+   "left": {
+    "title": "The space",
+    "icon": "refresh-cw",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Free for others again",
+      "at": "shared pool",
+      "state": "ok"
+     },
+     {
+      "text": "When the statement ends",
+      "at": "when the statement"
+     }
+    ]
+   },
+   "right": {
+    "title": "The files",
+    "icon": "files",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Do not shrink by themselves",
+      "at": "don’t shrink",
+      "state": "bad"
+     },
+     {
+      "text": "As large as on the worst day",
+      "at": "worst day"
+     }
+    ],
+    "at": "but the files"
+   }
+  },
+  {
+   "type": "code",
+   "from": "so look while the problem",
+   "bg": "blue",
+   "title": "Who uses the space now?",
+   "file": "Part of the query",
+   "code": [
+    {
+     "text": "SELECT s.username, u.sql_id_tempseg",
+     "at": "while the problem"
+    },
+    {
+     "text": "FROM   v$tempseg_usage u",
+     "at": "the article has"
+    },
+    {
+     "text": "JOIN   v$session s",
+     "at": "a query that"
+    },
+    {
+     "text": "ON     s.saddr = u.session_addr",
+     "at": "who’s using"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "before you add files",
+   "bg": "light",
+   "items": [
+    {
+     "label": "Before adding files",
+     "icon": "file-code",
+     "at": "before you add"
+    },
+    {
+     "label": "A missing join condition",
+     "icon": "git-merge",
+     "at": "join condition",
+     "state": "bad"
+    },
+    {
+     "label": "Ten years, not ten days",
+     "icon": "calendar",
+     "at": "ten years",
+     "state": "bad"
+    }
+   ],
+   "title": "Read the statement first"
+  },
+  {
+   "type": "lines",
+   "from": "more space would only",
+   "bg": "coral",
+   "icon": "timer",
+   "lines": [
+    {
+     "text": "More space?",
+     "at": "more space"
+    },
+    {
+     "text": "The wrong query runs longer",
+     "at": "the wrong query",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "here’s a classic",
+   "bg": "purple",
+   "title": "After a large delete",
+   "icon": "trash-2",
+   "n": 8
+  },
+  {
+   "type": "grid",
+   "from": "deletes half of a",
+   "bg": "light",
+   "items": [
+    {
+     "label": "Half the table deleted",
+     "icon": "trash-2",
+     "at": "deletes half",
+     "color": "coral"
+    },
+    {
+     "label": "Look at the percentage",
+     "icon": "eye",
+     "at": "looks at the",
+     "color": "blue"
+    },
+    {
+     "label": "It has not moved",
+     "icon": "gauge",
+     "at": "it hasn’t moved",
+     "color": "navy",
+     "state": "bad",
+     "state_at": "moved"
+    }
+   ],
+   "title": "The percentage"
+  },
+  {
+   "type": "compare",
+   "from": "the empty blocks still",
+   "vs": "but",
+   "left": {
+    "title": "The same table",
+    "icon": "table-2",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Keeps the empty blocks",
+      "at": "empty blocks"
+     },
+     {
+      "text": "New rows can use them",
+      "at": "new rows",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Other tables",
+    "icon": "table",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Cannot use them",
+      "at": "tables can’t",
+      "state": "bad"
+     }
+    ],
+    "at": "other tables"
+   }
+  },
+  {
+   "type": "checks",
+   "from": "if the table will fill",
+   "bg": "dark",
+   "items": [
+    {
+     "label": "It fills up again",
+     "icon": "table-2",
+     "at": "fill up again"
+    },
+    {
+     "label": "Do nothing",
+     "icon": "leaf",
+     "at": "do nothing"
+    },
+    {
+     "label": "No cost, no risk",
+     "icon": "shield-check",
+     "at": "costs nothing"
+    }
+   ],
+   "title": "Will it fill up again?"
+  },
+  {
+   "type": "flow",
+   "from": "if it’ll stay smaller",
+   "bg": "light",
+   "title": "If it stays smaller",
+   "nodes": [
+    {
+     "label": "Smaller table",
+     "icon": "table-2",
+     "at": "stay smaller",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Shrink it",
+     "icon": "trending-down",
+     "at": "shrink it",
+     "sub": "in place",
+     "sub_at": "in place",
+     "color": "blue",
+     "x": 1,
+     "y": -0.5,
+     "id": "n1"
+    },
+    {
+     "label": "Or move it",
+     "icon": "truck",
+     "at": "or move it",
+     "sub": "write it again",
+     "sub_at": "write it again",
+     "color": "teal",
+     "x": 1,
+     "y": 0.5,
+     "id": "n2"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "shrinking causes load while",
+   "vs": "or",
+   "left": {
+    "title": "Shrink",
+    "icon": "trending-down",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Load while it runs",
+      "at": "causes load"
+     }
+    ]
+   },
+   "right": {
+    "title": "Move",
+    "icon": "truck",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Space for the copy",
+      "at": "space for"
+     },
+     {
+      "text": "Update or rebuild indexes",
+      "at": "the indexes must"
+     }
+    ],
+    "at": "moving needs"
+   }
+  },
+  {
+   "type": "steps",
+   "from": "both are work for",
+   "bg": "purple",
+   "items": [
+    {
+     "label": "A quiet period",
+     "icon": "clock",
+     "at": "a quiet period",
+     "color": "navy"
+    },
+    {
+     "label": "After a test",
+     "icon": "check",
+     "at": "after a test",
+     "color": "teal"
+    },
+    {
+     "label": "Vendor’s rules first",
+     "icon": "book-open",
+     "at": "the vendor’s rules",
+     "color": "yellow"
+    }
+   ],
+   "title": "Work for the administrator"
+  },
+  {
+   "type": "flow",
+   "from": "and dropped tables may",
+   "bg": "dark",
+   "title": "Dropped is not gone",
+   "nodes": [
+    {
+     "label": "Dropped table",
+     "icon": "trash-2",
+     "at": "dropped tables",
+     "sub": "may still be there",
+     "sub_at": "still be",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Recycle bin",
+     "icon": "archive",
+     "at": "recycle bin",
+     "sub": "still takes up space",
+     "sub_at": "taking up",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Ask to remove it",
+     "icon": "user-cog",
+     "at": "ask the administrator",
+     "sub": "what nobody needs",
+     "sub_at": "nobody needs",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "tomorrow morning start your",
+   "bg": "blue",
+   "title": "Start tomorrow",
+   "icon": "calendar-check",
+   "n": 9
+  },
+  {
+   "type": "steps",
+   "from": "save the used space",
+   "bg": "light",
+   "items": [
+    {
+     "label": "Used space and limit",
+     "icon": "database",
+     "at": "save the used",
+     "color": "purple"
+    },
+    {
+     "label": "Today’s date",
+     "icon": "calendar",
+     "at": "today’s date",
+     "color": "yellow"
+    },
+    {
+     "label": "Again next week",
+     "icon": "repeat",
+     "at": "again next week",
+     "color": "navy"
+    },
+    {
+     "label": "Your first speed",
+     "icon": "trending-up",
+     "at": "first speed",
+     "color": "blue"
+    },
+    {
+     "label": "15 minutes a month",
+     "icon": "timer",
+     "at": "fifteen minutes",
+     "color": "teal"
+    }
+   ],
+   "title": "Your own history"
+  },
+  {
+   "type": "columns",
+   "from": "list everything with less",
+   "cols": [
+    {
+     "icon": "list-checks",
+     "at": "list everything",
+     "color": "coral",
+     "title": "Under 90 days left"
+    },
+    {
+     "icon": "lightbulb",
+     "at": "only a suggestion",
+     "color": "yellow",
+     "title": "Only a suggestion"
+    },
+    {
+     "icon": "hard-drive",
+     "at": "use the time",
+     "color": "teal",
+     "title": "Your time to buy storage"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "then write down who’ll",
+   "media": "media/pixabay_620817.jpg",
+   "lines": [
+    {
+     "text": "Who will act?",
+     "at": "who’ll act"
+    },
+    {
+     "text": "By when?",
+     "at": "by when",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "so the next time a",
+   "bg": "coral",
+   "icon": "bell",
+   "lines": [
+    {
+     "text": "The screen turns red",
+     "at": "screen turns"
+    },
+    {
+     "text": "1. Which kind of space?",
+     "at": "which kind of",
+     "accent": 1
+    },
+    {
+     "text": "2. How fast is it moving?",
+     "at": "how fast",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "the queries and the",
+   "bg": "dark",
+   "items": [
+    {
+     "label": "The queries",
+     "icon": "code",
+     "at": "the queries",
+     "color": "blue"
+    },
+    {
+     "label": "The monthly checklist",
+     "icon": "list-checks",
+     "at": "monthly checklist",
+     "color": "teal"
+    },
+    {
+     "label": "www.scaitechs.com",
+     "icon": "monitor",
+     "at": "scaitechs website",
+     "color": "purple"
+    }
+   ],
+   "title": "With the article"
+  },
+  {
+   "type": "checks",
+   "from": "the figures were invented",
+   "bg": "light",
+   "items": [
+    {
+     "label": "Figures: invented",
+     "icon": "chart-column",
+     "at": "the figures"
+    },
+    {
+     "label": "Tried: first query and forecast",
+     "icon": "code",
+     "at": "only the first"
+    },
+    {
+     "label": "On small copies in SQLite",
+     "icon": "database",
+     "at": "small copies"
+    },
+    {
+     "label": "Test on your own release",
+     "icon": "list-checks",
+     "at": "test every query"
+    },
+    {
+     "label": "On a test system first",
+     "icon": "server",
+     "at": "a test system"
+    }
+   ],
+   "rows": true,
+   "title": "Before you rely on it"
+  },
+  {
+   "type": "end",
+   "title": "Full, or Only Looks Full? ORACLE Tablespaces, Undo and Temporary Space",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}

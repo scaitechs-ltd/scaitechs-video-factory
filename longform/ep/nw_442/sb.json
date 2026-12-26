@@ -1,0 +1,2066 @@
+{
+ "title": "The Screen Was Fast Last Week: Read the ORACLE Plan Before You Add an Index",
+ "next": "More at www.scaitechs.com",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "A wrong guess",
+   "scene": 6
+  },
+  {
+   "title": "Find the statement",
+   "scene": 11
+  },
+  {
+   "title": "Two ways to see a plan",
+   "scene": 19
+  },
+  {
+   "title": "Estimate and reality",
+   "scene": 27
+  },
+  {
+   "title": "Four usual reasons",
+   "scene": 38
+  },
+  {
+   "title": "When statistics refresh",
+   "scene": 47
+  },
+  {
+   "title": "Refresh with a way back",
+   "scene": 53
+  },
+  {
+   "title": "The index nobody needed",
+   "scene": 63
+  },
+  {
+   "title": "Tomorrow morning",
+   "scene": 68
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "media": "media/pixabay_5933101.jpg",
+   "title": "Read the ORACLE Plan Before You Add an Index",
+   "sub": "Expected 12 rows. Got 48,000.",
+   "sub_at": "it got forty-eight",
+   "kicker": "Slow query",
+   "icon": "gauge",
+   "illustrative": true
+  },
+  {
+   "type": "compare",
+   "from": "the query was the same",
+   "left": {
+    "title": "The query",
+    "icon": "file-code",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Same as last week",
+      "at": "last week",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "The screen",
+    "icon": "monitor",
+    "color": "coral",
+    "at": "the screen was",
+    "items": [
+     {
+      "text": "Fast last week",
+      "at": "fast last"
+     }
+    ]
+   },
+   "vs": "but",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "question",
+   "from": "and somebody has already",
+   "text": "Do we need a new index?",
+   "kicker": "Already asked for",
+   "text_at": "a new index",
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "i'm ada",
+   "icon": "user",
+   "lines": [
+    {
+     "text": "Ada, AI-generated presenter",
+     "at": "i'm ada"
+    },
+    {
+     "text": "No new index yet",
+     "at": "please don't",
+     "accent": 1
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "steps",
+   "from": "you'll learn how to",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Read the real plan",
+     "icon": "route",
+     "at": "how to read",
+     "color": "navy"
+    },
+    {
+     "label": "Find the wrong line",
+     "icon": "search",
+     "at": "how to find",
+     "color": "teal"
+    },
+    {
+     "label": "Fresh statistics?",
+     "icon": "chart-column",
+     "at": "fresh statistics",
+     "color": "coral"
+    },
+    {
+     "label": "A better query?",
+     "icon": "file-code",
+     "at": "a better query",
+     "color": "blue"
+    },
+    {
+     "label": "An index?",
+     "icon": "list-checks",
+     "at": "and an index",
+     "color": "purple"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "oracle doesn't run your",
+   "title": "A wrong guess",
+   "icon": "route",
+   "bg": "blue",
+   "n": 1
+  },
+  {
+   "type": "flow",
+   "from": "first a component called",
+   "title": "How ORACLE chooses a route",
+   "nodes": [
+    {
+     "label": "The optimiser",
+     "icon": "cog",
+     "at": "a component",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Which table first?",
+     "icon": "table",
+     "at": "which table",
+     "color": "navy",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Which index?",
+     "icon": "list-checks",
+     "at": "which index",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "How to join the rows?",
+     "icon": "git-merge",
+     "at": "how are the rows",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "which table"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "which index"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "how are the rows"
+    }
+   ],
+   "code_tag": "the route = the execution plan",
+   "code_tag_at": "the execution plan",
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "it chooses by estimating",
+   "icon": "gauge",
+   "lines": [
+    {
+     "text": "It estimates the rows",
+     "at": "estimating how many"
+    },
+    {
+     "text": "Guess far too low?",
+     "at": "if the guess"
+    },
+    {
+     "text": "A good route turns bad",
+     "at": "a very bad",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "columns",
+   "from": "the text of the query",
+   "cols": [
+    {
+     "title": "The query text: unchanged",
+     "icon": "file-code",
+     "at": "the text",
+     "color": "blue"
+    },
+    {
+     "title": "Only the guess is wrong",
+     "icon": "circle-x",
+     "at": "only the guess",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "pitfall",
+   "from": "so don't ask which",
+   "wrong": "“Which index is missing?”",
+   "wrong_at": "which index is",
+   "right": "“Where did the estimate stop matching reality?”",
+   "right_at": "where the estimate",
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "users report a screen",
+   "title": "Find the statement",
+   "icon": "search",
+   "bg": "teal",
+   "n": 2
+  },
+  {
+   "type": "flow",
+   "from": "you need the sql",
+   "title": "From the screen to the SQL",
+   "nodes": [
+    {
+     "label": "The SQL behind it",
+     "icon": "file-code",
+     "at": "the sql behind",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Recent statements",
+     "icon": "memory-stick",
+     "at": "recent statements",
+     "color": "navy",
+     "sub": "kept in memory",
+     "sub_at": "in memory",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "An identifier",
+     "icon": "key",
+     "at": "an identifier",
+     "color": "teal",
+     "sub": "SQL_ID",
+     "sub_at": "identifier",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The heavy ones",
+     "icon": "trending-up",
+     "at": "lists the heavy",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "recent statements"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "an identifier"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "lists the heavy"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "you may have to ask",
+   "media": "media/pixabay_2588137.jpg",
+   "lines": [
+    {
+     "text": "Ask your administrator",
+     "at": "you may have"
+    },
+    {
+     "text": "to run the query",
+     "at": "to run it"
+    },
+    {
+     "text": "It needs extra rights",
+     "at": "extra rights",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "look at the time",
+   "cols": [
+    {
+     "title": "Time",
+     "icon": "clock",
+     "at": "look at the time",
+     "color": "blue"
+    },
+    {
+     "title": "Blocks",
+     "icon": "boxes",
+     "at": "look at the blocks",
+     "color": "purple",
+     "sub": "data read from memory",
+     "sub_at": "reads from memory"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "the time depends on",
+   "left": {
+    "title": "Time",
+    "icon": "clock",
+    "color": "navy",
+    "items": [
+     {
+      "text": "How busy the server is",
+      "at": "how busy"
+     }
+    ]
+   },
+   "right": {
+    "title": "Blocks",
+    "icon": "boxes",
+    "color": "teal",
+    "at": "the block count",
+    "items": [
+     {
+      "text": "The plan and the data",
+      "at": "the plan and",
+      "state": "ok"
+     },
+     {
+      "text": "Often more useful",
+      "at": "more useful",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "vs",
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "one warning about licences",
+   "media": "media/pixabay_5710164.jpg",
+   "lines": [
+    {
+     "text": "A warning on licences",
+     "at": "one warning"
+    },
+    {
+     "text": "History and monitoring views",
+     "at": "some history"
+    },
+    {
+     "text": "may cost extra",
+     "at": "an extra licence",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "in oracle database nineteen",
+   "title": "ORACLE Database 19c",
+   "items": [
+    {
+     "label": "Diagnostics Pack",
+     "icon": "activity",
+     "at": "they belong",
+     "color": "yellow"
+    },
+    {
+     "label": "Tuning Pack",
+     "icon": "gauge",
+     "at": "the tuning pack",
+     "color": "coral"
+    }
+   ],
+   "code_tag": "some views need these packs",
+   "code_tag_at": "database nineteen",
+   "bg": "dark"
+  },
+  {
+   "type": "pitfall",
+   "from": "a view that opens",
+   "wrong": "“It opens, so we may use it”",
+   "wrong_at": "without an error",
+   "right": "Ask before you run a query on it",
+   "right_at": "ask before you",
+   "bg": "sky"
+  },
+  {
+   "type": "chapter",
+   "from": "there are two ways",
+   "title": "Two ways to see a plan",
+   "icon": "eye",
+   "bg": "purple",
+   "n": 3
+  },
+  {
+   "type": "grid",
+   "from": "and they answer different",
+   "title": "A prediction",
+   "items": [
+    {
+     "label": "EXPLAIN PLAN",
+     "icon": "map",
+     "at": "explain plan",
+     "color": "teal"
+    },
+    {
+     "label": "Doesn’t run the query",
+     "icon": "circle-x",
+     "at": "it doesn't run",
+     "color": "coral"
+    },
+    {
+     "label": "Estimated rows only",
+     "icon": "gauge",
+     "at": "estimated rows",
+     "color": "blue"
+    },
+    {
+     "label": "Can differ from the real plan",
+     "icon": "shuffle",
+     "at": "it can differ",
+     "color": "purple"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "display cursor is a record",
+   "title": "A record",
+   "items": [
+    {
+     "label": "DISPLAY_CURSOR",
+     "icon": "route",
+     "at": "display cursor",
+     "color": "yellow"
+    },
+    {
+     "label": "The real plan",
+     "icon": "memory-stick",
+     "at": "reads the real",
+     "color": "navy"
+    },
+    {
+     "label": "Estimated rows",
+     "icon": "gauge",
+     "at": "the estimated rows",
+     "color": "teal"
+    },
+    {
+     "label": "Actual rows",
+     "icon": "circle-check",
+     "at": "the actual rows",
+     "color": "coral"
+    },
+    {
+     "label": "Use it to find a cause",
+     "icon": "search",
+     "at": "that's the one",
+     "color": "blue"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "code",
+   "from": "to get the actual rows",
+   "title": "Count the actual rows",
+   "file": "Same session",
+   "code": [
+    {
+     "text": "-- run the statement once",
+     "at": "to get the actual"
+    },
+    {
+     "text": "SELECT /*+ GATHER_PLAN_STATISTICS */",
+     "at": "with a hint",
+     "state": "ok"
+    },
+    {
+     "text": "       j.job_id, s.site_name ...",
+     "at": "to count them"
+    },
+    {
+     "text": "SELECT * FROM TABLE(",
+     "at": "then you ask"
+    },
+    {
+     "text": "  DBMS_XPLAN.DISPLAY_CURSOR(",
+     "at": "for the plan"
+    },
+    {
+     "text": "  NULL, NULL, 'ALLSTATS LAST'));",
+     "at": "the same session"
+    }
+   ],
+   "illustrative": true,
+   "bg": "teal"
+  },
+  {
+   "type": "lines",
+   "from": "in sql plus switch",
+   "icon": "terminal",
+   "lines": [
+    {
+     "text": "Using SQL*Plus?",
+     "at": "in sql plus"
+    },
+    {
+     "text": "SET SERVEROUTPUT OFF",
+     "at": "switch the server"
+    },
+    {
+     "text": "Your query stays last",
+     "at": "so that your query",
+     "accent": 1
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "three cautions",
+   "left": {
+    "title": "Fetch all rows",
+    "icon": "download",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Before you ask for the plan",
+      "at": "fetch all",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Stopped after 50",
+    "icon": "octagon-alert",
+    "color": "coral",
+    "at": "if your tool",
+    "items": [
+     {
+      "text": "Counts for only 50",
+      "at": "the counts for",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "not",
+   "title": "Caution one",
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "remember that this runs",
+   "title": "Caution two: it is real work",
+   "nodes": [
+    {
+     "label": "The query really runs",
+     "icon": "play",
+     "at": "this runs",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Counting adds time",
+     "icon": "timer",
+     "at": "the counting itself",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Very heavy statement?",
+     "icon": "triangle-alert",
+     "at": "a very heavy",
+     "color": "navy",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Use a realistic test copy",
+     "icon": "server",
+     "at": "a test copy",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "the counting itself"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "a very heavy"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "a test copy"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "and never do this",
+   "icon": "octagon-alert",
+   "lines": [
+    {
+     "text": "Not with UPDATE",
+     "at": "an update"
+    },
+    {
+     "text": "Not with DELETE",
+     "at": "a delete"
+    },
+    {
+     "text": "unless you want the change",
+     "at": "you don't want",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "now the invented plan",
+   "title": "Estimate and reality",
+   "icon": "git-compare",
+   "bg": "coral",
+   "n": 4
+  },
+  {
+   "type": "flow",
+   "from": "it reads the open jobs",
+   "title": "An invented plan",
+   "nodes": [
+    {
+     "label": "Status index",
+     "icon": "list-checks",
+     "at": "it reads",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Open jobs",
+     "icon": "clipboard-list",
+     "at": "the open jobs",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The site for each job",
+     "icon": "map-pin",
+     "at": "finds the site",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "the open jobs"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "finds the site"
+    }
+   ],
+   "illustrative": true,
+   "bg": "sky"
+  },
+  {
+   "type": "bars",
+   "from": "on the step that uses",
+   "title": "The status index step",
+   "items": [
+    {
+     "label": "Expected",
+     "value": 12,
+     "at": "expected twelve",
+     "color": "teal"
+    },
+    {
+     "label": "Got",
+     "value": 48000,
+     "at": "it got forty-eight",
+     "color": "coral"
+    }
+   ],
+   "code_tag": "4,000 times the estimate",
+   "code_tag_at": "four thousand times",
+   "bg": "light",
+   "illustrative": true
+  },
+  {
+   "type": "matrix",
+   "from": "the next step which",
+   "title": "Expected and actual rows",
+   "cols": [
+    "Expected",
+    "Got"
+   ],
+   "rows": [
+    {
+     "label": "Status index",
+     "cells": [
+      "12",
+      "48,000"
+     ],
+     "at": "the next step"
+    },
+    {
+     "label": "Job table",
+     "cells": [
+      "12",
+      "48,000"
+     ],
+     "at": "the same two"
+    },
+    {
+     "label": "Site",
+     "cells": [
+      "1",
+      "48,000"
+     ],
+     "at": "it expected one"
+    }
+   ],
+   "code_tag": "48,000 against 1?",
+   "code_tag_at": "forty-eight thousand there",
+   "bg": "dark",
+   "illustrative": true
+  },
+  {
+   "type": "question",
+   "from": "so the site step",
+   "text": "Is the site step even worse?",
+   "kicker": "Look again",
+   "text_at": "the site step",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "it looks worse",
+   "left": {
+    "title": "Estimate",
+    "icon": "gauge",
+    "color": "navy",
+    "items": [
+     {
+      "text": "For one start",
+      "at": "one start of"
+     }
+    ]
+   },
+   "right": {
+    "title": "Actual rows",
+    "icon": "circle-check",
+    "color": "teal",
+    "at": "the actual figure",
+    "items": [
+     {
+      "text": "Total for all starts",
+      "at": "the total for"
+     }
+    ]
+   },
+   "vs": "vs",
+   "code_tag": "it is exactly right",
+   "code_tag_at": "exactly right",
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "that step started",
+   "title": "Multiply, then compare",
+   "nodes": [
+    {
+     "label": "48,000 starts",
+     "icon": "repeat",
+     "at": "started forty-eight",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "1 site each time",
+     "icon": "map-pin",
+     "at": "one site",
+     "color": "navy",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Starts × estimate",
+     "icon": "x",
+     "at": "multiply the starts",
+     "color": "purple",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Compare with actual",
+     "icon": "scale",
+     "at": "then compare",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "one site"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "multiply the starts"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "then compare"
+    }
+   ],
+   "illustrative": true,
+   "bg": "teal"
+  },
+  {
+   "type": "lines",
+   "from": "the mistake was born",
+   "icon": "bug",
+   "lines": [
+    {
+     "text": "The mistake was born earlier",
+     "at": "the mistake"
+    },
+    {
+     "text": "at the status index",
+     "at": "the status index",
+     "accent": 1
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "oracle expected twelve open",
+   "left": {
+    "title": "For 12 rows",
+    "icon": "circle-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "One site lookup at a time",
+      "at": "one by one"
+     },
+     {
+      "text": "A good plan",
+      "at": "a good plan",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "For 48,000 rows",
+    "icon": "trending-up",
+    "color": "coral",
+    "at": "for forty-eight thousand",
+    "items": [
+     {
+      "text": "A poor plan",
+      "at": "a poor one",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "but",
+   "code_tag": "it expected 12 open jobs",
+   "code_tag_at": "open jobs so",
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "layers",
+   "from": "so look for the deepest",
+   "title": "Start at the deepest line",
+   "items": [
+    {
+     "label": "Status index: the error",
+     "icon": "list-checks",
+     "at": "the deepest line",
+     "color": "blue"
+    },
+    {
+     "label": "Job table: inherits it",
+     "icon": "table",
+     "at": "the lines above",
+     "color": "purple"
+    },
+    {
+     "label": "Join: inherits it",
+     "icon": "git-merge",
+     "at": "inherit the error",
+     "color": "yellow"
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "bars",
+   "from": "two or three times",
+   "title": "How far out is the estimate?",
+   "items": [
+    {
+     "label": "Normal",
+     "value": 3,
+     "at": "two or three",
+     "color": "teal",
+     "unit": "×"
+    },
+    {
+     "label": "Look closer",
+     "value": 100,
+     "at": "a hundred times",
+     "color": "coral",
+     "unit": "×"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "there are four usual",
+   "title": "Four usual reasons",
+   "icon": "list-checks",
+   "bg": "yellow",
+   "n": 5
+  },
+  {
+   "type": "flow",
+   "from": "the statistics may be old",
+   "title": "1. Old statistics",
+   "nodes": [
+    {
+     "label": "Old statistics",
+     "icon": "clock",
+     "at": "the statistics",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "How many rows",
+     "icon": "table",
+     "at": "how many rows",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "How values are spread",
+     "icon": "chart-column",
+     "at": "how the values",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Gather them again",
+     "icon": "refresh-cw",
+     "at": "gather them again",
+     "color": "blue",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "how many rows"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "how the values"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "gather them again"
+    }
+   ],
+   "code_tag": "the numbers the optimiser uses",
+   "code_tag_at": "those are the numbers",
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "the values may be uneven",
+   "cols": [
+    {
+     "title": "2. Uneven values",
+     "icon": "chart-column",
+     "at": "the values",
+     "color": "purple"
+    },
+    {
+     "title": "One status holds most rows",
+     "icon": "boxes",
+     "at": "one status holds",
+     "color": "yellow"
+    },
+    {
+     "title": "Histogram?",
+     "icon": "chart-area",
+     "at": "has a histogram",
+     "color": "navy",
+     "sub": "a picture of the spread",
+     "sub_at": "a picture"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "two conditions may always",
+   "icon": "cable",
+   "lines": [
+    {
+     "text": "3. Linked conditions",
+     "at": "two conditions"
+    },
+    {
+     "text": "A town and its region",
+     "at": "like a town"
+    },
+    {
+     "text": "Extended statistics",
+     "at": "about extended",
+     "accent": 1
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "flow",
+   "from": "or a function may hide",
+   "title": "4. A function hides the column",
+   "nodes": [
+    {
+     "label": "A function",
+     "icon": "code",
+     "at": "a function",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Cuts the time off",
+     "icon": "clock",
+     "at": "cuts the time",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Normal index: no search",
+     "icon": "circle-x",
+     "at": "a normal index",
+     "color": "blue",
+     "state": "bad",
+     "state_at": "can't be used",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "cuts the time"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "a normal index"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "code",
+   "from": "write a range instead",
+   "title": "Write a range",
+   "file": "Same day, same rows",
+   "code": [
+    {
+     "text": "WHERE reported_at >=",
+     "at": "write a range"
+    },
+    {
+     "text": "      DATE '2026-03-02'",
+     "at": "from the start"
+    },
+    {
+     "text": "AND   reported_at <",
+     "at": "up to the start"
+    },
+    {
+     "text": "      DATE '2026-03-03'",
+     "at": "of the next day"
+    }
+   ],
+   "note": "The index can be used",
+   "note_at": "the index can",
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "metric",
+   "from": "we tested that idea",
+   "title": "Our small test",
+   "items": [
+    {
+     "value": "10,000",
+     "label": "invented jobs",
+     "at": "ten thousand"
+    },
+    {
+     "value": "29",
+     "label": "rows from both forms",
+     "at": "twenty-nine rows"
+    }
+   ],
+   "code_tag": "another database, not ORACLE",
+   "code_tag_at": "not on oracle",
+   "illustrative": true,
+   "bg": "teal"
+  },
+  {
+   "type": "compare",
+   "from": "the first read the whole",
+   "left": {
+    "title": "Function",
+    "icon": "code",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Read the whole table",
+      "at": "the whole table",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Range",
+    "icon": "calendar",
+    "color": "teal",
+    "at": "and the second",
+    "items": [
+     {
+      "text": "Searched the index",
+      "at": "searched the index",
+      "state": "ok"
+     }
+    ]
+   },
+   "vs": "vs",
+   "code_tag": "your own ORACLE plan will show",
+   "code_tag_at": "your own oracle",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "and if you can't change",
+   "icon": "wrench",
+   "lines": [
+    {
+     "text": "Can’t change the query?",
+     "at": "can't change"
+    },
+    {
+     "text": "Index the expression itself",
+     "at": "index the expression",
+     "accent": 1
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "chapter",
+   "from": "oracle normally refreshes",
+   "title": "When statistics refresh",
+   "icon": "refresh-cw",
+   "bg": "teal",
+   "n": 6
+  },
+  {
+   "type": "matrix",
+   "from": "from monday to friday",
+   "title": "Default maintenance windows",
+   "cols": [
+    "Opens",
+    "Stays open"
+   ],
+   "rows": [
+    {
+     "label": "Monday to Friday",
+     "cells": [
+      "22:00",
+      "4 hours"
+     ],
+     "at": "by default they open"
+    },
+    {
+     "label": "Saturday and Sunday",
+     "cells": [
+      "06:00",
+      "20 hours"
+     ],
+     "at": "at the weekend"
+    }
+   ],
+   "code_tag": "default times",
+   "code_tag_at": "for four hours",
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "and by default a table",
+   "title": "When is a table stale?",
+   "nodes": [
+    {
+     "label": "Rows change",
+     "icon": "pencil",
+     "at": "a table counts",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "More than 10%",
+     "icon": "chart-pie",
+     "at": "more than ten",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Limit can be changed",
+     "icon": "settings",
+     "at": "can change that",
+     "color": "coral",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Read your own value",
+     "icon": "database",
+     "at": "read the value",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "more than ten"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "can change that"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "read the value"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "that leaves two gaps",
+   "left": {
+    "title": "Load at 10:00",
+    "icon": "upload",
+    "color": "navy",
+    "items": [
+     {
+      "text": "Old statistics until night",
+      "at": "often works",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "A small change",
+    "icon": "pencil",
+    "color": "coral",
+    "at": "and a small",
+    "items": [
+     {
+      "text": "Below the limit for weeks",
+      "at": "below the limit",
+      "state": "bad"
+     }
+    ]
+   },
+   "vs": "and",
+   "bg": "sky"
+  },
+  {
+   "type": "lines",
+   "from": "think of a new status",
+   "icon": "flag",
+   "lines": [
+    {
+     "text": "A new status",
+     "at": "a new status"
+    },
+    {
+     "text": "suddenly: thousands of rows",
+     "at": "suddenly holds",
+     "accent": 1
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "columns",
+   "from": "the article has a query that lists the tables",
+   "cols": [
+    {
+     "title": "Old",
+     "icon": "clock",
+     "at": "the article",
+     "color": "coral"
+    },
+    {
+     "title": "Missing",
+     "icon": "circle-x",
+     "at": "missing or",
+     "color": "blue"
+    },
+    {
+     "title": "Locked",
+     "icon": "lock",
+     "at": "locked statistics",
+     "color": "purple"
+    }
+   ],
+   "code_tag": "before 12.2: can be a little behind",
+   "code_tag_at": "before twelve point"
+  },
+  {
+   "type": "chapter",
+   "from": "you can gather statistics",
+   "title": "Refresh with a way back",
+   "icon": "shield-check",
+   "bg": "purple",
+   "n": 7
+  },
+  {
+   "type": "code",
+   "from": "with a short call",
+   "title": "One table, default settings",
+   "file": "Statistics call",
+   "code": [
+    {
+     "text": "BEGIN",
+     "at": "with a short"
+    },
+    {
+     "text": "  DBMS_STATS.GATHER_TABLE_STATS(",
+     "at": "a short call"
+    },
+    {
+     "text": "    ownname => 'APP',",
+     "at": "short call"
+    },
+    {
+     "text": "    tabname => 'JOB');",
+     "at": "keep the default"
+    },
+    {
+     "text": "END;",
+     "at": "default settings"
+    }
+   ],
+   "note": "Change them only if you measured",
+   "note_at": "you've measured",
+   "illustrative": true,
+   "bg": "teal"
+  },
+  {
+   "type": "pitfall",
+   "from": "the call also commits",
+   "wrong": "It commits your open transaction",
+   "wrong_at": "the call also",
+   "right": "Import job: call it after the job’s own commit",
+   "right_at": "place it after",
+   "code_tag": "mind the import job",
+   "code_tag_at": "in an import job",
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "new statistics can change",
+   "icon": "route",
+   "lines": [
+    {
+     "text": "New statistics",
+     "at": "new statistics"
+    },
+    {
+     "text": "Every plan on that table",
+     "at": "every query"
+    },
+    {
+     "text": "not only yours",
+     "at": "not only",
+     "accent": 1
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "by default oracle keeps",
+   "title": "A way back",
+   "nodes": [
+    {
+     "label": "Old statistics kept",
+     "icon": "archive",
+     "at": "oracle keeps",
+     "color": "yellow",
+     "sub": "31 days by default",
+     "sub_at": "thirty-one days",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Put them back",
+     "icon": "repeat",
+     "at": "put them back",
+     "color": "navy",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Check your own number",
+     "icon": "database",
+     "at": "check the real",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Then rely on it",
+     "icon": "circle-check",
+     "at": "rely on it",
+     "color": "coral",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "put them back"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "check the real"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "rely on it"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "the next automatic collection",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "The next run may replace them",
+     "at": "the next automatic"
+    },
+    {
+     "text": "Use the time",
+     "at": "so use the time"
+    },
+    {
+     "text": "Find the cause",
+     "at": "find the cause",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "checks",
+   "from": "if the application comes",
+   "title": "Before you change it",
+   "items": [
+    {
+     "label": "Vendor’s rules first",
+     "icon": "book-open",
+     "at": "read their rules",
+     "color": "blue"
+    },
+    {
+     "label": "Change it in test",
+     "icon": "server",
+     "at": "the change in test",
+     "color": "purple"
+    },
+    {
+     "label": "Locked on purpose",
+     "icon": "lock",
+     "at": "statistics are locked",
+     "color": "yellow"
+    },
+    {
+     "label": "Find out why",
+     "icon": "search",
+     "at": "find out why",
+     "color": "navy"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "question",
+   "from": "i refreshed them",
+   "text": "I refreshed them. Was it the wrong idea?",
+   "kicker": "Nothing changed",
+   "text_at": "nothing changed",
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "maybe not a statement",
+   "title": "Why nothing changed yet",
+   "nodes": [
+    {
+     "label": "Statement in memory",
+     "icon": "memory-stick",
+     "at": "a statement in",
+     "color": "teal",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Old plan stays",
+     "icon": "route",
+     "at": "keep its old",
+     "color": "coral",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "On purpose",
+     "icon": "cog",
+     "at": "on purpose",
+     "color": "blue",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Not all at once",
+     "icon": "timer",
+     "at": "plans don't change",
+     "color": "yellow",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "keep its old"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "on purpose"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "plans don't change"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "photo",
+   "from": "don't decide after thirty",
+   "media": "media/pixabay_7683808.jpg",
+   "lines": [
+    {
+     "text": "30 seconds is too soon",
+     "at": "don't decide",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "in our invented case",
+   "title": "The index nobody needed",
+   "icon": "lightbulb",
+   "bg": "coral",
+   "n": 8
+  },
+  {
+   "type": "steps",
+   "from": "had set forty-eight",
+   "title": "What really happened",
+   "items": [
+    {
+     "label": "48,000 jobs set to open",
+     "icon": "clipboard-list",
+     "at": "had set",
+     "color": "yellow"
+    },
+    {
+     "label": "Statistics still said 12",
+     "icon": "gauge",
+     "at": "still said twelve",
+     "color": "navy"
+    },
+    {
+     "label": "Gather after the import",
+     "icon": "refresh-cw",
+     "at": "the team now",
+     "color": "purple"
+    },
+    {
+     "label": "No new index",
+     "icon": "circle-check",
+     "at": "they didn't need",
+     "color": "coral"
+    }
+   ],
+   "illustrative": true,
+   "bg": "teal"
+  },
+  {
+   "type": "flow",
+   "from": "an index is still",
+   "title": "When an index is right",
+   "nodes": [
+    {
+     "label": "Sometimes right",
+     "icon": "list-checks",
+     "at": "an index is",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Estimates are good",
+     "icon": "gauge",
+     "at": "the estimates are",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Large table read",
+     "icon": "table",
+     "at": "a large table",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Only a few rows back",
+     "icon": "filter",
+     "at": "a few rows",
+     "color": "navy",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "the estimates are"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "a large table"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "a few rows"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "grid",
+   "from": "but an index has",
+   "title": "An index has a price",
+   "items": [
+    {
+     "label": "Every insert",
+     "icon": "plus",
+     "at": "every insert",
+     "color": "teal"
+    },
+    {
+     "label": "Every delete",
+     "icon": "trash-2",
+     "at": "every delete",
+     "color": "coral"
+    },
+    {
+     "label": "Changes to its columns",
+     "icon": "pencil",
+     "at": "every change",
+     "color": "yellow"
+    }
+   ],
+   "code_tag": "all must maintain the index",
+   "code_tag_at": "maintain it",
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "and if heavy reports",
+   "media": "media/pixabay_1433427.jpg",
+   "lines": [
+    {
+     "text": "Heavy reports?",
+     "at": "heavy reports"
+    },
+    {
+     "text": "Move them off production",
+     "at": "moving them off"
+    },
+    {
+     "text": "It may help more",
+     "at": "may help more",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "tomorrow morning take one",
+   "title": "Tomorrow morning",
+   "icon": "calendar-check",
+   "bg": "blue",
+   "n": 9
+  },
+  {
+   "type": "steps",
+   "from": "get the plan that ran",
+   "title": "On a test system",
+   "items": [
+    {
+     "label": "Get the plan that ran",
+     "icon": "route",
+     "at": "get the plan",
+     "color": "purple"
+    },
+    {
+     "label": "Starts × estimate",
+     "icon": "x",
+     "at": "multiply the starts",
+     "color": "yellow"
+    },
+    {
+     "label": "Mark the deepest line",
+     "icon": "target",
+     "at": "mark the deepest",
+     "color": "navy"
+    },
+    {
+     "label": "Change one thing",
+     "icon": "pencil",
+     "at": "change one thing",
+     "color": "teal"
+    },
+    {
+     "label": "Measure again",
+     "icon": "repeat",
+     "at": "thing only",
+     "color": "coral"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "grid",
+   "from": "keep both plans with",
+   "title": "Keep with the ticket",
+   "items": [
+    {
+     "label": "Both plans",
+     "icon": "git-compare",
+     "at": "both plans",
+     "color": "blue"
+    },
+    {
+     "label": "Blocks read before",
+     "icon": "boxes",
+     "at": "the blocks read",
+     "color": "purple"
+    },
+    {
+     "label": "Blocks read after",
+     "icon": "circle-check",
+     "at": "and after",
+     "color": "yellow"
+    }
+   ],
+   "code_tag": "for the next person",
+   "code_tag_at": "the next person",
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "before you ask for",
+   "icon": "message-circle",
+   "lines": [
+    {
+     "text": "Before you ask for an index",
+     "at": "before you ask"
+    },
+    {
+     "text": "ask ORACLE what it expected",
+     "at": "ask oracle what",
+     "accent": 1
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "columns",
+   "from": "the queries and the example",
+   "cols": [
+    {
+     "title": "Queries",
+     "icon": "file-code",
+     "at": "the queries",
+     "color": "navy"
+    },
+    {
+     "title": "Example plan",
+     "icon": "route",
+     "at": "the example plan",
+     "color": "teal"
+    },
+    {
+     "title": "In the article",
+     "icon": "book-open",
+     "at": "in the article",
+     "color": "coral"
+    }
+   ],
+   "code_tag": "www.scaitechs.com",
+   "code_tag_at": "scaitechs website"
+  },
+  {
+   "type": "lines",
+   "from": "the tables jobs and",
+   "icon": "flag",
+   "lines": [
+    {
+     "text": "Tables, jobs, figures",
+     "at": "the tables jobs"
+    },
+    {
+     "text": "All invented",
+     "at": "were invented",
+     "accent": 1
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "the dictionary queries and",
+   "title": "Before you use them",
+   "items": [
+    {
+     "label": "Not run on live ORACLE",
+     "icon": "octagon-alert",
+     "at": "weren't run",
+     "color": "blue"
+    },
+    {
+     "label": "Test on your own release",
+     "icon": "server",
+     "at": "your own release",
+     "color": "purple"
+    },
+    {
+     "label": "Use a test system first",
+     "icon": "shield-check",
+     "at": "a test system",
+     "color": "yellow"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "end",
+   "title": "The Screen Was Fast Last Week: Read the ORACLE Plan Before You Add an Index",
+   "next": "More at www.scaitechs.com"
+  }
+ ]
+}
