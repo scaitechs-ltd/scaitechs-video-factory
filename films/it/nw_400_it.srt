@@ -1,0 +1,851 @@
+1
+00:00:01,100 --> 00:00:04,740
+Un analista incolla un'istruzione
+nella finestra sbagliata.
+
+2
+00:00:04,780 --> 00:00:07,880
+Trecento lavori passano a chiuso.
+
+3
+00:00:07,920 --> 00:00:11,020
+La finestra stava usando
+l'account per i report.
+
+4
+00:00:11,060 --> 00:00:15,490
+Lo sapevano tutti che l'account
+per i report era in sola lettura.
+
+5
+00:00:15,530 --> 00:00:18,880
+Sono Ada, una presentatrice
+creata con l'IA.
+
+6
+00:00:18,920 --> 00:00:20,960
+Quell'azienda è inventata.
+
+7
+00:00:21,120 --> 00:00:24,280
+Ma "è un account in sola
+lettura" è facile da dire,
+
+8
+00:00:24,320 --> 00:00:26,390
+e difficile da provare.
+
+9
+00:00:26,430 --> 00:00:29,490
+Vedrete come i diritti
+arrivano a un account in DB2,
+
+10
+00:00:29,530 --> 00:00:33,030
+come costruire un account per i
+report con un ruolo e delle viste,
+
+11
+00:00:33,070 --> 00:00:35,930
+e come verificare che
+non possa fare di più.
+
+12
+00:00:35,970 --> 00:00:40,450
+Si parla di DB2 per Linux, UNIX e Windows.
+
+13
+00:00:40,610 --> 00:00:44,920
+Sono informazioni generali, e
+le fonti sono nell'articolo.
+
+14
+00:00:45,640 --> 00:00:48,940
+In DB2 non c'è una casella "sola lettura".
+
+15
+00:00:49,040 --> 00:00:52,760
+Un account può fare esattamente
+ciò che qualcuno ha concesso,
+
+16
+00:00:52,800 --> 00:00:55,500
+direttamente o per un altro percorso.
+
+17
+00:00:55,620 --> 00:01:00,320
+È in sola lettura quando ogni percorso
+gli dà solo il diritto di leggere.
+
+18
+00:01:00,360 --> 00:01:03,630
+Due fatti sorprendono chi
+arriva da altri database.
+
+19
+00:01:03,670 --> 00:01:06,660
+Primo, DB2 non memorizza l'utente.
+
+20
+00:01:06,700 --> 00:01:11,580
+Il nome e la password vivono fuori, di
+solito nel sistema operativo o in un
+
+21
+00:01:11,620 --> 00:01:13,320
+servizio di directory.
+
+22
+00:01:13,780 --> 00:01:18,170
+DB2 li verifica lì, e poi cerca
+che cosa può fare quel nome.
+
+23
+00:01:18,210 --> 00:01:21,560
+Secondo, DB2 non ha un "deny".
+
+24
+00:01:21,600 --> 00:01:25,520
+Potete togliere un grant, ma
+non potete vietare qualcosa.
+
+25
+00:01:25,660 --> 00:01:30,760
+Se un secondo percorso dà ancora il
+diritto, l'utente ce l'ha ancora.
+
+26
+00:01:31,150 --> 00:01:33,590
+Allora, quali sono i percorsi?
+
+27
+00:01:33,630 --> 00:01:36,520
+Sono quattro, e si sommano.
+
+28
+00:01:36,560 --> 00:01:40,380
+I diritti si possono concedere
+all'utente, per nome.
+
+29
+00:01:40,420 --> 00:01:45,160
+Possono arrivare con un ruolo, o
+con un ruolo dentro un altro ruolo.
+
+30
+00:01:45,240 --> 00:01:49,720
+Possono arrivare con un gruppo, e i
+membri di un gruppo sono gestiti fuori da
+
+31
+00:01:49,760 --> 00:01:50,840
+DB2.
+
+32
+00:01:50,880 --> 00:01:55,780
+E possono arrivare con PUBLIC, che
+vuol dire chiunque possa connettersi.
+
+33
+00:01:55,940 --> 00:01:57,770
+PUBLIC è quello che si dimentica.
+
+34
+00:01:57,810 --> 00:02:01,730
+Quando un database viene
+creato nel modo normale,
+
+35
+00:02:01,770 --> 00:02:04,590
+DB2 dà a PUBLIC diversi diritti.
+
+36
+00:02:04,710 --> 00:02:07,230
+Tra questi ci sono il
+diritto di connettersi,
+
+37
+00:02:07,270 --> 00:02:09,670
+e di creare tabelle e schemi.
+
+38
+00:02:09,710 --> 00:02:14,690
+Quindi un account nuovo, senza
+nessun grant, può già fare qualcosa.
+
+39
+00:02:14,750 --> 00:02:18,530
+Allora togliamo tutto a
+PUBLIC, oggi pomeriggio.
+
+40
+00:02:18,590 --> 00:02:20,780
+Senza fretta, per favore.
+
+41
+00:02:20,820 --> 00:02:25,640
+Un'applicazione, uno strumento di backup
+o un agente di monitoraggio possono
+
+42
+00:02:25,680 --> 00:02:29,540
+dipendere da quei diritti,
+e magari nessuno lo sa.
+
+43
+00:02:29,580 --> 00:02:31,860
+Elencate chi ne ha bisogno.
+
+44
+00:02:32,380 --> 00:02:34,380
+Concedeteli per nome.
+
+45
+00:02:34,460 --> 00:02:35,560
+Provate.
+
+46
+00:02:35,840 --> 00:02:38,300
+Solo dopo, revocate.
+
+47
+00:02:39,020 --> 00:02:41,670
+E adesso costruiamo bene l'account.
+
+48
+00:02:41,710 --> 00:02:43,440
+Partite da un ruolo.
+
+49
+00:02:43,480 --> 00:02:46,500
+Un ruolo è un insieme
+di diritti con un nome,
+
+50
+00:02:46,540 --> 00:02:48,600
+dentro DB2.
+
+51
+00:02:48,640 --> 00:02:53,200
+Concedete tutto al ruolo, e poi
+concedete il ruolo all'account.
+
+52
+00:02:53,240 --> 00:02:56,740
+Quando lo strumento dei report
+riceve un account nuovo,
+
+53
+00:02:56,780 --> 00:02:58,560
+cambiate una riga sola.
+
+54
+00:02:58,600 --> 00:03:03,000
+Poi create uno schema separato, che
+contiene solo viste per i report.
+
+55
+00:03:03,040 --> 00:03:07,360
+Il report legge le viste,
+e non tocca mai le tabelle.
+
+56
+00:03:07,420 --> 00:03:10,650
+Sulle tabelle l'account
+non ha nessun diritto.
+
+57
+00:03:10,690 --> 00:03:14,390
+Può darsi che una persona sola
+non possa fare tutto questo.
+
+58
+00:03:14,530 --> 00:03:17,690
+Creare un ruolo spetta
+all'amministratore della sicurezza,
+
+59
+00:03:17,730 --> 00:03:21,430
+che non ha automaticamente il
+diritto di leggere le tabelle.
+
+60
+00:03:21,470 --> 00:03:25,150
+Poi un altro account crea
+lo schema e le viste.
+
+61
+00:03:25,560 --> 00:03:28,250
+Tre dettagli evitano guai più avanti.
+
+62
+00:03:28,290 --> 00:03:31,070
+Nominate le colonne in ogni vista.
+
+63
+00:03:31,170 --> 00:03:35,990
+Se prendete tutto e basta, copiate quello
+che la tabella contiene quel giorno,
+
+64
+00:03:36,030 --> 00:03:38,980
+compresa la colonna con
+i numeri di telefono.
+
+65
+00:03:39,020 --> 00:03:42,060
+Quando modificate una vista, sostituitela.
+
+66
+00:03:42,540 --> 00:03:46,620
+Non eliminatela per poi ricrearla,
+perché così i grant spariscono,
+
+67
+00:03:46,660 --> 00:03:49,260
+e lunedì il report fallisce.
+
+68
+00:03:49,640 --> 00:03:52,680
+Solo il proprietario della
+vista può sostituirla.
+
+69
+00:03:52,870 --> 00:03:55,010
+E pensate a quel proprietario.
+
+70
+00:03:55,270 --> 00:03:58,250
+A lui serve il diritto
+di leggere le tabelle,
+
+71
+00:03:58,290 --> 00:04:00,210
+a chi legge la vista no.
+
+72
+00:04:00,250 --> 00:04:05,130
+Se il proprietario perde quel diritto,
+la vista smette di funzionare.
+
+73
+00:04:05,450 --> 00:04:09,950
+Quindi non usate come proprietario
+l'account personale di qualcuno.
+
+74
+00:04:10,540 --> 00:04:14,120
+Potete concedere il diritto
+di lettura su ogni vista.
+
+75
+00:04:14,240 --> 00:04:18,980
+Funziona anche sulle versioni più
+vecchie, e apre solo quello che elencate.
+
+76
+00:04:19,220 --> 00:04:23,810
+Ma le viste nuove restano dimenticate,
+finché qualcuno si lamenta.
+
+77
+00:04:23,850 --> 00:04:28,190
+I livelli attuali di DB2 undici punto
+cinque possono anche concederlo su un
+
+78
+00:04:28,230 --> 00:04:31,630
+intero schema, per le
+viste di oggi e di domani.
+
+79
+00:04:32,070 --> 00:04:35,960
+È comodo per uno schema che contiene
+soltanto viste per i report.
+
+80
+00:04:36,000 --> 00:04:39,780
+Ma apre anche tutto quello
+che ci finisce per sbaglio.
+
+81
+00:04:39,920 --> 00:04:42,880
+Sullo schema dell'applicazione
+aprirebbe ogni tabella,
+
+82
+00:04:42,920 --> 00:04:45,790
+e quello non è più un
+account per i report.
+
+83
+00:04:45,830 --> 00:04:49,140
+La versione undici punto uno
+è uscita senza questo grant,
+
+84
+00:04:49,180 --> 00:04:53,640
+e forse non ce l'ha nemmeno un livello
+iniziale della undici punto cinque.
+
+85
+00:04:53,680 --> 00:04:56,670
+Quindi provatelo su un sistema di test.
+
+86
+00:04:56,710 --> 00:04:59,380
+Ed evitate due regali più grandi.
+
+87
+00:04:59,420 --> 00:05:04,260
+Uno si chiama data access, e permette a
+un account di leggere e modificare tutti
+
+88
+00:05:04,300 --> 00:05:05,910
+i dati del database.
+
+89
+00:05:05,950 --> 00:05:09,320
+L'altro è l'autorità di
+amministratore del database,
+
+90
+00:05:09,360 --> 00:05:11,800
+che normalmente include il primo.
+
+91
+00:05:11,840 --> 00:05:14,760
+Tutti e due vengono spesso
+dati "per un giorno",
+
+92
+00:05:14,800 --> 00:05:17,480
+per far sparire un messaggio di errore.
+
+93
+00:05:17,890 --> 00:05:21,580
+E adesso, come si controlla
+un account che esiste già?
+
+94
+00:05:21,620 --> 00:05:24,750
+Un elenco dei grant diretti non basta.
+
+95
+00:05:24,790 --> 00:05:28,890
+L'articolo contiene una query che
+parte dall'account e da PUBLIC.
+
+96
+00:05:29,010 --> 00:05:31,570
+Segue i ruoli dentro i ruoli.
+
+97
+00:05:31,610 --> 00:05:36,030
+Poi elenca ogni diritto su tabelle e
+viste che non sia semplice lettura nello
+
+98
+00:05:36,070 --> 00:05:37,430
+schema dei report.
+
+99
+00:05:37,470 --> 00:05:40,660
+Un risultato vuoto è quello che volete.
+
+100
+00:05:40,700 --> 00:05:44,050
+Il nostro risultato
+inventato aveva tre sorprese.
+
+101
+00:05:44,090 --> 00:05:48,620
+L'account poteva leggere
+direttamente una tabella di persone.
+
+102
+00:05:48,680 --> 00:05:52,620
+PUBLIC poteva aggiungere righe
+a un registro degli stati.
+
+103
+00:05:52,660 --> 00:05:55,950
+E un vecchio ruolo poteva
+aggiornare i lavori.
+
+104
+00:05:55,990 --> 00:05:58,430
+Quello pericoloso è l'ultimo.
+
+105
+00:05:58,590 --> 00:06:02,110
+Qualcuno aveva concesso il vecchio
+ruolo al ruolo per i report,
+
+106
+00:06:02,150 --> 00:06:04,930
+quindi il report poteva
+modificare i lavori.
+
+107
+00:06:04,970 --> 00:06:08,690
+Nell'elenco dei grant
+diretti non lo vedreste mai.
+
+108
+00:06:08,730 --> 00:06:11,540
+Per i gruppi serve un passo in più.
+
+109
+00:06:11,580 --> 00:06:14,260
+DB2 può dirvi quali gruppi
+vede per un account,
+
+110
+00:06:14,300 --> 00:06:16,660
+e voi li aggiungete alla query.
+
+111
+00:06:16,700 --> 00:06:21,560
+I diritti sul database, su interi schemi
+e su singole colonne sono conservati
+
+112
+00:06:21,600 --> 00:06:24,620
+altrove, quindi controllate anche quelli.
+
+113
+00:06:24,990 --> 00:06:29,760
+C'è ancora un modo per modificare i
+dati, senza nessun diritto sulla tabella.
+
+114
+00:06:29,800 --> 00:06:33,140
+Pensate a una stored
+procedure che chiude lavori.
+
+115
+00:06:33,180 --> 00:06:37,080
+Il suo SQL statico gira con i
+diritti del suo proprietario,
+
+116
+00:06:37,120 --> 00:06:39,380
+non della persona che la avvia.
+
+117
+00:06:39,420 --> 00:06:43,910
+Quindi un account che può solo avviare
+quella procedura può chiudere lavori.
+
+118
+00:06:43,950 --> 00:06:47,950
+Una seconda query elenca le procedure
+e le funzioni che il vostro account può
+
+119
+00:06:47,990 --> 00:06:49,090
+avviare.
+
+120
+00:06:49,210 --> 00:06:52,250
+Per ognuna, fate una domanda semplice.
+
+121
+00:06:52,490 --> 00:06:54,270
+Che cosa modifica?
+
+122
+00:06:54,360 --> 00:06:58,930
+Anche i diritti sui package e sui moduli
+sono conservati in posti tutti loro.
+
+123
+00:06:58,970 --> 00:07:01,850
+L'articolo ne dà i nomi.
+
+124
+00:07:02,170 --> 00:07:04,660
+Un elenco di grant è un buon segno.
+
+125
+00:07:04,700 --> 00:07:07,920
+Un aggiornamento fallito è una prova.
+
+126
+00:07:07,960 --> 00:07:12,160
+Quindi accedete con l'account vero,
+dalla vera macchina dei report.
+
+127
+00:07:12,200 --> 00:07:16,040
+Primo, contate le righe
+di una vista per i report.
+
+128
+00:07:16,080 --> 00:07:17,900
+Deve funzionare.
+
+129
+00:07:18,160 --> 00:07:22,500
+Poi provate a leggere direttamente
+una tabella dell'applicazione.
+
+130
+00:07:22,880 --> 00:07:24,640
+Deve fallire.
+
+131
+00:07:24,800 --> 00:07:27,460
+Provate ad aggiornare un lavoro.
+
+132
+00:07:27,500 --> 00:07:29,900
+Deve fallire anche questo.
+
+133
+00:07:29,940 --> 00:07:34,610
+Volete che esegua un aggiornamento
+sulla tabella dei lavori in produzione?
+
+134
+00:07:34,650 --> 00:07:37,080
+Fate i primi test fuori dalla produzione.
+
+135
+00:07:37,120 --> 00:07:40,540
+E guardate com'è scritto il test.
+
+136
+00:07:40,580 --> 00:07:45,120
+Ha una condizione che non è mai vera,
+quindi non può corrispondere a nessuna
+
+137
+00:07:45,160 --> 00:07:46,260
+riga.
+
+138
+00:07:46,500 --> 00:07:50,800
+DB2 verifica il diritto di
+aggiornare prima di cercare le righe.
+
+139
+00:07:50,840 --> 00:07:54,040
+Avete una risposta vera,
+e non cambia niente,
+
+140
+00:07:54,080 --> 00:07:56,380
+anche se il diritto c'è per errore.
+
+141
+00:07:56,420 --> 00:08:00,650
+Il rifiuto tipico è il messaggio SQL0551N.
+
+142
+00:08:01,290 --> 00:08:04,950
+Vuol dire che l'account non ha
+il diritto per questa operazione,
+
+143
+00:08:04,990 --> 00:08:06,560
+su questo oggetto.
+
+144
+00:08:06,600 --> 00:08:09,570
+Infine, provate a creare una tabella.
+
+145
+00:08:09,670 --> 00:08:12,930
+Nello schema dei report, deve fallire.
+
+146
+00:08:13,190 --> 00:08:16,530
+In uno schema con il nome
+dell'account, spesso riesce,
+
+147
+00:08:16,570 --> 00:08:21,010
+perché in un database normale PUBLIC
+può creare tabelle e nuovi schemi.
+
+148
+00:08:21,050 --> 00:08:24,470
+Se riesce, eliminate la
+tabella e il nuovo schema,
+
+149
+00:08:24,510 --> 00:08:28,230
+e parlate di quei due
+diritti con il vostro DBA.
+
+150
+00:08:28,650 --> 00:08:30,840
+Torniamo al nostro analista.
+
+151
+00:08:30,980 --> 00:08:35,880
+Due anni prima, un progetto aveva dato
+al ruolo per i report un secondo ruolo,
+
+152
+00:08:35,920 --> 00:08:37,180
+"per un test".
+
+153
+00:08:37,220 --> 00:08:40,810
+Il test è finito, e il ruolo è rimasto.
+
+154
+00:08:40,850 --> 00:08:43,230
+Un controllo annuale c'era.
+
+155
+00:08:43,270 --> 00:08:47,480
+Guardava solo i grant diretti,
+quindi non ha trovato niente.
+
+156
+00:08:47,520 --> 00:08:50,180
+Adesso il ruolo in più non c'è più.
+
+157
+00:08:50,220 --> 00:08:53,840
+La query dei percorsi e il test
+di accesso girano ogni trimestre,
+
+158
+00:08:53,880 --> 00:08:56,340
+e il risultato viene salvato.
+
+159
+00:08:56,720 --> 00:08:59,140
+Fatelo anche dopo ogni upgrade.
+
+160
+00:08:59,690 --> 00:09:03,800
+Anche un account in sola lettura
+perfetto può rallentare il sistema.
+
+161
+00:09:03,840 --> 00:09:07,380
+Un report senza filtro
+legge milioni di righe.
+
+162
+00:09:07,420 --> 00:09:11,220
+Una finestra dimenticata
+aperta può tenere dei lock.
+
+163
+00:09:11,260 --> 00:09:15,560
+Quindi concordate gli orari, i limiti
+e il nome di un referente con il
+
+164
+00:09:15,600 --> 00:09:17,380
+proprietario del report.
+
+165
+00:09:17,420 --> 00:09:22,340
+Per i report pesanti, usate una copia
+dei dati invece della produzione.
+
+166
+00:09:22,500 --> 00:09:25,370
+E date a ogni strumento il suo account.
+
+167
+00:09:25,510 --> 00:09:30,070
+Quando tre strumenti ne condividono uno,
+nessuno può dire quale ha eseguito la
+
+168
+00:09:30,110 --> 00:09:30,990
+query.
+
+169
+00:09:31,030 --> 00:09:35,490
+E non potete cambiare la password
+senza bloccare gli altri due.
+
+170
+00:09:35,820 --> 00:09:40,150
+Domani, scegliete un account che
+tutti chiamano in sola lettura.
+
+171
+00:09:40,390 --> 00:09:42,530
+Chiedete chi può dimostrarlo.
+
+172
+00:09:42,810 --> 00:09:46,250
+Poi eseguite la query dei
+percorsi per quell'account.
+
+173
+00:09:46,380 --> 00:09:49,380
+Se compare una riga,
+scoprite chi l'ha concessa,
+
+174
+00:09:49,420 --> 00:09:50,860
+e perché.
+
+175
+00:09:50,920 --> 00:09:55,300
+Che cosa togliere, lo decidano
+i responsabili della sicurezza.
+
+176
+00:09:55,400 --> 00:09:59,730
+Se l'applicazione è di un fornitore,
+controllate le sue regole su schemi e viste
+
+177
+00:09:59,770 --> 00:10:03,330
+aggiuntivi, prima di
+costruire qualsiasi cosa.
+
+178
+00:10:03,660 --> 00:10:05,770
+Sola lettura non è un nome.
+
+179
+00:10:05,810 --> 00:10:09,250
+È un risultato, e si può verificare.
+
+180
+00:10:09,400 --> 00:10:13,610
+Gli script e la checklist sono con
+l'articolo sul sito di SCAITECHS.
+
+181
+00:10:13,930 --> 00:10:17,210
+Abbiamo provato le due query
+dei percorsi su DuckDB,
+
+182
+00:10:17,250 --> 00:10:22,350
+non su un server DB2, e verificato i nomi
+nei manuali IBM per la versione undici
+
+183
+00:10:22,390 --> 00:10:23,590
+punto cinque.
+
+184
+00:10:23,630 --> 00:10:27,510
+L'azienda, gli account e i
+risultati erano inventati.
+
+185
+00:10:27,810 --> 00:10:31,850
+Provate gli script fuori dalla
+produzione, sulla vostra versione,
+
+186
+00:10:31,890 --> 00:10:34,690
+prima che qualcuno ci faccia affidamento.
