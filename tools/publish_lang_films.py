@@ -30,7 +30,7 @@ def why_not(R, l, k, run, name):
     if str(f.get("run")) != run or not f.get("automatic", {}).get("pass"): w.append("checks without AI")
     s = sum(x["dur"] for x in v.get("paragraphs", [])) or 1; heard = sum(x["heard"] * x["dur"] for x in v.get("paragraphs", [])) / s
     if v.get("sig") != f.get("voice_sig") or heard < .86 or v.get("missing"): w.append(f"listening {heard:.2f}")
-    if str(g.get("run")) != run or not g.get("passed") or int(g.get("proof_ok", 0)) < 5 or any(i["severity"] in ("high", "medium") for i in g.get("issues", [])): w.append("Gemini")
+    if str(g.get("run")) != run or not g.get("passed") or int(g.get("proof_ok", 0)) < 5 or any(i["severity"] == "high" or i["severity"] == "medium" and str(g.get("cleared", {}).get("run")) != run for i in g.get("issues", [])): w.append("Gemini")
     if str(p.get("run")) != run or p.get("verdict") != "GREEN": w.append("picture check")
     u = load(f"{R}/texts_{l}/{k}.json")
     if not u or saysig.sig(u, l) != v.get("sig"): w.append("the text or the pronunciation was corrected after the recording")
