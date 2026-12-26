@@ -17,6 +17,9 @@ _m=lambda a,b:(a,b)   # (Fiamma, the multilingual voices)
 FIX={'it':{'db2':_s('di bi due'),'api':_s('éi pi ài'),'apis':_s('éi pi ài'),'aws':_s('a vu esse'),'azure':_i('ˈaʒur'),'dashboard':_i('ˈdaʃbɔrd'),'dashboards':_i('ˈdaʃbɔrd'),'asset':_s('àsset'),'assets':_s('àsset'),
 'cutover':_s('cat over'),'file':_s('fàil'),'files':_s('fàil'),'maximo application suite':_s('Màximo Applichéscion Suìt'),'mri evolution':_m(_s('èm ar ài Evolùscion'),_s('emàrai Evolùscion')),'mri':_m(_s('èm ar ài'),_s('emàrai')),
 'demo estates':_s('Dèmo Estéits'),'row stamp':_s('ròu stamp'),'rowstamp':_s('ròu stamp')}}
+# 26 Dec 2026, films nw_503 to nw_550: new product names, said the English way (Flavio's rule). Not yet heard by Flavio.
+_e=lambda a:(_s(a),'<lang xml:lang="en-GB">@</lang>')
+FIX['it'].update({k:_e(v) for k,v in {'databricks':'Dèita Brics','datastage':'Dèita Stéig','sharepoint':'Scèr Pòint','onedrive':'Uàn Dràiv','snowflake':'Snòu Flèic','lakebridge':'Lèic Brig','data factory':'Dèita Fàctori','unity catalog':'Iùniti Càtalog','managed instance':'Mànagid Ìnstans','azure devops':'Àjur Dèv Òps','devops':'Dèv Òps','jira':'Gìra','cloud pak':'Clàud Pak','powercenter':'Pàuer Sènter'}.items()})
 FR={l:re.compile(r'(?<!\w)('+'|'.join(map(re.escape,sorted(d,key=len,reverse=True)))+r')(?!\w)',re.I) for l,d in FIX.items() if d}
 LOC={'it':'it-IT','es':'es-ES','fr':'fr-FR'}
 def fx(l,k,v): x=FIX[l][k]; return x if isinstance(x,str) else x['Multi' in v]
