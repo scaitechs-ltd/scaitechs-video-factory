@@ -5,6 +5,7 @@ Rule of Flavio Negri, 25 Dec 2026, 18:52: a film goes live only when all its tes
  2 the voice belongs to this text and the listening check heard at least 86% of the words;
  3 Gemini watched it (5 of 8 check points proved), says GREEN and has no high or medium remark;
  4 the picture check of every scene says GREEN; a full Gemini model (never the light one) listened to the same voice and passed it;
+   for the closed list publish/speech_test_films.json only (Flavio, 26 Dec 2026) the free speech test of the same drawing run takes the place of that last review;
  5 the English film is on the website and its subject is not on hold.
 publish/lang_films.txt: "<lang> <key> <run> <English name>"   e.g.  it nw_12 51825475094 LIB_Ep12_v5.0
 usage: publish_lang_films.py pending RESDIR | upload RESDIR FILMDIR
@@ -35,7 +36,11 @@ def why_not(R, l, k, run, name):
     u = load(f"{R}/texts_{l}/{k}.json")
     if not u or saysig.sig(u, l) != v.get("sig"): w.append("the text or the pronunciation was corrected after the recording")
     t = load(f"{R}/film_reviews_strong/{l}/{k}.json")      # 25 Dec 2026, Flavio: the light Gemini model alone is not enough
-    if not t.get("passed") or t.get("voice_sig") != f.get("voice_sig") or "lite" in t.get("model", "lite"): w.append("second review by a full Gemini model")
+    if not t.get("passed") or t.get("voice_sig") != f.get("voice_sig") or "lite" in t.get("model", "lite"):
+        # 26 Dec 2026, Flavio: only for the films and drawing runs of the closed list, the free speech-recogniser test takes its place. A "no" of a full model still counts.
+        q = load(P("publish", "speech_test_films.json")); c = load(f"{R}/film_speech/{l}/{k}.json"); said_no = bool(t) and "lite" not in t.get("model", "lite") and t.get("voice_sig") == f.get("voice_sig")
+        if l != q.get("lang") or str(q.get("films", {}).get(k)) != run or said_no: w.append("second review by a full Gemini model")
+        elif not c.get("passed") or str(c.get("run")) != run or c.get("voice_sig") != f.get("voice_sig") or not load(f"{R}/film_speech/{l}/proof/{c.get('proof')}.json").get("found"): w.append("free speech test")
     e = load(P("uploads", "web_uploaded.json")).get("uploaded", {}).get(name, {})
     if str(e.get("mp4_status")) not in ("200", "201"): w.append("English film not on the website")
     b = re.sub(r"_v[\d.]+$", "", name)
