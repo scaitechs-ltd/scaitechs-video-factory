@@ -47,9 +47,16 @@ def numbers(o,k=''):
         if isinstance(v,(dict,list)): numbers(v,n)
         elif isinstance(v,str) and not re.search('[A-Za-z]{2}',v): o[a]=num(v,n=='cells')
 numbers(out['scenes'])
-for s_ in out['scenes']:   # "wrong side NOT right side" reads the wrong way round: "but"
+for s_,e_ in zip(out['scenes'],sb['scenes']):   # the badge between two sides: never a double "not", never a bare "to"
     st_=lambda d:[x.get('state') for x in (d or {}).get('items',[]) if isinstance(x,dict)] if isinstance(d,dict) else []
-    if s_.get('vs') in('non','no','pas','not') and set(st_(s_.get('left')))=={'bad'} and set(st_(s_.get('right')))=={'ok'}: s_['vs']={'it':'ma','es':'pero','fr':'mais'}[lang]
+    ti_=lambda d:str(d.get('title','')) if isinstance(d,dict) else ''
+    if s_.get('vs') in('non','no','pas','not') and (set(st_(s_.get('left')))=={'bad'} and set(st_(s_.get('right')))=={'ok'} or any(re.match(r'(non|mai|nessun|no|nunca|ne|jamais|pas|aucun)',ti_(s_.get(q_)),re.I) and re.match(r'(non|mai|nessun\w*|no|nunca|ne|jamais|pas|aucune?)\b',ti_(s_.get(q_)),re.I) for q_ in('left','right'))): s_['vs']='vs'
+    if e_.get('vs')=='to' and s_.get('vs') in('a','à','to'): s_['vs']='→'
+for n_,d_ in rd(_f('boards')).get('patch',{}).items():   # one value of one scene: {"30":{"right.items.0.state":"ok"}}
+    for p_,v_ in d_.items():
+        o_=out['scenes'][int(n_)-1]; *h_,z_=p_.split('.')
+        for q_ in h_: o_=o_[int(q_) if q_.isdigit() else q_]
+        o_[int(z_) if z_.isdigit() else z_]=v_
 B_=rd(_f('boards')).get('code',{})                      # ordinary words inside the dark panels: {"scene:line":[English,translation]}
 for a_,(e_,v_) in B_.items():
     q_=[int(x) for x in a_.split(':')]; c_=out['scenes'][q_[0]-1].get('code') or []
