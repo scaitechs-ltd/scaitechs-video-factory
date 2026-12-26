@@ -37,8 +37,10 @@ jobs:
       - uses: ./.github/actions/fast-ffmpeg
       - run: |
           pip install -q faster-whisper soundfile numpy
-          cd i18n && python3 -u narrate.py "../res/$TEXT" /tmp/out --budget "$BUDGET" --lang "$LG"
-        env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", AZURE_SPEECH_KEY: "${{ secrets.AZURE_SPEECH_KEY }}", AZURE_SPEECH_REGION: "${{ secrets.AZURE_SPEECH_REGION }}" }
+          K=""; ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=voice-$LG-$KEY&per_page=20" --jq '[.artifacts[]|select(.expired|not)]|sort_by(.created_at)|last|.id' || true)
+          if [ -n "$ID" ] && [ "$ID" != null ]; then mkdir -p /tmp/old; gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > /tmp/old.zip && unzip -qoj /tmp/old.zip -d /tmp/old && [ -f "/tmp/old/${KEY}_$LG.json" ] && K="--keep /tmp/old"; fi
+          cd i18n && python3 -u narrate.py "../res/$TEXT" /tmp/out --budget "$BUDGET" --lang "$LG" $K
+        env: { GH_TOKEN: "${{ github.token }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", AZURE_SPEECH_KEY: "${{ secrets.AZURE_SPEECH_KEY }}", AZURE_SPEECH_REGION: "${{ secrets.AZURE_SPEECH_REGION }}" }
       - uses: actions/upload-artifact@v4
         with: { name: "voice-${{ matrix.x.lang }}-${{ matrix.x.key }}", path: /tmp/out, retention-days: 60 }
       - run: |

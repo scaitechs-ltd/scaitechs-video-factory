@@ -9,7 +9,7 @@ for l in Q['langs']:
         if not os.path.exists(f): print(k,'no text',file=sys.stderr); continue
         d=json.load(open(f))
         if not [r for r in d.get('reviews',[]) if 'lite' not in r['model'] and 'gemma' not in r['model']] or any(x[1]==l for x in d['faults']): print(k,l,'text not approved',file=sys.stderr); continue
-        sig=hashlib.sha1('|'.join(u['t'][l] for u in d['units']).encode()).hexdigest()[:12]
+        sig=__import__('saysig').sig(d,l)
         if os.path.exists(v) and json.load(open(v)).get('sig')==sig and not Q.get('again'): continue
         n=int(sum(len(u['t'][l]) for u in d['units'])*1.45)
         b=int(n*1.7)

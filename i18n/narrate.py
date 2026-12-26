@@ -6,14 +6,14 @@ import os,sys,json,re,time,unicodedata,subprocess,argparse,urllib.request,urllib
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np,soundfile as sf
 import say
-a=argparse.ArgumentParser(); a.add_argument('text'); a.add_argument('out'); a.add_argument('--budget',type=int,required=True); a.add_argument('--lang',required=True); a.add_argument('--azure',action='store_true'); a=a.parse_args()
+a=argparse.ArgumentParser(); a.add_argument('text'); a.add_argument('out'); a.add_argument('--budget',type=int,required=True); a.add_argument('--lang',required=True); a.add_argument('--keep',default=''); a.add_argument('--azure',action='store_true'); a=a.parse_args()
 D=json.load(open(a.text)); L=a.lang
 for u in D['units']: u['tr']=u['t'][L]; u['faults']=[f for i,l,f in D.get('faults',[]) if i==u['id'] and l==L]
 C=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/cast.json'))[L]; os.makedirs(a.out+'/p',exist_ok=True)
 K,G=os.environ['AZURE_SPEECH_KEY'],os.environ['AZURE_SPEECH_REGION']; SR=48000; sent=0
 bill=lambda b:len(re.sub(r'</?(?:speak|voice)[^>]*>','',b.decode()))   # what Azure charges: everything except the speak and voice tags
 if any(u.get('faults') for u in D['units']): print('WARNING text faults still open:',[u['id'] for u in D['units'] if u.get('faults')])
-SIG=__import__('hashlib').sha1('|'.join(u['tr'] for u in D['units']).encode()).hexdigest()[:12]
+import saysig; SIG=saysig.sig(D,L); BAD=saysig.bad(D['presenter']) if L=='it' else None
 bad=[u for u in D['units'] if re.search('flavio',u['tr'],re.I)]
 if bad: sys.exit('the name Flavio is in the text: nothing recorded')
 GEM=False   # 23 Dec 2026: the free Gemini voice read its own directions aloud in eight recordings, so Mei speaks with her Azure voice everywhere
@@ -103,7 +103,26 @@ def times(t,hw,cut):
         i+=1
     for q in range(1,len(T)): T[q]=max(T[q],T[q-1]+.02)
     return [round(x,3) for x in T]
-U=D['units']; best={}; todo=list(U)
+U=D['units']; best={}
+def keep():
+    # paragraphs whose words did not change and that hold none of the corrected terms are taken from the last recording
+    g=f"{a.keep}/{D['key']}_{L}"; O=json.load(open(g+'.json')); WO=json.load(open(g+'.words.json'))['words']; F={}
+    if O['voice']!=C[D['presenter']]['voice']: return
+    old={p['id']:p for p in O['paragraphs']}; P0={p['part']:p for p in O['parts']}; seq=[x for p in O['paragraphs'] for x in [p]]; i=0; T={}
+    for p in O['paragraphs']:
+        lo=P0[p['part']]['t0']+p['start']-.02; hi=lo+p['dur']+.03; T[p['id']]=[w for w in WO if lo<=w[1]<hi]
+    for u in U:
+        p=old.get(u['id']); w=T.get(u['id'],[])
+        if not p or p['faults'] or p['part']!=u['part'] or [x[0] for x in w]!=u['tr'].split() or BAD and BAD.search(u['tr']): continue
+        q=P0[p['part']]
+        if q['file'] not in F: subprocess.run(['ffmpeg','-v','error','-y','-i',f"{a.keep}/{q['file']}",'-ac','1','-ar',str(SR),'/tmp/keep.wav'],check=True); F[q['file']]=sf.read('/tmp/keep.wav',dtype='float32')[0]
+        x=F[q['file']]; s0=int(p['start']*SR); x=x[s0:s0+int(p['dur']*SR)].copy()
+        if len(x)<p['dur']*SR*.98: continue
+        best[u['id']]=dict(x=x,r=p['heard'],f=[],h='',rate=p['rate'],take=p['take'],mode='kept',w=[round(z[1]-q['t0']-p['start'],3) for z in w])
+if a.keep:
+    try: keep()
+    except Exception as e: best={}; print('nothing kept:',repr(e)[:200])
+print('kept',len(best),'of',len(U),'paragraphs',flush=True); todo=[u for u in U if u['id'] not in best]
 for n in range(4):
     if not todo: break
     with ThreadPoolExecutor(1 if GEM else 5) as ex: X=list(ex.map(lambda u:take(u,n),todo))
@@ -133,5 +152,5 @@ pt={p['part']:p['t0'] for p in P}; tr={u['id']:u['tr'] for u in U}; WL=[]
 for x in tl:
     for w,t in zip(tr[x['id']].split(),x.pop('w')): WL.append([w,round(pt[x['part']]+x['start']+t,2),2 if re.search(r'[.?!:…]["»”)]*$',w) else 1 if w[-1] in ',;)' else 0])
 json.dump(dict(words=WL,parts=[[p['file'],p['t0'],p['dur']] for p in P],dur=round(t0,2)),open(f"{a.out}/{D['key']}_{L}.words.json",'w'),ensure_ascii=False)
-R=dict(key=D['key'],lang=L,date=time.strftime('%Y-%m-%d'),sig=SIG,presenter=D['presenter'],voice=C[D['presenter']]['voice'],characters=sent,minutes=round(t0/60,2),parts=P,paragraphs=tl,missing=miss,open=[x['id'] for x in tl if x['faults']],status='GREEN' if not miss and not any(x['faults'] for x in tl) and not any(u.get('faults') for u in U) else 'CHECK')
+R=dict(key=D['key'],lang=L,kept=sum(b['mode']=='kept' for b in best.values()),date=time.strftime('%Y-%m-%d'),sig=SIG,presenter=D['presenter'],voice=C[D['presenter']]['voice'],characters=sent,minutes=round(t0/60,2),parts=P,paragraphs=tl,missing=miss,open=[x['id'] for x in tl if x['faults']],status='GREEN' if not miss and not any(x['faults'] for x in tl) and not any(u.get('faults') for u in U) else 'CHECK')
 json.dump(R,open(f'{a.out}/{D["key"]}_{L}.json','w'),ensure_ascii=False,indent=1); print(R['status'],R['minutes'],'min',sent,'characters, open:',R['open'],miss)
