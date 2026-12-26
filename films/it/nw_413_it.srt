@@ -1,0 +1,865 @@
+1
+00:00:01,100 --> 00:00:05,520
+Un caricamento gira ogni ora,
+e gli servono quaranta minuti.
+
+2
+00:00:05,560 --> 00:00:08,820
+Una notte lenta, ne servono ottanta.
+
+3
+00:00:08,860 --> 00:00:13,760
+Così la copia successiva parte
+mentre la prima lavora ancora.
+
+4
+00:00:13,800 --> 00:00:16,800
+Entrambe leggono le stesse righe nuove.
+
+5
+00:00:16,840 --> 00:00:18,940
+Entrambe le inseriscono.
+
+6
+00:00:19,280 --> 00:00:21,540
+Nel job non c'è nessun bug.
+
+7
+00:00:21,580 --> 00:00:25,050
+Ha fatto un lavoro perfetto, due volte.
+
+8
+00:00:25,090 --> 00:00:28,980
+Sono Mark, un presentatore
+creato con l'IA.
+
+9
+00:00:29,020 --> 00:00:32,620
+Queste sono informazioni
+generali, non una consulenza,
+
+10
+00:00:32,660 --> 00:00:35,540
+e i link alle fonti sono nell'articolo.
+
+11
+00:00:35,810 --> 00:00:38,460
+La maggior parte dei team
+prova il job con cura,
+
+12
+00:00:38,500 --> 00:00:42,120
+e pochi provano la pianificazione
+che gli sta intorno.
+
+13
+00:00:42,160 --> 00:00:45,100
+Quindi vedrete come
+fermare una seconda copia,
+
+14
+00:00:45,140 --> 00:00:48,160
+come collegare i job
+senza tirare a indovinare,
+
+15
+00:00:48,200 --> 00:00:53,160
+come ripetere una notte saltata, e
+che cosa fare quando cambia l'ora.
+
+16
+00:00:53,490 --> 00:00:57,330
+In una pianificazione possono
+andare storte quattro cose.
+
+17
+00:00:57,370 --> 00:01:02,170
+Le esecuzioni possono sovrapporsi,
+come avete appena sentito.
+
+18
+00:01:02,210 --> 00:01:07,270
+Un job può partire troppo presto,
+con i dati in ingresso incompleti.
+
+19
+00:01:07,370 --> 00:01:11,130
+Un avvio può saltare,
+perché il server era spento.
+
+20
+00:01:11,170 --> 00:01:14,610
+E due volte l'anno cambia l'ora stessa.
+
+21
+00:01:14,650 --> 00:01:17,850
+A nessuna di queste
+serve un errore nel job.
+
+22
+00:01:17,890 --> 00:01:21,450
+Quindi, provando il job, non le troverete.
+
+23
+00:01:21,490 --> 00:01:24,330
+Potete leggere il codice
+per tutto il pomeriggio,
+
+24
+00:01:24,370 --> 00:01:28,050
+e sembrerà innocente, perché lo è.
+
+25
+00:01:28,290 --> 00:01:30,400
+Partiamo dalle sovrapposizioni.
+
+26
+00:01:30,780 --> 00:01:34,820
+Il vostro scheduler può
+proteggervi, oppure no.
+
+27
+00:01:34,860 --> 00:01:39,940
+Cron, lo scheduler classico di Linux,
+fa semplicemente partire una seconda
+
+28
+00:01:39,980 --> 00:01:40,920
+copia.
+
+29
+00:01:40,960 --> 00:01:44,380
+La cura è un piccolo
+strumento che si chiama flock.
+
+30
+00:01:44,420 --> 00:01:47,520
+Tiene un file di blocco
+finché il caricamento gira,
+
+31
+00:01:47,560 --> 00:01:50,600
+e la seconda copia rinuncia subito.
+
+32
+00:01:50,640 --> 00:01:54,260
+Potete perfino dare a quel caso
+un codice di uscita tutto suo,
+
+33
+00:01:54,300 --> 00:01:58,420
+così il vostro avviso distingue
+tra "già in corso" e "fallito".
+
+34
+00:01:58,480 --> 00:02:02,240
+Ma il blocco funziona
+su una sola macchina.
+
+35
+00:02:02,290 --> 00:02:06,740
+SQL SERVER Agent esegue una sola
+istanza di un job alla volta.
+
+36
+00:02:06,780 --> 00:02:07,880
+Bene.
+
+37
+00:02:07,920 --> 00:02:10,060
+Ma ha il difetto opposto.
+
+38
+00:02:10,100 --> 00:02:15,500
+Un avvio può saltare, e la cronologia
+del job può non mostrare niente.
+
+39
+00:02:15,540 --> 00:02:20,580
+E in Azure Data Factory, un trigger di
+pianificazione di default non ha limiti.
+
+40
+00:02:20,620 --> 00:02:24,720
+Quindi impostate a uno la
+concorrenza della pipeline.
+
+41
+00:02:24,760 --> 00:02:28,860
+Le esecuzioni in più aspettano
+educatamente in coda.
+
+42
+00:02:28,900 --> 00:02:33,940
+Quella coda ne contiene al massimo cento,
+e una sola che si blocca terrà ferme
+
+43
+00:02:33,980 --> 00:02:35,060
+tutte le altre.
+
+44
+00:02:35,100 --> 00:02:39,010
+Quindi un'esecuzione
+bloccata richiede un avviso.
+
+45
+00:02:39,050 --> 00:02:42,750
+In Data Factory c'è anche
+un tumbling window trigger.
+
+46
+00:02:42,790 --> 00:02:46,270
+Lì il limite si imposta
+sul trigger stesso.
+
+47
+00:02:46,650 --> 00:02:48,580
+Impostatelo a uno.
+
+48
+00:02:48,950 --> 00:02:51,240
+Noi usiamo SQL SERVER Agent.
+
+49
+00:02:51,280 --> 00:02:54,520
+Quindi una sovrapposizione
+non può capitarci?
+
+50
+00:02:54,630 --> 00:02:57,890
+Il job dell'Agent non può
+sovrapporsi a se stesso.
+
+51
+00:02:57,930 --> 00:03:01,510
+Ma qualcuno può sempre avviare
+lo stesso package a mano,
+
+52
+00:03:01,550 --> 00:03:03,590
+da un altro strumento.
+
+53
+00:03:03,700 --> 00:03:07,120
+Quindi mettete un solo blocco
+dove passano tutte le strade,
+
+54
+00:03:07,160 --> 00:03:09,540
+nel database di destinazione.
+
+55
+00:03:09,760 --> 00:03:14,200
+Create una piccola tabella con il
+nome del job e la data di riferimento.
+
+56
+00:03:14,240 --> 00:03:19,140
+Il primo passo del job prenota
+la notte, aggiungendo una riga.
+
+57
+00:03:19,180 --> 00:03:24,060
+La chiave primaria ammette una sola
+riga per ogni job e ogni notte.
+
+58
+00:03:24,100 --> 00:03:28,260
+Va bene per un caricamento
+che gira una volta per notte.
+
+59
+00:03:28,300 --> 00:03:32,280
+Non fermerà quello della notte
+dopo, se questo lavora ancora.
+
+60
+00:03:32,320 --> 00:03:37,080
+E rifiuterebbe un caricamento
+orario dopo la prima esecuzione.
+
+61
+00:03:37,120 --> 00:03:41,160
+Per quei casi usate flock, il
+limite dello scheduler stesso,
+
+62
+00:03:41,200 --> 00:03:44,430
+o il blocco con nome
+di cui parlo tra poco.
+
+63
+00:03:44,470 --> 00:03:46,950
+L'abbiamo provato in SQLite.
+
+64
+00:03:46,990 --> 00:03:49,890
+La prima prenotazione ha funzionato.
+
+65
+00:03:49,930 --> 00:03:54,790
+La seconda, per la stessa
+notte, è fallita con un errore.
+
+66
+00:03:54,830 --> 00:03:59,820
+Fate subito il commit della prenotazione,
+prima che cominci il caricamento.
+
+67
+00:03:59,860 --> 00:04:05,000
+Se aspettate la fine, la seconda copia
+vede una tabella vuota e pensa di essere
+
+68
+00:04:05,040 --> 00:04:06,040
+sola.
+
+69
+00:04:06,080 --> 00:04:07,360
+C'è un problema.
+
+70
+00:04:07,400 --> 00:04:11,860
+Un'esecuzione che va in crash si
+lascia dietro la prenotazione.
+
+71
+00:04:11,920 --> 00:04:16,740
+Quindi decidete chi può toglierla, e
+solo dopo aver controllato che nessuna
+
+72
+00:04:16,780 --> 00:04:18,400
+copia lavori ancora.
+
+73
+00:04:18,440 --> 00:04:22,860
+Non lasciate che il job cancelli
+da solo le vecchie prenotazioni.
+
+74
+00:04:23,200 --> 00:04:27,580
+SQL SERVER offre anche un blocco con
+nome che può sparire quando finisce la
+
+75
+00:04:27,620 --> 00:04:28,420
+sessione.
+
+76
+00:04:28,460 --> 00:04:31,820
+Così un crash non lascia
+niente dietro di sé.
+
+77
+00:04:31,860 --> 00:04:36,480
+Ma aiuta solo se il vostro strumento
+tiene aperta la stessa connessione per
+
+78
+00:04:36,520 --> 00:04:37,880
+tutto il caricamento.
+
+79
+00:04:37,920 --> 00:04:40,860
+E controllate il valore restituito.
+
+80
+00:04:40,940 --> 00:04:44,520
+Un numero negativo vuol dire che
+non avete ottenuto il blocco,
+
+81
+00:04:44,560 --> 00:04:47,220
+e nessun errore ve lo dice.
+
+82
+00:04:47,630 --> 00:04:50,850
+Adesso guardate un tipico piano notturno.
+
+83
+00:04:51,070 --> 00:04:53,010
+Estrazione all'una.
+
+84
+00:04:53,050 --> 00:04:54,950
+Caricamento alle due.
+
+85
+00:04:54,990 --> 00:04:56,900
+Report alle tre.
+
+86
+00:04:56,940 --> 00:04:58,580
+Sembra ordinato.
+
+87
+00:04:58,620 --> 00:05:01,360
+Ma ogni intervallo è un'ipotesi.
+
+88
+00:05:01,400 --> 00:05:05,580
+In una notte lenta, alle due
+l'estrazione non è finita.
+
+89
+00:05:05,620 --> 00:05:10,400
+Il caricamento legge mezzo
+file, e finisce senza errori.
+
+90
+00:05:10,440 --> 00:05:15,320
+Il report presenta poi mezza
+notte, con dei colori bellissimi.
+
+91
+00:05:15,470 --> 00:05:18,610
+Quindi collegate i job
+in base al risultato.
+
+92
+00:05:18,650 --> 00:05:23,250
+Il caricamento parte quando
+l'estrazione segnala un successo.
+
+93
+00:05:23,290 --> 00:05:28,550
+Se l'estrazione fallisce, la catena
+si ferma e qualcuno riceve un avviso.
+
+94
+00:05:28,590 --> 00:05:32,340
+E una notte lenta fa
+solo finire più tardi.
+
+95
+00:05:32,380 --> 00:05:37,380
+In cron, mettete i passi in un solo
+script, e fermatevi al primo errore.
+
+96
+00:05:37,420 --> 00:05:41,020
+In SQL SERVER Agent, usate
+i passi di un solo job,
+
+97
+00:05:41,060 --> 00:05:44,960
+e impostate che cosa succede
+se riesce e se fallisce.
+
+98
+00:05:45,000 --> 00:05:50,420
+In Data Factory, fate chiamare le
+altre pipeline da una pipeline padre.
+
+99
+00:05:50,480 --> 00:05:53,500
+Poi controllate che chi
+chiama aspetti davvero.
+
+100
+00:05:53,540 --> 00:05:55,760
+Questo sorprende molti.
+
+101
+00:05:55,800 --> 00:06:00,700
+In Data Factory, un trigger di
+pianificazione risulta riuscito appena la
+
+102
+00:06:00,740 --> 00:06:02,460
+pipeline è partita.
+
+103
+00:06:02,500 --> 00:06:04,060
+Non finita.
+
+104
+00:06:04,180 --> 00:06:05,140
+Partita.
+
+105
+00:06:05,180 --> 00:06:08,330
+E quando avviate un package
+dal catalogo di SSIS,
+
+106
+00:06:08,370 --> 00:06:12,070
+c'è un'opzione che decide se
+chi chiama aspetta la fine.
+
+107
+00:06:12,110 --> 00:06:14,890
+E se i dati arrivano da un altro team?
+
+108
+00:06:14,930 --> 00:06:18,290
+Chiedete di mandare per ultimo
+un piccolo file "pronto",
+
+109
+00:06:18,330 --> 00:06:20,510
+con dentro il numero di righe.
+
+110
+00:06:20,550 --> 00:06:25,210
+Il vostro job aspetta quel
+file, fino a un tempo massimo.
+
+111
+00:06:25,250 --> 00:06:27,490
+Dopo, manda un avviso.
+
+112
+00:06:27,530 --> 00:06:31,090
+Così un file in ritardo è
+un messaggio a una persona,
+
+113
+00:06:31,130 --> 00:06:33,330
+e non mezzo report.
+
+114
+00:06:33,930 --> 00:06:35,810
+E ora la notte saltata.
+
+115
+00:06:35,850 --> 00:06:39,710
+Il server era spento, e martedì non c'è.
+
+116
+00:06:39,750 --> 00:06:42,710
+Se il vostro job calcola
+"ieri" dall'orologio,
+
+117
+00:06:42,750 --> 00:06:44,250
+avete un problema.
+
+118
+00:06:44,290 --> 00:06:47,250
+Di venerdì non può ripetere martedì.
+
+119
+00:06:47,290 --> 00:06:49,600
+Conosce solo giovedì.
+
+120
+00:06:49,640 --> 00:06:53,260
+Quindi passate la data di
+riferimento come parametro.
+
+121
+00:06:53,300 --> 00:06:56,880
+In una notte normale la
+compila la pianificazione.
+
+122
+00:06:57,040 --> 00:07:00,760
+Dopo una notte saltata, una persona.
+
+123
+00:07:00,880 --> 00:07:03,780
+Allora riparare è un lavoro tranquillo.
+
+124
+00:07:03,840 --> 00:07:07,860
+Trovate la data mancante nel
+registro delle esecuzioni.
+
+125
+00:07:08,200 --> 00:07:11,840
+Controllate che la sorgente abbia
+ancora i dati di quella data,
+
+126
+00:07:11,880 --> 00:07:14,140
+perché alcune li sovrascrivono.
+
+127
+00:07:14,180 --> 00:07:19,280
+Se non ci sono più, nessun parametro
+al mondo li riporterà indietro.
+
+128
+00:07:19,320 --> 00:07:25,100
+Lanciate il job con quella data, e
+confrontate i conteggi con una notte normale.
+
+129
+00:07:25,140 --> 00:07:30,180
+Poi lanciate le notti successive
+in ordine, dalla più vecchia.
+
+130
+00:07:30,220 --> 00:07:32,700
+Ma lo scheduler non recupera da solo?
+
+131
+00:07:32,740 --> 00:07:34,570
+Dipende da quale avete.
+
+132
+00:07:34,610 --> 00:07:37,590
+Il semplice cron non guarda indietro.
+
+133
+00:07:37,630 --> 00:07:41,430
+Se la macchina era spenta,
+quell'avvio è perso.
+
+134
+00:07:41,470 --> 00:07:46,610
+Un trigger di pianificazione in Data
+Factory avvia esecuzioni solo da adesso in
+
+135
+00:07:46,650 --> 00:07:47,490
+poi.
+
+136
+00:07:47,530 --> 00:07:50,270
+Il tumbling window trigger è diverso.
+
+137
+00:07:50,310 --> 00:07:52,950
+Tiene un elenco delle
+sue finestre temporali,
+
+138
+00:07:52,990 --> 00:07:57,570
+e crea quelle mancanti, dalla
+più vecchia alla più recente.
+
+139
+00:07:57,650 --> 00:08:00,300
+È utile, ed è molto ubbidiente.
+
+140
+00:08:00,640 --> 00:08:05,620
+Dategli una data di inizio di un anno fa,
+e crea un'esecuzione per ogni finestra
+
+141
+00:08:05,660 --> 00:08:06,520
+mancata.
+
+142
+00:08:06,560 --> 00:08:09,840
+Quindi impostate prima la sua concorrenza.
+
+143
+00:08:09,880 --> 00:08:13,880
+E concordate gli orari con chi
+gestisce il sistema sorgente,
+
+144
+00:08:13,920 --> 00:08:15,860
+prima che vi chiami.
+
+145
+00:08:16,300 --> 00:08:19,720
+Poi ci sono le due notti
+in cui cambia l'ora.
+
+146
+00:08:19,760 --> 00:08:25,230
+Nel Regno Unito, il ventotto marzo
+2027, le ore locali dall'una all'una e
+
+147
+00:08:25,270 --> 00:08:27,150
+cinquantanove non esistono.
+
+148
+00:08:27,190 --> 00:08:30,570
+Il trentuno ottobre arrivano due volte.
+
+149
+00:08:30,610 --> 00:08:34,180
+Quindi un job all'una e
+mezza sta nel posto peggiore.
+
+150
+00:08:34,220 --> 00:08:39,260
+Nell'Europa centrale, ha lo stesso
+problema l'ora che comincia alle due.
+
+151
+00:08:39,300 --> 00:08:41,650
+Che cosa fa il vostro scheduler?
+
+152
+00:08:41,690 --> 00:08:46,670
+Con il cron di Debian e Ubuntu, un job
+a orario fisso che è stato saltato gira
+
+153
+00:08:46,710 --> 00:08:49,910
+poco dopo il cambio, e
+in autunno non si ripete.
+
+154
+00:08:49,950 --> 00:08:53,050
+Altre versioni possono fare diversamente.
+
+155
+00:08:53,250 --> 00:08:58,210
+In Data Factory, le pianificazioni
+giornaliere con un fuso orario si adattano,
+
+156
+00:08:58,250 --> 00:09:01,550
+ma quelle orarie tengono
+un intervallo regolare.
+
+157
+00:09:01,650 --> 00:09:04,750
+SQL SERVER Agent provatelo
+sulla vostra versione,
+
+158
+00:09:04,790 --> 00:09:07,390
+o state lontani da quell'ora.
+
+159
+00:09:07,430 --> 00:09:10,370
+E questa è comunque l'abitudine migliore.
+
+160
+00:09:10,410 --> 00:09:15,570
+Se potete scegliere, non fate partire
+niente tra mezzanotte e mezza e le tre e
+
+161
+00:09:15,610 --> 00:09:17,450
+mezza, ora locale.
+
+162
+00:09:17,490 --> 00:09:22,230
+Se usate UTC, scrivete "UTC"
+nel nome della pianificazione,
+
+163
+00:09:22,270 --> 00:09:26,490
+perché d'estate il job gira un'ora
+più tardi su un orologio britannico.
+
+164
+00:09:26,530 --> 00:09:31,650
+E guardate il registro delle
+esecuzioni il lunedì dopo ogni cambio.
+
+165
+00:09:32,220 --> 00:09:35,050
+Domattina, prima guardate indietro.
+
+166
+00:09:35,090 --> 00:09:39,730
+Potreste avere già delle
+sovrapposizioni, e non saperlo.
+
+167
+00:09:39,840 --> 00:09:43,310
+Se le vostre esecuzioni sono
+registrate con inizio e fine,
+
+168
+00:09:43,350 --> 00:09:46,080
+nell'articolo c'è una query per questo.
+
+169
+00:09:46,120 --> 00:09:50,860
+Elenca ogni esecuzione cominciata prima
+che ne finisse una precedente dello
+
+170
+00:09:50,900 --> 00:09:51,880
+stesso job.
+
+171
+00:09:51,920 --> 00:09:56,080
+Se un'esecuzione andata in crash
+non ha mai avuto un'ora di fine,
+
+172
+00:09:56,120 --> 00:09:59,840
+chiudete prima quella riga,
+o continuerà a comparire.
+
+173
+00:09:59,900 --> 00:10:05,270
+Se la query trova qualcosa, controllate
+se in quelle notti ci sono righe doppie.
+
+174
+00:10:05,310 --> 00:10:08,370
+Poi avviate un job due
+volte in un sistema di test,
+
+175
+00:10:08,410 --> 00:10:09,830
+di proposito.
+
+176
+00:10:09,870 --> 00:10:12,830
+La seconda copia dovrebbe fermarsi.
+
+177
+00:10:12,870 --> 00:10:16,670
+Se non si ferma, l'avete scoperto
+in una mattina tranquilla,
+
+178
+00:10:16,710 --> 00:10:19,190
+e non da un report raddoppiato.
+
+179
+00:10:19,560 --> 00:10:22,880
+E scrivete un nome accanto
+a ogni pianificazione.
+
+180
+00:10:23,120 --> 00:10:28,080
+Quella senza responsabile è quella
+di cui nessuno sente la mancanza.
+
+181
+00:10:28,800 --> 00:10:31,850
+Un buon job merita una
+buona pianificazione.
+
+182
+00:10:32,050 --> 00:10:36,730
+Altrimenti fa solo lo stesso
+errore, con grande affidabilità.
+
+183
+00:10:37,090 --> 00:10:41,910
+Il blocco, la tabella delle prenotazioni,
+la query delle sovrapposizioni e una
+
+184
+00:10:41,950 --> 00:10:45,590
+checklist li trovate con
+l'articolo sul sito SCAITECHS.
+
+185
+00:10:45,880 --> 00:10:47,870
+Grazie per aver guardato.
+
+186
+00:10:47,910 --> 00:10:53,050
+Il caricamento dell'esempio è inventato,
+e le query sono state provate in
+
+187
+00:10:53,090 --> 00:10:53,990
+SQLite.
+
+188
+00:10:54,030 --> 00:11:00,050
+Gli scheduler cambiano tra le versioni,
+quindi provate ogni regola sulla vostra.
