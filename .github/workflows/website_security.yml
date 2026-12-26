@@ -2,12 +2,18 @@ name: Website security watch, free
 
 # 26 Dec 2026, Flavio Negri: security_watch.yml of the private website repository has not run since 23 Dec (no GitHub minutes left).
 # The same script runs here twice a day, free. This repository is public: only the number of findings is shown, never what or where.
-# To read them: run tools/security/security_watch.py of the website repository. If the live site looks altered, it is published again.
+# To read them: start this workflow by hand with your own public key (openssl RSA, PEM in base64 on one line) as 'key'. The details are
+# then printed encrypted, and only the holder of the private key can read them. Never put a private key here. If the live site looks altered, it is published again.
 # A finding that needs action makes the run fail, and GitHub sends its email.
 on:
   schedule:
     - cron: "41 7,19 * * *"
   workflow_dispatch:
+    inputs:
+      key:
+        description: "Optional: public key (PEM, base64) to receive the details encrypted"
+        type: string
+        default: ""
 permissions:
   contents: read
 concurrency:
@@ -49,8 +55,22 @@ jobs:
           high = sum(x["severity"] == "HIGH" for x in f)
           print(f"{len(r['checked'])} checks done, {high} finding(s) to act on, {len(f) - high} to look at when convenient")
           open(os.environ["GITHUB_OUTPUT"], "a").write(f"altered={str(bool(r['tamper'])).lower()}\n")
+          json.dump(f, open(os.environ["RUNNER_TEMP"] + "/details.json", "w"))
           if high: print("::error::The security watch has something to act on. Details are not shown in this public place."); sys.exit(1)
           P
+      - name: Details, encrypted for the key that was given
+        if: always() && inputs.key != ''
+        env:
+          KEY: ${{ inputs.key }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"; [ -f details.json ] || exit 0
+          printf '%s' "$KEY" | base64 -d > pub.pem
+          openssl pkey -pubin -in pub.pem -noout
+          openssl rand -hex 32 > pass
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in details.json -pass file:pass -base64 -A > body
+          openssl pkeyutl -encrypt -pubin -inkey pub.pem -pkeyopt rsa_padding_mode:oaep -in pass | base64 -w0 > head
+          echo "ENC1 $(cat head)"; echo "ENC2 $(cat body)"
   republish:
     needs: watch
     if: always() && needs.watch.outputs.altered == 'true' && github.event_name == 'schedule'
