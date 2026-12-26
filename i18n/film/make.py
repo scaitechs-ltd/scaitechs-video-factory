@@ -60,6 +60,10 @@ for n_,d_ in rd(_f('boards')).get('patch',{}).items():   # one value of one scen
         for q_ in h_: o_=o_[int(q_) if q_.isdigit() else q_]
         if v_=='__del__': del o_[int(z_) if z_.isdigit() else z_]
         elif v_=='__reverse__': o_[z_].reverse()
+        elif isinstance(v_,str) and v_.startswith('__as__ '):   # the same value (a time, mostly) as another place of the scene
+            c_=out['scenes'][int(n_)-1]
+            for q_ in v_[7:].split('.'): c_=c_[int(q_) if q_.isdigit() else q_]
+            o_[int(z_) if z_.isdigit() else z_]=c_
         else: o_[int(z_) if z_.isdigit() else z_]=v_
 B_=rd(_f('boards')).get('code',{})                      # ordinary words inside the dark panels: {"scene:line":[English,translation]}
 for a_,(e_,v_) in B_.items():
