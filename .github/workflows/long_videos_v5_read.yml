@@ -20,3 +20,6 @@ jobs:
             f=$(find $d -name result.json | head -1); echo "RESULT $k $(jq -c '{name,verdict,auto:.automatic.pass,listen:.listening,model:.film.model,film:.film.verdict,score:.film.score,proof:.film.proof_ok,issues:.film.issues}' "$f")"
             for p in $(find $d -name 'look_*.jpg' | sort); do ffmpeg -nostdin -v error -y -i $p -vf scale=1700:-2 -q:v 7 /tmp/s.jpg; echo "SHEET ${k}_$(basename $p .jpg) $(base64 -w0 /tmp/s.jpg)"; done
           done
+          # reviews made in a separate run: "reviews": [run id, ...]
+          jq -r '.reviews[]?' longform/read_queue.json | while read r; do for l in 0 1; do gh run download $r -R $GITHUB_REPOSITORY -n reviews-$l -D /tmp/rv/$r </dev/null || true; done
+            for f in $(find /tmp/rv/$r -name result.json); do echo "REVIEW $r $(jq -c '{name,verdict,model:.film.model,film:.film.verdict,proof:.film.proof_ok,issues:.film.issues}' "$f")"; done; done
