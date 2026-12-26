@@ -1,0 +1,945 @@
+1
+00:00:01,100 --> 00:00:06,400
+A un report servono quaranta secondi,
+così il team raddoppia la capacità Fabric.
+
+2
+00:00:06,570 --> 00:00:10,880
+Il giorno dopo, al report
+servono ancora quaranta secondi.
+
+3
+00:00:10,920 --> 00:00:14,280
+Sono Mei, una presentatrice
+creata con l'IA.
+
+4
+00:00:14,320 --> 00:00:16,180
+Quel team è inventato.
+
+5
+00:00:16,320 --> 00:00:20,930
+Ha comprato più potenza, ma il
+problema non era la potenza.
+
+6
+00:00:20,970 --> 00:00:25,300
+Vedrete quali numeri mostrano che una
+capacità Microsoft Fabric è troppo piccola
+
+7
+00:00:25,340 --> 00:00:29,640
+o troppo grande, che cosa significano
+davvero le soglie e come misurare per due
+
+8
+00:00:29,680 --> 00:00:32,280
+settimane prima di cambiare dimensione.
+
+9
+00:00:32,380 --> 00:00:35,850
+Parliamo delle dimensioni F,
+quelle che si comprano in Azure.
+
+10
+00:00:35,890 --> 00:00:41,050
+Abbiamo letto le pagine di
+Microsoft il ventisei dicembre 2026,
+
+11
+00:00:41,090 --> 00:00:44,850
+e per questo video non abbiamo
+usato nessuna capacità.
+
+12
+00:00:45,030 --> 00:00:48,050
+Microsoft può cambiare le regole.
+
+13
+00:00:48,490 --> 00:00:51,830
+Non giudicate una capacità
+dal picco più alto.
+
+14
+00:00:51,870 --> 00:00:56,050
+Fabric è fatto per superare il
+cento per cento per breve tempo.
+
+15
+00:00:56,090 --> 00:00:59,440
+Per capire perché, vi
+servono alcuni termini.
+
+16
+00:00:59,660 --> 00:01:03,480
+La potenza di calcolo si
+misura in unità di capacità.
+
+17
+00:01:03,560 --> 00:01:06,600
+Una F sedici ne ha sedici.
+
+18
+00:01:06,640 --> 00:01:11,660
+Quindi in un giorno può fornire
+trecentottantaquattro ore di unità di capacità.
+
+19
+00:01:11,700 --> 00:01:15,370
+Bursting significa che un job può
+usare più potenza di quella che avete
+
+20
+00:01:15,410 --> 00:01:17,860
+comprato, così finisce prima.
+
+21
+00:01:17,900 --> 00:01:22,630
+Smoothing significa che Fabric non
+contabilizza subito tutto quell'uso.
+
+22
+00:01:22,670 --> 00:01:26,130
+Il lavoro in background, come
+un aggiornamento dei dati,
+
+23
+00:01:26,170 --> 00:01:29,370
+viene distribuito sulle
+ventiquattro ore successive.
+
+24
+00:01:29,470 --> 00:01:34,010
+Un clic in un report viene distribuito
+su un periodo da cinque a sessantaquattro
+
+25
+00:01:34,050 --> 00:01:35,060
+minuti.
+
+26
+00:01:35,100 --> 00:01:39,240
+Quindi un job pesante delle due di notte
+occupa una parte della vostra capacità
+
+27
+00:01:39,280 --> 00:01:41,400
+ancora alle due del pomeriggio.
+
+28
+00:01:41,450 --> 00:01:44,240
+E ciò che non ci sta diventa un debito.
+
+29
+00:01:44,440 --> 00:01:49,360
+Passa all'intervallo di tempo successivo,
+e i minuti tranquilli lo ripagano.
+
+30
+00:01:49,960 --> 00:01:54,110
+Fabric misura quanta parte della
+capacità futura è già consumata.
+
+31
+00:01:54,250 --> 00:01:57,770
+Quando è troppa, Fabric
+rallenta il nuovo lavoro,
+
+32
+00:01:57,810 --> 00:01:59,310
+o lo rifiuta.
+
+33
+00:01:59,350 --> 00:02:02,530
+Si chiama throttling, e ha tre fasi.
+
+34
+00:02:02,570 --> 00:02:05,330
+Quando i prossimi dieci
+minuti sono già consumati,
+
+35
+00:02:05,370 --> 00:02:08,710
+i nuovi clic nei report
+aspettano venti secondi.
+
+36
+00:02:08,870 --> 00:02:12,030
+Quando sono consumati i
+prossimi sessanta minuti,
+
+37
+00:02:12,070 --> 00:02:16,810
+i report rifiutano nuove query, ma gli
+aggiornamenti dei dati partono ancora.
+
+38
+00:02:16,850 --> 00:02:20,370
+E quando sono consumate le
+prossime ventiquattro ore,
+
+39
+00:02:20,410 --> 00:02:22,870
+vengono rifiutati anche gli aggiornamenti.
+
+40
+00:02:23,080 --> 00:02:25,980
+Il lavoro già in corso non viene fermato.
+
+41
+00:02:26,200 --> 00:02:29,660
+E alcuni servizi si
+comportano in modo diverso.
+
+42
+00:02:29,700 --> 00:02:35,060
+Real-Time Intelligence, per esempio,
+salta la fase dei venti secondi.
+
+43
+00:02:35,110 --> 00:02:39,590
+Quindi al centodieci per cento i
+miei utenti sono subito nei guai?
+
+44
+00:02:39,630 --> 00:02:40,420
+No.
+
+45
+00:02:40,460 --> 00:02:43,320
+Se dopo lo smoothing l'uso
+è al centodieci per cento,
+
+46
+00:02:43,360 --> 00:02:46,360
+ogni minuto prendete in
+prestito il dieci per cento.
+
+47
+00:02:46,400 --> 00:02:51,600
+Vi servono circa cento minuti
+per consumare i dieci successivi.
+
+48
+00:02:51,860 --> 00:02:55,660
+Al duecento per cento,
+bastano dieci minuti.
+
+49
+00:02:55,700 --> 00:02:59,720
+Quindi la durata di un picco
+conta quanto la sua altezza.
+
+50
+00:03:00,270 --> 00:03:03,870
+Ma anche un grafico tranquillo
+può nascondere un problema.
+
+51
+00:03:04,090 --> 00:03:08,970
+Esiste una rete di sicurezza a pagamento,
+che si chiama capacity overage.
+
+52
+00:03:09,010 --> 00:03:14,150
+Con quella, Fabric fattura l'eccesso,
+invece di rallentare gli utenti.
+
+53
+00:03:14,190 --> 00:03:19,260
+Sulle capacità nuove, oggi Microsoft
+la attiva per impostazione predefinita.
+
+54
+00:03:19,720 --> 00:03:24,420
+Il limite è il venticinque per cento delle
+ore di unità di capacità giornaliere.
+
+55
+00:03:24,800 --> 00:03:28,130
+E costa il triplo della
+tariffa pay as you go.
+
+56
+00:03:28,170 --> 00:03:33,220
+Su una F sedici, ai prezzi pay as you go,
+un giorno a quel limite può costare il
+
+57
+00:03:33,260 --> 00:03:35,250
+settantacinque per cento in più.
+
+58
+00:03:35,290 --> 00:03:38,440
+L'addebito reale può
+anche superare il limite,
+
+59
+00:03:38,480 --> 00:03:41,500
+perché Fabric lo controlla
+solo a intervalli.
+
+60
+00:03:41,620 --> 00:03:46,540
+Quindi guardate questa impostazione
+prima di leggere qualsiasi grafico.
+
+61
+00:03:47,050 --> 00:03:48,900
+Ora potete misurare.
+
+62
+00:03:49,000 --> 00:03:50,960
+"La F sedici basta?"
+
+63
+00:03:51,000 --> 00:03:52,500
+non ha risposta.
+
+64
+00:03:52,820 --> 00:03:55,560
+"La F sedici è bastata dal venti al tre?"
+
+65
+00:03:55,600 --> 00:03:56,730
+ne ha una.
+
+66
+00:03:56,770 --> 00:04:00,660
+Lo strumento è l'app Microsoft
+Fabric Capacity Metrics.
+
+67
+00:04:00,740 --> 00:04:05,360
+Mostra quattordici giorni di calcolo,
+quindi due settimane sono la misura
+
+68
+00:04:05,400 --> 00:04:06,500
+giusta.
+
+69
+00:04:06,780 --> 00:04:08,880
+Includete una fine mese.
+
+70
+00:04:08,920 --> 00:04:11,880
+Il primo giorno, installate l'app.
+
+71
+00:04:11,920 --> 00:04:16,560
+Dovete essere amministratori della
+capacità, con una licenza Power BI Pro o
+
+72
+00:04:16,600 --> 00:04:20,040
+Premium Per User, oppure
+una licenza di prova.
+
+73
+00:04:20,140 --> 00:04:22,900
+Mettete l'app in un
+workspace con licenza Pro,
+
+74
+00:04:22,940 --> 00:04:25,780
+così non subisce lei stessa il throttling.
+
+75
+00:04:25,820 --> 00:04:31,060
+E annotate la dimensione, e le
+impostazioni di overage e surge protection.
+
+76
+00:04:31,260 --> 00:04:34,730
+Poi raccogliete i dati,
+e non cambiate niente.
+
+77
+00:04:34,770 --> 00:04:38,130
+Il giorno quattordici,
+annotate sei numeri.
+
+78
+00:04:38,250 --> 00:04:41,630
+Il valore più alto di ogni
+grafico di throttling.
+
+79
+00:04:41,670 --> 00:04:45,360
+Il numero di giorni con
+un ritardo o un rifiuto.
+
+80
+00:04:45,400 --> 00:04:48,650
+L'ora in cui il debito torna a zero.
+
+81
+00:04:48,690 --> 00:04:52,570
+La quota di lavoro in
+background nell'ora più intensa.
+
+82
+00:04:52,670 --> 00:04:55,370
+I dieci elementi più costosi.
+
+83
+00:04:55,470 --> 00:04:57,630
+E l'overage fatturata.
+
+84
+00:04:57,770 --> 00:05:01,180
+Attenzione, se mettete
+in pausa la capacità.
+
+85
+00:05:01,220 --> 00:05:06,680
+Al momento della pausa, Fabric contabilizza
+in una volta tutto l'uso rimasto.
+
+86
+00:05:06,720 --> 00:05:10,400
+Quindi una pausa innocua
+può sembrare un disastro.
+
+87
+00:05:10,580 --> 00:05:13,800
+Usate il filtro per gli eventi di pausa.
+
+88
+00:05:14,220 --> 00:05:16,290
+L'app non invia avvisi.
+
+89
+00:05:16,510 --> 00:05:20,110
+Ma nel Real-Time hub, con
+una capacità a pagamento,
+
+90
+00:05:20,150 --> 00:05:22,030
+potete impostarne uno.
+
+91
+00:05:22,070 --> 00:05:26,110
+Come prima impostazione suggeriamo
+l'ottanta per cento per il ritardo
+
+92
+00:05:26,150 --> 00:05:30,290
+interattivo, e il settanta per
+cento per il valore di background.
+
+93
+00:05:30,810 --> 00:05:33,130
+Adattateli dopo due settimane.
+
+94
+00:05:33,530 --> 00:05:37,490
+E mandate il messaggio a un
+team, non a una sola persona.
+
+95
+00:05:37,530 --> 00:05:39,930
+Volete uno storico più lungo?
+
+96
+00:05:39,970 --> 00:05:42,790
+Allora salvate gli eventi
+di capacità di Fabric,
+
+97
+00:05:42,830 --> 00:05:46,910
+e cominciate presto, perché il
+passato non viene ricostruito.
+
+98
+00:05:47,210 --> 00:05:50,750
+Anche quell'archiviazione
+usa un po' di capacità.
+
+99
+00:05:50,790 --> 00:05:54,690
+Nell'articolo c'è una query
+per gli eventi salvati.
+
+100
+00:05:54,730 --> 00:05:56,870
+È in sola lettura.
+
+101
+00:05:57,030 --> 00:06:00,850
+Noi non l'abbiamo eseguita,
+quindi prima provatela.
+
+102
+00:06:01,480 --> 00:06:03,380
+Leggiamo un risultato.
+
+103
+00:06:03,500 --> 00:06:07,540
+In questo esempio inventato,
+un team ha una F sedici,
+
+104
+00:06:07,580 --> 00:06:09,440
+con l'overage disattivata.
+
+105
+00:06:09,720 --> 00:06:13,040
+A mezzogiorno, i report sono lenti.
+
+106
+00:06:13,080 --> 00:06:17,580
+Il caricamento notturno usa
+duecentoquaranta ore di unità di capacità.
+
+107
+00:06:17,940 --> 00:06:22,200
+Distribuite sulla giornata, sono il
+sessantadue e mezzo per cento di ogni
+
+108
+00:06:22,240 --> 00:06:23,340
+minuto.
+
+109
+00:06:23,540 --> 00:06:28,680
+Nel momento più intenso, i report
+aggiungono il quarantasette e mezzo.
+
+110
+00:06:28,720 --> 00:06:31,620
+Insieme, fa centodieci per cento.
+
+111
+00:06:31,660 --> 00:06:35,120
+Allora gli serve la
+dimensione superiore, no?
+
+112
+00:06:35,160 --> 00:06:36,850
+Potrebbero comprarla.
+
+113
+00:06:36,990 --> 00:06:41,570
+Una F trentadue risolve il problema,
+con il doppio della capacità,
+
+114
+00:06:41,610 --> 00:06:42,840
+ogni mese.
+
+115
+00:06:42,880 --> 00:06:45,210
+Ma prima guardano il caricamento.
+
+116
+00:06:45,530 --> 00:06:50,110
+Copia ogni notte tabelle intere,
+anche se cambiano poche righe.
+
+117
+00:06:50,150 --> 00:06:54,150
+Quando copia solo le righe
+cambiate, gli basta la metà.
+
+118
+00:06:54,190 --> 00:06:57,850
+Il momento più intenso scende a
+circa il settantanove per cento,
+
+119
+00:06:57,890 --> 00:07:00,190
+con la stessa dimensione.
+
+120
+00:07:00,870 --> 00:07:04,640
+Allora, come si riconosce
+una capacità troppo piccola?
+
+121
+00:07:04,680 --> 00:07:08,180
+Gli utenti aspettano in
+diversi giorni normali.
+
+122
+00:07:08,220 --> 00:07:11,320
+La mattina dopo il debito c'è ancora.
+
+123
+00:07:11,360 --> 00:07:14,980
+E l'uso in background
+resta vicino al limite.
+
+124
+00:07:15,020 --> 00:07:20,520
+Anche in quel caso, prima ottimizzate,
+e solo dopo aumentate la dimensione.
+
+125
+00:07:20,620 --> 00:07:22,940
+Quella giusta ha brevi picchi
+sopra il cento per cento,
+
+126
+00:07:22,980 --> 00:07:26,720
+nessun rifiuto e una riserva
+per la fine del mese.
+
+127
+00:07:26,760 --> 00:07:28,270
+E troppo grande?
+
+128
+00:07:28,310 --> 00:07:32,090
+I picchi di tutti e tre i valori
+restano sotto il quaranta per cento,
+
+129
+00:07:32,130 --> 00:07:34,270
+anche a fine mese.
+
+130
+00:07:34,310 --> 00:07:39,330
+Quel quaranta è un nostro punto di
+partenza, non un limite di Microsoft.
+
+131
+00:07:40,070 --> 00:07:43,410
+Oltre a ottimizzare e a prendere
+una dimensione più grande,
+
+132
+00:07:43,450 --> 00:07:45,330
+ci sono altri rimedi.
+
+133
+00:07:45,490 --> 00:07:48,630
+Potete spostare del lavoro
+su una seconda capacità,
+
+134
+00:07:48,670 --> 00:07:51,380
+quando un gruppo disturba tutti gli altri.
+
+135
+00:07:51,420 --> 00:07:54,800
+La surge protection rifiuta
+prima i nuovi job in background,
+
+136
+00:07:54,840 --> 00:07:57,220
+per lasciare spazio alle persone.
+
+137
+00:07:57,340 --> 00:07:59,400
+Non è una garanzia.
+
+138
+00:07:59,800 --> 00:08:02,920
+Se quasi tutto il vostro
+uso è lavoro in background,
+
+139
+00:08:02,960 --> 00:08:05,700
+Microsoft dice che potrebbe non servire.
+
+140
+00:08:05,740 --> 00:08:08,880
+L'overage è adatta a picchi rari e brevi.
+
+141
+00:08:09,020 --> 00:08:13,280
+Microsoft consiglia di tenere il suo
+limite sotto un terzo delle vostre ore di
+
+142
+00:08:13,320 --> 00:08:15,360
+unità di capacità giornaliere.
+
+143
+00:08:15,760 --> 00:08:20,180
+A quel punto, pagate circa quanto
+per la dimensione successiva.
+
+144
+00:08:20,230 --> 00:08:23,770
+L'articolo confronta sette
+opzioni in una tabella.
+
+145
+00:08:24,270 --> 00:08:26,460
+Ora la direzione opposta.
+
+146
+00:08:26,540 --> 00:08:30,640
+Prima di scendere di una dimensione,
+controllate quattro cose,
+
+147
+00:08:30,680 --> 00:08:33,930
+perché la dimensione non
+riguarda solo la velocità.
+
+148
+00:08:33,970 --> 00:08:36,160
+Prima cosa, la memoria.
+
+149
+00:08:36,200 --> 00:08:40,540
+Un modello semantico può usare fino
+a venticinque gigabyte su una F
+
+150
+00:08:40,580 --> 00:08:43,480
+sessantaquattro, ma solo
+dieci su una F trentadue,
+
+151
+00:08:43,520 --> 00:08:46,160
+e cinque su una F sedici.
+
+152
+00:08:46,200 --> 00:08:51,070
+E un aggiornamento può richiedere più
+del doppio della memoria del modello.
+
+153
+00:08:51,110 --> 00:08:53,300
+Seconda, le licenze.
+
+154
+00:08:53,340 --> 00:08:58,160
+Da F sessantaquattro in su, chi ha il
+ruolo Viewer può leggere i contenuti Power
+
+155
+00:08:58,200 --> 00:09:00,820
+BI con una licenza gratuita.
+
+156
+00:09:01,140 --> 00:09:04,540
+Sotto, a ognuno ne serve una a pagamento.
+
+157
+00:09:04,580 --> 00:09:07,620
+E può costare più di quanto risparmiate.
+
+158
+00:09:07,860 --> 00:09:09,720
+Terza, l'overage.
+
+159
+00:09:09,770 --> 00:09:15,250
+Se è attiva, una dimensione troppo piccola
+può aggiungere un addebito pesante.
+
+160
+00:09:15,610 --> 00:09:20,210
+Quindi abbassate il limite, o
+disattivatela, prima della prova.
+
+161
+00:09:20,250 --> 00:09:21,630
+Ma ricordate:
+
+162
+00:09:21,670 --> 00:09:24,890
+senza overage, Fabric rallenta gli utenti.
+
+163
+00:09:24,930 --> 00:09:27,500
+Quarta, la domanda nascosta.
+
+164
+00:09:27,840 --> 00:09:31,140
+Se durante la prova alcuni
+utenti sono stati rifiutati,
+
+165
+00:09:31,180 --> 00:09:33,870
+il loro lavoro manca nei vostri numeri.
+
+166
+00:09:33,910 --> 00:09:37,020
+Scendere di una dimensione
+raddoppia, all'incirca,
+
+167
+00:09:37,060 --> 00:09:38,500
+ogni percentuale.
+
+168
+00:09:39,000 --> 00:09:42,340
+E cambiate dimensione in
+un momento tranquillo.
+
+169
+00:09:42,780 --> 00:09:47,400
+Se passate il confine tra F
+duecentocinquantasei e F cinquecentododici,
+
+170
+00:09:47,580 --> 00:09:52,420
+in una direzione o nell'altra, i job
+in corso possono essere annullati.
+
+171
+00:09:53,080 --> 00:09:56,870
+Ma non posso semplicemente
+metterla in pausa ogni sera?
+
+172
+00:09:56,910 --> 00:09:59,620
+Potete, ma ci sono delle sorprese.
+
+173
+00:09:59,920 --> 00:10:03,540
+Durante la pausa i contenuti
+possono non essere disponibili,
+
+174
+00:10:03,580 --> 00:10:06,140
+e l'archiviazione si paga comunque.
+
+175
+00:10:06,180 --> 00:10:10,860
+E l'uso ancora distribuito sulle ore
+successive si paga tutto in una volta,
+
+176
+00:10:10,900 --> 00:10:12,940
+quando mettete in pausa.
+
+177
+00:10:12,980 --> 00:10:16,620
+Quindi non lanciate il job
+più grande subito prima.
+
+178
+00:10:16,660 --> 00:10:19,270
+Nemmeno una prenotazione aspetta.
+
+179
+00:10:19,550 --> 00:10:22,690
+Le ore prenotate che non usate sono perse.
+
+180
+00:10:22,730 --> 00:10:26,630
+Quindi misurate, correggete,
+scegliete la dimensione,
+
+181
+00:10:26,670 --> 00:10:28,570
+e solo dopo prenotatela.
+
+182
+00:10:29,330 --> 00:10:33,770
+L'IA può spiegare un grafico, o
+raggruppare gli elementi più costosi.
+
+183
+00:10:34,250 --> 00:10:37,570
+Datele un'esportazione
+senza i nomi degli utenti.
+
+184
+00:10:37,610 --> 00:10:41,710
+Ma non può vedere il lavoro a
+cui le persone hanno rinunciato.
+
+185
+00:10:41,810 --> 00:10:46,350
+E non dovrebbe ridimensionare o
+mettere in pausa niente da sola.
+
+186
+00:10:46,700 --> 00:10:48,860
+Che cosa potete fare domani?
+
+187
+00:10:48,960 --> 00:10:53,140
+Cercate due impostazioni,
+overage e surge protection.
+
+188
+00:10:53,600 --> 00:10:56,800
+Installate l'app, e impostate un avviso.
+
+189
+00:10:56,840 --> 00:10:59,740
+Poi scegliete due settimane
+con una fine mese,
+
+190
+00:10:59,780 --> 00:11:02,930
+e non cambiate niente
+finché non sono finite.
+
+191
+00:11:02,970 --> 00:11:05,540
+E quando qualcuno dice
+che un report è lento,
+
+192
+00:11:05,580 --> 00:11:07,420
+prima fate una domanda.
+
+193
+00:11:07,460 --> 00:11:10,940
+In quel minuto c'è stato
+un evento di throttling?
+
+194
+00:11:11,160 --> 00:11:13,920
+Nella nostra prima storia, no.
+
+195
+00:11:13,960 --> 00:11:18,340
+La pagina aveva troppi oggetti
+visivi e una misura pesante.
+
+196
+00:11:18,560 --> 00:11:21,540
+Così il team è tornato
+alla dimensione di prima,
+
+197
+00:11:21,580 --> 00:11:23,720
+e ha guardato la pagina.
+
+198
+00:11:24,210 --> 00:11:27,670
+Nell'articolo sul sito SCAITECHS
+trovate i tre casi tipici,
+
+199
+00:11:27,710 --> 00:11:32,290
+il piano di quattordici giorni, la query,
+la tabella dei rimedi e una checklist
+
+200
+00:11:32,330 --> 00:11:35,090
+per il giorno in cui cambiate dimensione.
+
+201
+00:11:35,150 --> 00:11:37,310
+Grazie per averci seguito.
+
+202
+00:11:37,350 --> 00:11:40,570
+I team e i loro numeri erano inventati.
+
+203
+00:11:40,750 --> 00:11:43,750
+Queste sono informazioni generali.
+
+204
+00:11:43,910 --> 00:11:46,930
+Provate ogni modifica prima
+fuori dalla produzione,
+
+205
+00:11:46,970 --> 00:11:51,630
+e controllate le pagine attuali
+di Microsoft prima di decidere.
