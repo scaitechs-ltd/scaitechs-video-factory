@@ -47,6 +47,9 @@ def numbers(o,k=''):
         if isinstance(v,(dict,list)): numbers(v,n)
         elif isinstance(v,str) and not re.search('[A-Za-z]{2}',v): o[a]=num(v,n=='cells')
 numbers(out['scenes'])
+for s_ in out['scenes']:   # "wrong side NOT right side" reads the wrong way round: "but"
+    st_=lambda d:[x.get('state') for x in (d or {}).get('items',[]) if isinstance(x,dict)] if isinstance(d,dict) else []
+    if s_.get('vs') in('non','no','pas','not') and set(st_(s_.get('left')))=={'bad'} and set(st_(s_.get('right')))=={'ok'}: s_['vs']={'it':'ma','es':'pero','fr':'mais'}[lang]
 B_=rd(_f('boards')).get('code',{})                      # ordinary words inside the dark panels: {"scene:line":[English,translation]}
 for a_,(e_,v_) in B_.items():
     q_=[int(x) for x in a_.split(':')]; c_=out['scenes'][q_[0]-1].get('code') or []
