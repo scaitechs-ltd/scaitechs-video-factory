@@ -9,7 +9,8 @@ Rule of Flavio Negri, 25 Dec 2026, 18:52: a film goes live only when all its tes
 publish/lang_films.txt: "<lang> <key> <run> <English name>"   e.g.  it nw_12 51825475094 LIB_Ep12_v5.0
 usage: publish_lang_films.py pending RESDIR | upload RESDIR FILMDIR
 Records: uploads/lang_films_uploaded.json and status/lang_films.json (read by the website build). Nothing goes to YouTube."""
-import hashlib, json, os, re, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import saysig
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import publish_web as pw
 P = lambda *a: os.path.join(pw.ROOT, *a)
@@ -31,8 +32,8 @@ def why_not(R, l, k, run, name):
     if v.get("sig") != f.get("voice_sig") or heard < .86 or v.get("missing"): w.append(f"listening {heard:.2f}")
     if str(g.get("run")) != run or not g.get("passed") or int(g.get("proof_ok", 0)) < 5 or any(i["severity"] in ("high", "medium") for i in g.get("issues", [])): w.append("Gemini")
     if str(p.get("run")) != run or p.get("verdict") != "GREEN": w.append("picture check")
-    u = load(f"{R}/texts_{l}/{k}.json").get("units", [])
-    if hashlib.sha1("|".join(x["t"][l] for x in u).encode()).hexdigest()[:12] != v.get("sig"): w.append("the text was corrected after the recording")
+    u = load(f"{R}/texts_{l}/{k}.json")
+    if not u or saysig.sig(u, l) != v.get("sig"): w.append("the text or the pronunciation was corrected after the recording")
     t = load(f"{R}/film_reviews_strong/{l}/{k}.json")      # 25 Dec 2026, Flavio: the light Gemini model alone is not enough
     if not t.get("passed") or t.get("voice_sig") != f.get("voice_sig") or "lite" in t.get("model", "lite"): w.append("second review by a full Gemini model")
     e = load(P("uploads", "web_uploaded.json")).get("uploaded", {}).get(name, {})
