@@ -1,0 +1,30 @@
+# Trial of the free speech test (Flavio, 26 Dec 2026): two recognisers hear the same films, clean and with eight seconds of wrong speech planted. Nothing is published.
+name: Languages, speech test trial (nothing published)
+on:
+  push:
+    branches: [i18n-v1]
+    paths: [i18n/speech_trial.json]
+permissions: { contents: write, actions: read }
+concurrency: { group: i18n-speech-trial, cancel-in-progress: false }
+jobs:
+  hear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { m: [large-v3-turbo, large-v3], f: ["nw_63 nw_07", "nw_44 nw_89"] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "i18n\n.github/actions" }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, sparse-checkout: "films/it\nspeech_tests" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: ./.github/actions/fast-ffmpeg
+      - env: { GH_TOKEN: "${{ github.token }}", F: "${{ matrix.f }}" }
+        run: |
+          pip install -q faster-whisper numpy
+          python3 -u i18n/film/speech_hear.py res it ${{ matrix.m }} /tmp/h $(for k in $F; do echo $k:planted $k; done)
+      - if: always()
+        run: |
+          cd res; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          mkdir -p speech_tests/trial; cp /tmp/h/*.json speech_tests/trial/; git add speech_tests; git commit -qm "speech test trial"
+          for i in $(seq 1 15); do git push -q origin HEAD:i18n-results && exit 0; git pull -q --rebase origin i18n-results; sleep $((RANDOM%6+1)); done; exit 1
