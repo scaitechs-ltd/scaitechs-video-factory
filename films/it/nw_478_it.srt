@@ -1,0 +1,842 @@
+1
+00:00:01,100 --> 00:00:03,940
+L'edificio uno ha un intervento aperto.
+
+2
+00:00:04,120 --> 00:00:06,160
+Così dice l'elenco.
+
+3
+00:00:06,200 --> 00:00:10,760
+Ma il piano uno ne ha un altro, e il
+locale tecnico di quel piano ne ha altri
+
+4
+00:00:10,800 --> 00:00:11,880
+due.
+
+5
+00:00:11,920 --> 00:00:15,330
+Allora quanti interventi
+aperti ha davvero l'edificio?
+
+6
+00:00:15,370 --> 00:00:16,470
+Quattro.
+
+7
+00:00:16,520 --> 00:00:19,680
+E un semplice elenco non ve lo dirà mai.
+
+8
+00:00:19,720 --> 00:00:23,070
+Sono Ada, una presentatrice
+creata con l'IA.
+
+9
+00:00:23,110 --> 00:00:26,730
+Imparerete come una sola query può
+percorrere un albero di ubicazioni di
+
+10
+00:00:26,770 --> 00:00:30,930
+qualsiasi profondità, e sommare
+gli interventi a ogni livello.
+
+11
+00:00:31,390 --> 00:00:35,230
+Imparerete anche a trovare i rami smarriti
+e gli anelli che rendono sbagliato un
+
+12
+00:00:35,270 --> 00:00:36,250
+totale.
+
+13
+00:00:36,290 --> 00:00:39,590
+Il sito e i suoi
+interventi sono inventati.
+
+14
+00:00:40,330 --> 00:00:45,130
+Molti sistemi di manutenzione salvano
+le ubicazioni in un modo molto semplice.
+
+15
+00:00:45,210 --> 00:00:48,830
+Ogni riga conosce suo
+padre, e nient'altro.
+
+16
+00:00:49,140 --> 00:00:52,480
+Il locale tecnico conosce il piano uno.
+
+17
+00:00:52,520 --> 00:00:55,450
+Il piano uno conosce l'edificio uno.
+
+18
+00:00:55,490 --> 00:00:58,260
+L'edificio uno conosce il sito.
+
+19
+00:00:58,300 --> 00:01:01,280
+Funziona con due livelli, o con venti.
+
+20
+00:01:01,320 --> 00:01:04,670
+Il difficile arriva
+quando volete leggerlo.
+
+21
+00:01:04,710 --> 00:01:07,630
+Una join verso il padre
+sale di un livello.
+
+22
+00:01:07,670 --> 00:01:11,550
+Quindi si scrivono quattro
+join per quattro livelli.
+
+23
+00:01:11,730 --> 00:01:16,690
+Poi qualcuno aggiunge un quinto
+livello, e il report perde delle stanze.
+
+24
+00:01:16,830 --> 00:01:20,190
+Nessun errore, e nessuno se ne accorge.
+
+25
+00:01:20,770 --> 00:01:23,340
+Il modo migliore è una query ricorsiva.
+
+26
+00:01:23,480 --> 00:01:26,600
+È una query che usa il proprio risultato.
+
+27
+00:01:27,020 --> 00:01:30,150
+Sembra difficile, ma ha solo due parti.
+
+28
+00:01:30,190 --> 00:01:32,440
+La prima parte è l'inizio.
+
+29
+00:01:32,490 --> 00:01:35,550
+Trovate le ubicazioni senza un padre.
+
+30
+00:01:35,590 --> 00:01:37,630
+Qui è il sito.
+
+31
+00:01:37,670 --> 00:01:40,070
+La seconda parte è il passo.
+
+32
+00:01:40,110 --> 00:01:43,990
+Trovate i figli delle righe
+che avete trovato per ultime.
+
+33
+00:01:44,030 --> 00:01:46,350
+Prima i due edifici.
+
+34
+00:01:46,390 --> 00:01:48,530
+Poi i loro piani.
+
+35
+00:01:48,570 --> 00:01:50,590
+Poi le stanze.
+
+36
+00:01:50,630 --> 00:01:55,550
+Lo stesso passo si ripete ancora e ancora,
+e finisce quando non trova niente di
+
+37
+00:01:55,590 --> 00:01:56,470
+nuovo.
+
+38
+00:01:56,510 --> 00:01:59,990
+Mentre cammina, la query
+può scrivere il percorso.
+
+39
+00:02:00,050 --> 00:02:04,770
+Sito, edificio uno, piano
+uno, locale tecnico.
+
+40
+00:02:05,010 --> 00:02:09,670
+Ordinate l'elenco secondo quel percorso,
+e somiglia alle cartelle del vostro
+
+41
+00:02:09,710 --> 00:02:10,790
+computer.
+
+42
+00:02:10,830 --> 00:02:12,860
+Ora contate le righe.
+
+43
+00:02:12,900 --> 00:02:15,690
+La nostra tabella ha otto ubicazioni.
+
+44
+00:02:16,180 --> 00:02:18,480
+Il risultato ne ha sette.
+
+45
+00:02:18,520 --> 00:02:19,920
+Ne manca una.
+
+46
+00:02:19,960 --> 00:02:21,980
+È il magazzino.
+
+47
+00:02:22,020 --> 00:02:26,520
+Lo cercheremo tra qualche minuto,
+quindi tenete a mente quel numero,
+
+48
+00:02:26,560 --> 00:02:27,880
+per favore.
+
+49
+00:02:28,330 --> 00:02:30,540
+Torniamo alla vera domanda.
+
+50
+00:02:30,600 --> 00:02:35,540
+Quanti interventi aperti ha ogni
+ubicazione, con tutto quello che c'è sotto?
+
+51
+00:02:35,580 --> 00:02:38,550
+C'è una piccola modifica
+che lo rende possibile.
+
+52
+00:02:38,590 --> 00:02:41,350
+Non partiamo solo dalla cima.
+
+53
+00:02:41,390 --> 00:02:46,320
+Partiamo da ogni ubicazione, e ricordiamo
+dove è cominciato ogni cammino.
+
+54
+00:02:46,360 --> 00:02:50,660
+L'edificio uno scende verso i suoi
+piani e verso il locale tecnico.
+
+55
+00:02:50,700 --> 00:02:54,300
+Il piano uno scende
+verso il locale tecnico.
+
+56
+00:02:54,600 --> 00:02:59,280
+Il locale tecnico non ha dove
+andare, quindi trova solo se stesso.
+
+57
+00:02:59,420 --> 00:03:02,620
+Ogni ubicazione ha la
+sua piccola passeggiata.
+
+58
+00:03:02,790 --> 00:03:06,200
+Poi contiamo gli interventi
+aperti lungo ogni cammino.
+
+59
+00:03:06,240 --> 00:03:09,520
+L'articolo mostra due
+numeri per ogni ubicazione:
+
+60
+00:03:09,560 --> 00:03:13,910
+i suoi interventi, e gli interventi
+con tutto quello che c'è sotto.
+
+61
+00:03:13,950 --> 00:03:17,820
+Per l'edificio uno, è un
+intervento suo, uno al piano uno,
+
+62
+00:03:17,860 --> 00:03:21,740
+due nel locale tecnico,
+e nessuno al piano due.
+
+63
+00:03:21,780 --> 00:03:25,200
+Uno, più uno, più due, più zero.
+
+64
+00:03:25,240 --> 00:03:26,340
+Quattro.
+
+65
+00:03:26,710 --> 00:03:29,400
+Per l'intero sito, sono sei.
+
+66
+00:03:29,770 --> 00:03:34,720
+Quindi posso sommare tutti quei totali,
+e avere il numero di tutta l'azienda?
+
+67
+00:03:34,760 --> 00:03:37,630
+No, ed è un errore molto comune.
+
+68
+00:03:37,730 --> 00:03:42,130
+Ogni intervento viene contato una
+volta per ogni livello che ha sopra.
+
+69
+00:03:42,170 --> 00:03:46,210
+Un intervento nel locale tecnico
+conta per il locale tecnico,
+
+70
+00:03:46,250 --> 00:03:49,870
+per il piano uno, per
+l'edificio uno e per il sito.
+
+71
+00:03:49,910 --> 00:03:53,670
+Quindi la somma di quella colonna
+non ha nessun significato.
+
+72
+00:03:53,890 --> 00:03:57,940
+Per controllare il risultato,
+sommate solo le righe in cima.
+
+73
+00:03:57,980 --> 00:04:00,940
+Il sito ha sei interventi aperti.
+
+74
+00:04:00,980 --> 00:04:04,040
+Il magazzino smarrito ne ha uno.
+
+75
+00:04:04,080 --> 00:04:08,530
+Fa sette, e sette è il numero di
+interventi aperti nella tabella.
+
+76
+00:04:08,570 --> 00:04:12,140
+È un buon controllo, proprio
+perché è così semplice.
+
+77
+00:04:12,180 --> 00:04:16,700
+Gli interventi aperti si possono
+contare senza nessun albero.
+
+78
+00:04:16,780 --> 00:04:19,980
+Se le righe in cima non tornano
+con un conteggio semplice,
+
+79
+00:04:20,020 --> 00:04:22,780
+nell'albero c'è qualcosa di rotto.
+
+80
+00:04:23,170 --> 00:04:26,540
+Allora perché il magazzino
+mancava dal primo cammino?
+
+81
+00:04:26,580 --> 00:04:29,760
+La sua riga dice che suo
+padre è l'edificio nove.
+
+82
+00:04:29,800 --> 00:04:32,430
+L'edificio nove non esiste.
+
+83
+00:04:32,590 --> 00:04:36,330
+Quindi nessun cammino dalla cima
+può mai raggiungere il magazzino,
+
+84
+00:04:36,370 --> 00:04:39,390
+e con lui sparisce il
+suo intervento aperto.
+
+85
+00:04:39,430 --> 00:04:41,670
+Non è un problema di SQL.
+
+86
+00:04:41,710 --> 00:04:45,750
+È un errore nei dati, e la query
+l'ha solo portato alla luce.
+
+87
+00:04:45,790 --> 00:04:49,190
+Righe così si trovano
+con una sola breve query.
+
+88
+00:04:49,370 --> 00:04:52,870
+Elenca ogni ubicazione
+il cui padre non esiste.
+
+89
+00:04:52,990 --> 00:04:56,210
+Nella nostra tabella è
+una riga, il magazzino,
+
+90
+00:04:56,250 --> 00:04:59,810
+e accanto c'è il codice
+dell'edificio che non esiste.
+
+91
+00:04:59,850 --> 00:05:04,550
+Ora una persona può decidere a che
+cosa appartiene davvero il magazzino.
+
+92
+00:05:04,590 --> 00:05:08,020
+C'è anche una regola che ferma
+questo errore sulla porta.
+
+93
+00:05:08,060 --> 00:05:11,950
+Si chiama chiave esterna,
+dal padre all'ubicazione.
+
+94
+00:05:12,240 --> 00:05:15,480
+Prima, però, eseguite la query.
+
+95
+00:05:15,520 --> 00:05:19,700
+Di norma il database rifiuta la nuova
+regola finché ci sono ancora righe
+
+96
+00:05:19,740 --> 00:05:20,840
+sbagliate.
+
+97
+00:05:21,480 --> 00:05:25,220
+E ora un errore peggiore, che
+una chiave esterna non ferma.
+
+98
+00:05:25,260 --> 00:05:27,700
+Qualcuno sposta l'edificio uno.
+
+99
+00:05:27,740 --> 00:05:32,440
+Nell'elenco dei padri sceglie,
+per sbaglio, il locale tecnico.
+
+100
+00:05:32,480 --> 00:05:36,230
+Ma il locale tecnico sta
+dentro l'edificio uno.
+
+101
+00:05:36,270 --> 00:05:39,290
+Così ora l'edificio uno sta
+sopra il locale tecnico,
+
+102
+00:05:39,330 --> 00:05:40,870
+e anche sotto.
+
+103
+00:05:40,910 --> 00:05:45,130
+È come una scala che vi riporta
+al piano da cui siete partiti.
+
+104
+00:05:45,170 --> 00:05:49,390
+Ogni padre esiste, quindi ogni
+controllo semplice è contento.
+
+105
+00:05:49,670 --> 00:05:51,980
+Ma nell'albero c'è un anello.
+
+106
+00:05:52,020 --> 00:05:56,190
+Abbiamo rieseguito tutte e due le
+query, e hanno fallito in due modi molto
+
+107
+00:05:56,230 --> 00:05:57,330
+diversi.
+
+108
+00:05:57,930 --> 00:06:00,290
+La prima query scende dalla cima.
+
+109
+00:06:00,330 --> 00:06:02,910
+Ha restituito tre ubicazioni.
+
+110
+00:06:03,330 --> 00:06:05,170
+Prima erano sette.
+
+111
+00:06:05,210 --> 00:06:09,290
+L'anello non è più collegato
+al sito, quindi l'edificio uno,
+
+112
+00:06:09,330 --> 00:06:13,430
+i due piani e il locale tecnico
+sono semplicemente spariti.
+
+113
+00:06:13,650 --> 00:06:15,880
+Nessun messaggio di errore.
+
+114
+00:06:15,920 --> 00:06:20,140
+La seconda query parte da ogni
+ubicazione, quindi parte anche da dentro
+
+115
+00:06:20,180 --> 00:06:20,950
+l'anello.
+
+116
+00:06:20,990 --> 00:06:25,590
+Ha girato e rigirato, e il
+risultato continuava a crescere.
+
+117
+00:06:25,630 --> 00:06:29,690
+Il nostro limite di tempo
+l'ha fermata dopo tre secondi.
+
+118
+00:06:29,740 --> 00:06:31,660
+Quale delle due è peggio?
+
+119
+00:06:31,700 --> 00:06:34,360
+Quella silenziosa, secondo me.
+
+120
+00:06:34,400 --> 00:06:38,440
+Quando una query non finisce
+mai, qualcuno vi chiama.
+
+121
+00:06:38,480 --> 00:06:42,920
+Quando un edificio sparisce da un
+report, il report sembra soltanto un po'
+
+122
+00:06:42,960 --> 00:06:44,620
+migliore di ieri.
+
+123
+00:06:44,940 --> 00:06:47,720
+La cura è portarsi dietro il percorso.
+
+124
+00:06:47,840 --> 00:06:50,260
+Prima di ogni passo, chiedete:
+
+125
+00:06:50,300 --> 00:06:52,260
+sono già stata qui?
+
+126
+00:06:52,300 --> 00:06:55,620
+Se la prossima ubicazione
+è nel percorso, fermatevi,
+
+127
+00:06:55,660 --> 00:06:57,120
+e segnalatelo.
+
+128
+00:06:57,310 --> 00:07:01,130
+Nell'articolo c'è una query che sale
+da ogni ubicazione verso i suoi padri,
+
+129
+00:07:01,170 --> 00:07:04,550
+e segnala ogni cammino
+che incontra se stesso.
+
+130
+00:07:04,590 --> 00:07:07,060
+Ha trovato quattro cammini.
+
+131
+00:07:07,100 --> 00:07:09,570
+Tre partono da dentro l'anello.
+
+132
+00:07:09,610 --> 00:07:12,670
+Tornano al punto in cui erano cominciati.
+
+133
+00:07:12,810 --> 00:07:15,510
+Il quarto parte dal piano due.
+
+134
+00:07:15,550 --> 00:07:19,730
+Il piano due non è nell'anello,
+ci è soltanto appeso.
+
+135
+00:07:19,790 --> 00:07:22,930
+Quindi leggete prima tutto il percorso.
+
+136
+00:07:23,450 --> 00:07:27,670
+Altrimenti rischiate di riparare una
+riga che non è mai stata sbagliata.
+
+137
+00:07:27,730 --> 00:07:30,030
+Qui conta un piccolo dettaglio.
+
+138
+00:07:30,330 --> 00:07:34,250
+Mettete un separatore intorno
+a ogni nome nel percorso.
+
+139
+00:07:34,590 --> 00:07:39,270
+Senza, il piano uno verrebbe
+trovato anche dentro il piano dieci.
+
+140
+00:07:39,310 --> 00:07:42,890
+E se i vostri codici possono
+contenere quel separatore,
+
+141
+00:07:42,930 --> 00:07:45,430
+sceglietene un altro, e provatelo.
+
+142
+00:07:46,050 --> 00:07:48,710
+L'idea è la stessa in
+quasi tutti i database,
+
+143
+00:07:48,750 --> 00:07:51,250
+ma le parole sono un po' diverse.
+
+144
+00:07:51,290 --> 00:07:54,000
+PostgreSQL può fare il controllo
+degli anelli al posto vostro,
+
+145
+00:07:55,040 --> 00:07:57,120
+con una clausola speciale.
+
+146
+00:07:57,180 --> 00:08:01,720
+Nella nostra prova ha funzionato,
+sulla versione sedici.
+
+147
+00:08:01,760 --> 00:08:04,630
+Anche ORACLE ha una clausola così.
+
+148
+00:08:04,670 --> 00:08:07,740
+SQL SERVER si ferma con un
+errore dopo cento passi,
+
+149
+00:08:07,780 --> 00:08:10,360
+a meno che non cambiate quel limite.
+
+150
+00:08:10,460 --> 00:08:14,160
+E in DB2 la forma della
+query può essere diversa.
+
+151
+00:08:14,340 --> 00:08:18,420
+Quindi controllate la documentazione
+della vostra versione.
+
+152
+00:08:18,460 --> 00:08:22,860
+Abbiamo eseguito le query su
+PostgreSQL, SQLite e DuckDB,
+
+153
+00:08:22,900 --> 00:08:24,680
+con risultati uguali.
+
+154
+00:08:24,720 --> 00:08:28,940
+Il cammino infinito l'abbiamo
+eseguito solo su PostgreSQL.
+
+155
+00:08:29,720 --> 00:08:33,960
+E quello che ho detto su ORACLE,
+SQL SERVER e DB2 viene dalla loro
+
+156
+00:08:34,000 --> 00:08:35,100
+documentazione.
+
+157
+00:08:35,660 --> 00:08:37,980
+Lì non le abbiamo eseguite.
+
+158
+00:08:38,120 --> 00:08:41,700
+Prima di provare una query
+ricorsiva su dati che non conoscete,
+
+159
+00:08:41,740 --> 00:08:43,790
+impostate un limite di tempo.
+
+160
+00:08:43,830 --> 00:08:46,900
+Dieci secondi è un buon esempio.
+
+161
+00:08:47,040 --> 00:08:51,920
+È una piccola riga, e può risparmiarvi
+una telefonata molto imbarazzante.
+
+162
+00:08:52,810 --> 00:08:55,190
+Poi fate dei due controlli un'abitudine:
+
+163
+00:08:55,230 --> 00:08:58,090
+i padri mancanti, e gli anelli.
+
+164
+00:08:58,530 --> 00:09:00,550
+Eseguiteli ogni notte.
+
+165
+00:09:00,650 --> 00:09:03,720
+Basta una modifica per creare un anello.
+
+166
+00:09:03,760 --> 00:09:07,680
+Se il vostro sistema lo permette,
+bloccate ogni spostamento che mette
+
+167
+00:09:07,720 --> 00:09:10,070
+un'ubicazione sotto i propri figli.
+
+168
+00:09:10,110 --> 00:09:14,520
+E se l'albero serve a molti report,
+percorretelo una volta sola.
+
+169
+00:09:14,640 --> 00:09:18,420
+Salvate il risultato in una tabella
+dopo che i controlli sono passati,
+
+170
+00:09:18,460 --> 00:09:21,040
+e fate leggere quella ai report.
+
+171
+00:09:21,500 --> 00:09:24,460
+Domani, cominciate dal controllo facile.
+
+172
+00:09:24,500 --> 00:09:30,060
+Su una copia dei vostri dati, elencate
+ogni ubicazione il cui padre non esiste.
+
+173
+00:09:30,100 --> 00:09:33,720
+È una query breve, e non
+cammina da nessuna parte,
+
+174
+00:09:33,760 --> 00:09:35,910
+quindi non può girare all'infinito.
+
+175
+00:09:35,990 --> 00:09:39,460
+Poi guardate gli interventi
+aperti su quelle ubicazioni.
+
+176
+00:09:39,920 --> 00:09:43,760
+Ognuno è un intervento che a un
+report dalla cima sfuggirebbe.
+
+177
+00:09:43,920 --> 00:09:47,230
+Se l'elenco è vuoto, è una buona notizia.
+
+178
+00:09:47,310 --> 00:09:51,130
+Poi cercate gli anelli,
+con un limite di tempo.
+
+179
+00:09:51,590 --> 00:09:54,290
+Un albero vale quanto i suoi padri.
+
+180
+00:09:54,530 --> 00:09:58,520
+Controllate prima loro, e poi
+lasciate camminare la query.
+
+181
+00:09:58,560 --> 00:10:02,820
+Le query, il piccolo sito di prova e la
+lista di controllo sono nell'articolo
+
+182
+00:10:02,860 --> 00:10:04,900
+sul sito web di SCAITECHS.
+
+183
+00:10:04,950 --> 00:10:07,150
+Grazie per averci seguito.
+
+184
+00:10:07,190 --> 00:10:10,810
+Le ubicazioni e gli
+interventi erano inventati.
+
+185
+00:10:11,150 --> 00:10:14,990
+Provate le query sulla vostra
+versione, con un limite di tempo,
+
+186
+00:10:15,030 --> 00:10:17,990
+prima di costruirci sopra un report.
