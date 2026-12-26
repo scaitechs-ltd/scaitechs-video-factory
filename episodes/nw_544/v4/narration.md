@@ -112,7 +112,7 @@ Task three shows daily life. A person who didn't build it adds a column. Then so
 
 Plan ten working days. And set a spending limit before the first one. An alert only tells you. Ask whether something really stops.
 
-Test at the size that you plan to buy, too. Microsoft lists the Fabric trial with sixty-four capacity units. A report that's fast there can be slow on a smaller size.
+Test at the size that you plan to buy, too. Microsoft sets up a Fabric trial with either four or sixty-four capacity units. A report that's fast on sixty-four can be slow on a smaller size.
 
 ## Part 6 (186 words, about 1.2 min)
 
