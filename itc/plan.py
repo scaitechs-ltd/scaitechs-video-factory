@@ -13,7 +13,7 @@ for n in O:
     if not d.get('reviewed') or 'en_sig' not in d: w='not read yet'
     elif any(lib.check(u['en'],u['t'].get('it','')) for u in d['units']) or any(lib.bad_label(e,t,d['kinds'][e]) for e,t in d['labels'].items()): w='open faults'
     o=f'{R}itc/{n}.json'
-    if not w and os.path.exists(o) and not Q.get('again'):
+    if not w and os.path.exists(o) and not Q.get('again') and n not in Q.get('fresh',[]):
         i=rd(o)
         if i.get('text_sig')==hashlib.sha1(json.dumps([d['units'],d['labels']]).encode()).hexdigest()[:12] and 'PASS' in i.get('check',''): w='done'
     if w: no[w]=no.get(w,0)+1; continue

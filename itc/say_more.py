@@ -8,3 +8,9 @@ _M={'JavaScript':('ˈdʒɑːvəskrɪpt','JavaScript','Giàva script'),'Java':('�
 for _k,(_i,_w,_s) in _M.items():
     if _k not in T: T[_k]=(_i,_w); RE['it'][_k]=_s
 W=sorted((k for k in T if k in RE['it']),key=len,reverse=True); R=re.compile(r'(?<!\w)('+'|'.join(map(re.escape,W))+r')(s?)(?!\w)')
+# 26 Dec 2026, from the Gemini reviews: words that the Italian voice read letter by letter or wrongly. MRI as Flavio Negri asked on 22 Dec: one word, "emerai"
+for _k,_v in {'queue':('kjuː','queue','chiù'),'dead-letter queue':('dɛd ˈlɛtə kjuː','dead letter queue','ded lèter chiù'),'join':('dʒɔɪn','join','giòin'),'Done':('dʌn','done','dan'),"Awaab's Law":('əˈwɑːbz lɔː',"Awaab's Law",'Auàbs lo'),'Awaab’s Law':('əˈwɑːbz lɔː',"Awaab's Law",'Auàbs lo'),
+'MRI Software':('ɛm ɑː aɪ ˈsɒftweə','M R I Software','emerài Sòftuer'),'template':('ˈtɛmpleɪt','template','tèmpleit'),'release':('rɪˈliːs','release','rilìis'),'cluster':('ˈklʌstə','cluster','clàster'),'backup':('ˈbækʌp','backup','bècap'),'sprint':('sprɪnt','sprint','sprint'),'gate':('ɡeɪt','gate','gheit')}.items():
+    T[_k]=(_v[0],_v[1]); RE['it'][_k]=_v[2]
+RE['it']['MRI']='emerài'; RE['it']['MRI Evolution']='emerài Evolùscion'
+W=sorted((k for k in T if k in RE['it']),key=len,reverse=True); R=re.compile(r'(?<!\w)('+'|'.join(map(re.escape,W))+r')(s?)(?!\w)')

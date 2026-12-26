@@ -21,7 +21,7 @@ def texts(n): return rd(f'res/shorts_it/{n}.json')
 def sig(d): return hashlib.sha1('|'.join(u['t']['it'] for u in d['units']).encode()).hexdigest()[:12]
 def voice(n):
     d=texts(n); V=f'/tmp/v/{n}'; os.makedirs(V,exist_ok=True); r=f'res/voice/it_shorts/{n}_it'
-    if os.path.exists(r+'.json'):
+    if os.path.exists(r+'.json') and n not in rd('itc/make.json').get('fresh',[]):   # "fresh": recorded again although the text is the same
         o=rd(r+'.json')
         if o['sig']==sig(d) and o.get('artifact_run'):
             sh(['gh','run','download',str(o['artifact_run']),'-R',REPO,'-n',o.get('artifact') or 'short-it-'+n.rsplit('_',1)[0],'-D',f'/tmp/old/{n}'])
