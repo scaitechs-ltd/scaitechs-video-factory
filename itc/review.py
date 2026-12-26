@@ -3,7 +3,7 @@ python3 itc/review.py RESDIR   Results: itc_rev/NAME.json on i18n-results and /t
 import os,sys,json,re,time,glob,subprocess,base64,shutil,threading
 import gem
 R=sys.argv[1]; T0=time.time(); rd=lambda f:json.load(open(f,encoding='utf8')); REPO=os.environ['GITHUB_REPOSITORY']; LK=threading.RLock(); O=rd('itc/order.json'); LIMIT=int(os.environ.get('MINUTES','300'))*60
-MODELS=['gemini-3.8-flash','gemini-3.7-flash','gemini-4-helium','gemini-4-argon','gemini-4-carbon','gemini-4-hydrogen','gemini-4-neon','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview']
+MODELS=['gemini-3.8-flash','gemini-3.7-flash','gemini-4-helium','gemini-4-carbon','gemini-4-hydrogen','gemini-4-neon','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview']
 os.makedirs(R+'/itc_rev',exist_ok=True); os.makedirs('/tmp/rev',exist_ok=True); J=[]
 for n in O:
     f=f'{R}/itc/{n}.json'

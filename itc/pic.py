@@ -3,7 +3,7 @@ python3 itc/pic.py RESDIR   Results: itc_pic/NAME.json on i18n-results, read by 
 import os,sys,json,time,glob,base64,threading,subprocess
 import gem
 R=sys.argv[1]; T0=time.time(); rd=lambda f:json.load(open(f,encoding='utf8')); O=rd('itc/order.json'); LK=threading.RLock(); LIMIT=int(os.environ.get('MINUTES','300'))*60
-MODELS=['gemini-4-helium','gemini-4-argon','gemini-4-carbon','gemini-4-neon','gemini-4-hydrogen','gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview']
+MODELS=['gemini-4-helium','gemini-4-carbon','gemini-4-neon','gemini-4-hydrogen','gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview']
 os.makedirs(R+'/itc_pic',exist_ok=True); J=[]; F={}
 for n in O:
     f=f'{R}/itc/{n}.json'; o=f'{R}/itc_pic/{n}.json'
