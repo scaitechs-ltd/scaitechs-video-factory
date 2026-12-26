@@ -1,0 +1,619 @@
+{
+ "key": "nw_545",
+ "presenter": "Mei",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "On Friday, a developer makes a DataStage job faster. It ran for twenty minutes, and now it needs only twelve.",
+   "h": "e3af91dd94",
+   "t": {
+    "it": "Venerdì, uno sviluppatore rende più veloce un job DataStage. Prima durava venti minuti, adesso ne bastano dodici."
+   }
+  },
+  {
+   "id": "p1_02",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "On Monday, thirty thousand of forty thousand work orders have no asset name. And no error appeared anywhere.",
+   "h": "d00601d73b",
+   "t": {
+    "it": "Lunedì, trentamila ordini di lavoro su quarantamila non hanno il nome dell'asset. E da nessuna parte è comparso un errore."
+   }
+  },
+  {
+   "id": "p1_03",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "I'm Mei, an AI-generated presenter.",
+   "h": "0c9ca0dba3",
+   "t": {
+    "it": "Sono Mei, una presentatrice creata con l'IA."
+   }
+  },
+  {
+   "id": "p1_04",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "That story is invented, like the other examples in this film. This is general information, and the sources are in the article.",
+   "h": "da9b16ca07",
+   "t": {
+    "it": "Questa storia è inventata, come gli altri esempi del film. Le informazioni sono generali, e le fonti sono nell'articolo."
+   }
+  },
+  {
+   "id": "p1_05",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "You'll learn which part of a slow job to measure first, how to divide the data without losing matches, and where to put a safe restart point.",
+   "h": "d4e6dbbb47",
+   "t": {
+    "it": "Vedrete quale parte di un job lento misurare per prima, come dividere i dati senza perdere abbinamenti, e dove mettere un punto di ripartenza sicuro."
+   }
+  },
+  {
+   "id": "p1_06",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "One honest note. We read parts of IBM's documentation, not all of it. The test results are our own, made in Python and SQLite, not in DataStage. So check IBM's official pages for your own release.",
+   "h": "49e42a955e",
+   "t": {
+    "it": "Una nota onesta. Della documentazione di IBM abbiamo letto alcune parti, non tutto. I risultati delle prove sono nostri, ottenuti in Python e SQLite, non in DataStage. Quindi controllate le pagine ufficiali di IBM per la vostra release."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "A job is as slow as its slowest part. If the source database sends its rows slowly, more parallel work in the middle doesn't help.",
+   "h": "ddd287870d",
+   "t": {
+    "it": "Un job è lento quanto la sua parte più lenta. Se il database sorgente manda le righe lentamente, aggiungere lavoro in parallelo al centro non aiuta."
+   }
+  },
+  {
+   "id": "p2_02",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "So before you change anything, find the slow part. First, run the full job and note the time. Then make two test copies.",
+   "h": "86cfe46033",
+   "t": {
+    "it": "Quindi, prima di cambiare qualsiasi cosa, trovate la parte lenta. Per cominciare, eseguite il job completo e annotate il tempo. Poi create due copie di prova."
+   }
+  },
+  {
+   "id": "p2_03",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "In the first copy, replace the target with a stage that throws the rows away. Now you see the job without the writing. In the second copy, read from a saved file. Now you see it without the source.",
+   "h": "eacd3b7fbf",
+   "t": {
+    "it": "Nella prima copia, sostituite la destinazione con uno stage che butta via le righe. Così vedete il job senza la scrittura. Nella seconda copia, leggete da un file salvato. Così lo vedete senza la sorgente."
+   }
+  },
+  {
+   "id": "p2_04",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Please do this in a test project, with a test target. The full job writes real rows. Repeat it on the live target, and it can load the same rows twice.",
+   "h": "9361a26f7b",
+   "t": {
+    "it": "Fatelo in un progetto di test, con una destinazione di test. Il job completo scrive righe vere. Se lo ripetete sulla destinazione di produzione, può caricare le stesse righe due volte."
+   }
+  },
+  {
+   "id": "p2_05",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "Here's an invented job of ninety minutes. Reading takes sixty, sorting takes twenty, and loading takes ten.",
+   "h": "4724ca8d27",
+   "t": {
+    "it": "Ecco un job inventato di novanta minuti. La lettura ne prende sessanta, l'ordinamento venti e il caricamento dieci."
+   }
+  },
+  {
+   "id": "p2_06",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Make the sort twice as fast, and you save ten minutes. Read only the rows you need, and reading drops to twenty. Now the job takes fifty minutes instead of ninety.",
+   "h": "07233f78cd",
+   "t": {
+    "it": "Rendete l'ordinamento due volte più veloce, e risparmiate dieci minuti. Leggete solo le righe che vi servono, e la lettura scende a venti. Ora il job dura cinquanta minuti invece di novanta."
+   }
+  },
+  {
+   "id": "p2_07",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "In real life the parts overlap, so you can't simply add their times. But the comparison still shows you where to look.",
+   "h": "7dc7d6ab56",
+   "t": {
+    "it": "Nella realtà le parti si sovrappongono, quindi non potete semplicemente sommare i tempi. Ma il confronto vi mostra comunque dove guardare."
+   }
+  },
+  {
+   "id": "p2_08",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "So name the columns you need, and filter in the source query. If the source is busy, ask its owner first. A heavy query can slow down other people.",
+   "h": "f5fb2d0006",
+   "t": {
+    "it": "Quindi indicate per nome le colonne che vi servono, e filtrate nella query sulla sorgente. Se la sorgente è molto usata, chiedete prima al suo responsabile. Una query pesante può rallentare gli altri."
+   }
+  },
+  {
+   "id": "p2_09",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Then change one thing, and measure again.",
+   "h": "8036679ff6",
+   "t": {
+    "it": "Poi cambiate una cosa sola, e misurate di nuovo."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "Back to our Friday job. What went wrong?",
+   "h": "0e910bb7a6",
+   "t": {
+    "it": "Torniamo al nostro job di venerdì. Che cosa è andato storto?"
+   }
+  },
+  {
+   "id": "p3_02",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "A parallel job divides its rows into parts, called partitions, and works on them at the same time. A match happens inside one partition. If the work order is in part one, and its asset is in part three, they never meet. And the job can still end without an error.",
+   "h": "b8160428a6",
+   "t": {
+    "it": "Un job parallelo divide le righe in parti, chiamate partizioni, e le elabora nello stesso momento. Un abbinamento avviene dentro una sola partizione. Se l'ordine di lavoro è nella parte uno, e il suo asset è nella parte tre, non si incontrano mai. E il job può comunque finire senza errori."
+   }
+  },
+  {
+   "id": "p3_03",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "We tried this in a small Python program. We used a hundred thousand invented jobs, two thousand assets and four partitions. Every job had an asset, so the right answer was a hundred thousand matches.",
+   "h": "db77456284",
+   "t": {
+    "it": "Lo abbiamo provato in un piccolo programma Python. Abbiamo usato centomila lavori inventati, duemila asset e quattro partizioni. Ogni lavoro aveva un asset, quindi la risposta giusta era centomila abbinamenti."
+   }
+  },
+  {
+   "id": "p3_04",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "First we dealt the rows out in turn, like playing cards. We found fewer than twenty-five thousand. Three matches in four were gone.",
+   "h": "34a5f07e1d",
+   "t": {
+    "it": "Prima abbiamo distribuito le righe a turno, come carte da gioco. Ne abbiamo trovati meno di venticinquemila. Tre abbinamenti su quattro erano spariti."
+   }
+  },
+  {
+   "id": "p3_05",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Then we divided both sides by the asset key. All hundred thousand came back.",
+   "h": "0c1b60a804",
+   "t": {
+    "it": "Poi abbiamo diviso i due lati con la chiave dell'asset. Sono tornati tutti e centomila."
+   }
+  },
+  {
+   "id": "p3_06",
+   "part": 3,
+   "spk": "C",
+   "sect": false,
+   "en": "But if rows disappear like that, wouldn't somebody notice?",
+   "h": "529b28a5d5",
+   "t": {
+    "it": "Ma se le righe spariscono così, qualcuno non se ne accorgerebbe?"
+   }
+  },
+  {
+   "id": "p3_07",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Not always. In our story, the outer join kept every work order, and only left the name empty. The row count was perfect.",
+   "h": "5f3fe6e218",
+   "t": {
+    "it": "Non sempre. Nella nostra storia, la outer join ha tenuto ogni ordine di lavoro, e ha solo lasciato vuoto il nome. Il conteggio delle righe era perfetto."
+   }
+  },
+  {
+   "id": "p3_08",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "So add a check that stops the job when too many rows have no match. In the story, the limit was one per cent.",
+   "h": "9ed7eb4a27",
+   "t": {
+    "it": "Quindi aggiungete un controllo che ferma il job quando troppe righe non hanno corrispondenza. Nella storia, il limite era l'uno per cento."
+   }
+  },
+  {
+   "id": "p3_09",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "The key must be correct, and it should also spread the rows.",
+   "h": "97fe45aa88",
+   "t": {
+    "it": "La chiave deve essere corretta, e dovrebbe anche distribuire bene le righe."
+   }
+  },
+  {
+   "id": "p3_10",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "We divided the same jobs by status, where about eighty per cent are closed. One partition received almost eighty thousand rows, and another received none.",
+   "h": "bae25e7ab5",
+   "t": {
+    "it": "Abbiamo diviso gli stessi lavori per stato, dove circa l'ottanta per cento è chiuso. Una partizione ha ricevuto quasi ottantamila righe, e un'altra nessuna."
+   }
+  },
+  {
+   "id": "p3_11",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "So if only one partition is busy, look at the key before you ask for more processors.",
+   "h": "f1adc723ee",
+   "t": {
+    "it": "Quindi, se lavora una sola partizione, guardate la chiave prima di chiedere altri processori."
+   }
+  },
+  {
+   "id": "p3_12",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "And give the key the same type, length and spelling on both sides. A seven, and a seven with two zeros in front, may never find each other.",
+   "h": "184e42937a",
+   "t": {
+    "it": "E date alla chiave lo stesso tipo, la stessa lunghezza e la stessa scrittura sui due lati. Un sette, e un sette con due zeri davanti, potrebbero non trovarsi mai."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Sorting is expensive, because the engine may have to write to disk. So try to sort once. Choose a key that serves the join, the total and the duplicate check together. And remove the fields you don't need before the sort, not after it.",
+   "h": "18c700cc23",
+   "t": {
+    "it": "Ordinare costa, perché il motore può dover scrivere su disco. Quindi cercate di ordinare una volta sola. Scegliete una chiave che serva insieme alla join, al totale e al controllo dei doppioni. E togliete i campi che non vi servono prima dell'ordinamento, non dopo."
+   }
+  },
+  {
+   "id": "p4_02",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Now, how do you match two sets of records?",
+   "h": "fc5ea01332",
+   "t": {
+    "it": "E adesso, come si abbinano due insiemi di record?"
+   }
+  },
+  {
+   "id": "p4_03",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "A lookup keeps the reference data in memory. It's a good choice when that data is small. A join works on sorted data, and it suits two large sets. A merge takes one master and several updates. For the lookup and the join, we rely on independent sources that agree, so confirm it in IBM's own page.",
+   "h": "5e0159096a",
+   "t": {
+    "it": "Un lookup tiene in memoria i dati di riferimento. È una buona scelta quando quei dati sono pochi. Una join lavora su dati ordinati, ed è adatta a due insiemi grandi. Un merge prende un master e più aggiornamenti. Per il lookup e la join ci basiamo su fonti indipendenti concordi, quindi cercate conferma nella pagina di IBM."
+   }
+  },
+  {
+   "id": "p4_04",
+   "part": 4,
+   "spk": "C",
+   "sect": false,
+   "en": "How many rows is \"large\"? Give me a number.",
+   "h": "13153223d1",
+   "t": {
+    "it": "Quante righe vuol dire \"grande\"? Datemi un numero."
+   }
+  },
+  {
+   "id": "p4_05",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "There isn't one. It depends on the width of the rows, the free memory, the number of partitions, and the other jobs at that hour. Test with the real size, at the real time.",
+   "h": "efadd4c644",
+   "t": {
+    "it": "Non esiste. Dipende dalla larghezza delle righe, dalla memoria libera, dal numero di partizioni e dagli altri job a quell'ora. Provate con la dimensione reale, all'ora reale."
+   }
+  },
+  {
+   "id": "p4_06",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "But whichever you choose, look for double keys in the reference data first. In our small test, one key was there twice. Three jobs became four, and six hours of work became nine. Don't count on an error message. The total is just wrong.",
+   "h": "fdcfa66449",
+   "t": {
+    "it": "Ma qualunque cosa scegliate, cercate prima le chiavi doppie nei dati di riferimento. Nella nostra piccola prova, una chiave c'era due volte. Tre lavori sono diventati quattro, e sei ore di lavoro sono diventate nove. Non contate su un messaggio di errore. Il totale è sbagliato, e basta."
+   }
+  },
+  {
+   "id": "p4_07",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "The article has a short query that finds those keys. We ran it on SQLite, not on DB2, ORACLE or SQL SERVER.",
+   "h": "9d7ac0dac4",
+   "t": {
+    "it": "Nell'articolo c'è una breve query che trova quelle chiavi. L'abbiamo eseguita su SQLite, non su DB2, ORACLE o SQL SERVER."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "Some rows can't be used. A code is unknown, or a date is empty. Where do they go?",
+   "h": "cd8b91e6ec",
+   "t": {
+    "it": "Alcune righe non si possono usare. Un codice è sconosciuto, o una data è vuota. Dove finiscono?"
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "A reject link is an exit for those rows. Without one, a row may be dropped, or the whole job may stop. It depends on the stage and its settings.",
+   "h": "255e02b1eb",
+   "t": {
+    "it": "Un reject link è un'uscita per quelle righe. Senza, una riga può andare persa, o l'intero job può fermarsi. Dipende dallo stage e dalle sue impostazioni."
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Give each refused row a run number, a step name and a reason. Then count at the end. The rows you read must equal the rows you wrote, plus the rows you refused. If the job also filters, groups or multiplies rows, count those steps separately.",
+   "h": "357f0b0fef",
+   "t": {
+    "it": "Date a ogni riga scartata un numero di esecuzione, il nome del passo e un motivo. Poi, alla fine, contate. Le righe lette devono essere uguali alle righe scritte, più quelle scartate. Se il job filtra, raggruppa o moltiplica le righe, contate quei passi a parte."
+   }
+  },
+  {
+   "id": "p5_04",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "And send the number to a person. A reject file that nobody opens is only a tidy way to lose data.",
+   "h": "b9f825dece",
+   "t": {
+    "it": "E mandate il numero a una persona. Un file di scarti che nessuno apre è solo un modo ordinato di perdere dati."
+   }
+  },
+  {
+   "id": "p5_05",
+   "part": 5,
+   "spk": "P",
+   "sect": true,
+   "en": "Now imagine that the load fails at four in the morning. If your job extracts, changes and loads in one piece, it has one restart point. The beginning.",
+   "h": "8d6c1737fd",
+   "t": {
+    "it": "Ora immaginate che il caricamento fallisca alle quattro del mattino. Se il vostro job estrae, trasforma e carica in un blocco unico, ha un solo punto di ripartenza. L'inizio."
+   }
+  },
+  {
+   "id": "p5_06",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "So cut it where the work is expensive. Save the raw rows after the extract. Save the clean rows before the load. If the load fails, only the load runs again.",
+   "h": "ac339f5c75",
+   "t": {
+    "it": "Quindi dividetelo dove il lavoro costa di più. Salvate le righe grezze dopo l'estrazione. Salvate le righe pulite prima del caricamento. Se il caricamento fallisce, si ripete solo quello."
+   }
+  },
+  {
+   "id": "p5_07",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Beside each saved result, write the run number and the row count. Use it only when its job ended well, and the count is right. A saved file from another run is not a shortcut. It's a new problem.",
+   "h": "4c18a9582b",
+   "t": {
+    "it": "Accanto a ogni risultato salvato, scrivete il numero di esecuzione e il conteggio delle righe. Usatelo solo se il suo job è finito bene, e il conteggio è giusto. Un file salvato da un'altra esecuzione non è una scorciatoia. È un nuovo problema."
+   }
+  },
+  {
+   "id": "p5_08",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "The load itself must be safe to repeat. And delete old results after an agreed time. They use disk space, and they may hold personal data.",
+   "h": "b74449c55b",
+   "t": {
+    "it": "Anche il caricamento deve potersi ripetere senza danni. Ed eliminate i vecchi risultati dopo un tempo concordato. Occupano spazio su disco, e possono contenere dati personali."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "Here's a small trap for anyone who starts jobs from a script. The script waits, and gets a return code.",
+   "h": "3a54616f78",
+   "t": {
+    "it": "Ecco una piccola trappola per chi avvia i job da uno script. Lo script aspetta, e riceve un codice di ritorno."
+   }
+  },
+  {
+   "id": "p6_02",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "By default, zero is success and one means warnings. But there's a setting that brings back the codes of the older version. With that setting, one means success. So the same number can be good news or a warning. Find out which one you have.",
+   "h": "eb6f05361a",
+   "t": {
+    "it": "Di norma, zero è successo e uno significa avvisi. Ma c'è un'impostazione che riporta i codici della versione più vecchia. Con quella impostazione, uno significa successo. Quindi lo stesso numero può essere una buona notizia o un avviso. Scoprite quale dei due avete."
+   }
+  },
+  {
+   "id": "p6_03",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "And if the waiting time runs out, or the connection breaks, the job may still be running. Look at the run before you start it again. If you don't, two runs may write to the same target.",
+   "h": "190558ee81",
+   "t": {
+    "it": "E se il tempo di attesa scade, o la connessione cade, il job può essere ancora in esecuzione. Guardate l'esecuzione prima di avviarlo di nuovo. Altrimenti, due esecuzioni possono scrivere nella stessa destinazione."
+   }
+  },
+  {
+   "id": "p6_04",
+   "part": 6,
+   "spk": "C",
+   "sect": true,
+   "en": "This sounds like a lot of work. Can't we just add more partitions, or let AI tune the job?",
+   "h": "3cdcd095d8",
+   "t": {
+    "it": "Sembra un sacco di lavoro. Non possiamo aggiungere partizioni e basta, o far ottimizzare il job all'IA?"
+   }
+  },
+  {
+   "id": "p6_05",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "More partitions can use more processors. They also need more memory, and they don't help a slow source.",
+   "h": "c3e5d1d6bb",
+   "t": {
+    "it": "Più partizioni possono usare più processori. Richiedono anche più memoria, e non aiutano una sorgente lenta."
+   }
+  },
+  {
+   "id": "p6_06",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "AI can explain a log message, or suggest test rows. But it can also invent a setting that doesn't exist. So remove server names, passwords and personal data before you paste a log. Then check each suggestion in IBM's documentation, and test it on one job. Never change an engine setting for the whole project first.",
+   "h": "6f8638de86",
+   "t": {
+    "it": "L'IA può spiegare un messaggio di log, o suggerire righe di prova. Ma può anche inventare un'impostazione che non esiste. Quindi togliete nomi di server, password e dati personali prima di incollare un log. Poi controllate ogni suggerimento nella documentazione di IBM, e provatelo su un solo job. Non cambiate mai per prima cosa un'impostazione del motore per tutto il progetto."
+   }
+  },
+  {
+   "id": "p6_07",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "And will it save money? Perhaps, where you pay for use. Where you pay for fixed capacity, a shorter job saves nothing. Prices depend on your edition, so ask for a written offer.",
+   "h": "b9365d09a2",
+   "t": {
+    "it": "E farà risparmiare? Forse, dove pagate a consumo. Dove pagate una capacità fissa, un job più breve non fa risparmiare nulla. I prezzi dipendono dalla vostra edizione, quindi chiedete un'offerta scritta."
+   }
+  },
+  {
+   "id": "p7_01",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Tomorrow morning, choose one job. Take the slowest one, or the one that everybody is afraid to restart.",
+   "h": "4db23f14f2",
+   "t": {
+    "it": "Domani mattina, scegliete un job. Prendete il più lento, o quello che tutti hanno paura di far ripartire."
+   }
+  },
+  {
+   "id": "p7_02",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Make the two test copies, and find out where the time goes. Then look at each match in that job. Are both sides divided by the same key? And does the reference data have double keys?",
+   "h": "84bed1b336",
+   "t": {
+    "it": "Create le due copie di prova, e scoprite dove va il tempo. Poi guardate ogni abbinamento di quel job. I due lati sono divisi con la stessa chiave? E nei dati di riferimento ci sono chiavi doppie?"
+   }
+  },
+  {
+   "id": "p7_03",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Change one thing. Compare the rows and one total with the old version, and only then compare the time. Keep the old version, so that it can come back.",
+   "h": "9ffb4fb055",
+   "t": {
+    "it": "Cambiate una cosa sola. Confrontate le righe e un totale con la vecchia versione, e solo dopo confrontate il tempo. Conservate la vecchia versione, così potete ripristinarla."
+   }
+  },
+  {
+   "id": "p7_04",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "The article on the SCAITECHS website has the tables, the query and a checklist for the release.",
+   "h": "8e1daa6202",
+   "t": {
+    "it": "L'articolo sul sito di SCAITECHS contiene le tabelle, la query e una lista di controllo per il rilascio."
+   }
+  },
+  {
+   "id": "p7_05",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "A faster wrong answer is not an improvement. Compare the result first, then the time.",
+   "h": "29d2fbdb1a",
+   "t": {
+    "it": "Una risposta sbagliata più veloce non è un miglioramento. Confrontate prima il risultato, poi il tempo."
+   }
+  },
+  {
+   "id": "p7_06",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "Thanks for watching. The examples were invented, and the tests weren't run in DataStage. Check IBM's documentation for your release, and try every change in a test project first.",
+   "h": "b063708c52",
+   "t": {
+    "it": "Grazie per averci seguito. Gli esempi erano inventati, e le prove non sono state eseguite in DataStage. Controllate la documentazione di IBM per la vostra release, e provate ogni modifica prima in un progetto di test."
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "model": "independent editor",
+   "changes": 4
+  }
+ ],
+ "remarks": [],
+ "faults": []
+}

@@ -1,0 +1,553 @@
+{
+ "key": "nw_522",
+ "presenter": "Ada",
+ "units": [
+  {
+   "id": "p1_01",
+   "part": 1,
+   "spk": "P",
+   "sect": true,
+   "en": "Maximo is slow at nine in the morning, so somebody doubles the pods. The bill goes up. And at nine the next morning, Maximo is still slow.",
+   "h": "8f64f2deef",
+   "t": {
+    "it": "Maximo è lento alle nove del mattino, così qualcuno raddoppia i pod. Il conto sale. E alle nove del mattino dopo, Maximo è ancora lento."
+   }
+  },
+  {
+   "id": "p1_02",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "More pods won't repair a slow query. More memory won't repair a busy processor.",
+   "h": "38f7979fba",
+   "t": {
+    "it": "Più pod non correggono una query lenta. Più memoria non libera un processore sovraccarico."
+   }
+  },
+  {
+   "id": "p1_03",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "I'm Ada, an AI-generated presenter.",
+   "h": "170cd90773",
+   "t": {
+    "it": "Sono Ada, una presentatrice creata con l'IA."
+   }
+  },
+  {
+   "id": "p1_04",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "This is general information, and the sources are in the article. The teams and figures in the examples are invented.",
+   "h": "5bbe1cde82",
+   "t": {
+    "it": "Queste sono informazioni generali, e le fonti sono nell'articolo. I team e le cifre degli esempi sono inventati."
+   }
+  },
+  {
+   "id": "p1_05",
+   "part": 1,
+   "spk": "P",
+   "sect": false,
+   "en": "Today we're tuning Maximo Manage on OpenShift. We'll find out which limit slows it down first, and we'll change one thing at a time.",
+   "h": "54be705780",
+   "t": {
+    "it": "Oggi facciamo il tuning di Maximo Manage su OpenShift. Scopriremo quale limite lo rallenta per primo, e cambieremo una cosa alla volta."
+   }
+  },
+  {
+   "id": "p2_01",
+   "part": 2,
+   "spk": "P",
+   "sect": true,
+   "en": "Which setting should you change first? None. First, you measure.",
+   "h": "30757a56f4",
+   "t": {
+    "it": "Quale impostazione conviene cambiare per prima? Nessuna. Prima si misura."
+   }
+  },
+  {
+   "id": "p2_02",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Take one busy hour, and measure five things for that same hour. How long do three fixed user actions take? How often is the processor held back? How much memory does Java still hold after it cleans up? How much time goes to the database? And how many database connections does each pod keep open? A pod is one running copy of Manage.",
+   "h": "333ba465f7",
+   "t": {
+    "it": "Prendete un'ora di punta, e misurate cinque cose in quella stessa ora. Quanto durano tre azioni utente sempre uguali? Quante volte il processore viene frenato? Quanta memoria occupa ancora Java dopo aver fatto pulizia? Quanto tempo se ne va nel database? E quante connessioni al database tiene aperte ogni pod? Un pod è una copia di Manage in esecuzione."
+   }
+  },
+  {
+   "id": "p2_03",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "Then name the one limit that you've reached. Change only that, and do it on a test system first. If you can't name the limit, don't change anything.",
+   "h": "f5b2780cf8",
+   "t": {
+    "it": "Poi indicate l'unico limite che avete raggiunto. Cambiate solo quello, e fatelo prima su un sistema di test. Se non sapete indicare il limite, non cambiate nulla."
+   }
+  },
+  {
+   "id": "p2_04",
+   "part": 2,
+   "spk": "C",
+   "sect": false,
+   "en": "Our pods use only forty per cent of the processor. So the processor can't be the problem, can it?",
+   "h": "532bbae61c",
+   "t": {
+    "it": "I nostri pod usano solo il quaranta per cento del processore. Quindi il problema non può essere il processore, vero?"
+   }
+  },
+  {
+   "id": "p2_05",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "It can. An average hides short peaks. A pod can use up its share for a moment, and then it has to wait. That's called throttling. The pod looks healthy, but every user on it waits.",
+   "h": "5f65b201d6",
+   "t": {
+    "it": "Invece può esserlo. Una media nasconde i picchi brevi. Un pod può consumare la sua quota per un momento, e poi deve aspettare. Si chiama throttling. Il pod sembra sano, ma tutti i suoi utenti aspettano."
+   }
+  },
+  {
+   "id": "p2_06",
+   "part": 2,
+   "spk": "P",
+   "sect": false,
+   "en": "And if only one screen is slow, look at its query or its script first. That's probably not a platform problem.",
+   "h": "1381bc32be",
+   "t": {
+    "it": "E se è lenta una sola schermata, guardate prima la sua query o il suo script. Probabilmente non è un problema della piattaforma."
+   }
+  },
+  {
+   "id": "p3_01",
+   "part": 3,
+   "spk": "P",
+   "sect": true,
+   "en": "Before you change a number, look at who shares a pod. If a heavy report runs beside fifty users, no memory setting solves that.",
+   "h": "ade2c9b93d",
+   "t": {
+    "it": "Prima di cambiare un numero, guardate chi condivide un pod. Se un report pesante gira accanto a cinquanta utenti, nessuna impostazione di memoria risolve la cosa."
+   }
+  },
+  {
+   "id": "p3_02",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "IBM calls it best practice to separate four kinds of work: screens, scheduled tasks, integration and reports. Each kind gets its own group of pods, called a server bundle.",
+   "h": "3a31877f0e",
+   "t": {
+    "it": "Per IBM è buona pratica separare quattro tipi di lavoro: schermate, attività pianificate, integrazione e report. Ogni tipo ha il proprio gruppo di pod, chiamato server bundle."
+   }
+  },
+  {
+   "id": "p3_03",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "But creating a bundle for scheduled tasks is only half the job. The screen pods must also stop running those tasks.",
+   "h": "fd3bc369e0",
+   "t": {
+    "it": "Ma creare un bundle per le attività pianificate è solo metà del lavoro. Anche i pod delle schermate devono smettere di eseguirle."
+   }
+  },
+  {
+   "id": "p3_04",
+   "part": 3,
+   "spk": "P",
+   "sect": false,
+   "en": "Be careful here on a live system. Before you take a task away from one bundle, check that another running bundle may run it. Otherwise it runs nowhere, and no pod shows an error. Escalations and integration queues depend on such tasks too. So one mistake can stop your interfaces quietly. After the change, look at what really ran, and when.",
+   "h": "3426d0bcc8",
+   "t": {
+    "it": "Qui fate attenzione su un sistema in produzione. Prima di togliere un'attività a un bundle, controllate che un altro bundle in funzione possa eseguirla. Altrimenti non gira da nessuna parte, e nessun pod mostra un errore. Anche le escalation e le code di integrazione dipendono da queste attività. Quindi un solo errore può fermare le vostre interfacce in silenzio. Dopo la modifica, guardate che cosa è stato eseguito davvero, e quando."
+   }
+  },
+  {
+   "id": "p4_01",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "A pod has a request and a limit. The request is what the cluster reserves for it. The limit is the most it can take. People often change both together, but they answer different questions.",
+   "h": "52eb4101b2",
+   "t": {
+    "it": "Un pod ha una request e un limite. La request è ciò che il cluster gli riserva. Il limite è il massimo che può prendere. Spesso si cambiano insieme, ma rispondono a domande diverse."
+   }
+  },
+  {
+   "id": "p4_02",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "The request decides where a pod can start. The processor limit decides who waits. And the memory limit decides who dies. A container that goes above its memory limit is stopped, and its users must log in again.",
+   "h": "daeeabdf62",
+   "t": {
+    "it": "La request decide dove può partire un pod. Il limite del processore decide chi aspetta. E il limite di memoria decide chi muore. Un container che supera il suo limite di memoria viene fermato, e i suoi utenti devono accedere di nuovo."
+   }
+  },
+  {
+   "id": "p4_03",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Now the warning for a live system. Most of these changes restart pods. The user's session lives in the pod, so people can lose unsaved work. Make the change in a quiet hour.",
+   "h": "af7e73a90a",
+   "t": {
+    "it": "Ora l'avvertimento per un sistema in produzione. La maggior parte di queste modifiche riavvia i pod. La sessione dell'utente vive nel pod, quindi le persone possono perdere il lavoro non salvato. Fate la modifica in un'ora tranquilla."
+   }
+  },
+  {
+   "id": "p4_04",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Before you raise a request, check that the machines have room. If they don't, the new pod waits and doesn't start. Before you lower a memory limit, compare it with the highest use that you've measured.",
+   "h": "a9d5cdedd3",
+   "t": {
+    "it": "Prima di alzare una request, controllate che le macchine abbiano spazio. Se non ce l'hanno, il nuovo pod aspetta e non parte. Prima di abbassare un limite di memoria, confrontatelo con il consumo più alto che avete misurato."
+   }
+  },
+  {
+   "id": "p4_05",
+   "part": 4,
+   "spk": "P",
+   "sect": true,
+   "en": "Java keeps its objects in a space called the heap. But the pod needs memory outside the heap as well.",
+   "h": "53de145eaa",
+   "t": {
+    "it": "Java tiene i suoi oggetti in uno spazio chiamato heap. Ma al pod serve memoria anche fuori dall'heap."
+   }
+  },
+  {
+   "id": "p4_06",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "If nobody sets the heap, Java takes three quarters of the pod's memory. That comes from an IBM page for version eight of the suite, so check the real value in your own log.",
+   "h": "8bb5acc3a8",
+   "t": {
+    "it": "Se nessuno imposta l'heap, Java prende tre quarti della memoria del pod. Lo dice una pagina IBM per la versione otto della suite, quindi controllate il valore reale nel vostro log."
+   }
+  },
+  {
+   "id": "p4_07",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "Here's an invented pod with ten gigabytes. If Java takes seven and a half, and the rest needs almost two, only a little more than half a gigabyte stays free. That's very tight.",
+   "h": "1c33a6dbc7",
+   "t": {
+    "it": "Ecco un pod inventato con dieci gigabyte. Se Java ne prende sette e mezzo, e il resto ne vuole quasi due, resta libero poco più di mezzo gigabyte. È pochissimo."
+   }
+  },
+  {
+   "id": "p4_08",
+   "part": 4,
+   "spk": "C",
+   "sect": false,
+   "en": "So we give Java more memory, and we're safe?",
+   "h": "b2e5f8b031",
+   "t": {
+    "it": "Quindi diamo più memoria a Java, e siamo al sicuro?"
+   }
+  },
+  {
+   "id": "p4_09",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "It depends on what you see. If the heap is stable but nearly full, raise the heap and the pod's limit together. If it grows every day, it may be a leak, and more memory only delays the stop. And if the pod was stopped while the heap was half empty, a larger heap makes it worse.",
+   "h": "de0eaae3ef",
+   "t": {
+    "it": "Dipende da quello che vedete. Se l'heap è stabile ma quasi pieno, alzate insieme l'heap e il limite del pod. Se cresce ogni giorno, potrebbe essere un memory leak, e più memoria rimanda soltanto il blocco. E se il pod è stato fermato con l'heap mezzo vuoto, un heap più grande peggiora le cose."
+   }
+  },
+  {
+   "id": "p4_10",
+   "part": 4,
+   "spk": "P",
+   "sect": false,
+   "en": "So never raise the heap alone. The pod could be stopped at the busiest moment. And don't copy old Java settings from Maximo seven. IBM warns that they may not apply to the suite.",
+   "h": "3e13fa1f8f",
+   "t": {
+    "it": "Quindi non alzate mai solo l'heap. Il pod potrebbe essere fermato proprio nel momento di maggior lavoro. E non copiate le vecchie impostazioni Java da Maximo sette. IBM avverte che potrebbero non valere per la suite."
+   }
+  },
+  {
+   "id": "p5_01",
+   "part": 5,
+   "spk": "C",
+   "sect": true,
+   "en": "Fine. But surely two more pods can't hurt?",
+   "h": "4d46569ed7",
+   "t": {
+    "it": "Va bene. Ma due pod in più non faranno certo danni, no?"
+   }
+  },
+  {
+   "id": "p5_02",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "They can hurt the database. Each pod keeps its own open connections, and the database sees all of them together.",
+   "h": "9bca88e472",
+   "t": {
+    "it": "Possono farli al database. Ogni pod tiene aperte le proprie connessioni, e il database le vede tutte insieme."
+   }
+  },
+  {
+   "id": "p5_03",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Take an invented system with eleven pods. The database accepts three hundred connections. At the peak, with an update running and a few reporting tools, the system needs two hundred and fifty-seven. That looks comfortable.",
+   "h": "c0233af5c9",
+   "t": {
+    "it": "Prendiamo un sistema inventato con undici pod. Il database accetta trecento connessioni. Nel momento di picco, con un aggiornamento in corso e qualche strumento di reporting, al sistema ne servono duecentocinquantasette. Sembra un buon margine."
+   }
+  },
+  {
+   "id": "p5_04",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Now somebody adds four pods for the screens. The total goes to three hundred and twenty-nine. On a normal day, nobody may notice. But during an update, new pods can start before the old ones stop. Then the database could refuse connections at the worst moment.",
+   "h": "a63ec8e901",
+   "t": {
+    "it": "Ora qualcuno aggiunge quattro pod per le schermate. Il totale sale a trecentoventinove. In un giorno normale, forse nessuno se ne accorge. Ma durante un aggiornamento, i pod nuovi possono partire prima che i vecchi si fermino. Allora il database potrebbe rifiutare connessioni nel momento peggiore."
+   }
+  },
+  {
+   "id": "p5_05",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "So why not simply raise the limit in the database? Talk to your database administrator first. A higher limit needs memory. And on ORACLE, changing it means a restart of the database. That's not a small change on a live system.",
+   "h": "cf9522b2a7",
+   "t": {
+    "it": "E perché non alzare semplicemente il limite nel database? Parlatene prima con l'amministratore del database. Un limite più alto richiede memoria. E su ORACLE, cambiarlo significa riavviare il database. Non è una modifica da poco su un sistema in produzione."
+   }
+  },
+  {
+   "id": "p5_06",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "Also ask why the connections are busy. A slow statement or a lock may be holding them. A bigger pool then only sends more waiting work to the database.",
+   "h": "48811cecef",
+   "t": {
+    "it": "Chiedetevi anche perché le connessioni sono occupate. Forse le trattiene un'istruzione lenta, o un lock. In quel caso un pool più grande manda soltanto al database altro lavoro in attesa."
+   }
+  },
+  {
+   "id": "p5_07",
+   "part": 5,
+   "spk": "P",
+   "sect": false,
+   "en": "An older IBM guide, for Maximo seven point six, gives default values for this pool. It isn't confirmed that they still apply to Manage nine point two. So ask IBM before you change one.",
+   "h": "f044bbc8d8",
+   "t": {
+    "it": "Una guida IBM più vecchia, per Maximo sette punto sei, riporta i valori predefiniti di questo pool. Non è confermato che valgano ancora per Manage nove punto due. Quindi chiedete a IBM prima di cambiarne uno."
+   }
+  },
+  {
+   "id": "p6_01",
+   "part": 6,
+   "spk": "P",
+   "sect": true,
+   "en": "So you have three ways to get faster.",
+   "h": "3a749b2bf1",
+   "t": {
+    "it": "Quindi avete tre modi per andare più veloci."
+   }
+  },
+  {
+   "id": "p6_02",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Add pods when every pod is busy, and the database isn't. Make pods bigger when they're throttled or short of memory. But when the time goes into a query or a script, do less work. That costs nothing extra on the platform, and it helps every user.",
+   "h": "70455ba593",
+   "t": {
+    "it": "Aggiungete pod quando sono tutti carichi, e il database no. Ingrandite i pod quando sono frenati o a corto di memoria. Ma quando il tempo se ne va in una query o in uno script, riducete il lavoro. Sulla piattaforma non costa nulla in più, e aiuta tutti gli utenti."
+   }
+  },
+  {
+   "id": "p6_03",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "Don't plan on automatic scaling for the screen pods. When a pod is removed, its sessions go with it. The IBM pages that we read don't describe it for Manage, so ask IBM before you rely on it.",
+   "h": "28582a4e0c",
+   "t": {
+    "it": "Non contate sulla scalabilità automatica per i pod delle schermate. Quando si toglie un pod, se ne vanno anche le sue sessioni. Le pagine IBM che abbiamo letto non la descrivono per Manage, quindi chiedete a IBM prima di farci affidamento."
+   }
+  },
+  {
+   "id": "p6_04",
+   "part": 6,
+   "spk": "P",
+   "sect": false,
+   "en": "And look at the router, which sends each user to a pod. Leave its session cookies switched on. Without them, the next click can reach another pod, and that pod doesn't know the user.",
+   "h": "4d200e8e48",
+   "t": {
+    "it": "E guardate il router, che manda ogni utente a un pod. Lasciate attivi i suoi cookie di sessione. Senza, il clic successivo può arrivare a un altro pod, e quel pod non conosce l'utente."
+   }
+  },
+  {
+   "id": "p7_01",
+   "part": 7,
+   "spk": "P",
+   "sect": true,
+   "en": "Let's follow an invented team for five days. Saving a work order takes almost five seconds at nine in the morning. In the afternoon, it takes less than two.",
+   "h": "5450c8b5fe",
+   "t": {
+    "it": "Seguiamo per cinque giorni un team inventato. Salvare un ordine di lavoro richiede quasi cinque secondi alle nove del mattino. Nel pomeriggio, meno di due."
+   }
+  },
+  {
+   "id": "p7_02",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "On day one, they only measure. The screen pods are held back in more than a third of the periods. On day two, they move a heavy report from nine to six in the morning. Saving drops to three point four seconds. On day three, they raise the processor limit of the screen pods from two cores to four. Now it takes one point nine.",
+   "h": "c9345ff47d",
+   "t": {
+    "it": "Il primo giorno misurano e basta. I pod delle schermate risultano frenati in più di un terzo dei periodi. Il secondo giorno spostano un report pesante dalle nove alle sei del mattino. Il salvataggio scende a tre virgola quattro secondi. Il terzo giorno alzano il limite del processore dei pod delle schermate da due core a quattro. Ora ci vogliono uno virgola nove secondi."
+   }
+  },
+  {
+   "id": "p7_03",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "On day four, they change nothing.",
+   "h": "d00e13f58a",
+   "t": {
+    "it": "Il quarto giorno non cambiano nulla."
+   }
+  },
+  {
+   "id": "p7_04",
+   "part": 7,
+   "spk": "C",
+   "sect": false,
+   "en": "Nothing? That sounds like a lost day.",
+   "h": "de9d7e4c04",
+   "t": {
+    "it": "Nulla? Sembra un giorno perso."
+   }
+  },
+  {
+   "id": "p7_05",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "It's the day that proves the result. One good morning can be luck. The numbers stayed the same, so on day five they recorded the change and kept it.",
+   "h": "30fc6dee07",
+   "t": {
+    "it": "È il giorno che dimostra il risultato. Una mattina buona può essere fortuna. I numeri sono rimasti gli stessi, così il quinto giorno hanno registrato la modifica e l'hanno tenuta."
+   }
+  },
+  {
+   "id": "p7_06",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "They had wanted to double the pods. The report would still have been there at nine.",
+   "h": "5f964acdbf",
+   "t": {
+    "it": "Volevano raddoppiare i pod. Alle nove, il report sarebbe stato ancora lì."
+   }
+  },
+  {
+   "id": "p7_07",
+   "part": 7,
+   "spk": "P",
+   "sect": false,
+   "en": "In real life, try this on a copy first, and wait for the same weekday. And never run a load test on the live system. Don't tune during an update either. Wait until the new version has shown you one normal week.",
+   "h": "3d1c13cd15",
+   "t": {
+    "it": "Nella realtà, provate prima su una copia, e aspettate lo stesso giorno della settimana. E non eseguite mai un test di carico sul sistema in produzione. Non fate tuning nemmeno durante un aggiornamento. Aspettate che la nuova versione vi abbia mostrato una settimana normale."
+   }
+  },
+  {
+   "id": "p8_01",
+   "part": 8,
+   "spk": "P",
+   "sect": true,
+   "en": "Tomorrow morning, don't tune anything. Choose three actions that your users do every day, and time them in the busy hour. Then ask your database administrator two questions. How many connections did we use at the peak? And how many can we have?",
+   "h": "92db3a301b",
+   "t": {
+    "it": "Domani mattina, niente tuning. Scegliete tre azioni che i vostri utenti fanno ogni giorno, e cronometratele nell'ora di punta. Poi fate due domande all'amministratore del database. Quante connessioni abbiamo usato nel momento di picco? E quante possiamo averne?"
+   }
+  },
+  {
+   "id": "p8_02",
+   "part": 8,
+   "spk": "P",
+   "sect": false,
+   "en": "Save those numbers for a normal week. Without them, nobody can say what slow means.",
+   "h": "7c038bdf3d",
+   "t": {
+    "it": "Salvate quei numeri per una settimana normale. Senza, nessuno può dire che cosa significa lento."
+   }
+  },
+  {
+   "id": "p8_03",
+   "part": 8,
+   "spk": "P",
+   "sect": false,
+   "en": "AI can summarise a log or compare two weeks for you, if you remove names and records first. But never let it change production by itself.",
+   "h": "5ae01240c8",
+   "t": {
+    "it": "L'IA può riassumere un log o confrontare due settimane per voi, se prima togliete nomi e record. Ma non lasciatele mai modificare la produzione da sola."
+   }
+  },
+  {
+   "id": "p8_04",
+   "part": 8,
+   "spk": "P",
+   "sect": false,
+   "en": "Settings and defaults change between versions, so check the official page before you decide. The article on the SCAITECHS website has the full checklist, and the queries to count your connections. We didn't run those queries for the article, so try them on a test system first.",
+   "h": "136a585013",
+   "t": {
+    "it": "Impostazioni e valori predefiniti cambiano da una versione all'altra, quindi guardate la pagina ufficiale prima di decidere. L'articolo sul sito SCAITECHS ha la checklist completa, e le query per contare le vostre connessioni. Non abbiamo eseguito quelle query per l'articolo, quindi provatele prima su un sistema di test."
+   }
+  },
+  {
+   "id": "p8_05",
+   "part": 8,
+   "spk": "P",
+   "sect": true,
+   "en": "No limit named, no change.",
+   "h": "5f7b425ed4",
+   "t": {
+    "it": "Nessun limite indicato, nessuna modifica."
+   }
+  },
+  {
+   "id": "p8_06",
+   "part": 8,
+   "spk": "P",
+   "sect": false,
+   "en": "Thanks for watching. The teams and figures were invented. The connection pool defaults for Manage nine point two are not confirmed. Test every change outside production, and keep a way back.",
+   "h": "f71651b0ec",
+   "t": {
+    "it": "Grazie per averci seguito. I team e le cifre erano inventati. I valori predefiniti del pool di connessioni per Manage nove punto due non sono confermati. Provate ogni modifica fuori dalla produzione, e tenetevi un modo per tornare indietro."
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "model": "independent editor",
+   "changes": 2
+  }
+ ],
+ "remarks": [],
+ "faults": []
+}
