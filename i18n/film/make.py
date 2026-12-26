@@ -52,11 +52,15 @@ for s_,e_ in zip(out['scenes'],sb['scenes']):   # the badge between two sides: n
     ti_=lambda d:str(d.get('title','')) if isinstance(d,dict) else ''
     if s_.get('vs') in('non','no','pas','not') and (set(st_(s_.get('left')))=={'bad'} and set(st_(s_.get('right')))=={'ok'} or any(re.match(r'(non|mai|nessun|no|nunca|ne|jamais|pas|aucun)',ti_(s_.get(q_)),re.I) and re.match(r'(non|mai|nessun\w*|no|nunca|ne|jamais|pas|aucune?)\b',ti_(s_.get(q_)),re.I) for q_ in('left','right'))): s_['vs']='vs'
     if e_.get('vs')=='to' and s_.get('vs') in('a','à','to'): s_['vs']='→'
+for s_ in out['scenes']:   # photos with large English words: the same lines on a plain ground
+    if s_.get('type')=='photo' and s_.get('media') in('media/pixabay_1756278.jpg',): s_['type']='lines'; s_.pop('media'); s_.setdefault('bg','dark')
 for n_,d_ in rd(_f('boards')).get('patch',{}).items():   # one value of one scene: {"30":{"right.items.0.state":"ok"}}
     for p_,v_ in d_.items():
         o_=out['scenes'][int(n_)-1]; *h_,z_=p_.split('.')
         for q_ in h_: o_=o_[int(q_) if q_.isdigit() else q_]
-        o_[int(z_) if z_.isdigit() else z_]=v_
+        if v_=='__del__': del o_[int(z_) if z_.isdigit() else z_]
+        elif v_=='__reverse__': o_[z_].reverse()
+        else: o_[int(z_) if z_.isdigit() else z_]=v_
 B_=rd(_f('boards')).get('code',{})                      # ordinary words inside the dark panels: {"scene:line":[English,translation]}
 for a_,(e_,v_) in B_.items():
     q_=[int(x) for x in a_.split(':')]; c_=out['scenes'][q_[0]-1].get('code') or []
