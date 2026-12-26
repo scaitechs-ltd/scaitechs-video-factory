@@ -1,0 +1,65 @@
+name: Website security watch, free
+
+# 26 Dec 2026, Flavio Negri: security_watch.yml of the private website repository has not run since 23 Dec (no GitHub minutes left).
+# The same script runs here twice a day, free. This repository is public: only the number of findings is shown, never what or where.
+# To read them: run tools/security/security_watch.py of the website repository. If the live site looks altered, it is published again.
+# A finding that needs action makes the run fail, and GitHub sends its email.
+on:
+  schedule:
+    - cron: "41 7,19 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: website-security
+  cancel-in-progress: false
+jobs:
+  watch:
+    if: github.repository == 'scaitechs-ltd/scaitechs-video-factory' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      altered: ${{ steps.watch.outputs.altered }}
+    steps:
+      - name: Get the check
+        uses: actions/checkout@v4
+        with:
+          repository: scaitechs-ltd/scaitechs-website
+          token: ${{ secrets.WEBSITE_READ_TOKEN }}
+          persist-credentials: false
+          path: site
+      - name: Copy of this repository, texts only, last days of every branch
+        run: |
+          set -euo pipefail
+          f="$RUNNER_TEMP/factory"
+          git clone -q --no-checkout --no-single-branch --shallow-since="4 days ago" --filter=blob:limit=300k https://github.com/scaitechs-ltd/scaitechs-video-factory "$f"
+          cd "$f"; media='mp4 mp3 wav m4a jpg jpeg png webp gif zip pdf woff2 ttf'
+          git sparse-checkout init --no-cone
+          { echo '/*'; for x in $media; do echo "!*.$x"; done; } > .git/info/sparse-checkout
+          for x in $media; do echo "*.$x -diff"; done > .git/info/attributes
+          git checkout -q
+          echo "$(git ls-files | wc -l) files listed"
+      - name: Security watch
+        id: watch
+        run: |
+          python3 site/tools/security/security_watch.py "$RUNNER_TEMP/factory" "$RUNNER_TEMP/result.json" > "$RUNNER_TEMP/log" 2>&1 || { echo "::error::The security watch itself did not finish"; exit 1; }
+          python3 - "$RUNNER_TEMP/result.json" <<'P'
+          import json, os, sys
+          r = json.load(open(sys.argv[1])); f = r["findings"]
+          high = sum(x["severity"] == "HIGH" for x in f)
+          print(f"{len(r['checked'])} checks done, {high} finding(s) to act on, {len(f) - high} to look at when convenient")
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"altered={str(bool(r['tamper'])).lower()}\n")
+          if high: print("::error::The security watch has something to act on. Details are not shown in this public place."); sys.exit(1)
+          P
+  republish:
+    needs: watch
+    if: always() && needs.watch.outputs.altered == 'true' && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Publish the approved site again
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run website_deploy.yml -R "$GITHUB_REPOSITORY" --ref main -f force=true
