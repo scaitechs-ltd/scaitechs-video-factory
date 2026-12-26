@@ -1,0 +1,845 @@
+1
+00:00:01,100 --> 00:00:04,780
+Quasi tutti i pomeriggi,
+verso le quattordici e venti,
+
+2
+00:00:04,820 --> 00:00:07,390
+le schermate di
+pianificazione si bloccano.
+
+3
+00:00:07,430 --> 00:00:10,840
+L'applicazione web scrive
+un errore nel suo log,
+
+4
+00:00:10,880 --> 00:00:13,840
+quindi si chiede al
+team web di sistemarla.
+
+5
+00:00:14,050 --> 00:00:16,760
+Ma l'applicazione web non è la causa.
+
+6
+00:00:16,800 --> 00:00:21,900
+È la vittima, e la vera causa non
+ha scritto niente in nessun log.
+
+7
+00:00:21,940 --> 00:00:25,830
+Sono Mark, un presentatore
+creato con l'IA.
+
+8
+00:00:25,870 --> 00:00:30,050
+Questa storia è inventata, ma
+l'errore che contiene è vero.
+
+9
+00:00:30,090 --> 00:00:35,390
+Oggi si parla di lock in DB2,
+per Linux, UNIX e Windows.
+
+10
+00:00:35,430 --> 00:00:38,610
+Vedrete che cosa vi dice
+davvero il codice di errore,
+
+11
+00:00:38,650 --> 00:00:41,610
+come trovare l'unica sessione
+che sta dietro alla coda,
+
+12
+00:00:41,650 --> 00:00:43,930
+e quali correzioni durano.
+
+13
+00:00:43,970 --> 00:00:48,970
+Queste sono informazioni generali,
+e le fonti sono nell'articolo.
+
+14
+00:00:49,870 --> 00:00:54,960
+DB2 usa i lock perché due persone non
+possano modificare la stessa riga nello
+
+15
+00:00:55,000 --> 00:00:55,720
+stesso momento.
+
+16
+00:00:55,760 --> 00:01:00,140
+La seconda aspetta finché la
+prima salva, e si chiama commit,
+
+17
+00:01:00,180 --> 00:01:03,120
+oppure rinuncia, e si chiama rollback.
+
+18
+00:01:03,160 --> 00:01:06,340
+La maggior parte delle
+attese dura millisecondi,
+
+19
+00:01:06,380 --> 00:01:08,410
+e nessuno le vede.
+
+20
+00:01:08,450 --> 00:01:12,390
+I guai cominciano quando qualcuno
+tiene un lock per minuti.
+
+21
+00:01:12,430 --> 00:01:15,050
+Di rado è colpa del database.
+
+22
+00:01:15,090 --> 00:01:17,970
+Di solito un programma
+modifica qualche riga,
+
+23
+00:01:18,010 --> 00:01:21,610
+e poi fa qualcosa di
+lento prima del commit.
+
+24
+00:01:22,170 --> 00:01:25,670
+Quando va male, potreste
+vedere il messaggio SQL0911N.
+
+25
+00:01:27,870 --> 00:01:31,630
+Vuol dire che DB2 ha
+annullato, con un rollback,
+
+26
+00:01:31,670 --> 00:01:33,550
+l'unità di lavoro in corso.
+
+27
+00:01:33,590 --> 00:01:37,740
+La parte importante è il
+codice motivo che c'è dietro.
+
+28
+00:01:37,780 --> 00:01:40,650
+Il codice motivo due è un deadlock.
+
+29
+00:01:40,690 --> 00:01:44,990
+Due sessioni si aspettano a
+vicenda, e nessuna può muoversi.
+
+30
+00:01:45,030 --> 00:01:49,490
+DB2 sceglie una vittima e
+mette fine al suo lavoro.
+
+31
+00:01:49,530 --> 00:01:54,230
+Cercate programmi che fanno le loro
+modifiche in un ordine diverso.
+
+32
+00:01:54,290 --> 00:01:57,730
+Il codice motivo sessantotto è un timeout.
+
+33
+00:01:57,770 --> 00:02:00,970
+Una sessione ha aspettato più del limite.
+
+34
+00:02:01,010 --> 00:02:05,260
+Cercate una transazione
+lunga da qualche altra parte.
+
+35
+00:02:05,300 --> 00:02:08,760
+E notate chi riceve
+l'errore, in un timeout.
+
+36
+00:02:08,800 --> 00:02:10,820
+È chi stava aspettando.
+
+37
+00:02:10,860 --> 00:02:14,320
+Il programma che tiene il lock
+finisce felice e contento,
+
+38
+00:02:14,360 --> 00:02:16,600
+e nel log non scrive niente.
+
+39
+00:02:16,640 --> 00:02:19,720
+Un po' come l'automobilista
+che blocca l'incrocio,
+
+40
+00:02:19,760 --> 00:02:22,460
+e i clacson non li sente mai.
+
+41
+00:02:22,500 --> 00:02:25,820
+Un avvertimento, per tutti e due i codici.
+
+42
+00:02:25,860 --> 00:02:29,360
+È perso tutto quello che
+c'era dopo l'ultimo commit,
+
+43
+00:02:29,400 --> 00:02:31,480
+non solo l'ultima istruzione.
+
+44
+00:02:31,520 --> 00:02:35,820
+Se un programma intercetta l'errore
+e va avanti con la riga successiva,
+
+45
+00:02:35,860 --> 00:02:37,980
+ha perso le righe precedenti.
+
+46
+00:02:38,020 --> 00:02:41,560
+Deve ripetere l'intera unità di lavoro.
+
+47
+00:02:42,070 --> 00:02:44,320
+Le code crescono a catena.
+
+48
+00:02:44,360 --> 00:02:46,440
+Eccone una inventata.
+
+49
+00:02:46,750 --> 00:02:49,310
+La sessione centouno è un'importazione.
+
+50
+00:02:49,840 --> 00:02:53,100
+Tiene un lock, e non aspetta nessuno.
+
+51
+00:02:53,140 --> 00:02:58,240
+La sessione duecentodue è un utente
+web, che aspetta l'importazione.
+
+52
+00:02:58,280 --> 00:03:03,370
+E anche quell'utente web tiene dei lock,
+quindi dietro aspettano le sessioni
+
+53
+00:03:03,410 --> 00:03:05,400
+trecentotré e trecentoquattro.
+
+54
+00:03:05,910 --> 00:03:09,190
+Allora è la sessione duecentodue
+che blocca più persone.
+
+55
+00:03:09,230 --> 00:03:11,460
+Non dovremmo fermare quella?
+
+56
+00:03:11,500 --> 00:03:13,530
+È proprio questa la trappola.
+
+57
+00:03:13,570 --> 00:03:19,220
+Fermate la duecentodue, e il prossimo
+utente aspetta di nuovo l'importazione.
+
+58
+00:03:19,350 --> 00:03:23,380
+Occupatevi della centouno,
+e la coda si scioglie.
+
+59
+00:03:23,420 --> 00:03:26,200
+Quindi non chiedete chi
+blocca più sessioni.
+
+60
+00:03:26,240 --> 00:03:30,520
+Chiedete chi blocca qualcuno,
+e non aspetta nessuno.
+
+61
+00:03:30,610 --> 00:03:35,410
+DB2 ha una vista di monitoraggio con una
+riga per ogni attesa in questo momento.
+
+62
+00:03:35,450 --> 00:03:40,050
+La query nell'articolo la legge, e
+tiene solo chi ha un lock e non sta
+
+63
+00:03:40,090 --> 00:03:41,990
+aspettando a sua volta.
+
+64
+00:03:42,030 --> 00:03:47,150
+Legge soltanto, e mostra il programma,
+l'utente e l'attesa più lunga.
+
+65
+00:03:47,190 --> 00:03:51,830
+Nel nostro esempio, l'importazione fa
+aspettare qualcuno da seicentodieci
+
+66
+00:03:51,870 --> 00:03:52,870
+secondi.
+
+67
+00:03:52,910 --> 00:03:56,030
+Sono poco più di dieci minuti.
+
+68
+00:03:56,070 --> 00:03:58,330
+E se il risultato è vuoto?
+
+69
+00:03:58,370 --> 00:04:01,510
+Allora contate le righe
+della vista stessa.
+
+70
+00:04:01,550 --> 00:04:05,550
+Se non ce ne sono, in questo
+momento nessuno sta aspettando,
+
+71
+00:04:05,590 --> 00:04:08,110
+e la lentezza ha un'altra causa.
+
+72
+00:04:08,150 --> 00:04:13,330
+Se ci sono righe ma nessuna testa,
+le sessioni si aspettano in cerchio.
+
+73
+00:04:13,370 --> 00:04:18,150
+È un deadlock, e DB2 dovrebbe
+risolverlo presto da solo.
+
+74
+00:04:18,190 --> 00:04:23,230
+E se in una riga manca chi tiene il
+lock, DB2 non può nominare il programma.
+
+75
+00:04:23,270 --> 00:04:26,410
+Per quella, sentite il DBA.
+
+76
+00:04:26,950 --> 00:04:29,690
+Adesso avete un numero di sessione.
+
+77
+00:04:29,730 --> 00:04:33,110
+Chiedete a DB2 quando è
+iniziata la sua transazione,
+
+78
+00:04:33,150 --> 00:04:35,180
+e in che stato è.
+
+79
+00:04:35,220 --> 00:04:37,620
+Le risposte comuni sono due.
+
+80
+00:04:37,660 --> 00:04:41,400
+Nella prima, DB2 sta aspettando il client.
+
+81
+00:04:41,440 --> 00:04:46,180
+Il database non ha niente da fare,
+e i lock restano al loro posto.
+
+82
+00:04:46,220 --> 00:04:49,500
+Forse una persona ha lasciato
+aperto uno strumento SQL,
+
+83
+00:04:49,540 --> 00:04:53,840
+con il commit automatico
+disattivato, ed è andata a pranzo.
+
+84
+00:04:53,880 --> 00:04:57,100
+O un programma sta chiamando
+un servizio web lento,
+
+85
+00:04:57,140 --> 00:04:59,820
+nel bel mezzo della sua transazione.
+
+86
+00:05:00,170 --> 00:05:04,310
+Nella seconda, un'istruzione
+è ancora in esecuzione.
+
+87
+00:05:04,410 --> 00:05:06,950
+Chiedetevi perché è lenta.
+
+88
+00:05:07,510 --> 00:05:11,050
+Quando il telefono
+squilla, l'ordine conta.
+
+89
+00:05:11,090 --> 00:05:15,390
+Per prima cosa, salvate il
+risultato della query sui lock.
+
+90
+00:05:15,430 --> 00:05:20,230
+Dieci minuti dopo le prove sono sparite,
+e nella riunione di domani ci saranno
+
+91
+00:05:20,270 --> 00:05:21,730
+solo opinioni.
+
+92
+00:05:21,810 --> 00:05:26,050
+Poi trovate la testa della coda,
+leggete il suo stato e l'ora di inizio,
+
+93
+00:05:26,090 --> 00:05:28,130
+e chiamate il suo titolare.
+
+94
+00:05:28,170 --> 00:05:29,750
+Solo dopo decidete:
+
+95
+00:05:29,790 --> 00:05:32,190
+aspettare, o fermarla.
+
+96
+00:05:32,230 --> 00:05:36,210
+E annotate l'ora, il programma e la causa.
+
+97
+00:05:36,250 --> 00:05:40,490
+Un amministratore con l'autorizzazione
+giusta può forzare la chiusura di una
+
+98
+00:05:40,530 --> 00:05:41,310
+sessione.
+
+99
+00:05:41,350 --> 00:05:46,130
+Il comando risponde subito, e non
+aspetta che la sessione finisca.
+
+100
+00:05:46,170 --> 00:05:50,470
+Poi il lavoro aperto viene
+annullato, con un rollback.
+
+101
+00:05:50,510 --> 00:05:53,790
+Se il programma aveva
+modificato due milioni di righe,
+
+102
+00:05:53,830 --> 00:05:58,850
+quel rollback può richiedere molto tempo,
+e i lock restano finché non è finito.
+
+103
+00:05:58,890 --> 00:06:01,770
+A volte aspettare è più veloce.
+
+104
+00:06:01,860 --> 00:06:05,510
+Quindi fermare è una
+decisione con una conseguenza.
+
+105
+00:06:05,770 --> 00:06:07,590
+Non è un riflesso.
+
+106
+00:06:08,320 --> 00:06:10,660
+E adesso quattro impostazioni.
+
+107
+00:06:10,760 --> 00:06:13,660
+Qui i nomi completi non vi servono.
+
+108
+00:06:13,700 --> 00:06:15,280
+Sono nell'articolo.
+
+109
+00:06:15,900 --> 00:06:18,280
+La prima è il timeout dei lock.
+
+110
+00:06:18,320 --> 00:06:22,960
+Il valore predefinito è meno
+uno, e vuol dire nessun limite.
+
+111
+00:06:23,000 --> 00:06:27,180
+Una schermata bloccata resta bloccata
+finché chi tiene il lock fa il commit,
+
+112
+00:06:27,220 --> 00:06:29,560
+o finché DB2 trova un deadlock.
+
+113
+00:06:29,600 --> 00:06:34,780
+Un valore vero trasforma un blocco
+silenzioso in un errore chiaro.
+
+114
+00:06:34,820 --> 00:06:40,050
+Per i sistemi con tante transazioni
+brevi, IBM suggerisce trenta secondi come
+
+115
+00:06:40,090 --> 00:06:41,410
+primo valore da provare.
+
+116
+00:06:41,450 --> 00:06:46,090
+Un batch lungo e una schermata possono
+aver bisogno di limiti diversi,
+
+117
+00:06:46,130 --> 00:06:49,350
+e una singola connessione
+può impostare il suo.
+
+118
+00:06:49,390 --> 00:06:54,070
+Il comando nell'articolo mostra il
+valore che il vostro database usa davvero
+
+119
+00:06:54,110 --> 00:06:55,050
+oggi.
+
+120
+00:06:55,090 --> 00:06:59,510
+La seconda permette a un normale lettore
+di vedere l'ultima versione salvata di
+
+121
+00:06:59,550 --> 00:07:02,370
+una riga, senza aspettare chi scrive.
+
+122
+00:07:02,410 --> 00:07:05,730
+Nei database nuovi è attiva in partenza.
+
+123
+00:07:05,770 --> 00:07:10,090
+Ma un upgrade dalla versione nove
+punto cinque o precedente la disattiva,
+
+124
+00:07:10,130 --> 00:07:13,810
+e resta disattivata finché
+qualcuno non la cambia.
+
+125
+00:07:13,850 --> 00:07:16,810
+Funziona al livello di
+isolamento predefinito,
+
+126
+00:07:16,850 --> 00:07:18,530
+non a quelli più rigidi.
+
+127
+00:07:18,570 --> 00:07:21,630
+E non aiuta mai due che scrivono.
+
+128
+00:07:21,730 --> 00:07:24,280
+Le altre due controllano
+la memoria per i lock,
+
+129
+00:07:24,320 --> 00:07:27,360
+e quanta può usarne una sola sessione.
+
+130
+00:07:27,400 --> 00:07:32,720
+Se una sessione prende troppi lock di
+riga, DB2 li scambia con un unico lock su
+
+131
+00:07:32,760 --> 00:07:33,900
+tutta la tabella.
+
+132
+00:07:33,940 --> 00:07:36,320
+Si chiama lock escalation.
+
+133
+00:07:36,420 --> 00:07:41,340
+Così un'importazione che toccava "solo
+le sue righe" adesso blocca tutti.
+
+134
+00:07:41,380 --> 00:07:44,340
+Dei contatori mostrano se succede.
+
+135
+00:07:44,380 --> 00:07:47,880
+Crescono dal momento in cui
+il database viene attivato,
+
+136
+00:07:47,920 --> 00:07:50,900
+quindi leggeteli due volte e confrontate.
+
+137
+00:07:51,200 --> 00:07:55,420
+Se il fornitore del vostro software
+indica dei valori per queste impostazioni,
+
+138
+00:07:55,460 --> 00:07:59,800
+usate i valori del fornitore,
+e chiedete prima di cambiarli.
+
+139
+00:08:00,510 --> 00:08:03,510
+Le impostazioni cambiano
+quanto si aspetta.
+
+140
+00:08:03,550 --> 00:08:08,050
+La correzione che dura, di
+solito, è nel programma.
+
+141
+00:08:08,160 --> 00:08:11,290
+Ricordate il blocco delle
+quattordici e venti?
+
+142
+00:08:11,330 --> 00:08:15,020
+La query salvata ha fatto
+il nome dell'importazione.
+
+143
+00:08:15,490 --> 00:08:19,810
+Modificava ottantamila ordini di
+lavoro in una sola transazione.
+
+144
+00:08:19,870 --> 00:08:23,470
+Poi aspettava fino a dieci
+minuti un file server,
+
+145
+00:08:23,510 --> 00:08:25,310
+prima del commit.
+
+146
+00:08:25,350 --> 00:08:29,670
+Adesso prende prima il file, e
+fa un commit ogni mille righe.
+
+147
+00:08:29,710 --> 00:08:33,410
+L'applicazione web non
+è cambiata per niente.
+
+148
+00:08:33,450 --> 00:08:37,270
+Quindi fate il commit a blocchi,
+e misurate la dimensione.
+
+149
+00:08:37,310 --> 00:08:42,590
+Il programma deve sapere da dove ripartire,
+perché i blocchi finiti restano nel
+
+150
+00:08:42,630 --> 00:08:43,730
+database.
+
+151
+00:08:43,830 --> 00:08:45,750
+Concordate una sola sequenza:
+
+152
+00:08:45,790 --> 00:08:49,830
+se ogni programma modifica prima
+l'ordine di lavoro e poi l'asset,
+
+153
+00:08:49,870 --> 00:08:52,410
+quella causa di deadlock sparisce.
+
+154
+00:08:52,470 --> 00:08:57,210
+Aiutano anche dei buoni indici, perché
+una modifica che trova subito le sue
+
+155
+00:08:57,250 --> 00:08:58,670
+righe ne blocca meno.
+
+156
+00:08:58,710 --> 00:09:02,950
+E quando ripetete un'unità
+fallita, fatelo due o tre volte,
+
+157
+00:09:02,990 --> 00:09:05,630
+con una pausa breve, e un po' casuale.
+
+158
+00:09:05,670 --> 00:09:08,590
+Poi fermatevi e segnalate.
+
+159
+00:09:08,820 --> 00:09:13,250
+Per i report, perché non leggere
+semplicemente senza aspettare i lock?
+
+160
+00:09:13,290 --> 00:09:15,390
+Si può, ma ha un prezzo.
+
+161
+00:09:15,430 --> 00:09:20,190
+Il report può mostrare un valore
+che un secondo dopo viene annullato.
+
+162
+00:09:20,410 --> 00:09:24,130
+Va bene per un conteggio a
+spanne su uno schermo a parete.
+
+163
+00:09:24,170 --> 00:09:29,550
+Non va bene per una fattura, né per
+qualsiasi cifra che qualcuno firma.
+
+164
+00:09:29,590 --> 00:09:35,210
+Controllate prima la seconda impostazione,
+perché spesso elimina il bisogno.
+
+165
+00:09:35,810 --> 00:09:39,950
+In partenza, gli utenti normali non
+hanno diritti su queste viste di
+
+166
+00:09:39,990 --> 00:09:40,950
+monitoraggio.
+
+167
+00:09:40,990 --> 00:09:43,870
+Quindi ecco il compito per domani.
+
+168
+00:09:43,910 --> 00:09:48,890
+Chiedete l'accesso al vostro DBA, e
+fatelo prima del prossimo incidente,
+
+169
+00:09:48,930 --> 00:09:50,330
+non durante.
+
+170
+00:09:50,380 --> 00:09:52,790
+Salvate la query sui lock.
+
+171
+00:09:52,830 --> 00:09:53,930
+Provatela.
+
+172
+00:09:54,230 --> 00:09:58,070
+Assicuratevi che due persone
+siano autorizzate a eseguirla.
+
+173
+00:09:58,110 --> 00:10:02,760
+E controllate che nei log degli
+errori ci sia il codice motivo.
+
+174
+00:10:02,800 --> 00:10:07,750
+Per i problemi di notte, un DBA può
+creare un event monitor per i lock.
+
+175
+00:10:07,790 --> 00:10:11,410
+Registra timeout e deadlock
+mentre voi dormite.
+
+176
+00:10:12,060 --> 00:10:16,180
+Chi grida più forte nel
+log, spesso, è innocente.
+
+177
+00:10:16,280 --> 00:10:20,370
+Cercate quello silenzioso,
+in testa alla coda.
+
+178
+00:10:20,410 --> 00:10:23,930
+Le query sono nell'articolo
+sul sito di SCAITECHS.
+
+179
+00:10:23,970 --> 00:10:28,530
+Abbiamo provato quella principale
+su DuckDB, con righe inventate,
+
+180
+00:10:28,570 --> 00:10:30,650
+e non su un server DB2.
+
+181
+00:10:30,690 --> 00:10:36,630
+I nomi vengono dai manuali IBM per
+la versione undici punto cinque.
+
+182
+00:10:36,670 --> 00:10:40,610
+L'azienda, le sessioni e
+i tempi erano inventati.
+
+183
+00:10:40,650 --> 00:10:43,530
+Provate ogni istruzione
+su un sistema di test,
+
+184
+00:10:43,570 --> 00:10:47,650
+e sulla vostra versione,
+prima di averne bisogno.
