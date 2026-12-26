@@ -46,7 +46,7 @@ for k,s in enumerate(S):
     else: ne=t+max(.3,oe-(os_+(.32 if k else .12))); mv=lambda v,d=ns-os_:v+d
     ns=round(ns,3); ne=round(ne,3); NS.append((ns,ne)); V=sorted({v for v in kit.times({q:z for q,z in s.items() if q not in('s','e','beats')})}|({s['until']} if isinstance(s.get('until'),(int,float)) else set())); M={}; last=-9; pv=None
     for v in V:
-        n=mv(v); n=max(n,last+(min(.22,v-pv) if pv is not None else 0)); n=min(max(n,ns if v>=os_ else ns-.1),ne-.3 if oe-v>.3 else ne-(oe-v)); M[v]=round(n,2); last=n; pv=v
+        n=mv(v); n=max(n,last+(min(.22,v-pv) if pv is not None else 0)); n=min(max(n,ns if v>=os_ else ns-.1),max(ns,ne-max(.3,min(.7,(ne-ns)/4))) if oe-v>.3 else ne-(oe-v)); M[v]=round(n,2); last=n; pv=v
     def walk(q,kk='',code=False):
         for a in (list(q) if isinstance(q,dict) else range(len(q))):
             z=q[a]
@@ -54,9 +54,10 @@ for k,s in enumerate(S):
             elif isinstance(z,(dict,list)):
                 if a in('icons','beats'): continue
                 walk(z,a if isinstance(a,str) else kk,code or a=='links' or (a=='lines' and q.get('type')=='code' if isinstance(q,dict) else False))
+            elif isinstance(z,str) and z in D.get('code',{}): q[a]=D['code'][z]   # a request in plain words inside a code box, a number with an Italian comma
             elif isinstance(z,str) and z in X and (a if isinstance(a,str) else kk) not in lib.SKIP|{'a','b','mood_a','mood_b','mark_tone','place'} and not code: q[a]=X[z]
-            elif isinstance(z,str) and code and z in D.get('code',{}): q[a]=D['code'][z]   # a request typed in plain words is Italian too
             elif isinstance(z,str) and not code and not re.search('[A-Za-z]{2}',z): q[a]=num(z)
+    if k in D.get('no_stamp',[]): o.pop('stamp',None)
     walk(o); o['s'],o['e']=ns,ne; t=ne
     if o['type']=='validate':
         for i_,q in enumerate(o['rows']): q['t']=round(min(q['t'],ns+.2+1.1*i_),2)
