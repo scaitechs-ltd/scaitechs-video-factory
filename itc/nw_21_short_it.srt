@@ -1,0 +1,179 @@
+1
+00:00:00,200 --> 00:00:03,970
+Potreste pensare che una coda
+renda innocua un'interruzione.
+
+2
+00:00:04,000 --> 00:00:05,830
+Di norma, no.
+
+3
+00:00:08,470 --> 00:00:11,290
+Fermate la contabilità per due ore.
+
+4
+00:00:11,320 --> 00:00:14,690
+Nessun ordine buono deve finire
+nella dead-letter queue.
+
+5
+00:00:15,270 --> 00:00:18,540
+Service Bus conta ogni consegna fallita.
+
+6
+00:00:18,570 --> 00:00:22,000
+Dopo dieci, sposta il messaggio
+nella dead-letter queue,
+
+7
+00:00:22,030 --> 00:00:26,280
+una stanza laterale per i messaggi
+che non si sono potuti consegnare.
+
+8
+00:00:26,310 --> 00:00:30,300
+E un messaggio restituito
+è subito di nuovo pronto.
+
+9
+00:00:30,330 --> 00:00:35,354
+Quindi se la contabilità è ferma per due
+ore, dieci tentativi possono finire in
+
+10
+00:00:35,354 --> 00:00:36,170
+pochi minuti.
+
+11
+00:00:36,630 --> 00:00:41,095
+Quando diverse chiamate di fila falliscono,
+spegnete il secondo workflow e fate
+
+12
+00:00:41,095 --> 00:00:42,100
+partire un avviso.
+
+13
+00:00:42,130 --> 00:00:45,320
+I messaggi aspettano nella coda.
+
+14
+00:00:45,350 --> 00:00:48,950
+Quando la contabilità
+risponde, riaccendetelo.
+
+15
+00:00:49,410 --> 00:00:54,440
+Mandate lo stesso ordine due volte,
+a venticinque minuti di distanza.
+
+16
+00:00:54,470 --> 00:00:57,320
+La contabilità lo riceve una volta sola.
+
+17
+00:00:58,000 --> 00:01:02,850
+Ogni messaggio porta un ID, e la coda scarta
+un secondo messaggio con lo stesso ID.
+
+18
+00:01:02,880 --> 00:01:06,290
+Funziona solo se l'ID vuol dire qualcosa.
+
+19
+00:01:06,320 --> 00:01:09,390
+Usate il numero d'ordine e la revisione.
+
+20
+00:01:09,420 --> 00:01:13,150
+Un numero casuale fa sembrare
+nuova di zecca ogni copia.
+
+21
+00:01:13,610 --> 00:01:15,900
+Mandate un messaggio sbagliato.
+
+22
+00:01:15,930 --> 00:01:19,590
+Gli altri vanno avanti, e
+qualcuno viene avvisato.
+
+23
+00:01:20,270 --> 00:01:25,480
+Quando la revisione uno esce dalla coda,
+la revisione due può passarle davanti.
+
+24
+00:01:25,510 --> 00:01:29,966
+Quindi la contabilità deve rifiutare
+una revisione che arriva senza quella
+
+25
+00:01:29,966 --> 00:01:30,620
+precedente.
+
+26
+00:01:31,080 --> 00:01:35,310
+Un'impresa esterna invia i lavori
+conclusi dal proprio sistema.
+
+27
+00:01:35,340 --> 00:01:38,760
+Quindi mettete API Management alla porta.
+
+28
+00:01:38,790 --> 00:01:43,190
+L'impresa esterna non ha mai
+in mano una chiave di Maximo.
+
+29
+00:01:43,220 --> 00:01:47,540
+Quella chiave resta in Key Vault, la
+cassaforte di Azure per i segreti.
+
+30
+00:01:48,000 --> 00:01:51,050
+Cambiate la chiave API
+mentre il traffico scorre.
+
+31
+00:01:51,080 --> 00:01:53,490
+Non si perde niente.
+
+32
+00:01:53,950 --> 00:01:58,770
+E mandate il volume del vostro giorno
+peggiore, mentre lavorano utenti veri.
+
+33
+00:01:58,800 --> 00:02:01,650
+Non dovrebbero accorgersi di niente.
+
+34
+00:02:01,680 --> 00:02:06,590
+E se l'impresa esterna torna dalle ferie
+e manda cinquemila lavori tutti insieme,
+
+35
+00:02:06,620 --> 00:02:10,370
+quelli riempiono la coda, e i
+vostri utenti non se ne accorgono.
+
+36
+00:02:10,830 --> 00:02:14,530
+Se avete già un Service Bus,
+apritelo e guardate due numeri.
+
+37
+00:02:14,560 --> 00:02:19,250
+La finestra dei duplicati, e la
+dimensione della dead-letter queue.
+
+38
+00:02:19,710 --> 00:02:23,220
+Queste sono informazioni
+generali, non una consulenza,
+
+39
+00:02:23,250 --> 00:02:25,140
+e le fonti sono nell'articolo.
