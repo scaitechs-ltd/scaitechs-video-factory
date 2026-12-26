@@ -1,0 +1,879 @@
+1
+00:00:01,100 --> 00:00:03,790
+È lunedì, sono le otto del mattino.
+
+2
+00:00:03,830 --> 00:00:07,310
+I primi utenti trovano un sistema lento.
+
+3
+00:00:07,350 --> 00:00:11,560
+Un processo notturno partito
+all'una di notte gira ancora.
+
+4
+00:00:11,600 --> 00:00:13,260
+Che cosa sta facendo?
+
+5
+00:00:13,300 --> 00:00:15,840
+Quello che fa ogni notte.
+
+6
+00:00:15,880 --> 00:00:18,180
+Nessuno ricorda perché.
+
+7
+00:00:18,220 --> 00:00:21,570
+Sono Ada, una presentatrice
+creata con l'IA.
+
+8
+00:00:21,610 --> 00:00:25,110
+Queste sono informazioni
+generali, non una consulenza,
+
+9
+00:00:25,150 --> 00:00:27,480
+e le fonti sono nell'articolo.
+
+10
+00:00:27,670 --> 00:00:30,230
+I dati di esempio sono inventati.
+
+11
+00:00:30,390 --> 00:00:35,310
+Molti database SQL SERVER ricostruiscono
+tutti i loro indici ogni notte.
+
+12
+00:00:35,470 --> 00:00:39,610
+Vedrete perché spesso il beneficio
+viene da qualcosa di molto più piccolo,
+
+13
+00:00:39,650 --> 00:00:44,250
+che cosa misurare, e come provare in
+sicurezza una routine più leggera.
+
+14
+00:00:44,750 --> 00:00:47,450
+Un indice aiuta il database
+a trovare le righe,
+
+15
+00:00:47,490 --> 00:00:49,390
+come l'indice di un libro.
+
+16
+00:00:49,430 --> 00:00:52,410
+Le statistiche sono un'altra cosa.
+
+17
+00:00:52,450 --> 00:00:55,850
+Sono un riassunto dei
+valori di una colonna.
+
+18
+00:00:55,910 --> 00:00:59,840
+Quante righe ci sono, e come
+sono distribuiti i valori?
+
+19
+00:00:59,880 --> 00:01:04,510
+SQL SERVER legge questo riassunto
+per scegliere la strada verso i dati.
+
+20
+00:01:04,550 --> 00:01:08,470
+Quando il riassunto è vecchio,
+la strada può essere pessima,
+
+21
+00:01:08,510 --> 00:01:11,430
+anche se ogni indice è in ordine perfetto.
+
+22
+00:01:11,470 --> 00:01:15,570
+Ora, ci sono tre operazioni
+che si somigliano nel nome.
+
+23
+00:01:15,710 --> 00:01:18,690
+La ricostruzione crea l'indice da capo.
+
+24
+00:01:18,730 --> 00:01:22,610
+È pesante, e rinnova anche le
+statistiche di quell'indice,
+
+25
+00:01:22,650 --> 00:01:24,720
+a partire da tutte le righe.
+
+26
+00:01:24,760 --> 00:01:27,110
+Riorganizzare è più leggero.
+
+27
+00:01:27,190 --> 00:01:30,110
+Mette in ordine il livello
+più basso dell'indice,
+
+28
+00:01:30,150 --> 00:01:32,350
+e non rinnova le statistiche.
+
+29
+00:01:32,470 --> 00:01:36,000
+E un aggiornamento delle statistiche
+rinnova solo il riassunto,
+
+30
+00:01:36,040 --> 00:01:38,010
+di solito da un campione.
+
+31
+00:01:38,050 --> 00:01:40,580
+L'indice non viene toccato.
+
+32
+00:01:40,660 --> 00:01:43,360
+Quindi la più leggera delle
+tre rinnova il riassunto,
+
+33
+00:01:43,400 --> 00:01:46,500
+e spesso è quella che
+riceve meno ringraziamenti.
+
+34
+00:01:46,860 --> 00:01:49,300
+Questo spiega un vecchio malinteso.
+
+35
+00:01:49,420 --> 00:01:53,720
+Una squadra ricostruisce un
+indice, il report diventa veloce,
+
+36
+00:01:53,760 --> 00:01:56,220
+e tutti ringraziano la ricostruzione.
+
+37
+00:01:56,700 --> 00:02:00,280
+Ma la ricostruzione ha
+rinnovato anche le statistiche.
+
+38
+00:02:00,430 --> 00:02:04,260
+Le stesse indicazioni di Microsoft
+dicono che spesso si ottiene lo stesso
+
+39
+00:02:04,300 --> 00:02:08,800
+guadagno aggiornando solo le
+statistiche, a un costo molto più basso.
+
+40
+00:02:08,840 --> 00:02:11,220
+Spesso bastano minuti.
+
+41
+00:02:11,380 --> 00:02:14,450
+Le ricostruzioni possono richiedere ore.
+
+42
+00:02:14,490 --> 00:02:15,660
+Quindi non chiedete:
+
+43
+00:02:15,700 --> 00:02:18,300
+"Come ricostruiamo più in fretta?"
+
+44
+00:02:18,440 --> 00:02:21,880
+Chiedetevi se la ricostruzione
+vi serve davvero.
+
+45
+00:02:22,400 --> 00:02:25,790
+SQL SERVER conta le
+modifiche in ogni tabella.
+
+46
+00:02:25,850 --> 00:02:30,270
+Quando sono cambiate abbastanza righe,
+segna le statistiche come vecchie,
+
+47
+00:02:30,310 --> 00:02:33,410
+e le rinnova prima della
+prossima query che ne ha bisogno.
+
+48
+00:02:33,450 --> 00:02:37,620
+C'è un'opzione per questo,
+e dovrebbe essere attiva.
+
+49
+00:02:37,660 --> 00:02:39,830
+Ma che cosa vuol dire "abbastanza"?
+
+50
+00:02:40,490 --> 00:02:43,940
+Dipende dal livello di
+compatibilità del database.
+
+51
+00:02:43,980 --> 00:02:47,260
+Prendete una tabella con
+due milioni di righe.
+
+52
+00:02:47,300 --> 00:02:51,500
+Con la vecchia regola servono
+quattrocentomila cinquecento modifiche.
+
+53
+00:02:51,980 --> 00:02:54,970
+Con quella più nuova,
+circa quarantacinquemila.
+
+54
+00:02:55,510 --> 00:03:00,090
+Un database spostato da un vecchio server
+può avere ancora il vecchio livello.
+
+55
+00:03:00,250 --> 00:03:04,740
+Allora una grande tabella può vivere
+per mesi con un riassunto vecchio.
+
+56
+00:03:04,780 --> 00:03:08,910
+Allora stasera alziamo il
+livello, e il problema è risolto?
+
+57
+00:03:08,950 --> 00:03:11,970
+No, questo motivo da solo non basta.
+
+58
+00:03:12,090 --> 00:03:16,550
+Il livello cambia anche il modo in
+cui SQL SERVER pianifica le query.
+
+59
+00:03:16,590 --> 00:03:21,140
+Quindi serve un test, e l'accordo
+del fornitore dell'applicazione.
+
+60
+00:03:21,550 --> 00:03:26,050
+Per i livelli più vecchi, Microsoft
+documenta un'impostazione che attiva il
+
+61
+00:03:26,090 --> 00:03:27,650
+limite più basso.
+
+62
+00:03:27,690 --> 00:03:30,150
+Chiedete al vostro amministratore.
+
+63
+00:03:31,070 --> 00:03:35,090
+Nell'articolo c'è una query che confronta
+le modifiche di ogni tabella con il
+
+64
+00:03:35,130 --> 00:03:35,990
+limite.
+
+65
+00:03:36,030 --> 00:03:39,980
+Nel nostro esempio, una tabella con
+quattro milioni di righe ha avuto
+
+66
+00:03:40,020 --> 00:03:41,890
+centoventimila modifiche.
+
+67
+00:03:42,190 --> 00:03:45,430
+È il centonovanta per
+cento del suo limite.
+
+68
+00:03:45,590 --> 00:03:47,410
+Merita attenzione.
+
+69
+00:03:47,610 --> 00:03:50,730
+O da allora nessuna query
+ha chiesto quel riassunto,
+
+70
+00:03:50,770 --> 00:03:55,090
+o l'aggiornamento automatico è spento,
+o la tabella usa ancora la vecchia
+
+71
+00:03:55,130 --> 00:03:56,230
+regola.
+
+72
+00:03:56,270 --> 00:03:59,210
+Ognuna di queste merita una domanda.
+
+73
+00:03:59,250 --> 00:04:02,010
+Un'altra tabella ha statistiche di agosto.
+
+74
+00:04:02,050 --> 00:04:04,010
+Sembra terribile.
+
+75
+00:04:04,050 --> 00:04:08,030
+Ma ha quattrocento righe,
+e ne sono cambiate sei.
+
+76
+00:04:08,070 --> 00:04:10,730
+Non c'è proprio nessun problema.
+
+77
+00:04:10,770 --> 00:04:13,190
+Quindi l'età da sola dice poco.
+
+78
+00:04:13,230 --> 00:04:16,510
+E se sono lente solo le
+domande sugli ultimi giorni,
+
+79
+00:04:16,550 --> 00:04:20,610
+ricordate che nel riassunto
+potrebbero mancare le righe di ieri.
+
+80
+00:04:20,810 --> 00:04:24,470
+Aggiornate più spesso le
+statistiche di quella sola tabella.
+
+81
+00:04:25,000 --> 00:04:27,190
+Poi guardate gli indici.
+
+82
+00:04:27,360 --> 00:04:29,670
+Li descrivono due numeri.
+
+83
+00:04:29,710 --> 00:04:33,850
+La frammentazione dice quanto l'ordine
+delle pagine si allontana dall'ordine dei
+
+84
+00:04:33,890 --> 00:04:34,990
+valori.
+
+85
+00:04:35,030 --> 00:04:39,900
+Conta soprattutto quando una query legge
+dal disco una parte ampia di un indice.
+
+86
+00:04:39,940 --> 00:04:43,450
+La densità di pagina dice
+quanto sono piene le pagine.
+
+87
+00:04:43,490 --> 00:04:48,170
+Se sono mezze vuote, il database legge
+il doppio delle pagine per le stesse
+
+88
+00:04:48,210 --> 00:04:50,660
+righe, e le tiene anche in memoria.
+
+89
+00:04:50,700 --> 00:04:54,440
+Molti processi notturni
+guardano solo il primo numero.
+
+90
+00:04:54,550 --> 00:04:59,140
+Il secondo spesso conta di più, perché
+lo spazio vuoto costa memoria tutto il
+
+91
+00:04:59,180 --> 00:05:00,080
+giorno.
+
+92
+00:05:00,120 --> 00:05:02,500
+Prendete due indici inventati.
+
+93
+00:05:02,620 --> 00:05:08,090
+Il primo è di duemila megabyte, e le sue
+pagine sono piene solo per metà circa.
+
+94
+00:05:08,130 --> 00:05:12,200
+Novecentosessanta di
+quei megabyte sono vuoti.
+
+95
+00:05:12,440 --> 00:05:14,360
+Merita un intervento.
+
+96
+00:05:14,550 --> 00:05:17,070
+Il secondo è frammentato
+all'ottanta per cento.
+
+97
+00:05:17,110 --> 00:05:21,770
+Sembra allarmante, finché
+non ne vedete la dimensione.
+
+98
+00:05:21,930 --> 00:05:23,810
+Cinque megabyte.
+
+99
+00:05:24,280 --> 00:05:25,790
+Non importa.
+
+100
+00:05:25,870 --> 00:05:30,870
+Un processo che guarda solo la
+percentuale tratta i due allo stesso modo.
+
+101
+00:05:30,910 --> 00:05:33,190
+Ma lo dicono tutti gli script.
+
+102
+00:05:33,230 --> 00:05:37,990
+Riorganizzare sopra il cinque per
+cento, ricostruire sopra il trenta.
+
+103
+00:05:38,030 --> 00:05:40,930
+Quella regola la troverete ancora ovunque.
+
+104
+00:05:41,270 --> 00:05:46,010
+Oggi Microsoft sconsiglia le
+decisioni basate solo su limiti fissi.
+
+105
+00:05:46,050 --> 00:05:48,920
+Misurate l'effetto sul vostro lavoro.
+
+106
+00:05:48,960 --> 00:05:51,030
+E misurate con prudenza.
+
+107
+00:05:51,130 --> 00:05:55,330
+La query dell'articolo che serve a
+questo legge una parte dell'indice,
+
+108
+00:05:55,370 --> 00:05:59,110
+quindi prendete una tabella alla
+volta, in un'ora tranquilla.
+
+109
+00:05:59,690 --> 00:06:03,230
+Controllate anche come avete
+scritto il nome della tabella.
+
+110
+00:06:03,270 --> 00:06:08,810
+Se SQL SERVER non lo trova, la funzione
+legge tutte le tabelle del database.
+
+111
+00:06:09,380 --> 00:06:12,380
+Non serve vincere un dibattito su questo.
+
+112
+00:06:12,460 --> 00:06:14,600
+Potete fare una prova.
+
+113
+00:06:14,640 --> 00:06:17,990
+Prima di cominciare, ditelo al
+fornitore dell'applicazione,
+
+114
+00:06:18,030 --> 00:06:20,170
+e a chi le fa assistenza.
+
+115
+00:06:20,350 --> 00:06:23,070
+Poi registrate due cose.
+
+116
+00:06:23,110 --> 00:06:27,950
+Quanto dura il processo notturno, e
+come vanno le vostre query importanti?
+
+117
+00:06:28,080 --> 00:06:31,380
+Ora mettete in pausa la
+ricostruzione completa.
+
+118
+00:06:31,700 --> 00:06:34,940
+Spegnete il vecchio processo,
+ma non cancellatelo,
+
+119
+00:06:34,980 --> 00:06:37,600
+così potete tornarci in un minuto.
+
+120
+00:06:37,740 --> 00:06:41,560
+Al suo posto, aggiornate
+le statistiche ogni notte.
+
+121
+00:06:41,600 --> 00:06:44,460
+Confrontate le query
+importanti dopo una settimana,
+
+122
+00:06:44,500 --> 00:06:46,620
+e di nuovo dopo due.
+
+123
+00:06:46,900 --> 00:06:51,330
+Riportate in servizio solo il lavoro
+sugli indici che ha fatto la differenza.
+
+124
+00:06:51,370 --> 00:06:56,300
+E mettete per iscritto la nuova routine,
+con il nome del suo responsabile.
+
+125
+00:06:56,640 --> 00:07:01,140
+Per i tempi delle query, SQL SERVER ha
+un registratore integrato che si chiama
+
+126
+00:07:01,180 --> 00:07:02,320
+Query Store.
+
+127
+00:07:02,360 --> 00:07:05,220
+C'è un articolo a parte che ne parla.
+
+128
+00:07:05,260 --> 00:07:08,480
+SQL SERVER ha una procedura
+integrata per le statistiche,
+
+129
+00:07:08,520 --> 00:07:10,580
+ed è un inizio semplice.
+
+130
+00:07:11,000 --> 00:07:14,040
+Salta le tabelle in cui
+non è cambiato niente.
+
+131
+00:07:14,080 --> 00:07:16,120
+Ma non è perfetta.
+
+132
+00:07:16,400 --> 00:07:19,820
+Basta una riga cambiata per
+far partire un aggiornamento,
+
+133
+00:07:19,860 --> 00:07:24,280
+quindi un database grande può aver
+bisogno di uno script con dei limiti.
+
+134
+00:07:24,360 --> 00:07:28,000
+E le statistiche nuove costringono
+SQL SERVER a ripianificare le query.
+
+135
+00:07:29,040 --> 00:07:32,400
+Non lanciatela ogni ora senza un motivo.
+
+136
+00:07:32,890 --> 00:07:35,380
+Torniamo a quel lunedì inventato.
+
+137
+00:07:35,440 --> 00:07:38,760
+La tabella più grande era
+raddoppiata in due anni,
+
+138
+00:07:38,800 --> 00:07:41,420
+quindi il processo era cresciuto con lei.
+
+139
+00:07:41,460 --> 00:07:43,940
+Non ne rispondeva nessuno.
+
+140
+00:07:43,980 --> 00:07:48,360
+Era arrivato con la prima installazione,
+e la sua durata stava in un log che
+
+141
+00:07:48,400 --> 00:07:49,770
+nessuno leggeva.
+
+142
+00:07:49,810 --> 00:07:52,190
+La squadra ha cambiato la routine.
+
+143
+00:07:52,230 --> 00:07:56,050
+Ora aggiorna le statistiche
+ogni notte, in dodici minuti,
+
+144
+00:07:56,090 --> 00:07:58,670
+e ricostruisce un indice ogni mese.
+
+145
+00:07:58,710 --> 00:08:03,290
+I tre report più lenti ci hanno
+messo lo stesso tempo di prima.
+
+146
+00:08:03,670 --> 00:08:06,960
+Alcuni indici avranno
+ancora bisogno di lavoro.
+
+147
+00:08:07,000 --> 00:08:10,660
+Qualche buona abitudine
+evita gli errori costosi.
+
+148
+00:08:10,700 --> 00:08:15,090
+Prima riorganizzate, a meno che non
+ci sia un motivo per ricostruire.
+
+149
+00:08:15,270 --> 00:08:19,870
+Le persone possono continuare a lavorare,
+e potete interrompere tutto senza
+
+150
+00:08:19,910 --> 00:08:22,030
+perdere quello che è già fatto.
+
+151
+00:08:22,070 --> 00:08:26,450
+Su un indice molto frammentato,
+però, può scrivere nel log più di una
+
+152
+00:08:26,490 --> 00:08:27,590
+ricostruzione.
+
+153
+00:08:27,940 --> 00:08:29,800
+Non pagate due volte.
+
+154
+00:08:29,840 --> 00:08:34,420
+Una ricostruzione rinnova le statistiche
+di quell'indice a partire da tutte le
+
+155
+00:08:34,460 --> 00:08:35,520
+righe.
+
+156
+00:08:35,560 --> 00:08:38,980
+Se il passo successivo le
+aggiorna da un piccolo campione,
+
+157
+00:08:39,020 --> 00:08:42,500
+sostituite un riassunto
+completo con uno più grossolano.
+
+158
+00:08:42,640 --> 00:08:46,880
+Ci sono eccezioni, per esempio
+con gli indici partizionati.
+
+159
+00:08:47,090 --> 00:08:49,030
+Controllate lo spazio.
+
+160
+00:08:49,450 --> 00:08:53,510
+Una ricostruzione ha bisogno di posto
+per una seconda copia dell'indice,
+
+161
+00:08:53,550 --> 00:08:55,150
+e scrive nel log.
+
+162
+00:08:55,190 --> 00:08:59,750
+Se avete un server di riserva, o
+backup del log con un limite stretto,
+
+163
+00:08:59,790 --> 00:09:02,430
+teneteli d'occhio entrambi la prima notte.
+
+164
+00:09:02,470 --> 00:09:05,160
+Sappiate che cosa noteranno gli utenti.
+
+165
+00:09:05,200 --> 00:09:09,920
+Una ricostruzione normale tiene
+dei lock sulla tabella mentre gira.
+
+166
+00:09:09,960 --> 00:09:13,200
+Una ricostruzione online
+lascia lavorare le persone,
+
+167
+00:09:13,240 --> 00:09:15,760
+ma non tutte le edizioni la offrono.
+
+168
+00:09:15,800 --> 00:09:18,570
+E dopo, non riducete i file.
+
+169
+00:09:18,610 --> 00:09:22,930
+Potete frammentare proprio gli indici
+che avete appena messo in ordine.
+
+170
+00:09:22,970 --> 00:09:26,190
+Il giorno dopo, il file ricresce.
+
+171
+00:09:26,840 --> 00:09:29,650
+Altre due operazioni
+riguardano la sicurezza,
+
+172
+00:09:29,690 --> 00:09:31,150
+non la velocità.
+
+173
+00:09:31,270 --> 00:09:34,610
+I backup, e il controllo di integrità.
+
+174
+00:09:34,870 --> 00:09:38,230
+Non devono sparire quando
+accorciate il processo.
+
+175
+00:09:38,470 --> 00:09:42,330
+Il tempo che risparmiate è
+un ottimo posto per loro.
+
+176
+00:09:42,640 --> 00:09:46,990
+Domani mattina, scoprite tre cose
+sul vostro processo notturno.
+
+177
+00:09:47,110 --> 00:09:51,270
+Quando comincia, quando
+finisce, e chi ne risponde?
+
+178
+00:09:51,310 --> 00:09:55,080
+Poi controllate se l'aggiornamento
+automatico delle statistiche è attivo,
+
+179
+00:09:55,120 --> 00:09:58,540
+e quale livello di
+compatibilità ha il database.
+
+180
+00:09:58,760 --> 00:10:01,520
+Per ora non serve cambiare nulla.
+
+181
+00:10:01,560 --> 00:10:05,740
+Ma la prossima volta che qualcuno
+dice "la mattina il database è lento",
+
+182
+00:10:05,780 --> 00:10:07,500
+avrete dei fatti.
+
+183
+00:10:07,940 --> 00:10:11,060
+Una buona routine è quella
+che qualcuno sa spiegare.
+
+184
+00:10:11,100 --> 00:10:14,080
+Non quella che qualcuno ha ereditato.
+
+185
+00:10:14,130 --> 00:10:17,350
+Le query e la lista di controllo
+sono insieme all'articolo,
+
+186
+00:10:17,390 --> 00:10:19,130
+sul sito SCAITECHS.
+
+187
+00:10:19,170 --> 00:10:24,690
+La loro logica è stata provata su
+SQLite, non su un SQL SERVER reale.
+
+188
+00:10:24,730 --> 00:10:29,610
+Se usate un servizio cloud, leggete
+prima i suoi consigli sul lavoro sugli
+
+189
+00:10:29,650 --> 00:10:30,440
+indici.
+
+190
+00:10:30,480 --> 00:10:32,620
+Grazie per l'attenzione.
+
+191
+00:10:33,080 --> 00:10:36,960
+Tabelle, dimensioni e tempi
+negli esempi erano inventati.
+
+192
+00:10:37,220 --> 00:10:41,340
+Provate ogni passo sulla vostra
+versione, prima di cambiare il processo
+
+193
+00:10:41,380 --> 00:10:42,780
+notturno.
