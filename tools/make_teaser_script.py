@@ -162,6 +162,7 @@ def build(ep):
         "episode": cfg["name"], "title": cfg["title"], "series": series, "episode_label": ep_label,
         "theme": cfg.get("theme"), "presenter": cfg.get("presenter"), "engine": cfg.get("engine", "auto"),
         "style": int(hashlib.sha256(cfg["name"].split("_v")[0].encode()).hexdigest(), 16) % 4,
+        "opening": "problem",
         "hook": hook, "points": points, "why": why,
         "cta": "Full video: scaitechs.com",
         "disclaimer": "General information only, not professional advice. © SCAITECHS LTD.",
@@ -171,15 +172,14 @@ def build(ep):
     json.dump(data, open(tj, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     # narration: hook, "in this episode", one line per point, why it matters, call to action (no brand at the start)
     words = lambda s: len(re.sub(r"<[^>]+>", " ", s).split())
-    body = [f"<p>{esc(hook)}</p><break time=\"350ms\"/>",
-            f"<p>{esc(series)}{', ' + ep_label.lower().replace(' of ', ' of ') if ep_label else ''}: {esc(cfg['title'])}.</p><break time=\"400ms\"/>"]
+    body = [f"<p>{esc(hook)}</p><break time=\"350ms\"/>"]
     for i, p in enumerate(points):
         body.append(f"<p>{esc(p['title'])}.<break time=\"200ms\"/> {esc(p['line'])}</p><break time=\"350ms\"/>")
     body.append(f"<p>{esc(why)}</p><break time=\"350ms\"/>")
     body.append("<p>Watch the full video on <sub alias=\"Sky Teck dot com\">scaitechs.com</sub>.</p>")
     # keep it short: drop point lines from the end until under 140 words
-    while sum(words(b) for b in body) > 125 and any(". " in b for b in body[2:-2]):
-        for k in range(len(body) - 3, 1, -1):
+    while sum(words(b) for b in body) > 125 and any(". " in b for b in body[1:-2]):
+        for k in range(len(body) - 3, 0, -1):
             b = body[k]
             if "<break time=\"200ms\"/> " in b:
                 body[k] = b.split("<break time=\"200ms\"/> ")[0] + "</p><break time=\"300ms\"/>"

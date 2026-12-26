@@ -30,9 +30,12 @@ TRANSITIONS = ["wipe", "zoom", "hex", "slide"]
 def plan(data, paras, total=None):
     ch = data["chapters"]
     kinds = [("hook", None), ("title", None)] + [("chapter", i) for i in range(len(ch))] + [("why", None), ("cta", None)]
-    texts = paras if len(paras) == len(kinds) else (
-        [data["hook"], f'{data["series"]}: {data["title"]}.'] + [f'{c["title"]}. {c["narration"]}' for c in ch] +
-        [data["why"], "The full video, with every step and diagram, is on scaitechs.com."])
+    draft = [data["hook"], f'{data["series"]}: {data["title"]}.'] + [f'{c["title"]}. {c["narration"]}' for c in ch] + \
+            [data["why"], "The full video, with every step and diagram, is on scaitechs.com."]
+    # 26 Dec 2026: new shorts and reels open on the problem and go straight on, without a title card ("opening": "problem")
+    if data.get("opening") == "problem":
+        kinds.pop(1); draft.pop(1)
+    texts = paras if len(paras) == len(kinds) else draft
     est = [max(2.8, words(t) / 2.55 + 0.5) for t in texts]
     est[-1] += 4.0
     if total:

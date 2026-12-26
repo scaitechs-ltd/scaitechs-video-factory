@@ -2,7 +2,7 @@
 """Reel script builder (v1.1, 13 Dec 2026).
 
 Distils a 10-15 minute episode into a 2:40-2:55 vertical reel (hard cap 3:00, so one file fits YouTube Shorts,
-Instagram Reels, TikTok, LinkedIn and X): a hook, the series/title card, 5-7 chapters (each with its own visual:
+Instagram Reels, TikTok, LinkedIn and X): a hook on the problem (no title card, 26 Dec 2026), 5-7 chapters (each with its own visual:
 cards, flow, stat or checklist, taken from the episode's own on-screen boxes), why it matters and the call to action.
 Reads episode.json, script.md and spec.json; writes
   episodes/<ep>/reel/reel.json        content plan used by renderer/reel.py
@@ -64,6 +64,8 @@ def gemini_polish(cfg, series, content, draft):
         "British English, sounds like a senior British IT architect talking to peers, plain and concrete. Product names in "
         "full (Maximo Application Suite, never MAS; MRI Evolution). No client names, no hype words (game-changer, unlock, "
         "delve, revolutionise, seamless), no emojis, no exclamation marks, never start with the company name. "
+        "The hook is the first thing heard: name the viewer's mistake, its cost or its symptom in the first sentence, "
+        "max 10 words; no greeting, no presenter introduction, no series or episode name. "
         "Keep the draft's chapter order and its visual blocks; you may shorten their wording. Return JSON only, same shape "
         "as the draft: {hook, chapters:[{title (Title Case, max 6 words), narration (2-3 sentences, 35-55 words), "
         "visual}], why (max 18 words)}.\n"
@@ -127,9 +129,8 @@ def build(ep):
         except Exception as e:  # never block a reel on the copywriter
             print(f"{ep}: Gemini copy polish skipped ({e})")
     # keep the spoken length under the cap: trim the longest chapter's last sentence until it fits
-    intro = f"{series}{', ' + ep_label.lower() if ep_label else ''}: {cfg['title']}."
     outro = "The full video, with every step and diagram, is on scaitechs.com."
-    total = lambda: wc(hook) + wc(intro) + sum(wc(c["narration"]) for c in chapters) + wc(why) + wc(outro)
+    total = lambda: wc(hook) + sum(wc(c["narration"]) for c in chapters) + wc(why) + wc(outro)
     while total() > WORDS_MAX:
         c = max(chapters, key=lambda c: wc(c["narration"]))
         ss = T.sentences(c["narration"])
@@ -143,17 +144,18 @@ def build(ep):
         "name": name, "episode": cfg["name"], "title": cfg["title"], "series": series, "episode_label": ep_label,
         "theme": cfg.get("theme"), "presenter": cfg.get("presenter"), "engine": cfg.get("engine", "auto"),
         "style": int(hashlib.sha256((cfg["name"].split("_v")[0] + "reel").encode()).hexdigest(), 16) % 4,
+        "opening": "problem",
         "hook": hook, "chapters": chapters, "why": why,
         "cta": "Full video on scaitechs.com",
         "disclaimer": "General information only, not professional advice. © SCAITECHS LTD.",
         "avatar": {"engine": "sadtalker", "label": "AI presenter (synthetic, not a real person)",
-                   "segments": ["hook", "title", "why", "cta"]},
+                   "segments": ["hook", "why", "cta"]},
         "max_seconds": 179, "locked": False,
     }
     os.makedirs(os.path.join(out_dir, "ssml"), exist_ok=True)
     json.dump(data, open(rj, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     e = T.esc
-    paras = [f"<p>{e(hook)}</p><break time=\"450ms\"/>", f"<p>{e(intro)}</p><break time=\"500ms\"/>"]
+    paras = [f"<p>{e(hook)}</p><break time=\"450ms\"/>"]
     for c in chapters:
         paras.append(f"<p>{e(c['title'])}.<break time=\"250ms\"/> {e(c['narration'])}</p><break time=\"450ms\"/>")
     paras.append(f"<p>{e(why)}</p><break time=\"400ms\"/>")

@@ -116,9 +116,12 @@ def plan(data, paras, total=None):
     scaled to the narration length when audio exists. Returns [(kind, payload, t0, t1, caption_text)]."""
     kinds = [("hook", data["hook"]), ("title", None)] + [("point", i) for i in range(len(data["points"]))] + \
             [("why", data["why"]), ("cta", None)]
-    texts = paras if len(paras) == len(kinds) else (
-        [data["hook"], f'{data["series"]}: {data["title"]}.'] +
-        [f'{p["title"]}. {p["line"]}' for p in data["points"]] + [data["why"], "Watch the full video on scaitechs.com."])
+    draft = [data["hook"], f'{data["series"]}: {data["title"]}.'] + [f'{p["title"]}. {p["line"]}' for p in data["points"]] + \
+            [data["why"], "Watch the full video on scaitechs.com."]
+    # 26 Dec 2026: new shorts and reels open on the problem and go straight on, without a title card ("opening": "problem")
+    if data.get("opening") == "problem":
+        kinds.pop(1); draft.pop(1)
+    texts = paras if len(paras) == len(kinds) else draft
     est = [max(2.6, words(t) / 2.55 + 0.45) for t in texts]
     est[-1] += 3.5  # closing card stays a little after the last word
     if total:
