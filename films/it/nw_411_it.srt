@@ -1,0 +1,891 @@
+1
+00:00:01,100 --> 00:00:02,880
+Sono le tre di notte.
+
+2
+00:00:02,920 --> 00:00:07,740
+Un caricamento si è fermato, con
+seicento righe scritte su mille.
+
+3
+00:00:07,780 --> 00:00:11,670
+Chi è reperibile guarda lo
+schermo, e c'è un solo pulsante,
+
+4
+00:00:11,710 --> 00:00:13,500
+dall'aria amichevole.
+
+5
+00:00:13,580 --> 00:00:16,280
+Quel pulsante può finire il lavoro.
+
+6
+00:00:16,440 --> 00:00:19,060
+Può anche creare seicento doppioni.
+
+7
+00:00:19,160 --> 00:00:21,920
+Quale delle due, non lo dice.
+
+8
+00:00:21,960 --> 00:00:25,320
+Sono Mei, una presentatrice
+creata con l'IA.
+
+9
+00:00:25,360 --> 00:00:28,860
+Queste sono informazioni
+generali, non una consulenza,
+
+10
+00:00:28,900 --> 00:00:31,040
+e le fonti sono nell'articolo.
+
+11
+00:00:31,160 --> 00:00:34,280
+Vedrete che cosa salta davvero
+una ripartenza in Pentaho,
+
+12
+00:00:34,320 --> 00:00:36,510
+SSIS e Azure Data Factory.
+
+13
+00:00:36,710 --> 00:00:40,720
+Vedrete come costruire un caricamento
+che si può ripetere senza rischi.
+
+14
+00:00:40,760 --> 00:00:45,640
+E avrete una regola semplice
+per chi deve decidere di notte.
+
+15
+00:00:46,010 --> 00:00:47,980
+Separiamo due parole.
+
+16
+00:00:48,020 --> 00:00:51,420
+Un rilancio ricomincia il job dall'inizio.
+
+17
+00:00:51,460 --> 00:00:54,500
+Una ripartenza continua
+da un punto più avanti,
+
+18
+00:00:54,540 --> 00:00:58,170
+e si fida che tutto quello
+che viene prima sia completo.
+
+19
+00:00:58,210 --> 00:01:01,070
+Una ripartenza fa risparmiare tempo.
+
+20
+00:01:01,230 --> 00:01:04,390
+Ma è sicura solo se sono vere due cose.
+
+21
+00:01:04,510 --> 00:01:09,690
+I passi finiti sono finiti davvero, e
+il passo fallito può girare di nuovo.
+
+22
+00:01:09,730 --> 00:01:13,130
+Per la prima può aiutarvi
+il vostro strumento.
+
+23
+00:01:13,170 --> 00:01:16,850
+La seconda può darvela
+solo il vostro progetto.
+
+24
+00:01:16,990 --> 00:01:22,110
+Quindi, prima di parlare di pulsanti,
+guardiamo come scrive il caricamento.
+
+25
+00:01:22,870 --> 00:01:26,660
+Così abbiamo costruito una
+piccola prova in SQLite.
+
+26
+00:01:26,700 --> 00:01:31,980
+Mille righe inventate, una per ogni
+lavoro, con un'ora e mezza ciascuna.
+
+27
+00:01:32,020 --> 00:01:35,660
+Il caricamento si ferma
+dopo seicento righe.
+
+28
+00:01:35,700 --> 00:01:38,400
+Poi gira di nuovo dall'inizio.
+
+29
+00:01:38,510 --> 00:01:39,120
+Primo:
+
+30
+00:01:39,160 --> 00:01:41,970
+abbiamo semplicemente aggiunto le righe.
+
+31
+00:01:42,010 --> 00:01:43,840
+Si chiama append.
+
+32
+00:01:43,880 --> 00:01:49,260
+Dopo la seconda esecuzione, la
+destinazione aveva milleseicento righe.
+
+33
+00:01:49,430 --> 00:01:53,060
+Le ore sono passate da
+millecinquecento a duemilaquattrocento.
+
+34
+00:01:53,820 --> 00:01:56,290
+E non è comparso nessun errore.
+
+35
+00:01:56,370 --> 00:02:00,050
+Una tabella senza chiave
+univoca è molto educata.
+
+36
+00:02:00,250 --> 00:02:02,010
+Accetta tutto.
+
+37
+00:02:02,050 --> 00:02:02,790
+Secondo:
+
+38
+00:02:02,830 --> 00:02:06,330
+abbiamo cancellato la porzione
+e l'abbiamo inserita di nuovo,
+
+39
+00:02:06,370 --> 00:02:08,210
+in una sola transazione.
+
+40
+00:02:08,910 --> 00:02:10,330
+Mille righe.
+
+41
+00:02:10,370 --> 00:02:11,470
+Giusto.
+
+42
+00:02:11,720 --> 00:02:12,360
+Terzo:
+
+43
+00:02:12,400 --> 00:02:16,380
+abbiamo aggiornato o inserito
+ogni riga in base alla sua chiave.
+
+44
+00:02:16,420 --> 00:02:18,140
+Mille righe.
+
+45
+00:02:18,180 --> 00:02:20,260
+Giusto anche questo.
+
+46
+00:02:20,300 --> 00:02:23,420
+Poi li abbiamo lanciati
+tutti ancora una volta.
+
+47
+00:02:23,460 --> 00:02:26,440
+L'append è salito a duemilaseicento.
+
+48
+00:02:26,760 --> 00:02:29,740
+Gli altri due sono rimasti a mille.
+
+49
+00:02:29,780 --> 00:02:33,500
+Ecco che cosa vuol dire
+"ripetibile senza rischi".
+
+50
+00:02:33,580 --> 00:02:37,780
+Potete premere il pulsante
+due volte, e niente peggiora.
+
+51
+00:02:37,820 --> 00:02:41,960
+Ma dopo lo stop, i due modi
+sicuri lasciano cose diverse.
+
+52
+00:02:42,020 --> 00:02:47,380
+Con una sola transazione, nella
+destinazione non c'era nessuna riga nuova.
+
+53
+00:02:47,420 --> 00:02:50,460
+Con aggiorna o inserisci
+ce n'erano seicento,
+
+54
+00:02:50,500 --> 00:02:52,460
+in attesa delle altre.
+
+55
+00:02:52,870 --> 00:02:54,760
+Quale conviene scegliere?
+
+56
+00:02:54,900 --> 00:02:58,180
+Guardate la tabella in
+cui state scrivendo.
+
+57
+00:02:58,280 --> 00:03:02,180
+Cancella e inserisci va bene per i
+dati che arrivano in porzioni nette,
+
+58
+00:03:02,220 --> 00:03:03,600
+come un giorno.
+
+59
+00:03:03,640 --> 00:03:08,320
+Con una sola transazione, i vostri
+utenti vedono tutte le righe nuove,
+
+60
+00:03:08,360 --> 00:03:09,940
+oppure nessuna.
+
+61
+00:03:10,280 --> 00:03:14,490
+Su SQL SERVER, assicuratevi
+che un errore annulli tutto.
+
+62
+00:03:14,530 --> 00:03:19,440
+E prima di cancellare, controllate che
+la sorgente abbia ancora quel giorno.
+
+63
+00:03:19,480 --> 00:03:24,440
+Se non ce l'ha, le righe buone
+spariscono, e niente le sostituisce.
+
+64
+00:03:24,640 --> 00:03:26,360
+Ma attenzione alla data.
+
+65
+00:03:26,400 --> 00:03:31,360
+Dev'essere la data della porzione,
+passata al job come parametro.
+
+66
+00:03:31,440 --> 00:03:36,420
+Se il job usa la data di oggi, un rilancio
+dopo mezzanotte non cancella niente,
+
+67
+00:03:36,460 --> 00:03:38,800
+e aggiunge una seconda copia.
+
+68
+00:03:38,840 --> 00:03:42,920
+Aggiorna o inserisci per chiave
+va bene per i record che cambiano.
+
+69
+00:03:42,960 --> 00:03:46,220
+Gli serve una chiave
+univoca nella destinazione.
+
+70
+00:03:46,500 --> 00:03:49,400
+E ha due abitudini da conoscere.
+
+71
+00:03:49,580 --> 00:03:52,920
+Non toglie le righe che
+la sorgente non manda più.
+
+72
+00:03:52,960 --> 00:03:57,960
+E finché il rilancio non finisce, gli
+utenti possono vedere una notte caricata a
+
+73
+00:03:58,000 --> 00:03:58,740
+metà.
+
+74
+00:03:58,780 --> 00:04:01,420
+Quindi l'append è sempre un errore?
+
+75
+00:04:01,460 --> 00:04:02,730
+Non sempre.
+
+76
+00:04:02,770 --> 00:04:08,310
+Va bene per una tabella di arrivo, dove
+ogni esecuzione tiene la sua copia.
+
+77
+00:04:08,350 --> 00:04:11,490
+Allora salvate in ogni riga
+il numero dell'esecuzione,
+
+78
+00:04:11,530 --> 00:04:14,770
+e fatene leggere una sola al passo dopo.
+
+79
+00:04:15,180 --> 00:04:18,760
+Alcuni passi non si possono
+mai ripetere alla cieca.
+
+80
+00:04:18,860 --> 00:04:20,740
+Mandare un'email.
+
+81
+00:04:20,780 --> 00:04:23,360
+Chiamare un servizio
+web che crea un record.
+
+82
+00:04:23,400 --> 00:04:26,460
+Spostare un file fuori
+dalla cartella di arrivo.
+
+83
+00:04:26,620 --> 00:04:29,660
+Succedono tutti fuori
+dalla vostra transazione,
+
+84
+00:04:29,700 --> 00:04:32,030
+quindi un rollback non può annullarli.
+
+85
+00:04:32,070 --> 00:04:35,470
+Mettete ognuno di questi
+in un passo tutto suo.
+
+86
+00:04:35,730 --> 00:04:38,050
+Registrate che è stato fatto.
+
+87
+00:04:38,210 --> 00:04:41,850
+E prima di rifarlo, controllate
+quella registrazione.
+
+88
+00:04:42,790 --> 00:04:44,660
+E adesso gli strumenti.
+
+89
+00:04:45,000 --> 00:04:47,700
+Tutti e tre hanno una
+funzione di ripartenza,
+
+90
+00:04:47,740 --> 00:04:50,410
+e ognuno intende una cosa diversa.
+
+91
+00:04:50,450 --> 00:04:52,190
+SSIS ha i checkpoint.
+
+92
+00:04:52,250 --> 00:04:54,790
+Di default sono spenti.
+
+93
+00:04:54,850 --> 00:04:59,670
+Quando sono configurati, un package
+può ripartire dal task fallito.
+
+94
+00:04:59,710 --> 00:05:02,910
+Ma non può ripartire a
+metà di un data flow.
+
+95
+00:05:02,950 --> 00:05:07,930
+L'intero data flow gira di nuovo, quindi
+alla sua destinazione serve comunque un
+
+96
+00:05:07,970 --> 00:05:09,360
+modello sicuro.
+
+97
+00:05:09,400 --> 00:05:11,880
+Anche i cicli riservano sorprese.
+
+98
+00:05:12,190 --> 00:05:15,400
+Un ciclo già finito può girare di nuovo.
+
+99
+00:05:15,510 --> 00:05:20,060
+Il rimedio di Microsoft è mettere il
+ciclo dentro un Sequence Container.
+
+100
+00:05:20,370 --> 00:05:24,760
+E i checkpoint insieme alle transazioni
+possono ripetere lavoro già confermato
+
+101
+00:05:24,800 --> 00:05:26,080
+con un commit.
+
+102
+00:05:26,120 --> 00:05:30,040
+Il file di checkpoint ricorda anche i
+valori della maggior parte delle variabili
+
+103
+00:05:30,080 --> 00:05:32,040
+dell'esecuzione fallita.
+
+104
+00:05:32,380 --> 00:05:35,340
+Immaginate allora di
+trovare un valore sbagliato,
+
+105
+00:05:35,380 --> 00:05:37,140
+correggerlo e ripartire.
+
+106
+00:05:37,180 --> 00:05:40,740
+La ripartenza può usare
+ancora quello vecchio.
+
+107
+00:05:40,780 --> 00:05:43,360
+Quel file può contenere
+anche dati riservati,
+
+108
+00:05:43,400 --> 00:05:46,380
+e la protezione del package non lo copre.
+
+109
+00:05:46,420 --> 00:05:49,320
+Quindi limitate l'accesso alla cartella.
+
+110
+00:05:49,620 --> 00:05:52,460
+E se pubblicate una nuova
+versione del package,
+
+111
+00:05:52,500 --> 00:05:56,120
+cancellate il vecchio file
+quando volete partire da zero.
+
+112
+00:05:56,320 --> 00:05:59,780
+Microsoft dice che gli
+identificatori devono corrispondere,
+
+113
+00:05:59,820 --> 00:06:03,220
+ma un package modificato
+può mantenere lo stesso.
+
+114
+00:06:03,630 --> 00:06:06,530
+In Azure Data Factory potete
+rilanciare dall'inizio,
+
+115
+00:06:06,570 --> 00:06:10,030
+da un'attività scelta da
+voi o dall'attività fallita.
+
+116
+00:06:10,070 --> 00:06:12,870
+Se state copiando file
+interi in formato binario,
+
+117
+00:06:12,910 --> 00:06:15,910
+la copia può continuare
+con i file mancanti.
+
+118
+00:06:16,290 --> 00:06:20,230
+In tutti gli altri casi, la
+copia ricomincia dall'inizio.
+
+119
+00:06:20,270 --> 00:06:23,890
+Se accoda a una tabella, avrete doppioni.
+
+120
+00:06:23,990 --> 00:06:28,750
+Anche un ciclo ripassa tutto il suo
+elenco, anche se le attività già finite al
+
+121
+00:06:28,790 --> 00:06:31,280
+suo interno possono essere saltate.
+
+122
+00:06:31,320 --> 00:06:33,970
+Ed ecco una cosa che sfugge facilmente.
+
+123
+00:06:34,530 --> 00:06:38,810
+Microsoft avverte che il servizio stesso
+può eseguire di nuovo un'attività dopo
+
+124
+00:06:38,850 --> 00:06:40,390
+un breve guasto.
+
+125
+00:06:40,430 --> 00:06:45,630
+Quindi nessuno ha premuto un pulsante,
+e potete avere comunque record doppi.
+
+126
+00:06:45,670 --> 00:06:50,070
+Il consiglio è usare
+identificatori univoci e un upsert.
+
+127
+00:06:50,110 --> 00:06:55,190
+È il nostro terzo modello, aggiorna
+o inserisci in base alla chiave.
+
+128
+00:06:55,620 --> 00:06:59,810
+Per Pentaho, la documentazione
+descrive checkpoint per i job.
+
+129
+00:06:59,850 --> 00:07:02,070
+Non li abbiamo provati.
+
+130
+00:07:02,150 --> 00:07:07,550
+Quindi, prima di contarci, trovate
+quattro risposte per la vostra versione.
+
+131
+00:07:07,750 --> 00:07:10,570
+Quali edizioni includono la funzione?
+
+132
+00:07:10,610 --> 00:07:14,090
+Dove viene salvato
+l'ultimo checkpoint buono?
+
+133
+00:07:14,130 --> 00:07:16,910
+Per quanto tempo resta valido?
+
+134
+00:07:16,950 --> 00:07:20,570
+E come si fa a partire
+da zero, di proposito?
+
+135
+00:07:20,640 --> 00:07:24,340
+Molti team, invece,
+tengono un elenco proprio.
+
+136
+00:07:24,380 --> 00:07:27,840
+È una piccola tabella con
+una riga per ogni passo,
+
+137
+00:07:27,880 --> 00:07:29,860
+uno stato e due conteggi.
+
+138
+00:07:30,340 --> 00:07:34,580
+Funziona allo stesso modo in ogni
+strumento, e chiunque può leggerla senza
+
+139
+00:07:34,620 --> 00:07:36,280
+aprire il job.
+
+140
+00:07:36,630 --> 00:07:40,020
+E adesso una storia inventata,
+ed è la mia preferita,
+
+141
+00:07:40,060 --> 00:07:42,720
+perché tutti fanno
+qualcosa di ragionevole.
+
+142
+00:07:42,830 --> 00:07:46,100
+Un caricamento notturno
+è fallito al terzo passo.
+
+143
+00:07:46,140 --> 00:07:49,610
+L'operatore è ripartito da quel passo.
+
+144
+00:07:49,710 --> 00:07:53,470
+È finito bene, e l'operatore
+è tornato a letto.
+
+145
+00:07:53,510 --> 00:07:57,500
+Al mattino, il report
+mostrava troppo poche ore.
+
+146
+00:07:57,540 --> 00:07:59,180
+Che cosa è successo?
+
+147
+00:07:59,300 --> 00:08:02,460
+Il passo due era finito senza errori.
+
+148
+00:08:02,500 --> 00:08:05,980
+Ma aveva letto un file
+scritto solo a metà.
+
+149
+00:08:06,020 --> 00:08:11,250
+La ripartenza si è fidata del passo due,
+perché il passo due sembrava finito.
+
+150
+00:08:11,290 --> 00:08:14,590
+"Nessun errore" non è la
+stessa cosa di "completo".
+
+151
+00:08:14,670 --> 00:08:17,790
+Così il team ha cambiato il passo due.
+
+152
+00:08:17,830 --> 00:08:21,910
+Adesso confronta le righe che ha letto
+con il conteggio nella riga di controllo
+
+153
+00:08:21,950 --> 00:08:23,050
+del file.
+
+154
+00:08:23,090 --> 00:08:25,710
+Se sono diversi, fallisce.
+
+155
+00:08:25,750 --> 00:08:28,200
+È la regola che vorrei che ricordaste.
+
+156
+00:08:28,640 --> 00:08:33,140
+Un passo conta come finito solo
+dopo il suo controllo dei numeri.
+
+157
+00:08:33,560 --> 00:08:36,920
+Che cosa deve fare,
+allora, chi è reperibile?
+
+158
+00:08:37,020 --> 00:08:39,060
+Le scelte sono tre.
+
+159
+00:08:39,100 --> 00:08:43,100
+Rilanciate tutto, quando ogni passo
+si può ripetere senza rischi e c'è
+
+160
+00:08:43,140 --> 00:08:45,470
+abbastanza tempo prima del mattino.
+
+161
+00:08:45,510 --> 00:08:49,750
+Ripartite dal passo fallito, quando i
+passi precedenti hanno superato i loro
+
+162
+00:08:49,790 --> 00:08:53,480
+conteggi e il passo fallito
+si può ripetere senza rischi.
+
+163
+00:08:53,520 --> 00:08:56,280
+Oppure fermatevi e chiamate qualcuno.
+
+164
+00:08:56,580 --> 00:08:59,280
+Fatelo quando un passo
+manda dati all'esterno,
+
+165
+00:08:59,320 --> 00:09:04,460
+quando la sorgente è cambiata, o quando
+nessuno sa che cosa è già stato scritto.
+
+166
+00:09:04,500 --> 00:09:07,320
+Rilanciare tutto non è la scelta pigra?
+
+167
+00:09:07,360 --> 00:09:09,030
+È la scelta gentile.
+
+168
+00:09:09,070 --> 00:09:12,410
+Se è abbastanza veloce, preferitela.
+
+169
+00:09:12,630 --> 00:09:16,090
+Alle tre di notte ci
+sono meno casi da capire.
+
+170
+00:09:16,130 --> 00:09:19,700
+E prima di ognuna delle
+tre, chiedetevi due cose.
+
+171
+00:09:19,860 --> 00:09:21,840
+La causa è risolta?
+
+172
+00:09:22,080 --> 00:09:25,140
+E che cosa ha già
+scritto il passo fallito?
+
+173
+00:09:25,360 --> 00:09:27,980
+Andate a guardare la destinazione.
+
+174
+00:09:28,300 --> 00:09:31,000
+Per favore, non indovinate.
+
+175
+00:09:31,130 --> 00:09:33,730
+Dopo, confrontate i conteggi.
+
+176
+00:09:33,790 --> 00:09:37,270
+Una luce verde vi dice
+che il job è finito.
+
+177
+00:09:37,310 --> 00:09:40,950
+I conteggi vi dicono se il lavoro è fatto.
+
+178
+00:09:41,440 --> 00:09:46,840
+Domattina scegliete un caricamento
+notturno, e portatelo su un sistema di test.
+
+179
+00:09:46,880 --> 00:09:50,020
+Fermatelo a metà del suo passo più grande.
+
+180
+00:09:50,060 --> 00:09:52,340
+Sì, di proposito.
+
+181
+00:09:52,480 --> 00:09:56,390
+Poi ripetetelo, esattamente
+come dicono le istruzioni.
+
+182
+00:09:56,890 --> 00:10:00,250
+Confrontate le righe e un
+totale con la sorgente.
+
+183
+00:10:00,690 --> 00:10:03,270
+Lanciatelo ancora una volta.
+
+184
+00:10:03,310 --> 00:10:05,430
+Niente deve cambiare.
+
+185
+00:10:05,530 --> 00:10:09,310
+Poi date la pagina a un
+collega, e non dite niente.
+
+186
+00:10:09,350 --> 00:10:13,830
+Se ci riesce con la sola pagina,
+ci riesce anche chi è reperibile.
+
+187
+00:10:13,870 --> 00:10:17,060
+Accanto a ogni passo scrivete
+"ripetibile senza rischi",
+
+188
+00:10:17,100 --> 00:10:20,160
+o "fermarsi e chiamare", con un nome.
+
+189
+00:10:20,480 --> 00:10:23,370
+Un guasto sceglie da solo il suo momento.
+
+190
+00:10:23,430 --> 00:10:28,200
+Con una prova lo scegliete voi, e
+io ne sceglierei uno con il caffè.
+
+191
+00:10:28,240 --> 00:10:32,440
+I tre modelli, il confronto tra gli
+strumenti e la prova di ripartenza sono
+
+192
+00:10:32,480 --> 00:10:34,830
+nell'articolo sul sito SCAITECHS.
+
+193
+00:10:34,890 --> 00:10:36,950
+Grazie per aver guardato.
+
+194
+00:10:36,990 --> 00:10:42,780
+Le righe e la storia sono inventate, e
+le nostre prove hanno girato in SQLite.
+
+195
+00:10:42,870 --> 00:10:46,390
+Provate ogni funzione di
+ripartenza sulla vostra versione,
+
+196
+00:10:46,430 --> 00:10:48,990
+prima di fidarvene di notte.
