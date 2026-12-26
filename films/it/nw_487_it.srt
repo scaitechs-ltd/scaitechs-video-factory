@@ -1,0 +1,905 @@
+1
+00:00:01,100 --> 00:00:03,820
+In magazzino ci sono dieci guarnizioni.
+
+2
+00:00:04,120 --> 00:00:07,500
+Anna ne scarica quattro,
+e Ben ne scarica tre,
+
+3
+00:00:07,540 --> 00:00:09,300
+nello stesso secondo.
+
+4
+00:00:09,340 --> 00:00:12,580
+Il sistema dice che ne restano sette.
+
+5
+00:00:12,640 --> 00:00:15,070
+Sullo scaffale ce ne sono tre.
+
+6
+00:00:15,110 --> 00:00:18,010
+Tutti e due gli schermi
+dicevano "salvato".
+
+7
+00:00:18,310 --> 00:00:20,600
+Nessuno ha visto un errore.
+
+8
+00:00:20,640 --> 00:00:23,990
+Sono Ada, una presentatrice
+creata con l'IA.
+
+9
+00:00:24,030 --> 00:00:27,370
+Queste sono informazioni
+generali, non consulenza,
+
+10
+00:00:27,410 --> 00:00:29,740
+e le fonti sono nell'articolo.
+
+11
+00:00:29,950 --> 00:00:33,530
+Anna, Ben e il loro
+magazzino sono inventati.
+
+12
+00:00:33,680 --> 00:00:38,230
+Vedrete come si è perso quell'aggiornamento,
+e tre modi per evitarlo.
+
+13
+00:00:38,410 --> 00:00:41,410
+Poi guarderemo due tipi di attesa.
+
+14
+00:00:41,450 --> 00:00:44,790
+Una è normale, l'altra è un cerchio.
+
+15
+00:00:45,290 --> 00:00:48,080
+Ogni schermo lavora nello stesso modo.
+
+16
+00:00:48,120 --> 00:00:52,820
+Legge la giacenza, sottrae lo
+scarico e salva il risultato.
+
+17
+00:00:52,960 --> 00:00:54,730
+Seguite l'ordine.
+
+18
+00:00:54,770 --> 00:00:57,450
+Lo schermo di Anna legge dieci.
+
+19
+00:00:57,490 --> 00:01:00,410
+Anche quello di Ben legge dieci.
+
+20
+00:01:00,450 --> 00:01:03,870
+Anna salva dieci meno quattro, cioè sei.
+
+21
+00:01:03,910 --> 00:01:07,750
+Poi Ben salva dieci meno tre, cioè sette.
+
+22
+00:01:07,790 --> 00:01:11,200
+Il sette di Ben
+sovrascrive il sei di Anna.
+
+23
+00:01:11,240 --> 00:01:13,800
+Quattro guarnizioni sono
+uscite dal magazzino,
+
+24
+00:01:13,840 --> 00:01:16,380
+e il sistema non ne sa niente.
+
+25
+00:01:16,420 --> 00:01:19,330
+Questo si chiama aggiornamento perso.
+
+26
+00:01:19,370 --> 00:01:22,200
+Ma una transazione lo impedisce, no?
+
+27
+00:01:22,240 --> 00:01:25,620
+Le transazioni non
+servono proprio a questo?
+
+28
+00:01:25,660 --> 00:01:27,300
+Da sola, no.
+
+29
+00:01:27,340 --> 00:01:30,760
+Abbiamo ripetuto questi
+passaggi in PostgreSQL,
+
+30
+00:01:30,880 --> 00:01:34,220
+con vere transazioni e
+l'impostazione predefinita.
+
+31
+00:01:34,280 --> 00:01:38,070
+Le quattro guarnizioni
+si sono perse lo stesso.
+
+32
+00:01:38,110 --> 00:01:41,740
+Il database ha fatto quello che
+ogni programma gli chiedeva.
+
+33
+00:01:41,780 --> 00:01:44,110
+L'errore è nato prima.
+
+34
+00:01:44,150 --> 00:01:48,150
+Il programma di Ben ha fatto
+i conti con un numero vecchio.
+
+35
+00:01:48,190 --> 00:01:51,250
+E pensate a quando
+qualcuno se ne accorgerà.
+
+36
+00:01:51,310 --> 00:01:53,310
+Non quel giorno.
+
+37
+00:01:53,430 --> 00:01:58,050
+Forse al prossimo inventario, quando uno
+scaffale con tre guarnizioni incontra
+
+38
+00:01:58,090 --> 00:02:00,010
+uno schermo che dice sette.
+
+39
+00:02:00,050 --> 00:02:04,630
+E a quel punto nessuno ricorda
+più il secondo in cui è successo.
+
+40
+00:02:05,250 --> 00:02:07,650
+Quindi non mandate il risultato.
+
+41
+00:02:08,150 --> 00:02:10,090
+Mandate la variazione.
+
+42
+00:02:10,470 --> 00:02:14,390
+Invece di "imposta la giacenza
+a sette", dite "togline tre,
+
+43
+00:02:14,430 --> 00:02:16,350
+se ce ne sono almeno tre".
+
+44
+00:02:16,390 --> 00:02:19,870
+Adesso l'aggiornamento di Ben aspetta
+che quello di Anna sia finito,
+
+45
+00:02:19,910 --> 00:02:22,350
+e poi usa il valore nuovo.
+
+46
+00:02:22,410 --> 00:02:26,260
+Nella nostra prova la
+giacenza era tre, ed è giusto.
+
+47
+00:02:26,300 --> 00:02:29,500
+La condizione alla fine
+protegge lo scaffale.
+
+48
+00:02:29,560 --> 00:02:33,800
+Quando qualcuno ne ha chieste altre
+cinque, il database non ha modificato
+
+49
+00:02:33,840 --> 00:02:36,980
+nessuna riga, e la
+giacenza è rimasta a tre.
+
+50
+00:02:37,020 --> 00:02:39,230
+Ma attenzione a questo punto.
+
+51
+00:02:39,270 --> 00:02:44,430
+Per il database, un aggiornamento che
+non cambia niente non è un errore.
+
+52
+00:02:44,510 --> 00:02:47,650
+Il programma deve leggere il
+numero di righe modificate,
+
+53
+00:02:47,690 --> 00:02:49,510
+e dirlo all'utente.
+
+54
+00:02:49,550 --> 00:02:54,510
+Questo è il rimedio migliore per giacenze,
+numeratori e totali dei contatori.
+
+55
+00:02:54,610 --> 00:02:59,270
+È breve, e nessun lock resta
+attivo mentre una persona pensa.
+
+56
+00:02:59,720 --> 00:03:02,140
+Alcune modifiche non sono somme.
+
+57
+00:03:02,180 --> 00:03:05,740
+Due pianificatori aprono
+lo stesso intervento.
+
+58
+00:03:05,940 --> 00:03:09,920
+Uno cambia il testo,
+l'altro cambia la data.
+
+59
+00:03:09,960 --> 00:03:12,900
+Non c'è niente da sommare o da sottrarre.
+
+60
+00:03:12,940 --> 00:03:15,660
+Qui date alla riga un numero di versione.
+
+61
+00:03:15,960 --> 00:03:18,820
+Lo schermo lo legge insieme ai dati.
+
+62
+00:03:18,860 --> 00:03:23,390
+Quando salva, chiede lo stesso
+numero, e lo aumenta di uno.
+
+63
+00:03:23,430 --> 00:03:26,980
+Anna ha letto la versione
+uno, e salva per prima.
+
+64
+00:03:27,020 --> 00:03:31,720
+Una riga viene modificata, e
+ora la riga è alla versione due.
+
+65
+00:03:31,760 --> 00:03:35,600
+Poi salva Ben, anche
+lui con la versione uno.
+
+66
+00:03:35,640 --> 00:03:40,200
+Quella versione non c'è più, quindi
+non viene modificata nessuna riga.
+
+67
+00:03:40,240 --> 00:03:43,870
+Il programma dice a Ben che
+qualcuno è stato più veloce.
+
+68
+00:03:43,910 --> 00:03:48,090
+Gli mostra i valori nuovi,
+e lascia decidere a lui.
+
+69
+00:03:48,130 --> 00:03:51,150
+Forse la sua modifica ha ancora senso.
+
+70
+00:03:51,490 --> 00:03:53,030
+Forse no.
+
+71
+00:03:53,070 --> 00:03:56,840
+Questo lo deve dire una
+persona, non l'ultimo clic.
+
+72
+00:03:56,880 --> 00:03:59,200
+Questo si chiama lock ottimistico.
+
+73
+00:03:59,680 --> 00:04:04,020
+Nessuno aspetta, e niente
+viene sovrascritto in silenzio.
+
+74
+00:04:04,360 --> 00:04:09,040
+Funziona anche per pagine web e telefoni,
+dove un modulo può restare aperto per
+
+75
+00:04:09,080 --> 00:04:10,180
+un'ora.
+
+76
+00:04:10,500 --> 00:04:14,900
+A volte un programma deve leggere una
+riga, controllare diverse regole e poi
+
+77
+00:04:14,940 --> 00:04:15,980
+scrivere.
+
+78
+00:04:16,020 --> 00:04:20,720
+Se bastano pochi millisecondi, può mettere
+un lock sulla riga nel momento in cui
+
+79
+00:04:20,760 --> 00:04:21,800
+la legge.
+
+80
+00:04:21,840 --> 00:04:25,440
+Un secondo programma che la
+chiede nello stesso modo aspetta,
+
+81
+00:04:25,480 --> 00:04:28,020
+e poi legge il valore nuovo.
+
+82
+00:04:28,240 --> 00:04:31,840
+SQL SERVER lo fa a modo suo,
+con un hint sulla tabella,
+
+83
+00:04:31,880 --> 00:04:34,960
+quindi lì le parole
+dell'istruzione sono diverse.
+
+84
+00:04:35,030 --> 00:04:37,280
+L'idea è la stessa.
+
+85
+00:04:37,320 --> 00:04:39,270
+C'è una regola ferrea.
+
+86
+00:04:39,310 --> 00:04:42,690
+Mai tenere un lock
+mentre una persona pensa.
+
+87
+00:04:42,730 --> 00:04:45,750
+Se l'utente va a pranzo
+con il modulo aperto,
+
+88
+00:04:45,790 --> 00:04:47,630
+tutti gli altri aspettano.
+
+89
+00:04:48,090 --> 00:04:53,040
+Quando nel lavoro c'è di mezzo una
+persona, usate il controllo della versione.
+
+90
+00:04:53,080 --> 00:04:55,520
+Quindi scegliete in base
+al tipo di modifica.
+
+91
+00:04:55,560 --> 00:04:58,880
+Una sola istruzione per le somme.
+
+92
+00:04:58,920 --> 00:05:00,980
+Una versione per i moduli.
+
+93
+00:05:01,020 --> 00:05:05,420
+E un lock per un programma
+breve con diverse regole.
+
+94
+00:05:05,930 --> 00:05:08,240
+E adesso parliamo di attese.
+
+95
+00:05:08,280 --> 00:05:12,740
+Una transazione ha modificato
+una riga, e non ha finito.
+
+96
+00:05:12,820 --> 00:05:15,760
+La successiva vuole
+modificare la stessa riga,
+
+97
+00:05:15,800 --> 00:05:17,180
+quindi aspetta.
+
+98
+00:05:17,280 --> 00:05:19,520
+Questo è un blocco.
+
+99
+00:05:19,580 --> 00:05:22,780
+È normale, e protegge i vostri dati.
+
+100
+00:05:22,820 --> 00:05:26,690
+Diventa un problema quando la
+prima transazione resta aperta.
+
+101
+00:05:26,730 --> 00:05:31,110
+Nella nostra prova, l'aggiornamento di
+Ben è rimasto fermo finché la transazione
+
+102
+00:05:31,150 --> 00:05:34,650
+di Anna non è finita,
+circa due secondi dopo.
+
+103
+00:05:34,690 --> 00:05:39,050
+Durante quell'attesa abbiamo chiesto
+al database chi stava bloccando chi.
+
+104
+00:05:39,090 --> 00:05:42,350
+Ci ha indicato la
+sessione che bloccava Ben.
+
+105
+00:05:42,390 --> 00:05:44,850
+Poi abbiamo guardato quella sessione.
+
+106
+00:05:44,890 --> 00:05:48,150
+Il suo stato era "idle in transaction".
+
+107
+00:05:48,370 --> 00:05:54,210
+In parole povere, aveva fatto una
+modifica, e poi non aveva fatto più niente.
+
+108
+00:05:54,250 --> 00:05:56,390
+È il primo stato da cercare.
+
+109
+00:05:56,810 --> 00:06:00,050
+Spesso la causa è un programma
+che ha dimenticato il commit,
+
+110
+00:06:00,090 --> 00:06:03,790
+o una persona che ha lasciato
+aperto uno strumento per le query.
+
+111
+00:06:03,830 --> 00:06:06,610
+Potete anche mettere un limite all'attesa.
+
+112
+00:06:06,650 --> 00:06:11,470
+Nella nostra prova, dopo due secondi,
+la seconda sessione ha ricevuto un
+
+113
+00:06:11,510 --> 00:06:14,790
+messaggio chiaro, e poteva
+riprovare più tardi.
+
+114
+00:06:14,830 --> 00:06:18,250
+Per un utente è meglio
+di uno schermo congelato.
+
+115
+00:06:18,330 --> 00:06:21,840
+Quindi, quando qualcuno dice
+che il sistema è congelato,
+
+116
+00:06:21,880 --> 00:06:25,080
+dietro potrebbe esserci una
+sola sessione silenziosa.
+
+117
+00:06:25,500 --> 00:06:29,660
+Scoprite che cosa sta facendo,
+prima di cambiare qualcosa.
+
+118
+00:06:29,720 --> 00:06:31,490
+E chi legge soltanto?
+
+119
+00:06:31,630 --> 00:06:36,690
+In PostgreSQL, una semplice lettura
+ha restituito subito l'ultimo valore
+
+120
+00:06:36,730 --> 00:06:39,830
+salvato, mentre la riga era sotto lock.
+
+121
+00:06:39,870 --> 00:06:42,350
+Anche ORACLE funziona così.
+
+122
+00:06:42,390 --> 00:06:46,590
+In SQL SERVER dipende da
+un'impostazione del database.
+
+123
+00:06:47,090 --> 00:06:50,690
+Controllatela, prima di
+dare la colpa a una query.
+
+124
+00:06:51,080 --> 00:06:52,940
+Ed ecco l'altro tipo.
+
+125
+00:06:52,980 --> 00:06:57,380
+Anna modifica la guarnizione,
+e poi vuole la cinghia.
+
+126
+00:06:57,420 --> 00:07:01,480
+Ben modifica la cinghia, e
+poi vuole la guarnizione.
+
+127
+00:07:01,670 --> 00:07:04,450
+Ognuno tiene quello che serve all'altro.
+
+128
+00:07:04,490 --> 00:07:08,030
+Anna aspetta Ben, e Ben aspetta Anna.
+
+129
+00:07:08,070 --> 00:07:10,790
+Avere più pazienza non serve.
+
+130
+00:07:10,830 --> 00:07:13,010
+Questo è un deadlock.
+
+131
+00:07:13,050 --> 00:07:16,970
+PostgreSQL si è accorto del
+cerchio dopo un secondo.
+
+132
+00:07:17,010 --> 00:07:20,050
+È il suo tempo di controllo predefinito.
+
+133
+00:07:20,270 --> 00:07:25,670
+Ha annullato la transazione di Anna,
+e quella di Ben è andata a buon fine.
+
+134
+00:07:25,870 --> 00:07:28,930
+SQL SERVER e ORACLE
+segnalano lo stesso evento,
+
+135
+00:07:28,970 --> 00:07:31,710
+ognuno con il proprio numero di errore.
+
+136
+00:07:31,750 --> 00:07:36,310
+Ma ORACLE annulla una sola istruzione,
+quindi lì è il programma a dover fare il
+
+137
+00:07:36,350 --> 00:07:37,890
+rollback del resto.
+
+138
+00:07:37,930 --> 00:07:41,940
+Quindi il database si è rotto,
+e Anna ha perso il suo lavoro?
+
+139
+00:07:41,980 --> 00:07:44,280
+Il database non è rotto.
+
+140
+00:07:44,350 --> 00:07:47,160
+Ha risolto il problema
+nell'unico modo che ha,
+
+141
+00:07:47,200 --> 00:07:49,160
+mandando via uno dei due.
+
+142
+00:07:49,200 --> 00:07:53,460
+Che cosa succede adesso al lavoro
+di Anna dipende dal programma.
+
+143
+00:07:54,050 --> 00:07:56,520
+La prevenzione migliore è noiosa.
+
+144
+00:07:56,560 --> 00:08:00,500
+Ogni programma modifica le
+righe nello stesso ordine.
+
+145
+00:08:00,650 --> 00:08:03,580
+Per esempio, per codice articolo.
+
+146
+00:08:03,620 --> 00:08:05,850
+Abbiamo ripetuto la prova.
+
+147
+00:08:05,890 --> 00:08:10,390
+Questa volta, tutte e due le sessioni
+hanno preso prima la cinghia e poi la
+
+148
+00:08:10,430 --> 00:08:11,530
+guarnizione.
+
+149
+00:08:12,110 --> 00:08:15,920
+Una ha aspettato un momento,
+e tutte e due hanno finito.
+
+150
+00:08:15,960 --> 00:08:18,020
+Nessuna nuova tecnologia.
+
+151
+00:08:18,320 --> 00:08:21,100
+Solo un accordo sull'ordine.
+
+152
+00:08:21,240 --> 00:08:25,840
+Mettetelo per iscritto, quell'accordo,
+perché serve solo se ogni programma lo
+
+153
+00:08:25,880 --> 00:08:26,880
+segue.
+
+154
+00:08:26,920 --> 00:08:31,860
+Basta un programma con un ordine tutto
+suo per chiudere di nuovo il cerchio.
+
+155
+00:08:32,340 --> 00:08:36,360
+Con quella regola i deadlock
+diventano rari, ma non impossibili.
+
+156
+00:08:36,540 --> 00:08:40,460
+Quindi un programma deve
+aspettarseli, e riprovare.
+
+157
+00:08:40,520 --> 00:08:42,300
+Che cosa deve ripetere?
+
+158
+00:08:42,420 --> 00:08:46,120
+Tutta la transazione, compresa la lettura.
+
+159
+00:08:46,280 --> 00:08:50,920
+Se ripete solo l'ultima istruzione,
+lavora con valori vecchi.
+
+160
+00:08:50,960 --> 00:08:53,990
+E siamo di nuovo alle guarnizioni perse.
+
+161
+00:08:54,030 --> 00:08:57,230
+Nell'articolo c'è un
+breve esempio in Python.
+
+162
+00:08:57,470 --> 00:09:00,910
+Ordina i ricambi, preleva
+ognuno se la giacenza basta,
+
+163
+00:09:00,950 --> 00:09:03,030
+e prova fino a tre volte.
+
+164
+00:09:03,070 --> 00:09:06,500
+Tra un tentativo e l'altro
+aspetta un momento.
+
+165
+00:09:06,540 --> 00:09:10,380
+Se manca un ricambio, l'errore annulla
+anche lo scarico dei ricambi già
+
+166
+00:09:10,420 --> 00:09:11,520
+prelevati.
+
+167
+00:09:11,700 --> 00:09:15,840
+Quindi un ordine viene evaso
+per intero, o per niente.
+
+168
+00:09:16,330 --> 00:09:18,200
+C'è un limite importante.
+
+169
+00:09:18,740 --> 00:09:21,700
+Se il software è un
+prodotto che avete comprato,
+
+170
+00:09:21,740 --> 00:09:24,340
+vengono prima le sue regole per salvare.
+
+171
+00:09:24,380 --> 00:09:27,860
+Non scrivete nelle sue
+tabelle dall'esterno.
+
+172
+00:09:27,960 --> 00:09:31,000
+Questi rimedi sono per i
+programmi che scrivete voi,
+
+173
+00:09:31,040 --> 00:09:33,710
+e per le domande da fare al fornitore.
+
+174
+00:09:33,750 --> 00:09:36,380
+E i database sono diversi tra loro.
+
+175
+00:09:36,420 --> 00:09:40,960
+I lock cambiano da uno all'altro
+più della maggior parte dell'SQL.
+
+176
+00:09:41,000 --> 00:09:44,900
+Cambiano perfino tra impostazioni
+dello stesso database.
+
+177
+00:09:45,060 --> 00:09:49,120
+Tutti i nostri passaggi sono
+stati eseguiti su PostgreSQL.
+
+178
+00:09:49,600 --> 00:09:53,860
+Le note su ORACLE e SQL SERVER
+non sono state eseguite.
+
+179
+00:09:54,000 --> 00:09:58,200
+Quindi rifate la prova delle
+guarnizioni sul vostro sistema.
+
+180
+00:09:58,740 --> 00:10:02,950
+Domani mattina, prendete un piccolo
+programma scritto dal vostro team,
+
+181
+00:10:02,990 --> 00:10:04,970
+uno che salva un numero.
+
+182
+00:10:05,010 --> 00:10:08,550
+Aprite un sistema di test, e due finestre.
+
+183
+00:10:08,600 --> 00:10:11,440
+Leggete lo stesso record in entrambe.
+
+184
+00:10:11,660 --> 00:10:16,180
+Salvate una modifica nella prima,
+e poi un'altra nella seconda.
+
+185
+00:10:16,400 --> 00:10:18,940
+Adesso guardate il risultato.
+
+186
+00:10:19,140 --> 00:10:23,540
+La seconda finestra vi ha
+avvisato, o ha vinto in silenzio?
+
+187
+00:10:23,580 --> 00:10:26,480
+Poi fate una sola domanda
+a chi l'ha scritto.
+
+188
+00:10:26,520 --> 00:10:30,700
+Che cosa fa il programma quando il
+database dice che non è stata modificata
+
+189
+00:10:30,740 --> 00:10:32,240
+nessuna riga?
+
+190
+00:10:32,580 --> 00:10:35,710
+Prima o poi, due persone
+toccheranno lo stesso record.
+
+191
+00:10:35,750 --> 00:10:37,310
+Succede sempre.
+
+192
+00:10:37,550 --> 00:10:40,530
+Decidete adesso che cosa
+accadrà in quel momento,
+
+193
+00:10:40,570 --> 00:10:43,430
+finché è solo un esempio
+con dieci guarnizioni.
+
+194
+00:10:43,720 --> 00:10:48,320
+Le istruzioni, l'esempio in Python e una
+checklist sono nell'articolo sul sito
+
+195
+00:10:48,360 --> 00:10:49,460
+SCAITECHS.
+
+196
+00:10:49,500 --> 00:10:52,320
+Grazie di aver guardato questo video.
+
+197
+00:10:52,460 --> 00:10:55,640
+Le persone e il magazzino erano inventati.
+
+198
+00:10:55,900 --> 00:10:58,880
+Provate il comportamento
+sul vostro database,
+
+199
+00:10:58,920 --> 00:11:02,400
+con le vostre impostazioni
+e la vostra versione.
