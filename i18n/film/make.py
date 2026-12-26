@@ -19,6 +19,8 @@ if lost: print('texts without translation, storyboard newer than translation:',l
 VERLAB=re.compile(r'(lowest|highest) OpenShift|OpenShift version|DB2 version|^version of|dual support',re.I)
 for s_ in sb['scenes']:
     for x_ in s_.get('items') or []:
+        if isinstance(x_,dict) and x_.get('label')=='Pink': x_['color']='pink'
+    for x_ in s_.get('items') or []:
         if isinstance(x_,dict) and VERLAB.search(str(x_.get('label',''))) and re.fullmatch(r'\d+\.\d+',str(x_.get('value',''))): x_['ver']=1
 out,miss=cues.apply(sb,D['units'],lang,T,C,[re.match(r'\s*',t)[0]+(B.get('at',{}).get(str(p_[1]+1) if p_[0]=='scenes' else 'film',{}).get(t) or B['texts'][t][lang]).strip()+(re.search(r'\s*$',t)[0] if t.strip() else '') for p_,t in T],[B['cues'].get(str(i),{}).get(lang) for i in range(len(C))],titles,W)
 print(f'{len(C)} cues, {miss} placed by position')
@@ -34,13 +36,13 @@ def num(x,dec=False):
 def numbers(o,k=''):
     for a in (o if isinstance(o,dict) else range(len(o))):
         v=o[a]; n=a if isinstance(o,dict) else k
+        if n=='value' and isinstance(v,str) and re.search(r'\d',v) and not re.fullmatch(r'[\d.,]+',v): o[a]=num(v+'%')[:-1] if not re.search('[A-Za-z]{2}',v) else v; continue   # "+123,456.78", "1,500+"
         if n=='code' or n in cues.SKIP or n=='value' or n=='at' or str(n).endswith('_at'): continue   # values are formatted when drawn
         if n=='unit' and isinstance(v,str) and v.strip() in('m','bn') and lang=='it' and isinstance(o,dict) and (v.strip()=='bn' or re.search('[£$€]',str(o.get('pre',''))) or key in('nw_09','a2_nt02')): o[a]=' mln' if v.strip()=='m' else ' mld'; continue   # millions, not metres
         if n=='vs' and v=='&': o[a]='e'; continue
         if lang=='it' and isinstance(v,str) and re.fullmatch(r'(\d{1,2})(?:[:.](\d\d))? ?([ap])\.?m\.?',v.strip()):
             z=re.fullmatch(r'(\d{1,2})(?:[:.](\d\d))? ?([ap])\.?m\.?',v.strip()); o[a]=f"{int(z[1])%12+12*(z[3]=='p')}:{z[2] or '00'}"; continue
         if n not in('cells','value') and v in('yes','Yes'): o[a]={'it':'sì','es':'sí','fr':'oui'}[lang] if v=='yes' else {'it':'Sì','es':'Sí','fr':'Oui'}[lang]; continue
-        if n=='value' and isinstance(v,str) and re.search(r'\d',v) and not re.fullmatch(r'[\d.,]+',v): o[a]=num(v+'%')[:-1] if not re.search('[A-Za-z]{2}',v) else v; continue   # "+123,456.78", "1,500+"
         if n=='unit' and isinstance(v,str) and v.strip()=='d': o[a]=v.replace('d',{'it':'g','es':'d','fr':'j'}[lang]); continue   # days
         if isinstance(v,(dict,list)): numbers(v,n)
         elif isinstance(v,str) and not re.search('[A-Za-z]{2}',v): o[a]=num(v,n=='cells')
@@ -106,6 +108,8 @@ for f in os.listdir(ENG+'/r'):
                 t+="\nfunction RM(L,w,fs,gap){const h=z=>L.reduce((a,l)=>{const f=fit(l.text,w,z,2,40);return a+f.n*f.fs*1.06+gap+(l.accent?22:0)},0);while(fs>48&&h(fs)>870)fs-=4;return fs}\n"
                 for a_,b_ in (   # 25 Dec 2026, picture check: Italian titles are longer; nothing below may cover their second line
                     ("f=fit(s.title,s.n?max-170:max,fs,2,44);return","f=(z=>z.n==1?z:fit(s.title,s.n?max-170:max,72,2,44))(fit(s.title,s.n?max-170:max,fs,1,62));if(f.n>1)y=46;return"),
+                    ("nc<=4&&nr<=3?465:600","nc<=4&&nr<=3?465:nc<=5&&nr<=1?350:600"),("nc<=4&&nr<=3?365:450","nc<=4&&nr<=3?365:nc<=5&&nr<=1?290:450"),   # five boxes in a row all stay visible
+                    ("white:'#ffffff',purple:'#5b3fa8'}","white:'#ffffff',purple:'#5b3fa8',pink:'#e0559b'}"),
                     ("h0=Math.min(150,700/n)","h0=Math.min(150,(s.title?655:700)/n)"),
                     ("cy=s.title?570:512,rx=560,ry=280","cy=s.title?592:512,rx=560,ry=s.title?262:280"),
                     ("h=(s.title?740:900)/r","h=(s.title?(s.code_tag?690:740):900)/r"),
