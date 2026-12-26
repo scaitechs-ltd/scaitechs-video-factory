@@ -1,0 +1,2516 @@
+{
+ "title": "Proving the Load: Reconciliation, Late Data and Deletes in Databricks",
+ "next": "Unity Catalog in Plain English: Who May See What in Databricks",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Start with the clock",
+   "scene": 7
+  },
+  {
+   "title": "Five checks, five blind spots",
+   "scene": 17
+  },
+  {
+   "title": "Balance the run",
+   "scene": 26
+  },
+  {
+   "title": "Bad rows",
+   "scene": 36
+  },
+  {
+   "title": "Late rows",
+   "scene": 51
+  },
+  {
+   "title": "Deletes",
+   "scene": 61
+  },
+  {
+   "title": "A pack that somebody can sign",
+   "scene": 76
+  },
+  {
+   "title": "What to do tomorrow",
+   "scene": 89
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "media": "media/pixabay_7704168.jpg",
+   "title": "Proving the Load",
+   "sub": "Green every morning",
+   "sub_at": "is green every",
+   "kicker": "Reconciliation, late data and deletes in Databricks",
+   "icon": "list-checks"
+  },
+  {
+   "type": "metric",
+   "from": "After twenty-one nights",
+   "title": "Behind the green light",
+   "items": [
+    {
+     "value": "21",
+     "label": "nights",
+     "at": "twenty-one"
+    },
+    {
+     "value": "1,050",
+     "label": "jobs missing",
+     "at": "one thousand",
+     "accent": 1
+    }
+   ],
+   "illustrative": true,
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "I'm Mei",
+   "icon": "user",
+   "lines": [
+    {
+     "text": "Mei"
+    },
+    {
+     "text": "AI-generated presenter",
+     "at": "AI-generated"
+    },
+    {
+     "text": "The story is invented",
+     "at": "story is invented",
+     "accent": 1
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "But a green pipeline",
+   "vs": "vs",
+   "left": {
+    "title": "Proved",
+    "icon": "circle-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "The job ended",
+      "at": "the job ended",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Not proved",
+    "icon": "circle-x",
+    "color": "coral",
+    "at": "It doesn't prove",
+    "items": [
+     {
+      "text": "The data is complete",
+      "at": "data is complete",
+      "state": "bad"
+     }
+    ]
+   }
+  },
+  {
+   "type": "grid",
+   "from": "You'll learn how",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Account for every row",
+     "icon": "list-checks",
+     "at": "account for",
+     "color": "navy"
+    },
+    {
+     "label": "Bad rows",
+     "icon": "triangle-alert",
+     "at": "bad rows",
+     "color": "coral"
+    },
+    {
+     "label": "Late rows",
+     "icon": "clock",
+     "at": "late rows",
+     "color": "yellow"
+    },
+    {
+     "label": "Stop a mass delete",
+     "icon": "octagon-alert",
+     "at": "stop a mass",
+     "color": "purple",
+     "sub": "before it happens"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "The facts about Databricks",
+   "media": "media/pixabay_1808082.jpg",
+   "lines": [
+    {
+     "text": "Facts about Databricks"
+    },
+    {
+     "text": "From Microsoft Learn",
+     "at": "from Microsoft"
+    },
+    {
+     "text": "Read on 26 December 2026",
+     "at": "twenty-sixth",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Start with the clock",
+   "title": "Start with the clock",
+   "n": 1,
+   "icon": "clock",
+   "bg": "teal"
+  },
+  {
+   "type": "flow",
+   "from": "while your job runs",
+   "title": "Two different moments",
+   "nodes": [
+    {
+     "label": "Work orders change",
+     "icon": "wrench",
+     "at": "while your",
+     "color": "blue",
+     "sub": "while the job runs",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Copy loaded",
+     "icon": "download",
+     "at": "two in the",
+     "color": "teal",
+     "sub": "02:00",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "Source counted",
+     "icon": "search",
+     "at": "at eight",
+     "color": "yellow",
+     "sub": "08:00",
+     "x": 2,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "The difference",
+     "icon": "scale",
+     "at": "a difference",
+     "color": "coral",
+     "sub": "means nothing",
+     "state": "bad",
+     "state_at": "means nothing",
+     "x": 3,
+     "y": 0,
+     "id": "n3"
+    }
+   ],
+   "illustrative": true,
+   "bg": "sky"
+  },
+  {
+   "type": "photo",
+   "from": "So fix a cut-off",
+   "media": "media/pixabay_257911.jpg",
+   "lines": [
+    {
+     "text": "Fix a cut-off time"
+    },
+    {
+     "text": "Control totals at the source",
+     "at": "control totals"
+    },
+    {
+     "text": "Same moment",
+     "at": "same moment",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Then load the rows",
+   "title": "One run, one fair comparison",
+   "items": [
+    {
+     "label": "Load up to the cut-off",
+     "icon": "download",
+     "at": "load the rows",
+     "color": "blue"
+    },
+    {
+     "label": "Compare",
+     "icon": "scale",
+     "at": "compare",
+     "color": "teal"
+    },
+    {
+     "label": "Save the results",
+     "icon": "archive",
+     "at": "save the",
+     "color": "navy"
+    },
+    {
+     "label": "Only then publish",
+     "icon": "rocket",
+     "at": "only then",
+     "color": "yellow"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "The best way is",
+   "title": "The best way",
+   "nodes": [
+    {
+     "label": "Frozen copy",
+     "icon": "database",
+     "at": "The best way",
+     "color": "blue",
+     "sub": "one moment",
+     "y": 0,
+     "x": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Totals",
+     "icon": "scale",
+     "at": "the totals",
+     "color": "teal",
+     "x": 1,
+     "y": -1,
+     "id": "n1"
+    },
+    {
+     "label": "Rows",
+     "icon": "table",
+     "at": "the rows",
+     "color": "purple",
+     "x": 1,
+     "y": 1,
+     "id": "n2"
+    },
+    {
+     "label": "A fair comparison",
+     "icon": "git-compare",
+     "at": "same frozen",
+     "color": "green",
+     "x": 2,
+     "y": 0,
+     "id": "n3"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n3"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "If you receive files",
+   "cols": [
+    {
+     "title": "Data files",
+     "icon": "files",
+     "color": "blue",
+     "sub": "from the supplier",
+     "sub_at": "receive files"
+    },
+    {
+     "title": "Small control file",
+     "icon": "file-spreadsheet",
+     "color": "teal",
+     "at": "small control",
+     "sub": "made in the same export",
+     "sub_at": "same export"
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "One row for each",
+   "title": "Inside the control file",
+   "cols": [
+    "Jobs",
+    "Hours",
+    "Cost"
+   ],
+   "rows": [
+    {
+     "label": "North, open",
+     "cells": [
+      "40",
+      "96",
+      "3,100"
+     ],
+     "at": "each site"
+    },
+    {
+     "label": "North, closed",
+     "cells": [
+      "210",
+      "480",
+      "15,600"
+     ],
+     "at": "status"
+    },
+    {
+     "label": "South, closed",
+     "cells": [
+      "135",
+      "302",
+      "9,900"
+     ],
+     "at": "number of jobs"
+    }
+   ],
+   "illustrative": true,
+   "bg": "yellow"
+  },
+  {
+   "type": "question",
+   "from": "And if the supplier",
+   "text": "What if the supplier can't?",
+   "kicker": "No control file",
+   "bg": "blue"
+  },
+  {
+   "type": "lines",
+   "from": "Then compare closed periods",
+   "icon": "calendar-check",
+   "lines": [
+    {
+     "text": "Compare closed periods"
+    },
+    {
+     "text": "Jobs up to last month",
+     "at": "up to last"
+    },
+    {
+     "text": "Agree a small tolerance",
+     "at": "agree a small",
+     "accent": 1
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "columns",
+   "from": "But that proof is",
+   "cols": [
+    {
+     "title": "Weaker proof",
+     "icon": "trending-down",
+     "color": "coral"
+    },
+    {
+     "title": "Old jobs can still change",
+     "icon": "refresh-cw",
+     "color": "yellow",
+     "at": "old jobs"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Which check should you",
+   "title": "Five checks, five blind spots",
+   "n": 2,
+   "icon": "eye",
+   "bg": "coral"
+  },
+  {
+   "type": "compare",
+   "from": "by what it misses",
+   "vs": "vs",
+   "left": {
+    "title": "Counts find",
+    "icon": "list-checks",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Lost loads",
+      "at": "lost loads",
+      "state": "ok"
+     },
+     {
+      "text": "Double loads",
+      "at": "double loads",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Counts miss",
+    "icon": "eye",
+    "color": "coral",
+    "at": "But if one",
+    "items": [
+     {
+      "text": "1 row lost",
+      "at": "is lost",
+      "state": "bad"
+     },
+     {
+      "text": "1 row double",
+      "at": "is double",
+      "state": "bad"
+     },
+     {
+      "text": "The count is still right",
+      "at": "still right",
+      "state": "bad"
+     }
+    ]
+   }
+  },
+  {
+   "type": "flow",
+   "from": "Sums find changed",
+   "title": "Sums",
+   "nodes": [
+    {
+     "label": "Sums",
+     "icon": "plus",
+     "at": "Sums find",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Find changed hours or costs",
+     "icon": "circle-check",
+     "at": "changed hours",
+     "color": "teal",
+     "x": 1,
+     "y": -1,
+     "state": "ok",
+     "state_at": "or costs",
+     "id": "n1"
+    },
+    {
+     "label": "+2 h and −2 h",
+     "icon": "arrow-right-left",
+     "at": "They miss",
+     "color": "yellow",
+     "x": 1,
+     "y": 1,
+     "sub": "two errors",
+     "id": "n2"
+    },
+    {
+     "label": "The sum still agrees",
+     "icon": "circle-x",
+     "at": "cancel each",
+     "color": "coral",
+     "x": 2,
+     "y": 1,
+     "state": "bad",
+     "state_at": "other out",
+     "id": "n3"
+    }
+   ],
+   "illustrative": true,
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "code",
+   "from": "A list of keys",
+   "title": "A list of keys",
+   "file": "key comparison",
+   "code": [
+    {
+     "text": "job_key   source   copy",
+     "at": "A list"
+    },
+    {
+     "text": "J-1041    yes      yes",
+     "at": "keys tells"
+    },
+    {
+     "text": "J-1042    yes      missing",
+     "at": "which rows",
+     "state": "bad"
+    },
+    {
+     "text": "J-1043    yes      yes",
+     "at": "are missing"
+    }
+   ],
+   "note": "Says nothing about wrong content",
+   "note_at": "says nothing",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "A hash is a kind",
+   "title": "A fingerprint of the whole row",
+   "nodes": [
+    {
+     "label": "Whole row",
+     "icon": "table-2",
+     "at": "A hash is",
+     "color": "navy",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Hash",
+     "icon": "scan-search",
+     "at": "fingerprint",
+     "color": "purple",
+     "sub": "its fingerprint",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "Each changed row",
+     "icon": "circle-check",
+     "at": "each changed",
+     "color": "teal",
+     "sub": "found",
+     "x": 2,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "Same rules for text",
+     "icon": "scale",
+     "at": "both sides",
+     "color": "yellow",
+     "sub": "on both sides",
+     "x": 3,
+     "y": 0,
+     "id": "n3"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "And a traced sample",
+   "media": "media/pixabay_620817.jpg",
+   "lines": [
+    {
+     "text": "Traced sample"
+    },
+    {
+     "text": "A few records",
+     "at": "a few records"
+    },
+    {
+     "text": "From end to end",
+     "at": "end to end",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "It finds errors of",
+   "cols": [
+    {
+     "title": "Finds errors of meaning",
+     "icon": "lightbulb",
+     "color": "teal"
+    },
+    {
+     "title": "Misses all the other rows",
+     "icon": "eye",
+     "color": "coral",
+     "at": "doesn't see"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "So use counts and",
+   "title": "Which check, and when?",
+   "items": [
+    {
+     "label": "Every load: counts and sums",
+     "icon": "list-checks",
+     "at": "counts and sums",
+     "color": "blue"
+    },
+    {
+     "label": "Every week: full key list",
+     "icon": "key",
+     "at": "full list",
+     "color": "coral"
+    },
+    {
+     "label": "First load: the hash",
+     "icon": "scan-search",
+     "at": "the hash",
+     "color": "purple"
+    },
+    {
+     "label": "First load: the sample",
+     "icon": "eye",
+     "at": "the sample",
+     "color": "yellow"
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "grid",
+   "from": "After that, repeat",
+   "title": "After the first load",
+   "items": [
+    {
+     "label": "Hash",
+     "icon": "scan-search",
+     "at": "the hash",
+     "color": "purple",
+     "sub": "when you have a doubt"
+    },
+    {
+     "label": "Sample",
+     "icon": "eye",
+     "at": "the sample",
+     "color": "yellow",
+     "sub": "each quarter"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "chapter",
+   "from": "Now balance the run",
+   "title": "Balance the run",
+   "n": 3,
+   "icon": "scale",
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "must have one ending",
+   "title": "Every row has one ending",
+   "nodes": [
+    {
+     "label": "Row that arrived",
+     "icon": "download",
+     "at": "must have",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Applied",
+     "icon": "circle-check",
+     "at": "It was applied",
+     "color": "teal",
+     "x": 1,
+     "y": -1,
+     "id": "n1"
+    },
+    {
+     "label": "Replaced",
+     "icon": "refresh-cw",
+     "at": "it was replaced",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "sub": "by a newer version",
+     "id": "n2"
+    },
+    {
+     "label": "Quarantine",
+     "icon": "archive",
+     "at": "went to quarantine",
+     "color": "coral",
+     "x": 1,
+     "y": 1,
+     "id": "n3"
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n0",
+     "to": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "metric",
+   "from": "Here's one invented night",
+   "title": "One invented night",
+   "items": [
+    {
+     "value": "12,400",
+     "label": "rows arrived",
+     "at": "Twelve thousand",
+     "accent": 1
+    }
+   ],
+   "illustrative": true,
+   "bg": "yellow"
+  },
+  {
+   "type": "bars",
+   "from": "eight hundred and seventy",
+   "title": "Where did 12,400 rows end?",
+   "max": 11870,
+   "items": [
+    {
+     "label": "Applied",
+     "icon": "circle-check",
+     "at": "eight hundred",
+     "color": "teal",
+     "value": 11870
+    },
+    {
+     "label": "Older versions",
+     "icon": "refresh-cw",
+     "at": "Four hundred and",
+     "color": "yellow",
+     "value": 480
+    },
+    {
+     "label": "Quarantine",
+     "icon": "archive",
+     "at": "And fifty",
+     "color": "coral",
+     "value": 50
+    }
+   ],
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "code",
+   "from": "Add them up",
+   "title": "Does it close?",
+   "file": "balance of the run",
+   "code": [
+    {
+     "text": "  11,870  applied",
+     "at": "Add them"
+    },
+    {
+     "text": "+    480  older versions",
+     "at": "them up"
+    },
+    {
+     "text": "+     50  quarantine",
+     "at": "and you get"
+    },
+    {
+     "text": "= 12,400  arrived",
+     "at": "twelve thousand",
+     "state": "ok"
+    }
+   ],
+   "note": "Nothing is missing",
+   "note_at": "Nothing is",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "The article has a query",
+   "icon": "file-code",
+   "lines": [
+    {
+     "text": "Query 1"
+    },
+    {
+     "text": "The balance of the run",
+     "at": "makes this balance",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "and a second one",
+   "title": "Query 2: site by site",
+   "nodes": [
+    {
+     "label": "The copy",
+     "icon": "database",
+     "at": "a second one",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Compare",
+     "icon": "git-compare",
+     "at": "compares the copy",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "Control file",
+     "icon": "file-spreadsheet",
+     "at": "the control file",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "Site by site",
+     "icon": "map-pin",
+     "at": "site by site",
+     "color": "yellow",
+     "x": 3,
+     "y": 0,
+     "id": "n3"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "checks",
+   "from": "Both only read",
+   "title": "Before you use them",
+   "items": [
+    {
+     "label": "Read only",
+     "icon": "eye",
+     "at": "only read"
+    },
+    {
+     "label": "Not run by us",
+     "icon": "triangle-alert",
+     "at": "we didn't run",
+     "state": "bad"
+    },
+    {
+     "label": "Test them first",
+     "icon": "clipboard-check",
+     "at": "so test them"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "question",
+   "from": "If the balance is right",
+   "text": "The balance is right. Why ask the source?",
+   "kicker": "Is one proof enough?",
+   "text_at": "why do we",
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "Because the balance can",
+   "title": "What the balance can't see",
+   "nodes": [
+    {
+     "label": "The balance",
+     "icon": "scale",
+     "at": "the balance",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "What arrived",
+     "icon": "download",
+     "at": "what arrived",
+     "color": "navy",
+     "state": "ok",
+     "state_at": "what arrived",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "A row that never came",
+     "icon": "eye",
+     "at": "can't see",
+     "color": "coral",
+     "state": "bad",
+     "state_at": "never came",
+     "x": 2,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "Ask the source",
+     "icon": "database",
+     "at": "ask the source",
+     "color": "yellow",
+     "x": 3,
+     "y": 0,
+     "id": "n3"
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "chapter",
+   "from": "What about rows that",
+   "title": "Bad rows",
+   "n": 4,
+   "icon": "triangle-alert",
+   "bg": "sky"
+  },
+  {
+   "type": "lines",
+   "from": "Databricks pipelines have rules",
+   "icon": "filter",
+   "lines": [
+    {
+     "text": "Rules for each row"
+    },
+    {
+     "text": "Name: expectations",
+     "at": "called expectations",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "question",
+   "from": "You decide what happens",
+   "kicker": "You decide",
+   "text": "A row fails. What happens to it?",
+   "text_at": "what happens to",
+   "bg": "teal"
+  },
+  {
+   "type": "columns",
+   "from": "With warn the row",
+   "cols": [
+    {
+     "title": "Warn",
+     "icon": "bell",
+     "color": "yellow",
+     "sub": "loaded and counted",
+     "sub_at": "loaded and"
+    },
+    {
+     "title": "Drop",
+     "icon": "trash-2",
+     "color": "coral",
+     "at": "With drop",
+     "sub": "counted, not kept",
+     "sub_at": "not kept"
+    },
+    {
+     "title": "Fail",
+     "icon": "octagon-alert",
+     "color": "purple",
+     "at": "With fail",
+     "sub": "update of that table stops",
+     "sub_at": "that table stops"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "And there's a fourth",
+   "icon": "archive",
+   "lines": [
+    {
+     "text": "A fourth way"
+    },
+    {
+     "text": "You build it yourself",
+     "at": "you build"
+    },
+    {
+     "text": "Quarantine",
+     "at": "quarantine",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "The row goes to",
+   "title": "Quarantine",
+   "nodes": [
+    {
+     "label": "Its own table",
+     "icon": "table",
+     "at": "own table",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Reason, run, owner",
+     "icon": "user",
+     "at": "the reason",
+     "color": "purple",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "Repair",
+     "icon": "wrench",
+     "at": "After the repair",
+     "color": "navy",
+     "x": 2,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "Load again",
+     "icon": "refresh-cw",
+     "at": "load it again",
+     "color": "teal",
+     "state": "ok",
+     "state_at": "it again",
+     "x": 3,
+     "y": 0,
+     "id": "n3"
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "grid",
+   "from": "For jobs, costs",
+   "title": "Choose quarantine for",
+   "items": [
+    {
+     "label": "Jobs",
+     "icon": "clipboard-list",
+     "at": "For jobs",
+     "color": "navy"
+    },
+    {
+     "label": "Costs",
+     "icon": "scale",
+     "at": "costs",
+     "color": "yellow"
+    },
+    {
+     "label": "Assets",
+     "icon": "package",
+     "at": "assets",
+     "color": "teal"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "code",
+   "from": "Be careful with two",
+   "title": "Detail 1: warn is the default",
+   "file": "a rule in Databricks SQL",
+   "code": [
+    {
+     "text": "CONSTRAINT valid_site",
+     "at": "Be careful"
+    },
+    {
+     "text": "  EXPECT (site_code IS NOT NULL)",
+     "at": "two details"
+    },
+    {
+     "text": "  -- warn is the default",
+     "at": "the default"
+    },
+    {
+     "text": "  -- no ON VIOLATION here",
+     "at": "without an instruction",
+     "state": "bad"
+    }
+   ],
+   "note": "The bad row gets in",
+   "note_at": "lets the bad",
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "And in the same pipeline",
+   "title": "Detail 2: one pipeline",
+   "nodes": [
+    {
+     "label": "Check table",
+     "icon": "list-checks",
+     "at": "in the same",
+     "color": "blue",
+     "state": "bad",
+     "state_at": "that fails",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Next table",
+     "icon": "table",
+     "at": "doesn't stop",
+     "color": "yellow",
+     "sub": "still runs",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "Table after it",
+     "icon": "table",
+     "at": "after it",
+     "color": "yellow",
+     "sub": "still runs",
+     "x": 2,
+     "y": 0,
+     "id": "n2"
+    }
+   ],
+   "bg": "coral"
+  },
+  {
+   "type": "steps",
+   "from": "So put the checks",
+   "title": "Use two pipelines",
+   "items": [
+    {
+     "label": "Pipeline 1: the checks",
+     "icon": "list-checks",
+     "at": "the checks",
+     "color": "blue"
+    },
+    {
+     "label": "Pipeline 2: the next step",
+     "icon": "workflow",
+     "at": "the next step",
+     "color": "purple"
+    },
+    {
+     "label": "Wait for pipeline 1",
+     "icon": "hourglass",
+     "at": "Start the second",
+     "color": "yellow"
+    },
+    {
+     "label": "1 succeeds: start 2",
+     "icon": "play",
+     "at": "first succeeds",
+     "color": "teal"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "photo",
+   "from": "Now our invented story",
+   "media": "media/pixabay_6804143.jpg",
+   "lines": [
+    {
+     "text": "The invented story"
+    },
+    {
+     "text": "A new site opens",
+     "at": "A new site",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "flow",
+   "from": "Its code isn't in",
+   "title": "What went wrong",
+   "nodes": [
+    {
+     "label": "New site",
+     "icon": "building-2",
+     "at": "Its code",
+     "color": "blue",
+     "sub": "50 jobs",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Reference list",
+     "icon": "book-open",
+     "at": "reference list",
+     "color": "yellow",
+     "sub": "code not found",
+     "state": "bad",
+     "state_at": "reference list",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "A rule",
+     "icon": "filter",
+     "at": "a rule",
+     "color": "purple",
+     "x": 2,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "Dropped",
+     "icon": "trash-2",
+     "at": "its fifty",
+     "color": "coral",
+     "sub": "50 jobs, each night",
+     "x": 3,
+     "y": 0,
+     "id": "n3"
+    }
+   ],
+   "illustrative": true,
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "The dropped rows were",
+   "title": "Why did nobody see it?",
+   "items": [
+    {
+     "label": "Counted in a log that nobody read",
+     "icon": "file-text",
+     "at": "in a log",
+     "state": "bad"
+    },
+    {
+     "label": "No figure compared with the source",
+     "icon": "scale",
+     "at": "nobody compared",
+     "state": "bad"
+    }
+   ],
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "steps",
+   "from": "Now those rows go",
+   "title": "The repair",
+   "items": [
+    {
+     "label": "Rows go to quarantine",
+     "icon": "archive",
+     "at": "rows go",
+     "color": "blue"
+    },
+    {
+     "label": "One waits more than 2 days",
+     "icon": "hourglass",
+     "at": "when one waits",
+     "color": "yellow"
+    },
+    {
+     "label": "The owner gets an alert",
+     "icon": "bell",
+     "at": "more than two",
+     "color": "coral"
+    }
+   ],
+   "illustrative": true,
+   "bg": "teal"
+  },
+  {
+   "type": "bars",
+   "from": "Control totals by site",
+   "title": "The new site, first morning",
+   "max": 50,
+   "items": [
+    {
+     "label": "Source",
+     "icon": "database",
+     "at": "Control totals",
+     "color": "blue",
+     "value": 50,
+     "unit": " jobs"
+    },
+    {
+     "label": "Copy",
+     "icon": "table",
+     "at": "the gap",
+     "color": "coral",
+     "value": 0,
+     "unit": " jobs"
+    }
+   ],
+   "illustrative": true,
+   "bg": "sky"
+  },
+  {
+   "type": "chapter",
+   "from": "Some rows aren't bad",
+   "title": "Late rows",
+   "n": 5,
+   "icon": "clock",
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "There are three kinds",
+   "icon": "hourglass",
+   "lines": [
+    {
+     "text": "3 kinds of late"
+    },
+    {
+     "text": "1. Committed late",
+     "at": "The first is",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "It has an early",
+   "title": "A row committed late",
+   "nodes": [
+    {
+     "label": "Early time stamp",
+     "icon": "clock",
+     "at": "an early",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Your run",
+     "icon": "play",
+     "at": "it appeared",
+     "color": "teal",
+     "sub": "already finished",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "The row appears",
+     "icon": "table",
+     "at": "after your run",
+     "color": "navy",
+     "sub": "too late",
+     "x": 2,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "Next run",
+     "icon": "repeat",
+     "at": "The next run",
+     "color": "coral",
+     "sub": "starts above the stamp",
+     "state": "bad",
+     "state_at": "never sees",
+     "x": 3,
+     "y": 0,
+     "id": "n3"
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "pitfall",
+   "from": "So each run should",
+   "wrong": "Start exactly at the last stamp",
+   "right": "Read a short overlap again",
+   "wrong_at": "So each",
+   "right_at": "a short overlap"
+  },
+  {
+   "type": "lines",
+   "from": "The second is a child",
+   "icon": "git-branch",
+   "lines": [
+    {
+     "text": "2. Child before parent"
+    },
+    {
+     "text": "The job comes first",
+     "at": "before its parent",
+     "accent": 1
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "columns",
+   "from": "The job arrives tonight",
+   "cols": [
+    {
+     "title": "The job",
+     "icon": "clipboard-list",
+     "color": "blue",
+     "sub": "tonight",
+     "sub_at": "tonight"
+    },
+    {
+     "title": "Its new asset",
+     "icon": "package",
+     "color": "purple",
+     "at": "its new asset",
+     "sub": "tomorrow",
+     "sub_at": "tomorrow"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "unknown and look for",
+   "title": "Keep the job, find the parent",
+   "items": [
+    {
+     "label": "Asset “unknown”",
+     "icon": "message-circle-question-mark",
+     "at": "unknown",
+     "color": "yellow"
+    },
+    {
+     "label": "Look again in each run",
+     "icon": "search",
+     "at": "look for",
+     "color": "blue"
+    },
+    {
+     "label": "After an agreed time: quarantine",
+     "icon": "archive",
+     "at": "Send it to",
+     "color": "coral"
+    },
+    {
+     "label": "For example, 3 days",
+     "icon": "hourglass",
+     "at": "for example",
+     "color": "purple"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "The third is a correction",
+   "media": "media/pixabay_1255953.jpg",
+   "lines": [
+    {
+     "text": "3. A closed month"
+    },
+    {
+     "text": "A March job",
+     "at": "Somebody changes"
+    },
+    {
+     "text": "changed in May",
+     "at": "job in May",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Does the March report",
+   "cols": [
+    {
+     "title": "Does the March report change?",
+     "icon": "message-circle-question-mark",
+     "color": "yellow"
+    },
+    {
+     "title": "Decide with the owner",
+     "icon": "users",
+     "color": "teal",
+     "at": "Decide that"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Often it's enough",
+   "title": "Keep what you issued",
+   "nodes": [
+    {
+     "label": "Monthly figures",
+     "icon": "chart-column",
+     "at": "Often it's",
+     "color": "blue",
+     "sub": "as issued",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Their own table",
+     "icon": "table-2",
+     "at": "own table",
+     "color": "teal",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "Never changed",
+     "icon": "lock",
+     "at": "never change",
+     "color": "purple",
+     "state": "ok",
+     "state_at": "change them",
+     "x": 2,
+     "y": 0,
+     "id": "n2"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "Now the most dangerous",
+   "title": "Deletes",
+   "n": 6,
+   "icon": "trash-2",
+   "bg": "light"
+  },
+  {
+   "type": "matrix",
+   "from": "A row that's missing",
+   "title": "A row is missing from the source",
+   "cols": [
+    "In the copy",
+    "In the source"
+   ],
+   "rows": [
+    {
+     "label": "J-1041",
+     "cells": [
+      "yes",
+      "yes"
+     ],
+     "at": "A row"
+    },
+    {
+     "label": "J-1042",
+     "cells": [
+      "yes",
+      "no"
+     ],
+     "at": "missing from"
+    },
+    {
+     "label": "Why is it gone?",
+     "cells": [
+      "Still here",
+      "4 possible stories"
+     ],
+     "at": "four possible"
+    }
+   ],
+   "illustrative": true,
+   "bg": "yellow"
+  },
+  {
+   "type": "grid",
+   "from": "It was deleted",
+   "title": "What happened to the row?",
+   "items": [
+    {
+     "label": "Deleted",
+     "icon": "trash-2",
+     "at": "It was deleted",
+     "color": "coral"
+    },
+    {
+     "label": "Moved to an archive",
+     "icon": "archive",
+     "at": "moved to an",
+     "color": "navy"
+    },
+    {
+     "label": "Left your filter",
+     "icon": "filter",
+     "at": "left your",
+     "color": "purple"
+    },
+    {
+     "label": "Extract cut short",
+     "icon": "triangle-alert",
+     "at": "the extract",
+     "color": "yellow"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "lines",
+   "from": "Only the first is",
+   "icon": "trash-2",
+   "lines": [
+    {
+     "text": "Only 1 of 4"
+    },
+    {
+     "text": "is a real delete",
+     "at": "is a delete",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "flow",
+   "from": "With full daily copies",
+   "title": "One method in Databricks",
+   "nodes": [
+    {
+     "label": "Full daily copy",
+     "icon": "files",
+     "at": "full daily",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Key is absent",
+     "icon": "key",
+     "at": "each absent",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "Treated as deleted",
+     "icon": "trash-2",
+     "at": "as deleted",
+     "color": "coral",
+     "x": 2,
+     "y": 0,
+     "id": "n2"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "bars",
+   "from": "If half a file",
+   "title": "When half a file arrives",
+   "max": 100,
+   "items": [
+    {
+     "label": "File received",
+     "icon": "download",
+     "at": "half a file",
+     "color": "blue",
+     "value": 50,
+     "unit": "%"
+    },
+    {
+     "label": "Your records that end",
+     "icon": "trash-2",
+     "at": "half of your",
+     "color": "coral",
+     "value": 50,
+     "unit": "%"
+    }
+   ],
+   "illustrative": true,
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "So check the list",
+   "icon": "shield-check",
+   "lines": [
+    {
+     "text": "Check the list"
+    },
+    {
+     "text": "before the load uses it",
+     "at": "before the load",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "Compare the number of",
+   "vs": "=?",
+   "left": {
+    "title": "Keys in the list",
+    "icon": "key",
+    "color": "blue",
+    "items": [
+     {
+      "text": "6,200 keys",
+      "at": "number of keys"
+     }
+    ]
+   },
+   "right": {
+    "title": "Count from the source",
+    "icon": "database",
+    "color": "teal",
+    "at": "with a count",
+    "items": [
+     {
+      "text": "12,400 keys: stop",
+      "at": "from the source",
+      "state": "bad"
+     }
+    ]
+   },
+   "illustrative": true
+  },
+  {
+   "type": "code",
+   "from": "Then count what would",
+   "title": "Count before you delete",
+   "file": "Databricks SQL (part of the query)",
+   "code": [
+    {
+     "text": "SELECT s.site_code,",
+     "at": "Then count"
+    },
+    {
+     "text": "       COUNT(*) AS would_be_deleted",
+     "at": "would be"
+    },
+    {
+     "text": "FROM   silver_job AS s",
+     "at": "site by site"
+    },
+    {
+     "text": "LEFT ANTI JOIN key_list AS k",
+     "at": "by site"
+    },
+    {
+     "text": "       ON k.job_key = s.job_key",
+     "at": "The article"
+    },
+    {
+     "text": "  -- run and date filters: see the article",
+     "at": "a query",
+     "dim": true
+    },
+    {
+     "text": "GROUP  BY s.site_code",
+     "at": "for that"
+    }
+   ],
+   "note": "It deletes nothing",
+   "note_at": "It deletes",
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "Stop when the number",
+   "title": "Stop when",
+   "items": [
+    {
+     "label": "Far above a normal week",
+     "icon": "trending-up",
+     "at": "far above",
+     "state": "bad"
+    },
+    {
+     "label": "One site loses everything",
+     "icon": "building-2",
+     "at": "one site loses",
+     "state": "bad"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "grid",
+   "from": "And when a delete is",
+   "title": "When the delete is real",
+   "items": [
+    {
+     "label": "Mark it as deleted",
+     "icon": "flag",
+     "at": "mark the row",
+     "color": "coral"
+    },
+    {
+     "label": "Add the date",
+     "icon": "calendar",
+     "at": "with the date",
+     "color": "blue"
+    },
+    {
+     "label": "Keep the row",
+     "icon": "archive",
+     "at": "keep it",
+     "color": "teal"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "Personal data that must",
+   "vs": "vs",
+   "left": {
+    "title": "Personal data to erase",
+    "icon": "user",
+    "color": "purple",
+    "items": [
+     {
+      "text": "A separate process",
+      "at": "separate process",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "A marked row",
+    "icon": "flag",
+    "color": "coral",
+    "at": "a marked row",
+    "items": [
+     {
+      "text": "Still holds the data",
+      "at": "still holds",
+      "state": "bad"
+     }
+    ]
+   }
+  },
+  {
+   "type": "question",
+   "from": "And if the copy looks",
+   "text": "Can't we just run a full refresh?",
+   "kicker": "The copy looks wrong",
+   "text_at": "can't we just",
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "Think first, because",
+   "icon": "octagon-alert",
+   "lines": [
+    {
+     "text": "Think first"
+    },
+    {
+     "text": "It can erase your proof",
+     "at": "erase your",
+     "accent": 1
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "A full refresh clears",
+   "title": "What a full refresh does",
+   "nodes": [
+    {
+     "label": "Full refresh",
+     "icon": "refresh-cw",
+     "at": "A full refresh",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "Target cleared",
+     "icon": "trash-2",
+     "at": "clears the target",
+     "color": "coral",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "Source read again",
+     "icon": "database",
+     "at": "reads the source",
+     "color": "teal",
+     "x": 2,
+     "y": 0,
+     "id": "n2"
+    },
+    {
+     "label": "Old versions lost",
+     "icon": "archive",
+     "at": "A table with history",
+     "color": "yellow",
+     "sub": "in a table with history",
+     "state": "bad",
+     "state_at": "loses its old",
+     "x": 3,
+     "y": 0,
+     "id": "n3"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "At the end, somebody",
+   "title": "A pack that somebody can sign",
+   "n": 7,
+   "icon": "pencil",
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "So hand over four",
+   "media": "media/pixabay_2561217.jpg",
+   "lines": [
+    {
+     "text": "4 pages"
+    },
+    {
+     "text": "not 40",
+     "at": "not forty",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "The balance, with",
+   "title": "The pack",
+   "items": [
+    {
+     "label": "The balance",
+     "icon": "scale",
+     "at": "The balance",
+     "color": "blue",
+     "sub": "the ending of every row"
+    },
+    {
+     "label": "The comparison",
+     "icon": "git-compare",
+     "at": "The comparison",
+     "color": "navy",
+     "sub": "source against copy"
+    },
+    {
+     "label": "The open list",
+     "icon": "flag",
+     "at": "The open list",
+     "color": "coral",
+     "sub": "owners and ages"
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "checks",
+   "from": "And the decisions",
+   "title": "Page 4: the decisions",
+   "items": [
+    {
+     "label": "Limits",
+     "icon": "gauge",
+     "at": "which limits"
+    },
+    {
+     "label": "Exclusions",
+     "icon": "minus",
+     "at": "exclusions"
+    },
+    {
+     "label": "Agreed with whom",
+     "icon": "users",
+     "at": "with whom"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "flow",
+   "from": "For the first load the",
+   "title": "First load",
+   "nodes": [
+    {
+     "label": "Data owner",
+     "icon": "user",
+     "at": "For the first",
+     "color": "blue",
+     "x": 0,
+     "y": 0,
+     "id": "n0"
+    },
+    {
+     "label": "4 pages signed",
+     "icon": "pencil",
+     "at": "signs all four",
+     "color": "teal",
+     "x": 1,
+     "y": 0,
+     "id": "n1"
+    },
+    {
+     "label": "Traced sample too",
+     "icon": "eye",
+     "at": "the traced sample",
+     "color": "yellow",
+     "x": 2,
+     "y": 0,
+     "id": "n2"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "cycle",
+   "from": "After that, the pack",
+   "title": "From then on",
+   "center": "The pack",
+   "center_icon": "file-text",
+   "items": [
+    {
+     "label": "Built automatically",
+     "icon": "cog",
+     "at": "is built"
+    },
+    {
+     "label": "Signed once a month",
+     "icon": "pencil",
+     "at": "signs once"
+    },
+    {
+     "label": "Or when a limit is broken",
+     "icon": "octagon-alert",
+     "at": "a limit is"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "lines",
+   "from": "And save the results",
+   "icon": "table",
+   "lines": [
+    {
+     "text": "Save the results"
+    },
+    {
+     "text": "in your own table",
+     "at": "table of your",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "bars",
+   "from": "By default Databricks keeps",
+   "title": "Databricks keeps, by default",
+   "max": 30,
+   "items": [
+    {
+     "label": "List of table operations",
+     "icon": "file-text",
+     "at": "the list of",
+     "color": "navy",
+     "value": 30,
+     "unit": " days"
+    },
+    {
+     "label": "Old versions you can query",
+     "icon": "archive",
+     "at": "old versions",
+     "color": "coral",
+     "value": 7,
+     "unit": " days"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "Its documentation says",
+   "media": "media/pixabay_1850170.jpg",
+   "lines": [
+    {
+     "text": "Table history"
+    },
+    {
+     "text": "is not a long-term backup",
+     "at": "long-term backup",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Databricks can also warn",
+   "title": "Databricks can also warn you",
+   "items": [
+    {
+     "label": "Late tables",
+     "icon": "clock",
+     "at": "about late"
+    },
+    {
+     "label": "Unusually small tables",
+     "icon": "trending-down",
+     "at": "unusually small"
+    },
+    {
+     "label": "A good alarm",
+     "icon": "bell",
+     "at": "a good alarm"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "But it compares with",
+   "vs": "not",
+   "left": {
+    "title": "The past",
+    "icon": "chart-line",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Looks normal every day",
+      "at": "looks normal",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "The source",
+    "icon": "database",
+    "color": "teal",
+    "at": "not with the",
+    "items": [
+     {
+      "text": "One site was never loaded",
+      "at": "never loaded",
+      "state": "bad"
+     }
+    ]
+   }
+  },
+  {
+   "type": "columns",
+   "from": "AI can write the",
+   "cols": [
+    {
+     "title": "AI can",
+     "icon": "circle-check",
+     "color": "teal",
+     "sub": "write check queries, group the reasons",
+     "sub_at": "check queries",
+     "ok": true,
+     "ok_at": "the reasons"
+    },
+    {
+     "title": "AI can't",
+     "icon": "circle-x",
+     "color": "coral",
+     "at": "But it can't",
+     "sub": "accept a difference",
+     "sub_at": "a difference is"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Never let it delete",
+   "title": "Never let AI",
+   "rows": true,
+   "items": [
+    {
+     "label": "Delete rows",
+     "icon": "trash-2",
+     "at": "delete rows",
+     "state": "bad"
+    },
+    {
+     "label": "Widen a limit",
+     "icon": "gauge",
+     "at": "widen a",
+     "state": "bad"
+    },
+    {
+     "label": "Change a rule to make a check pass",
+     "icon": "filter",
+     "at": "change a rule",
+     "state": "bad"
+    }
+   ],
+   "bg": "coral"
+  },
+  {
+   "type": "chapter",
+   "from": "What can you do",
+   "title": "What to do tomorrow",
+   "n": 8,
+   "icon": "calendar-check",
+   "bg": "dark"
+  },
+  {
+   "type": "steps",
+   "from": "one table and last",
+   "title": "Start small",
+   "items": [
+    {
+     "label": "One table, last night's run",
+     "icon": "table",
+     "at": "one table",
+     "color": "blue"
+    },
+    {
+     "label": "How many rows arrived?",
+     "icon": "download",
+     "at": "How many rows",
+     "color": "teal"
+    },
+    {
+     "label": "Where did each one end?",
+     "icon": "route",
+     "at": "where did",
+     "color": "purple"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "matrix",
+   "from": "Then ask the source",
+   "title": "Compare the count by site",
+   "cols": [
+    "Source",
+    "Copy"
+   ],
+   "rows": [
+    {
+     "label": "North",
+     "cells": [
+      "210",
+      "210"
+     ],
+     "at": "the source"
+    },
+    {
+     "label": "South",
+     "cells": [
+      "135",
+      "135"
+     ],
+     "at": "count by site"
+    },
+    {
+     "label": "East",
+     "cells": [
+      "125",
+      "75"
+     ],
+     "at": "same cut-off"
+    }
+   ],
+   "code_tag": "Same cut-off",
+   "code_tag_at": "same cut-off",
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "compare",
+   "from": "If the two don't agree",
+   "vs": "≠",
+   "left": {
+    "title": "East: source",
+    "icon": "database",
+    "color": "blue",
+    "items": [
+     {
+      "text": "125 jobs",
+      "at": "the two"
+     }
+    ]
+   },
+   "right": {
+    "title": "East: copy",
+    "icon": "table",
+    "color": "coral",
+    "at": "don't agree",
+    "items": [
+     {
+      "text": "75 jobs",
+      "at": "agree",
+      "state": "bad"
+     },
+     {
+      "text": "Look at this site first",
+      "at": "which site"
+     }
+    ]
+   },
+   "illustrative": true
+  },
+  {
+   "type": "pitfall",
+   "from": "So don't trust the",
+   "wrong": "Trust the green light",
+   "right": "Trust the balance, and the source",
+   "wrong_at": "don't trust",
+   "right_at": "Trust the balance"
+  },
+  {
+   "type": "grid",
+   "from": "The article on the",
+   "title": "In the article at www.scaitechs.com",
+   "items": [
+    {
+     "label": "The queries",
+     "icon": "file-code",
+     "at": "the queries",
+     "color": "blue"
+    },
+    {
+     "label": "The table of checks",
+     "icon": "table-2",
+     "at": "table of checks",
+     "color": "navy"
+    },
+    {
+     "label": "The four pages",
+     "icon": "files",
+     "at": "the four pages",
+     "color": "purple"
+    },
+    {
+     "label": "A checklist",
+     "icon": "clipboard-check",
+     "at": "a checklist",
+     "color": "yellow",
+     "sub": "for your load"
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "lines",
+   "from": "Thanks for watching",
+   "icon": "play",
+   "lines": [
+    {
+     "text": "Thanks for watching"
+    },
+    {
+     "text": "Site, jobs and figures: invented",
+     "at": "The new site",
+     "accent": 1
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "checks",
+   "from": "This is general information",
+   "title": "Before you use this",
+   "rows": true,
+   "items": [
+    {
+     "label": "General information",
+     "icon": "book-open",
+     "at": "general information"
+    },
+    {
+     "label": "Test every query and every rule",
+     "icon": "clipboard-check",
+     "at": "Test every"
+    },
+    {
+     "label": "Outside production first",
+     "icon": "shield-check",
+     "at": "outside production"
+    },
+    {
+     "label": "On your own data and version",
+     "icon": "database",
+     "at": "on your own"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "end",
+   "title": "Proving the Load: Reconciliation, Late Data and Deletes in Databricks",
+   "next": "Unity Catalog in Plain English: Who May See What in Databricks"
+  }
+ ],
+ "end_hold": 10
+}

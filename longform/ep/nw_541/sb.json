@@ -1,0 +1,2733 @@
+{
+ "title": "Databricks Costs: Jobs, Clusters, Warehouses and the Bills Nobody Expected",
+ "next": "ETL and ELT Inside Databricks: Patterns That Stay Maintainable",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Four things to do",
+   "scene": 9
+  },
+  {
+   "title": "Two bills, or one",
+   "scene": 15
+  },
+  {
+   "title": "The right compute",
+   "scene": 24
+  },
+  {
+   "title": "Bills nobody expected",
+   "scene": 35
+  },
+  {
+   "title": "A policy with limits",
+   "scene": 56
+  },
+  {
+   "title": "Tags and their traps",
+   "scene": 66
+  },
+  {
+   "title": "The query",
+   "scene": 74
+  },
+  {
+   "title": "Budget and monthly review",
+   "scene": 82
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "media": "media/pixabay_1016299.jpg",
+   "title": "Databricks Costs",
+   "sub": "The bills nobody expected",
+   "sub_at": "every thirty",
+   "kicker": "Jobs, clusters and warehouses",
+   "icon": "gauge"
+  },
+  {
+   "type": "flow",
+   "from": "The warehouse behind it",
+   "illustrative": true,
+   "title": "One dashboard, one warehouse",
+   "nodes": [
+    {
+     "label": "Dashboard",
+     "icon": "chart-column",
+     "color": "blue",
+     "sub": "refreshes every 30 minutes",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Warehouse",
+     "icon": "warehouse",
+     "color": "teal",
+     "at": "set to stop",
+     "sub": "stops after 45 idle minutes",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "It never stops",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "at": "never stops",
+     "state": "bad",
+     "state_at": "never stops",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "metric",
+   "from": "In a month of thirty",
+   "illustrative": true,
+   "title": "Switched on, day and night",
+   "items": [
+    {
+     "value": "30",
+     "unit": " days",
+     "label": "one month"
+    },
+    {
+     "value": "720",
+     "unit": " h",
+     "label": "switched on",
+     "at": "seven hundred",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "lines",
+   "from": "Each setting looked reasonable",
+   "icon": "message-circle",
+   "lines": [
+    {
+     "text": "Each setting: reasonable"
+    },
+    {
+     "text": "Mei, an AI-generated presenter",
+     "at": "Mei an AI",
+     "accent": 1
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "That team is invented",
+   "media": "media/pixabay_385506.jpg",
+   "lines": [
+    {
+     "text": "An invented team"
+    },
+    {
+     "text": "But a real bill grows",
+     "at": "a Databricks bill"
+    },
+    {
+     "text": "quietly",
+     "at": "quietly",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "learn where the money",
+   "title": "What you will learn",
+   "items": [
+    {
+     "label": "Where the money goes",
+     "icon": "search",
+     "color": "blue"
+    },
+    {
+     "label": "Which settings stop the waste",
+     "icon": "settings",
+     "color": "teal",
+     "at": "which settings"
+    },
+    {
+     "label": "Who owns each cost",
+     "icon": "user",
+     "color": "purple",
+     "at": "find the owner"
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "checks",
+   "from": "One note first",
+   "title": "What we read",
+   "items": [
+    {
+     "label": "Azure Databricks documentation",
+     "icon": "book-open",
+     "at": "the documentation"
+    },
+    {
+     "label": "Read on 26 December 2026",
+     "icon": "calendar-check",
+     "at": "twenty-sixth"
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "grid",
+   "from": "On AWS and Google Cloud",
+   "title": "On AWS and Google Cloud",
+   "items": [
+    {
+     "label": "Names",
+     "icon": "file-text",
+     "color": "blue",
+     "at": "names",
+     "sub": "can differ"
+    },
+    {
+     "label": "Defaults",
+     "icon": "settings",
+     "color": "teal",
+     "at": "defaults",
+     "sub": "can differ"
+    },
+    {
+     "label": "Prices",
+     "icon": "scale",
+     "color": "purple",
+     "at": "prices",
+     "sub": "can differ"
+    },
+    {
+     "label": "Your cloud’s page",
+     "icon": "cloud",
+     "color": "green",
+     "at": "check the page",
+     "sub": "check it"
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "chapter",
+   "from": "How do you keep",
+   "title": "Four things, in this order",
+   "n": 1,
+   "icon": "list-checks",
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "Do four things",
+   "title": "1. Stop idle compute",
+   "nodes": [
+    {
+     "label": "Idle compute",
+     "icon": "timer",
+     "color": "coral",
+     "at": "stop idle",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Every warehouse",
+     "icon": "warehouse",
+     "color": "blue",
+     "at": "Every warehouse",
+     "id": "n1",
+     "x": 1,
+     "y": -0.5
+    },
+    {
+     "label": "Every shared cluster",
+     "icon": "server",
+     "color": "purple",
+     "at": "shared cluster",
+     "id": "n2",
+     "x": 1,
+     "y": 0.5
+    },
+    {
+     "label": "Auto-stop",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "auto-stop",
+     "state": "ok",
+     "state_at": "auto-stop",
+     "id": "n3",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "Every warehouse"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "at": "shared cluster"
+    },
+    {
+     "from": "n1",
+     "to": "n3",
+     "at": "auto-stop"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "auto-stop"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "Second put each job",
+   "left": {
+    "title": "2. Scheduled work",
+    "icon": "calendar",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Needs the right compute",
+      "at": "right compute",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "A cluster for people",
+    "icon": "users",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Not for scheduled jobs",
+      "at": "made for people",
+      "state": "bad"
+     }
+    ],
+    "at": "on a cluster"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "lines",
+   "from": "Third tag everything",
+   "icon": "clipboard-check",
+   "lines": [
+    {
+     "text": "3. Tag everything"
+    },
+    {
+     "text": "from the first day",
+     "at": "from the first"
+    },
+    {
+     "text": "Old usage stays untagged",
+     "at": "tag old usage",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "checks",
+   "from": "And fourth look every",
+   "title": "4. Look every month",
+   "items": [
+    {
+     "label": "Every month",
+     "icon": "calendar",
+     "at": "every month"
+    },
+    {
+     "label": "Ten largest costs",
+     "icon": "trending-up",
+     "at": "ten largest"
+    },
+    {
+     "label": "A name beside each",
+     "icon": "user",
+     "at": "a name beside"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "A budget comes after",
+   "title": "Then a budget",
+   "nodes": [
+    {
+     "label": "Budget",
+     "icon": "gauge",
+     "color": "yellow",
+     "sub": "after these four",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A message",
+     "icon": "mail",
+     "color": "blue",
+     "at": "sends a message",
+     "state": "ok",
+     "state_at": "sends a message",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Switch off",
+     "icon": "plug",
+     "color": "coral",
+     "at": "switch anything off",
+     "sub": "it does not do this",
+     "state": "bad",
+     "state_at": "switch anything off",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "Databricks counts processing in",
+   "title": "You pay two bills, or one",
+   "n": 2,
+   "icon": "scale",
+   "bg": "teal"
+  },
+  {
+   "type": "columns",
+   "from": "DBU for short",
+   "cols": [
+    {
+     "title": "DBU",
+     "icon": "cpu",
+     "color": "blue",
+     "sub": "Databricks Unit"
+    },
+    {
+     "title": "Type of compute",
+     "icon": "server",
+     "color": "teal",
+     "at": "Each type"
+    },
+    {
+     "title": "Its own price",
+     "icon": "scale",
+     "color": "purple",
+     "at": "its own price",
+     "sub": "for one unit",
+     "sub_at": "for one unit"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "With classic compute",
+   "media": "media/pixabay_2588137.jpg",
+   "lines": [
+    {
+     "text": "Classic compute"
+    },
+    {
+     "text": "Machines in your own cloud account",
+     "at": "in your own",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "So you have two bills",
+   "title": "Classic: two bills to add up",
+   "items": [
+    {
+     "label": "Bill 1: units",
+     "icon": "cpu",
+     "color": "blue",
+     "at": "the units",
+     "sub": "Databricks Units"
+    },
+    {
+     "label": "Bill 2: machines",
+     "icon": "server",
+     "color": "coral",
+     "at": "the machines",
+     "sub": "virtual machines"
+    },
+    {
+     "label": "Disks",
+     "icon": "hard-drive",
+     "color": "yellow",
+     "at": "disks",
+     "sub": "part of bill 2"
+    },
+    {
+     "label": "Network",
+     "icon": "network",
+     "color": "purple",
+     "at": "network",
+     "sub": "part of bill 2"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "With serverless compute",
+   "title": "Serverless: one price",
+   "nodes": [
+    {
+     "label": "Serverless compute",
+     "icon": "cloud-cog",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Databricks",
+     "icon": "server-cog",
+     "color": "teal",
+     "at": "Databricks manages",
+     "sub": "manages the machines",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Unit price",
+     "icon": "scale",
+     "color": "teal",
+     "at": "the unit price",
+     "sub": "machine included",
+     "state": "ok",
+     "state_at": "already includes",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "pitfall",
+   "from": "So is serverless cheaper",
+   "wrong": "Serverless is always cheaper",
+   "right": "No rule says that",
+   "wrong_at": "serverless cheaper",
+   "right_at": "No rule"
+  },
+  {
+   "type": "compare",
+   "from": "A serverless unit looks",
+   "left": {
+    "title": "Serverless unit",
+    "icon": "cloud-cog",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Looks expensive",
+      "at": "looks expensive"
+     }
+    ]
+   },
+   "right": {
+    "title": "Classic unit",
+    "icon": "server",
+    "color": "blue",
+    "items": [
+     {
+      "text": "No machine in the price",
+      "at": "no machine",
+      "state": "bad"
+     }
+    ],
+    "at": "beside a classic"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "lines",
+   "from": "And a job that keeps",
+   "icon": "hourglass",
+   "lines": [
+    {
+     "text": "Machines busy for hours?"
+    },
+    {
+     "text": "Classic can cost less",
+     "at": "can cost less",
+     "accent": 1
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "flow",
+   "from": "So run the same job",
+   "title": "Test it both ways",
+   "nodes": [
+    {
+     "label": "Same job",
+     "icon": "play",
+     "color": "blue",
+     "sub": "same data",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Classic",
+     "icon": "server",
+     "color": "blue",
+     "at": "both ways",
+     "id": "n1",
+     "x": 1,
+     "y": -0.5
+    },
+    {
+     "label": "Serverless",
+     "icon": "cloud-cog",
+     "color": "teal",
+     "at": "both ways",
+     "id": "n2",
+     "x": 1,
+     "y": 0.5
+    },
+    {
+     "label": "Total cost of one run",
+     "icon": "scale",
+     "color": "yellow",
+     "at": "total cost",
+     "sub": "compare this",
+     "state": "ok",
+     "state_at": "one run",
+     "id": "n3",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "both ways"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "at": "both ways"
+    },
+    {
+     "from": "n1",
+     "to": "n3",
+     "at": "total cost"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "total cost"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "All-purpose compute is made",
+   "title": "The right compute for the job",
+   "n": 3,
+   "icon": "cpu",
+   "bg": "sky"
+  },
+  {
+   "type": "columns",
+   "from": "explore data",
+   "cols": [
+    {
+     "title": "All-purpose compute",
+     "icon": "users",
+     "color": "blue",
+     "sub": "For people who explore data"
+    },
+    {
+     "title": "Jobs compute",
+     "icon": "play",
+     "color": "teal",
+     "at": "Jobs compute",
+     "sub": "Starts for a job, ends with it",
+     "sub_at": "ends with it"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "The price differs too",
+   "title": "Microsoft’s example",
+   "items": [
+    {
+     "label": "Prepaid units",
+     "icon": "package",
+     "at": "prepaid units"
+    },
+    {
+     "label": "Premium tier",
+     "icon": "award",
+     "at": "Premium tier"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "bars",
+   "from": "One DBU on all-purpose",
+   "title": "Prepaid units for one DBU",
+   "max": 0.6,
+   "items": [
+    {
+     "label": "All-purpose compute",
+     "value": 0.55,
+     "color": "coral",
+     "at": "nought point five"
+    },
+    {
+     "label": "Jobs compute",
+     "value": 0.3,
+     "color": "teal",
+     "at": "nought point three"
+    }
+   ],
+   "bg": "light",
+   "code_tag": "Microsoft’s example, Premium tier",
+   "code_tag_at": "prepaid units"
+  },
+  {
+   "type": "metric",
+   "from": "that on the twenty",
+   "title": "Same number of Databricks Units",
+   "items": [
+    {
+     "value": "0.55",
+     "label": "all-purpose compute"
+    },
+    {
+     "value": "0.3",
+     "label": "jobs compute",
+     "at": "For the same"
+    },
+    {
+     "value": "1.8",
+     "pre": "~",
+     "label": "times as much",
+     "at": "one point eight",
+     "accent": 1
+    }
+   ],
+   "code_tag": "Read: 26 December 2026",
+   "code_tag_at": "December 2026",
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "a second reason to",
+   "title": "A second reason to move jobs",
+   "nodes": [
+    {
+     "label": "Scheduled job",
+     "icon": "calendar",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "All-purpose compute",
+     "icon": "users",
+     "color": "purple",
+     "at": "For a job",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Usage table",
+     "icon": "table",
+     "color": "blue",
+     "at": "the usage table",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Job number",
+     "icon": "circle-x",
+     "color": "coral",
+     "at": "a job number",
+     "sub": "not recorded",
+     "state": "bad",
+     "state_at": "a job number",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "photo",
+   "from": "hard to say what",
+   "media": "media/pixabay_1044172.jpg",
+   "lines": [
+    {
+     "text": "One job’s cost?"
+    },
+    {
+     "text": "Hard to say",
+     "at": "one job costs",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "What about serverless jobs",
+   "icon": "cloud-cog",
+   "lines": [
+    {
+     "text": "Serverless jobs?"
+    },
+    {
+     "text": "Check the performance mode",
+     "at": "the performance mode",
+     "accent": 1
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "compare",
+   "from": "The default starts in",
+   "left": {
+    "title": "Default mode",
+    "icon": "rocket",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Starts in under 1 minute",
+      "at": "less than a"
+     }
+    ]
+   },
+   "right": {
+    "title": "Standard mode",
+    "icon": "hourglass",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Usually 4 to 6 minutes to start",
+      "at": "four to six"
+     },
+     {
+      "text": "Can run longer",
+      "at": "run longer"
+     }
+    ],
+    "at": "Standard mode"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "checks",
+   "from": "But it uses fewer",
+   "title": "Why choose standard mode?",
+   "items": [
+    {
+     "label": "Fewer Databricks Units",
+     "icon": "trending-down",
+     "at": "fewer Databricks"
+    },
+    {
+     "label": "Same unit price",
+     "icon": "scale",
+     "at": "same unit price"
+    },
+    {
+     "label": "A nightly job can wait",
+     "icon": "clock",
+     "at": "nightly job"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "flow",
+   "from": "New jobs start in",
+   "title": "Somebody must switch them",
+   "nodes": [
+    {
+     "label": "New job",
+     "icon": "plus",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Default mode",
+     "icon": "rocket",
+     "color": "yellow",
+     "at": "default mode",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Somebody",
+     "icon": "user",
+     "color": "purple",
+     "at": "somebody must",
+     "sub": "must switch it",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Standard mode",
+     "icon": "circle-check",
+     "color": "teal",
+     "at": "switch them",
+     "state": "ok",
+     "state_at": "switch them",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "Now the bills that",
+   "title": "The bills nobody expected",
+   "n": 4,
+   "icon": "mail",
+   "bg": "blue"
+  },
+  {
+   "type": "grid",
+   "from": "The article has six",
+   "title": "Six surprises",
+   "items": [
+    {
+     "label": "Cluster never stops",
+     "icon": "server",
+     "color": "blue"
+    },
+    {
+     "label": "Endless query",
+     "icon": "hourglass",
+     "color": "teal",
+     "at": "six of them"
+    },
+    {
+     "label": "Hidden maintenance",
+     "icon": "wrench",
+     "color": "purple",
+     "at": "Here are"
+    },
+    {
+     "label": "New price tier",
+     "icon": "trending-up",
+     "color": "yellow",
+     "at": "the ones"
+    },
+    {
+     "label": "Warehouse never stops",
+     "icon": "warehouse",
+     "color": "coral",
+     "at": "to check"
+    },
+    {
+     "label": "View rebuilt in full",
+     "icon": "refresh-cw",
+     "color": "navy",
+     "at": "first"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "code",
+   "from": "The first is the cluster",
+   "illustrative": true,
+   "title": "The cluster that never stops",
+   "file": "Cluster policy setting",
+   "code": [
+    {
+     "text": "\"autotermination_minutes\": {",
+     "at": "the cluster that"
+    },
+    {
+     "text": "  \"type\": \"fixed\",",
+     "at": "never stops"
+    },
+    {
+     "text": "  \"value\": 0 }",
+     "at": "value zero",
+     "state": "bad"
+    }
+   ],
+   "note": "Be careful with zero",
+   "note_at": "value zero",
+   "bg": "dark"
+  },
+  {
+   "type": "pitfall",
+   "from": "It doesn't mean",
+   "wrong": "0 = stop at once",
+   "right": "0 = never stop",
+   "wrong_at": "stop at once",
+   "right_at": "never stop"
+  },
+  {
+   "type": "flow",
+   "from": "Defaults are a trap",
+   "title": "Auto-stop: defaults in the web page",
+   "nodes": [
+    {
+     "label": "Web page",
+     "icon": "monitor",
+     "color": "navy",
+     "at": "In the web",
+     "sub": "the default",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Serverless",
+     "icon": "cloud-cog",
+     "color": "teal",
+     "at": "serverless warehouse",
+     "sub": "10 idle minutes",
+     "id": "n1",
+     "x": 1,
+     "y": -0.5
+    },
+    {
+     "label": "Classic or pro",
+     "icon": "server",
+     "color": "yellow",
+     "at": "classic or pro",
+     "sub": "45 idle minutes",
+     "id": "n2",
+     "x": 1,
+     "y": 0.5
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "serverless warehouse"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "at": "classic or pro"
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "bars",
+   "from": "In a deployment file",
+   "title": "Default auto-stop, in minutes",
+   "max": 120,
+   "code_tag": "Always write the value yourself",
+   "code_tag_at": "always write",
+   "items": [
+    {
+     "label": "Web page: serverless",
+     "value": 10,
+     "color": "teal"
+    },
+    {
+     "label": "Web page: classic or pro",
+     "value": 45,
+     "color": "yellow",
+     "at": "the default for"
+    },
+    {
+     "label": "Deployment file: classic or pro",
+     "value": 120,
+     "color": "coral",
+     "at": "hundred and twenty"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "steps",
+   "from": "The default warehouse size",
+   "title": "Default size: X-Large",
+   "items": [
+    {
+     "label": "Start smaller",
+     "icon": "arrow-down",
+     "color": "blue",
+     "at": "Start smaller"
+    },
+    {
+     "label": "Queries wait?",
+     "icon": "hourglass",
+     "color": "teal",
+     "at": "queries wait"
+    },
+    {
+     "label": "Or run too slowly?",
+     "icon": "timer",
+     "color": "purple",
+     "at": "too slowly"
+    }
+   ],
+   "climb": true,
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "Next the endless query",
+   "title": "The endless query",
+   "nodes": [
+    {
+     "label": "A query",
+     "icon": "search",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Warehouse default",
+     "icon": "warehouse",
+     "color": "purple",
+     "at": "By default",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Up to two days",
+     "icon": "hourglass",
+     "color": "coral",
+     "at": "up to two",
+     "state": "bad",
+     "state_at": "two days",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Shorter timeout",
+     "icon": "timer",
+     "color": "teal",
+     "at": "shorter timeout",
+     "sub": "set it yourself",
+     "state": "ok",
+     "state_at": "shorter timeout",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "Then there's maintenance",
+   "media": "media/pixabay_8118380.jpg",
+   "lines": [
+    {
+     "text": "Maintenance"
+    },
+    {
+     "text": "without a request",
+     "at": "without a request"
+    },
+    {
+     "text": "Predictive optimisation",
+     "at": "predictive optimisation",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "It works on managed",
+   "cols": [
+    {
+     "title": "Managed tables",
+     "icon": "table",
+     "color": "blue",
+     "sub": "in Unity Catalog",
+     "sub_at": "Unity Catalog"
+    },
+    {
+     "title": "On by default",
+     "icon": "zap",
+     "color": "teal",
+     "at": "on by default"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "waste because it tidies",
+   "title": "Not waste, but report it",
+   "items": [
+    {
+     "label": "Tidies files",
+     "icon": "files"
+    },
+    {
+     "label": "Saves storage",
+     "icon": "hard-drive",
+     "at": "saves storage"
+    },
+    {
+     "label": "Saves query time",
+     "icon": "timer",
+     "at": "query time"
+    },
+    {
+     "label": "In your report",
+     "icon": "file-text",
+     "at": "in your report"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "And the last one is",
+   "icon": "trending-up",
+   "lines": [
+    {
+     "text": "A new price tier",
+     "at": "new price tier"
+    },
+    {
+     "text": "Azure: Standard is ending",
+     "at": "Standard tier",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "flow",
+   "from": "From the first of October",
+   "title": "From 1 October 2026",
+   "nodes": [
+    {
+     "label": "Standard workspace",
+     "icon": "layers",
+     "color": "yellow",
+     "at": "the remaining",
+     "sub": "the remaining ones",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Automatic upgrade",
+     "icon": "refresh-cw",
+     "color": "purple",
+     "at": "are upgraded",
+     "sub": "in phases",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Premium",
+     "icon": "award",
+     "color": "blue",
+     "at": "to Premium",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "compare",
+   "from": "So compare the bill",
+   "left": {
+    "title": "Bill before",
+    "icon": "file-text",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Standard",
+      "at": "before"
+     }
+    ]
+   },
+   "right": {
+    "title": "Bill after",
+    "icon": "file-text",
+    "color": "purple",
+    "items": [
+     {
+      "text": "Premium",
+      "at": "after"
+     }
+    ],
+    "at": "and after"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "question",
+   "from": "What did our invented",
+   "text": "What did our invented team do?",
+   "kicker": "Back to the dashboard",
+   "illustrative": true,
+   "bg": "blue"
+  },
+  {
+   "type": "metric",
+   "from": "The dashboard now refreshes",
+   "illustrative": true,
+   "title": "Fewer refreshes",
+   "items": [
+    {
+     "value": "10",
+     "label": "refreshes a day",
+     "at": "ten times"
+    },
+    {
+     "value": "22",
+     "label": "working days a month",
+     "at": "twenty-two",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "flow",
+   "from": "It runs on a serverless",
+   "illustrative": true,
+   "title": "A new home for the dashboard",
+   "nodes": [
+    {
+     "label": "Dashboard",
+     "icon": "chart-column",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Serverless warehouse",
+     "icon": "cloud-cog",
+     "color": "teal",
+     "at": "a serverless",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Stops after 10 idle minutes",
+     "icon": "circle-check",
+     "color": "green",
+     "at": "that stops",
+     "state": "ok",
+     "state_at": "ten idle",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "metric",
+   "from": "Each refresh takes five",
+   "illustrative": true,
+   "title": "One refresh",
+   "items": [
+    {
+     "value": "5",
+     "unit": " min",
+     "label": "refresh",
+     "at": "five minutes"
+    },
+    {
+     "value": "10",
+     "pre": "+ ",
+     "unit": " min",
+     "label": "idle time",
+     "at": "ten idle"
+    },
+    {
+     "value": "15",
+     "unit": " min",
+     "label": "in total, switched on",
+     "at": "quarter of an",
+     "accent": 1
+    }
+   ],
+   "bg": "sky"
+  },
+  {
+   "type": "bars",
+   "from": "That makes fifty-five",
+   "title": "Hours switched on in one month",
+   "max": 720,
+   "illustrative": true,
+   "code_tag": "If nothing else runs there",
+   "code_tag_at": "nothing else",
+   "items": [
+    {
+     "label": "After: ten times a working day",
+     "value": 55,
+     "unit": " h",
+     "color": "teal",
+     "at": "fifty-five hours"
+    },
+    {
+     "label": "Before: every 30 minutes",
+     "value": 720,
+     "unit": " h",
+     "color": "coral",
+     "at": "From seven hundred"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "pitfall",
+   "from": "that's the saving",
+   "illustrative": true,
+   "wrong": "720 to 55 is the saving",
+   "right": "Those are hours, not money",
+   "wrong_at": "the saving",
+   "right_at": "hours not money"
+  },
+  {
+   "type": "flow",
+   "from": "The two types of",
+   "title": "From hours to money",
+   "nodes": [
+    {
+     "label": "Two different prices",
+     "icon": "scale",
+     "color": "blue",
+     "at": "different prices",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Hours of each",
+     "icon": "clock",
+     "color": "teal",
+     "at": "Multiply each",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Total cost per hour",
+     "icon": "gauge",
+     "color": "purple",
+     "at": "total cost",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Compare",
+     "icon": "git-compare",
+     "color": "green",
+     "at": "then compare",
+     "state": "ok",
+     "state_at": "then compare",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "You can't remind",
+   "title": "Put the limits in a policy",
+   "n": 5,
+   "icon": "shield-check",
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "So put the limits",
+   "cols": [
+    {
+     "title": "Compute policy",
+     "icon": "shield",
+     "color": "blue"
+    },
+    {
+     "title": "A set of rules",
+     "icon": "list-checks",
+     "color": "teal",
+     "at": "set of rules"
+    },
+    {
+     "title": "Classic clusters",
+     "icon": "server",
+     "color": "purple",
+     "at": "classic clusters"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "People can still create",
+   "title": "Freedom inside the limits",
+   "nodes": [
+    {
+     "label": "People",
+     "icon": "users",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Policy",
+     "icon": "shield",
+     "color": "purple",
+     "at": "create a cluster",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "New cluster",
+     "icon": "server",
+     "color": "teal",
+     "at": "only inside",
+     "sub": "inside the limits",
+     "state": "ok",
+     "state_at": "inside the limits",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "The article has an example",
+   "icon": "file-code",
+   "lines": [
+    {
+     "text": "One example policy"
+    },
+    {
+     "text": "Not tested",
+     "at": "tested it"
+    },
+    {
+     "text": "Names and numbers: invented",
+     "at": "are invented",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "code",
+   "from": "It sets a range",
+   "illustrative": true,
+   "title": "Limits written as rules",
+   "file": "policy.json (extract)",
+   "code": [
+    {
+     "text": "\"autotermination_minutes\": {",
+     "at": "a range for"
+    },
+    {
+     "text": "  \"type\": \"range\",",
+     "at": "auto-stop"
+    },
+    {
+     "text": "  \"minValue\": 10, \"maxValue\": 60 },",
+     "at": "from ten"
+    },
+    {
+     "text": "\"dbus_per_hour\": {",
+     "at": "It limits"
+    },
+    {
+     "text": "  \"type\": \"range\", \"maxValue\": 10 }",
+     "at": "size of one"
+    }
+   ],
+   "note": "Not tested; invented numbers",
+   "note_at": "sixty minutes",
+   "bg": "dark"
+  },
+  {
+   "type": "grid",
+   "from": "and it allows only",
+   "illustrative": true,
+   "title": "Team tag: two names allowed",
+   "items": [
+    {
+     "label": "finance-data",
+     "icon": "circle-check",
+     "color": "teal"
+    },
+    {
+     "label": "asset-data",
+     "icon": "circle-check",
+     "color": "blue",
+     "at": "two team names"
+    },
+    {
+     "label": "Any other name",
+     "icon": "circle-x",
+     "color": "coral",
+     "at": "as a tag",
+     "state": "bad",
+     "state_at": "as a tag"
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "compare",
+   "from": "The minimum of ten",
+   "left": {
+    "title": "Minimum of 10",
+    "icon": "shield-check",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Zero is refused",
+      "at": "is important",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "No minimum",
+    "icon": "triangle-alert",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Somebody can enter 0",
+      "at": "enter zero",
+      "state": "bad"
+     }
+    ],
+    "at": "Without it"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "lines",
+   "from": "And remember a limit",
+   "icon": "server",
+   "lines": [
+    {
+     "text": "Limit on one cluster",
+     "at": "size of one"
+    },
+    {
+     "text": "Not a limit on the month’s bill",
+     "at": "a limit on the bill",
+     "accent": 1
+    }
+   ],
+   "bg": "yellow"
+  },
+  {
+   "type": "photo",
+   "from": "Then check who can",
+   "media": "media/pixabay_1591018.jpg",
+   "lines": [
+    {
+     "text": "Who can avoid the policy?",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "One right is called",
+   "title": "One right to watch",
+   "items": [
+    {
+     "label": "“Allow unrestricted cluster creation”",
+     "icon": "key",
+     "color": "coral",
+     "at": "Allow unrestricted"
+    },
+    {
+     "label": "Also covers SQL warehouses",
+     "icon": "warehouse",
+     "color": "blue",
+     "at": "it also covers"
+    },
+    {
+     "label": "Give it to very few people",
+     "icon": "users",
+     "color": "teal",
+     "at": "very few people"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "chapter",
+   "from": "A tag is a label",
+   "title": "Tags and their traps",
+   "n": 6,
+   "icon": "clipboard-check",
+   "bg": "sky"
+  },
+  {
+   "type": "columns",
+   "from": "enough to begin",
+   "cols": [
+    {
+     "title": "team",
+     "icon": "users",
+     "color": "blue"
+    },
+    {
+     "title": "project",
+     "icon": "clipboard-list",
+     "color": "teal",
+     "at": "project"
+    },
+    {
+     "title": "environment",
+     "icon": "layers",
+     "color": "purple",
+     "at": "environment"
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "Before you write one",
+   "illustrative": true,
+   "title": "Tags are stored as plain text",
+   "file": "Tags",
+   "code": [
+    {
+     "text": "team = asset-data",
+     "at": "a warning",
+     "state": "ok"
+    },
+    {
+     "text": "contact = <name of a person>",
+     "at": "names of people",
+     "state": "bad"
+    },
+    {
+     "text": "note = <other sensitive data>",
+     "at": "sensitive data",
+     "state": "bad"
+    }
+   ],
+   "note": "Plain text",
+   "note_at": "plain text",
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "Serverless ignores cluster policies",
+   "title": "Serverless needs its own policy",
+   "nodes": [
+    {
+     "label": "Cluster policy",
+     "icon": "shield",
+     "color": "coral",
+     "sub": "ignored by serverless",
+     "state": "bad",
+     "state_at": "ignores cluster",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Jobs",
+     "icon": "play",
+     "color": "blue",
+     "at": "serverless jobs",
+     "id": "n1",
+     "x": 1,
+     "y": -1
+    },
+    {
+     "label": "Notebooks",
+     "icon": "book-open",
+     "color": "purple",
+     "at": "notebooks",
+     "id": "n2",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Pipelines",
+     "icon": "workflow",
+     "color": "yellow",
+     "at": "pipelines",
+     "id": "n3",
+     "x": 1,
+     "y": 1
+    },
+    {
+     "label": "Serverless usage policy",
+     "icon": "shield-check",
+     "color": "teal",
+     "at": "serverless usage policy",
+     "state": "ok",
+     "state_at": "serverless usage policy",
+     "id": "n4",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n1",
+     "to": "n4",
+     "at": "serverless usage policy"
+    },
+    {
+     "from": "n2",
+     "to": "n4",
+     "at": "serverless usage policy"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "at": "serverless usage policy"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "columns",
+   "from": "That was in public",
+   "cols": [
+    {
+     "title": "Public preview",
+     "icon": "eye",
+     "color": "blue",
+     "sub": "on 26 December 2026",
+     "sub_at": "twenty-sixth"
+    },
+    {
+     "title": "Existing jobs",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "at": "Existing jobs",
+     "sub": "Not automatic",
+     "sub_at": "automatically"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "And if a user has",
+   "title": "Who gets the cost?",
+   "items": [
+    {
+     "label": "Several policies",
+     "icon": "files",
+     "color": "blue",
+     "at": "several policies"
+    },
+    {
+     "label": "No choice made",
+     "icon": "message-circle-question-mark",
+     "color": "teal",
+     "at": "choose"
+    },
+    {
+     "label": "First in the alphabet wins",
+     "icon": "arrow-up",
+     "color": "purple",
+     "at": "the first one"
+    },
+    {
+     "label": "Cost on the wrong team",
+     "icon": "circle-x",
+     "color": "coral",
+     "at": "So the cost"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "A pipeline doesn't inherit",
+   "title": "No inheritance here",
+   "nodes": [
+    {
+     "label": "Job with a policy",
+     "icon": "play",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Pipeline",
+     "icon": "workflow",
+     "color": "coral",
+     "at": "the policy of",
+     "sub": "does not inherit it",
+     "state": "bad",
+     "state_at": "the job that",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Policy on the pipeline",
+     "icon": "shield-check",
+     "color": "teal",
+     "at": "on the pipeline",
+     "sub": "set it here too",
+     "state": "ok",
+     "state_at": "pipeline too",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "lines",
+   "from": "A SQL warehouse is simpler",
+   "icon": "warehouse",
+   "lines": [
+    {
+     "text": "SQL warehouse: simpler"
+    },
+    {
+     "text": "Tags in its own settings",
+     "at": "its own settings",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "chapter",
+   "from": "Databricks writes usage to",
+   "title": "Find the owner of each cost",
+   "n": 7,
+   "icon": "search",
+   "bg": "blue"
+  },
+  {
+   "type": "code",
+   "from": "The article has a query",
+   "title": "A query that only reads",
+   "file": "Databricks SQL (extract)",
+   "code": [
+    {
+     "text": "SELECT u.billing_origin_product AS product,",
+     "at": "a query"
+    },
+    {
+     "text": "       ...",
+     "at": "for it"
+    },
+    {
+     "text": "FROM   system.billing.usage AS u",
+     "at": "The query only"
+    },
+    {
+     "text": "JOIN   system.billing.list_prices AS p",
+     "at": "only reads"
+    },
+    {
+     "text": "  ON   ...",
+     "at": "but we"
+    },
+    {
+     "text": "ORDER  BY list_cost DESC;",
+     "at": "run it"
+    }
+   ],
+   "note": "We didn’t run it: test it first",
+   "note_at": "test it",
+   "bg": "dark"
+  },
+  {
+   "type": "columns",
+   "from": "It shows thirty days",
+   "cols": [
+    {
+     "title": "30 days",
+     "icon": "calendar",
+     "color": "blue",
+     "sub": "at list price",
+     "sub_at": "at list price"
+    },
+    {
+     "title": "By product",
+     "icon": "package",
+     "color": "teal",
+     "at": "by product"
+    },
+    {
+     "title": "By team",
+     "icon": "users",
+     "color": "purple",
+     "at": "by team"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "Read the result with",
+   "title": "Read the list price with care",
+   "items": [
+    {
+     "label": "It is not your price",
+     "icon": "scale",
+     "at": "your price",
+     "state": "bad"
+    },
+    {
+     "label": "Discounts are not in it",
+     "icon": "trending-down",
+     "at": "Discounts",
+     "state": "bad"
+    },
+    {
+     "label": "Prepaid units are not in it",
+     "icon": "package",
+     "at": "prepaid units",
+     "state": "bad"
+    }
+   ],
+   "rows": true,
+   "bg": "yellow"
+  },
+  {
+   "type": "flow",
+   "from": "The virtual machines of",
+   "title": "Where are the machines?",
+   "nodes": [
+    {
+     "label": "Classic machines",
+     "icon": "server",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The query",
+     "icon": "search",
+     "color": "coral",
+     "at": "in it either",
+     "sub": "not in here",
+     "state": "bad",
+     "state_at": "in it either",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Microsoft Cost Management",
+     "icon": "chart-column",
+     "color": "teal",
+     "at": "Microsoft Cost",
+     "sub": "find them here",
+     "state": "ok",
+     "state_at": "Cost Management",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "metric",
+   "from": "Records normally arrive",
+   "title": "Wait for the records",
+   "items": [
+    {
+     "value": "12",
+     "pre": "within ",
+     "unit": " h",
+     "label": "records normally arrive",
+     "at": "within twelve",
+     "accent": 1
+    }
+   ],
+   "code_tag": "Do not judge the current day",
+   "code_tag_at": "judge the current",
+   "bg": "sky"
+  },
+  {
+   "type": "lines",
+   "from": "And keep the negative",
+   "icon": "minus",
+   "lines": [
+    {
+     "text": "Keep the negative rows"
+    },
+    {
+     "text": "They correct earlier mistakes",
+     "at": "correct earlier",
+     "accent": 1
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "steps",
+   "from": "The most useful line",
+   "title": "The most useful line",
+   "items": [
+    {
+     "label": "“NO TAG”",
+     "icon": "circle-x",
+     "color": "coral",
+     "at": "says no tag"
+    },
+    {
+     "label": "Is it large?",
+     "icon": "trending-up",
+     "color": "teal",
+     "at": "large"
+    },
+    {
+     "label": "Repair the tags",
+     "icon": "wrench",
+     "color": "purple",
+     "at": "repair the tags"
+    },
+    {
+     "label": "Then discuss saving",
+     "icon": "users",
+     "color": "blue",
+     "at": "discuss who"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "chapter",
+   "from": "Why not just set",
+   "title": "Budgets warn. People act.",
+   "n": 8,
+   "icon": "gauge",
+   "bg": "dark"
+  },
+  {
+   "type": "pitfall",
+   "from": "it stop everything",
+   "wrong": "A budget stops everything",
+   "right": "For normal compute, it can’t",
+   "wrong_at": "stop everything",
+   "right_at": "for normal compute"
+  },
+  {
+   "type": "flow",
+   "from": "A budget compares list",
+   "title": "What a budget does",
+   "nodes": [
+    {
+     "label": "Budget",
+     "icon": "gauge",
+     "color": "yellow",
+     "sub": "list prices, US dollars",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Threshold",
+     "icon": "scale",
+     "color": "purple",
+     "at": "a threshold",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Email",
+     "icon": "mail",
+     "color": "blue",
+     "at": "sends an email",
+     "sub": "up to 24 hours later",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "compare",
+   "from": "The documentation offers blocking",
+   "left": {
+    "title": "Some AI services",
+    "icon": "cpu",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Blocking is offered",
+      "at": "some AI services",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Normal compute",
+    "icon": "server",
+    "color": "coral",
+    "items": [
+     {
+      "text": "No blocking: email only",
+      "at": "AI services",
+      "state": "bad"
+     }
+    ],
+    "at": "AI services"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "grid",
+   "from": "So the real limits",
+   "title": "The real limits",
+   "items": [
+    {
+     "label": "Auto-stop",
+     "icon": "timer",
+     "color": "blue",
+     "at": "auto-stop"
+    },
+    {
+     "label": "Policies",
+     "icon": "shield",
+     "color": "teal",
+     "at": "policies"
+    },
+    {
+     "label": "Timeouts",
+     "icon": "hourglass",
+     "color": "purple",
+     "at": "timeouts"
+    },
+    {
+     "label": "Warehouse sizes",
+     "icon": "warehouse",
+     "color": "yellow",
+     "at": "warehouse sizes"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "And the email needs",
+   "media": "media/pixabay_4487083.jpg",
+   "lines": [
+    {
+     "text": "A named reader",
+     "at": "a named reader"
+    },
+    {
+     "text": "An agreed action",
+     "at": "agreed action"
+    },
+    {
+     "text": "An unread mailbox saves nothing",
+     "at": "A mailbox",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "What about prepaid units",
+   "cols": [
+    {
+     "title": "Prepaid units",
+     "icon": "package",
+     "color": "blue"
+    },
+    {
+     "title": "Lower DBU price",
+     "icon": "trending-down",
+     "color": "teal",
+     "at": "They lower",
+     "sub": "if you commit",
+     "sub_at": "if you commit"
+    },
+    {
+     "title": "1 or 3 years",
+     "icon": "calendar",
+     "color": "purple",
+     "at": "one or three"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "But all purchases are",
+   "title": "Prepaid units: read this first",
+   "items": [
+    {
+     "label": "All purchases are final",
+     "icon": "lock",
+     "at": "purchases are final",
+     "state": "bad"
+    },
+    {
+     "label": "Machines are not covered",
+     "icon": "server",
+     "at": "machines",
+     "state": "bad"
+    },
+    {
+     "label": "Storage is not covered",
+     "icon": "hard-drive",
+     "at": "storage",
+     "state": "bad"
+    },
+    {
+     "label": "Network is not covered",
+     "icon": "network",
+     "at": "network",
+     "state": "bad"
+    }
+   ],
+   "rows": true,
+   "bg": "purple"
+  },
+  {
+   "type": "lines",
+   "from": "So buy only after",
+   "icon": "calendar-check",
+   "lines": [
+    {
+     "text": "Buy only after"
+    },
+    {
+     "text": "some months of clean, measured use",
+     "at": "some months",
+     "accent": 1
+    }
+   ],
+   "bg": "blue"
+  },
+  {
+   "type": "photo",
+   "from": "Then hold a review",
+   "media": "media/pixabay_273857.jpg",
+   "lines": [
+    {
+     "text": "A review"
+    },
+    {
+     "text": "30 minutes each month",
+     "at": "thirty minutes",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Take one full month",
+   "title": "The monthly review",
+   "items": [
+    {
+     "label": "Both bills, one full month",
+     "icon": "calendar",
+     "color": "blue"
+    },
+    {
+     "label": "Ten largest costs",
+     "icon": "list-checks",
+     "color": "teal",
+     "at": "ten largest"
+    },
+    {
+     "label": "An owner beside each",
+     "icon": "user",
+     "color": "purple",
+     "at": "an owner"
+    },
+    {
+     "label": "No owner, no saving",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "at": "No owner"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "flow",
+   "from": "Before you stop or",
+   "title": "Ask before you stop it",
+   "nodes": [
+    {
+     "label": "Stop or shrink?",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Ask the owner",
+     "icon": "user",
+     "color": "purple",
+     "at": "ask that owner",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The expensive job",
+     "icon": "play",
+     "color": "yellow",
+     "at": "The expensive job",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Month-end report",
+     "icon": "file-text",
+     "color": "blue",
+     "at": "month-end report",
+     "sub": "it may need this job",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "compare",
+   "from": "A warehouse that's too",
+   "left": {
+    "title": "Warehouse too small",
+    "icon": "warehouse",
+    "color": "yellow",
+    "items": [
+     {
+      "text": "Queries wait",
+      "at": "queries wait",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Half the compute",
+    "icon": "cpu",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Job may miss its deadline",
+      "at": "miss its deadline",
+      "state": "bad"
+     }
+    ],
+    "at": "a job that gets"
+   },
+   "vs": "or"
+  },
+  {
+   "type": "question",
+   "from": "So agree on how",
+   "text": "How fresh must each report be?",
+   "kicker": "Agree first",
+   "bg": "sky"
+  },
+  {
+   "type": "grid",
+   "from": "Then decide",
+   "title": "Decide, then check",
+   "items": [
+    {
+     "label": "Keep",
+     "icon": "check",
+     "color": "teal",
+     "at": "keep"
+    },
+    {
+     "label": "Shrink",
+     "icon": "arrow-down",
+     "color": "yellow",
+     "at": "shrink"
+    },
+    {
+     "label": "Move",
+     "icon": "arrow-right",
+     "color": "blue",
+     "at": "move"
+    },
+    {
+     "label": "Stop",
+     "icon": "octagon-alert",
+     "color": "coral",
+     "at": "stop"
+    },
+    {
+     "label": "Check the result",
+     "icon": "calendar-check",
+     "color": "green",
+     "at": "check the result",
+     "sub": "next month"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "checks",
+   "from": "AI can explain a",
+   "title": "AI can help",
+   "items": [
+    {
+     "label": "Explain a policy",
+     "icon": "shield",
+     "at": "explain a policy"
+    },
+    {
+     "label": "Draft the query",
+     "icon": "code",
+     "at": "draft the query"
+    },
+    {
+     "label": "Point to a job",
+     "icon": "trending-up",
+     "at": "point to a"
+    }
+   ],
+   "bg": "dark"
+  },
+  {
+   "type": "steps",
+   "from": "But it can invent",
+   "title": "But the owner decides",
+   "items": [
+    {
+     "label": "May invent a column name",
+     "icon": "circle-x",
+     "color": "coral",
+     "at": "invent a column"
+    },
+    {
+     "label": "Doesn’t know your business needs",
+     "icon": "building-2",
+     "color": "yellow",
+     "at": "what your business"
+    },
+    {
+     "label": "The owner decides",
+     "icon": "user",
+     "color": "purple",
+     "at": "The owner decides"
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "photo",
+   "from": "What can you do",
+   "media": "media/pixabay_1836990.jpg",
+   "lines": [
+    {
+     "text": "Tomorrow"
+    },
+    {
+     "text": "Open your list of warehouses and clusters",
+     "at": "Open the list"
+    },
+    {
+     "text": "Read each auto-stop value",
+     "at": "read each",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Look for a zero",
+   "title": "What to look for",
+   "items": [
+    {
+     "label": "A zero",
+     "icon": "triangle-alert",
+     "color": "coral",
+     "at": "a zero",
+     "sub": "it never stops"
+    },
+    {
+     "label": "A value nobody chose",
+     "icon": "message-circle-question-mark",
+     "color": "yellow",
+     "at": "that nobody"
+    },
+    {
+     "label": "Dashboard refresh times",
+     "icon": "refresh-cw",
+     "color": "blue",
+     "at": "the refresh times",
+     "sub": "compare the two"
+    }
+   ],
+   "bg": "teal"
+  },
+  {
+   "type": "lines",
+   "from": "And look for scheduled",
+   "icon": "calendar",
+   "lines": [
+    {
+     "text": "Scheduled jobs"
+    },
+    {
+     "text": "on all-purpose compute?",
+     "at": "all-purpose compute",
+     "accent": 1
+    }
+   ],
+   "bg": "light"
+  },
+  {
+   "type": "pitfall",
+   "from": "So don't start with",
+   "wrong": "Start with the budget",
+   "right": "Start with the machine that never sleeps",
+   "wrong_at": "the budget",
+   "right_at": "the machine that"
+  },
+  {
+   "type": "checks",
+   "from": "The article on the",
+   "title": "In the article",
+   "items": [
+    {
+     "label": "The policy",
+     "icon": "shield",
+     "at": "the policy"
+    },
+    {
+     "label": "The query",
+     "icon": "code",
+     "at": "the query"
+    },
+    {
+     "label": "All six surprises",
+     "icon": "mail",
+     "at": "all six"
+    },
+    {
+     "label": "A checklist",
+     "icon": "clipboard-list",
+     "at": "a checklist"
+    }
+   ],
+   "bg": "purple"
+  },
+  {
+   "type": "photo",
+   "from": "Thanks for watching",
+   "media": "media/pixabay_2402637.jpg",
+   "lines": [
+    {
+     "text": "Thanks for watching"
+    },
+    {
+     "text": "Team, policy and figures: invented",
+     "at": "The dashboard team",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "This is general information",
+   "title": "Before you change a setting",
+   "items": [
+    {
+     "label": "General information",
+     "icon": "book-open"
+    },
+    {
+     "label": "Check prices for your own cloud and agreement",
+     "icon": "cloud",
+     "at": "check the prices"
+    },
+    {
+     "label": "Test every setting outside production first",
+     "icon": "settings",
+     "at": "test every"
+    }
+   ],
+   "rows": true,
+   "bg": "blue"
+  },
+  {
+   "type": "end",
+   "title": "Databricks Costs: Jobs, Clusters, Warehouses and the Bills Nobody Expected",
+   "next": "ETL and ELT Inside Databricks: Patterns That Stay Maintainable"
+  }
+ ],
+ "end_hold": 10
+}

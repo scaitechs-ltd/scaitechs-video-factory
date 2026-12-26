@@ -1,0 +1,2997 @@
+{
+ "title": "ETL and ELT Inside Databricks: Patterns That Stay Maintainable",
+ "next": "Maximo and MRI Evolution Into Databricks: Choose the Way In",
+ "chapters": [
+  {
+   "title": "Introduction",
+   "scene": 1
+  },
+  {
+   "title": "Five rules",
+   "scene": 10
+  },
+  {
+   "title": "Who does the housekeeping?",
+   "scene": 19
+  },
+  {
+   "title": "One job for each layer",
+   "scene": 28
+  },
+  {
+   "title": "Match the pattern to the source",
+   "scene": 37
+  },
+  {
+   "title": "Rules that people can see",
+   "scene": 51
+  },
+  {
+   "title": "The button that deletes history",
+   "scene": 68
+  },
+  {
+   "title": "Change without surprises",
+   "scene": 80
+  },
+  {
+   "title": "Cost, leaving and tomorrow",
+   "scene": 94
+  }
+ ],
+ "scenes": [
+  {
+   "type": "opener",
+   "title": "ETL and ELT Inside Databricks",
+   "sub": "Patterns that stay maintainable",
+   "sub_at": "wants to be sure",
+   "kicker": "Data pipelines",
+   "icon": "workflow",
+   "media": "media/pixabay_5933101.jpg"
+  },
+  {
+   "type": "flow",
+   "from": "So they press",
+   "bg": "dark",
+   "title": "One button, one lost history",
+   "nodes": [
+    {
+     "label": "Full refresh",
+     "icon": "refresh-cw",
+     "at": "full refresh",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Whole pipeline",
+     "icon": "workflow",
+     "at": "whole pipeline",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "3 years of readings",
+     "icon": "gauge",
+     "at": "Three years",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "30 days left",
+     "icon": "trash-2",
+     "at": "thirty days",
+     "color": "coral",
+     "state": "bad",
+     "state_at": "thirty days",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "checks",
+   "from": "I'm Mei",
+   "bg": "light",
+   "title": "Who and what is real?",
+   "items": [
+    {
+     "label": "Mei: an AI-generated presenter",
+     "icon": "user",
+     "at": "I'm Mei",
+     "color": "blue"
+    },
+    {
+     "label": "The team: invented",
+     "icon": "pencil",
+     "at": "That team",
+     "color": "teal"
+    },
+    {
+     "label": "The button: real",
+     "icon": "refresh-cw",
+     "at": "the button is real",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "And it shows a wider",
+   "bg": "teal",
+   "icon": "wrench",
+   "lines": [
+    {
+     "text": "A wider problem"
+    },
+    {
+     "text": "Most Databricks pipelines:",
+     "at": "Most Databricks"
+    },
+    {
+     "text": "easy to build",
+     "at": "easy to build"
+    },
+    {
+     "text": "hard to change later",
+     "at": "hard to change",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "You'll learn how",
+   "bg": "blue",
+   "title": "What you’ll learn",
+   "items": [
+    {
+     "label": "One pattern for each source",
+     "icon": "route",
+     "at": "one pattern for",
+     "color": "blue"
+    },
+    {
+     "label": "Where quality rules go",
+     "icon": "list-checks",
+     "at": "quality rules",
+     "color": "teal"
+    },
+    {
+     "label": "Test before you publish",
+     "icon": "flag",
+     "at": "test before you",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "avoid the refresh",
+   "bg": "dark",
+   "icon": "trash-2",
+   "lines": [
+    {
+     "text": "Avoid the refresh"
+    },
+    {
+     "text": "that deletes history",
+     "at": "that deletes",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "This film describes",
+   "bg": "yellow",
+   "title": "What we read",
+   "items": [
+    {
+     "label": "Azure Databricks",
+     "icon": "cloud",
+     "at": "Azure Databricks",
+     "color": "blue"
+    },
+    {
+     "label": "Its documentation",
+     "icon": "book-open",
+     "at": "its documentation",
+     "color": "teal"
+    },
+    {
+     "label": "26 December 2026",
+     "icon": "calendar",
+     "at": "twenty-sixth",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "So check the page",
+   "cols": [
+    {
+     "title": "The page we read",
+     "icon": "book-open",
+     "color": "blue",
+     "sub": "Azure Databricks"
+    },
+    {
+     "title": "Check yours",
+     "icon": "cloud",
+     "at": "for your cloud",
+     "color": "teal",
+     "sub": "The page for your cloud"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "How do you build loads",
+   "bg": "dark",
+   "text": "Can somebody else still change it in two years?",
+   "kicker": "The real test",
+   "text_at": "that somebody else"
+  },
+  {
+   "type": "chapter",
+   "from": "Follow five rules",
+   "bg": "purple",
+   "title": "Five rules",
+   "n": 1,
+   "icon": "list-checks"
+  },
+  {
+   "type": "flow",
+   "from": "Load the raw data",
+   "bg": "sky",
+   "title": "1. Load first, transform afterwards",
+   "nodes": [
+    {
+     "label": "Source",
+     "icon": "database",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Raw data",
+     "icon": "archive",
+     "at": "raw data first",
+     "color": "yellow",
+     "sub": "keep it",
+     "state": "ok",
+     "state_at": "keep it",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Transform",
+     "icon": "cog",
+     "at": "Transform it",
+     "color": "blue",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Inside Databricks",
+     "icon": "layers",
+     "at": "inside Databricks",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "Choose the pattern by",
+   "left": {
+    "title": "2. How the source changes",
+    "icon": "git-compare",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Choose by this",
+      "at": "how the source",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Habit",
+    "icon": "repeat",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Not by this",
+      "at": "by habit",
+      "state": "bad"
+     }
+    ],
+    "at": "not by habit"
+   },
+   "vs": "not"
+  },
+  {
+   "type": "flow",
+   "from": "Where you can",
+   "bg": "light",
+   "title": "3. Declare it, where you can",
+   "nodes": [
+    {
+     "label": "You declare the tables",
+     "icon": "table",
+     "at": "declare the tables",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The engine",
+     "icon": "cog",
+     "at": "the engine",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Order",
+     "icon": "list-checks",
+     "at": "handle order",
+     "color": "teal",
+     "id": "n2",
+     "x": 2,
+     "y": -0.5
+    },
+    {
+     "label": "Restarts",
+     "icon": "refresh-cw",
+     "at": "restarts",
+     "color": "yellow",
+     "id": "n3",
+     "x": 2,
+     "y": 0.5
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "the engine"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "handle order"
+    },
+    {
+     "from": "n1",
+     "to": "n3",
+     "at": "restarts"
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "Write quality rules",
+   "bg": "dark",
+   "title": "4. Rules beside the table",
+   "items": [
+    {
+     "label": "Quality rule",
+     "icon": "list-checks",
+     "at": "quality rules",
+     "color": "blue"
+    },
+    {
+     "label": "The table",
+     "icon": "table",
+     "at": "the table",
+     "color": "teal"
+    },
+    {
+     "label": "Decision for bad rows",
+     "icon": "scale",
+     "at": "a decision",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Deploy from Git",
+   "bg": "blue",
+   "title": "5. One code for both",
+   "nodes": [
+    {
+     "label": "Git",
+     "icon": "git-branch",
+     "at": "from Git",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "The same code",
+     "icon": "file-code",
+     "at": "same code",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Test",
+     "icon": "flag",
+     "at": "for test",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": -0.5
+    },
+    {
+     "label": "Production",
+     "icon": "rocket",
+     "at": "production",
+     "color": "teal",
+     "id": "n3",
+     "x": 2,
+     "y": 0.5
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "at": "same code"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "for test"
+    },
+    {
+     "from": "n1",
+     "to": "n3",
+     "at": "production"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "Load first, transform later",
+   "bg": "yellow",
+   "text": "So is ETL finished?",
+   "kicker": "Load first, transform later",
+   "text_at": "So is ETL"
+  },
+  {
+   "type": "compare",
+   "from": "Loading first is ELT",
+   "left": {
+    "title": "ELT",
+    "icon": "database",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Load first",
+      "at": "is ELT",
+      "state": "ok"
+     },
+     {
+      "text": "The usual form",
+      "at": "usual form",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "ETL",
+    "icon": "filter",
+    "color": "yellow",
+    "items": [
+     {
+      "text": "One case is left",
+      "at": "speaks for ETL",
+      "state": "ok"
+     }
+    ],
+    "at": "But one case"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "flow",
+   "from": "data that must not arrive",
+   "bg": "dark",
+   "title": "Data that must not arrive",
+   "nodes": [
+    {
+     "label": "Names",
+     "icon": "user",
+     "at": "names",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": -0.5
+    },
+    {
+     "label": "Medical notes",
+     "icon": "file-text",
+     "at": "medical notes",
+     "color": "coral",
+     "id": "n1",
+     "x": 0,
+     "y": 0.5
+    },
+    {
+     "label": "Remove or mask",
+     "icon": "shield",
+     "at": "Remove or mask",
+     "color": "yellow",
+     "id": "n2",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Load into Databricks",
+     "icon": "download",
+     "at": "before the load",
+     "color": "teal",
+     "id": "n3",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n2",
+     "at": "Remove or mask"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "Remove or mask"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "before the load"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Every load needs",
+   "bg": "coral",
+   "title": "Who does the housekeeping?",
+   "n": 2,
+   "icon": "wrench"
+  },
+  {
+   "type": "checks",
+   "from": "memory of what",
+   "bg": "sky",
+   "title": "Every load needs",
+   "items": [
+    {
+     "label": "The right order",
+     "icon": "list-checks",
+     "color": "blue"
+    },
+    {
+     "label": "A memory of what was read",
+     "icon": "memory-stick",
+     "at": "of what was",
+     "color": "teal"
+    },
+    {
+     "label": "A restart after a failure",
+     "icon": "refresh-cw",
+     "at": "a restart after",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "You can write that",
+   "cols": [
+    {
+     "title": "Write it yourself",
+     "icon": "file-code",
+     "color": "purple"
+    },
+    {
+     "title": "Let a tool do it",
+     "icon": "cog",
+     "at": "let a tool",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Databricks recommends",
+   "bg": "light",
+   "title": "Recommended for most new loads",
+   "nodes": [
+    {
+     "label": "Lakeflow pipelines",
+     "icon": "workflow",
+     "at": "Lakeflow pipelines",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "One query for each table",
+     "icon": "table",
+     "at": "each table",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The engine",
+     "icon": "cog",
+     "at": "the engine",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "The right order",
+     "icon": "list-checks",
+     "at": "finds the order",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Older texts call",
+   "bg": "purple",
+   "icon": "book-open",
+   "lines": [
+    {
+     "text": "In older texts:"
+    },
+    {
+     "text": "Delta Live Tables",
+     "at": "Delta Live",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "DBT suits a team",
+   "cols": [
+    {
+     "title": "dbt",
+     "icon": "package",
+     "color": "teal",
+     "sub": "For a team that already has a dbt project",
+     "sub_at": "already has"
+    },
+    {
+     "title": "Notebooks",
+     "icon": "book-open",
+     "at": "Notebooks are",
+     "color": "purple",
+     "sub": "For unusual logic",
+     "sub_at": "unusual logic"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Stored procedures are",
+   "bg": "light",
+   "icon": "database",
+   "lines": [
+    {
+     "text": "Stored procedures"
+    },
+    {
+     "text": "For SQL from a database",
+     "at": "SQL that you",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "All four can live",
+   "bg": "dark",
+   "title": "One workspace, one default",
+   "items": [
+    {
+     "label": "Lakeflow pipelines",
+     "icon": "workflow",
+     "at": "All four",
+     "color": "blue"
+    },
+    {
+     "label": "dbt",
+     "icon": "package",
+     "at": "can live",
+     "color": "teal"
+    },
+    {
+     "label": "Notebooks",
+     "icon": "book-open",
+     "at": "in one",
+     "color": "purple"
+    },
+    {
+     "label": "Stored procedures",
+     "icon": "database",
+     "at": "workspace",
+     "color": "yellow"
+    }
+   ],
+   "code_tag": "Choose 1 default, write down exceptions",
+   "code_tag_at": "choose one default"
+  },
+  {
+   "type": "lines",
+   "from": "Four styles in one",
+   "bg": "light",
+   "icon": "users",
+   "lines": [
+    {
+     "text": "4 styles in 1 team"
+    },
+    {
+     "text": "Nobody can replace anybody",
+     "at": "nobody can",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now give each layer",
+   "bg": "yellow",
+   "title": "One job for each layer",
+   "n": 3,
+   "icon": "layers"
+  },
+  {
+   "type": "columns",
+   "from": "values Silver cleans",
+   "cols": [
+    {
+     "title": "Bronze",
+     "icon": "download",
+     "color": "purple",
+     "sub": "Keeps raw values"
+    },
+    {
+     "title": "Silver",
+     "icon": "filter",
+     "at": "Silver cleans",
+     "color": "blue",
+     "sub": "Types, rules, one row for each key",
+     "sub_at": "with types",
+     "ok": true,
+     "ok_at": "one row"
+    },
+    {
+     "title": "Gold",
+     "icon": "chart-column",
+     "at": "Gold serves",
+     "color": "yellow",
+     "sub": "Totals and joins for the reports",
+     "sub_at": "the reports",
+     "ok": true,
+     "ok_at": "totals and joins"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "You'll meet two kinds",
+   "bg": "dark",
+   "title": "Kind one: the streaming table",
+   "nodes": [
+    {
+     "label": "Input rows",
+     "icon": "table",
+     "color": "navy",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Streaming table",
+     "icon": "arrow-right-left",
+     "at": "A streaming table",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Each row read once",
+     "icon": "circle-check",
+     "at": "each input row",
+     "color": "teal",
+     "state": "ok",
+     "state_at": "once",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "The name sounds like",
+   "left": {
+    "title": "Sounds like",
+    "icon": "zap",
+    "color": "yellow",
+    "items": [
+     {
+      "text": "Real time",
+      "at": "real time",
+      "state": null
+     }
+    ]
+   },
+   "right": {
+    "title": "Also works for",
+    "icon": "clock",
+    "color": "navy",
+    "items": [
+     {
+      "text": "A nightly run",
+      "at": "nightly run",
+      "state": "ok"
+     }
+    ],
+    "at": "it also works"
+   },
+   "vs": "but"
+  },
+  {
+   "type": "cycle",
+   "from": "A materialized view stores",
+   "bg": "sky",
+   "title": "Kind two: the materialized view",
+   "center": "Materialized view",
+   "center_icon": "layers",
+   "items": [
+    {
+     "label": "A query",
+     "icon": "search",
+     "at": "the result of",
+     "color": "blue"
+    },
+    {
+     "label": "Stored result",
+     "icon": "database",
+     "at": "a query",
+     "color": "teal"
+    },
+    {
+     "label": "Up to date again",
+     "icon": "refresh-cw",
+     "at": "up to date",
+     "color": "purple"
+    },
+    {
+     "label": "Next refresh",
+     "icon": "clock",
+     "at": "each refresh",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "The difference matters when",
+   "bg": "purple",
+   "text": "What if a source row changes?",
+   "kicker": "Here they differ",
+   "text_at": "a source row"
+  },
+  {
+   "type": "compare",
+   "from": "A streaming table doesn't",
+   "left": {
+    "title": "Streaming table",
+    "icon": "arrow-right-left",
+    "color": "blue",
+    "items": [
+     {
+      "text": "Doesn’t go back",
+      "at": "go back",
+      "state": "bad"
+     },
+     {
+      "text": "Written rows stay",
+      "at": "already written",
+      "state": "bad"
+     }
+    ]
+   },
+   "right": {
+    "title": "Materialized view",
+    "icon": "layers",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Shows every change",
+      "at": "every change",
+      "state": "ok"
+     },
+     {
+      "text": "After the next refresh",
+      "at": "next refresh",
+      "state": "ok"
+     }
+    ],
+    "at": "A materialized view"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "columns",
+   "from": "So use the first",
+   "cols": [
+    {
+     "title": "Data that only grows",
+     "icon": "trending-up",
+     "color": "blue",
+     "sub": "Streaming table",
+     "sub_at": "only grows"
+    },
+    {
+     "title": "Totals and joins",
+     "icon": "chart-pie",
+     "at": "the second for",
+     "color": "teal",
+     "sub": "Materialized view",
+     "sub_at": "totals and joins"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "And put the raw load",
+   "bg": "light",
+   "title": "Two pipelines, not one",
+   "nodes": [
+    {
+     "label": "Raw load",
+     "icon": "download",
+     "at": "the raw load",
+     "color": "coral",
+     "sub": "its own pipeline",
+     "state": "bad",
+     "state_at": "a failure",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Raw tables",
+     "icon": "database",
+     "at": "own pipeline",
+     "color": "navy",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Clean and reports",
+     "icon": "chart-column",
+     "at": "on one side",
+     "color": "teal",
+     "sub": "second pipeline",
+     "state": "ok",
+     "state_at": "hold up",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Most trouble begins",
+   "bg": "teal",
+   "title": "Match the pattern to the source",
+   "n": 4,
+   "icon": "route"
+  },
+  {
+   "type": "lines",
+   "from": "assumes that the source",
+   "bg": "light",
+   "icon": "trending-up",
+   "lines": [
+    {
+     "text": "The wrong assumption:"
+    },
+    {
+     "text": "“The source only grows”",
+     "at": "only grows",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "So ask the owner",
+   "bg": "yellow",
+   "text": "Can an old row change or disappear?",
+   "kicker": "Ask the owner of the source",
+   "text_at": "Can an old"
+  },
+  {
+   "type": "flow",
+   "from": "If there are only new",
+   "bg": "dark",
+   "title": "Only new rows",
+   "nodes": [
+    {
+     "label": "New rows",
+     "icon": "plus",
+     "at": "only new rows",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Append",
+     "icon": "arrow-down",
+     "at": "append them",
+     "color": "teal",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The same row twice?",
+     "icon": "triangle-alert",
+     "at": "same row",
+     "color": "coral",
+     "state": "bad",
+     "state_at": "sent twice",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "If changes come",
+   "bg": "light",
+   "title": "Changes with a key",
+   "items": [
+    {
+     "label": "A key",
+     "icon": "key",
+     "at": "with a key",
+     "color": "yellow"
+    },
+    {
+     "label": "AUTO CDC",
+     "icon": "git-merge",
+     "at": "AUTO CDC",
+     "color": "navy"
+    },
+    {
+     "label": "Inserts",
+     "icon": "plus",
+     "at": "inserts",
+     "color": "teal"
+    },
+    {
+     "label": "Updates",
+     "icon": "pencil",
+     "at": "updates",
+     "color": "blue"
+    },
+    {
+     "label": "Deletes",
+     "icon": "minus",
+     "at": "deletes",
+     "color": "coral"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "You also name",
+   "bg": "sky",
+   "title": "Name an order column",
+   "nodes": [
+    {
+     "label": "Late changes",
+     "icon": "clock",
+     "at": "late",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": -0.5
+    },
+    {
+     "label": "Repeated changes",
+     "icon": "repeat",
+     "at": "repeated changes",
+     "color": "purple",
+     "id": "n1",
+     "x": 0,
+     "y": 0.5
+    },
+    {
+     "label": "Order column",
+     "icon": "list-checks",
+     "at": "a column that",
+     "color": "blue",
+     "id": "n2",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The same final row",
+     "icon": "circle-check",
+     "at": "same final row",
+     "color": "teal",
+     "state": "ok",
+     "state_at": "final row",
+     "id": "n3",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n2",
+     "at": "late"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "repeated changes"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "at": "same final row"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "If you get a full",
+   "cols": [
+    {
+     "title": "A full copy every night",
+     "icon": "archive",
+     "color": "purple"
+    },
+    {
+     "title": "AUTO CDC from snapshot",
+     "icon": "git-compare",
+     "at": "a version of",
+     "color": "blue",
+     "sub": "The version for full copies",
+     "sub_at": "for snapshots"
+    }
+   ]
+  },
+  {
+   "type": "bars",
+   "from": "But first, a warning",
+   "bg": "dark",
+   "title": "A warning: half a copy",
+   "illustrative": true,
+   "max": 10000,
+   "code_tag": "Looks like deletes",
+   "code_tag_at": "looks like deletes",
+   "items": [
+    {
+     "label": "Yesterday",
+     "value": 10000,
+     "color": "teal"
+    },
+    {
+     "label": "Tonight, cut in the middle",
+     "value": 5000,
+     "color": "coral",
+     "at": "Half a copy"
+    },
+    {
+     "label": "Seem deleted",
+     "value": 5000,
+     "color": "yellow",
+     "at": "thousands of"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "So compare the number",
+   "bg": "purple",
+   "title": "Before you apply the copy",
+   "items": [
+    {
+     "label": "Count the rows",
+     "icon": "table",
+     "at": "the number of",
+     "color": "blue"
+    },
+    {
+     "label": "Compare with yesterday",
+     "icon": "scale",
+     "at": "with yesterday",
+     "color": "teal"
+    },
+    {
+     "label": "Then apply",
+     "icon": "circle-check",
+     "at": "apply the copy",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "If only the last days",
+   "media": "media/pixabay_273857.jpg",
+   "lines": [
+    {
+     "text": "Only the last days corrected?"
+    },
+    {
+     "text": "Replace that period",
+     "at": "replace that period",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "But first, block",
+   "bg": "light",
+   "title": "The trap in replacing a period",
+   "nodes": [
+    {
+     "label": "Full refresh",
+     "icon": "refresh-cw",
+     "at": "the full refresh",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "This table",
+     "icon": "table",
+     "at": "that table",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Only the period is kept",
+     "icon": "calendar",
+     "at": "it keeps only",
+     "color": "coral",
+     "state": "bad",
+     "state_at": "the period",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "metric",
+   "from": "With a rule of",
+   "bg": "coral",
+   "title": "After a full refresh",
+   "items": [
+    {
+     "value": "7",
+     "label": "days kept",
+     "at": "seven days"
+    },
+    {
+     "value": "0",
+     "label": "older rows left",
+     "at": "everything older",
+     "accent": 1
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "columns",
+   "from": "And if any row",
+   "cols": [
+    {
+     "title": "Any row can change",
+     "icon": "shuffle",
+     "color": "coral"
+    },
+    {
+     "title": "Materialized view",
+     "icon": "layers",
+     "at": "use a materialized",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "matrix",
+   "from": "The risk is",
+   "bg": "light",
+   "title": "Five sources, five patterns",
+   "cols": [
+    "Pattern",
+    "Watch out for"
+   ],
+   "rows": [
+    {
+     "label": "Any row can change",
+     "cells": [
+      "Materialized view",
+      "Rebuild cost"
+     ],
+     "at": "The risk"
+    },
+    {
+     "label": "Only new rows",
+     "cells": [
+      "Append",
+      "Same row twice"
+     ],
+     "at": "The article has"
+    },
+    {
+     "label": "Changes with a key",
+     "cells": [
+      "AUTO CDC",
+      "No order column"
+     ],
+     "at": "all five"
+    },
+    {
+     "label": "Full copy each night",
+     "cells": [
+      "AUTO CDC from snapshot",
+      "Half a copy"
+     ],
+     "at": "in one"
+    },
+    {
+     "label": "Last days corrected",
+     "cells": [
+      "Replace that period",
+      "A correction outside it"
+     ],
+     "at": "picture"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "In a pipeline",
+   "bg": "purple",
+   "title": "Rules that people can see",
+   "n": 5,
+   "icon": "eye"
+  },
+  {
+   "type": "code",
+   "from": "called an expectation",
+   "bg": "dark",
+   "title": "An expectation has three parts",
+   "file": "meter_clean.sql",
+   "illustrative": true,
+   "code": [
+    {
+     "text": "-- a quality rule = an expectation",
+     "dim": true
+    },
+    {
+     "text": "CONSTRAINT has_meter",
+     "at": "a name"
+    },
+    {
+     "text": "  EXPECT (meter_id IS NOT NULL)",
+     "at": "a condition"
+    },
+    {
+     "text": "  ON VIOLATION DROP ROW",
+     "at": "one of three"
+    }
+   ],
+   "note": "Name, condition, reaction",
+   "note_at": "a bad row"
+  },
+  {
+   "type": "flow",
+   "from": "Warn is the default",
+   "bg": "light",
+   "title": "Warn: the default",
+   "nodes": [
+    {
+     "label": "Bad row",
+     "icon": "triangle-alert",
+     "color": "yellow",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Counted",
+     "icon": "chart-column",
+     "at": "is counted",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Still in the table",
+     "icon": "table",
+     "at": "still written",
+     "color": "coral",
+     "state": "bad",
+     "state_at": "to the table",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "Drop leaves the row",
+   "cols": [
+    {
+     "title": "Drop",
+     "icon": "filter",
+     "color": "blue",
+     "sub": "Leaves the row out and counts it",
+     "sub_at": "the row out",
+     "ok": true,
+     "ok_at": "counts it"
+    },
+    {
+     "title": "Fail",
+     "icon": "octagon-alert",
+     "at": "Fail stops",
+     "color": "coral",
+     "sub": "Stops that table, somebody must act",
+     "sub_at": "the update",
+     "bad": true,
+     "bad_at": "somebody must"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "So if a rule fails",
+   "bg": "teal",
+   "text": "Does the whole pipeline stop?",
+   "kicker": "A rule fails",
+   "text_at": "the whole pipeline"
+  },
+  {
+   "type": "lines",
+   "from": "No, and that",
+   "bg": "yellow",
+   "icon": "message-circle-question-mark",
+   "lines": [
+    {
+     "text": "No"
+    },
+    {
+     "text": "That surprises people",
+     "at": "that surprises",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "In a triggered run",
+   "left": {
+    "title": "Triggered run",
+    "icon": "play",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Other flows continue",
+      "at": "other flows",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Continuous mode",
+    "icon": "repeat",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Dependent tables stop too",
+      "at": "the tables that",
+      "state": "bad"
+     }
+    ],
+    "at": "In continuous mode"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "flow",
+   "from": "If a check must stop",
+   "bg": "dark",
+   "title": "When a check must stop everything",
+   "nodes": [
+    {
+     "label": "The check",
+     "icon": "shield-check",
+     "at": "a check must",
+     "color": "yellow",
+     "sub": "its own pipeline",
+     "state": "ok",
+     "state_at": "own pipeline",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A job waits",
+     "icon": "hourglass",
+     "at": "let a job",
+     "color": "purple",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Everything after it",
+     "icon": "workflow",
+     "at": "everything after",
+     "color": "blue",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Dropped rows vanish",
+   "bg": "sky",
+   "title": "Don’t let dropped rows vanish",
+   "items": [
+    {
+     "label": "Dropped rows",
+     "icon": "trash-2",
+     "at": "Dropped rows",
+     "color": "coral"
+    },
+    {
+     "label": "Keep a copy",
+     "icon": "archive",
+     "at": "keep a copy",
+     "color": "blue"
+    },
+    {
+     "label": "Quarantine table",
+     "icon": "table",
+     "at": "quarantine table",
+     "color": "yellow"
+    },
+    {
+     "label": "A reason",
+     "icon": "file-text",
+     "at": "a reason",
+     "color": "purple"
+    },
+    {
+     "label": "An owner",
+     "icon": "user",
+     "at": "an owner",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "And some tables can't",
+   "bg": "purple",
+   "title": "These tables can’t have the rules",
+   "items": [
+    {
+     "label": "AUTO CDC from snapshot",
+     "icon": "git-compare",
+     "at": "for AUTO CDC",
+     "color": "blue",
+     "state": "bad"
+    },
+    {
+     "label": "Tables that replace a period",
+     "icon": "calendar",
+     "at": "tables that replace",
+     "color": "teal",
+     "state": "bad"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Check those with",
+   "bg": "light",
+   "icon": "search",
+   "lines": [
+    {
+     "text": "Check them instead"
+    },
+    {
+     "text": "with a separate query",
+     "at": "separate query",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "The article has an invented",
+   "media": "media/pixabay_7776176.jpg",
+   "lines": [
+    {
+     "text": "An invented example"
+    },
+    {
+     "text": "Meter readings",
+     "at": "meter readings"
+    },
+    {
+     "text": "We didn’t run it",
+     "at": "run it",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "layers",
+   "from": "It creates three",
+   "bg": "light",
+   "title": "Three tables, in one pipeline",
+   "items": [
+    {
+     "label": "meter_raw",
+     "icon": "download",
+     "at": "It creates",
+     "color": "purple"
+    },
+    {
+     "label": "meter_clean",
+     "icon": "filter",
+     "at": "three tables",
+     "color": "blue"
+    },
+    {
+     "label": "meter_daily",
+     "icon": "chart-column",
+     "at": "so use",
+     "color": "yellow"
+    }
+   ],
+   "code_tag": "Use a development schema",
+   "code_tag_at": "development schema",
+   "illustrative": true
+  },
+  {
+   "type": "code",
+   "from": "The first table reads",
+   "bg": "dark",
+   "title": "Table 1: keep everything",
+   "file": "meter_raw.sql",
+   "illustrative": true,
+   "code": [
+    {
+     "text": "CREATE OR REFRESH STREAMING TABLE meter_raw"
+    },
+    {
+     "text": "AS SELECT *,"
+    },
+    {
+     "text": "  _metadata.file_path AS source_file",
+     "at": "adds the file"
+    },
+    {
+     "text": "FROM STREAM read_files('/Volumes/main/landing/meters/',",
+     "at": "reads the files"
+    },
+    {
+     "text": "  format => 'csv', header => true,",
+     "at": "keeps every"
+    },
+    {
+     "text": "  inferColumnTypes => false);",
+     "at": "as text",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "The second drops rows",
+   "left": {
+    "title": "Drops the row",
+    "icon": "filter",
+    "color": "blue",
+    "items": [
+     {
+      "text": "No meter number",
+      "at": "without a meter",
+      "state": null
+     }
+    ]
+   },
+   "right": {
+    "title": "Warns",
+    "icon": "bell",
+    "color": "yellow",
+    "items": [
+     {
+      "text": "Reading is negative",
+      "at": "is negative",
+      "state": null
+     },
+     {
+      "text": "Can’t be read",
+      "at": "be read",
+      "state": null
+     }
+    ],
+    "at": "and warns"
+   },
+   "vs": "and",
+   "illustrative": true
+  },
+  {
+   "type": "code",
+   "from": "The third takes",
+   "bg": "dark",
+   "title": "Table 3: the last reading of each day",
+   "file": "meter_daily.sql",
+   "illustrative": true,
+   "code": [
+    {
+     "text": "CREATE OR REFRESH MATERIALIZED VIEW meter_daily"
+    },
+    {
+     "text": "AS SELECT meter_id, CAST(read_at AS DATE) AS read_day,"
+    },
+    {
+     "text": "  MAX(reading) AS last_reading",
+     "at": "the last reading"
+    },
+    {
+     "text": "FROM meter_clean",
+     "at": "each day"
+    },
+    {
+     "text": "GROUP BY meter_id, CAST(read_at AS DATE);",
+     "at": "each day"
+    }
+   ],
+   "note": "Assumes: a meter only counts upwards",
+   "note_at": "It assumes"
+  },
+  {
+   "type": "checks",
+   "from": "Because the raw values",
+   "bg": "light",
+   "title": "Still in the first table",
+   "items": [
+    {
+     "label": "Raw values stay as text",
+     "icon": "file-text",
+     "at": "the raw values",
+     "color": "blue"
+    },
+    {
+     "label": "A bad date",
+     "icon": "calendar",
+     "at": "a bad date",
+     "color": "teal"
+    },
+    {
+     "label": "A dropped row",
+     "icon": "archive",
+     "at": "a dropped row",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Now, back to that button",
+   "bg": "blue",
+   "title": "The button that deletes history",
+   "n": 6,
+   "icon": "refresh-cw"
+  },
+  {
+   "type": "compare",
+   "from": "reads what's new",
+   "left": {
+    "title": "Normal refresh",
+    "icon": "arrow-down",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Reads what’s new",
+      "at": "what's new",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Full refresh",
+    "icon": "refresh-cw",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Empties the table",
+      "at": "empties the",
+      "state": "bad"
+     },
+     {
+      "text": "Loads it again",
+      "at": "loads it again",
+      "state": "ok"
+     }
+    ],
+    "at": "A full refresh"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "lines",
+   "from": "That's safe only while",
+   "bg": "yellow",
+   "icon": "database",
+   "lines": [
+    {
+     "text": "Safe only while…"
+    },
+    {
+     "text": "the source has everything",
+     "at": "the source still",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "In our invented story",
+   "bg": "dark",
+   "title": "What happened in the story",
+   "nodes": [
+    {
+     "label": "Meter files",
+     "icon": "file-text",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Landing folder",
+     "icon": "files",
+     "at": "the landing folder",
+     "color": "navy",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Cleaned after 30 days",
+     "icon": "trash-2",
+     "at": "was cleaned",
+     "color": "coral",
+     "state": "bad",
+     "state_at": "thirty days",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "illustrative": true
+  },
+  {
+   "type": "bars",
+   "from": "So the full refresh emptied",
+   "bg": "light",
+   "title": "Days of readings in the raw table",
+   "illustrative": true,
+   "max": 1095,
+   "items": [
+    {
+     "label": "Before: 3 years",
+     "value": 1095,
+     "unit": " days",
+     "color": "teal"
+    },
+    {
+     "label": "After the full refresh",
+     "value": 30,
+     "unit": " days",
+     "color": "coral",
+     "at": "only the last"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "The lost readings must",
+   "bg": "teal",
+   "icon": "hard-drive",
+   "lines": [
+    {
+     "text": "The lost readings?"
+    },
+    {
+     "text": "From a backup",
+     "at": "from a backup"
+    },
+    {
+     "text": "or from the source",
+     "at": "from the source",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "Then why not forbid",
+   "bg": "blue",
+   "text": "Why not forbid it everywhere?",
+   "kicker": "Full refresh",
+   "text_at": "forbid the"
+  },
+  {
+   "type": "steps",
+   "from": "Because sometimes you need",
+   "bg": "yellow",
+   "title": "Sometimes you need it",
+   "items": [
+    {
+     "label": "Streaming table",
+     "icon": "table",
+     "color": "blue"
+    },
+    {
+     "label": "You correct a formula",
+     "icon": "pencil",
+     "at": "correct a formula",
+     "color": "teal"
+    },
+    {
+     "label": "Normal refresh",
+     "icon": "arrow-down",
+     "at": "a normal refresh",
+     "color": "purple"
+    },
+    {
+     "label": "New rows only",
+     "icon": "plus",
+     "at": "new rows only",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "The old rows keep",
+   "cols": [
+    {
+     "title": "Old rows",
+     "icon": "archive",
+     "color": "coral",
+     "sub": "Keep the old result",
+     "sub_at": "the old result"
+    },
+    {
+     "title": "Full refresh of that table",
+     "icon": "refresh-cw",
+     "at": "until a full",
+     "color": "teal",
+     "sub": "Needed to change them",
+     "sub_at": "of that table"
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "So before anyone presses",
+   "media": "media/pixabay_1591018.jpg",
+   "lines": [
+    {
+     "text": "Before anyone presses it"
+    },
+    {
+     "text": "Protect the raw tables",
+     "at": "protect the raw",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "code",
+   "from": "There's a table property",
+   "bg": "dark",
+   "title": "Set it yourself",
+   "file": "meter_raw.sql",
+   "illustrative": true,
+   "code": [
+    {
+     "text": "CREATE OR REFRESH STREAMING TABLE meter_raw"
+    },
+    {
+     "text": "TBLPROPERTIES (",
+     "at": "table property"
+    },
+    {
+     "text": "  'pipelines.reset.allowed' = 'false'",
+     "at": "the article shows",
+     "state": "ok"
+    },
+    {
+     "text": ")  -- set it yourself",
+     "at": "set it yourself"
+    }
+   ],
+   "note": "The default allows the reset",
+   "note_at": "the default allows"
+  },
+  {
+   "type": "flow",
+   "from": "Then select only",
+   "bg": "sky",
+   "title": "Full refresh: select only two",
+   "nodes": [
+    {
+     "label": "Raw table",
+     "icon": "lock",
+     "color": "navy",
+     "sub": "not selected",
+     "state": "ok",
+     "state_at": "the raw one",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Clean table",
+     "icon": "filter",
+     "at": "the clean",
+     "color": "blue",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Report table",
+     "icon": "chart-column",
+     "at": "the report tables",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Sources change their shape",
+   "bg": "purple",
+   "title": "Change without surprises",
+   "n": 7,
+   "icon": "shuffle"
+  },
+  {
+   "type": "flow",
+   "from": "is called Auto Loader",
+   "bg": "light",
+   "title": "A new column arrives",
+   "nodes": [
+    {
+     "label": "Auto Loader",
+     "icon": "download",
+     "at": "Auto Loader",
+     "color": "blue",
+     "sub": "the file reader",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "No fixed schema",
+     "icon": "columns-3",
+     "at": "a fixed schema",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The stream stops",
+     "icon": "octagon-alert",
+     "at": "the stream stops",
+     "color": "coral",
+     "sub": "at a new column",
+     "state": "bad",
+     "state_at": "a new column",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ],
+   "code_tag": "The default",
+   "code_tag_at": "By default"
+  },
+  {
+   "type": "steps",
+   "from": "It records the column",
+   "bg": "sky",
+   "title": "What happens next",
+   "items": [
+    {
+     "label": "Records the column",
+     "icon": "columns-3",
+     "at": "records the",
+     "color": "blue"
+    },
+    {
+     "label": "Continues after a restart",
+     "icon": "refresh-cw",
+     "at": "after a restart",
+     "color": "teal"
+    },
+    {
+     "label": "A job starts the pipeline",
+     "icon": "play",
+     "at": "a job starts",
+     "color": "purple"
+    },
+    {
+     "label": "Automatic retry",
+     "icon": "repeat",
+     "at": "happens automatically",
+     "color": "yellow"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "So a new column",
+   "bg": "dark",
+   "icon": "columns-3",
+   "lines": [
+    {
+     "text": "A new column"
+    },
+    {
+     "text": "enters your raw table",
+     "at": "your raw table"
+    },
+    {
+     "text": "Nobody is informed",
+     "at": "nobody informed",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Values that don't fit",
+   "bg": "light",
+   "title": "Catch what doesn’t fit",
+   "nodes": [
+    {
+     "label": "Values that don’t fit",
+     "icon": "triangle-alert",
+     "at": "Values that",
+     "color": "coral",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "_rescued_data",
+     "icon": "columns-3",
+     "at": "a separate column",
+     "color": "blue",
+     "sub": "a separate column",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "A rule that warns",
+     "icon": "bell",
+     "at": "a rule that",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "and read that number",
+   "bg": "teal",
+   "icon": "calendar",
+   "lines": [
+    {
+     "text": "Read that number"
+    },
+    {
+     "text": "each week",
+     "at": "each week",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "How does a change",
+   "bg": "dark",
+   "title": "How does a change reach production?",
+   "nodes": [
+    {
+     "label": "Change the code",
+     "icon": "pencil",
+     "at": "Change the code",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "A branch in Git",
+     "icon": "git-branch",
+     "at": "a branch",
+     "color": "navy",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "Test the logic",
+     "icon": "flag",
+     "at": "Test the logic",
+     "color": "yellow",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Small, invented data",
+     "icon": "table",
+     "at": "with small",
+     "color": "teal",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "code_tag": "Six steps: 1 and 2",
+   "code_tag_at": "six steps"
+  },
+  {
+   "type": "checks",
+   "from": "Do a dry run",
+   "bg": "sky",
+   "title": "Step 3: the dry run",
+   "items": [
+    {
+     "label": "Checks the pipeline",
+     "icon": "search",
+     "at": "checks the pipeline",
+     "color": "blue"
+    },
+    {
+     "label": "Publishes no data",
+     "icon": "shield-check",
+     "at": "without publishing",
+     "color": "teal"
+    },
+    {
+     "label": "In public preview",
+     "icon": "calendar",
+     "at": "public preview",
+     "color": "purple"
+    },
+    {
+     "label": "On 26 December 2026",
+     "icon": "clock",
+     "at": "twenty-sixth",
+     "color": "yellow"
+    }
+   ],
+   "rows": true
+  },
+  {
+   "type": "grid",
+   "from": "Then comes the critical",
+   "bg": "light",
+   "title": "Step 4: the critical one",
+   "items": [
+    {
+     "label": "Test target",
+     "icon": "target",
+     "at": "a test target",
+     "color": "blue"
+    },
+    {
+     "label": "Compare rows",
+     "icon": "table",
+     "at": "compare rows",
+     "color": "teal"
+    },
+    {
+     "label": "Compare sums",
+     "icon": "scale",
+     "at": "and sums",
+     "color": "purple"
+    },
+    {
+     "label": "Only a green light",
+     "icon": "lightbulb",
+     "at": "A green light",
+     "color": "coral",
+     "state": "bad",
+     "state_at": "isn't enough"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "After that, a second",
+   "bg": "sky",
+   "title": "Steps 5 and 6",
+   "nodes": [
+    {
+     "label": "Compared result",
+     "icon": "scale",
+     "color": "purple",
+     "id": "n0",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "label": "Second person approves",
+     "icon": "user",
+     "at": "a second person",
+     "color": "yellow",
+     "id": "n1",
+     "x": 1,
+     "y": 0
+    },
+    {
+     "label": "The same code",
+     "icon": "file-code",
+     "at": "the same code",
+     "color": "blue",
+     "id": "n2",
+     "x": 2,
+     "y": 0
+    },
+    {
+     "label": "Production",
+     "icon": "rocket",
+     "at": "to production",
+     "color": "teal",
+     "state": "ok",
+     "state_at": "production",
+     "id": "n3",
+     "x": 3,
+     "y": 0
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "One warning about tests",
+   "bg": "dark",
+   "icon": "triangle-alert",
+   "lines": [
+    {
+     "text": "A warning about tests"
+    },
+    {
+     "text": "The test framework",
+     "at": "The test framework"
+    },
+    {
+     "text": "In beta on 26 December 2026",
+     "at": "in beta",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "It isolates only tables",
+   "left": {
+    "title": "Called by name",
+    "icon": "table",
+    "color": "teal",
+    "items": [
+     {
+      "text": "Isolated",
+      "at": "called by name",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "Read or written by path",
+    "icon": "route",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Can reach real data",
+      "at": "real data",
+      "state": "bad"
+     }
+    ],
+    "at": "Code that reads"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "grid",
+   "from": "You can deploy with",
+   "bg": "light",
+   "title": "Deploy with a bundle",
+   "items": [
+    {
+     "label": "A bundle",
+     "icon": "package",
+     "at": "a bundle",
+     "color": "navy"
+    },
+    {
+     "label": "Jobs",
+     "icon": "play",
+     "at": "describes jobs",
+     "color": "blue"
+    },
+    {
+     "label": "Pipelines",
+     "icon": "workflow",
+     "at": "and pipelines",
+     "color": "purple"
+    },
+    {
+     "label": "All as files",
+     "icon": "file-code",
+     "at": "as files",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "In development mode",
+   "cols": [
+    {
+     "title": "Development mode",
+     "icon": "code",
+     "color": "blue"
+    },
+    {
+     "title": "All schedules paused",
+     "icon": "clock",
+     "at": "pauses all",
+     "color": "yellow"
+    },
+    {
+     "title": "Never starts?",
+     "icon": "circle-check",
+     "at": "a test pipeline",
+     "color": "teal",
+     "sub": "May be correct",
+     "sub_at": "may be correct"
+    }
+   ]
+  },
+  {
+   "type": "chapter",
+   "from": "Some features depend",
+   "bg": "yellow",
+   "title": "Cost, leaving and tomorrow",
+   "n": 8,
+   "icon": "scale"
+  },
+  {
+   "type": "matrix",
+   "from": "On a classic pipeline",
+   "bg": "dark",
+   "title": "On a classic pipeline",
+   "cols": [
+    "Edition needed"
+   ],
+   "rows": [
+    {
+     "label": "Expectations",
+     "cells": [
+      "Advanced"
+     ],
+     "at": "expectations need"
+    },
+    {
+     "label": "AUTO CDC",
+     "cells": [
+      "Pro or higher"
+     ],
+     "at": "AUTO CDC needs"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "A materialized view can",
+   "cols": [
+    {
+     "title": "Materialized view",
+     "icon": "layers",
+     "color": "purple",
+     "sub": "Refresh in part",
+     "sub_at": "in part"
+    },
+    {
+     "title": "Only on serverless",
+     "icon": "cloud-cog",
+     "at": "only on",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "flow",
+   "from": "Continuous mode keeps",
+   "bg": "light",
+   "title": "Continuous mode",
+   "nodes": [
+    {
+     "id": "n0",
+     "label": "Continuous mode",
+     "icon": "repeat",
+     "color": "blue",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "id": "n1",
+     "label": "Compute always on",
+     "icon": "server",
+     "color": "yellow",
+     "x": 1,
+     "y": 0,
+     "at": "compute always"
+    },
+    {
+     "id": "n2",
+     "label": "Rarely needed",
+     "icon": "minus",
+     "color": "purple",
+     "x": 2,
+     "y": 0,
+     "at": "rarely needed"
+    },
+    {
+     "id": "n3",
+     "label": "Who reads at 03:00?",
+     "icon": "clock",
+     "color": "navy",
+     "x": 3,
+     "y": 0,
+     "at": "who reads"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "Can you leave later",
+   "bg": "teal",
+   "text": "Can you leave later?",
+   "kicker": "Partly"
+  },
+  {
+   "type": "flow",
+   "from": "Basic streaming tables",
+   "bg": "yellow",
+   "title": "What can move",
+   "nodes": [
+    {
+     "label": "Basic streaming tables",
+     "icon": "table",
+     "at": "Basic streaming",
+     "color": "blue",
+     "id": "n0",
+     "x": 0,
+     "y": -0.5
+    },
+    {
+     "label": "Materialized views",
+     "icon": "layers",
+     "at": "materialized views",
+     "color": "purple",
+     "id": "n1",
+     "x": 0,
+     "y": 0.5
+    },
+    {
+     "label": "Other systems",
+     "icon": "server",
+     "at": "other systems",
+     "color": "teal",
+     "sub": "with Apache Spark Declarative Pipelines",
+     "state": "ok",
+     "state_at": "Apache Spark",
+     "id": "n2",
+     "x": 1,
+     "y": 0
+    }
+   ],
+   "links": [
+    {
+     "from": "n0",
+     "to": "n2",
+     "at": "can move"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "at": "can move"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "AUTO CDC and expectations",
+   "cols": [
+    {
+     "title": "AUTO CDC",
+     "icon": "git-merge",
+     "color": "coral",
+     "sub": "Belongs to Databricks",
+     "sub_at": "belong to",
+     "bad": true,
+     "bad_at": "belong to"
+    },
+    {
+     "title": "Expectations",
+     "icon": "list-checks",
+     "at": "expectations",
+     "color": "yellow",
+     "sub": "Belong to Databricks",
+     "sub_at": "belong to",
+     "bad": true,
+     "bad_at": "belong to"
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "So keep a plain list",
+   "bg": "dark",
+   "title": "A plain list, outside the code",
+   "items": [
+    {
+     "label": "Your keys",
+     "icon": "key",
+     "at": "your keys",
+     "color": "blue"
+    },
+    {
+     "label": "Order columns",
+     "icon": "columns-3",
+     "at": "order columns",
+     "color": "teal"
+    },
+    {
+     "label": "Your rules",
+     "icon": "list-checks",
+     "at": "and rules",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "compare",
+   "from": "AI can help",
+   "left": {
+    "title": "AI can help",
+    "icon": "lightbulb",
+    "color": "teal",
+    "items": [
+     {
+      "text": "First drafts",
+      "at": "first drafts",
+      "state": "ok"
+     },
+     {
+      "text": "Test data",
+      "at": "test data",
+      "state": "ok"
+     }
+    ]
+   },
+   "right": {
+    "title": "AI can’t know",
+    "icon": "message-circle-question-mark",
+    "color": "coral",
+    "items": [
+     {
+      "text": "Negative reading: an error?",
+      "at": "a negative reading",
+      "state": "bad"
+     },
+     {
+      "text": "Or a replaced meter?",
+      "at": "a replaced meter",
+      "state": "bad"
+     }
+    ],
+    "at": "But it can't"
+   },
+   "vs": "vs"
+  },
+  {
+   "type": "lines",
+   "from": "A person who knows",
+   "bg": "sky",
+   "icon": "user",
+   "lines": [
+    {
+     "text": "A person approves every rule"
+    },
+    {
+     "text": "Generated code:",
+     "at": "nobody runs"
+    },
+    {
+     "text": "never first in production",
+     "at": "first in production",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "photo",
+   "from": "What can you do tomorrow",
+   "media": "media/pixabay_1280537.jpg",
+   "lines": [
+    {
+     "text": "Tomorrow"
+    },
+    {
+     "text": "List your raw tables",
+     "at": "List your",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "For each one",
+   "cols": [
+    {
+     "title": "The source",
+     "icon": "database",
+     "color": "blue",
+     "sub": "Does it still have everything?",
+     "sub_at": "Does the source"
+    },
+    {
+     "title": "The table",
+     "icon": "refresh-cw",
+     "color": "teal",
+     "at": "does the table",
+     "sub": "Does it allow a full refresh?",
+     "sub_at": "allow a full"
+    }
+   ]
+  },
+  {
+   "type": "steps",
+   "from": "Then take one source",
+   "bg": "light",
+   "title": "Then start with one source",
+   "items": [
+    {
+     "label": "One source",
+     "icon": "database",
+     "at": "one source",
+     "color": "blue"
+    },
+    {
+     "label": "Find its owner",
+     "icon": "user",
+     "at": "find its owner",
+     "color": "teal"
+    },
+    {
+     "label": "Can an old row change or disappear?",
+     "icon": "message-circle-question-mark",
+     "at": "an old row",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "grid",
+   "from": "Write the answer down",
+   "bg": "sky",
+   "title": "Write it down",
+   "items": [
+    {
+     "label": "The answer",
+     "icon": "pencil",
+     "at": "the answer",
+     "color": "blue"
+    },
+    {
+     "label": "The key",
+     "icon": "key",
+     "at": "the key",
+     "color": "yellow"
+    },
+    {
+     "label": "The pattern",
+     "icon": "route",
+     "at": "the pattern",
+     "color": "teal"
+    }
+   ]
+  },
+  {
+   "type": "question",
+   "from": "So before you press",
+   "bg": "dark",
+   "text": "What does the source still remember?",
+   "kicker": "Before you press “full refresh”",
+   "text_at": "ask what"
+  },
+  {
+   "type": "grid",
+   "from": "The article on the SCAITECHS",
+   "bg": "light",
+   "title": "In the article",
+   "items": [
+    {
+     "label": "Pattern for each source",
+     "icon": "route",
+     "at": "the pattern for",
+     "color": "blue"
+    },
+    {
+     "label": "Example code",
+     "icon": "file-code",
+     "at": "the example code",
+     "color": "teal"
+    },
+    {
+     "label": "Limits and costs",
+     "icon": "scale",
+     "at": "the table of",
+     "color": "purple"
+    }
+   ]
+  },
+  {
+   "type": "columns",
+   "from": "and a checklist that",
+   "cols": [
+    {
+     "title": "A checklist",
+     "icon": "list-checks",
+     "color": "blue"
+    },
+    {
+     "title": "Could a new colleague take over?",
+     "icon": "user",
+     "color": "teal",
+     "at": "whether a new"
+    }
+   ]
+  },
+  {
+   "type": "lines",
+   "from": "Thanks for watching",
+   "bg": "teal",
+   "icon": "handshake",
+   "lines": [
+    {
+     "text": "Thanks for watching"
+    },
+    {
+     "text": "The examples are invented:",
+     "at": "The teams"
+    },
+    {
+     "text": "teams, tables and figures",
+     "at": "tables and figures",
+     "accent": 1
+    }
+   ]
+  },
+  {
+   "type": "checks",
+   "from": "This is general information",
+   "bg": "blue",
+   "title": "Before you start",
+   "items": [
+    {
+     "label": "General information",
+     "icon": "book-open",
+     "at": "general information",
+     "color": "blue"
+    },
+    {
+     "label": "Test outside production first",
+     "icon": "flag",
+     "at": "Test every step",
+     "color": "teal"
+    }
+   ],
+   "rows": true
+  },
+  {
+   "type": "end",
+   "title": "ETL and ELT Inside Databricks: Patterns That Stay Maintainable",
+   "next": "Maximo and MRI Evolution Into Databricks: Choose the Way In"
+  }
+ ],
+ "end_hold": 10
+}
