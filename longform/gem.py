@@ -1,7 +1,9 @@
 """Only the Gemini review of films that are finished and passed the checks without AI.  python gem.py KEY dir_of_film   Nothing is published."""
 import sys,os,re,json,subprocess,time,datetime,requests
 API='https://generativelanguage.googleapis.com'; KEY=os.environ['GEMINI_API_KEY']; k,out=sys.argv[1:3]; H=os.path.dirname(os.path.abspath(__file__)); R=json.load(open(out+'/result.json')); NAME=R['name']; W=json.load(open(f'{H}/ep/{k}/words.json')); sb=json.load(open(f'{H}/ep/{k}/sb.json')); film=f'{out}/{NAME}.mp4'; q=R['automatic']; lc=R['listening']; dur=q['duration']; META=json.load(open(out+'/meta.json'))
-if R['film'].get('verdict') in('GREEN','NOT_GREEN'): print(NAME,'already reviewed'); sys.exit()
+AGAIN=k in json.load(open(H+'/gemini_queue.json')).get('again',[])   # a second, independent review; the first one is kept in the result as film_first
+if R['film'].get('verdict') in('GREEN','NOT_GREEN') and not AGAIN: print(NAME,'already reviewed'); sys.exit()
+if AGAIN: R['film_first']=R['film']
 L=[m['name'].split('/')[1] for m in requests.get(API+'/v1beta/models?pageSize=200',headers={'x-goog-api-key':KEY},timeout=60).json().get('models',[]) if 'generateContent' in m.get('supportedGenerationMethods',[])]
 print('models on this key:',' '.join(L))
 bad=('tts','image','live','audio','embed','robotics','computer','gemma','learn','research','aqa','nano','omni','lyria','veo'); L=[m for m in L if m.startswith('gemini') and 'flash' in m and not any(b in m for b in bad)]
