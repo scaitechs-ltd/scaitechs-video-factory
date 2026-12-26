@@ -1,0 +1,46 @@
+name: Facebook reels
+
+# Posts reels to the Facebook Page. By hand only until a test reel has been seen in public.
+on:
+  push:
+    branches: [facebook-reels]
+    paths: ["tools/facebook_reels.py", "social/facebook_en_queue.json", ".github/workflows/facebook_reels.yml"]
+  workflow_dispatch:
+    inputs:
+      count: {description: "How many reels", default: "1"}
+      publish: {description: "Post them (false only checks)", type: boolean, default: false}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: facebook-reels
+  cancel-in-progress: false
+
+jobs:
+  reels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --quiet requests
+      - name: Check only
+        if: ${{ !inputs.publish }}
+        run: python3 tools/facebook_reels.py social/facebook_en_queue.json social/facebook_en_posted.json --count 30
+      - name: Post
+        if: ${{ inputs.publish }}
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          COUNT: ${{ inputs.count }}
+        run: python3 tools/facebook_reels.py social/facebook_en_queue.json social/facebook_en_posted.json --count "$COUNT" --publish
+      - name: Record what was posted
+        if: ${{ always() && inputs.publish }}
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add social/facebook_en_posted.json
+          if git diff --cached --quiet; then echo "Nothing to record"; exit 0; fi
+          git commit -m "Facebook reels record [upload]"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
