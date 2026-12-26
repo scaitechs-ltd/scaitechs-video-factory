@@ -1,6 +1,6 @@
 """Every film not made yet, in the order of the languages. Author: Flavio Negri."""
 import json,os
-Q=json.load(open('i18n/films_queue.json')); K=json.load(open('i18n/narrate_queue.json'))['keys']; J=[]
+Q=json.load(open('i18n/films_queue.json')); K=Q.get('keys') or json.load(open('i18n/narrate_queue.json'))['keys']; J=[]
 for l in Q['langs']:
     for k in K:
         if Q.get('keys') and k not in Q['keys']: continue
