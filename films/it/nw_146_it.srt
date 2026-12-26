@@ -1,0 +1,1010 @@
+1
+00:00:01,100 --> 00:00:05,270
+Venerdì sera, la dashboard dice che
+ci sono quattrocento ordini di lavoro
+
+2
+00:00:05,310 --> 00:00:06,310
+aperti.
+
+3
+00:00:06,350 --> 00:00:09,320
+Lunedì mattina, dice ottocento.
+
+4
+00:00:09,360 --> 00:00:12,480
+Nel fine settimana non si è rotto niente.
+
+5
+00:00:12,620 --> 00:00:15,840
+Nessuna tempesta, nessun allagamento.
+
+6
+00:00:16,000 --> 00:00:18,860
+I tecnici si guardano tra loro.
+
+7
+00:00:18,900 --> 00:00:22,240
+Il responsabile guarda i tecnici.
+
+8
+00:00:22,280 --> 00:00:26,460
+E da qualche parte nell'edificio,
+un'analista di dati ha smesso di bere il
+
+9
+00:00:26,500 --> 00:00:30,070
+caffè, perché si ricorda che
+cosa ha cambiato venerdì.
+
+10
+00:00:30,110 --> 00:00:34,550
+Sono Mei, una presentatrice creata
+con l'intelligenza artificiale.
+
+11
+00:00:34,710 --> 00:00:38,210
+Queste sono informazioni
+generali, non una consulenza,
+
+12
+00:00:38,250 --> 00:00:40,540
+e le fonti sono nell'articolo.
+
+13
+00:00:40,660 --> 00:00:43,750
+L'ufficio e i suoi numeri sono inventati.
+
+14
+00:00:43,890 --> 00:00:46,090
+Ma l'errore è dei più normali.
+
+15
+00:00:46,130 --> 00:00:51,010
+È un filtro che manca, in una
+join, su una tabella di Maximo.
+
+16
+00:00:51,050 --> 00:00:53,310
+Lo troveremo insieme.
+
+17
+00:00:53,470 --> 00:00:57,950
+E strada facendo costruiremo report sugli
+ordini di lavoro con uno strumento che
+
+18
+00:00:57,990 --> 00:01:02,390
+si chiama dbt, in un modo che
+scopre queste cose prima di lunedì.
+
+19
+00:01:02,820 --> 00:01:04,480
+Allora, che cos'è dbt?
+
+20
+00:01:04,520 --> 00:01:08,860
+È uno strumento che costruisce
+tabelle in un data warehouse,
+
+21
+00:01:08,900 --> 00:01:10,900
+partendo da file SQL.
+
+22
+00:01:10,960 --> 00:01:13,480
+Ogni file si chiama modello.
+
+23
+00:01:13,700 --> 00:01:17,220
+E fa altre due cose,
+che spesso si saltano.
+
+24
+00:01:17,520 --> 00:01:20,300
+Prova le tabelle, e le documenta.
+
+25
+00:01:20,380 --> 00:01:25,450
+Pensate a un laboratorio con quattro
+stanze, e ogni stanza ha un solo compito.
+
+26
+00:01:25,490 --> 00:01:28,630
+Nella prima stanza ci sono
+le tabelle grezze di Maximo,
+
+27
+00:01:28,670 --> 00:01:30,650
+così come sono arrivate.
+
+28
+00:01:30,690 --> 00:01:32,670
+Sono le sorgenti.
+
+29
+00:01:32,780 --> 00:01:35,220
+Nella seconda stanza le ripulite.
+
+30
+00:01:35,260 --> 00:01:38,980
+Nomi chiari, tipi corretti, chiavi sicure.
+
+31
+00:01:39,020 --> 00:01:40,880
+È lo staging.
+
+32
+00:01:40,940 --> 00:01:45,380
+Nella terza stanza fate i calcoli, per
+esempio quanto tempo un lavoro è rimasto
+
+33
+00:01:45,420 --> 00:01:46,680
+in attesa.
+
+34
+00:01:46,880 --> 00:01:48,980
+È il livello intermedio.
+
+35
+00:01:49,190 --> 00:01:51,880
+E nell'ultima stanza ci
+sono le tabelle finite,
+
+36
+00:01:51,920 --> 00:01:54,160
+quelle su cui si fanno i report.
+
+37
+00:01:54,200 --> 00:01:56,160
+Si chiamano mart.
+
+38
+00:01:56,200 --> 00:01:59,900
+Per gli ordini di lavoro,
+di solito sono tre.
+
+39
+00:01:59,940 --> 00:02:03,660
+Gli ordini di lavoro stessi,
+i loro periodi in ogni stato,
+
+40
+00:02:03,700 --> 00:02:05,240
+e i loro costi.
+
+41
+00:02:05,280 --> 00:02:07,370
+Quattro stanze per un report?
+
+42
+00:02:07,410 --> 00:02:10,090
+Io lo scrivo in una query sola.
+
+43
+00:02:10,130 --> 00:02:11,580
+Certo che si può.
+
+44
+00:02:11,620 --> 00:02:14,740
+E per una settimana sarebbe bellissima.
+
+45
+00:02:14,880 --> 00:02:17,720
+Poi qualcuno chiede perché
+un numero è sbagliato,
+
+46
+00:02:17,760 --> 00:02:21,680
+e avete una query lunghissima
+e nessun posto dove guardare.
+
+47
+00:02:21,720 --> 00:02:25,700
+Con quattro stanze,
+sapete quale porta aprire.
+
+48
+00:02:26,170 --> 00:02:28,390
+Cominciate dalla prima stanza.
+
+49
+00:02:28,430 --> 00:02:33,490
+Prima di scrivere un modello,
+dichiarate quali tabelle grezze usate.
+
+50
+00:02:33,530 --> 00:02:36,560
+Per gli ordini di lavoro,
+il primo gruppo è piccolo.
+
+51
+00:02:36,600 --> 00:02:40,300
+Gli ordini di lavoro e lo
+storico dei loro stati.
+
+52
+00:02:40,340 --> 00:02:44,040
+I piani di lavoro e la
+manutenzione preventiva.
+
+53
+00:02:44,080 --> 00:02:46,680
+Gli asset e le ubicazioni.
+
+54
+00:02:46,720 --> 00:02:50,860
+I movimenti di manodopera
+e materiali, per i costi.
+
+55
+00:02:50,900 --> 00:02:55,520
+E un'altra tabella, con un nome che
+non fa battere il cuore a nessuno.
+
+56
+00:02:55,560 --> 00:02:58,500
+Il dominio dei sinonimi.
+
+57
+00:02:59,000 --> 00:03:00,940
+Tenetelo a mente.
+
+58
+00:03:01,060 --> 00:03:02,780
+Sarà importante.
+
+59
+00:03:02,930 --> 00:03:07,290
+Poi aggiungete un controllo di freschezza,
+che guarda quando i dati sono stati
+
+60
+00:03:07,330 --> 00:03:09,180
+caricati l'ultima volta.
+
+61
+00:03:09,220 --> 00:03:11,570
+E qui c'è una piccola trappola.
+
+62
+00:03:11,610 --> 00:03:16,030
+Il solito comando dbt build
+non comprende quel controllo.
+
+63
+00:03:16,090 --> 00:03:20,210
+Dovete eseguirlo come passo a
+sé nel processo pianificato.
+
+64
+00:03:20,490 --> 00:03:25,430
+Se lo fate, un'estrazione fallita
+si vede come un processo in rosso.
+
+65
+00:03:25,470 --> 00:03:30,110
+Se non lo fate, si vede come un buco
+silenzioso nella dashboard del lunedì,
+
+66
+00:03:30,150 --> 00:03:33,250
+e a trovarlo per voi è
+qualcuno in cravatta.
+
+67
+00:03:33,790 --> 00:03:37,110
+Nella seconda stanza,
+restate sul semplice.
+
+68
+00:03:37,330 --> 00:03:39,790
+Un modello per ogni sorgente.
+
+69
+00:03:40,210 --> 00:03:43,410
+Rinominate le colonne con un solo stile.
+
+70
+00:03:43,530 --> 00:03:45,400
+Impostate i tipi.
+
+71
+00:03:45,440 --> 00:03:49,720
+Già che ci sono, posso buttare
+via qui i vecchi ordini di lavoro?
+
+72
+00:03:49,760 --> 00:03:50,920
+Qui no.
+
+73
+00:03:50,960 --> 00:03:54,280
+In questa stanza non si filtra via niente.
+
+74
+00:03:54,320 --> 00:03:58,960
+Se una riga sparisce, volete
+sapere da quale porta è uscita.
+
+75
+00:03:59,000 --> 00:04:03,280
+Conservate in un commento il nome
+originale di Maximo di ogni colonna.
+
+76
+00:04:03,320 --> 00:04:08,900
+Un giorno qualcuno leggerà una nota
+tecnica IBM e cercherà quel campo.
+
+77
+00:04:09,120 --> 00:04:11,500
+Siate gentili con lui.
+
+78
+00:04:11,800 --> 00:04:15,490
+Ora, due abitudini di
+Maximo che dovete conoscere.
+
+79
+00:04:15,530 --> 00:04:17,500
+La prima riguarda lo stato.
+
+80
+00:04:17,540 --> 00:04:21,620
+Un'organizzazione può
+aggiungere le proprie parole.
+
+81
+00:04:21,660 --> 00:04:24,900
+Un ordine di lavoro può
+essere «in attesa di ricambi»,
+
+82
+00:04:24,940 --> 00:04:29,100
+o «in attesa del cliente», o
+qualsiasi altra cosa su cui un giorno,
+
+83
+00:04:29,140 --> 00:04:32,360
+in riunione, qualcuno
+si è messo d'accordo.
+
+84
+00:04:32,400 --> 00:04:37,200
+Ma sotto, Maximo ha i suoi valori
+interni, e ognuna di quelle parole è un
+
+85
+00:04:37,240 --> 00:04:39,030
+sinonimo di uno di loro.
+
+86
+00:04:39,070 --> 00:04:40,700
+Quindi vi servono entrambi.
+
+87
+00:04:40,740 --> 00:04:44,840
+La parola che si vede,
+e il valore interno.
+
+88
+00:04:44,880 --> 00:04:49,100
+Per avere il secondo, fate una left
+join con la tabella del dominio dei
+
+89
+00:04:49,140 --> 00:04:52,660
+sinonimi, così nessun
+ordine di lavoro va perso.
+
+90
+00:04:52,700 --> 00:04:56,310
+Ed è l'unica join che ha
+il suo posto nello staging.
+
+91
+00:04:56,350 --> 00:05:00,750
+Poi fate i report sul valore interno,
+a meno che l'azienda non chieda davvero
+
+92
+00:05:00,790 --> 00:05:01,890
+l'altro.
+
+93
+00:05:02,290 --> 00:05:05,580
+Ed ecco che cosa ha fatto
+venerdì la nostra analista.
+
+94
+00:05:05,620 --> 00:05:07,520
+Ha fatto quella join.
+
+95
+00:05:07,560 --> 00:05:09,500
+L'idea era giusta.
+
+96
+00:05:09,540 --> 00:05:14,320
+Ma quella tabella non contiene solo
+gli stati degli ordini di lavoro.
+
+97
+00:05:14,420 --> 00:05:18,300
+Contiene i sinonimi di
+molti domini, tutti insieme.
+
+98
+00:05:18,460 --> 00:05:21,700
+Quindi la stessa parola può
+comparire più di una volta,
+
+99
+00:05:21,740 --> 00:05:23,350
+per cose diverse.
+
+100
+00:05:23,390 --> 00:05:26,430
+Dovete dire alla join
+quale dominio volete.
+
+101
+00:05:26,590 --> 00:05:29,040
+Il nome esatto è nell'articolo.
+
+102
+00:05:29,350 --> 00:05:33,770
+Senza quel filtro, un ordine di
+lavoro può trovare due corrispondenze,
+
+103
+00:05:33,810 --> 00:05:36,180
+e allora compare due volte.
+
+104
+00:05:36,220 --> 00:05:37,720
+Quattrocento lavori.
+
+105
+00:05:37,760 --> 00:05:40,040
+Ottocento righe.
+
+106
+00:05:40,280 --> 00:05:44,220
+Nessuno ha lavorato male,
+e nessuno ha rotto un tubo.
+
+107
+00:05:44,260 --> 00:05:48,460
+I lavori hanno semplicemente
+incontrato i loro gemelli.
+
+108
+00:05:49,050 --> 00:05:51,890
+La seconda abitudine riguarda le chiavi.
+
+109
+00:05:51,930 --> 00:05:55,830
+In Maximo, molti numeri sono
+univoci solo dentro un sito,
+
+110
+00:05:55,870 --> 00:05:57,900
+o dentro un'organizzazione.
+
+111
+00:05:58,290 --> 00:06:02,450
+Due siti possono avere ciascuno un
+ordine di lavoro con lo stesso numero,
+
+112
+00:06:02,490 --> 00:06:04,610
+e hanno ragione tutti e due.
+
+113
+00:06:04,650 --> 00:06:09,410
+Quindi costruite una chiave nuova,
+mettendo insieme il sito e il numero.
+
+114
+00:06:09,450 --> 00:06:11,650
+Si chiama chiave surrogata.
+
+115
+00:06:11,910 --> 00:06:15,170
+E dopo lo staging, usatela dappertutto.
+
+116
+00:06:15,960 --> 00:06:19,800
+Ora la terza stanza, dove le
+cose si fanno interessanti.
+
+117
+00:06:20,070 --> 00:06:22,690
+Quando la gente chiede
+dei livelli di servizio,
+
+118
+00:06:22,730 --> 00:06:25,190
+quasi sempre sta chiedendo del tempo.
+
+119
+00:06:25,230 --> 00:06:27,930
+Quanto in fretta abbiamo cominciato?
+
+120
+00:06:28,170 --> 00:06:30,610
+Quanto c'è voluto per finire?
+
+121
+00:06:30,650 --> 00:06:33,110
+Quanto è rimasto in attesa?
+
+122
+00:06:33,150 --> 00:06:37,550
+E quanti lavori erano finiti,
+e poi sono stati riaperti?
+
+123
+00:06:37,590 --> 00:06:39,580
+Sembrano quattro domande.
+
+124
+00:06:39,620 --> 00:06:41,920
+In realtà è una.
+
+125
+00:06:41,960 --> 00:06:46,100
+Quanto tempo è rimasto ogni
+ordine di lavoro in ogni stato?
+
+126
+00:06:46,140 --> 00:06:49,640
+Quindi costruite un modello
+dallo storico degli stati.
+
+127
+00:06:49,680 --> 00:06:52,960
+Per ogni ordine di lavoro
+mettete in fila i cambiamenti,
+
+128
+00:06:53,000 --> 00:06:56,960
+e calcolate quando ogni stato
+è cominciato e quando è finito.
+
+129
+00:06:57,000 --> 00:07:00,000
+Quel solo modello risponde a
+tutte e quattro le domande.
+
+130
+00:07:01,040 --> 00:07:04,680
+Man mano che lo storico cresce,
+potete renderlo incrementale,
+
+131
+00:07:04,720 --> 00:07:09,700
+così ogni esecuzione ricostruisce solo
+gli ordini di lavoro con righe nuove.
+
+132
+00:07:10,000 --> 00:07:14,060
+Ricostruite tutti i loro periodi, perché
+uno stato nuovo chiude anche quello
+
+133
+00:07:14,100 --> 00:07:15,200
+precedente.
+
+134
+00:07:15,300 --> 00:07:20,220
+Qui funziona bene, perché nell'uso normale
+Maximo aggiunge soltanto righe allo
+
+135
+00:07:20,260 --> 00:07:21,750
+storico degli stati.
+
+136
+00:07:21,790 --> 00:07:23,180
+Nell'uso normale.
+
+137
+00:07:23,220 --> 00:07:25,180
+Questa l'ho sentita.
+
+138
+00:07:25,220 --> 00:07:26,550
+Orecchio fino.
+
+139
+00:07:26,590 --> 00:07:30,410
+A volte qualcuno ripara i
+vecchi dati direttamente.
+
+140
+00:07:30,570 --> 00:07:33,610
+Un modello incrementale
+può non accorgersene,
+
+141
+00:07:33,650 --> 00:07:36,670
+perché guarda le righe
+nuove e non quelle vecchie.
+
+142
+00:07:36,710 --> 00:07:41,310
+Quindi ogni tanto mettete in
+programma una ricostruzione completa.
+
+143
+00:07:41,950 --> 00:07:45,910
+E nell'ultima stanza c'è una parola
+che vi risparmia più guai di qualsiasi
+
+144
+00:07:45,950 --> 00:07:47,050
+altra.
+
+145
+00:07:47,470 --> 00:07:48,570
+Granularità.
+
+146
+00:07:48,870 --> 00:07:49,870
+Vuol dire:
+
+147
+00:07:49,910 --> 00:07:51,540
+che cos'è una riga?
+
+148
+00:07:51,580 --> 00:07:55,480
+Nella prima tabella, una
+riga è un ordine di lavoro.
+
+149
+00:07:55,520 --> 00:08:00,100
+Nella seconda, è un ordine di
+lavoro in un periodo di stato.
+
+150
+00:08:00,140 --> 00:08:04,810
+Nella terza, è un movimento,
+di manodopera o di materiale.
+
+151
+00:08:04,850 --> 00:08:09,530
+Ora immaginate di unire la prima alla
+terza, e di sommare le ore pianificate.
+
+152
+00:08:09,710 --> 00:08:14,250
+Un lavoro con cinque movimenti si
+ritrova le ore pianificate contate cinque
+
+153
+00:08:14,290 --> 00:08:15,390
+volte.
+
+154
+00:08:15,430 --> 00:08:17,950
+Sembra un piano molto ambizioso.
+
+155
+00:08:18,120 --> 00:08:21,020
+Quindi scrivete la granularità
+in cima a ogni file,
+
+156
+00:08:21,060 --> 00:08:22,520
+in una frase.
+
+157
+00:08:22,560 --> 00:08:24,900
+Vi costa dieci secondi.
+
+158
+00:08:25,600 --> 00:08:29,770
+Allora, come avremmo potuto scoprire
+venerdì l'errore di venerdì?
+
+159
+00:08:29,810 --> 00:08:30,960
+Con i test.
+
+160
+00:08:31,000 --> 00:08:33,140
+Non un centinaio.
+
+161
+00:08:33,390 --> 00:08:35,640
+Cinque, ma utili.
+
+162
+00:08:35,680 --> 00:08:38,510
+Primo, ogni chiave nuova
+deve essere univoca,
+
+163
+00:08:38,550 --> 00:08:40,070
+e mai vuota.
+
+164
+00:08:40,110 --> 00:08:43,520
+Già questo avrebbe fermato
+i nostri ottocento.
+
+165
+00:08:43,560 --> 00:08:46,600
+Secondo, se un ordine di
+lavoro indica un asset,
+
+166
+00:08:46,640 --> 00:08:48,740
+quell'asset deve esistere.
+
+167
+00:08:48,780 --> 00:08:51,790
+Se non è così, volete saperlo.
+
+168
+00:08:51,830 --> 00:08:55,840
+Terzo, confrontate le parole di stato
+usate dal sito con un elenco che
+
+169
+00:08:55,880 --> 00:08:56,980
+accettate.
+
+170
+00:08:57,180 --> 00:09:00,960
+Così una parola nuova non
+può entrare senza salutare.
+
+171
+00:09:01,040 --> 00:09:05,060
+Quarto, lo stato interno
+non deve mai essere vuoto.
+
+172
+00:09:05,210 --> 00:09:08,720
+Se è vuoto, una parola non
+ha trovato corrispondenza.
+
+173
+00:09:09,140 --> 00:09:12,450
+E quinto, contate gli ordini
+di lavoro di ogni sito,
+
+174
+00:09:12,490 --> 00:09:13,950
+prima e dopo.
+
+175
+00:09:13,990 --> 00:09:17,910
+Se i due conteggi sono diversi,
+ne avete perso qualcuno,
+
+176
+00:09:17,950 --> 00:09:20,300
+o ne avete raddoppiato qualcuno.
+
+177
+00:09:20,340 --> 00:09:23,020
+Non posso provare solo lo stato interno?
+
+178
+00:09:23,060 --> 00:09:25,240
+L'elenco è più corto.
+
+179
+00:09:25,280 --> 00:09:27,510
+È più corto perché non cambia.
+
+180
+00:09:27,550 --> 00:09:32,070
+Un nuovo sinonimo punta sempre a
+un valore interno che esiste già.
+
+181
+00:09:32,110 --> 00:09:36,450
+Quindi quel test resta verde, mentre
+un martedì pomeriggio qualcuno,
+
+182
+00:09:36,490 --> 00:09:39,690
+zitto zitto, si inventa un nuovo stato.
+
+183
+00:09:39,750 --> 00:09:42,330
+Provate anche le parole del sito.
+
+184
+00:09:42,370 --> 00:09:45,030
+E non fate di ogni test un muro.
+
+185
+00:09:45,090 --> 00:09:49,430
+Lasciate che i più morbidi avvisino,
+e mandate l'avviso al responsabile dei
+
+186
+00:09:49,470 --> 00:09:50,350
+dati.
+
+187
+00:09:50,390 --> 00:09:53,630
+Se i test bloccano ogni
+build per una sciocchezza,
+
+188
+00:09:53,670 --> 00:09:55,270
+qualcuno li spegnerà.
+
+189
+00:09:55,310 --> 00:09:59,350
+E allora non avete più test,
+e una build velocissima.
+
+190
+00:10:00,100 --> 00:10:01,970
+Ancora una cosa.
+
+191
+00:10:02,130 --> 00:10:04,830
+Alcuni dati cambiano sul posto.
+
+192
+00:10:04,870 --> 00:10:08,590
+Gli attributi di un asset,
+l'albero delle ubicazioni,
+
+193
+00:10:08,630 --> 00:10:11,150
+ogni quanto si ripete una manutenzione.
+
+194
+00:10:11,790 --> 00:10:14,590
+Maximo scrive il valore
+nuovo sopra quello vecchio,
+
+195
+00:10:14,630 --> 00:10:18,640
+e quello vecchio è perso, a
+meno che non sia attivo l'audit.
+
+196
+00:10:18,680 --> 00:10:23,030
+dbt ha una cosa che si chiama snapshot,
+che conserva ogni versione che vede,
+
+197
+00:10:23,070 --> 00:10:24,870
+dal giorno in cui lo avviate.
+
+198
+00:10:24,910 --> 00:10:29,930
+Così potete mostrare la gerarchia degli
+asset com'era alla fine dello scorso
+
+199
+00:10:29,970 --> 00:10:30,950
+trimestre.
+
+200
+00:10:30,990 --> 00:10:33,370
+Non fate snapshot di tutto.
+
+201
+00:10:33,430 --> 00:10:36,190
+Ognuno costa storage e tempo.
+
+202
+00:10:36,230 --> 00:10:40,150
+Prendete solo le tabelle in
+cui il passato conta davvero.
+
+203
+00:10:40,190 --> 00:10:43,360
+E riguardate i modelli dopo
+ogni aggiornamento di Maximo,
+
+204
+00:10:43,400 --> 00:10:45,840
+o dopo un grosso cambio di configurazione.
+
+205
+00:10:45,880 --> 00:10:49,780
+Se nessuno usa un modello, toglietelo.
+
+206
+00:10:50,240 --> 00:10:54,460
+Revisioni piccole e regolari costano
+meno di una grande riscrittura.
+
+207
+00:10:55,250 --> 00:10:58,300
+Ecco una piccola cosa da
+fare questa settimana.
+
+208
+00:10:58,370 --> 00:11:02,580
+Prendete il report sugli ordini
+di lavoro più guardato di tutti.
+
+209
+00:11:02,680 --> 00:11:06,380
+Contate gli ordini di lavoro
+di un sito in quel report.
+
+210
+00:11:06,420 --> 00:11:10,230
+Poi contateli in Maximo,
+con le stesse regole.
+
+211
+00:11:10,270 --> 00:11:14,000
+Se i numeri sono uguali,
+scrivete come avete fatto.
+
+212
+00:11:14,040 --> 00:11:17,360
+Avete appena progettato
+il vostro primo test.
+
+213
+00:11:17,400 --> 00:11:22,840
+Se non lo sono, cercate una join, e
+chiedetele quale dominio sta leggendo.
+
+214
+00:11:23,440 --> 00:11:27,120
+L'articolo è sul sito SCAITECHS,
+con l'elenco delle tabelle,
+
+215
+00:11:27,160 --> 00:11:29,740
+i quattro livelli e i cinque test.
+
+216
+00:11:29,780 --> 00:11:31,530
+E la nostra analista?
+
+217
+00:11:31,590 --> 00:11:35,790
+Ha aggiunto una riga alla join, e ha
+aggiunto il test sulle chiavi univoche.
+
+218
+00:11:35,830 --> 00:11:39,430
+La dashboard è tornata a quattrocento.
+
+219
+00:11:39,470 --> 00:11:42,610
+I tecnici sono tornati al lavoro.
+
+220
+00:11:42,650 --> 00:11:46,090
+E il suo secondo caffè era ancora caldo.
+
+221
+00:11:46,130 --> 00:11:48,220
+Grazie per averci seguito.
+
+222
+00:11:48,260 --> 00:11:51,690
+L'ufficio e i suoi numeri erano inventati.
+
+223
+00:11:52,110 --> 00:11:57,310
+Consultate la documentazione aggiornata
+di dbt e di IBM per le vostre versioni,
+
+224
+00:11:57,350 --> 00:12:02,350
+e provate ogni modello sui vostri dati
+prima che qualcuno ci faccia affidamento.
