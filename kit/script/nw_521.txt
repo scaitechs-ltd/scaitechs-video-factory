@@ -1,0 +1,142 @@
+p1s1	Four new machines start without an error.
+p1s2	But the cluster can't use any of them, because of a number that somebody chose on the first day.
+p1s3	Some OpenShift settings take a minute to change.
+p1s4	Others cost you a new cluster.
+p1s5	I'm Ada, an AI-generated presenter.
+p1s6	This is general information, and the sources are in the article.
+p1s7	The teams and figures in the examples are invented.
+p1s8	Today we'll sort the choices for Maximo Application Suite nine by one question: how hard is it to change your mind?
+p2s1	Settle four things before anyone installs: the network of the machines, the other address ranges, the zones and the storage.
+p2s2	A zone is a separate location inside one region.
+p2s3	Decide early who shares the cluster, and how much the suite is allowed to do in it.
+p2s4	The rest can start simple.
+p2s5	You can change machine sizes, quotas and the number of pods later.
+p2s6	A pod is a small running unit in the cluster.
+p2s7	[challenger] Why not accept the defaults, and correct them when we know more?
+p2s8	For a quota, that's fine.
+p2s9	You edit one object.
+p2s10	But Red Hat says that the machine range can't change after the installation.
+p2s11	If that one is wrong, you build again.
+p2s12	So give your longest meeting to the choice that you can't take back.
+p3s1	A cluster uses three address ranges: one for machines, one for pods, and one for services.
+p3s2	The last two are internal, so people often accept them without a check.
+p3s3	The first mistake is an overlap.
+p3s4	Say the pod range also contains the address of your database server.
+p3s5	A pod calls the database, looks inside the cluster, and finds nothing.
+p3s6	So compare all three ranges with every network that Maximo must reach.
+p3s7	The second mistake is a range that's too small.
+p3s8	OpenShift cuts the pod range into equal slices, and each node takes one.
+p3s9	A node is one machine in the cluster.
+p3s10	When the slices are gone, the cluster can't grow.
+p3s11	That's what happened to our invented team.
+p3s12	They had three control machines and five workers.
+p3s13	Six months later, they added four more workers.
+p3s14	But somebody had chosen a small pod range, to save addresses.
+p3s15	It held eight nodes, and all eight were in use.
+p3s16	[challenger] Can't they just make the range bigger?
+p3s17	Sometimes.
+p3s18	On a cluster that you manage yourself, with the OVN-Kubernetes network, Red Hat documents how to do it.
+p3s19	But the addresses beside the old range must be free.
+p3s20	In our example, they weren't.
+p3s21	The team built a second cluster and moved the data.
+p3s22	And be careful on a live system.
+p3s23	If the cluster uses a cluster-wide proxy, all nodes restart during this change.
+p3s24	So plan a maintenance window.
+p3s25	The size of the slices is even harder to change.
+p3s26	Red Hat warns that the network is unstable during that work, and asks for a full test outside production first.
+p3s27	On a managed service, ask the provider what it allows.
+p4s1	Many disks live in a single zone.
+p4s2	A pod with such a disk can only start where the disk is.
+p4s3	So choose zones and storage in the same meeting.
+p4s4	The suite needs two kinds of storage.
+p4s5	A database wants a disk with one writer.
+p4s6	Attachments want a shared place, where many pods can read and write.
+p4s7	IBM's installer can't verify that the storage you pick really supports this.
+p4s8	So test it with real files.
+p4s9	For production data, choose the setting that keeps the disk when somebody deletes the claim.
+p4s10	A claim is the request that a pod uses to get its disk.
+p4s11	But that setting only counts for new disks.
+p4s12	An existing disk keeps its own rule.
+p4s13	So on a live system, check the disk itself before anyone deletes a claim.
+p4s14	And keeping a disk isn't a backup.
+p4s15	It won't protect you from a damaged disk or wrong data.
+p4s16	One more thing needs a home.
+p4s17	Manage builds its own image in the cluster, with your customisations inside.
+p4s18	That image goes into the internal registry.
+p4s19	On some platforms, OpenShift installs with the registry switched off.
+p4s20	Check it before you activate Manage, and give it permanent storage.
+p4s21	The worker machines need space as well.
+p4s22	IBM strongly recommends at least three hundred gigabytes for each one.
+p5s1	[challenger] Two clusters cost more.
+p5s2	[challenger] Why can't test and production live together?
+p5s3	They can.
+p5s4	But share a cluster only where you can share a bad day.
+p5s5	The strongest reason is the operator catalog.
+p5s6	That's IBM's dated list of tested versions.
+p5s7	IBM's update guide says that an update reaches every suite instance in the cluster.
+p5s8	So you can't try next month's catalog in test alone.
+p5s9	Our starting point is two clusters: one for production, and one for everything else.
+p5s10	A very small site may accept one.
+p5s11	Then it loses the safe place to rehearse an update.
+p5s12	Write that reason down.
+p5s13	Choose a dated catalog, and record its name.
+p5s14	You can move to a newer one, but IBM doesn't support going back.
+p5s15	Leave the approval of operator updates on automatic.
+p5s16	An operator is a program that installs a product and keeps it in shape.
+p5s17	IBM strongly discourages manual approval.
+p5s18	But remember that Red Hat's operators follow their own catalogs, so watch those too.
+p5s19	And check OpenShift, the suite, MongoDB and the database as one set.
+p5s20	Versions and support change, so check the official page before you decide.
+p6s1	Release nine point two has three permission modes.
+p6s2	In the first, the suite manages its applications across the whole cluster.
+p6s3	In the second, it does so only in projects that you prepare.
+p6s4	In the third, it runs, but you manage the applications yourself.
+p6s5	State your choice, because IBM's installer and the operators don't start with the same default.
+p6s6	And let the security team agree to it.
+p6s7	Can you change the mode later?
+p6s8	One partner source says no.
+p6s9	We couldn't confirm that, and it may be wrong.
+p6s10	So ask IBM before you install.
+p6s11	Start with few groups of machines.
+p6s12	Each group needs its own spare machine, so many small groups waste money.
+p6s13	You can mark a special group, so that ordinary pods stay away.
+p6s14	That mark is called a taint.
+p6s15	Put it on the exception, for example on machines with graphics cards, and not on the normal ones.
+p6s16	Now the warning.
+p6s17	One kind of taint, called NoExecute, removes running pods at once, if they have no permission to stay.
+p6s18	That can stop a live system in the middle of the day.
+p6s19	The softer kind, NoSchedule, leaves running pods alone, but a replacement pod can't start there.
+p6s20	So before you add any taint, check that other machines have room.
+p6s21	And a permission to stay doesn't send a pod to that machine.
+p6s22	It only opens the door.
+p6s23	You need a second rule to guide the pod there.
+p6s24	Which of these rules Manage accepts for its own pods isn't confirmed, so check that before you design around it.
+p7s1	A quota limits what one project may use.
+p7s2	On a shared cluster, it protects the neighbours.
+p7s3	But it has a trap.
+p7s4	[challenger] We set a quota last week, and nothing broke.
+p7s5	[challenger] So we're safe?
+p7s6	Not yet.
+p7s7	A new quota doesn't stop the pods that already run.
+p7s8	It can refuse them at their next restart, and that may be at night.
+p7s9	The refusal is quiet, too.
+p7s10	There may be no failed pod to look at.
+p7s11	You find the reason in the events of the project.
+p7s12	So on a live project, compare the quota with the real requests first.
+p7s13	Then restart one pod in a quiet hour, and watch it come back.
+p7s14	Leave room for updates as well, because an update can start new pods before it stops the old ones.
+p7s15	If production has its own cluster, we'd begin with alerts instead of tight quotas.
+p8s1	Tomorrow morning, write your three address ranges on one page.
+p8s2	Beside them, write how many nodes the pod range can hold.
+p8s3	We'd want room for twice the nodes that you plan today.
+p8s4	Then ask the network team to sign the page.
+p8s5	If your cluster already runs, only read its settings, and change nothing yet.
+p8s6	Treat the output as confidential, because it shows internal names and addresses.
+p8s7	AI can help you to draft the decision record, if you remove the secrets first.
+p8s8	But it doesn't know your address plan, and it can invent a setting that looks right.
+p8s9	The article on the SCAITECHS website has the full list to sign before the installation.
+p8s10	Think longest about the choice that you can't take back.
+p8s11	Thanks for watching.
+p8s12	The teams and figures were invented.
+p8s13	Whether you can change the permission mode later is not confirmed, so ask IBM.
+p8s14	And test every change outside production first.

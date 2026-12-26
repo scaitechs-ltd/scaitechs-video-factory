@@ -1,0 +1,148 @@
+p1s1	Maximo is slow at nine in the morning, so somebody doubles the pods.
+p1s2	The bill goes up.
+p1s3	And at nine the next morning, Maximo is still slow.
+p1s4	More pods won't repair a slow query.
+p1s5	More memory won't repair a busy processor.
+p1s6	I'm Ada, an AI-generated presenter.
+p1s7	This is general information, and the sources are in the article.
+p1s8	The teams and figures in the examples are invented.
+p1s9	Today we're tuning Maximo Manage on OpenShift.
+p1s10	We'll find out which limit slows it down first, and we'll change one thing at a time.
+p2s1	Which setting should you change first?
+p2s2	None.
+p2s3	First, you measure.
+p2s4	Take one busy hour, and measure five things for that same hour.
+p2s5	How long do three fixed user actions take?
+p2s6	How often is the processor held back?
+p2s7	How much memory does Java still hold after it cleans up?
+p2s8	How much time goes to the database?
+p2s9	And how many database connections does each pod keep open?
+p2s10	A pod is one running copy of Manage.
+p2s11	Then name the one limit that you've reached.
+p2s12	Change only that, and do it on a test system first.
+p2s13	If you can't name the limit, don't change anything.
+p2s14	[challenger] Our pods use only forty per cent of the processor.
+p2s15	[challenger] So the processor can't be the problem, can it?
+p2s16	It can.
+p2s17	An average hides short peaks.
+p2s18	A pod can use up its share for a moment, and then it has to wait.
+p2s19	That's called throttling.
+p2s20	The pod looks healthy, but every user on it waits.
+p2s21	And if only one screen is slow, look at its query or its script first.
+p2s22	That's probably not a platform problem.
+p3s1	Before you change a number, look at who shares a pod.
+p3s2	If a heavy report runs beside fifty users, no memory setting solves that.
+p3s3	IBM calls it best practice to separate four kinds of work: screens, scheduled tasks, integration and reports.
+p3s4	Each kind gets its own group of pods, called a server bundle.
+p3s5	But creating a bundle for scheduled tasks is only half the job.
+p3s6	The screen pods must also stop running those tasks.
+p3s7	Be careful here on a live system.
+p3s8	Before you take a task away from one bundle, check that another running bundle may run it.
+p3s9	Otherwise it runs nowhere, and no pod shows an error.
+p3s10	Escalations and integration queues depend on such tasks too.
+p3s11	So one mistake can stop your interfaces quietly.
+p3s12	After the change, look at what really ran, and when.
+p4s1	A pod has a request and a limit.
+p4s2	The request is what the cluster reserves for it.
+p4s3	The limit is the most it can take.
+p4s4	People often change both together, but they answer different questions.
+p4s5	The request decides where a pod can start.
+p4s6	The processor limit decides who waits.
+p4s7	And the memory limit decides who dies.
+p4s8	A container that goes above its memory limit is stopped, and its users must log in again.
+p4s9	Now the warning for a live system.
+p4s10	Most of these changes restart pods.
+p4s11	The user's session lives in the pod, so people can lose unsaved work.
+p4s12	Make the change in a quiet hour.
+p4s13	Before you raise a request, check that the machines have room.
+p4s14	If they don't, the new pod waits and doesn't start.
+p4s15	Before you lower a memory limit, compare it with the highest use that you've measured.
+p4s16	Java keeps its objects in a space called the heap.
+p4s17	But the pod needs memory outside the heap as well.
+p4s18	If nobody sets the heap, Java takes three quarters of the pod's memory.
+p4s19	That comes from an IBM page for version eight of the suite, so check the real value in your own log.
+p4s20	Here's an invented pod with ten gigabytes.
+p4s21	If Java takes seven and a half, and the rest needs almost two, only a little more than half a gigabyte stays free.
+p4s22	That's very tight.
+p4s23	[challenger] So we give Java more memory, and we're safe?
+p4s24	It depends on what you see.
+p4s25	If the heap is stable but nearly full, raise the heap and the pod's limit together.
+p4s26	If it grows every day, it may be a leak, and more memory only delays the stop.
+p4s27	And if the pod was stopped while the heap was half empty, a larger heap makes it worse.
+p4s28	So never raise the heap alone.
+p4s29	The pod could be stopped at the busiest moment.
+p4s30	And don't copy old Java settings from Maximo seven.
+p4s31	IBM warns that they may not apply to the suite.
+p5s1	[challenger] Fine.
+p5s2	[challenger] But surely two more pods can't hurt?
+p5s3	They can hurt the database.
+p5s4	Each pod keeps its own open connections, and the database sees all of them together.
+p5s5	Take an invented system with eleven pods.
+p5s6	The database accepts three hundred connections.
+p5s7	At the peak, with an update running and a few reporting tools, the system needs two hundred and fifty-seven.
+p5s8	That looks comfortable.
+p5s9	Now somebody adds four pods for the screens.
+p5s10	The total goes to three hundred and twenty-nine.
+p5s11	On a normal day, nobody may notice.
+p5s12	But during an update, new pods can start before the old ones stop.
+p5s13	Then the database could refuse connections at the worst moment.
+p5s14	So why not simply raise the limit in the database?
+p5s15	Talk to your database administrator first.
+p5s16	A higher limit needs memory.
+p5s17	And on ORACLE, changing it means a restart of the database.
+p5s18	That's not a small change on a live system.
+p5s19	Also ask why the connections are busy.
+p5s20	A slow statement or a lock may be holding them.
+p5s21	A bigger pool then only sends more waiting work to the database.
+p5s22	An older IBM guide, for Maximo seven point six, gives default values for this pool.
+p5s23	It isn't confirmed that they still apply to Manage nine point two.
+p5s24	So ask IBM before you change one.
+p6s1	So you have three ways to get faster.
+p6s2	Add pods when every pod is busy, and the database isn't.
+p6s3	Make pods bigger when they're throttled or short of memory.
+p6s4	But when the time goes into a query or a script, do less work.
+p6s5	That costs nothing extra on the platform, and it helps every user.
+p6s6	Don't plan on automatic scaling for the screen pods.
+p6s7	When a pod is removed, its sessions go with it.
+p6s8	The IBM pages that we read don't describe it for Manage, so ask IBM before you rely on it.
+p6s9	And look at the router, which sends each user to a pod.
+p6s10	Leave its session cookies switched on.
+p6s11	Without them, the next click can reach another pod, and that pod doesn't know the user.
+p7s1	Let's follow an invented team for five days.
+p7s2	Saving a work order takes almost five seconds at nine in the morning.
+p7s3	In the afternoon, it takes less than two.
+p7s4	On day one, they only measure.
+p7s5	The screen pods are held back in more than a third of the periods.
+p7s6	On day two, they move a heavy report from nine to six in the morning.
+p7s7	Saving drops to three point four seconds.
+p7s8	On day three, they raise the processor limit of the screen pods from two cores to four.
+p7s9	Now it takes one point nine.
+p7s10	On day four, they change nothing.
+p7s11	[challenger] Nothing?
+p7s12	[challenger] That sounds like a lost day.
+p7s13	It's the day that proves the result.
+p7s14	One good morning can be luck.
+p7s15	The numbers stayed the same, so on day five they recorded the change and kept it.
+p7s16	They had wanted to double the pods.
+p7s17	The report would still have been there at nine.
+p7s18	In real life, try this on a copy first, and wait for the same weekday.
+p7s19	And never run a load test on the live system.
+p7s20	Don't tune during an update either.
+p7s21	Wait until the new version has shown you one normal week.
+p8s1	Tomorrow morning, don't tune anything.
+p8s2	Choose three actions that your users do every day, and time them in the busy hour.
+p8s3	Then ask your database administrator two questions.
+p8s4	How many connections did we use at the peak?
+p8s5	And how many can we have?
+p8s6	Save those numbers for a normal week.
+p8s7	Without them, nobody can say what slow means.
+p8s8	AI can summarise a log or compare two weeks for you, if you remove names and records first.
+p8s9	But never let it change production by itself.
+p8s10	Settings and defaults change between versions, so check the official page before you decide.
+p8s11	The article on the SCAITECHS website has the full checklist, and the queries to count your connections.
+p8s12	We didn't run those queries for the article, so try them on a test system first.
+p8s13	No limit named, no change.
+p8s14	Thanks for watching.
+p8s15	The teams and figures were invented.
+p8s16	The connection pool defaults for Manage nine point two are not confirmed.
+p8s17	Test every change outside production, and keep a way back.

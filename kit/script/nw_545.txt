@@ -1,0 +1,147 @@
+p1s1	On Friday, a developer makes a DataStage job faster.
+p1s2	It ran for twenty minutes, and now it needs only twelve.
+p1s3	On Monday, thirty thousand of forty thousand work orders have no asset name.
+p1s4	And no error appeared anywhere.
+p1s5	I'm Mei, an AI-generated presenter.
+p1s6	That story is invented, like the other examples in this film.
+p1s7	This is general information, and the sources are in the article.
+p1s8	You'll learn which part of a slow job to measure first, how to divide the data without losing matches, and where to put a safe restart point.
+p1s9	One honest note.
+p1s10	We read parts of IBM's documentation, not all of it.
+p1s11	The test results are our own, made in Python and SQLite, not in DataStage.
+p1s12	So check IBM's official pages for your own release.
+p2s1	A job is as slow as its slowest part.
+p2s2	If the source database sends its rows slowly, more parallel work in the middle doesn't help.
+p2s3	So before you change anything, find the slow part.
+p2s4	First, run the full job and note the time.
+p2s5	Then make two test copies.
+p2s6	In the first copy, replace the target with a stage that throws the rows away.
+p2s7	Now you see the job without the writing.
+p2s8	In the second copy, read from a saved file.
+p2s9	Now you see it without the source.
+p2s10	Please do this in a test project, with a test target.
+p2s11	The full job writes real rows.
+p2s12	Repeat it on the live target, and it can load the same rows twice.
+p2s13	Here's an invented job of ninety minutes.
+p2s14	Reading takes sixty, sorting takes twenty, and loading takes ten.
+p2s15	Make the sort twice as fast, and you save ten minutes.
+p2s16	Read only the rows you need, and reading drops to twenty.
+p2s17	Now the job takes fifty minutes instead of ninety.
+p2s18	In real life the parts overlap, so you can't simply add their times.
+p2s19	But the comparison still shows you where to look.
+p2s20	So name the columns you need, and filter in the source query.
+p2s21	If the source is busy, ask its owner first.
+p2s22	A heavy query can slow down other people.
+p2s23	Then change one thing, and measure again.
+p3s1	Back to our Friday job.
+p3s2	What went wrong?
+p3s3	A parallel job divides its rows into parts, called partitions, and works on them at the same time.
+p3s4	A match happens inside one partition.
+p3s5	If the work order is in part one, and its asset is in part three, they never meet.
+p3s6	And the job can still end without an error.
+p3s7	We tried this in a small Python program.
+p3s8	We used a hundred thousand invented jobs, two thousand assets and four partitions.
+p3s9	Every job had an asset, so the right answer was a hundred thousand matches.
+p3s10	First we dealt the rows out in turn, like playing cards.
+p3s11	We found fewer than twenty-five thousand.
+p3s12	Three matches in four were gone.
+p3s13	Then we divided both sides by the asset key.
+p3s14	All hundred thousand came back.
+p3s15	[challenger] But if rows disappear like that, wouldn't somebody notice?
+p3s16	Not always.
+p3s17	In our story, the outer join kept every work order, and only left the name empty.
+p3s18	The row count was perfect.
+p3s19	So add a check that stops the job when too many rows have no match.
+p3s20	In the story, the limit was one per cent.
+p3s21	The key must be correct, and it should also spread the rows.
+p3s22	We divided the same jobs by status, where about eighty per cent are closed.
+p3s23	One partition received almost eighty thousand rows, and another received none.
+p3s24	So if only one partition is busy, look at the key before you ask for more processors.
+p3s25	And give the key the same type, length and spelling on both sides.
+p3s26	A seven, and a seven with two zeros in front, may never find each other.
+p4s1	Sorting is expensive, because the engine may have to write to disk.
+p4s2	So try to sort once.
+p4s3	Choose a key that serves the join, the total and the duplicate check together.
+p4s4	And remove the fields you don't need before the sort, not after it.
+p4s5	Now, how do you match two sets of records?
+p4s6	A lookup keeps the reference data in memory.
+p4s7	It's a good choice when that data is small.
+p4s8	A join works on sorted data, and it suits two large sets.
+p4s9	A merge takes one master and several updates.
+p4s10	For the lookup and the join, we rely on independent sources that agree, so confirm it in IBM's own page.
+p4s11	[challenger] How many rows is "large"?
+p4s12	[challenger] Give me a number.
+p4s13	There isn't one.
+p4s14	It depends on the width of the rows, the free memory, the number of partitions, and the other jobs at that hour.
+p4s15	Test with the real size, at the real time.
+p4s16	But whichever you choose, look for double keys in the reference data first.
+p4s17	In our small test, one key was there twice.
+p4s18	Three jobs became four, and six hours of work became nine.
+p4s19	Don't count on an error message.
+p4s20	The total is just wrong.
+p4s21	The article has a short query that finds those keys.
+p4s22	We ran it on SQLite, not on DB2, ORACLE or SQL SERVER.
+p5s1	Some rows can't be used.
+p5s2	A code is unknown, or a date is empty.
+p5s3	Where do they go?
+p5s4	A reject link is an exit for those rows.
+p5s5	Without one, a row may be dropped, or the whole job may stop.
+p5s6	It depends on the stage and its settings.
+p5s7	Give each refused row a run number, a step name and a reason.
+p5s8	Then count at the end.
+p5s9	The rows you read must equal the rows you wrote, plus the rows you refused.
+p5s10	If the job also filters, groups or multiplies rows, count those steps separately.
+p5s11	And send the number to a person.
+p5s12	A reject file that nobody opens is only a tidy way to lose data.
+p5s13	Now imagine that the load fails at four in the morning.
+p5s14	If your job extracts, changes and loads in one piece, it has one restart point.
+p5s15	The beginning.
+p5s16	So cut it where the work is expensive.
+p5s17	Save the raw rows after the extract.
+p5s18	Save the clean rows before the load.
+p5s19	If the load fails, only the load runs again.
+p5s20	Beside each saved result, write the run number and the row count.
+p5s21	Use it only when its job ended well, and the count is right.
+p5s22	A saved file from another run is not a shortcut.
+p5s23	It's a new problem.
+p5s24	The load itself must be safe to repeat.
+p5s25	And delete old results after an agreed time.
+p5s26	They use disk space, and they may hold personal data.
+p6s1	Here's a small trap for anyone who starts jobs from a script.
+p6s2	The script waits, and gets a return code.
+p6s3	By default, zero is success and one means warnings.
+p6s4	But there's a setting that brings back the codes of the older version.
+p6s5	With that setting, one means success.
+p6s6	So the same number can be good news or a warning.
+p6s7	Find out which one you have.
+p6s8	And if the waiting time runs out, or the connection breaks, the job may still be running.
+p6s9	Look at the run before you start it again.
+p6s10	If you don't, two runs may write to the same target.
+p6s11	[challenger] This sounds like a lot of work.
+p6s12	[challenger] Can't we just add more partitions, or let AI tune the job?
+p6s13	More partitions can use more processors.
+p6s14	They also need more memory, and they don't help a slow source.
+p6s15	AI can explain a log message, or suggest test rows.
+p6s16	But it can also invent a setting that doesn't exist.
+p6s17	So remove server names, passwords and personal data before you paste a log.
+p6s18	Then check each suggestion in IBM's documentation, and test it on one job.
+p6s19	Never change an engine setting for the whole project first.
+p6s20	And will it save money?
+p6s21	Perhaps, where you pay for use.
+p6s22	Where you pay for fixed capacity, a shorter job saves nothing.
+p6s23	Prices depend on your edition, so ask for a written offer.
+p7s1	Tomorrow morning, choose one job.
+p7s2	Take the slowest one, or the one that everybody is afraid to restart.
+p7s3	Make the two test copies, and find out where the time goes.
+p7s4	Then look at each match in that job.
+p7s5	Are both sides divided by the same key?
+p7s6	And does the reference data have double keys?
+p7s7	Change one thing.
+p7s8	Compare the rows and one total with the old version, and only then compare the time.
+p7s9	Keep the old version, so that it can come back.
+p7s10	The article on the SCAITECHS website has the tables, the query and a checklist for the release.
+p7s11	A faster wrong answer is not an improvement.
+p7s12	Compare the result first, then the time.
+p7s13	Thanks for watching.
+p7s14	The examples were invented, and the tests weren't run in DataStage.
+p7s15	Check IBM's documentation for your release, and try every change in a test project first.

@@ -1,0 +1,149 @@
+p1s1	Users left MongoDB.
+p1s2	Device data left MongoDB.
+p1s3	So a team decides to switch it off.
+p1s4	And in the test system, nobody new can sign in.
+p1s5	Two true sentences, and one wrong conclusion.
+p1s6	I'm Ada, an AI-generated presenter.
+p1s7	This is general information, and the sources are in the article.
+p1s8	The examples are invented.
+p1s9	Today we'll see what MongoDB still does in Maximo Application Suite nine point two, what moved out, what stops when it fails, and what to protect before you upgrade.
+p2s1	You run Maximo on DB2, ORACLE or SQL SERVER.
+p2s2	Then the suite asks for a second database, and perhaps nobody in your team knows it.
+p2s3	MongoDB is a document database.
+p2s4	It has no fixed tables.
+p2s5	It stores each record as a small document with named fields.
+p2s6	That suits settings, because they often have a different shape for each application.
+p2s7	Your assets and work orders were never in it.
+p2s8	They live in the Manage database.
+p2s9	So what does MongoDB hold in version nine point two?
+p2s10	Two things matter most.
+p2s11	The configuration of the suite core, and the data of the licence service.
+p2s12	[challenger] That sounds small.
+p2s13	[challenger] Can't we put it in DB2 and forget MongoDB?
+p2s14	No.
+p2s15	You can choose where MongoDB runs, but you can't replace it with DB2, ORACLE or SQL SERVER.
+p2s16	You have three real choices.
+p2s17	Run it inside your cluster, and do the backup and the alerts yourself.
+p2s18	Run it outside, with a specialist team or a provider.
+p2s19	Then you have a network route and certificates to manage, and IBM's backup tool doesn't cover it.
+p2s20	Or take the suite as a service, where IBM runs the databases.
+p2s21	Only that last choice removes the work, and it's a much bigger decision than one database.
+p3s1	Now, what changed in nine point two?
+p3s2	Three things moved out.
+p3s3	First, the users.
+p3s4	Before, they were in MongoDB and in Manage.
+p3s5	Now, users and groups are in the Manage database.
+p3s6	Second, the check at sign-in.
+p3s7	An authentication service does it now.
+p3s8	Third, device data.
+p3s9	Part of the old IoT Platform's data was in MongoDB.
+p3s10	Now it's in the Monitor database.
+p3s11	[challenger] So after the upgrade, there's no personal data left in MongoDB?
+p3s12	Don't count on that.
+p3s13	IBM's release notes describe a step that renames old collections and makes a backup.
+p3s14	So the old user data is set aside.
+p3s15	It isn't deleted at once.
+p3s16	Include it in your data protection review, and ask IBM when it may go.
+p3s17	Don't delete it yourself.
+p3s18	And don't treat that copy as your backup.
+p3s19	It doesn't replace your own.
+p3s20	There's another trap.
+p3s21	Pages written for older versions are still online.
+p3s22	"Users are in MongoDB" was true for nine point one.
+p3s23	It's false for nine point two.
+p3s24	So look at the version before you follow any page about users.
+p4s1	Which applications still need it?
+p4s2	"No longer uses" is always about one application, so ask about each one.
+p4s3	The core needs it, and so does the licence service.
+p4s4	Monitor no longer does.
+p4s5	Manage keeps its records in its own database, but people reach Manage through the core.
+p4s6	So Manage depends on MongoDB too, one step away.
+p4s7	For Optimizer, the notes mention a new MongoDB driver, so expect a link.
+p4s8	For Predict, Visual Inspection and Facilities, the notes don't mention it.
+p4s9	That's not confirmed either way.
+p4s10	Silence is no proof.
+p4s11	And when MongoDB stops?
+p4s12	IBM's performance wiki calls it a crucial dependency.
+p4s13	The sign-in service and the licensing parts use it all the time, because each sign-in also checks out a licence.
+p4s14	So a fault in the small database can look like a sign-in fault.
+p4s15	The user sees an error.
+p4s16	The service desk calls the identity team.
+p4s17	And the identity team finds nothing.
+p4s18	IBM's wiki gives another sign.
+p4s19	When MongoDB is too small, a common sign is that core pods stop answering their health checks, and restart.
+p4s20	The cause may be a full disk, too little memory, or a certificate.
+p4s21	Two healthy systems can refuse to talk, only because one doesn't trust the other's certificate.
+p4s22	My advice is simple.
+p4s23	When sign-in fails, check MongoDB in the first ten minutes.
+p4s24	[challenger] What about the people who are already signed in?
+p4s25	[challenger] Can they go on working?
+p4s26	We found no IBM page that answers this, so it's not confirmed.
+p4s27	You can test it.
+p4s28	Use a test environment that shares its MongoDB with no other suite, and get the agreement of its owners.
+p4s29	Back up first.
+p4s30	Then stop MongoDB, and write down what still works after five, thirty and sixty minutes.
+p5s1	Before you plan anything, look at what you have.
+p5s2	The article has three commands that only read.
+p5s3	We didn't run them for the article, so try them in a test system first.
+p5s4	They show whether a MongoDB is registered with the suite, and whether its pods and disks are in your cluster.
+p5s5	If it's registered, but you can't see it, it's probably outside, or in another namespace.
+p5s6	Find its owner before the next change window.
+p5s7	Then stop there.
+p5s8	Don't edit suite collections by hand, even if a blog shows a quick command.
+p5s9	The suite expects its own structure, and IBM may not support a changed one.
+p5s10	Be careful with IBM's uninstall tool too.
+p5s11	It has an option that removes MongoDB, and IBM warns about parts that are shared with other suites.
+p5s12	And IBM's tool puts the data of the core and of the licence service in one MongoDB.
+p5s13	So one stop affects both.
+p6s1	Now the upgrade from nine point one.
+p6s2	The most important point is your way back.
+p6s3	The upgrade changes where users live.
+p6s4	So the old MongoDB alone doesn't take you back to nine point one.
+p6s5	You need both databases.
+p6s6	Before the upgrade, copy MongoDB, the Manage database, the suite resources and the secrets.
+p6s7	Give them all one label.
+p6s8	Keep the copies outside the cluster.
+p6s9	Then prove that you can restore them.
+p6s10	And here's a warning that can save your data.
+p6s11	IBM's backup tool takes MongoDB by default, but you must ask for the Manage database.
+p6s12	Even then, it can copy only DB2 in the cluster.
+p6s13	If yours is ORACLE, SQL SERVER, or a DB2 somewhere else, this tool doesn't copy it.
+p6s14	Arrange that backup yourself.
+p6s15	If you use Monitor, count the devices and the readings before and after.
+p6s16	Keep the old MongoDB copy until its owner has signed the result.
+p6s17	Next, the versions.
+p6s18	IBM's catalog of the seventeenth of December twenty twenty-six is certified with MongoDB seven point zero and eight point zero, and with Amazon DocumentDB, engine five point zero point zero.
+p6s19	A list like that ages quickly.
+p6s20	Check IBM's official page for your own release before you decide.
+p6s21	Then look for scripts.
+p6s22	Reports, audit checks and scripts for new employees sometimes read users directly from MongoDB.
+p6s23	In nine point two, they have no live source.
+p6s24	[challenger] But if there's less data inside, we can at least make it smaller, can't we?
+p6s25	Smaller disks, perhaps, at the next rebuild, and after you've measured.
+p6s26	But don't remove members.
+p6s27	MongoDB's manual names three as the smallest number that gives the benefits of a replica set.
+p7s1	Let's go back to our invented team.
+p7s2	They finished the upgrade.
+p7s3	Someone read that users had left MongoDB, and that Monitor didn't need it any more.
+p7s4	So they planned to switch it off.
+p7s5	Luckily, they tried it in test first.
+p7s6	New sign-ins failed, because the core and the licence service still needed their data.
+p7s7	They started MongoDB again.
+p7s8	But that worked only because nobody had deleted its disks.
+p7s9	If the disks had gone, a restart wouldn't have helped.
+p7s10	Now its two remaining uses are written in the system register, and it has an owner with a name.
+p7s11	Could AI have helped?
+p7s12	It can compare two release notes, or explain an error in plain words.
+p7s13	It can't decide that a collection may be deleted, and it can't prove that a restore works.
+p7s14	Always ask for the page and the version behind an answer.
+p7s15	And remove names and secrets before you paste a log.
+p8s1	Tomorrow morning, write one line about your MongoDB.
+p8s2	Which version runs, where it runs, who owns it, and when somebody last tested a restore.
+p8s3	If you can't fill in that last part, start there.
+p8s4	Don't change or remove anything until you can.
+p8s5	The article on the SCAITECHS website has the read-only commands, the list of applications and the checklist.
+p8s6	MongoDB has a smaller role now.
+p8s7	But it still holds the key to the door.
+p8s8	Thanks for watching.
+p8s9	The team in the example was invented.
+p8s10	Versions and support change, so check IBM's official page for your exact release, and back up both databases before you change anything.
