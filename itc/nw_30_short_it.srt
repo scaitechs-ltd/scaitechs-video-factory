@@ -1,0 +1,208 @@
+1
+00:00:00,200 --> 00:00:03,910
+Se i vostri eventi di Maximo
+servono a un solo sistema,
+
+2
+00:00:03,940 --> 00:00:05,370
+Kafka non vi serve.
+
+3
+00:00:08,010 --> 00:00:11,890
+Una coda consegna un messaggio
+a un solo destinatario.
+
+4
+00:00:11,920 --> 00:00:14,650
+Una volta gestito, sparisce.
+
+5
+00:00:14,680 --> 00:00:18,290
+Un flusso conserva gli eventi in
+ordine per un tempo stabilito,
+
+6
+00:00:18,320 --> 00:00:22,380
+e molti sistemi li leggono,
+ognuno alla sua velocità.
+
+7
+00:00:22,840 --> 00:00:27,314
+Maximo Manage può usare Kafka per
+tenere le code del proprio framework di
+
+8
+00:00:27,314 --> 00:00:28,100
+integrazione.
+
+9
+00:00:28,130 --> 00:00:31,140
+Sono la posta privata di Manage.
+
+10
+00:00:31,170 --> 00:00:34,290
+Date al flusso aziendale i suoi topic.
+
+11
+00:00:34,750 --> 00:00:37,520
+Quattro campi un giorno vi salveranno.
+
+12
+00:00:37,550 --> 00:00:41,620
+Un ID, così un lettore
+riconosce una seconda copia.
+
+13
+00:00:41,650 --> 00:00:46,720
+Un subject, cioè il sito e il numero
+dell'ordine di lavoro insieme.
+
+14
+00:00:46,750 --> 00:00:51,320
+Un row stamp, il valore che
+Maximo cambia a ogni scrittura.
+
+15
+00:00:51,350 --> 00:00:56,560
+E una versione del formato, così
+un lettore sa che cosa aspettarsi.
+
+16
+00:00:57,020 --> 00:01:00,870
+Gli eventi con la stessa chiave
+vanno nella stessa partizione.
+
+17
+00:01:00,900 --> 00:01:05,380
+Quindi usate come chiave il sito e
+il numero dell'ordine di lavoro.
+
+18
+00:01:05,410 --> 00:01:09,690
+Usate solo il numero, e mescolate
+i lavori di siti diversi,
+
+19
+00:01:09,720 --> 00:01:12,270
+perché i numeri possono ripetersi.
+
+20
+00:01:12,300 --> 00:01:17,210
+Usate solo il sito, e un grande
+sito riempie una sola corsia.
+
+21
+00:01:17,240 --> 00:01:22,280
+Avete costruito un'autostrada, e sono
+tutti dietro allo stesso camion.
+
+22
+00:01:22,740 --> 00:01:27,440
+Tremilacento eventi di stato al
+giorno, di due kilobyte ciascuno.
+
+23
+00:01:27,470 --> 00:01:31,320
+Li conserviamo per sette
+giorni, in tre copie.
+
+24
+00:01:31,350 --> 00:01:34,280
+Sono circa centotrenta megabyte.
+
+25
+00:01:34,740 --> 00:01:38,670
+Di norma Kafka consegna ogni
+evento almeno una volta.
+
+26
+00:01:38,700 --> 00:01:44,130
+Quindi un buon lettore dà lo stesso
+risultato quando vede un evento due volte.
+
+27
+00:01:44,160 --> 00:01:46,810
+Controllate che i campi ci siano.
+
+28
+00:01:46,840 --> 00:01:49,630
+Questo ID l'avete già visto?
+
+29
+00:01:49,660 --> 00:01:50,610
+Saltatelo.
+
+30
+00:01:50,640 --> 00:01:53,810
+È più vecchio di quello che avete già?
+
+31
+00:01:53,840 --> 00:01:54,930
+Saltatelo.
+
+32
+00:01:54,960 --> 00:02:00,590
+Salvate insieme la modifica, l'ID e la
+posizione, in un'unica transazione.
+
+33
+00:02:00,620 --> 00:02:04,010
+E solo allora dite a
+Kafka che avete finito.
+
+34
+00:02:04,470 --> 00:02:08,760
+L'articolo comprende un piccolo
+simulatore, in semplice Python,
+
+35
+00:02:08,790 --> 00:02:11,580
+senza cluster e con eventi inventati.
+
+36
+00:02:11,610 --> 00:02:13,800
+Ne arrivano sette.
+
+37
+00:02:13,830 --> 00:02:15,740
+Uno è una copia.
+
+38
+00:02:15,770 --> 00:02:19,320
+Uno è uno stato che spunta
+dopo uno più recente.
+
+39
+00:02:19,350 --> 00:02:21,820
+A uno mancano dei campi.
+
+40
+00:02:21,850 --> 00:02:23,880
+Quattro vengono applicati.
+
+41
+00:02:24,340 --> 00:02:26,760
+Date al flusso i suoi topic.
+
+42
+00:02:26,790 --> 00:02:29,070
+Fate del record la chiave.
+
+43
+00:02:29,100 --> 00:02:33,300
+E costruite ogni lettore come se
+dovesse vedere tutto due volte,
+
+44
+00:02:33,330 --> 00:02:35,280
+perché un giorno succederà.
+
+45
+00:02:35,750 --> 00:02:39,890
+Gli esempi sono inventati, e i
+dati sulle versioni invecchiano,
+
+46
+00:02:39,920 --> 00:02:42,490
+quindi controllate la
+data prima di citarmi.
