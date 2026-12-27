@@ -1,0 +1,25 @@
+# New word times for paragraphs whose times were squeezed together (words and sound unchanged). Nothing is published.
+name: Languages, word times repaired (nothing published)
+on:
+  push:
+    branches: [i18n-v1]
+    paths: [i18n/retime.json]
+permissions: { contents: write, actions: read }
+concurrency: { group: i18n-retime, cancel-in-progress: false }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "i18n\n.github/actions" }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, sparse-checkout: "films/it\nvoice/it\nfilm_speech" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: ./.github/actions/fast-ffmpeg
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          pip install -q faster-whisper numpy; git -C res config user.name "scaitechs-video-factory[bot]"; git -C res config user.email "video-factory@users.noreply.github.com"
+          python3 -u i18n/film/retime.py res it $(python3 -c "import json;print(*json.load(open('i18n/retime.json'))['keys'])")
+          cd res; git add voice; git commit -qm "Italian word times repaired"; for i in $(seq 1 15); do git push -q origin HEAD:i18n-results && exit 0; git pull -q --rebase origin i18n-results; sleep 3; done; exit 1

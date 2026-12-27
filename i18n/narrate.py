@@ -91,6 +91,15 @@ def times(t,hw,cut):
     for m in difflib.SequenceMatcher(None,a,b,autojunk=False).get_matching_blocks():
         for k in range(m.size):
             if a[m.a+k]: T[m.a+k]=max(0,hw[m.b+k][1]-o)
+    # 27 Dec 2026: one wrong late time pushed a whole paragraph behind it; only the longest rising row of heard times is kept
+    I=[i for i,x in enumerate(T) if x is not None]; B=[1]*len(I); V=[-1]*len(I)
+    for p in range(len(I)):
+        for q in range(p):
+            if T[I[q]]<=T[I[p]] and B[q]+1>B[p]: B[p]=B[q]+1; V[p]=q
+    p=max(range(len(I)),key=B.__getitem__) if I else -1; K=set()
+    while p>=0: K.add(I[p]); p=V[p]
+    for i in I:
+        if i not in K: T[i]=None
     if T[0] is None or T[0]>.6: T[0]=0.
     i=0
     while i<len(T):
