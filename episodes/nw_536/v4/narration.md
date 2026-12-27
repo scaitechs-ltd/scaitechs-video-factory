@@ -118,7 +118,7 @@ One more thing about names. The old Lakebridge address now shows Genie Migrate, 
 
 ### What AI can do
 
-**MEI:** Old packages are XML text, so AI can read them. But first, remove server names, accounts and sample data, and use only a service that your company allows.
+**MEI:** Old packages are XML text, so AI can read them. But first, remove server names, accounts, passwords, connection strings and sample data. And use only a service that your company allows.
 
 Then it can draft a description, a mapping table, first SQL and test cases. It can't know why a rule exists, and it may explain a wrong filter with confidence. So a named person approves every rule.
 

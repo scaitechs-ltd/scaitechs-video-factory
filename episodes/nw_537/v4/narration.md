@@ -48,7 +48,7 @@ Databricks can pick up new files from cloud storage, or from an SFTP server. It 
 
 ### Connectors and change capture
 
-**MEI:** The third way is a query-based connector. It reads the tables with queries, on a schedule. These connectors became generally available on the twenty-ninth of May 2026. They read ORACLE and SQL SERVER, among others, but DB2 isn't on the list. So a Maximo database on DB2 needs files, or a JDBC connection.
+**MEI:** The third way is a query-based connector. It reads the tables with queries, on a schedule. These connectors became generally available on the twenty-ninth of May 2026. They read ORACLE and SQL SERVER, among others, but DB2 isn't on the list. So a Maximo system on DB2 needs files, the API, or a JDBC connection.
 
 There's no change capture to set up. But they read the real tables, they see only the latest state of a row, and they need one column whose value always grows.
 

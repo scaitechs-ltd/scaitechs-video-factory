@@ -38,9 +38,9 @@ But Red Hat says that the machine range can't change after the installation. If 
 
 ### Two mistakes with addresses
 
-**ADA:** A cluster uses three address ranges: one for machines, one for pods, and one for services. The last two are internal, so people often accept them without a check.
+**ADA:** You choose three address ranges: one for machines, one for pods, and one for services. The last two are internal, so people often accept them without a check.
 
-The first mistake is an overlap. Say the pod range also contains the address of your database server. A pod calls the database, looks inside the cluster, and finds nothing. So compare all three ranges with every network that Maximo must reach.
+The first mistake is an overlap. Say the pod range also contains the address of your database server. A pod calls the database, looks inside the cluster, and finds nothing. So compare all three ranges with every network that Maximo must reach. And include the internal ranges of the OVN-Kubernetes network. Look them up in Red Hat's page for your version.
 
 The second mistake is a range that's too small. OpenShift cuts the pod range into equal slices, and each node takes one. A node is one machine in the cluster. When the slices are gone, the cluster can't grow.
 

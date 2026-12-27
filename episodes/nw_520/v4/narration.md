@@ -54,7 +54,7 @@ They contain credentials. Encrypt them, and limit who can read them.
 
 If your MongoDB is outside the cluster, IBM's tool doesn't cover it. Copy it just before the suite backup, or at once after it. Don't change users, licences or settings in between.
 
-And if you use MongoDB's own dump tool while the suite is running, use the option that also keeps the changes made during the dump. With volume snapshots, the data files and the journal must be on the same volume.
+And if you use MongoDB's own dump tool while the suite is running, use the option that also keeps the changes made during the dump. Then the restore needs its own option too, or those changes are not applied. With volume snapshots, the data files and the journal must be on the same volume.
 
 ## Part 4 (223 words, about 1.5 min)
 

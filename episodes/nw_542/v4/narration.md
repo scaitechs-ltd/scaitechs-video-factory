@@ -146,7 +146,7 @@ You can deploy with a bundle, which describes jobs and pipelines as files. In de
 
 Continuous mode keeps compute always on, and it's rarely needed. Ask who reads the data at three in the morning.
 
-Can you leave later? Partly. Basic streaming tables and materialized views can move to other systems that run Apache Spark Declarative Pipelines. AUTO CDC and expectations belong to Databricks. So keep a plain list of your keys, order columns and rules outside the code.
+Can you leave later? Partly. Basic streaming tables and materialized views can move to other systems that run Apache Spark Declarative Pipelines. Expectations belong to Databricks. AUTO CDC may also exist in newer versions of Apache Spark, so check that. So keep a plain list of your keys, order columns and rules outside the code.
 
 AI can help with first drafts and test data. But it can't know whether a negative reading is an error, or a replaced meter. A person who knows the data approves every rule. And nobody runs generated code first in production.
 

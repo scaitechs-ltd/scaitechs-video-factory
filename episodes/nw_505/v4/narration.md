@@ -84,7 +84,7 @@ So switch off in five layers. Rehearse it in a copy of the system first. But bef
 
 First, the schedules that create work. Look for jobs with a date after the end, and agree with both sides who'll do them.
 
-Second, the automatic starts. New records for this contract should no longer enter the workflow.
+Second, the automatic starts. New records for this contract should no longer enter the workflow. Only final invoices still may, because many arrive after the last day.
 
 Third, reminders and escalations, but only when the work they watch has finished or moved.
 

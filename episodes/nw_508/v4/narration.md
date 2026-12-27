@@ -32,7 +32,7 @@ Maximo Assist must not be there. In nine point one, the screens call it Collabor
 
 Then read the routing setting. If its value is "path", version nine point two would obey it, and the home page may not open. Correct it while you're still on nine point one. Follow IBM's Support page, and read the value again afterwards.
 
-For the December 2026 catalog, OpenShift has to be between four point eighteen and four point twenty-two. If you have Predict, or if Collaborate is still installed on nine point one, the second number must also be even.
+For the December 2026 catalog, OpenShift has to be between four point eighteen and four point twenty-two. But the extended support of four point eighteen ends on the twenty-fifth of February 2027. If you have Predict, or if Collaborate is still installed on nine point one, the second number must also be even.
 
 And each add-on needs a version for Java twenty-five. Ask the supplier, and get the answer in writing. The article has the full table, and commands that only read. We didn't run them.
 
@@ -52,7 +52,7 @@ Here's the trap. IBM's default backup leaves out your Manage data. The Manage ap
 
 Monitor, IoT and Predict aren't covered either. So back up the Monitor database yourself. For Facilities, IBM's page contradicts itself. That's to confirm with IBM.
 
-IBM's limits for the restore name only S3 and Artifactory storage. But Artifactory is marked for development mode only, so plan with S3. And a backup that stays in the cluster can be lost with it. Use the same version of the tool for the backup and the restore, nineteen or later.
+IBM's limits for the restore name only S3 and Artifactory storage. But Artifactory is marked for development mode only, so plan with S3. And a backup that stays in the cluster can be lost with it. Use the same version of the tool for the backup and the restore, nineteen or later. And keep the Java seventeen build of your custom code, because a restored nine point one can't run the new one.
 
 All parts must come from the same moment. And IBM strongly recommends a restore to the same suite version. So rehearse how you get back to a clean nine point one, and ask IBM Support to check your steps.
 

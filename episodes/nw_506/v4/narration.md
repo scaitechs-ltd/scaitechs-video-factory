@@ -50,9 +50,9 @@ And one person shouldn't ask for a change, build it and approve it.
 
 **ADA:** No. Size the change first.
 
-A corrected email text is small. So is a new approver group. The workflow owner approves it, and you test one normal case and one email.
+A corrected email text for one workflow is small. The workflow owner approves it, and you test one normal case and one email.
 
-A new limit, a new reminder or a new contract row is medium. The owner and the administrator approve it. You test the limit, a rejection, an absence and one old case.
+A new limit, a new approver group, a new reminder or a new contract row is medium. The owner and the administrator approve it. You test the limit, a rejection, an absence and one old case.
 
 A new step, a new route or a link to another system is large. Then the owner and the administrator approve it, together with finance or safety. You run the full test set, and you rehearse the way back.
 

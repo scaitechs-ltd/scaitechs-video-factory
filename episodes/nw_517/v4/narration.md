@@ -110,7 +110,7 @@ The other side is a monthly bill, limits on some features, and a dependence on o
 
 ### Way four: retire it properly
 
-**MEI:** If nobody uses a database, way four ends both the risk and the cost. But "not used" needs evidence. Look at the connections over a full month end. Ask an owner. And check the reports that read it.
+**MEI:** If nobody uses a database, way four ends both the risk and the cost. But "not used" needs evidence. Look at the connections over a full month end. Ask an owner, also about work that runs only once a year. And check the reports that read it.
 
 Then keep what must be kept, before you switch anything off.
 

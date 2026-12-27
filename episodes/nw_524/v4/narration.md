@@ -116,7 +116,7 @@ An invented company learned this in the middle of a morning. The new catalog for
 
 Some of the work can be done days or weeks earlier, such as bringing OpenShift and MongoDB to versions that suit both releases. It makes the night shorter. But it changes production too, and there's no simple way back. So give each step its own window, and take a backup before each one.
 
-Nine point two also brings its own surprises. Manage runs on Java twenty-five, so rebuild and retest your custom code. The way that users and groups are synchronised has changed, so test sign-in. And look at the routing setting. IBM describes a home page that can't be reached after the upgrade when that setting is "path". Set it to "subdomain" before you start the upgrade, and try that on the copy first. Don't leave it for later, because the release notes list a change that prevents a switch after installation.
+Nine point two also brings its own surprises. Manage runs on Java twenty-five, so rebuild and retest your custom code. Keep the Java seventeen build too, for the way back. The way that users and groups are synchronised has changed, so test sign-in. And look at the routing setting. IBM describes a home page that can't be reached after the upgrade when that setting is "path". Set it to "subdomain" before you start the upgrade, and try that on the copy first. Don't leave it for later, because the release notes list a change that prevents a switch after installation.
 
 If DB2 runs in your cluster, check its version too. Treat a move from eleven to twelve as a one-way step, on its own date. It needs a licence file.
 

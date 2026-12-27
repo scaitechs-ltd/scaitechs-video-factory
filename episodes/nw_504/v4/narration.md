@@ -80,7 +80,7 @@ For MRI Evolution, the public G-Cloud fifteen listing says that the workflow mod
 
 The table needs more than a value. Give each row a start date, an end date, and an owner. When a contract ends, its row ends too, and no workflow has to change. And you can prepare next year's row today.
 
-But be careful. An ended row doesn't stop the template. The default takes over. So stop new starts for that contract as well, and keep the row valid until the last invoice is approved.
+But be careful. An ended row doesn't stop the template. The default takes over. So stop new starts for that contract as well, except for final invoices. And keep the row valid until the last invoice is approved.
 
 The article has a query that only reads. It takes the contract's own row. If there isn't one, it takes the default. We didn't run it. Prevent two valid rows for one contract, or the result is a matter of luck.
 
