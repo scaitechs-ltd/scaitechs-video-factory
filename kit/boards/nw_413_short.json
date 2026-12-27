@@ -7,8 +7,7 @@
    "type": "big",
    "media": "disk",
    "say": [
-    "p4s6",
-    "p4s7"
+    "p92s1"
    ],
    "lines": [
     {
@@ -18,19 +17,19 @@
     },
     {
      "text": "Load at 2.",
-     "at": "guess",
+     "at": "load",
      "size": "m"
     },
     {
-     "text": "Each gap",
-     "at": "slow",
+     "text": "Report at 3.",
+     "at": "report",
+     "size": "m"
+    },
+    {
+     "text": "Each gap is a guess.",
+     "at": "each",
      "tone": "warn",
      "size": "l"
-    },
-    {
-     "text": "is a guess.",
-     "at": "finished",
-     "size": "m"
     }
    ],
    "bg": "deep"
@@ -55,6 +54,7 @@
    "type": "diagram",
    "part": 1,
    "say": [
+    "p4s7",
     "p4s8",
     "p4s9",
     "p4s10",
@@ -63,6 +63,13 @@
    "heads": [
     {
      "at": 0.1,
+     "l1": "A slow night:",
+     "l2": "the extract isn’t done",
+     "l2_at": "finished",
+     "tone": "warn"
+    },
+    {
+     "at": "half",
      "l1": "Half a file,",
      "l2": "and no error",
      "l2_at": "error",
@@ -85,8 +92,8 @@
    ],
    "nodes": [
     {
-     "label": "Half a file",
-     "at": "half",
+     "label": "Extract: not finished",
+     "at": "extract",
      "icon": "file-text",
      "tone": "bad",
      "id": "n0",
@@ -106,7 +113,7 @@
     },
     {
      "label": "Extract: success",
-     "at": "extract",
+     "at": "extract#2",
      "icon": "check",
      "tone": "good",
      "id": "n2",
@@ -139,7 +146,15 @@
      "b": "n3"
     }
    ],
-   "bg": "light"
+   "bg": "light",
+   "events": [
+    {
+     "node": "n0",
+     "label": "Half a file",
+     "state": "bad",
+     "at": "half"
+    }
+   ]
   },
   {
    "type": "lanes",
@@ -237,7 +252,7 @@
    "type": "checklist",
    "part": 3,
    "say": [
-    "p4s24",
+    "p93s1",
     "p4s25",
     "p4s26"
    ],
@@ -297,8 +312,7 @@
     "p5s6",
     "p5s7",
     "p5s8",
-    "p5s13",
-    "p5s14"
+    "p5s13"
    ],
    "heads": [
     {
@@ -319,12 +333,6 @@
      "l2": "compare the counts",
      "l2_at": "counts",
      "tone": "good"
-    },
-    {
-     "at": "later",
-     "l1": "Later nights:",
-     "l2": "oldest first",
-     "l2_at": "oldest"
     }
    ],
    "rows": [
@@ -348,14 +356,87 @@
      "at": "compare",
      "icon": "chart-column",
      "tone": "good"
-    },
-    {
-     "text": "Oldest first",
-     "at": "oldest",
-     "icon": "list-checks"
     }
    ],
    "bg": "light"
+  },
+  {
+   "type": "compare",
+   "part": 4,
+   "say": [
+    "p91s1"
+   ],
+   "bg": "teal",
+   "heads": [
+    {
+     "at": 0.1,
+     "l1": "Later nights missing?",
+     "l2": "Run them, oldest first",
+     "l2_at": "oldest"
+    },
+    {
+     "at": "already",
+     "l1": "They already ran?",
+     "l2": "Check two things",
+     "l2_at": "repeat",
+     "tone": "warn"
+    },
+    {
+     "at": "depend",
+     "l1": "Repeat only if",
+     "l2": "they depend on it",
+     "l2_at": "missing#2",
+     "tone": "warn"
+    },
+    {
+     "at": "replaces",
+     "l1": "And rows are replaced,",
+     "l2": "not added twice",
+     "l2_at": "twice",
+     "tone": "bad"
+    }
+   ],
+   "a": {
+    "title": "Also missing",
+    "at": 0.3,
+    "icon": "calendar",
+    "tone": "main",
+    "points": [
+     {
+      "text": "Run them next",
+      "at": "run",
+      "tone": "good"
+     },
+     {
+      "text": "Oldest first",
+      "at": "oldest",
+      "tone": "good"
+     }
+    ]
+   },
+   "b": {
+    "title": "Already ran",
+    "at": "already",
+    "icon": "triangle-alert",
+    "tone": "warn",
+    "points": [
+     {
+      "text": "If they depend on it",
+      "at": "depend",
+      "tone": "good"
+     },
+     {
+      "text": "If rows are replaced",
+      "at": "replaces",
+      "tone": "good"
+     },
+     {
+      "text": "Never add rows twice",
+      "at": "add",
+      "tone": "bad"
+     }
+    ]
+   }
   },
   {
    "type": "table",

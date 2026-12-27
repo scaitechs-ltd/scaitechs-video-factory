@@ -91,6 +91,7 @@ def compile_(name):
             if u['id'] not in S: raise Bad(f'scene {si+1}: no sentence {u["id"]}')
             sp,x,part=S[u['id']]
             if sp!='PRESENTER': prob.append(f'scene {si+1}: {u["id"]} is the challenger voice, do not use')
+            if RW and u['id'] not in RW: RW=None   # a sentence recorded later: estimated times until the drawing job times it
             if RW: w=[list(q) for q in RW[u['id']]['w']]; a0,a1=RW[u['id']]['a'],RW[u['id']]['b']
             else: w,d=est(x); a0,a1=0,d
             n0=len(w)
