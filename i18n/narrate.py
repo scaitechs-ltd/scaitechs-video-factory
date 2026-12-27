@@ -7,11 +7,12 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np,soundfile as sf
 import say
 a=argparse.ArgumentParser(); a.add_argument('text'); a.add_argument('out'); a.add_argument('--budget',type=int,required=True); a.add_argument('--lang',required=True); a.add_argument('--keep',default=''); a.add_argument('--azure',action='store_true'); a=a.parse_args()
-if json.load(open(os.path.dirname(os.path.abspath(__file__))+'/budget.json')).get('stopped'): sys.exit('STOPPED by Flavio, 27 Dec 2026: no language recording, see i18n/budget.json. Nothing sent to Azure.')
+import spend; spend.check(a.lang,a.budget,a.text)   # Flavio's limit for each language, 27 Dec 2026: refuses before anything is sent
 D=json.load(open(a.text)); L=a.lang
 for u in D['units']: u['tr']=u['t'][L]; u['faults']=[f for i,l,f in D.get('faults',[]) if i==u['id'] and l==L]
 C=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/cast.json'))[L]; os.makedirs(a.out+'/p',exist_ok=True)
 K,G=os.environ['AZURE_SPEECH_KEY'],os.environ['AZURE_SPEECH_REGION']; SR=48000; sent=0
+import atexit; atexit.register(lambda:spend.write(L,D['key'],sent,a.text))
 bill=lambda b:len(re.sub(r'</?(?:speak|voice)[^>]*>','',b.decode()))   # what Azure charges: everything except the speak and voice tags
 if any(u.get('faults') for u in D['units']): print('WARNING text faults still open:',[u['id'] for u in D['units'] if u.get('faults')])
 import saysig; SIG=saysig.sig(D,L); BAD=saysig.bad(D['presenter']) if L=='it' else None

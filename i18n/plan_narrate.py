@@ -2,8 +2,7 @@ import json,os,glob,sys,hashlib,time
 R='res/'; sys.path.insert(0,'i18n'); Q=json.load(open('i18n/narrate_queue.json')); B=json.load(open('i18n/budget.json')); D=time.strftime('%Y-%m-%d')
 if B.get('stopped'): print('m=[]'); print('n=0'); print('STOPPED by Flavio, see i18n/budget.json',file=sys.stderr); sys.exit()
 V=[json.load(open(f)) for f in glob.glob(R+'voice/*/*.json') if '.words.' not in f]
-if D<=B['credit']['until'] and not B.get('credit_used_up'): used,cap=sum(v['characters'] for v in V),B['credit']['ceiling']
-else: used,cap=sum(v['characters'] for v in V if v.get('date','')>(B.get('credit_used_up') or B['credit']['until'])),B['after']['total']   # about 49 pounds in total from here on, half of the 100 pounds shared with the English recordings
+import spend; A=B.get('allowed',{}); Q['langs']=[l for l in Q['langs'] if A.get(l)]; used=sum(spend.spent(R+'itc/spent/'+l) for l in Q['langs']); cap=sum(A[l] for l in Q['langs'])
 J=[]; tot=0
 for l in Q['langs']:
     for k in Q['keys']:

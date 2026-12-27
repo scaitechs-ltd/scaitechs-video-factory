@@ -48,5 +48,5 @@ jobs:
           mkdir -p voice/$LG; cp /tmp/out/*.json voice/$LG/; python3 - <<P
           import json; f='voice/$LG/${KEY}_$LG.json'; d=json.load(open(f)); d['artifact_run']=$GITHUB_RUN_ID; json.dump(d,open(f,'w'),ensure_ascii=False,indent=1)
           P
-          git add voice; git commit -qm "voice $KEY $LG"
+          git add voice; [ -e itc/spent ] && git add itc/spent; git commit -qm "voice $KEY $LG"
           for i in $(seq 1 15); do git push -q origin HEAD:i18n-results && exit 0; git pull -q --rebase origin i18n-results; sleep $((RANDOM%6+1)); done; exit 1
