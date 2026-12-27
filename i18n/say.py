@@ -4,7 +4,7 @@ from xml.sax.saxutils import escape
 # term -> (British IPA for scoring, words an English voice reads correctly)
 T={'Maximo Application Suite':('ˈmæksɪməʊ ˌæplɪˈkeɪʃən swiːt','Maximo Application Suite'),'IBM Maximo':('aɪ biː ɛm ˈmæksɪməʊ','I B M Maximo'),'Maximo':('ˈmæksɪməʊ','Maximo'),
 'MRI Evolution':('ɛm ɑː aɪ ˌiːvəˈluːʃən','M R I Evolution'),'MRI':('ɛm ɑː aɪ','M R I'),'IBM':('aɪ biː ɛm','I B M'),'DB2':('diː biː tuː','D B two'),'ORACLE':('ˈɒrəkəl','Oracle'),'SQL SERVER':('ˈsiːkwəl ˈsɜːvə','sequel server'),'SQL':('ˈsiːkwəl','sequel'),
-'Power BI':('ˈpaʊə biː aɪ','Power B I'),'BIRT':('bɜːt','birt'),'CAFM':('kæf ɛm','CAF M'),'EAM':('iː eɪ ɛm','E A M'),'API':('eɪ piː aɪ','A P I'),'OVN':('əʊ viː ɛn','O V N'),'REST':('ɹɛst','rest'),'SCAITECHS':('skaɪ tɛks','Sky Tecks'),'OpenShift':('ˈəʊpənʃɪft','OpenShift'),
+'Power BI':('ˈpaʊə biː aɪ','Power B I'),'BIRT':('bɜːt','birt'),'CAFM':('kæf ɛm','CAF M'),'EAM':('iː eɪ ɛm','E A M'),'API':('eɪ piː aɪ','A P I'),'REST':('ɹɛst','rest'),'SCAITECHS':('skaɪ tɛks','Sky Tecks'),'OpenShift':('ˈəʊpənʃɪft','OpenShift'),
 'SFG20':('ɛs ɛf dʒiː ˈtwɛnti','S F G twenty'),'Azure':('ˈæʒə','Azure'),'workflow':('ˈwɜːkfləʊ','workflow'),'dashboard':('ˈdæʃbɔːd','dashboard'),'asset':('ˈæsɛt','asset')}
 # spelling that makes a single-language voice say the English sound
 RE={'it':{'Maximo Application Suite':'Màximo Applichéscion Suìt','IBM Maximo':'ai bi em Màximo','Maximo':'Màximo','MRI Evolution':'emàrai Evolùscion','MRI':'emàrai','IBM':'ai bi èm','DB2':'di bi tù','ORACLE':'Òracol','SQL SERVER':'sìcuel sèrver','SQL':'sìcuel','Power BI':'Pàuer bi ài','BIRT':'bërt','CAFM':'caf èm','EAM':'i ei èm','API':'ei pi ài','REST':'rest','SCAITECHS':'Scài tèks','OpenShift':'Òupen Scift','SFG20':'es ef gi tuènti','Azure':'Àjur','workflow':'uòrcflou','dashboard':'dèscbord','asset':'àsset'},
@@ -19,7 +19,7 @@ FIX={'it':{'db2':_s('di bi due'),'api':_s('éi pi ài'),'apis':_s('éi pi ài'),
 'demo estates':_s('Dèmo Estéits'),'row stamp':_s('ròu stamp'),'rowstamp':_s('ròu stamp')}}
 # 26 Dec 2026, films nw_503 to nw_550: new product names, said the English way (Flavio's rule). Not yet heard by Flavio.
 _e=lambda a:(_s(a),'<lang xml:lang="en-GB">@</lang>')
-FIX['it'].update({k:_e(v) for k,v in {'databricks':'Dèita Brics','datastage':'Dèita Stéig','sharepoint':'Scèr Pòint','onedrive':'Uàn Dràiv','snowflake':'Snòu Flèic','data factory':'Dèita Fàctori','unity catalog':'Iùniti Càtalog','managed instance':'Mànagid Ìnstans','azure devops':'Àjur Dèv Òps','devops':'Dèv Òps','jira':'Gìra','cloud pak':'Clàud Pak','powercenter':'Pàuer Sènter','ssis':'ès ès ài ès','nvarchar':'èn vàrciar'  ,'git':'ghit','github':'ghit hab','deployment':'deplòiment'}.items()})
+FIX['it'].update({k:_e(v) for k,v in {'databricks':'Dèita Brics','datastage':'Dèita Stéig','sharepoint':'Scèr Pòint','onedrive':'Uàn Dràiv','snowflake':'Snòu Flèic','data factory':'Dèita Fàctori','unity catalog':'Iùniti Càtalog','managed instance':'Mànagid Ìnstans','azure devops':'Àjur Dèv Òps','devops':'Dèv Òps','jira':'Gìra','cloud pak':'Clàud Pak','powercenter':'Pàuer Sènter','ssis':'ès ès ài ès','nvarchar':'èn vàrciar'  ,'git':'ghit','github':'ghit hab','deployment':'deplòiment','ovn':'ò vi èn'}.items()})
 FIX['it']['lakebridge']=('<phoneme alphabet="ipa" ph="ˈleikbridʒ">@</phoneme>','<lang xml:lang="en-GB">@</lang>')
 FR={l:re.compile(r'(?<!\w)('+'|'.join(map(re.escape,sorted(d,key=len,reverse=True)))+r')(?!\w)',re.I) for l,d in FIX.items() if d}
 LOC={'it':'it-IT','es':'es-ES','fr':'fr-FR'}
