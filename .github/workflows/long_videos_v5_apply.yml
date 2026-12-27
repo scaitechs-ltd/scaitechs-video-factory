@@ -28,6 +28,9 @@ jobs:
           k=os.environ['K']; have={os.path.basename(p):p for p in glob.glob(f'/tmp/a/{k}/**/*.mp3',recursive=True)}; f=f'ep/{k}/words.json'; w=json.load(open(f))
           for p in w['parts']: p[0]=have[os.path.basename(p[0])]
           json.dump(w,open(f,'w'))
+          # "only": apply only the corrections whose reason starts with these words (the others are in the word times already)
+          o=next(x for x in json.load(open('apply_queue.json'))['items'] if x['key']==k).get('only')
+          if o: g=f'ep/{k}/fixes.json'; x=[y for y in json.load(open(g)) if y.get('why','').startswith(o)]; json.dump(x,open(g,'w'))
           P
             echo "WORDS $k $(gzip -9c ep/$k/words.json | base64 -w0)"
           done
