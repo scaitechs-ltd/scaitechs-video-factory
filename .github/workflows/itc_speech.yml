@@ -1,0 +1,25 @@
+name: Italian clips, free speech test (nothing published)
+on:
+  push:
+    branches: [it-clips]
+    paths: [itc/speech.run]
+permissions: { contents: write, actions: read }
+concurrency: { group: itc-speech, cancel-in-progress: false }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: { fail-fast: false, max-parallel: 8, matrix: { p: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: i18n-v1, path: tl, sparse-checkout: i18n }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, sparse-checkout: "itc\nitc_rev\nitc_speech\nshorts_it" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get install -y -q ffmpeg >/dev/null
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          pip install -q faster-whisper numpy; git -C res config user.name "scaitechs-video-factory[bot]"; git -C res config user.email "video-factory@users.noreply.github.com"
+          python3 -u itc/speech.py res ${{ matrix.p }} 8 330
