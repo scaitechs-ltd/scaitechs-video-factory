@@ -41,7 +41,7 @@ jobs:
           import json,os,sys,urllib.request as u
           def get(repo,want,out):
               fs=[x['rfilename'] for x in json.load(u.urlopen(f'https://huggingface.co/api/models/{repo}'))['siblings']]
-              f=next((x for w in want for x in fs if w.lower() in x.lower()),None); print(repo,f or fs,flush=True)
+              f=next((x for w in want for x in fs if w.lower() in x.lower() and x.endswith(('.gguf','.safetensors'))),None); print(repo,f or fs,flush=True)
               if not f or os.system(f'curl -sSfL --retry 5 -o ~/m/{out} "https://huggingface.co/{repo}/resolve/main/{f}"'): sys.exit(1)
           get('leejet/Z-Image-Turbo-GGUF',['Q6_K','Q5_0','Q4_K'],'model.gguf')
           get('unsloth/Qwen3-4B-GGUF',['Qwen3-4B-Q4_K_M'],'llm.gguf')
