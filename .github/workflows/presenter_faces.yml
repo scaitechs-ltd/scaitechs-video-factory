@@ -4,7 +4,7 @@ on:
     branches: [presenter-faces-v1]
 permissions:
   contents: write
-concurrency: presenter-faces
+concurrency: { group: presenter-faces, cancel-in-progress: true }
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -12,11 +12,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: s
-        run: echo "m=$(python3 -c "import json;print(list(range(json.load(open('settings.json'))['jobs'])))")" >> $GITHUB_OUTPUT
+        run: |
+          if [ "$(jq .reset settings.json)" = true ]; then
+            git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+            H=$(git rev-parse HEAD); git checkout -q --orphan fresh; git rm -rfq --cached .; git add -f README.md
+            git commit -qm "Draft AI faces, not cleared for use"; git push -f origin HEAD:refs/heads/presenter-faces-out; git checkout -qf $H
+          fi
+          echo "m=$(python3 -c "import json;print(list(range(json.load(open('settings.json'))['jobs'])))")" >> $GITHUB_OUTPUT
   make:
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       max-parallel: 6
@@ -48,18 +54,3 @@ jobs:
           get('Comfy-Org/z_image_turbo',['vae/ae.safetensors'],'ae.safetensors')
           P
       - run: python3 make.py ${{ matrix.n }}
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "faces-${{ matrix.n }}", path: out, retention-days: 3 }
-  collect:
-    needs: make
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { path: result, merge-multiple: true }
-      - run: |
-          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
-          git checkout --orphan presenter-faces-out; git rm -rfq --cached .; git add -f result README.md
-          git commit -qm "Draft AI faces, not cleared for use"; git push -f origin presenter-faces-out
