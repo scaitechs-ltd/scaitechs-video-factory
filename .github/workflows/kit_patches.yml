@@ -1,0 +1,34 @@
+# Records the corrected sentences of kit/say.json in the presenter's own voice (existing Azure key) and stores them in kit/patch.
+# Nothing is published.
+name: Clips, corrected sentences (nothing published)
+on:
+  push:
+    branches: [shorts-render]
+    paths: [kit/say.json]
+permissions: { contents: write }
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: kit/patch, ref: shorts-render }
+      - env: { K: "${{ secrets.AZURE_SPEECH_KEY }}", G: "${{ secrets.AZURE_SPEECH_REGION }}" }
+        run: |
+          git show HEAD:kit/say.json > /tmp/say.json; pip install -q requests
+          python - <<'P'
+          import json,os,re,requests,time,sys
+          L=json.load(open('/tmp/say.json')); n=sum(len(x['ssml']) for x in L)
+          if n>30000: sys.exit(f'{n} characters: more than expected, nothing sent')
+          for x in L:
+              assert re.fullmatch(r'[a-z0-9_]+_part\d+\.mp3',x['file'])
+              for a in range(5):
+                  r=requests.post(f"https://{os.environ['G']}.tts.speech.microsoft.com/cognitiveservices/v1",headers={'Ocp-Apim-Subscription-Key':os.environ['K'],'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-48khz-192kbitrate-mono-mp3','User-Agent':'scaitechs'},data=x['ssml'].encode(),timeout=60)
+                  if r.status_code==200: break
+                  time.sleep(5*(a+1))
+              r.raise_for_status(); assert len(r.content)>8000,x['file']; open('kit/patch/'+x['file'],'wb').write(r.content)
+          print(len(L),'sentences,',n,'characters')
+          P
+          git config user.name 'Flavio Negri'; git config user.email info@scaitechs.com
+          git add kit/patch; git commit -qm 'Corrected sentences for the clips, recorded'; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done
+          git log -1 --stat --oneline | tail -30

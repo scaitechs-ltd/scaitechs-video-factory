@@ -149,7 +149,7 @@ def compile_(name):
             if h.get('t2') is not None:
                 if h['t2']-h['t']>3.6: h['t2']=round(h['t']+2.6,2)
                 if h['t2']>nx-1: h['t2']=round(max(h['t']+.3,nx-1.4),2)
-    gap=2.4 if kind=='reel' else 3.2
+    gap=2.4 if kind.endswith('reel') else 3.2
     for s in scenes:
         if s['type']=='validate':
             for i,q in enumerate(s['rows']): q['t']=round(min(q['t'],s['s']+.2+1.1*i),2)
@@ -177,7 +177,7 @@ RULES=[(r'\bMAS\b','write Maximo Application Suite'),(r'\bD[Bb]2\b(?<!DB2)','DB2
 def lint(name):
     try: key,kind,d,prob=compile_(name)
     except Bad as e: return None,[str(e)]
-    S=d['scenes']; ty=[s['type'] for s in S]; lo,hi=(40,60) if kind=='reel' else (120,180)
+    S=d['scenes']; ty=[s['type'] for s in S]; lo,hi=(40,60) if kind.endswith('reel') else (120,180)
     if not lo<=d['dur']<=hi: prob.append(f'length {d["dur"]:.0f} s, must be {lo} to {hi}')
     if ty[0] not in ('versus','stamp','counter','big','quote','table','grid'): prob.append('scene 1 must be a hook: versus, stamp, counter, big, quote, table or grid')
     if S[0]['e']>(8.6 if kind=='short' else 8.7): prob.append(f'hook scene lasts {S[0]["e"]:.1f} s, too long')
@@ -186,10 +186,10 @@ def lint(name):
     for i in range(1,len(S)):
         if ty[i]==ty[i-1]: prob.append(f'scenes {i} and {i+1} have the same layout ({ty[i]})')
         if S[i].get('bg','deep')==S[i-1].get('bg','deep') and not S[i].get('media') and not S[i-1].get('media') and not {ty[i],ty[i-1]}&{'versus','stamp','validate','end'}: prob.append(f'scenes {i} and {i+1} have the same background')
-    nd=len(set(ty)); need=6 if kind=='reel' else 10
+    nd=len(set(ty)); need=6 if kind.endswith('reel') else 10
     if nd<need: prob.append(f'only {nd} different scene types, need {need}')
     m=sum(1 for s in S if s.get('media'))
-    if not (1<=m<=(1 if kind=='reel' else 2)): prob.append(f'{m} photo or clip scenes; use exactly 1 in a reel, 1 or 2 in a short')
+    if not (1<=m<=(1 if kind.endswith('reel') else 2)): prob.append(f'{m} photo or clip scenes; use exactly 1 in a reel, 1 or 2 in a short')
     for i,s in enumerate(S):
         if ty[i] not in ('versus','stamp','big','title','validate','end') and not s.get('heads'): prob.append(f'scene {i+1} ({ty[i]}) has no heads')
         for h in s.get('heads',[]):
