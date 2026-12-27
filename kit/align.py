@@ -81,7 +81,7 @@ def topic(key):
     t0=time.time(); S=kit.sentences(key); out={}; bad=[]
     for p in sorted({s[4] for s in S}):
         f=glob.glob(f'{W}/a4/{key}/*part{p}.mp3')
-        if not f and p>90: print(key,'part',p,'has no recording, left out'); continue
+        if not f: print(key,'part',p,'has no recording, left out'); continue
         x=pcm(f[0]); R=full(key,p)
         q=quiet(x); E50=np.sqrt((x[:len(x)//320*320].reshape(-1,320).astype(float)**2).mean(1)); runs=[];i=0           # pauses >= 0.14 s
         while i<len(q):
