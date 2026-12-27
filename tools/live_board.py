@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every figure of the SCAITECHS command centre, worked out from evidence only (v1.9, 25 Dec 2026). Author: Flavio Negri.
+"""Every figure of the SCAITECHS command centre, worked out from evidence only (v2.0, 27 Dec 2026). Author: Flavio Negri.
 
 Run by .github/workflows/live_status.yml after tools/live_status.py. Writes board.csv, published on the branch
 "live-status" and loaded by the Video Master Plan sheet (tab "12 LIVE BOARD"). Read-only: it never narrates, renders,
@@ -296,7 +296,8 @@ def site_size():
             text = "".join(job_log(str(j["id"])) for j in gh(f"actions/runs/{r['id']}/jobs?per_page=100")["jobs"])
             if not text:
                 continue   # log not readable just now: tried again next time
-            m = re.search(r"Built: (\d+) MB of (\d+)", text)
+            # "Package" is what is really sent, after PDFs and covers have moved to the storage; "Built" comes before that step.
+            m = re.search(r"Package: (\d+) MB of (\d+)", text) or re.search(r"Built: (\d+) MB of (\d+)", text)
             _size[r["id"]] = tuple(map(int, m.groups())) if m else None
         if _size[r["id"]]:
             return _size[r["id"]]
@@ -495,6 +496,10 @@ def main(out_dir):
     gauge("reel_live", "Reels published", "shorts", n["reel_live"], TC, "New reels in the website's video storage.")
     xlive = {k for k in extras if extra_name(k) in live and day_of.get(extra_name(k), "") <= now[:10]}
     gauge("extra_live", "Extra reels and shorts", "shorts", len(xlive), len(extras), f"Migration Traps reels and Ada's strategy reels and shorts, without a long film, on the website. {sum(extra_name(k) in live for k in extras) - len(xlive)} more are ready and appear on their planned day.")
+    # The 15 new series of 26 December (task 74): 48 topics, nw_503 to nw_550.
+    new48 = [t for t in topic if (m := re.fullmatch(r"nw_(\d+)", t["Key"])) and 503 <= int(m.group(1)) <= 550]
+    for key, label, group, col in (("s48_film", "films", "films", "E"), ("s48_short", "shorts", "shorts", "G"), ("s48_reel", "reels", "shorts", "I")):
+        gauge(key, f"15 new series: {label} published", group, sum(t[col] for t in new48), 48, f"New {label} of the 48 topics of the 15 new series in the website's video storage.")
     # Two more reels for every published topic outside the AI series (Flavio, 24 December 10:18, task 50): branch reels-x3,
     # results on reels-x3-out. The page of a clip, in its details, says whether its topic belongs to the AI series.
     x3, x3_live = branch("reels-x3-out", needed=False), {}
@@ -568,7 +573,12 @@ def main(out_dir):
         gauge("itc_text", "Italian shorts and reels: texts ready", "languages", sum(bool(j.get("en_sig") and j.get("reviewed")) for j in text.values()), total, "Italian texts of shorts and reels read by a second editor, out of every English short and reel on the website.")
         gauge("itc_made", "Italian shorts and reels: made", "languages", len(drawn), total, "Italian shorts and reels with voice, pictures and captions whose automatic checks passed. Not yet reviewed or published.")
         gauge("itc_ok", "Italian shorts and reels: passed review", "languages", sum(j.get("verdict") == "GREEN" and k in drawn and j.get("run") == drawn[k].get("run") for k, j in look.items()), total, "Italian shorts and reels with a GREEN result from the Gemini review of their newest drawing.")
-        gauge("itc_live", "Italian shorts and reels: published", "languages", len({base(x) for x in reels if new_version(x) and re.search(r"_IT_v\d", x)}), total, "Italian shorts and reels in the website's video storage.")
+        shown = {base(x) for x in reels if new_version(x) and re.search(r"_IT_v\d", x)}
+        try:   # since 27 December 2026 lang_clips_publish.yml keeps its own list; the upload record above no longer has them all
+            shown |= {base(d["url"].rsplit("/", 1)[-1]) for c in json.load(open(os.path.join(ROOT, "status", "lang_clips.json"), encoding="utf-8")).values() for d in (c.get("it") or {}).values() if d.get("url")}
+        except (OSError, ValueError, AttributeError):
+            PROBLEMS.append("list of the Italian clips on the website not readable")
+        gauge("itc_live", "Italian shorts and reels: published", "languages", len(shown), total, "Italian shorts and reels in the website's video storage or in the list of those released to it.")
 
     try:   # recordings in English: characters sent to Azure this month against the limit in force
         cap, used = (json.load(open(os.path.join(ROOT, "status", f), encoding="utf-8")) for f in ("azure_budget.json", "tts_usage.json"))
