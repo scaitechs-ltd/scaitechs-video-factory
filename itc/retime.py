@@ -21,7 +21,7 @@ import numpy as np,subprocess
 f=[os.path.join(r,x) for r,_,F in os.walk(VD) for x in F if x==W['parts'][0][0]][0]; x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','f32le','-'],capture_output=True).stdout,np.float32); e=np.sqrt(np.add.reduceat(x*x,np.arange(0,len(x),160))/160)
 def tail(a,b):   # end of the sound between two moments
     q=np.where(e[int(a*100):int(b*100)]>.004)[0]; return a+(q[-1]+1)/100 if len(q) else b
-VER=re.compile(r'^(5\.0|7\.[056]|9\.[012]|8\.(?:8|9|1\d)|4\.0|4\.[12]\d|11\.5|12\.(?:1|9|90|10|100))$')   # product versions keep their point
+VER=re.compile(r'^(5\.0|7\.[056]|9\.[012]|8\.(?:8|9|1\d)|4\.[12]\d|11\.5|12\.(?:1|9|90|10|100))$')   # product versions keep their point
 def num(z):   # 4,000 -> 4.000, 99.5% -> 99,5%, 0.12 s -> 0,12 s
     if re.search(r'\d\.\d+\.\d',z) or '/' in z or VER.match(z.strip()): return z
     return re.sub(r'(?<![\d.,])\d+(?:,\d+)*(?:\.\d+)?(?![\d.,]*\d)',lambda m:m[0].translate(str.maketrans(',.','.,')) if re.fullmatch(r'\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?',m[0]) else m[0],z)
