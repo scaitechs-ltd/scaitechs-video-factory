@@ -48,7 +48,7 @@ Jira Cloud has four plans, from Free to Enterprise. The plan sets the functions,
 
 **ADA:** Check number three is my favourite. Take the page your managers read every month, and rebuild it in both tools, with the same fifty tickets. You'll soon see which fields are missing.
 
-One warning for Azure DevOps. Microsoft says that reports through its Analytics service can show work items that a person can't see on the board. So decide who gets that access before you connect Power BI.
+One warning for Azure DevOps. One Microsoft page says that reports through its Analytics service can show work items that a person can't see on the board. Other pages disagree, so test it. So decide who gets that access before you connect Power BI.
 
 ### A fair trial
 

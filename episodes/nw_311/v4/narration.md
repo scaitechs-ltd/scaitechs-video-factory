@@ -32,7 +32,7 @@ Answer the first question, and then choose the door. When a rule changes, the do
 
 **ADA:** Let's count. Imagine one status rule that sits in five workflows, and changes twelve times in a year. That's sixty rounds of editing and testing. Put the same rule in one table, and it's twelve.
 
-But if your rule sits in one workflow, and changes twice a year, the difference is only two rounds. Then a staging database may not be worth its upkeep. So count first.
+But if your rule sits in one workflow, and changes twice a year, both ways need two rounds, so there's no difference. Then a staging database may not be worth its upkeep. So count first.
 
 ## Part 3 (128 words, about 0.9 min)
 

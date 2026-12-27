@@ -38,7 +38,7 @@ PostgreSQL gave us a similar surprise. One procedure loaded, and failed on its f
 
 **ADA:** Now, a warning. Many guides tell you to delete the definer. It works, but it can open a door. In our test, the administrator who loaded the code became the new author. A MySQL routine normally runs with the rights of its author. So everyone who may call it borrows administrator rights.
 
-It's better to create one owner account, with only the rights that the code needs, and to load the code as that account. After the load, take away its rights to create code, and lock it.
+It's better to create one owner account, with only the rights that the code needs, and to load the code as that account. After the load, take away its right to create routines, and lock it. But if it owns triggers or events, it must keep the TRIGGER and EVENT rights.
 
 ## Part 3 (211 words, about 1.4 min)
 
