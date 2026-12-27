@@ -59,6 +59,7 @@ for k,s in enumerate(S):
             elif isinstance(z,(dict,list)):
                 if a in('icons','beats'): continue
                 walk(z,a if isinstance(a,str) else kk,code or a=='links' or (a=='lines' and q.get('type')=='code' if isinstance(q,dict) else False))
+            elif isinstance(z,str) and f'{k}:{z}' in D.get('at',{}): q[a]=D['at'][f'{k}:{z}']   # the same English label, another Italian in this scene
             elif isinstance(z,str) and z in D.get('code',{}): q[a]=D['code'][z]   # a request in plain words inside a code box, a number with an Italian comma
             elif isinstance(z,str) and z in X and (a if isinstance(a,str) else kk) not in lib.SKIP|{'a','b','mood_a','mood_b','mark_tone','place'} and not code: q[a]=X[z]
             elif isinstance(z,str) and not code and not re.search('[A-Za-z]{2}',z): q[a]=num(z)
