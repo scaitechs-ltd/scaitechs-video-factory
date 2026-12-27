@@ -1,0 +1,992 @@
+1
+00:00:01,100 --> 00:00:05,120
+Qualcuno corregge una formula,
+e vuole andare sul sicuro.
+
+2
+00:00:05,160 --> 00:00:08,580
+Così preme "full refresh",
+l'aggiornamento completo,
+
+3
+00:00:08,620 --> 00:00:10,640
+per tutta la pipeline.
+
+4
+00:00:11,040 --> 00:00:14,760
+Tre anni di letture dei contatori
+diventano trenta giorni.
+
+5
+00:00:14,800 --> 00:00:18,160
+Sono Mei, una presentatrice
+creata con l'IA.
+
+6
+00:00:18,200 --> 00:00:21,600
+Quel team è inventato,
+ma il pulsante è reale.
+
+7
+00:00:21,640 --> 00:00:24,580
+E rivela un problema più ampio.
+
+8
+00:00:24,780 --> 00:00:28,380
+La maggior parte delle pipeline
+Databricks è facile da costruire,
+
+9
+00:00:28,420 --> 00:00:31,460
+e difficile da modificare due anni dopo.
+
+10
+00:00:31,500 --> 00:00:35,210
+Vedrete come scegliere un solo
+pattern per ogni tipo di sorgente,
+
+11
+00:00:35,250 --> 00:00:39,170
+dove mettere le regole di qualità,
+come provare prima di pubblicare,
+
+12
+00:00:39,210 --> 00:00:42,660
+e come evitare l'aggiornamento
+che cancella lo storico.
+
+13
+00:00:42,700 --> 00:00:44,900
+Questo video parla di Azure Databricks.
+
+14
+00:00:44,940 --> 00:00:50,080
+Abbiamo letto la sua documentazione
+il ventisei dicembre 2026.
+
+15
+00:00:50,120 --> 00:00:54,460
+Quindi controllate la
+pagina del vostro cloud.
+
+16
+00:00:54,850 --> 00:00:58,770
+Come si costruiscono caricamenti che
+qualcun altro saprà ancora modificare tra
+
+17
+00:00:58,810 --> 00:01:00,110
+due anni?
+
+18
+00:01:00,230 --> 00:01:02,390
+Seguite cinque regole.
+
+19
+00:01:02,430 --> 00:01:03,530
+Uno.
+
+20
+00:01:03,780 --> 00:01:07,020
+Caricate prima i dati
+grezzi, e conservateli.
+
+21
+00:01:07,740 --> 00:01:10,700
+Trasformateli dopo, dentro Databricks.
+
+22
+00:01:10,930 --> 00:01:12,030
+Due.
+
+23
+00:01:12,270 --> 00:01:15,430
+Scegliete il pattern in base
+a come cambia la sorgente,
+
+24
+00:01:15,470 --> 00:01:17,030
+non per abitudine.
+
+25
+00:01:17,070 --> 00:01:17,920
+Tre.
+
+26
+00:01:17,960 --> 00:01:22,560
+Dove potete, dichiarate le tabelle,
+e lasciate al motore l'ordine e le
+
+27
+00:01:22,600 --> 00:01:23,700
+ripartenze.
+
+28
+00:01:23,860 --> 00:01:24,960
+Quattro.
+
+29
+00:01:25,210 --> 00:01:28,130
+Scrivete le regole di
+qualità accanto alla tabella,
+
+30
+00:01:28,170 --> 00:01:30,980
+con una decisione per le righe sbagliate.
+
+31
+00:01:31,020 --> 00:01:32,120
+Cinque.
+
+32
+00:01:32,200 --> 00:01:36,900
+Fate il deployment da Git, con lo
+stesso codice per test e produzione.
+
+33
+00:01:36,940 --> 00:01:39,660
+Prima si carica, poi si trasforma.
+
+34
+00:01:39,700 --> 00:01:42,210
+Quindi l'ETL è finito?
+
+35
+00:01:42,250 --> 00:01:43,570
+Non proprio.
+
+36
+00:01:43,790 --> 00:01:48,490
+Caricare prima è ELT, e in
+Databricks è la forma abituale.
+
+37
+00:01:48,770 --> 00:01:51,470
+Ma un caso parla ancora a favore di ETL:
+
+38
+00:01:51,510 --> 00:01:56,030
+i dati che non devono arrivare
+affatto, come nomi o note mediche.
+
+39
+00:01:56,570 --> 00:01:59,670
+Eliminateli o mascherateli
+prima del caricamento.
+
+40
+00:02:00,480 --> 00:02:03,100
+Ogni caricamento ha
+bisogno dell'ordine giusto,
+
+41
+00:02:03,140 --> 00:02:08,300
+di una memoria di ciò che è già stato
+letto, e di una ripartenza dopo un errore.
+
+42
+00:02:08,400 --> 00:02:12,760
+Potete scrivere tutto voi,
+oppure affidarlo a uno strumento.
+
+43
+00:02:12,850 --> 00:02:16,640
+Databricks consiglia le pipeline
+Lakeflow per la maggior parte dei nuovi
+
+44
+00:02:16,680 --> 00:02:17,780
+caricamenti.
+
+45
+00:02:18,480 --> 00:02:23,060
+Descrivete ogni tabella con una
+query, e il motore ricava l'ordine.
+
+46
+00:02:23,100 --> 00:02:27,480
+Nei testi meno recenti il prodotto
+si chiama Delta Live Tables.
+
+47
+00:02:27,530 --> 00:02:30,590
+DBT è adatto a un team che
+ha già un progetto DBT.
+
+48
+00:02:30,630 --> 00:02:34,410
+I notebook servono per la
+logica fuori dal comune.
+
+49
+00:02:34,450 --> 00:02:39,870
+Le stored procedure sono per il
+codice SQL che portate da un database.
+
+50
+00:02:39,910 --> 00:02:43,150
+Tutti e quattro possono
+convivere in un workspace.
+
+51
+00:02:43,370 --> 00:02:47,860
+Ma scegliete un solo approccio
+predefinito, e scrivete quando è ammessa
+
+52
+00:02:47,900 --> 00:02:48,000
+un'eccezione.
+
+53
+00:02:49,110 --> 00:02:53,450
+Con quattro stili in un team,
+nessuno può sostituire nessuno.
+
+54
+00:02:53,980 --> 00:02:56,800
+Ora date a ogni strato un solo compito.
+
+55
+00:02:56,960 --> 00:02:59,840
+Bronze conserva i valori grezzi.
+
+56
+00:03:00,160 --> 00:03:05,640
+Silver li pulisce, con i tipi, le regole
+di qualità e una riga per ogni chiave.
+
+57
+00:03:05,820 --> 00:03:08,890
+Gold serve i report, con totali e join.
+
+58
+00:03:08,930 --> 00:03:11,630
+Qui incontrate due tipi di tabella.
+
+59
+00:03:11,670 --> 00:03:16,270
+Una streaming table legge ogni
+riga in ingresso una volta sola.
+
+60
+00:03:16,310 --> 00:03:21,950
+Il nome fa pensare al tempo reale, ma
+funziona anche per un'esecuzione notturna.
+
+61
+00:03:22,370 --> 00:03:25,250
+Una materialized view salva
+il risultato di una query,
+
+62
+00:03:25,290 --> 00:03:28,650
+e lo porta al passo con i
+dati a ogni aggiornamento.
+
+63
+00:03:28,890 --> 00:03:32,670
+La differenza conta quando una
+riga della sorgente cambia.
+
+64
+00:03:32,710 --> 00:03:36,850
+Una streaming table non torna
+sulle righe che ha già scritto.
+
+65
+00:03:36,890 --> 00:03:41,790
+Una materialized view mostra ogni
+modifica dopo l'aggiornamento successivo.
+
+66
+00:03:41,920 --> 00:03:44,920
+Quindi usate la prima per i
+dati che crescono soltanto,
+
+67
+00:03:44,960 --> 00:03:47,350
+e la seconda per totali e join.
+
+68
+00:03:47,390 --> 00:03:51,170
+E mettete il caricamento
+grezzo in una pipeline a sé.
+
+69
+00:03:51,210 --> 00:03:54,590
+Così un errore da un
+lato non blocca l'altro.
+
+70
+00:03:55,010 --> 00:03:59,000
+La maggior parte dei problemi nasce quando
+un caricamento dà per scontato che la
+
+71
+00:03:59,040 --> 00:04:00,000
+sorgente cresca soltanto.
+
+72
+00:04:01,140 --> 00:04:05,040
+Quindi fate una domanda al
+responsabile della sorgente.
+
+73
+00:04:05,140 --> 00:04:08,110
+Una vecchia riga può cambiare o sparire?
+
+74
+00:04:08,150 --> 00:04:11,080
+Se ci sono solo righe nuove, aggiungetele.
+
+75
+00:04:11,800 --> 00:04:15,010
+Attenzione alla stessa
+riga inviata due volte.
+
+76
+00:04:15,050 --> 00:04:19,940
+Se le modifiche arrivano con una chiave,
+usate la funzione che si chiama AUTO
+
+77
+00:04:19,980 --> 00:04:20,490
+CDC.
+
+78
+00:04:20,530 --> 00:04:25,430
+Applica inserimenti, aggiornamenti
+e cancellazioni in base alla chiave.
+
+79
+00:04:25,470 --> 00:04:28,930
+Voi indicate anche una
+colonna che dà l'ordine.
+
+80
+00:04:28,970 --> 00:04:33,820
+Così le modifiche in ritardo o ripetute
+portano alla stessa riga finale.
+
+81
+00:04:33,860 --> 00:04:38,550
+Se ricevete una copia completa ogni notte,
+c'è una versione di AUTO CDC per gli
+
+82
+00:04:38,590 --> 00:04:39,650
+snapshot.
+
+83
+00:04:39,690 --> 00:04:42,140
+Ma prima, un'avvertenza.
+
+84
+00:04:42,570 --> 00:04:45,610
+Mezza copia sembra una
+serie di cancellazioni.
+
+85
+00:04:45,950 --> 00:04:51,130
+Un file interrotto a metà vi dice che
+migliaia di record sono stati cancellati.
+
+86
+00:04:51,550 --> 00:04:54,870
+Quindi confrontate il numero
+di righe con quello di ieri,
+
+87
+00:04:54,910 --> 00:04:56,770
+prima di applicare la copia.
+
+88
+00:04:56,810 --> 00:05:01,600
+Se vengono corretti solo gli ultimi
+giorni, potete sostituire quel periodo.
+
+89
+00:05:01,640 --> 00:05:04,800
+Ma prima bloccate il full
+refresh di quella tabella,
+
+90
+00:05:04,840 --> 00:05:08,460
+perché conserva solo il
+periodo indicato nella regola.
+
+91
+00:05:08,500 --> 00:05:13,340
+Con una regola di sette giorni, tutto
+ciò che è più vecchio viene cancellato.
+
+92
+00:05:13,570 --> 00:05:17,740
+E se qualsiasi riga può cambiare,
+usate una materialized view.
+
+93
+00:05:17,780 --> 00:05:21,660
+Il rischio è il costo di
+una ricostruzione completa.
+
+94
+00:05:21,710 --> 00:05:25,590
+Nell'articolo li trovate tutti
+e cinque in una sola immagine.
+
+95
+00:05:26,190 --> 00:05:30,140
+In una pipeline, una regola di
+qualità si chiama expectation.
+
+96
+00:05:30,440 --> 00:05:35,930
+Ha un nome, una condizione, e una di
+tre reazioni a una riga sbagliata.
+
+97
+00:05:35,970 --> 00:05:38,550
+"Avvisa" è la reazione predefinita.
+
+98
+00:05:39,070 --> 00:05:43,490
+La riga viene contata, ma viene
+comunque scritta nella tabella.
+
+99
+00:05:43,810 --> 00:05:46,790
+"Scarta" esclude la riga e la conta.
+
+100
+00:05:47,090 --> 00:05:49,490
+"Blocca" ferma l'aggiornamento
+di quella tabella,
+
+101
+00:05:49,530 --> 00:05:51,730
+e qualcuno deve intervenire.
+
+102
+00:05:51,870 --> 00:05:55,970
+Quindi se una regola fallisce,
+si ferma tutta la pipeline?
+
+103
+00:05:56,090 --> 00:05:58,680
+No, e questo sorprende molti.
+
+104
+00:05:58,720 --> 00:06:02,820
+In un'esecuzione triggered,
+gli altri flussi continuano.
+
+105
+00:06:02,980 --> 00:06:08,160
+In modalità continua, si fermano anche
+le tabelle che dipendono da quella.
+
+106
+00:06:08,200 --> 00:06:11,520
+Se un controllo deve
+fermare tutto ciò che segue,
+
+107
+00:06:11,560 --> 00:06:16,320
+mettetelo in una pipeline a sé, e fate
+in modo che un job ne aspetti l'esito.
+
+108
+00:06:16,360 --> 00:06:20,900
+Le righe scartate spariscono, a
+meno che non ne teniate una copia.
+
+109
+00:06:20,940 --> 00:06:23,700
+Quindi mandatele in una
+tabella di quarantena,
+
+110
+00:06:23,740 --> 00:06:25,980
+con un motivo e un responsabile.
+
+111
+00:06:26,200 --> 00:06:29,410
+E alcune tabelle non
+possono avere queste regole.
+
+112
+00:06:29,450 --> 00:06:35,370
+Vale per AUTO CDC da snapshot, e per le
+tabelle che sostituiscono un periodo.
+
+113
+00:06:35,770 --> 00:06:38,330
+Controllatele con una query separata.
+
+114
+00:06:38,950 --> 00:06:43,110
+Nell'articolo c'è un esempio inventato
+con le letture dei contatori.
+
+115
+00:06:43,510 --> 00:06:45,470
+Non l'abbiamo eseguito.
+
+116
+00:06:46,010 --> 00:06:49,810
+Crea tre tabelle, quindi
+usate uno schema di sviluppo.
+
+117
+00:06:49,850 --> 00:06:53,730
+La prima tabella legge i file,
+conserva ogni valore come testo,
+
+118
+00:06:53,770 --> 00:06:56,070
+e aggiunge il nome del file.
+
+119
+00:06:56,110 --> 00:06:59,230
+La seconda scarta le righe
+senza numero di contatore,
+
+120
+00:06:59,270 --> 00:07:02,990
+e avvisa quando una lettura
+è negativa o illeggibile.
+
+121
+00:07:03,050 --> 00:07:06,830
+La terza prende l'ultima
+lettura di ogni giorno.
+
+122
+00:07:07,090 --> 00:07:10,930
+Presuppone che il valore di un
+contatore possa solo aumentare.
+
+123
+00:07:11,020 --> 00:07:15,740
+Dato che i valori grezzi restano testo,
+una data sbagliata o una riga scartata è
+
+124
+00:07:15,780 --> 00:07:17,760
+ancora nella prima tabella.
+
+125
+00:07:18,290 --> 00:07:20,710
+E ora torniamo a quel pulsante.
+
+126
+00:07:20,810 --> 00:07:24,330
+Un aggiornamento normale
+legge ciò che è nuovo.
+
+127
+00:07:24,370 --> 00:07:29,090
+Un full refresh svuota la tabella,
+e la ricarica dalla sorgente.
+
+128
+00:07:29,210 --> 00:07:32,880
+È sicuro solo finché la
+sorgente ha ancora tutto.
+
+129
+00:07:32,920 --> 00:07:37,300
+Nella nostra storia inventata, la cartella
+di arrivo dei file veniva svuotata
+
+130
+00:07:37,340 --> 00:07:39,040
+dopo trenta giorni.
+
+131
+00:07:39,080 --> 00:07:42,140
+Quindi il full refresh ha
+svuotato la tabella grezza,
+
+132
+00:07:42,180 --> 00:07:45,820
+e ha potuto ricaricare solo
+gli ultimi trenta giorni.
+
+133
+00:07:45,860 --> 00:07:48,680
+Le letture perse devono
+arrivare da un backup,
+
+134
+00:07:48,720 --> 00:07:50,520
+o dalla sorgente.
+
+135
+00:07:50,630 --> 00:07:53,950
+Allora perché non vietare
+il full refresh dappertutto?
+
+136
+00:07:54,200 --> 00:07:56,110
+Perché a volte serve.
+
+137
+00:07:56,150 --> 00:07:59,490
+Quando correggete una formula
+in una streaming table,
+
+138
+00:07:59,530 --> 00:08:03,330
+un aggiornamento normale la
+applica solo alle righe nuove.
+
+139
+00:08:03,430 --> 00:08:06,010
+Le vecchie righe tengono
+il vecchio risultato,
+
+140
+00:08:06,050 --> 00:08:08,680
+fino a un full refresh di quella tabella.
+
+141
+00:08:08,720 --> 00:08:11,670
+Quindi, prima che qualcuno
+prema il pulsante,
+
+142
+00:08:11,710 --> 00:08:13,790
+proteggete le tabelle grezze.
+
+143
+00:08:13,830 --> 00:08:18,470
+C'è una proprietà della tabella
+apposta, e l'articolo la mostra.
+
+144
+00:08:18,850 --> 00:08:23,190
+Impostatela voi, mi raccomando, perché
+il valore predefinito permette lo
+
+145
+00:08:23,230 --> 00:08:24,330
+svuotamento.
+
+146
+00:08:24,480 --> 00:08:29,370
+Poi selezionate per il full refresh solo
+le tabelle pulite e quelle dei report.
+
+147
+00:08:29,490 --> 00:08:32,230
+Si ricostruiscono da quella grezza.
+
+148
+00:08:32,730 --> 00:08:35,200
+Anche le sorgenti cambiano forma.
+
+149
+00:08:35,240 --> 00:08:39,200
+Il lettore di file di Databricks
+si chiama Auto Loader.
+
+150
+00:08:39,240 --> 00:08:43,760
+Per impostazione predefinita, se
+non gli avete dato uno schema fisso,
+
+151
+00:08:43,800 --> 00:08:47,040
+lo stream si ferma quando
+trova una nuova colonna.
+
+152
+00:08:47,400 --> 00:08:51,020
+Registra la colonna, e
+continua dopo un riavvio.
+
+153
+00:08:51,060 --> 00:08:56,100
+Se la pipeline la avvia un job, il
+nuovo tentativo parte in automatico.
+
+154
+00:08:56,240 --> 00:08:59,960
+Quindi una nuova colonna può entrare
+nella vostra tabella grezza senza che
+
+155
+00:09:00,000 --> 00:09:01,440
+nessuno lo sappia.
+
+156
+00:09:01,480 --> 00:09:05,740
+I valori che non rientrano nello schema
+finiscono in una colonna a parte,
+
+157
+00:09:05,780 --> 00:09:07,540
+per i dati recuperati.
+
+158
+00:09:08,140 --> 00:09:10,900
+Aggiungete una regola che
+avvisa quando non è vuota,
+
+159
+00:09:10,940 --> 00:09:13,520
+e leggete quel numero ogni settimana.
+
+160
+00:09:14,210 --> 00:09:16,870
+Come arriva una modifica in produzione?
+
+161
+00:09:17,270 --> 00:09:18,930
+In sei passi.
+
+162
+00:09:18,970 --> 00:09:21,990
+Modificate il codice su un branch in Git.
+
+163
+00:09:22,030 --> 00:09:25,290
+Provate la logica con
+pochi dati inventati.
+
+164
+00:09:25,770 --> 00:09:30,290
+Fate un dry run, che controlla la
+pipeline senza pubblicare dati.
+
+165
+00:09:30,330 --> 00:09:34,600
+Al ventisei dicembre 2026
+era in public preview.
+
+166
+00:09:34,640 --> 00:09:37,040
+Poi arriva il passo critico.
+
+167
+00:09:37,410 --> 00:09:42,320
+Fate il deployment in un ambiente di
+test, e confrontate righe e somme.
+
+168
+00:09:42,360 --> 00:09:44,780
+Una luce verde non basta.
+
+169
+00:09:44,820 --> 00:09:50,260
+Dopo, una seconda persona approva,
+e lo stesso codice va in produzione.
+
+170
+00:09:50,360 --> 00:09:52,410
+Un'avvertenza sui test.
+
+171
+00:09:52,450 --> 00:09:57,610
+Alla stessa data, il framework di
+test per le pipeline era in beta.
+
+172
+00:09:57,710 --> 00:10:00,570
+Isola solo le tabelle richiamate per nome.
+
+173
+00:10:00,610 --> 00:10:05,270
+Il codice che legge o scrive tramite un
+percorso può toccare dati reali durante
+
+174
+00:10:05,310 --> 00:10:06,520
+un test.
+
+175
+00:10:06,560 --> 00:10:11,270
+Potete fare il deployment con un bundle,
+che descrive job e pipeline sotto forma
+
+176
+00:10:11,310 --> 00:10:12,310
+di file.
+
+177
+00:10:12,350 --> 00:10:17,310
+In modalità di sviluppo, un bundle
+mette in pausa tutte le pianificazioni.
+
+178
+00:10:17,810 --> 00:10:22,170
+Quindi una pipeline di test che
+non parte mai può essere corretta.
+
+179
+00:10:22,750 --> 00:10:26,040
+Alcune funzioni dipendono
+da quello che pagate.
+
+180
+00:10:26,140 --> 00:10:30,620
+Su una pipeline classica, le expectation
+richiedono l'edizione Advanced,
+
+181
+00:10:30,660 --> 00:10:33,240
+e AUTO CDC almeno la Pro.
+
+182
+00:10:33,280 --> 00:10:37,600
+Una materialized view può aggiornarsi
+in parte solo su serverless.
+
+183
+00:10:37,740 --> 00:10:40,630
+La modalità continua tiene
+il calcolo sempre acceso,
+
+184
+00:10:40,670 --> 00:10:42,750
+e serve di rado.
+
+185
+00:10:42,790 --> 00:10:45,950
+Chiedete chi legge i
+dati alle tre di notte.
+
+186
+00:10:45,990 --> 00:10:48,630
+Potrete andarvene, un giorno?
+
+187
+00:10:48,670 --> 00:10:50,150
+In parte.
+
+188
+00:10:50,190 --> 00:10:54,490
+Le streaming table e le materialized
+view di base possono passare ad altri
+
+189
+00:10:54,530 --> 00:10:58,070
+sistemi che eseguono Apache
+Spark Declarative Pipelines.
+
+190
+00:10:58,240 --> 00:11:02,490
+AUTO CDC ed expectation
+appartengono a Databricks.
+
+191
+00:11:02,650 --> 00:11:06,590
+Quindi tenete fuori dal codice
+un semplice elenco di chiavi,
+
+192
+00:11:06,630 --> 00:11:08,470
+colonne d'ordine e regole.
+
+193
+00:11:08,510 --> 00:11:12,030
+L'IA può aiutare con le
+prime bozze e i dati di test.
+
+194
+00:11:12,070 --> 00:11:15,490
+Ma non può sapere se una
+lettura negativa è un errore,
+
+195
+00:11:15,530 --> 00:11:17,530
+o un contatore sostituito.
+
+196
+00:11:17,870 --> 00:11:21,860
+Ogni regola la approva una
+persona che conosce i dati.
+
+197
+00:11:21,900 --> 00:11:26,170
+E nessuno esegue il codice generato
+direttamente in produzione.
+
+198
+00:11:26,860 --> 00:11:29,020
+Che cosa potete fare domani?
+
+199
+00:11:29,180 --> 00:11:32,120
+Elencate le vostre tabelle grezze.
+
+200
+00:11:32,260 --> 00:11:35,120
+Per ognuna, fatevi due domande.
+
+201
+00:11:35,320 --> 00:11:37,880
+La sorgente ha ancora tutto?
+
+202
+00:11:37,980 --> 00:11:40,870
+E la tabella permette un full refresh?
+
+203
+00:11:40,910 --> 00:11:44,260
+Poi prendete una sorgente,
+trovate il suo responsabile,
+
+204
+00:11:44,300 --> 00:11:47,880
+e chiedete se una vecchia
+riga può cambiare o sparire.
+
+205
+00:11:48,080 --> 00:11:51,760
+Scrivete la risposta, con
+la chiave e il pattern.
+
+206
+00:11:52,240 --> 00:11:56,770
+Quindi, prima di premere "full refresh",
+chiedetevi che cosa ricorda ancora la
+
+207
+00:11:56,810 --> 00:11:57,910
+sorgente.
+
+208
+00:11:57,990 --> 00:12:02,330
+Nell'articolo sul sito SCAITECHS trovate
+il pattern per ogni tipo di sorgente,
+
+209
+00:12:02,370 --> 00:12:05,630
+il codice di esempio, la
+tabella di limiti e costi,
+
+210
+00:12:05,670 --> 00:12:09,650
+e una checklist che chiede se un
+nuovo collega potrebbe subentrare.
+
+211
+00:12:09,750 --> 00:12:11,970
+Grazie per averci seguito.
+
+212
+00:12:12,030 --> 00:12:16,450
+I team, le tabelle e i numeri
+degli esempi erano inventati.
+
+213
+00:12:16,710 --> 00:12:19,610
+Queste sono informazioni generali.
+
+214
+00:12:19,770 --> 00:12:23,550
+Provate ogni passo prima
+fuori dalla produzione.
