@@ -8,6 +8,7 @@ L=[m['name'].split('/')[1] for m in requests.get(API+'/v1beta/models?pageSize=20
 print('models on this key:',' '.join(L))
 bad=('tts','image','live','audio','embed','robotics','computer','gemma','learn','research','aqa','nano','omni','lyria','veo'); L=[m for m in L if m.startswith('gemini') and 'flash' in m and not any(b in m for b in bad)]
 MODELS=['gemini-flash-latest']+sorted([m for m in L if 'lite' not in m and m!='gemini-flash-latest'],reverse=True)+['gemini-flash-lite-latest']+sorted([m for m in L if 'lite' in m and m!='gemini-flash-lite-latest'],reverse=True)
+if k in json.load(open(H+'/gemini_queue.json')).get('full',[]): MODELS=[m for m in MODELS if 'lite' not in m]   # only the full models, no small one
 CP=[dur*q_ for q_ in (.06,.17,.29,.41,.53,.66,.78,.9)]
 P1='''You are an independent reviewer of explainer videos by SCAITECHS LTD about IBM Maximo, MRI Evolution, data migration and integration. Watch and LISTEN to the whole film (review copy: small, 4 pictures a second, 4 pictures a second). Judge:
 1 Picture against words: does each scene explain what is being said at that moment? Report scenes where the picture is wrong, contradicts the words, shows a wrong or misleading technical relation, or appears clearly at the wrong time (over 2 seconds).
