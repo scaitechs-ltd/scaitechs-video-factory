@@ -4,6 +4,7 @@ Only the small files are read from the job results (partial download). Nothing i
 import json,os,re,sys,io,glob,subprocess,urllib.request,zipfile
 from concurrent.futures import ThreadPoolExecutor as TP
 R=os.environ['GITHUB_REPOSITORY']; TK=os.environ['GH_TOKEN']; L=json.load(open('itc/live.json'))
+L={n:v for n,v in L.items() if not os.path.exists(f'en/{n}.json')}   # only clips not collected yet
 api=lambda u:json.loads(subprocess.run(['gh','api',u],capture_output=True,text=True,check=True).stdout)
 nz=lambda s:re.sub(r'[^a-z0-9]','',s.lower())
 class NR(urllib.request.HTTPRedirectHandler):
