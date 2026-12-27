@@ -12,7 +12,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: kit/patch, ref: shorts-render }
+        with: { sparse-checkout: "kit/patch\nkit/spent_27dec.json", sparse-checkout-cone-mode: false, ref: shorts-render }
       - env: { K: "${{ secrets.AZURE_SPEECH_KEY }}", G: "${{ secrets.AZURE_SPEECH_REGION }}" }
         run: |
           git show HEAD:kit/say.json > /tmp/say.json; pip install -q requests
@@ -20,6 +20,9 @@ jobs:
           import json,os,re,requests,time,sys
           L=json.load(open('/tmp/say.json')); n=sum(len(x['ssml']) for x in L)
           if n>30000: sys.exit(f'{n} characters: more than expected, nothing sent')
+          B='kit/spent_27dec.json'; old=json.load(open(B))['characters'] if os.path.exists(B) else 0   # Flavio's limit, 27 Dec 2026: 60,000 characters in all
+          if old+n>60000: sys.exit(f'LIMIT: {old} characters used, {n} asked, 60000 allowed. Nothing sent to Azure.')
+          json.dump({'characters':old+n},open(B,'w'))
           for x in L:
               assert re.fullmatch(r'[a-z0-9_]+_part\d+\.mp3',x['file'])
               for a in range(5):
@@ -30,5 +33,5 @@ jobs:
           print(len(L),'sentences,',n,'characters')
           P
           git config user.name 'Flavio Negri'; git config user.email info@scaitechs.com
-          git add kit/patch; git commit -qm 'Corrected sentences for the clips, recorded'; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done
+          git add kit/patch kit/spent_27dec.json; git commit -qm 'Corrected sentences for the clips, recorded'; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done
           git log -1 --stat --oneline | tail -30
