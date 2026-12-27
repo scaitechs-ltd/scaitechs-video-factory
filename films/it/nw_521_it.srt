@@ -128,731 +128,740 @@ Quindi dedicate la riunione più lunga
 alla scelta da cui non si torna indietro.
 
 29
-00:01:31,110 --> 00:01:33,610
-Un cluster usa tre
-intervalli di indirizzi:
+00:01:31,110 --> 00:01:33,490
+Scegliete voi tre intervalli di indirizzi:
 
 30
-00:01:33,650 --> 00:01:37,510
+00:01:33,530 --> 00:01:37,430
 uno per le macchine, uno per
 i pod e uno per i service.
 
 31
-00:01:37,550 --> 00:01:42,640
+00:01:37,490 --> 00:01:42,550
 Gli ultimi due sono interni, quindi
 spesso si accettano senza un controllo.
 
 32
-00:01:42,680 --> 00:01:45,000
+00:01:42,590 --> 00:01:44,910
 Il primo errore è una sovrapposizione.
 
 33
-00:01:45,760 --> 00:01:49,840
+00:01:45,690 --> 00:01:49,750
 Mettiamo che l'intervallo dei pod contenga
 anche l'indirizzo del vostro server
 
 34
-00:01:49,880 --> 00:01:51,180
+00:01:49,790 --> 00:01:51,110
 del database.
 
 35
-00:01:51,220 --> 00:01:56,280
+00:01:51,150 --> 00:01:56,190
 Un pod chiama il database, cerca
 dentro il cluster e non trova nulla.
 
 36
-00:01:56,320 --> 00:02:00,440
+00:01:56,270 --> 00:02:00,350
 Quindi confrontate tutti e tre gli
 intervalli con ogni rete che Maximo deve
 
 37
-00:02:00,480 --> 00:02:01,580
+00:02:00,390 --> 00:02:01,490
 raggiungere.
 
 38
-00:02:01,680 --> 00:02:05,070
+00:02:01,650 --> 00:02:05,750
+E includete gli intervalli
+interni della rete OVN-Kubernetes.
+
+39
+00:02:06,410 --> 00:02:10,040
+Cercateli nella pagina di Red
+Hat per la vostra versione.
+
+40
+00:02:10,080 --> 00:02:13,470
 Il secondo errore è un
 intervallo troppo piccolo.
 
-39
-00:02:05,550 --> 00:02:08,630
+41
+00:02:13,950 --> 00:02:17,030
 OpenShift taglia l'intervallo
 dei pod in fette uguali,
 
-40
-00:02:08,670 --> 00:02:10,810
+42
+00:02:17,070 --> 00:02:19,210
 e ogni nodo ne prende una.
 
-41
-00:02:10,850 --> 00:02:13,850
+43
+00:02:19,250 --> 00:02:22,250
 Un nodo è una macchina del cluster.
 
-42
-00:02:13,890 --> 00:02:18,040
+44
+00:02:22,290 --> 00:02:26,440
 Quando le fette sono finite,
 il cluster non può crescere.
 
-43
-00:02:18,080 --> 00:02:21,090
+45
+00:02:26,480 --> 00:02:29,490
 È quello che è successo
 al nostro team inventato.
 
-44
-00:02:21,370 --> 00:02:25,010
+46
+00:02:29,770 --> 00:02:33,410
 Aveva tre macchine di
 controllo e cinque worker.
 
-45
-00:02:25,390 --> 00:02:28,430
+47
+00:02:33,790 --> 00:02:36,830
 Sei mesi dopo ha aggiunto
 altri quattro worker.
 
-46
-00:02:28,470 --> 00:02:31,990
+48
+00:02:36,870 --> 00:02:40,390
 Ma qualcuno aveva scelto un
 intervallo dei pod piccolo,
 
-47
-00:02:32,030 --> 00:02:33,950
+49
+00:02:40,430 --> 00:02:42,350
 per risparmiare indirizzi.
 
-48
-00:02:34,370 --> 00:02:38,390
+50
+00:02:42,770 --> 00:02:46,790
 Conteneva otto nodi, e tutti
 e otto erano già in uso.
 
-49
-00:02:38,430 --> 00:02:41,790
+51
+00:02:46,830 --> 00:02:50,190
 Non possono semplicemente
 allargare l'intervallo?
 
-50
-00:02:42,010 --> 00:02:43,040
+52
+00:02:50,410 --> 00:02:51,440
 A volte.
 
-51
-00:02:43,080 --> 00:02:47,440
+53
+00:02:51,480 --> 00:02:55,840
 Su un cluster che gestite voi,
 con la rete OVN-Kubernetes,
 
-52
-00:02:47,540 --> 00:02:49,800
+54
+00:02:55,940 --> 00:02:58,200
 Red Hat documenta come farlo.
 
-53
-00:02:49,880 --> 00:02:54,060
+55
+00:02:58,280 --> 00:03:02,460
 Ma gli indirizzi accanto al vecchio
 intervallo devono essere liberi.
 
-54
-00:02:54,100 --> 00:02:56,900
+56
+00:03:02,500 --> 00:03:05,300
 Nel nostro esempio non lo erano.
 
-55
-00:02:56,940 --> 00:03:01,260
+57
+00:03:05,340 --> 00:03:09,660
 Il team ha costruito un secondo
 cluster e ha spostato i dati.
 
-56
-00:03:01,300 --> 00:03:04,410
+58
+00:03:09,700 --> 00:03:12,810
 E fate attenzione su un
 sistema in produzione.
 
-57
-00:03:04,730 --> 00:03:09,450
+59
+00:03:13,130 --> 00:03:17,850
 Se il cluster usa un proxy globale,
 durante questa modifica tutti i nodi si
 
-58
-00:03:09,490 --> 00:03:10,550
+60
+00:03:17,890 --> 00:03:18,950
 riavviano.
 
-59
-00:03:10,590 --> 00:03:14,010
+61
+00:03:18,990 --> 00:03:22,410
 Quindi pianificate una
 finestra di manutenzione.
 
-60
-00:03:14,550 --> 00:03:18,460
+62
+00:03:22,950 --> 00:03:26,860
 La dimensione delle fette è
 ancora più difficile da cambiare.
 
-61
-00:03:18,500 --> 00:03:22,050
+63
+00:03:26,900 --> 00:03:30,450
 Red Hat avverte che durante
 l'operazione la rete è instabile,
 
-62
-00:03:22,090 --> 00:03:25,750
+64
+00:03:30,490 --> 00:03:34,150
 e chiede prima un test completo
 fuori dalla produzione.
 
-63
-00:03:26,150 --> 00:03:30,610
+65
+00:03:34,550 --> 00:03:39,010
 Su un servizio gestito, chiedete
 al fornitore che cosa permette.
 
-64
-00:03:31,180 --> 00:03:33,920
+66
+00:03:39,580 --> 00:03:42,320
 Molti dischi vivono in una sola zona.
 
-65
-00:03:33,960 --> 00:03:38,700
+67
+00:03:42,360 --> 00:03:47,100
 Un pod con un disco così può
 partire solo dove si trova il disco.
 
-66
-00:03:38,740 --> 00:03:42,550
+68
+00:03:47,140 --> 00:03:50,950
 Quindi scegliete zone e
 storage nella stessa riunione.
 
-67
-00:03:42,590 --> 00:03:44,680
+69
+00:03:50,990 --> 00:03:53,080
 Alla suite servono due tipi di storage.
 
-68
-00:03:44,720 --> 00:03:49,240
+70
+00:03:53,120 --> 00:03:57,640
 Un database vuole un disco
 su cui scrive uno solo.
 
-69
-00:03:49,280 --> 00:03:54,160
+71
+00:03:57,680 --> 00:04:02,560
 Gli allegati vogliono uno spazio
 condiviso, dove molti pod possono leggere e
 
-70
-00:03:54,200 --> 00:03:55,110
+72
+00:04:02,600 --> 00:04:03,510
 scrivere.
 
-71
-00:03:55,150 --> 00:04:00,900
+73
+00:04:03,550 --> 00:04:09,300
 L'installer di IBM non può verificare che
 lo storage scelto lo supporti davvero.
 
-72
-00:04:00,940 --> 00:04:03,850
+74
+00:04:09,340 --> 00:04:12,250
 Quindi provatelo con file reali.
 
-73
-00:04:03,890 --> 00:04:08,200
+75
+00:04:12,290 --> 00:04:16,600
 Per i dati di produzione, scegliete
 l'impostazione che conserva il disco quando
 
-74
-00:04:08,240 --> 00:04:10,220
+76
+00:04:16,640 --> 00:04:18,620
 qualcuno elimina il claim.
 
-75
-00:04:10,260 --> 00:04:14,360
+77
+00:04:18,660 --> 00:04:22,760
 Un claim è la richiesta con cui
 un pod ottiene il suo disco.
 
-76
-00:04:14,400 --> 00:04:18,160
+78
+00:04:22,800 --> 00:04:26,560
 Ma quell'impostazione vale
 solo per i dischi nuovi.
 
-77
-00:04:18,200 --> 00:04:22,060
+79
+00:04:26,600 --> 00:04:30,460
 Un disco che esiste già
 mantiene la propria regola.
 
-78
-00:04:22,200 --> 00:04:26,840
+80
+00:04:30,600 --> 00:04:35,240
 Quindi, su un sistema in produzione,
 controllate il disco stesso prima che
 
-79
-00:04:26,880 --> 00:04:28,790
+81
+00:04:35,280 --> 00:04:37,190
 qualcuno elimini un claim.
 
-80
-00:04:28,830 --> 00:04:31,640
+82
+00:04:37,230 --> 00:04:40,040
 E conservare un disco non è un backup.
 
-81
-00:04:31,680 --> 00:04:35,540
+83
+00:04:40,080 --> 00:04:43,940
 Non vi protegge da un disco
 guasto o da dati sbagliati.
 
-82
-00:04:36,160 --> 00:04:39,180
+84
+00:04:44,560 --> 00:04:47,580
 C'è un'altra cosa che
 ha bisogno di una casa.
 
-83
-00:04:39,480 --> 00:04:42,280
+85
+00:04:47,880 --> 00:04:50,680
 Manage costruisce la propria
 immagine nel cluster,
 
-84
-00:04:42,320 --> 00:04:44,500
+86
+00:04:50,720 --> 00:04:52,900
 con dentro le vostre personalizzazioni.
 
-85
-00:04:44,970 --> 00:04:48,660
+87
+00:04:53,370 --> 00:04:57,060
 Quell'immagine finisce
 nel registry interno.
 
-86
-00:04:48,700 --> 00:04:53,980
+88
+00:04:57,100 --> 00:05:02,380
 Su alcune piattaforme, OpenShift
 si installa con il registry spento.
 
-87
-00:04:54,340 --> 00:04:59,180
+89
+00:05:02,740 --> 00:05:07,580
 Controllatelo prima di attivare Manage,
 e assegnategli uno storage permanente.
 
-88
-00:04:59,420 --> 00:05:02,420
+90
+00:05:07,820 --> 00:05:10,820
 Anche le macchine worker
 hanno bisogno di spazio.
 
-89
-00:05:02,460 --> 00:05:08,040
+91
+00:05:10,860 --> 00:05:16,440
 IBM raccomanda vivamente almeno
 trecento gigabyte per ognuna.
 
-90
-00:05:08,450 --> 00:05:10,490
+92
+00:05:16,850 --> 00:05:18,890
 Due cluster costano di più.
 
-91
-00:05:10,530 --> 00:05:14,460
+93
+00:05:18,930 --> 00:05:22,860
 Perché test e produzione
 non possono vivere insieme?
 
-92
-00:05:14,500 --> 00:05:15,360
+94
+00:05:22,900 --> 00:05:23,760
 Possono.
 
-93
-00:05:15,400 --> 00:05:20,810
+95
+00:05:23,800 --> 00:05:29,210
 Ma condividete un cluster solo dove
 potete condividere una brutta giornata.
 
-94
-00:05:20,850 --> 00:05:24,090
+96
+00:05:29,250 --> 00:05:32,490
 Il motivo più forte è il
 catalogo degli operator.
 
-95
-00:05:24,130 --> 00:05:28,050
+97
+00:05:32,530 --> 00:05:36,450
 È l'elenco datato delle
 versioni testate da IBM.
 
-96
-00:05:28,230 --> 00:05:32,890
+98
+00:05:36,630 --> 00:05:41,290
 La guida di IBM agli aggiornamenti dice
 che un aggiornamento raggiunge tutte le
 
-97
-00:05:32,930 --> 00:05:35,230
+99
+00:05:41,330 --> 00:05:43,630
 istanze della suite nel cluster.
 
-98
-00:05:35,270 --> 00:05:39,770
+100
+00:05:43,670 --> 00:05:48,170
 Quindi non potete provare il catalogo
 del mese prossimo solo in test.
 
-99
-00:05:39,810 --> 00:05:42,600
+101
+00:05:48,210 --> 00:05:50,000
 Il nostro punto di
 partenza sono due cluster:
 
-100
-00:05:42,640 --> 00:05:45,740
+102
+00:05:51,040 --> 00:05:54,140
 uno per la produzione e
 uno per tutto il resto.
 
-101
-00:05:45,780 --> 00:05:49,540
+103
+00:05:54,180 --> 00:05:57,940
 Un sito molto piccolo
 può accettarne uno solo.
 
-102
-00:05:49,580 --> 00:05:53,640
+104
+00:05:57,980 --> 00:06:02,040
 Così però perde il posto sicuro
 dove provare un aggiornamento.
 
-103
-00:05:54,180 --> 00:05:56,880
+105
+00:06:02,580 --> 00:06:05,280
 Mettete per iscritto il motivo.
 
-104
-00:05:57,340 --> 00:06:01,120
+106
+00:06:05,740 --> 00:06:09,440
 Scegliete un catalogo
 datato, e annotatene il nome.
 
-105
-00:06:01,160 --> 00:06:06,960
+107
+00:06:09,480 --> 00:06:15,010
 Potete passare a uno più recente, ma
 IBM non supporta il ritorno indietro.
 
-106
-00:06:07,000 --> 00:06:11,120
+108
+00:06:15,050 --> 00:06:19,170
 Lasciate in automatico l'approvazione
 degli aggiornamenti degli operator.
 
-107
-00:06:11,160 --> 00:06:16,460
+109
+00:06:19,210 --> 00:06:24,510
 Un operator è un programma che installa
 un prodotto e lo mantiene in ordine.
 
-108
-00:06:16,720 --> 00:06:20,240
+110
+00:06:24,770 --> 00:06:28,290
 IBM sconsiglia vivamente
 l'approvazione manuale.
 
-109
-00:06:20,280 --> 00:06:24,440
+111
+00:06:28,330 --> 00:06:32,490
 Ma ricordate che gli operator di
 Red Hat seguono i propri cataloghi,
 
-110
-00:06:24,480 --> 00:06:26,720
+112
+00:06:32,530 --> 00:06:34,770
 quindi tenete d'occhio anche quelli.
 
-111
-00:06:26,760 --> 00:06:32,650
+113
+00:06:34,810 --> 00:06:40,700
 E controllate OpenShift, la suite, MongoDB
 e il database come un insieme unico.
 
-112
-00:06:32,850 --> 00:06:37,330
+114
+00:06:40,900 --> 00:06:45,380
 Versioni e supporto cambiano, quindi
 guardate la pagina ufficiale prima di
 
-113
-00:06:37,370 --> 00:06:38,470
+115
+00:06:45,420 --> 00:06:46,520
 decidere.
 
-114
-00:06:39,040 --> 00:06:42,730
+116
+00:06:47,090 --> 00:06:50,780
 La versione nove punto due
 ha tre modalità di permessi.
 
-115
-00:06:42,910 --> 00:06:47,870
+117
+00:06:50,960 --> 00:06:55,920
 Nella prima, la suite gestisce le
 sue applicazioni in tutto il cluster.
 
-116
-00:06:47,990 --> 00:06:52,290
+118
+00:06:56,040 --> 00:07:00,340
 Nella seconda, lo fa solo nei
 project che preparate voi.
 
-117
-00:06:52,330 --> 00:06:56,580
+119
+00:07:00,380 --> 00:07:04,630
 Nella terza funziona, ma le
 applicazioni le gestite voi.
 
-118
-00:06:56,620 --> 00:07:01,530
+120
+00:07:04,670 --> 00:07:09,780
 Indicate la vostra scelta, perché
 l'installer di IBM e gli operator non partono
 
-119
-00:07:01,570 --> 00:07:02,530
+121
+00:07:09,820 --> 00:07:11,960
 dallo stesso valore predefinito.
 
-120
-00:07:02,570 --> 00:07:06,820
+122
+00:07:12,020 --> 00:07:15,540
 E fatela accettare dal team di sicurezza.
 
-121
-00:07:07,160 --> 00:07:09,850
+123
+00:07:15,630 --> 00:07:18,320
 Si può cambiare modalità in seguito?
 
-122
-00:07:10,120 --> 00:07:12,850
+124
+00:07:18,590 --> 00:07:21,320
 Una fonte di un partner dice di no.
 
-123
-00:07:12,890 --> 00:07:17,470
+125
+00:07:21,360 --> 00:07:25,940
 Non siamo riusciti a confermarlo,
 e potrebbe essere sbagliato.
 
-124
-00:07:17,590 --> 00:07:21,130
+126
+00:07:26,060 --> 00:07:29,600
 Quindi chiedete a IBM prima di installare.
 
-125
-00:07:21,740 --> 00:07:24,480
+127
+00:07:30,210 --> 00:07:32,950
 Partite con pochi gruppi di macchine.
 
-126
-00:07:24,780 --> 00:07:27,980
+128
+00:07:33,250 --> 00:07:36,450
 Ogni gruppo ha bisogno della
 propria macchina di riserva,
 
-127
-00:07:28,020 --> 00:07:30,960
+129
+00:07:36,490 --> 00:07:39,430
 quindi tanti gruppi
 piccoli sprecano soldi.
 
-128
-00:07:31,000 --> 00:07:35,300
+130
+00:07:39,470 --> 00:07:43,770
 Potete contrassegnare un gruppo speciale,
 in modo che i pod normali ne stiano
 
-129
-00:07:35,340 --> 00:07:36,440
+131
+00:07:43,810 --> 00:07:44,910
 lontani.
 
-130
-00:07:36,720 --> 00:07:39,480
+132
+00:07:45,190 --> 00:07:47,950
 Quel contrassegno si chiama taint.
 
-131
-00:07:39,780 --> 00:07:43,940
+133
+00:07:48,250 --> 00:07:52,410
 Mettetelo sull'eccezione, per esempio
 sulle macchine con schede grafiche,
 
-132
-00:07:43,980 --> 00:07:45,820
+134
+00:07:52,450 --> 00:07:54,290
 e non su quelle normali.
 
-133
-00:07:45,860 --> 00:07:47,390
+135
+00:07:54,330 --> 00:07:55,860
 Ora l'avvertimento.
 
-134
-00:07:47,770 --> 00:07:53,250
+136
+00:07:56,240 --> 00:08:01,720
 Un tipo di taint, chiamato NoExecute,
 rimuove subito i pod in esecuzione che non
 
-135
-00:07:53,290 --> 00:07:55,310
+137
+00:08:01,760 --> 00:08:03,780
 hanno il permesso di restare.
 
-136
-00:07:55,350 --> 00:07:59,170
+138
+00:08:03,820 --> 00:08:07,640
 Può fermare un sistema in
 produzione in pieno giorno.
 
-137
-00:07:59,210 --> 00:08:03,830
+139
+00:08:07,680 --> 00:08:12,300
 Il tipo più morbido, NoSchedule,
 lascia stare i pod in esecuzione,
 
-138
-00:08:03,870 --> 00:08:06,850
+140
+00:08:12,340 --> 00:08:15,320
 ma un pod sostitutivo lì non può partire.
 
-139
-00:08:07,050 --> 00:08:10,210
+141
+00:08:15,520 --> 00:08:18,680
 Quindi, prima di aggiungere
 un taint qualsiasi,
 
-140
-00:08:10,250 --> 00:08:13,110
+142
+00:08:18,720 --> 00:08:21,580
 controllate che le altre
 macchine abbiano spazio.
 
-141
-00:08:13,150 --> 00:08:16,870
+143
+00:08:21,620 --> 00:08:25,340
 E il permesso di restare non
 manda un pod su quella macchina.
 
-142
-00:08:16,970 --> 00:08:19,210
+144
+00:08:25,440 --> 00:08:27,680
 Apre soltanto la porta.
 
-143
-00:08:19,250 --> 00:08:23,230
+145
+00:08:27,720 --> 00:08:31,700
 Vi serve una seconda regola
 per guidare lì il pod.
 
-144
-00:08:23,270 --> 00:08:27,230
+146
+00:08:31,740 --> 00:08:35,700
 Quali di queste regole Manage accetti
 per i propri pod non è confermato,
 
-145
-00:08:27,270 --> 00:08:30,430
+147
+00:08:35,740 --> 00:08:38,900
 quindi verificatelo prima
 di basarci il progetto.
 
-146
-00:08:30,990 --> 00:08:34,350
+148
+00:08:39,460 --> 00:08:42,820
 Una quota limita ciò che
 un project può usare.
 
-147
-00:08:34,490 --> 00:08:37,730
+149
+00:08:42,960 --> 00:08:46,200
 In un cluster condiviso protegge i vicini.
 
-148
-00:08:37,870 --> 00:08:40,060
+150
+00:08:46,340 --> 00:08:48,530
 Ma nasconde una trappola.
 
-149
-00:08:40,100 --> 00:08:42,700
+151
+00:08:48,570 --> 00:08:51,170
 Abbiamo impostato una
 quota la settimana scorsa,
 
-150
-00:08:42,740 --> 00:08:44,800
+152
+00:08:51,210 --> 00:08:53,270
 e non si è rotto nulla.
 
-151
-00:08:44,840 --> 00:08:46,870
+153
+00:08:53,310 --> 00:08:55,340
 Quindi siamo al sicuro?
 
-152
-00:08:46,910 --> 00:08:48,180
+154
+00:08:55,380 --> 00:08:56,650
 Non ancora.
 
-153
-00:08:48,220 --> 00:08:52,080
+155
+00:08:56,690 --> 00:09:00,550
 Una nuova quota non ferma
 i pod già in esecuzione.
 
-154
-00:08:52,220 --> 00:08:56,930
+156
+00:09:00,690 --> 00:09:05,400
 Può rifiutarli al prossimo
 riavvio, e magari succede di notte.
 
-155
-00:08:56,970 --> 00:08:59,250
+157
+00:09:05,440 --> 00:09:07,720
 Il rifiuto è anche silenzioso.
 
-156
-00:08:59,550 --> 00:09:03,430
+158
+00:09:08,060 --> 00:09:11,900
 Potrebbe non esserci nessun
 pod in errore da guardare.
 
-157
-00:09:03,640 --> 00:09:06,960
+159
+00:09:12,130 --> 00:09:15,430
 Il motivo lo trovate
 negli eventi del project.
 
-158
-00:09:07,000 --> 00:09:11,740
+160
+00:09:15,470 --> 00:09:20,210
 Quindi, su un project in produzione,
 confrontate prima la quota con le richieste
 
-159
-00:09:11,780 --> 00:09:12,820
+161
+00:09:20,250 --> 00:09:21,290
 reali.
 
-160
-00:09:12,860 --> 00:09:15,780
+162
+00:09:21,330 --> 00:09:24,250
 Poi riavviate un solo
 pod in un'ora tranquilla,
 
-161
-00:09:15,820 --> 00:09:17,780
+163
+00:09:24,290 --> 00:09:26,250
 e guardatelo ripartire.
 
-162
-00:09:18,240 --> 00:09:22,460
+164
+00:09:26,710 --> 00:09:30,930
 Lasciate spazio anche per gli aggiornamenti,
 perché un aggiornamento può avviare
 
-163
-00:09:22,500 --> 00:09:24,850
+165
+00:09:30,970 --> 00:09:33,320
 i pod nuovi prima di fermare i vecchi.
 
-164
-00:09:24,890 --> 00:09:29,100
+166
+00:09:33,360 --> 00:09:37,570
 Se la produzione ha un cluster tutto suo,
 inizieremmo con gli avvisi invece che
 
-165
-00:09:29,140 --> 00:09:30,700
+167
+00:09:37,610 --> 00:09:39,170
 con quote strette.
 
-166
-00:09:31,270 --> 00:09:35,310
+168
+00:09:39,740 --> 00:09:43,780
 Domani mattina, scrivete i vostri tre
 intervalli di indirizzi su una sola
 
-167
-00:09:35,350 --> 00:09:36,450
+169
+00:09:43,820 --> 00:09:44,920
 pagina.
 
-168
-00:09:36,790 --> 00:09:41,270
+170
+00:09:45,260 --> 00:09:49,740
 Accanto, scrivete quanti nodi può
 contenere l'intervallo dei pod.
 
-169
-00:09:41,310 --> 00:09:45,490
+171
+00:09:49,780 --> 00:09:53,960
 Noi vorremmo spazio per il doppio
 dei nodi che prevedete oggi.
 
-170
-00:09:45,530 --> 00:09:49,150
+172
+00:09:54,000 --> 00:09:57,620
 Poi chiedete al team di
 rete di firmare la pagina.
 
-171
-00:09:49,190 --> 00:09:53,740
+173
+00:09:57,660 --> 00:10:02,210
 Se il vostro cluster è già in funzione,
 leggete soltanto le sue impostazioni,
 
-172
-00:09:53,780 --> 00:09:56,260
+174
+00:10:02,250 --> 00:10:04,730
 e per ora non cambiate nulla.
 
-173
-00:09:56,300 --> 00:10:01,500
+175
+00:10:04,770 --> 00:10:09,970
 Trattate l'output come riservato,
 perché mostra nomi e indirizzi interni.
 
-174
-00:10:01,540 --> 00:10:05,330
+176
+00:10:10,010 --> 00:10:13,800
 L'IA può aiutarvi a preparare la
 bozza del registro delle decisioni,
 
-175
-00:10:05,370 --> 00:10:07,830
+177
+00:10:13,840 --> 00:10:16,300
 se prima togliete i dati segreti.
 
-176
-00:10:07,870 --> 00:10:12,530
+178
+00:10:16,340 --> 00:10:21,000
 Ma non conosce il vostro piano di indirizzi,
 e può inventare un'impostazione che
 
-177
-00:10:12,570 --> 00:10:13,870
+179
+00:10:21,040 --> 00:10:22,340
 sembra giusta.
 
-178
-00:10:13,910 --> 00:10:17,580
+180
+00:10:22,380 --> 00:10:26,050
 L'articolo sul sito SCAITECHS ha
 l'elenco completo da firmare prima
 
-179
-00:10:17,620 --> 00:10:18,720
+181
+00:10:26,090 --> 00:10:27,190
 dell'installazione.
 
-180
-00:10:19,710 --> 00:10:23,780
+182
+00:10:28,180 --> 00:10:32,250
 Riflettete più a lungo sulla scelta
 da cui non si torna indietro.
 
-181
-00:10:23,820 --> 00:10:26,000
+183
+00:10:32,290 --> 00:10:34,470
 Grazie per averci seguito.
 
-182
-00:10:26,040 --> 00:10:28,460
+184
+00:10:34,510 --> 00:10:36,930
 I team e le cifre erano inventati.
 
-183
-00:10:28,500 --> 00:10:33,760
+185
+00:10:36,970 --> 00:10:42,230
 Se la modalità dei permessi si possa
 cambiare in seguito non è confermato,
 
-184
-00:10:33,800 --> 00:10:35,780
+186
+00:10:42,270 --> 00:10:44,250
 quindi chiedete a IBM.
 
-185
-00:10:36,070 --> 00:10:40,040
+187
+00:10:44,540 --> 00:10:48,510
 E provate ogni modifica
 prima fuori dalla produzione.
