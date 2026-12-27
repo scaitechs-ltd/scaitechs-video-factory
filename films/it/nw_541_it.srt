@@ -1,0 +1,982 @@
+1
+00:00:01,100 --> 00:00:03,660
+Una dashboard si aggiorna
+ogni trenta minuti,
+
+2
+00:00:03,700 --> 00:00:04,620
+giorno e notte.
+
+3
+00:00:04,660 --> 00:00:09,620
+Il warehouse che c'è dietro è impostato
+per fermarsi dopo quarantacinque minuti
+
+4
+00:00:09,660 --> 00:00:10,280
+di inattività.
+
+5
+00:00:10,320 --> 00:00:13,270
+Quindi non si ferma mai.
+
+6
+00:00:13,310 --> 00:00:17,110
+In un mese di trenta giorni,
+resta acceso settecentoventi ore.
+
+7
+00:00:17,510 --> 00:00:21,510
+Presa da sola, ogni impostazione
+sembrava ragionevole.
+
+8
+00:00:21,650 --> 00:00:25,010
+Sono Mei, una presentatrice
+creata con l'IA.
+
+9
+00:00:25,050 --> 00:00:29,670
+Quel team è inventato, ma il conto di
+Databricks spesso cresce proprio così:
+
+10
+00:00:29,710 --> 00:00:31,060
+in silenzio.
+
+11
+00:00:31,100 --> 00:00:34,970
+Vedrete dove vanno i soldi, quali
+impostazioni fermano gli sprechi,
+
+12
+00:00:35,010 --> 00:00:38,140
+e come trovare il
+responsabile di ogni costo.
+
+13
+00:00:38,180 --> 00:00:39,070
+Prima una nota.
+
+14
+00:00:39,110 --> 00:00:43,110
+Abbiamo letto la documentazione
+di Azure Databricks,
+
+15
+00:00:43,150 --> 00:00:45,470
+il ventisei dicembre 2026.
+
+16
+00:00:45,510 --> 00:00:52,090
+Su AWS e Google Cloud, nomi, valori
+predefiniti e prezzi possono essere diversi.
+
+17
+00:00:52,130 --> 00:00:56,330
+Quindi controllate la
+pagina del vostro cloud.
+
+18
+00:00:56,740 --> 00:00:59,440
+Come si tengono i costi sotto controllo?
+
+19
+00:00:59,540 --> 00:01:02,600
+Fate quattro cose, in quest'ordine.
+
+20
+00:01:02,820 --> 00:01:03,510
+Primo:
+
+21
+00:01:03,550 --> 00:01:05,730
+fermate il calcolo inattivo.
+
+22
+00:01:05,790 --> 00:01:10,300
+Ogni warehouse e ogni cluster
+condiviso deve avere un auto-stop.
+
+23
+00:01:10,340 --> 00:01:11,130
+Secondo:
+
+24
+00:01:11,170 --> 00:01:14,190
+mettete ogni job sul calcolo giusto.
+
+25
+00:01:14,350 --> 00:01:18,600
+Il lavoro programmato non va su
+un cluster pensato per le persone.
+
+26
+00:01:18,640 --> 00:01:19,450
+Terzo:
+
+27
+00:01:19,490 --> 00:01:22,590
+mettete i tag a tutto, dal primo giorno.
+
+28
+00:01:22,630 --> 00:01:26,300
+I consumi vecchi non si
+possono etichettare dopo.
+
+29
+00:01:26,340 --> 00:01:27,270
+E quarto:
+
+30
+00:01:27,310 --> 00:01:31,990
+guardate ogni mese i dieci costi più
+alti, ognuno con un nome accanto.
+
+31
+00:01:32,030 --> 00:01:34,910
+Il budget viene dopo queste quattro cose.
+
+32
+00:01:34,950 --> 00:01:37,990
+Più che altro, manda un messaggio.
+
+33
+00:01:38,070 --> 00:01:40,230
+Non spegne nulla.
+
+34
+00:01:40,630 --> 00:01:43,940
+Databricks misura l'elaborazione
+in Databricks Unit,
+
+35
+00:01:43,980 --> 00:01:45,640
+in breve DBU.
+
+36
+00:01:45,780 --> 00:01:49,250
+Ogni tipo di calcolo ha il
+suo prezzo per un'unità.
+
+37
+00:01:49,290 --> 00:01:53,970
+Con il calcolo classico, le macchine
+girano nel vostro account cloud.
+
+38
+00:01:54,010 --> 00:01:56,430
+Quindi avete due fatture da sommare:
+
+39
+00:01:56,470 --> 00:02:00,020
+le unità, e le macchine con
+i loro dischi e la rete.
+
+40
+00:02:00,060 --> 00:02:03,640
+Con il calcolo serverless, le
+macchine le gestisce Databricks,
+
+41
+00:02:03,680 --> 00:02:06,510
+e il prezzo dell'unità le comprende già.
+
+42
+00:02:06,550 --> 00:02:09,110
+Quindi il serverless costa meno?
+
+43
+00:02:09,150 --> 00:02:11,610
+Nessuna regola dice che è sempre così.
+
+44
+00:02:11,650 --> 00:02:15,310
+Un'unità serverless sembra
+cara accanto a una classica,
+
+45
+00:02:15,350 --> 00:02:18,030
+ma nel prezzo classico
+la macchina non c'è.
+
+46
+00:02:18,070 --> 00:02:22,190
+E un job che tiene occupate le sue macchine
+per ore può costare meno sul calcolo
+
+47
+00:02:22,230 --> 00:02:23,330
+classico.
+
+48
+00:02:23,590 --> 00:02:28,430
+Quindi eseguite lo stesso job nei
+due modi, con gli stessi dati.
+
+49
+00:02:28,530 --> 00:02:31,860
+Poi confrontate il costo
+totale di un'esecuzione.
+
+50
+00:02:32,690 --> 00:02:36,860
+L'all-purpose compute è fatto per
+le persone che esplorano i dati.
+
+51
+00:02:36,900 --> 00:02:41,250
+Il jobs compute si avvia per
+un job, e finisce con lui.
+
+52
+00:02:41,290 --> 00:02:43,380
+Anche il prezzo è diverso.
+
+53
+00:02:43,540 --> 00:02:46,800
+Microsoft fa un esempio
+per le unità prepagate,
+
+54
+00:02:46,840 --> 00:02:48,700
+nel livello Premium.
+
+55
+00:02:49,080 --> 00:02:53,400
+Una DBU su all-purpose compute consuma
+zero virgola cinquantacinque unità
+
+56
+00:02:53,440 --> 00:02:54,540
+prepagate.
+
+57
+00:02:54,810 --> 00:02:58,680
+Su jobs compute, ne
+consuma zero virgola tre.
+
+58
+00:02:58,720 --> 00:03:02,180
+L'abbiamo letto il ventisei dicembre 2026.
+
+59
+00:03:02,710 --> 00:03:07,420
+A parità di Databricks Unit, è
+circa uno virgola otto volte tanto.
+
+60
+00:03:07,460 --> 00:03:10,410
+C'è un secondo motivo per spostare i job.
+
+61
+00:03:10,450 --> 00:03:15,330
+Quando un job gira su all-purpose compute,
+la tabella dei consumi non registra
+
+62
+00:03:15,370 --> 00:03:16,650
+il suo numero.
+
+63
+00:03:16,690 --> 00:03:20,610
+Quindi è difficile dire
+quanto costa quel singolo job.
+
+64
+00:03:20,650 --> 00:03:22,280
+E i job serverless?
+
+65
+00:03:22,840 --> 00:03:25,520
+Controllate la modalità di prestazioni.
+
+66
+00:03:25,720 --> 00:03:29,240
+Quella predefinita si
+avvia in meno di un minuto.
+
+67
+00:03:29,280 --> 00:03:34,020
+La modalità standard di solito impiega
+da quattro a sei minuti per avviarsi,
+
+68
+00:03:34,060 --> 00:03:35,660
+e può durare di più.
+
+69
+00:03:35,700 --> 00:03:40,610
+Ma consuma meno Databricks Unit,
+allo stesso prezzo unitario.
+
+70
+00:03:40,650 --> 00:03:43,410
+Un job notturno spesso può aspettare.
+
+71
+00:03:43,740 --> 00:03:46,870
+I nuovi job partono nella
+modalità predefinita,
+
+72
+00:03:46,910 --> 00:03:49,030
+quindi qualcuno deve cambiarla.
+
+73
+00:03:49,670 --> 00:03:52,830
+E ora, le fatture che
+nessuno si aspettava.
+
+74
+00:03:52,870 --> 00:03:55,870
+Nell'articolo ce ne sono sei.
+
+75
+00:03:55,910 --> 00:03:58,680
+Ecco quelle da controllare per prime.
+
+76
+00:03:58,720 --> 00:04:01,960
+La prima è il cluster
+che non si ferma mai.
+
+77
+00:04:02,160 --> 00:04:04,420
+Attenzione al valore zero.
+
+78
+00:04:04,460 --> 00:04:07,380
+Non significa "fermati subito".
+
+79
+00:04:07,780 --> 00:04:10,170
+Significa "non fermarti mai".
+
+80
+00:04:10,210 --> 00:04:13,300
+Anche i valori predefiniti
+sono una trappola.
+
+81
+00:04:13,380 --> 00:04:17,720
+Nella pagina web, un warehouse
+serverless si ferma dopo dieci minuti di
+
+82
+00:04:17,760 --> 00:04:21,320
+inattività, e uno classic
+o pro dopo quarantacinque.
+
+83
+00:04:21,400 --> 00:04:27,050
+In un file di deployment, il valore
+predefinito per classic e pro è centoventi.
+
+84
+00:04:27,120 --> 00:04:29,780
+Quindi scrivete sempre voi il valore.
+
+85
+00:04:29,820 --> 00:04:33,420
+La dimensione predefinita
+di un warehouse è X-Large.
+
+86
+00:04:33,500 --> 00:04:38,220
+Partite da una più piccola, e aumentatela
+solo quando le query restano in attesa
+
+87
+00:04:38,260 --> 00:04:39,930
+o sono troppo lente.
+
+88
+00:04:39,970 --> 00:04:42,040
+Poi c'è la query infinita.
+
+89
+00:04:42,100 --> 00:04:46,920
+Per impostazione predefinita, un warehouse
+permette a una query di girare fino a
+
+90
+00:04:46,960 --> 00:04:48,220
+due giorni.
+
+91
+00:04:48,640 --> 00:04:50,970
+Impostate un timeout più breve.
+
+92
+00:04:51,010 --> 00:04:54,880
+Poi c'è la manutenzione che parte
+senza che nessuno la chieda.
+
+93
+00:04:54,920 --> 00:04:57,380
+Si chiama predictive optimization.
+
+94
+00:04:58,240 --> 00:05:01,120
+Lavora sulle tabelle
+gestite di Unity Catalog,
+
+95
+00:05:01,160 --> 00:05:04,180
+ed è attiva per impostazione predefinita.
+
+96
+00:05:04,460 --> 00:05:09,180
+Non è uno spreco, perché riordina i
+file e fa risparmiare spazio e tempo di
+
+97
+00:05:09,220 --> 00:05:10,060
+query.
+
+98
+00:05:10,100 --> 00:05:13,170
+Ma deve comparire nel vostro report.
+
+99
+00:05:13,210 --> 00:05:15,470
+E l'ultima è un nuovo livello di prezzo.
+
+100
+00:05:15,510 --> 00:05:20,190
+Su Azure, il livello Standard
+è in via di dismissione.
+
+101
+00:05:20,650 --> 00:05:26,170
+Dal primo ottobre 2026, i workspace
+rimasti passano a Premium in automatico,
+
+102
+00:05:26,210 --> 00:05:27,550
+a fasi.
+
+103
+00:05:27,590 --> 00:05:31,050
+Quindi confrontate la
+fattura prima e dopo.
+
+104
+00:05:31,450 --> 00:05:33,690
+Che cosa ha fatto il
+nostro team inventato?
+
+105
+00:05:33,730 --> 00:05:37,450
+Ora la dashboard si aggiorna
+dieci volte al giorno,
+
+106
+00:05:37,490 --> 00:05:40,390
+nei ventidue giorni lavorativi del mese.
+
+107
+00:05:40,430 --> 00:05:45,200
+Gira su un warehouse serverless che si
+ferma dopo dieci minuti di inattività.
+
+108
+00:05:45,240 --> 00:05:48,100
+Ogni aggiornamento dura cinque minuti.
+
+109
+00:05:48,580 --> 00:05:52,860
+Aggiungete i dieci minuti di
+inattività, e fa un quarto d'ora.
+
+110
+00:05:52,900 --> 00:05:57,360
+In tutto sono cinquantacinque ore
+al mese, se lì non gira altro.
+
+111
+00:05:57,400 --> 00:06:00,200
+Da settecentoventi ore a cinquantacinque.
+
+112
+00:06:00,240 --> 00:06:02,760
+Quindi è questo il risparmio?
+
+113
+00:06:02,860 --> 00:06:05,660
+No, quelle sono ore, non soldi.
+
+114
+00:06:05,700 --> 00:06:09,200
+I due tipi di warehouse
+hanno prezzi diversi.
+
+115
+00:06:09,880 --> 00:06:13,240
+Moltiplicate le ore di ciascuno
+per il suo costo totale all'ora,
+
+116
+00:06:13,280 --> 00:06:14,920
+e poi confrontate.
+
+117
+00:06:15,700 --> 00:06:18,760
+Non potete ricordarlo
+a tutti ogni settimana.
+
+118
+00:06:19,240 --> 00:06:22,520
+Quindi mettete i limiti
+in una compute policy.
+
+119
+00:06:22,720 --> 00:06:26,100
+È un insieme di regole
+per i cluster classici.
+
+120
+00:06:26,140 --> 00:06:30,700
+Le persone possono ancora creare
+un cluster, ma solo entro i limiti.
+
+121
+00:06:30,740 --> 00:06:33,030
+Nell'articolo c'è un esempio.
+
+122
+00:06:33,070 --> 00:06:37,150
+Non l'abbiamo provato, e
+nomi e numeri sono inventati.
+
+123
+00:06:37,670 --> 00:06:42,150
+Fissa un intervallo per l'auto-stop,
+da dieci a sessanta minuti.
+
+124
+00:06:42,510 --> 00:06:47,410
+Limita la dimensione di un cluster, e
+ammette come tag solo due nomi di team.
+
+125
+00:06:47,450 --> 00:06:49,760
+Il minimo di dieci è importante.
+
+126
+00:06:50,540 --> 00:06:53,340
+Senza, qualcuno può inserire zero.
+
+127
+00:06:53,380 --> 00:06:54,680
+E ricordate:
+
+128
+00:06:54,720 --> 00:06:59,220
+un limite alla dimensione di un cluster
+non è un limite alla spesa di un mese.
+
+129
+00:06:59,260 --> 00:07:02,290
+Poi controllate chi
+può aggirare la policy.
+
+130
+00:07:02,330 --> 00:07:05,930
+C'è un permesso che si chiama "Allow
+unrestricted cluster creation",
+
+131
+00:07:05,970 --> 00:07:08,710
+e vale anche per i SQL warehouse.
+
+132
+00:07:08,850 --> 00:07:11,410
+Datelo a pochissime persone.
+
+133
+00:07:11,990 --> 00:07:13,810
+Un tag è un'etichetta.
+
+134
+00:07:14,210 --> 00:07:16,310
+Per cominciare ne bastano tre:
+
+135
+00:07:16,350 --> 00:07:18,570
+team, progetto e ambiente.
+
+136
+00:07:18,610 --> 00:07:21,400
+Prima di scriverne uno, un'avvertenza.
+
+137
+00:07:22,160 --> 00:07:25,520
+Databricks conserva i
+tag come testo in chiaro.
+
+138
+00:07:25,560 --> 00:07:29,760
+Quindi non metteteci nomi di
+persone o altri dati sensibili.
+
+139
+00:07:29,820 --> 00:07:32,880
+Il serverless ignora
+le policy dei cluster.
+
+140
+00:07:32,920 --> 00:07:38,020
+Quindi, per avere i tag, job, notebook
+e pipeline serverless hanno bisogno di
+
+141
+00:07:38,060 --> 00:07:40,120
+una serverless usage policy.
+
+142
+00:07:40,160 --> 00:07:44,630
+Al ventisei dicembre 2026
+era in public preview.
+
+143
+00:07:44,670 --> 00:07:48,070
+I job già esistenti non
+la ricevono in automatico.
+
+144
+00:07:48,370 --> 00:07:53,590
+E se un utente ha più policy e non sceglie,
+vince la prima in ordine alfabetico.
+
+145
+00:07:54,050 --> 00:07:57,090
+Così il costo può finire
+al team sbagliato.
+
+146
+00:07:57,190 --> 00:08:01,220
+Una pipeline non eredita la
+policy del job che la avvia.
+
+147
+00:08:01,560 --> 00:08:03,760
+Impostatela anche sulla pipeline.
+
+148
+00:08:03,840 --> 00:08:06,280
+Con un SQL warehouse è più semplice:
+
+149
+00:08:06,320 --> 00:08:09,060
+mettete i tag nelle sue impostazioni.
+
+150
+00:08:09,920 --> 00:08:13,320
+Databricks scrive i consumi
+in una tabella di sistema.
+
+151
+00:08:13,360 --> 00:08:17,030
+Nell'articolo trovate
+una query per leggerla.
+
+152
+00:08:17,210 --> 00:08:20,850
+La query legge soltanto,
+ma non l'abbiamo eseguita,
+
+153
+00:08:20,890 --> 00:08:22,610
+quindi prima provatela.
+
+154
+00:08:23,090 --> 00:08:25,930
+Mostra trenta giorni di
+costi a prezzo di listino,
+
+155
+00:08:25,970 --> 00:08:27,860
+per prodotto e per team.
+
+156
+00:08:27,900 --> 00:08:30,740
+Leggete il risultato con attenzione.
+
+157
+00:08:31,160 --> 00:08:34,440
+Il prezzo di listino
+non è il vostro prezzo.
+
+158
+00:08:34,520 --> 00:08:37,440
+Sconti e unità prepagate non ci sono.
+
+159
+00:08:37,480 --> 00:08:41,310
+E non ci sono nemmeno le macchine
+virtuali del calcolo classico.
+
+160
+00:08:41,710 --> 00:08:44,890
+Quelle le trovate in
+Microsoft Cost Management.
+
+161
+00:08:45,070 --> 00:08:49,540
+Di norma i dati arrivano entro dodici
+ore, quindi non giudicate la giornata in
+
+162
+00:08:49,580 --> 00:08:50,680
+corso.
+
+163
+00:08:50,760 --> 00:08:53,140
+E tenete le righe negative.
+
+164
+00:08:53,500 --> 00:08:55,820
+Correggono errori precedenti.
+
+165
+00:08:56,020 --> 00:08:58,720
+La riga più utile è
+quella che dice "no tag",
+
+166
+00:08:58,760 --> 00:09:00,240
+cioè senza tag.
+
+167
+00:09:00,280 --> 00:09:05,680
+Se la cifra è alta, sistemate i tag prima
+di discutere su chi deve risparmiare.
+
+168
+00:09:06,410 --> 00:09:11,640
+Perché non impostare un budget, e basta,
+e lasciare che al limite fermi tutto?
+
+169
+00:09:11,680 --> 00:09:14,450
+Perché sul calcolo normale non può farlo.
+
+170
+00:09:14,490 --> 00:09:18,550
+Un budget confronta i prezzi
+di listino, in dollari USA,
+
+171
+00:09:18,590 --> 00:09:20,030
+con una soglia.
+
+172
+00:09:20,070 --> 00:09:24,010
+Poi manda un'email, fino
+a ventiquattro ore dopo.
+
+173
+00:09:24,050 --> 00:09:28,690
+La documentazione prevede il blocco
+solo per alcuni servizi di IA.
+
+174
+00:09:28,730 --> 00:09:31,910
+Quindi i veri limiti sono
+l'auto-stop, le policy,
+
+175
+00:09:31,950 --> 00:09:34,570
+i timeout e la dimensione dei warehouse.
+
+176
+00:09:34,610 --> 00:09:37,690
+E l'email ha bisogno di
+un destinatario preciso,
+
+177
+00:09:37,730 --> 00:09:39,610
+con un'azione concordata.
+
+178
+00:09:39,970 --> 00:09:43,700
+Una casella che nessuno apre
+non fa risparmiare nulla.
+
+179
+00:09:43,740 --> 00:09:45,490
+E le unità prepagate?
+
+180
+00:09:45,950 --> 00:09:50,610
+Abbassano il prezzo della DBU, se
+vi impegnate per uno o tre anni.
+
+181
+00:09:50,710 --> 00:09:54,420
+Ma ogni acquisto è definitivo,
+e non coprono macchine,
+
+182
+00:09:54,460 --> 00:09:55,770
+storage o rete.
+
+183
+00:09:55,810 --> 00:10:00,510
+Quindi comprate solo dopo qualche
+mese di consumi puliti e misurati.
+
+184
+00:10:01,100 --> 00:10:04,700
+Poi fate una revisione di
+trenta minuti ogni mese.
+
+185
+00:10:04,740 --> 00:10:08,740
+Prendete un mese intero,
+da tutte e due le fatture.
+
+186
+00:10:09,020 --> 00:10:14,440
+Elencate i dieci costi più alti, e
+mettete un responsabile accanto a ognuno.
+
+187
+00:10:14,620 --> 00:10:17,780
+Senza responsabile, niente risparmio.
+
+188
+00:10:17,850 --> 00:10:21,870
+Prima di fermare o ridurre qualcosa,
+chiedete a quel responsabile.
+
+189
+00:10:22,230 --> 00:10:26,490
+Il job costoso potrebbe
+alimentare il report di fine mese.
+
+190
+00:10:26,530 --> 00:10:29,430
+Un warehouse troppo piccolo
+fa aspettare le query,
+
+191
+00:10:29,470 --> 00:10:34,430
+e un job a cui resta solo metà del
+calcolo di prima può non finire in tempo.
+
+192
+00:10:34,510 --> 00:10:38,910
+Quindi concordate quanto devono
+essere freschi i dati di ogni report.
+
+193
+00:10:38,950 --> 00:10:39,960
+Poi decidete:
+
+194
+00:10:40,000 --> 00:10:43,040
+tenere, ridurre, spostare o fermare.
+
+195
+00:10:43,080 --> 00:10:46,600
+Il mese dopo, controllate il risultato.
+
+196
+00:10:46,750 --> 00:10:50,150
+L'IA può spiegare una policy,
+scrivere la bozza della query,
+
+197
+00:10:50,190 --> 00:10:53,810
+o segnalare un job il cui
+costo è salito di colpo.
+
+198
+00:10:53,850 --> 00:10:58,270
+Ma può inventare il nome di una colonna,
+e non sa di che cosa ha bisogno la
+
+199
+00:10:58,310 --> 00:10:59,750
+vostra azienda.
+
+200
+00:10:59,790 --> 00:11:02,970
+Che cosa spegnere lo
+decide il responsabile.
+
+201
+00:11:03,790 --> 00:11:05,950
+Che cosa potete fare domani?
+
+202
+00:11:06,130 --> 00:11:08,610
+Aprite l'elenco dei vostri
+warehouse e cluster,
+
+203
+00:11:08,650 --> 00:11:11,130
+e leggete ogni valore di auto-stop.
+
+204
+00:11:11,170 --> 00:11:14,740
+Cercate uno zero, e un
+valore che nessuno ha scelto.
+
+205
+00:11:14,780 --> 00:11:19,010
+Poi confrontatelo con gli orari di
+aggiornamento delle vostre dashboard.
+
+206
+00:11:19,050 --> 00:11:23,430
+E cercate i job programmati che
+girano su all-purpose compute.
+
+207
+00:11:24,130 --> 00:11:26,550
+Quindi non partite dal budget.
+
+208
+00:11:26,690 --> 00:11:29,620
+Partite dalla macchina che non dorme mai.
+
+209
+00:11:29,660 --> 00:11:32,640
+Nell'articolo sul sito
+SCAITECHS trovate la policy,
+
+210
+00:11:32,680 --> 00:11:37,240
+la query, tutte e sei le sorprese, e una
+checklist da usare prima della prossima
+
+211
+00:11:37,280 --> 00:11:38,310
+fattura.
+
+212
+00:11:38,350 --> 00:11:39,950
+Grazie per averci seguito.
+
+213
+00:11:39,990 --> 00:11:45,290
+Il team della dashboard, la policy
+e i loro numeri erano inventati.
+
+214
+00:11:45,650 --> 00:11:50,090
+Queste sono informazioni generali,
+quindi verificate i prezzi per il vostro
+
+215
+00:11:50,130 --> 00:11:54,250
+cloud e il vostro contratto, e provate
+ogni impostazione prima fuori dalla
+
+216
+00:11:54,290 --> 00:11:55,690
+produzione.
