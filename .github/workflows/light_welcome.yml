@@ -1,0 +1,36 @@
+name: Light copies of the welcome videos
+
+# 27 Dec 2026: 720p copies of the Ada and Mei welcome videos for slow connections (tools/light_welcome.py).
+# Keyless login, as in welcome_web_storage.yml. Nothing in the storage is replaced or deleted.
+on:
+  push:
+    branches: [main]
+    paths: ["tools/light_welcome.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: welcome-web-storage
+  cancel-in-progress: false
+
+jobs:
+  light:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: ffmpeg
+        run: command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+      - name: Azure login (keyless, OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Make, compare, upload and check again
+        run: python3 tools/light_welcome.py
