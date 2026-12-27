@@ -1,0 +1,917 @@
+1
+00:00:01,100 --> 00:00:06,170
+Un responsabile di sede apre una
+tabella, e vede i dati di tutte le sedi.
+
+2
+00:00:06,210 --> 00:00:08,730
+Il filtro di riga è attivo.
+
+3
+00:00:09,110 --> 00:00:10,210
+Funziona.
+
+4
+00:00:10,550 --> 00:00:13,250
+Eppure lui vede ancora tutto.
+
+5
+00:00:13,290 --> 00:00:16,650
+Sono Mei, una presentatrice
+creata con l'IA.
+
+6
+00:00:16,690 --> 00:00:21,370
+Quel responsabile è inventato, e
+il problema è emerso in un test.
+
+7
+00:00:21,610 --> 00:00:24,490
+Torneremo da lui, perché
+il motivo è semplice,
+
+8
+00:00:24,530 --> 00:00:26,250
+ma sfugge facilmente.
+
+9
+00:00:26,400 --> 00:00:30,610
+Vedrete come Unity Catalog decide chi
+può vedere che cosa in Databricks,
+
+10
+00:00:30,650 --> 00:00:34,260
+come dare l'accesso a un
+team, e dove serve un filtro.
+
+11
+00:00:34,300 --> 00:00:38,200
+Le informazioni vengono dalla
+documentazione di Azure Databricks,
+
+12
+00:00:38,240 --> 00:00:41,060
+consultata il ventisei dicembre 2026.
+
+13
+00:00:41,100 --> 00:00:46,980
+Su AWS o Google Cloud, controllate
+la pagina del vostro cloud.
+
+14
+00:00:47,330 --> 00:00:50,840
+Unity Catalog conosce ogni
+tabella, controlla ogni query,
+
+15
+00:00:50,880 --> 00:00:52,800
+e tiene un registro.
+
+16
+00:00:52,840 --> 00:00:54,690
+Pensate a un edificio.
+
+17
+00:00:54,730 --> 00:00:57,350
+Il catalogo è l'edificio.
+
+18
+00:00:57,390 --> 00:00:59,770
+Lo schema è un piano.
+
+19
+00:00:59,810 --> 00:01:02,510
+E la tabella è una stanza.
+
+20
+00:01:02,550 --> 00:01:06,280
+Per leggere una tabella, una
+persona deve entrare nell'edificio,
+
+21
+00:01:06,320 --> 00:01:09,760
+arrivare al piano, e avere
+la chiave della stanza.
+
+22
+00:01:09,840 --> 00:01:13,700
+In Databricks sono tre
+privilegi, chiamati use catalog,
+
+23
+00:01:13,740 --> 00:01:15,580
+use schema e select.
+
+24
+00:01:15,620 --> 00:01:18,130
+Una chiave sola non apre nulla.
+
+25
+00:01:18,170 --> 00:01:21,230
+Il nome completo di una
+tabella ha le stesse tre parti:
+
+26
+00:01:21,270 --> 00:01:23,850
+catalogo, schema, tabella.
+
+27
+00:01:23,990 --> 00:01:27,730
+Sopra c'è il metastore,
+il contenitore più alto.
+
+28
+00:01:27,770 --> 00:01:32,150
+Ce n'è uno per ogni regione, e lo
+condividono tutti i workspace di quella
+
+29
+00:01:32,190 --> 00:01:33,150
+regione.
+
+30
+00:01:33,190 --> 00:01:37,930
+Per impostazione predefinita, un
+nuovo utente non ha accesso ai dati.
+
+31
+00:01:38,170 --> 00:01:40,180
+Qualcuno deve concederglielo.
+
+32
+00:01:40,490 --> 00:01:42,660
+E Unity Catalog potreste averlo già.
+
+33
+00:01:42,700 --> 00:01:47,820
+Si attiva in automatico nei workspace
+di Azure Databricks creati dopo il nove
+
+34
+00:01:47,860 --> 00:01:49,440
+novembre 2023.
+
+35
+00:01:50,100 --> 00:01:53,860
+I workspace più vecchi possono
+richiedere un aggiornamento.
+
+36
+00:01:54,650 --> 00:01:58,750
+Prima di concedere qualsiasi
+cosa, dovete sapere una cosa.
+
+37
+00:01:58,790 --> 00:02:01,010
+I permessi scendono.
+
+38
+00:02:01,050 --> 00:02:04,660
+Un privilegio su uno schema
+vale per tutte le sue tabelle.
+
+39
+00:02:04,760 --> 00:02:08,560
+Vale anche per ogni tabella
+che qualcuno aggiungerà dopo.
+
+40
+00:02:08,600 --> 00:02:13,180
+Se qualcuno crea una tabella con gli
+stipendi nel vostro schema di manutenzione,
+
+41
+00:02:13,220 --> 00:02:16,700
+ogni pianificatore che può leggere
+quello schema può leggere subito gli
+
+42
+00:02:16,740 --> 00:02:17,770
+stipendi.
+
+43
+00:02:17,810 --> 00:02:20,570
+Quindi mettete i dati sensibili
+in uno schema a parte,
+
+44
+00:02:20,610 --> 00:02:24,270
+e decidete i suoi permessi
+prima del primo caricamento.
+
+45
+00:02:24,500 --> 00:02:26,610
+Ora scegliete il livello.
+
+46
+00:02:26,650 --> 00:02:31,530
+Un permesso sul catalogo copre tutto,
+quindi tenetelo per i cataloghi che tutti
+
+47
+00:02:31,570 --> 00:02:33,070
+possono leggere.
+
+48
+00:02:33,110 --> 00:02:36,490
+Un permesso sullo schema
+copre un argomento.
+
+49
+00:02:36,730 --> 00:02:39,270
+È la scelta normale per un team.
+
+50
+00:02:39,310 --> 00:02:42,870
+Un permesso su una singola
+tabella è per le eccezioni,
+
+51
+00:02:42,910 --> 00:02:44,410
+con una scadenza.
+
+52
+00:02:44,470 --> 00:02:48,810
+Nell'articolo c'è un esempio con tre
+permessi per un gruppo di pianificatori.
+
+53
+00:02:49,190 --> 00:02:53,750
+Quelle istruzioni modificano gli
+accessi, e non le abbiamo eseguite.
+
+54
+00:02:53,930 --> 00:02:57,210
+Quindi provatele in un catalogo di test.
+
+55
+00:02:57,610 --> 00:03:00,320
+Tre privilegi richiedono più attenzione.
+
+56
+00:03:00,500 --> 00:03:02,570
+Il primo si chiama browse.
+
+57
+00:03:02,690 --> 00:03:06,150
+Mostra che un oggetto esiste,
+con nome e descrizione,
+
+58
+00:03:06,190 --> 00:03:08,030
+ma non le sue righe.
+
+59
+00:03:08,310 --> 00:03:10,850
+Databricks lo consiglia
+per tutti gli utenti,
+
+60
+00:03:10,890 --> 00:03:14,230
+così le persone possono
+trovare i dati e chiederli.
+
+61
+00:03:14,270 --> 00:03:18,230
+Ma prima rileggete i nomi
+delle tabelle e i commenti.
+
+62
+00:03:18,410 --> 00:03:21,330
+Anche quelli possono rivelare qualcosa.
+
+63
+00:03:21,380 --> 00:03:23,590
+Il secondo si chiama manage.
+
+64
+00:03:23,630 --> 00:03:26,490
+Permette a una persona
+di cambiare i permessi,
+
+65
+00:03:26,530 --> 00:03:29,530
+cambiare il proprietario
+ed eliminare l'oggetto.
+
+66
+00:03:29,570 --> 00:03:32,550
+Non comprende la lettura dei dati.
+
+67
+00:03:32,590 --> 00:03:35,620
+Ma la persona può concedersela da sola.
+
+68
+00:03:35,660 --> 00:03:38,010
+Il terzo si chiama all privileges.
+
+69
+00:03:38,050 --> 00:03:42,070
+È molto ampio, anche se
+non comprende manage.
+
+70
+00:03:42,450 --> 00:03:44,410
+Concedetelo di rado.
+
+71
+00:03:44,750 --> 00:03:47,220
+Allora, a chi va il permesso?
+
+72
+00:03:47,280 --> 00:03:50,260
+A un gruppo, non a una persona.
+
+73
+00:03:50,300 --> 00:03:54,140
+Databricks consiglia di tenere i
+gruppi nel vostro identity provider,
+
+74
+00:03:54,180 --> 00:03:58,600
+per esempio Microsoft Entra ID, e di
+portarli in Databricks a livello di
+
+75
+00:03:58,640 --> 00:03:59,740
+account.
+
+76
+00:03:59,940 --> 00:04:02,800
+Un nuovo collega entra nel
+gruppo nella directory,
+
+77
+00:04:02,840 --> 00:04:04,980
+e i permessi ci sono già.
+
+78
+00:04:05,020 --> 00:04:09,220
+Quando quella persona lascia il
+gruppo, finisce anche l'accesso.
+
+79
+00:04:09,260 --> 00:04:11,780
+Un permesso personale è diverso.
+
+80
+00:04:11,820 --> 00:04:14,100
+Qualcuno deve ricordarsene.
+
+81
+00:04:14,480 --> 00:04:16,740
+E i job che girano di notte?
+
+82
+00:04:16,780 --> 00:04:19,590
+Possono usare l'account di un collega?
+
+83
+00:04:19,630 --> 00:04:20,730
+No.
+
+84
+00:04:20,920 --> 00:04:23,520
+Eseguiteli con un service principal.
+
+85
+00:04:23,720 --> 00:04:26,340
+È un account per il software.
+
+86
+00:04:26,700 --> 00:04:30,360
+Databricks consiglia anche che solo
+i service principal abbiano l'accesso
+
+87
+00:04:30,400 --> 00:04:33,460
+diretto per modificare
+le tabelle di produzione.
+
+88
+00:04:33,570 --> 00:04:35,580
+E guardate il proprietario.
+
+89
+00:04:36,040 --> 00:04:40,080
+Ogni oggetto ne ha uno, e
+il primo è chi lo ha creato.
+
+90
+00:04:40,120 --> 00:04:44,300
+Se quella persona se ne va,
+nessuno è pronto a decidere.
+
+91
+00:04:44,640 --> 00:04:48,180
+Quindi assegnate a un gruppo
+la proprietà di ogni catalogo,
+
+92
+00:04:48,220 --> 00:04:50,320
+schema e tabella di produzione.
+
+93
+00:04:51,030 --> 00:04:53,920
+A volte due gruppi hanno
+bisogno della stessa tabella,
+
+94
+00:04:53,960 --> 00:04:56,460
+ma non delle stesse righe o colonne.
+
+95
+00:04:56,500 --> 00:04:59,420
+Un filtro di riga nasconde righe.
+
+96
+00:04:59,460 --> 00:05:03,980
+Una maschera di colonna cambia un
+valore, per esempio un indirizzo email,
+
+97
+00:05:04,020 --> 00:05:05,950
+prima che il lettore lo veda.
+
+98
+00:05:05,990 --> 00:05:08,380
+Due avvertenze prima di usarli.
+
+99
+00:05:08,420 --> 00:05:08,930
+Primo:
+
+100
+00:05:08,970 --> 00:05:12,630
+i filtri valgono anche per
+l'account che carica i dati.
+
+101
+00:05:12,670 --> 00:05:16,270
+Se la funzione non lascia vedere
+a quell'account tutte le righe,
+
+102
+00:05:16,310 --> 00:05:19,370
+un caricamento può lavorare
+su una parte della tabella,
+
+103
+00:05:19,410 --> 00:05:21,130
+senza dare errori.
+
+104
+00:05:21,210 --> 00:05:23,830
+Quindi indicate
+quell'account nella funzione,
+
+105
+00:05:23,870 --> 00:05:25,430
+e fate un test.
+
+106
+00:05:25,470 --> 00:05:26,250
+Secondo:
+
+107
+00:05:26,290 --> 00:05:28,310
+un filtro non dà accesso.
+
+108
+00:05:28,350 --> 00:05:32,330
+Può solo togliere qualcosa a
+ciò che un permesso concede.
+
+109
+00:05:32,370 --> 00:05:34,710
+Ci sono tre modi per farlo.
+
+110
+00:05:34,870 --> 00:05:37,990
+Un filtro o una maschera sulla
+tabella è facile da capire,
+
+111
+00:05:38,030 --> 00:05:40,850
+e va bene per poche tabelle stabili.
+
+112
+00:05:41,050 --> 00:05:46,140
+Ma va impostato su ogni tabella, e il
+proprietario della tabella può toglierlo.
+
+113
+00:05:46,180 --> 00:05:50,120
+Una policy sui tag cerca
+un'etichetta, per esempio "personale",
+
+114
+00:05:50,160 --> 00:05:53,860
+e applica una sola regola
+ovunque compaia quell'etichetta.
+
+115
+00:05:54,150 --> 00:05:57,560
+I proprietari delle tabelle
+non possono toglierla.
+
+116
+00:05:57,600 --> 00:06:02,500
+Quindi con una policy sui tag le tabelle
+nuove sono protette in automatico?
+
+117
+00:06:02,590 --> 00:06:04,790
+Solo se qualcuno le etichetta.
+
+118
+00:06:04,830 --> 00:06:09,170
+Una colonna che nessuno ha
+etichettato si vede per intero.
+
+119
+00:06:09,490 --> 00:06:13,910
+Databricks suggerisce un'etichetta
+predefinita restrittiva per le tabelle nuove,
+
+120
+00:06:13,950 --> 00:06:16,360
+finché qualcuno non le ha esaminate.
+
+121
+00:06:16,400 --> 00:06:19,080
+Il terzo modo è una vista dinamica.
+
+122
+00:06:19,160 --> 00:06:22,920
+Può unire più tabelle,
+e spesso è più veloce.
+
+123
+00:06:22,960 --> 00:06:26,600
+Ma è più difficile da
+controllare in un audit.
+
+124
+00:06:27,070 --> 00:06:29,920
+Verificate i limiti prima di scegliere.
+
+125
+00:06:30,050 --> 00:06:34,200
+Per esempio, le policy sui tag
+richiedono il calcolo serverless,
+
+126
+00:06:34,240 --> 00:06:38,360
+oppure Databricks Runtime sedici
+punto quattro o successivo.
+
+127
+00:06:38,550 --> 00:06:42,480
+I cluster più vecchi non possono
+aprire le tabelle protette.
+
+128
+00:06:42,520 --> 00:06:45,810
+Gli altri limiti sono
+elencati nell'articolo.
+
+129
+00:06:46,040 --> 00:06:49,690
+E se un giorno togliete
+un filtro, l'ordine conta.
+
+130
+00:06:49,730 --> 00:06:54,940
+Prima togliete il filtro dalla tabella,
+e solo dopo eliminate la sua funzione.
+
+131
+00:06:54,980 --> 00:06:59,470
+Nell'ordine inverso, nessuno
+può più aprire la tabella.
+
+132
+00:06:59,990 --> 00:07:02,480
+Unity Catalog ha anche memoria.
+
+133
+00:07:02,750 --> 00:07:05,420
+Quindi potete fargli tre domande.
+
+134
+00:07:05,460 --> 00:07:07,600
+Chi può leggere questa tabella?
+
+135
+00:07:07,800 --> 00:07:11,840
+Risponde l'information schema,
+ma solo per lo stato attuale.
+
+136
+00:07:11,880 --> 00:07:15,660
+Nell'articolo c'è una
+query che legge soltanto.
+
+137
+00:07:16,040 --> 00:07:18,040
+Non l'abbiamo eseguita.
+
+138
+00:07:18,120 --> 00:07:20,760
+Ma attenzione alla risposta.
+
+139
+00:07:20,840 --> 00:07:24,340
+La vista mostra solo ciò
+che potete vedere voi.
+
+140
+00:07:24,380 --> 00:07:29,080
+Quindi eseguitela come proprietario,
+oppure usate il comando che mostra i
+
+141
+00:07:29,120 --> 00:07:30,150
+permessi.
+
+142
+00:07:30,190 --> 00:07:31,830
+Chi ha fatto qualcosa?
+
+143
+00:07:31,950 --> 00:07:36,070
+È scritto nella tabella di
+audit, che è in public preview.
+
+144
+00:07:36,110 --> 00:07:41,010
+Per impostazione predefinita, i record
+si conservano per trecentonovantacinque
+
+145
+00:07:41,050 --> 00:07:45,800
+giorni, gratis, e solo gli amministratori
+dell'account possono leggerli.
+
+146
+00:07:45,840 --> 00:07:48,110
+E da dove viene questo numero?
+
+147
+00:07:48,150 --> 00:07:50,490
+Questo è il lineage.
+
+148
+00:07:50,950 --> 00:07:54,850
+Disegna il percorso dall'origine al
+report, fino alla colonna quando è
+
+149
+00:07:54,890 --> 00:07:55,990
+possibile.
+
+150
+00:07:56,050 --> 00:07:58,170
+Ma ha delle lacune.
+
+151
+00:07:58,210 --> 00:08:03,250
+Una tabella rinominata perde la sua storia,
+e alcuni tipi di codice non lasciano
+
+152
+00:08:03,290 --> 00:08:04,390
+traccia.
+
+153
+00:08:04,830 --> 00:08:08,310
+Consideratelo un'ottima
+mappa, non una prova.
+
+154
+00:08:08,710 --> 00:08:11,100
+Torniamo al nostro team inventato.
+
+155
+00:08:11,340 --> 00:08:14,540
+Porta in Databricks i
+dati di manutenzione.
+
+156
+00:08:14,810 --> 00:08:18,620
+All'inizio aveva previsto un
+permesso per ogni persona.
+
+157
+00:08:18,660 --> 00:08:23,620
+Sessanta persone e venticinque tabelle
+fanno fino a millecinquecento permessi.
+
+158
+00:08:23,970 --> 00:08:27,820
+Poi invece ha scritto una sola
+pagina, con quattro gruppi.
+
+159
+00:08:27,860 --> 00:08:31,540
+I pianificatori leggono
+lo schema di manutenzione.
+
+160
+00:08:32,050 --> 00:08:37,040
+Lo leggono anche i responsabili di sede,
+ma solo le righe della propria sede.
+
+161
+00:08:37,080 --> 00:08:40,100
+La contabilità legge i costi.
+
+162
+00:08:40,170 --> 00:08:44,010
+E un service principal può
+leggere e scrivere entrambi.
+
+163
+00:08:44,050 --> 00:08:47,270
+Sono cinque coppie di gruppo
+e schema da mantenere.
+
+164
+00:08:47,310 --> 00:08:52,200
+A ogni coppia servono anche i privilegi
+per usare il catalogo e lo schema.
+
+165
+00:08:52,240 --> 00:08:56,150
+Ma allora perché quel
+responsabile vedeva tutte le sedi?
+
+166
+00:08:56,190 --> 00:08:58,520
+Era anche nel gruppo dei pianificatori.
+
+167
+00:08:58,680 --> 00:09:03,680
+E la funzione del filtro lasciava
+vedere ai pianificatori ogni riga.
+
+168
+00:09:03,720 --> 00:09:06,930
+Faceva esattamente
+quello che c'era scritto.
+
+169
+00:09:06,970 --> 00:09:10,190
+Ora il team fa i test con
+combinazioni reali di gruppi,
+
+170
+00:09:10,230 --> 00:09:13,570
+non con un account di prova
+pulito per ogni gruppo.
+
+171
+00:09:14,020 --> 00:09:18,160
+Queste regole proteggono solo
+l'accesso che passa da Unity Catalog.
+
+172
+00:09:18,200 --> 00:09:21,740
+Se qualcuno può aprire
+direttamente lo storage account,
+
+173
+00:09:21,780 --> 00:09:23,820
+nessun permesso lo fermerà.
+
+174
+00:09:23,860 --> 00:09:26,680
+Quindi chiudete prima quella porta.
+
+175
+00:09:26,720 --> 00:09:28,680
+Guardate anche i soldi.
+
+176
+00:09:28,720 --> 00:09:32,060
+Non abbiamo trovato un
+prezzo a parte per permessi,
+
+177
+00:09:32,100 --> 00:09:33,480
+gruppi e lineage.
+
+178
+00:09:33,520 --> 00:09:36,720
+È da confermare per il vostro contratto.
+
+179
+00:09:36,800 --> 00:09:40,960
+Ma i filtri su un cluster dedicato
+si pagano come consumo serverless,
+
+180
+00:09:41,000 --> 00:09:45,380
+e possono costare anche le scansioni
+che cercano colonne sensibili.
+
+181
+00:09:45,420 --> 00:09:48,940
+L'IA può scrivere bozze di permessi
+a partire dalla vostra pagina,
+
+182
+00:09:48,980 --> 00:09:51,580
+o spiegare una funzione di filtro.
+
+183
+00:09:51,620 --> 00:09:55,180
+Non può decidere chi deve
+vedere i dati personali.
+
+184
+00:09:55,280 --> 00:09:59,420
+E può lasciarsi sfuggire una
+colonna sensibile dal nome innocuo,
+
+185
+00:09:59,460 --> 00:10:00,840
+come "notes".
+
+186
+00:10:01,220 --> 00:10:04,520
+Datele i nomi delle colonne, non le righe.
+
+187
+00:10:04,640 --> 00:10:07,600
+Tag e permessi li approva un data owner.
+
+188
+00:10:07,990 --> 00:10:10,150
+Che cosa potete fare domani?
+
+189
+00:10:10,490 --> 00:10:12,730
+Scrivete la vostra pagina.
+
+190
+00:10:12,930 --> 00:10:16,190
+Quale gruppo, quale
+schema, che cosa può fare,
+
+191
+00:10:16,230 --> 00:10:18,910
+e una regola in più, se vi serve.
+
+192
+00:10:18,950 --> 00:10:21,790
+Poi trovate una persona che
+sta in due di quei gruppi,
+
+193
+00:10:21,830 --> 00:10:24,490
+e verificate che cosa vede davvero.
+
+194
+00:10:24,990 --> 00:10:27,430
+Quindi non partite dal filtro.
+
+195
+00:10:27,590 --> 00:10:31,200
+Partite dall'edificio,
+dal piano e dalla chiave.
+
+196
+00:10:31,240 --> 00:10:34,800
+Nell'articolo sul sito SCAITECHS
+trovate i permessi di esempio,
+
+197
+00:10:34,840 --> 00:10:39,420
+la maschera, i limiti e una checklist da
+usare prima che il primo report vada in
+
+198
+00:10:39,460 --> 00:10:40,230
+uso.
+
+199
+00:10:40,270 --> 00:10:42,410
+Grazie per averci seguito.
+
+200
+00:10:42,450 --> 00:10:46,730
+Il team, il responsabile e
+i numeri erano inventati.
+
+201
+00:10:46,930 --> 00:10:51,490
+Queste sono informazioni generali,
+quindi controllate la pagina del vostro
+
+202
+00:10:51,530 --> 00:10:56,510
+cloud, e provate ogni permesso e ogni
+filtro prima fuori dalla produzione.
