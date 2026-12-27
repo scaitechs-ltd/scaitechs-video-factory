@@ -19,8 +19,24 @@ jobs:
             git commit -qm "Draft AI faces, not cleared for use"; git push -f origin HEAD:refs/heads/presenter-faces-out; git checkout -qf $H
           fi
           echo "m=$(python3 -c "import json;print(list(range(json.load(open('settings.json'))['jobs'])))")" >> $GITHUB_OUTPUT
-  make:
+  engine:
     needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/cache@v4
+        with: { path: ~/sd/build/bin, key: sd-bin-v2-avx2 }
+      - name: Picture engine
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          which convert || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
+          if ! ls ~/sd/build/bin/sd* ; then
+            git clone -q --depth 1 --recursive https://github.com/leejet/stable-diffusion.cpp ~/sd-src
+            cmake -S ~/sd-src -B ~/sd/build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON >/dev/null
+            cmake --build ~/sd/build -j4 --config Release | tail -3
+          fi
+  make:
+    needs: [plan, engine]
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
@@ -30,14 +46,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
-        with: { path: ~/sd/build/bin, key: sd-bin-v1 }
+        with: { path: ~/sd/build/bin, key: sd-bin-v2-avx2 }
       - name: Picture engine
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
           which convert || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
           if ! ls ~/sd/build/bin/sd* ; then
             git clone -q --depth 1 --recursive https://github.com/leejet/stable-diffusion.cpp ~/sd-src
-            cmake -S ~/sd-src -B ~/sd/build -DCMAKE_BUILD_TYPE=Release >/dev/null
+            cmake -S ~/sd-src -B ~/sd/build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_BMI2=ON >/dev/null
             cmake --build ~/sd/build -j4 --config Release | tail -3
           fi
       - name: Open model

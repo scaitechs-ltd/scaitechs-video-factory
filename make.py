@@ -16,7 +16,7 @@ for i in range(c['start'],c['start']+c['count']):
     try: r=subprocess.run([b,'--diffusion-model',m+'model.gguf','--vae',m+'ae.safetensors','--llm',m+'llm.gguf','-p',f['prompt'],'--cfg-scale','1.0','--steps',str(c['steps']),'-W',str(c['size']),'-H',str(c['size']),'--seed',str(f['seed']),'-t','4','--vae-tiling','-o',png],capture_output=True,text=True,timeout=600)
     except subprocess.TimeoutExpired: print('machine too slow, stopping'); break
     f['seconds']=round(time.time()-t)
-    if not os.path.exists(png): print(f['id'],'FAILED',(r.stdout+r.stderr)[-800:],flush=True); f['log']=(r.stdout+r.stderr)[-800:]
+    if not os.path.exists(png): print(f['id'],'FAILED',(r.stdout+r.stderr)[-800:],flush=True); f['code']=r.returncode; f['log']=(r.stdout+r.stderr)[-800:]
     else: subprocess.run(['convert',png,'-quality','90',o],check=True)
     json.dump(f,open(o[:-3]+'json','w'),indent=1); g('add','-A'); g('commit','-qm',f"Face {f['id']}")
     for k in range(8):
