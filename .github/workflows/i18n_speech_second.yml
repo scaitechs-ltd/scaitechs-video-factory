@@ -1,0 +1,25 @@
+# Second listening for the films that failed the free speech test: same limits, only the doubtful stretches are heard again. Nothing is published.
+name: Languages, speech test, second listening (nothing published)
+on:
+  push:
+    branches: [i18n-v1]
+    paths: [i18n/speech_second.json]
+permissions: { contents: write, actions: read }
+concurrency: { group: i18n-speech-second, cancel-in-progress: false }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { p: [0, 1, 2, 3] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "i18n\n.github/actions" }
+      - uses: actions/checkout@v4
+        with: { ref: i18n-results, path: res, sparse-checkout: "films/it\nvoice/it\nfilm_speech" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: ./.github/actions/fast-ffmpeg
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          pip install -q faster-whisper numpy; git -C res config user.name "scaitechs-video-factory[bot]"; git -C res config user.email "video-factory@users.noreply.github.com"
+          python3 -u i18n/film/speech_second.py res it ${{ matrix.p }} 4
