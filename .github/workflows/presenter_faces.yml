@@ -1,0 +1,65 @@
+name: Presenter faces (test, made by Claude)
+on:
+  push:
+    branches: [presenter-faces-v1]
+permissions:
+  contents: write
+concurrency: presenter-faces
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.s.outputs.m }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        run: echo "m=$(python3 -c "import json;print(list(range(json.load(open('settings.json'))['jobs'])))")" >> $GITHUB_OUTPUT
+  make:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: { n: "${{ fromJSON(needs.plan.outputs.m) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: ~/sd/build/bin, key: sd-bin-v1 }
+      - name: Picture engine
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+          which convert || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick)
+          if ! ls ~/sd/build/bin/sd* ; then
+            git clone -q --depth 1 --recursive https://github.com/leejet/stable-diffusion.cpp ~/sd-src
+            cmake -S ~/sd-src -B ~/sd/build -DCMAKE_BUILD_TYPE=Release >/dev/null
+            cmake --build ~/sd/build -j4 --config Release | tail -3
+          fi
+      - name: Open model
+        run: |
+          mkdir -p ~/m out
+          python3 - 2>&1 <<'P' | tee out/download_${{ matrix.n }}.txt
+          import json,os,sys,urllib.request as u
+          def get(repo,want,out):
+              fs=[x['rfilename'] for x in json.load(u.urlopen(f'https://huggingface.co/api/models/{repo}'))['siblings']]
+              f=next((x for w in want for x in fs if w.lower() in x.lower()),None); print(repo,f or fs,flush=True)
+              if not f or os.system(f'curl -sSfL --retry 5 -o ~/m/{out} "https://huggingface.co/{repo}/resolve/main/{f}"'): sys.exit(1)
+          get('leejet/Z-Image-Turbo-GGUF',['Q6_K','Q5_0','Q4_K'],'model.gguf')
+          get('unsloth/Qwen3-4B-GGUF',['Qwen3-4B-Q4_K_M'],'llm.gguf')
+          get('Comfy-Org/z_image_turbo',['vae/ae.safetensors'],'ae.safetensors')
+          P
+      - run: python3 make.py ${{ matrix.n }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "faces-${{ matrix.n }}", path: out, retention-days: 3 }
+  collect:
+    needs: make
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: result, merge-multiple: true }
+      - run: |
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git checkout --orphan presenter-faces-out; git rm -rfq --cached .; git add -f result README.md
+          git commit -qm "Draft AI faces, not cleared for use"; git push -f origin presenter-faces-out
