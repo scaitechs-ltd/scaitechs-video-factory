@@ -10,6 +10,10 @@ if D['en_sig']!=lib.en_sig(T): sys.exit('the Italian text belongs to another ver
 S=T['scenes']; U={u['id']:u for u in D['units']}; pos={}; i=0
 for u in D['units']: n=len(u['t'][lang].split()); pos[u['id']]=(i,i+n); i+=n
 if i!=len(words): sys.exit(f'{i} words in the text, {len(words)} in the recording')
+VP={p['id']:p['start'] for p in rd(f'{VD}/{name}_it.json')['paragraphs'] if p.get('part',1)==1}   # 27 Dec 2026: where each sentence really starts in the recording
+for u in D['units']:                                                                                 # a first word timed too late lost its first syllable
+    q=pos[u['id']][0]; z=VP.get(u['id'])
+    if z is not None and .05<words[q][1]-z<1.5: print('start corrected',u['id'],round(words[q][1],2),'->',z); words[q][1]=z
 cap=[[] for _ in S]
 for x in T['caps']:
     m=(x[0]+x[1])/2; k=next(k for k,z in enumerate(S) if m<z['e'] and (k+1==len(S) or m<S[k+1]['s']+.32)); cap[k].append(x)
