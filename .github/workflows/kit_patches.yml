@@ -20,8 +20,8 @@ jobs:
           import json,os,re,requests,time,sys
           L=json.load(open('/tmp/say.json')); n=sum(len(x['ssml']) for x in L)
           if n>30000: sys.exit(f'{n} characters: more than expected, nothing sent')
-          B='kit/spent_27dec.json'; old=json.load(open(B))['characters'] if os.path.exists(B) else 0   # Flavio's limit, 27 Dec 2026: 60,000 characters in all
-          if old+n>60000: sys.exit(f'LIMIT: {old} characters used, {n} asked, 60000 allowed. Nothing sent to Azure.')
+          B='kit/spent_27dec.json'; old=json.load(open(B))['characters'] if os.path.exists(B) else 0   # Flavio's limit, 27 Dec 2026 (log row 13-04): 200,000 characters in all, about 2.29 pounds
+          if old+n>200000: sys.exit(f'LIMIT: {old} characters used, {n} asked, 200000 allowed. Nothing sent to Azure.')
           json.dump({'characters':old+n},open(B,'w'))
           for x in L:
               assert re.fullmatch(r'[a-z0-9_]+_part\d+\.mp3',x['file'])
