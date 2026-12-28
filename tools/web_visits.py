@@ -34,13 +34,14 @@ def run():
         if day >= today.isoformat(): continue
         if f"totals/{day}.json" not in names:
             visits, bad = [], 0
-            for b in blobs:
-                for line in az("download", "-c", BOX, "-n", b, "-f", "/dev/stdout", "--no-progress", "-o", "none").splitlines():
-                    if not line.strip(): continue
-                    try: visits.append(json.loads(line))
-                    except ValueError: bad += 1
-            if bad: print(f"::warning::{bad} lines not readable")
             with tempfile.TemporaryDirectory() as t:
+                for b in blobs:
+                    az("download", "-c", BOX, "-n", b, "-f", f"{t}/v", "--overwrite", "true", "--no-progress", "-o", "none")   # a real file: the download needs one it can seek in
+                    for line in open(f"{t}/v", encoding="utf-8"):
+                        if not line.strip(): continue
+                        try: visits.append(json.loads(line))
+                        except ValueError: bad += 1
+                if bad: print(f"::warning::{bad} lines not readable")
                 json.dump(add_up(day, visits), open(f"{t}/d.json", "w"), ensure_ascii=False)
                 az("upload", "-c", BOX, "-n", f"totals/{day}.json", "-f", f"{t}/d.json", "--content-type", "application/json", "--no-progress", "-o", "none")
             made += 1
