@@ -62,5 +62,5 @@ for i in L:
     json.dump(o,open(f'{out}/{n}.json','w',encoding='utf8'),ensure_ascii=False); git('add','itc_speech'); git('commit','-qm','Italian clips, free speech test')
     for _ in range(12):
         if git('push','-q','origin','HEAD:i18n-results').returncode==0: break
-        git('pull','-q','--rebase','origin','i18n-results'); time.sleep(2)
+        git('pull','-q','--rebase','-X','theirs','origin','i18n-results').returncode and git('rebase','--abort'); time.sleep(2)   # two tests of one clip: the newer record wins, never a file with both
     print(n,'PASS' if r['passed'] else 'FAIL',r['heard'],[(z['why'],z['at']) for z in r['faults']],o['cut'],round(d),'s',flush=True)
