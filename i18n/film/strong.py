@@ -12,6 +12,7 @@ Report, with the time inside that film: words mispronounced so that a native lis
 Do NOT report an AI-sounding voice (it is labelled), invented examples (labelled), code, field, status, product and menu names in English, usual IT words in English said the English way, or taste. Only real, specific problems that you are sure of.
 Severity: high = a listener would be misled or could not understand; medium = a clear mistake that should be corrected; low = small. verdict GREEN only when nothing is high or medium. For each moment under CHECK POINTS give the {L} words you hear there. "detail" in English, quoting the {L} words and saying what is right. JSON only."""
 X={'type':'STRING'}; F1={'type':'OBJECT','properties':{'film':{'type':'INTEGER'},'proof':{'type':'ARRAY','items':{'type':'OBJECT','properties':{'time':X,'heard':X},'required':['time','heard']}},'issues':{'type':'ARRAY','items':{'type':'OBJECT','properties':{'time':X,'type':X,'detail':X,'severity':{'type':'STRING','enum':['high','medium','low']}},'required':['time','type','detail','severity']}},'verdict':{'type':'STRING','enum':['GREEN','NOT_GREEN']}},'required':['film','proof','issues','verdict']}; SC={'type':'ARRAY','items':F1}
+FACTS=rd(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','checked_facts.json'))
 def todo():
     J=[]; o={k:i for i,k in enumerate(Q['order'])}
     for f in glob.glob(f'{R}/films/{LANG}/*_{LANG}.result.json'):
@@ -39,7 +40,7 @@ def ask(m,B,damage):
     try:
         for i,(k,d) in enumerate(B):
             F,at=fetch(k,d,damage and i==0); U.append(F); n=f'{k}_{LANG}'; dur=d['automatic']['seconds']; cp=[dur*x for x in (.08,.22,.36,.5,.64,.78,.92)] if not(damage and i==0) else [dur*x for x in (.08,.3,.7,.9)]; CPS.append(cp); at0=at if i==0 else at0
-            parts+=[{'text':f'FILM {i+1}'},{'file_data':{'mime_type':'audio/mpeg','file_uri':F['uri']}},{'text':f"FILM {i+1} is \"{d['title']}\", {dur/60:.1f} minutes. CHECK POINTS: {', '.join(f'{int(x//60):02d}:{int(x%60):02d}' for x in cp)}\nSCRIPT OF FILM {i+1} WITH TIMES:\n"+open(f'{R}/films/{LANG}/{n}.srt',encoding='utf8').read()}]
+            parts+=[{'text':f'FILM {i+1}'},{'file_data':{'mime_type':'audio/mpeg','file_uri':F['uri']}},{'text':f"FILM {i+1} is \"{d['title']}\", {dur/60:.1f} minutes. CHECK POINTS: {', '.join(f'{int(x//60):02d}:{int(x%60):02d}' for x in cp)}\nSCRIPT OF FILM {i+1} WITH TIMES:\n"+open(f'{R}/films/{LANG}/{n}.srt',encoding='utf8').read()+(f'\nCHECKED FACTS FOR FILM {i+1} (read on the source page, newer than your training; do not report a statement that agrees with them): '+' '.join(FACTS[k]) if k in FACTS else '')}]
         parts.append({'text':P.replace('{L}',NAME).replace('{N}',str(len(B)))+f'\nToday is {datetime.date.today()}. Answer with one entry for each film.'})
         a=0
         while time.time()-T0<M*60:
