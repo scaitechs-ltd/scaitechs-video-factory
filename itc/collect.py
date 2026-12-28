@@ -58,6 +58,7 @@ def name(n,e):   # name in the job -> name on the website
     k,z=n.rsplit('_',1)
     if e=='ai': return 'pfit_'+k.lower()+'_reel'
     if z in('reel2','reel3'): return f'{k}_r{z[-1]}_reel'
+    if z in('r2reel','r3reel'): return f'{k}_{z[:2]}_reel'   # corrected second and third reels, 27 Dec 2026
     return n
 def read(a):
     e,run,art,i,at=a; o=[]
@@ -76,7 +77,7 @@ import datetime
 for d,e in (('src/kit/timed','kit'),('x3/kit/timed','kit'),('x3out','x3')):
     for f in glob.glob(d+'/*.json'):
         n=os.path.basename(f)[:-5]
-        if not re.search(r'_(reel\d?|short)$',n): continue
+        if not re.search(r'_(reel\d?|r[23]reel|short)$',n): continue
         try: j=json.load(open(f))
         except Exception: continue
         if isinstance(j,dict) and 'scenes' in j and 'caps' in j: add(name(n,e),engine=e,run=0,artifact=d,at='',size=0,clip=n,d=j)
