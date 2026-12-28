@@ -19,6 +19,22 @@ def need_media(n,E,K):
         os.makedirs(K+'/boards',exist_ok=True); shutil.copy(f"ai/boards_extra/{E['clip']}.json",f"{K}/boards/{E['clip']}.json"); sh(['python3','-u',K+'/stock.py','ai/stock/candidates.json',E['clip']],check=True)
 def texts(n): return rd(f'res/shorts_it/{n}.json')
 def sig(d): return hashlib.sha1('|'.join(u['t']['it'] for u in d['units']).encode()).hexdigest()[:12]
+def old_voice(n,d,r):
+    """28 Dec 2026: only a corrected sentence is recorded. The last recording is fetched and each of its sentences gets the number of the scene that says exactly the same now."""
+    try:
+        o=rd(r+'.json'); W=rd(r+'.words.json')['words']; K=f'/tmp/keep/{n}'; T=f'/tmp/old/{n}'; os.makedirs(K,exist_ok=True)
+        sh(['gh','run','download',str(o['artifact_run']),'-R',REPO,'-n',o.get('artifact') or 'short-it-'+n.rsplit('_',1)[0],'-D',T],check=True)
+        for f in glob.glob(f'{T}/**/{n}_it_part*.mp3',recursive=True): shutil.copy(f,K)
+        P0={p['part']:p['t0'] for p in o['parts']}; free={}
+        for u in d['units']: free.setdefault(u['t']['it'],[]).append(u['id'])
+        for i,p in enumerate(o['paragraphs']):
+            lo=P0[p['part']]+p['start']-.02; t=' '.join(w[0] for w in W if lo<=w[1]<lo+p['dur']+.03); p['id']=free[t].pop(0) if free.get(t) else f'old{i}'
+        wr(f'{K}/{n}_it.json',o); shutil.copy(r+'.words.json',f'{K}/{n}_it.words.json')
+        q='tl/i18n/narrate.py'; s=open(q,encoding='utf8').read(); z=" or BAD and BAD.search(u['tr'])"
+        if o.get('date','')>='2026-12-27' and z in s: open(q,'w',encoding='utf8').write(s.replace(z,''))      # recorded with today's pronunciations: nothing to say again
+        elif o.get('date','')<'2026-12-27' and z not in s: open(q,'w',encoding='utf8').write(s.replace("!=u['tr'].split(): continue","!=u['tr'].split()"+z+": continue"))
+        return ['--keep',K]
+    except Exception as x: print('no earlier recording to keep:',repr(x)[:200],flush=True); return []
 def voice(n):
     d=texts(n); V=f'/tmp/v/{n}'; os.makedirs(V,exist_ok=True); r=f'res/voice/it_shorts/{n}_it'
     if os.path.exists(r+'.json') and n not in rd('itc/make.json').get('fresh',[]):   # "fresh": recorded again although the text is the same
@@ -28,7 +44,8 @@ def voice(n):
             f=glob.glob(f'/tmp/old/{n}/**/{n}_it_part1.mp3',recursive=True)
             if f: shutil.copy(f[0],V); shutil.copy(r+'.words.json',V); shutil.copy(r+'.json',V); print('voice kept'); return True
     c=int(sum(len(u['t']['it']) for u in d['units'])*1.7*1.45)+400
-    if sh(['python3','-u','narrate.py',f'{G}/res/shorts_it/{n}.json',V,'--budget',str(c),'--lang','it'],cwd='tl/i18n').returncode: return False
+    k=old_voice(n,d,r) if n not in rd('itc/make.json').get('fresh',[]) else []
+    if sh(['python3','-u','narrate.py',f'{G}/res/shorts_it/{n}.json',V,'--budget',str(c),'--lang','it']+k,cwd='tl/i18n').returncode: return False
     o=rd(f'{V}/{n}_it.json'); o['artifact_run']=int(RUN); o['artifact']=ART; wr(f'{V}/{n}_it.json',o)
     for z in('.json','.words.json'): shutil.copy(f'{V}/{n}_it{z}',f'res/voice/it_shorts/{n}_it{z}')
     return True
