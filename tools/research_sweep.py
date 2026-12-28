@@ -20,8 +20,8 @@ What one run does
 Model and cost (Gemini API paid tier; prices in PRICES below, checked 21 Dec 2026 on ai.google.dev/pricing)
   The "best available" model is the first in RESEARCH_MODELS that the account lists AND whose projected monthly cost
   (pessimistic per-call estimate x topics per run x 30) stays under 80 % of RESEARCH_MONTHLY_CAP_USD (default 10 USD,
-  about GBP 7.50, well under the GBP 20 Gemini budget). With the defaults that is gemini-2.5-flash (about 0.02 USD a
-  topic in practice, Google Search grounding inside the 1,500 free grounded prompts a day), so roughly 3-6 USD a month.
+  about GBP 7.50, well under the GBP 20 Gemini budget). With the defaults that is gemini-3.5-flash-lite (about 0.02 USD a
+  topic in practice, Google Search grounding inside the 5,000 free searches a month), so roughly 3-6 USD a month.
   Raise the cap (repository variable) to let a Pro model in: gemini-2.5-pro needs about 26 USD a month at 11 a day.
   Hard stops: RESEARCH_RUN_TOKEN_CAP tokens per run (default 250000), maxOutputTokens per call, and the month-to-date
   meter in research/state.json (a run that would pass the monthly cap stops before calling).
@@ -54,11 +54,14 @@ PRICES = {
                                "from_2027": {"in": 1.50, "out": 7.50}},
     "gemini-3.6-flash":       {"in": 0.75, "out": 3.75, "search_per_query": 0.014,
                                "from_2027": {"in": 1.50, "out": 7.50}},
+    # 28 Dec 2026: replaces gemini-2.5-flash, which Google no longer offers to this account (HTTP 404). The first 5,000
+    # searches a month are free, shared by all Gemini 3 models; after "free_queries" of our own the meter charges them.
+    "gemini-3.5-flash-lite":  {"in": 0.30, "out": 2.50, "search_per_query": 0.014, "free_queries": 4000},
     "gemini-2.5-flash":       {"in": 0.30, "out": 2.50, "search_per_prompt": 0.0},   # 1,500 grounded prompts/day free
     "gemini-2.5-flash-lite":  {"in": 0.10, "out": 0.40, "search_per_prompt": 0.0},
 }
 EST_CALL = {"in": 14000, "out": 6000, "queries": 5}      # deliberately pessimistic
-DEFAULT_MODELS = "gemini-3.1-pro-preview,gemini-2.5-pro,gemini-3.8-flash,gemini-3.6-flash,gemini-2.5-flash,gemini-2.5-flash-lite"
+DEFAULT_MODELS = "gemini-3.1-pro-preview,gemini-2.5-pro,gemini-3.8-flash,gemini-3.6-flash,gemini-3.5-flash-lite"
 PPLX_PRICES = {"sonar": {"in": 1.0, "out": 1.0, "per_request": 0.005}, "sonar-pro": {"in": 3.0, "out": 15.0, "per_request": 0.006}}
 IMPACTS = ("HIGH", "MED", "LOW")
 
@@ -256,14 +259,16 @@ def price(model):
     return p
 
 
-def est_call_usd(model):
+def est_call_usd(model, used=0):
     p = price(model)
+    q = EST_CALL["queries"] if used >= p.get("free_queries", 0) else 0
     return (EST_CALL["in"] * p["in"] + EST_CALL["out"] * p["out"]) / 1e6 + \
-        EST_CALL["queries"] * p.get("search_per_query", 0) + p.get("search_per_prompt", 0)
+        q * p.get("search_per_query", 0) + p.get("search_per_prompt", 0)
 
 
-def call_usd(model, usage, queries):
+def call_usd(model, usage, queries, used=0):
     p = price(model)
+    queries = max(0, queries - max(0, p.get("free_queries", 0) - used))
     tin = usage.get("promptTokenCount", 0) + usage.get("toolUsePromptTokenCount", 0)
     tout = usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)
     return (tin * p["in"] + tout * p["out"]) / 1e6 + queries * p.get("search_per_query", 0) + p.get("search_per_prompt", 0)
@@ -567,7 +572,7 @@ def main():
             raise SystemExit("GEMINI_API_KEY not set (use --dry-run to test without it)")
         chosen = pick(topics, state, a.n, a.topic)
         model, why = choose_model(key, max(a.n, len(chosen)), cap, a.dry_run)
-        per_call = est_call_usd(model)
+        per_call = est_call_usd(model, mcost.get("queries", 0))
     print(f"{a.engine}: {model} ({why}); month to date {mcost['usd']:.2f} USD of cap {cap:.2f} for {a.engine} "
           f"({eng_cost:.2f} spent); {len(chosen)} topics", flush=True)
 
@@ -587,7 +592,8 @@ def main():
                 resp = fake_response(t) if a.dry_run else gemini(model, key, prompt, max_out)
                 data, raw, sources, queries, usage, finish = parse_answer(resp)
                 tokens = sum(usage.get(k, 0) for k in ("promptTokenCount", "candidatesTokenCount", "thoughtsTokenCount", "toolUsePromptTokenCount"))
-                usd = call_usd(model, usage, len(queries))
+                usd = call_usd(model, usage, len(queries), mcost.get("queries", 0))
+                mcost["queries"] = mcost.get("queries", 0) + len(queries)
             else:
                 resp = fake_response(t) if a.dry_run else perplexity(prompt, key, model)
                 if a.dry_run:

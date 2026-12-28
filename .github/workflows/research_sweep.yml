@@ -7,7 +7,7 @@ name: Research sweep (Gemini, optional Perplexity)
 # Output goes to the separate branch `research-data` (research/<topic>/<date>.md, research/INDEX.md, state.json),
 # never to main, so no other workflow is started and the website/video pipelines never read it by accident.
 # Cost: Gemini paid tier, capped by RESEARCH_MONTHLY_CAP_USD (repository variable, default 10 USD) and a per-run
-# token cap; the model is the best one whose projected month fits the cap (gemini-2.5-flash with the defaults).
+# token cap; the model is the best one whose projected month fits the cap (gemini-3.5-flash-lite with the defaults).
 # Second engine: Perplexity Sonar runs only if the secret PERPLEXITY_API_KEY exists (paid; Flavio decides).
 # Public repository: dossiers carry public-source research and our own suggestions only; every line passes the
 # REVIEW_DENY_TERMS filter (same secret as the review pipeline) and an e-mail/phone filter before it is written.
@@ -126,3 +126,9 @@ jobs:
           MSG="Research sweep: ${{ steps.sweep.outputs.new_high }} new HIGH finding(s). https://github.com/${{ github.repository }}/blob/research-data/research/INDEX.md"
           curl -fsS -H "Title: SCAITECHS research" -H "Tags: mag" ${AT:+-H "At: $AT"} \
             --data-binary "$MSG" "https://ntfy.sh/$NTFY_TOPIC" > /dev/null || true
+
+      - name: Turn red when every topic failed
+        if: steps.sweep.outputs.topics == '0' && steps.sweep.outputs.errors != '0'
+        run: |
+          echo "::error::Every research topic failed (${{ steps.sweep.outputs.errors }}). See the Gemini sweep step."
+          exit 1
