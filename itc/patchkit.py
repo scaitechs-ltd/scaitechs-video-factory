@@ -11,7 +11,7 @@ for n in('kit.js','base.js','people.js'):
     if n=='kit.js':
         a="const n=parseFloat(m[2].replace(/,/g,'')),d=(m[2].split('.')[1]||'').length;v=m[1]+num(n*lerp(.2,1,io(cl((T-c.s+.2)/1.05))),d)+m[3]"
         assert a in s,'versus counter'
-        s=s.replace(a,"const w=m[2],th=/^\\d{1,3}(\\.\\d{3})+$/.test(w),co=w.includes(','),n=th?+w.replace(/\\./g,''):co?+w.replace(/\\./g,'').replace(',','.'):+w,d=th?0:co?w.split(',')[1].length:(w.split('.')[1]||'').length,q=io(cl((T-c.s+.2)/1.05));let u=num(n*lerp(.2,1,q),d);if(!th&&!co)u=n<1000?u.replace(',','.'):u;v=q>=1||isNaN(n)?b.value:m[1]+u+m[3]")
+        s=s.replace(a,"const w=m[2],th=/^\\d{1,3}(\\.\\d{3})+$/.test(w),co=w.includes(','),n=th?+w.replace(/\\./g,''):co?+w.replace(/\\./g,'').replace(',','.'):+w,d=th?0:co?w.split(',')[1].length:(w.split('.')[1]||'').length,q=io(cl((T-c.s+.2)/1.05));let u=num(n*lerp(.2,1,q),d);if(!th&&!co)u=n<1000?u.replace(',','.'):u;v=c.still||q>=1||isNaN(n)?b.value:m[1]+u+m[3]")
         s=s.replace("{st:'font-size:58px;white-space:nowrap',o:P(s+1.2)}","{st:'font-size:52px;white-space:nowrap',o:P(s+1.2)}")
     open(p,'w',encoding='utf8').write(s)
 # long Italian words: the letters of one text become a little smaller (list "fit" of the storyboard, written by make.py), never the wording first

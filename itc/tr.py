@@ -4,7 +4,8 @@ import os,sys,json,re,time,threading,subprocess
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import lib
 import gem,common as c,brief
 R=sys.argv[1]; T0=time.time(); rd=lambda f:json.load(open(f,encoding='utf8')); LK=threading.RLock()
-O=[n for n in rd('itc/order.json') if os.path.exists(f'en/{n}.json')]; PRES=rd('itc/presenters.json'); LIMIT=int(os.environ.get('MINUTES','330'))*60
+X48=set(rd('itc/order_48.json')); O=rd('itc/order.json'); O=[n for n in O if os.path.exists(f'en/{n}.json') and (set(O)==X48 or n not in X48)]   # nw_503 to 550 belong to their own run (itc_text48.yml)
+PRES=rd('itc/presenters.json'); LIMIT=int(os.environ.get('MINUTES','330'))*60
 MODELS=['gemini-4-helium','gemini-4-hydrogen','gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview','gemini-flash-latest']; MINE=set(rd('itc/mine.json')) if os.path.exists('itc/mine.json') else set(); PULL=[time.time()]
 P=lambda n:f'{R}/shorts_it/{n}.json'; EN={}; ST={}
 def sk(n):
