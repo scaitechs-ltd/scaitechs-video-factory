@@ -1,0 +1,217 @@
+1
+00:00:00,200 --> 00:00:03,650
+Il pod sembra sano, ma ogni
+utente collegato aspetta.
+
+2
+00:00:04,110 --> 00:00:07,280
+Quale impostazione dovreste
+cambiare per prima?
+
+3
+00:00:07,310 --> 00:00:09,140
+Nessuna.
+
+4
+00:00:09,170 --> 00:00:10,680
+Prima, si misura.
+
+5
+00:00:11,760 --> 00:00:14,530
+Quanto spesso il processore viene frenato?
+
+6
+00:00:14,560 --> 00:00:17,510
+Una media nasconde i picchi brevi.
+
+7
+00:00:17,540 --> 00:00:22,810
+Un pod può esaurire la sua quota per
+un istante, e poi deve aspettare.
+
+8
+00:00:22,840 --> 00:00:24,600
+Si chiama throttling.
+
+9
+00:00:25,480 --> 00:00:28,650
+Un container che supera il suo
+limite di memoria viene fermato,
+
+10
+00:00:28,680 --> 00:00:31,260
+e i suoi utenti devono rifare l'accesso.
+
+11
+00:00:32,140 --> 00:00:34,960
+Java tiene i suoi oggetti in
+uno spazio chiamato heap.
+
+12
+00:00:34,990 --> 00:00:38,930
+Ma il pod ha bisogno di memoria
+anche fuori dallo heap.
+
+13
+00:00:39,810 --> 00:00:42,860
+Ecco un pod inventato da dieci gigabyte.
+
+14
+00:00:42,890 --> 00:00:47,160
+Se Java ne prende sette e mezzo,
+e il resto ne richiede quasi due,
+
+15
+00:00:47,190 --> 00:00:49,990
+resta libero solo poco
+più di mezzo gigabyte.
+
+16
+00:00:50,870 --> 00:00:53,380
+Quindi mai alzare lo heap da solo.
+
+17
+00:00:53,410 --> 00:00:57,440
+Il pod potrebbe fermarsi proprio
+nel momento di massimo lavoro.
+
+18
+00:00:58,220 --> 00:01:02,786
+Ogni pod mantiene le proprie connessioni
+aperte, e il database le vede tutte
+
+19
+00:01:02,786 --> 00:01:03,260
+insieme.
+
+20
+00:01:04,140 --> 00:01:07,090
+Prendiamo un sistema
+inventato con undici pod.
+
+21
+00:01:07,120 --> 00:01:10,890
+Il database accetta trecento connessioni.
+
+22
+00:01:10,920 --> 00:01:14,830
+Al picco, con un aggiornamento in
+corso e alcuni tool di report,
+
+23
+00:01:14,860 --> 00:01:18,050
+il sistema ne richiede
+duecentocinquantasette.
+
+24
+00:01:18,080 --> 00:01:22,230
+Ora qualcuno aggiunge quattro
+pod per le interfacce.
+
+25
+00:01:22,260 --> 00:01:24,910
+Il totale sale a trecentoventinove.
+
+26
+00:01:25,990 --> 00:01:31,048
+Ma durante un aggiornamento, i nuovi pod
+possono partire prima che i vecchi si
+
+27
+00:01:31,048 --> 00:01:31,560
+fermino.
+
+28
+00:01:31,590 --> 00:01:35,890
+Allora il database potrebbe rifiutare
+le connessioni nel momento peggiore.
+
+29
+00:01:36,670 --> 00:01:40,290
+Parlate prima con il vostro
+amministratore del database.
+
+30
+00:01:40,320 --> 00:01:43,650
+Quante connessioni abbiamo usato al picco?
+
+31
+00:01:43,680 --> 00:01:45,510
+E quante ne possiamo avere?
+
+32
+00:01:46,690 --> 00:01:49,800
+Se un report pesante gira
+accanto a cinquanta utenti,
+
+33
+00:01:49,830 --> 00:01:52,880
+nessuna impostazione di
+memoria risolve il problema.
+
+34
+00:01:53,760 --> 00:01:57,790
+IBM considera una buona pratica
+separare quattro tipi di lavoro:
+
+35
+00:01:57,820 --> 00:02:02,110
+interfacce, task pianificati,
+integrazione e report.
+
+36
+00:02:02,140 --> 00:02:06,440
+Ogni tipo riceve il proprio gruppo
+di pod, chiamato server bundle.
+
+37
+00:02:07,320 --> 00:02:12,556
+Ma prima di togliere un task da un bundle,
+verificate che un altro bundle attivo
+
+38
+00:02:12,556 --> 00:02:13,590
+possa eseguirlo.
+
+39
+00:02:13,620 --> 00:02:17,840
+Altrimenti non girerà da nessuna
+parte, e nessun pod mostrerà errori.
+
+40
+00:02:18,720 --> 00:02:21,850
+Ma quando il tempo se ne va
+in una query o in uno script,
+
+41
+00:02:21,880 --> 00:02:23,450
+fate meno lavoro.
+
+42
+00:02:23,480 --> 00:02:27,400
+Non costa nulla sulla
+piattaforma, e aiuta ogni utente.
+
+43
+00:02:28,280 --> 00:02:31,820
+Poi identificate l'unico
+limite che avete raggiunto.
+
+44
+00:02:31,850 --> 00:02:36,380
+Cambiate solo quello, e fatelo
+prima su un sistema di test.
+
+45
+00:02:36,410 --> 00:02:40,010
+Nessun limite identificato,
+nessuna modifica.
+
+46
+00:02:40,990 --> 00:02:43,810
+I team e i numeri sono inventati.
+
+47
+00:02:43,840 --> 00:02:48,600
+Testate ogni modifica fuori dalla
+produzione, e tenetevi una via di fuga.
