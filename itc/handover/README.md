@@ -1,8 +1,8 @@
-# Italian reels and shorts: how to go on (27 Dec 2026)
+# Italian reels and shorts: how to go on (28 Dec 2026)
 
 Nothing here starts a run. Worktrees the scripts expect: `/home/claude/wt-itc` (branch it-clips), `/home/claude/wt-res` (detached i18n-results, sparse), `/home/claude/wt-main` (detached main, sparse). Copy the scripts to /tmp.
 
-**State:** 1,144 clips drawn, 1,019 published (785 reels, 234 shorts). `status/lang_clips.json` on main is the live list.
+**State:** of the first 1,144 clips 1,126 are published; with 9 newer ones 1,135 in all (830 reels, 305 shorts). `status/lang_clips.json` on main is the live list.
 
 **Publishing rule (Italian clips):** automatic checks passed + speech test passed (or Gemini GREEN; a Gemini "no" for the same drawing blocks) + picture sheet GREEN + text unchanged + not in `publish/it_clips_hold.json` (main). A verdict counts only if its `run` equals the drawing's `run`.
 
@@ -16,11 +16,13 @@ Nothing here starts a run. Worktrees the scripts expect: `/home/claude/wt-itc` (
 **Corrections:** `shorts_it/NAME.json` on i18n-results, then `itc/make.json` (`names`; `again: 1` draws again; unchanged sentences keep their voice).
 
 **Left to do, in order**
-1. Run 52114138497 (15 redrawn clips) has ended: speech test, sheets, publish.
-2. Layout faults: nw_17_r2_reel (4,18 must be 4.18), a2_int_ep05_r2_reel, mas92_ep05_short, nw_43_short, nw_365_short. nw_243 reel and short: text belongs to an older English version, write it again.
-3. About 25 clips the recogniser was unsure of: Gemini review, raise `itc/review.run` when the daily allowance is free.
-4. Clips on the hold list: collect the new storyboards once the English correction is live (`itc/collect.run`), correct the Italian sentence, record once, draw, check, take the name off the list. English sentences: `kit/extra.json`, branch shorts-render.
-5. Already live with an old sentence, same way: a2_int_ep03, mas92_ep03, mas92_ep04, mas92_ep08, nt_10, nt_13, nw_367, nw_372, nw_393, nw_404, nw_406, nw_45 (reels).
-6. Italian texts of about 360 newer clips (`itc/text.run`), NOT nw_503 to nw_550, which the Italian films chat writes.
+1. 13 clips where the recogniser heard something else (mostly numbers and English names): mas92_ep04_short, mas92_ep08_short, ai92_ep04_short, nw_06_short, nw_168_short, nw_17_reel, nw_219_short, nw_269_short, nw_63_short, nw_89_r2_reel, nw_89_reel, nw_90_short, sup_ep03_short, and nw_406_reel (live, but hidden: its English is newer). They need a Gemini GREEN: raise `itc/review.run` after the daily allowance is renewed (about 09:00 CET), from 09:50.
+2. Hold list, one line in doubt, same Gemini review and only then off the list: pfit_f02_2_reel, pfit_j07_2_reel, nw_11_short, nw_83_short, nw_13_short.
+3. Hold list, safety correction: nw_226 (short, reel), nw_474 (short, reel), nw_482_short. Once the corrected English is live: `itc/collect.run`, correct the Italian, second reader, draw, check, take the name off.
+4. 28 shorts have a text and no drawing; 10 of them still need the second reader: nw_07, nw_12, nw_17, nw_18, nw_19, nw_52, nw_56, nw_58, nw_202, nw_206. `make.py` says why it leaves one out ("open faults": `lib.check`, `lib.bad_label`).
+5. Italian texts of 422 newer clips (`itc/text.run`), NOT nw_503 to nw_550, which the Italian films chat writes.
+6. Every few days: an English clip that was corrected gets a new url and its Italian one disappears from the site. `holdst.py` shows them as LIVEOLD. Collect, renew the sentence, draw, check.
+
+**Good to know:** `shorts_it/NAME.json` may carry `"edit": {"scene number": {"dotted.path": value}}` to correct a value in the drawing. After `writepic.py` push itc_pic and shorts_it in ONE `pushres.sh` call: a push drops local edits in the other folders. The shortener may turn a plain Italian word into English: read the labels on the sheet.
 
 **Italian texts:** no sentence ending in a word in -ici or -eci, nor verbs like fatene, tenetela: the voice swallows the last syllable. Record each item once.
