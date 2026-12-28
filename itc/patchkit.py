@@ -21,6 +21,12 @@ const FK=t=>t.trim().slice(0,50);
 function fitAll(){const F=D.fit;if(!F)return;document.querySelectorAll('#a div,#a span,#b div,#b span').forEach(e=>{if(e.children.length&&![...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim()))return;const f=F[FK(e.textContent)];if(!f||e.dataset.f)return;[e,...e.querySelectorAll('*')].map(x=>[x,parseFloat(getComputedStyle(x).fontSize)]).forEach(([x,z])=>{x.style.fontSize=Math.max(30,z*f)+'px';x.dataset.f=1})})}
 """
 open(p,'w',encoding='utf8').write(s)
+# 28 Dec 2026: a version number keeps its point in the counter; the pill of a limit line can be moved; a comparison that both sides win is not dimmed
+p=f'{K}/kit.js'; s=open(p,encoding='utf8').read()
+for a,b in ((",f=x=>(c.prefix||'')+num(x,d)+",",f=x=>(c.prefix||'')+(c.point?x.toFixed(d):num(x,d))+"),("pop(Math.min(780,Math.max(300,110+lx*w+w/2)),y0-H*c.limit.value/mx-54","pop(c.limit.x||Math.min(780,Math.max(300,110+lx*w+w/2)),y0-H*c.limit.value/mx-54"),("lose=won&&w.side!=k;","lose=won&&(w.side=='a'||w.side=='b')&&w.side!=k;")):
+    if a in s: s=s.replace(a,b)
+    else: print('not in this kit:',a[:40])
+open(p,'w',encoding='utf8').write(s)
 # title in the file properties comes from the Italian storyboard
 p=f'{K}/assemble.py'; s=open(p).read(); s,n=re.subn(r"title=\(?(?:d\['title'\] if [^\n]*?else )?T\[key\]\)?","title=d['title']",s); assert n==1,'assemble title'
 s=re.sub(r"\nT=\{[^\n]*\n","\n",s); open(p,'w').write(s)

@@ -65,6 +65,12 @@ for k,s in enumerate(S):
             elif isinstance(z,str) and not code and not re.search('[A-Za-z]{2}',z): q[a]=num(z)
     if k in D.get('no_stamp',[]): o.pop('stamp',None)
     walk(o); o['s'],o['e']=ns,ne; t=ne
+    if o['type']=='bars':   # 28 Dec 2026: the last bar needs 1.3 s to grow and show its number
+        for q in o['rows']: q['t']=round(max(ns,min(q['t'],ne-1.3)),2)
+    for w,z in D.get('edit',{}).get(str(k),{}).items():   # one drawing value of this scene set by hand, for example {"3":{"limit.x":325}}
+        q=o; *h,last_=w.split('.')
+        for y in h: q=q[int(y) if isinstance(q,list) else y]
+        q[last_]=z
     if o['type']=='validate':
         for i_,q in enumerate(o['rows']): q['t']=round(min(q['t'],ns+.2+1.1*i_),2)
 gap=2.4 if kind=='reel' else 3.2
