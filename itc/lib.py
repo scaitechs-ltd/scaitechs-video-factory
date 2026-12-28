@@ -45,7 +45,7 @@ def bad_label(e,t,k):
     if n>m: f.append(f'{n} characters, at most {m}')
     if re.sub(r'\D','',t)!=re.sub(r'\D','',e): f.append('digits differ from the English')
     for w in c.terms_in(e):
-        if w not in('Word','Excel','Mark','Fabric') and not re.search(r'(?<!\w)'+re.escape(w)+r's?(?!\w)',t): f.append(f'"{w}" must stay')
+        if w not in('Word','Excel','Mark','Fabric') and not re.search(r'(?<!\w)'+re.escape(re.sub(r'(?<=[A-Z])s$','',w))+r's?(?!\w)',t): f.append(f'"{w}" must stay')
     if re.findall('<[^>]+>',t)!=re.findall('<[^>]+>',e): f.append('tags differ')
     if (e[:1]==' ')!=(t[:1]==' ') or (e[-1:]==' ')!=(t[-1:]==' '): f.append('keep the space at the start or end')
     if re.search(r'\b(tu|tuo|tua|tuoi|tue|puoi|devi)\b',t): f.append('use "voi"')
