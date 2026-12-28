@@ -28,6 +28,7 @@ VERSION = "house_checks v1.0"
 
 COMPANY_EMAILS = {"info@scaitechs.com", "noreply@scaitechs.com", "privacy@scaitechs.com"}
 COMPANY_PHONES = {"+442045770568", "02045770568"}
+PUBLIC_HELPLINES = {"08088088000", "0800111999"}   # Lifeline (Northern Ireland) and the UK gas emergency line, named in the People First articles
 
 DISCLAIMER_RX = re.compile(r"general information|not (?:constitute )?professional advice|accepts? no (?:responsibility|liability)|no responsibility"
                            r"|(?:scopo informativo|informazioni) (?:solo )?general|non (?:costituisc\w+ )?(?:una )?consulenza professionale|non si assume alcuna responsabilit"
@@ -124,7 +125,7 @@ def check(text, surface, deny=None, legacy=False):
                 continue
             if rule == "personal_phone":
                 digits = re.sub(r"[^\d+]", "", s).replace("(0)", "")
-                if re.sub(r"\(0\)", "", s.replace(" ", "")).replace("-", "") in COMPANY_PHONES or digits in COMPANY_PHONES \
+                if re.sub(r"\(0\)", "", s.replace(" ", "")).replace("-", "") in COMPANY_PHONES or digits in COMPANY_PHONES or digits in PUBLIC_HELPLINES \
                         or digits.replace("+440", "+44") in COMPANY_PHONES or re.fullmatch(r"\d{1,2}:\d{2}", s.strip()):
                     continue
                 if surface == "captions" and re.search(r"-->", plain[max(0, m.start() - 20):m.end() + 20]):
