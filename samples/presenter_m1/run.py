@@ -8,7 +8,7 @@ STYLE = ("Read this as a company director of about fifty-five, speaking calmly t
 VOICES = ["Sadaltager", "Iapetus", "Achird", "Rasalgethi", "Umbriel", "Algieba", "Schedar", "Charon"]
 MODELS = ["gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]
 key = os.environ["GEMINI_API_KEY"]; log = {}
-os.makedirs("samples/presenter_m1/out", exist_ok=True)
+os.makedirs("samples/presenter_m1/takes", exist_ok=True)
 for v in VOICES:
     for m in MODELS:
         body = json.dumps({"contents": [{"parts": [{"text": STYLE + TEXT}]}], "generationConfig": {"responseModalities": ["AUDIO"],
@@ -16,13 +16,14 @@ for v in VOICES:
         rq = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", body,
             {"Content-Type": "application/json", "x-goog-api-key": key})
         try:
-            d = json.load(urllib.request.urlopen(rq, timeout=180))
+            d = json.load(urllib.request.urlopen(rq, timeout=90))
             pcm = base64.b64decode(d["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", "-", "-b:a", "96k",
-                            f"samples/presenter_m1/out/{v}.mp3"], input=pcm, check=True)
+                            f"samples/presenter_m1/takes/{v}.mp3"], input=pcm, check=True)
             log[v] = {"model": m, "seconds": round(len(pcm) / 48000, 1)}; time.sleep(21); break
         except urllib.error.HTTPError as e:
             log.setdefault(v + "_errors", []).append([m, e.code, e.read().decode()[:300]]); time.sleep(5)
         except Exception as e:
             log.setdefault(v + "_errors", []).append([m, type(e).__name__]); time.sleep(5)
-json.dump(log, open("samples/presenter_m1/out/log.json", "w"), indent=1)
+json.dump(log, open("samples/presenter_m1/takes/log.json", "w"), indent=1)
+print(json.dumps(log, indent=1))
