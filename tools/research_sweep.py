@@ -319,7 +319,7 @@ def gemini(model, key, prompt, max_out):
         try:
             return http_json(url, body, hdr, timeout=300)
         except urllib.error.HTTPError as e:
-            msg = e.read().decode(errors="replace")[:300]
+            msg = " ".join(e.read().decode(errors="replace").split())[:900]
             if e.code == 400 and "thinking" in msg.lower() and "thinkingConfig" in body["generationConfig"]:
                 body["generationConfig"].pop("thinkingConfig"); continue
             if e.code in (429, 500, 502, 503, 504) and attempt < 3:
@@ -386,7 +386,7 @@ def perplexity(prompt, key, model):
         try:
             return http_json("https://api.perplexity.ai/chat/completions", body, hdr, timeout=300)
         except urllib.error.HTTPError as e:
-            msg = e.read().decode(errors="replace")[:300]
+            msg = " ".join(e.read().decode(errors="replace").split())[:900]
             if e.code in (429, 500, 502, 503) and attempt < 2:
                 time.sleep(30); continue
             raise RuntimeError(f"Perplexity HTTP {e.code}: {msg}")
@@ -615,7 +615,7 @@ def main():
                 tokens = usage.get("prompt_tokens", 0) + usage.get("completion_tokens", 0)
                 usd = (usage.get("prompt_tokens", 0) * pp["in"] + usage.get("completion_tokens", 0) * pp["out"]) / 1e6 + pp["per_request"]
         except Exception as e:                                 # one topic failing never stops the run
-            print(f"    failed: {str(e)[:200]}", flush=True)
+            print(f"    failed: {str(e)[:900]}", flush=True)
             run["errors"].append(t["id"]); continue
         if a.dry_run:
             usd = 0.0
