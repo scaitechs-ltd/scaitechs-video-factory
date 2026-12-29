@@ -19,14 +19,26 @@ while True:
 tts = [m for m in L if "tts" in m]; log = {"tts_models": tts, "takes": {}, "errors": []}; print(tts, flush=True)
 new = sorted([m for m in tts if re.search(r"3\.[89]|gemini-4", m)], reverse=True)
 def take(name, model, style, voice="Iapetus"):
-    b = {"contents": [{"parts": [{"text": "Read aloud. " + BASE + style + NOT + "Read only the text after the colon: " + TEXT}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
-    try:
-        pcm = base64.b64decode(post(f"models/{model}:generateContent", b)["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", "-", "-b:a", "96k", f"{O}/{name}.mp3"], input=pcm, check=True)
-        log["takes"][name] = {"model": model, "seconds": round(len(pcm) / 48000, 1)}; time.sleep(21); return True
-    except urllib.error.HTTPError as e: log["errors"].append([name, model, e.code, e.read().decode()[:700]])
-    except Exception as e: log["errors"].append([name, model, type(e).__name__, str(e)[:150]])
-    time.sleep(6); return False
+    full = "Read aloud. " + BASE + style + NOT + "Read only the text after the colon: " + TEXT
+    sc = {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}
+    tag = "relaxed native London accent, calm, warm" if "Italian" not in style else "London accent with a very faint Italian trace, calm, warm"
+    if "3.8" in model:   # this model reads instructions aloud when they stand in the text
+        ways = [("system", {"systemInstruction": {"parts": [{"text": BASE + style + NOT}]}, "contents": [{"parts": [{"text": TEXT}]}], "generationConfig": sc}),
+                ("tag", {"contents": [{"parts": [{"text": f"[{tag}] {TEXT}"}]}], "generationConfig": sc})]
+        if "way" in log: ways = [w for w in ways if w[0] == log["way"]]
+    else: ways = [("text", {"contents": [{"parts": [{"text": full}]}], "generationConfig": sc})]
+    for w, b in ways:
+        try:
+            pcm = base64.b64decode(post(f"models/{model}:generateContent", b)["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]); n = round(len(pcm) / 48000, 1); time.sleep(21)
+            if n > 40: log["errors"].append([name, model, w, f"instructions read aloud, {n} s"]); continue
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", "-", "-b:a", "96k", f"{O}/{name}.mp3"], input=pcm, check=True)
+            log["takes"][name] = {"model": model, "seconds": n, "way": w}
+            if "3.8" in model: log["way"] = w
+            return True
+        except urllib.error.HTTPError as e: log["errors"].append([name, model, w, e.code, e.read().decode()[:700]])
+        except Exception as e: log["errors"].append([name, model, w, type(e).__name__, str(e)[:150]])
+        time.sleep(6)
+    return False
 M31 = "gemini-3.1-flash-tts-preview"
 def best(name, style, voice):
     for m in new[:4] + [M31, "gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"]:
@@ -34,7 +46,7 @@ def best(name, style, voice):
         if take(name, m, style, voice): return
         if log["errors"] and "PerDay" in str(log["errors"][-1]): dead_tts.add((m, "day"))
 dead_tts = set()
-best("Iapetus_london", S["london"], "Iapetus"); best("Iapetus_london_italian", S["london_italian"], "Iapetus")
+best("Iapetus_london", S["london"], "Iapetus"); take("Iapetus_london_31", M31, S["london"], "Iapetus"); best("Iapetus_london_italian", S["london_italian"], "Iapetus")
 for v in ["Orus", "Charon", "Algieba", "Alnilam", "Enceladus", "Schedar", "Zubenelgenubi", "Algenib"]: best(v + "_london", S["london"], v)
 json.dump(log, open(f"{O}/log.json", "w"), indent=1, ensure_ascii=False)
 subprocess.run(f"git add -f {O} && git commit -qm 'London voice samples [samples]' && git pull -q --rebase && git push -q", shell=True)
