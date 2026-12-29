@@ -1,0 +1,47 @@
+name: Company film v11, Italian scene 1 again, all in Italian (nothing published)
+on:
+  push:
+    branches: [film-voice]
+    paths: ["film_voice/scenes_it1.txt"]
+permissions: { contents: write }
+concurrency: { group: "film-voice-it1", cancel-in-progress: false }
+jobs:
+  scene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy: { fail-fast: false, max-parallel: 5, matrix: { n: [0], take: [a, b, c] } }
+    env:
+      GEMINI_FILM_KEY: ${{ secrets.GEMINI_FILM_KEY }}
+      MODELS: gemini-3.1-flash-tts-preview
+      GROUPS_: "[[${{ matrix.n }}]]"
+      MAX_AUDIO_TOKENS: "2200"
+      SAY: film_voice/company_v11_flavio_it_say.json
+      OUT: out_it/s${{ matrix.n }}${{ matrix.take }}
+      TEMPO: "1.00"
+      SOLO: it_solo
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: film_voice }
+      - run: command -v ffmpeg || (pip install -q imageio-ffmpeg; sudo ln -s $(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())') /usr/local/bin/ffmpeg)
+      - run: pip install -q faster-whisper numpy
+      - run: python3 -u film_voice/record.py it Iapetus $SAY $OUT
+      - name: One more take if words are repeated, missing or added
+        run: |
+          if ! python3 -c "import json,sys; s=list(json.load(open('$OUT/log.json'))['scenes'].values()); sys.exit(0 if s and s[0]['match']>=0.8 else 1)"; then
+            mv $OUT ${OUT}_take1; python3 -u film_voice/record.py it Iapetus $SAY $OUT; fi
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "i1-${{ matrix.n }}${{ matrix.take }}", path: out_it, if-no-files-found: ignore, retention-days: 14 }
+  save:
+    needs: scene
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: film_voice }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "i1-*", path: film_voice/out/company_v11_scene1_it, merge-multiple: true }
+      - run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add -f film_voice/out && git commit -qm "Company film v11, Italian scenes one by one [voice]" || exit 0
+          for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 7)); done; exit 1
