@@ -32,6 +32,7 @@ def apply(k):
         if f.get('words'): j=i+f['words']
         if f.get('until'): u=nz(f['until']); j=next((n for n in range(i+1,min(len(W),i+60)) if m(n,u)),None)
         if f.get('until') and j is None: print(f'{k}: already changed, skipped'); continue
+        if f.get('insert'): j=i   # nothing is taken out: the recorded sentence goes in before this one
         p=next(n for n,(_,t0,D) in enumerate(w['parts']) if t0<=W[i][1]<t0+D); _,t0,D=w['parts'][p]; x=part(w,p,paths[p],d); e=np.sqrt(np.add.reduceat(x*x,np.arange(0,len(x),240))/240)
         def quiet(t):
             c=int((t-t0)*200); lo=max(0,c-160); s=e[lo:c+14]<.004; best=(0,lo);a=None
