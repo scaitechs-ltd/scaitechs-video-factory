@@ -1,0 +1,47 @@
+name: Company film v11, scenes one by one with the approved sample settings (nothing published)
+on:
+  push:
+    branches: [film-voice]
+    paths: ["film_voice/scenes.txt"]
+permissions: { contents: write }
+concurrency: { group: "film-voice-scenes", cancel-in-progress: false }
+jobs:
+  scenes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GEMINI_FILM_KEY: ${{ secrets.GEMINI_FILM_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      MODELS: gemini-3.1-flash-tts-preview
+      GROUPS_: "[[1],[2],[3],[4],[5],[6],[7],[8],[9]]"
+      MAX_AUDIO_TOKENS: "9000"
+      SAY: film_voice/company_v11_flavio_en_say.json
+      OUT: film_voice/out/company_v11_scenes_en
+      REF: film_voice/out/sample_v11_c/scene_01.mp3
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: film_voice }
+      - run: command -v ffmpeg || (sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg)
+      - run: pip install -q faster-whisper numpy
+      - run: python3 -u film_voice/record.py en Iapetus $SAY $OUT
+      - run: python3 -u film_voice/review.py $REF $OUT $SAY prune
+      - run: python3 -u film_voice/record.py en Iapetus $SAY $OUT
+      - run: python3 -u film_voice/review.py $REF $OUT $SAY
+      - if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add -f film_voice/out && git commit -qm "Company film v11, English scenes one by one [voice]" || exit 0
+          for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 7)); done; exit 1
+  azure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: film_voice }
+      - env: { AZURE_SPEECH_KEY: "${{ secrets.AZURE_SPEECH_KEY }}", AZURE_SPEECH_REGION: "${{ secrets.AZURE_SPEECH_REGION }}" }
+        run: python3 -u film_voice/azure_new.py
+      - if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add -f film_voice/out && git commit -qm "New Azure British voices, samples [sample]" || exit 0
+          for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 7)); done; exit 1
