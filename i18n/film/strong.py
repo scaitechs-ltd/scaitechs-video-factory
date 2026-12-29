@@ -50,7 +50,7 @@ def ask(m,B,damage):
                 t=''.join(p.get('text','') for p in r.json()['candidates'][0]['content']['parts'] if not p.get('thought')); return json.loads(t[t.index('['):t.rindex(']')+1]),CPS,at0
             q=re.findall(r'"quota(?:Id|Value)": "([^"]+)',r.text); w=re.search(r'"retryDelay": "(\d+)',r.text); a+=1; print(time.strftime('%T'),m,r.status_code,q or r.text[:120].replace('\n',' '),flush=True)
             if r.status_code==429 and any('PerDay' in x for x in q) or r.status_code in(400,403,404): raise LookupError(m)
-            time.sleep(int(w[1])+5 if w else min(240,45*a))
+            time.sleep(int(w[1])+5 if w else min(900,300*a))   # a busy model counts against the day's requests: ask rarely
         raise RuntimeError('no answer')
     finally: [requests.delete(f"{API}/v1beta/{F['name']}",headers=H,timeout=60) for F in U]
 sec=lambda t:sum(int(x)*60**i for i,x in enumerate(reversed(re.findall(r'\d+',t.split('.')[0])[:2])))
