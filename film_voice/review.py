@@ -2,7 +2,7 @@
 import base64, glob, json, os, re, sys, time, urllib.request, urllib.error
 REF, O, SAY = sys.argv[1:4]; PRUNE = "prune" in sys.argv[4:]
 KEYS = [k for k in (os.environ.get("GEMINI_FILM_KEY", "").strip(), os.environ.get("GEMINI_API_KEY", "").strip()) if k]
-MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-2.5-flash"]
+MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.1-pro-preview"]
 T = json.load(open(SAY)); b64 = lambda f: {"inlineData": {"mimeType": "audio/mp3", "data": base64.b64encode(open(f, "rb").read()).decode()}}
 ASK = """You are a strict voice director. AUDIO 1 is the approved reference. AUDIO 2 is a new recording of another part of the same film, which must sound like the same man in the same session.
 Judge only what you hear, and do not be generous. The owner rejects anything mechanical, metallic, flat, over-acted or unclear.
@@ -11,11 +11,11 @@ Answer with JSON only: {"same_voice":0-10,"natural_tone":0-10,"modulation":0-10,
 def ask(f, text):
     body = json.dumps({"contents": [{"parts": [{"text": "AUDIO 1:"}, b64(REF), {"text": "AUDIO 2:"}, b64(f), {"text": ASK % text}]}], "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}).encode()
     err = ""
-    for m in MODELS:
+    for m in MODELS + MODELS:
         for key in KEYS:
             for n in range(1):
                 try:
-                    r = json.load(urllib.request.urlopen(urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", body, {"Content-Type": "application/json", "x-goog-api-key": key}), timeout=60))
+                    r = json.load(urllib.request.urlopen(urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent", body, {"Content-Type": "application/json", "x-goog-api-key": key}), timeout=100))
                     d = json.loads(re.search(r"\{.*\}", r["candidates"][0]["content"]["parts"][-1]["text"], re.S).group()); d["model"] = m; return d
                 except urllib.error.HTTPError as e: err = f"{m} HTTP {e.code}"; time.sleep(8)
                 except Exception as e: err = f"{m} {type(e).__name__}"; time.sleep(4)
