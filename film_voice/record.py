@@ -3,12 +3,13 @@ python3 record.py LANG VOICE TEXTS.json OUT   Uses the prepaid film key first, t
 import base64, difflib, json, os, re, subprocess, sys, time, urllib.request, urllib.error
 import numpy as np
 LG, VOICE, SRC, O = sys.argv[1:5]; 
-if json.load(open("film_voice/approved.json"))["approved"].get(LG) != VOICE: sys.exit(f"::error::NOT APPROVED by Flavio: {LG} {VOICE}. Nothing recorded, nothing spent")
+SAMPLE = os.environ.get("SAMPLE") == "1"  # one short sample of scene 1, for the owner to hear before he approves a voice
+if not SAMPLE and json.load(open("film_voice/approved.json"))["approved"].get(LG) != VOICE: sys.exit(f"::error::NOT APPROVED by Flavio: {LG} {VOICE}. Nothing recorded, nothing spent")
 os.makedirs(O, exist_ok=True); T = json.load(open(SRC)); P = json.load(open("film_voice/prompts.json"))[LG]
 API = "https://generativelanguage.googleapis.com/v1beta/"; KEYS = [k for k in (os.environ.get("GEMINI_FILM_KEY", "").strip(), os.environ.get("GEMINI_API_KEY", "").strip()) if k]; MAXTOK = int(os.environ.get("MAX_AUDIO_TOKENS", "40000"))
 if not KEYS: sys.exit("::error::No recording key is set")
 MODELS = os.environ.get("MODELS", "gemini-3.1-flash-tts-preview").split(","); TAG = {"en": "[relaxed native London accent, mature man of fifty-five, calm, warm, confident] "}
-GROUPS = json.loads(os.environ.get("GROUPS_", "[[0,1,2,3],[4,5],[6,7,14],[8,9],[10,11],[12,13]]")); log = {"scenes": {}, "errors": [], "groups": {}}; dead = set(); used = 0; low = []
+GROUPS = json.loads(os.environ.get("GROUPS_", "[[0,1,2,3],[4,5],[6,7,14],[8,9],[10,11],[12,13]]")); GROUPS = [[0]] if SAMPLE else GROUPS; log = {"scenes": {}, "errors": [], "groups": {}}; dead = set(); used = 0; low = []
 if os.path.exists(f"{O}/log.json"): log = json.load(open(f"{O}/log.json")); log["errors"] = []
 ANCHOR = "" if LG == "en" else "Think of one compressor in a building's air conditioning. Somebody has to know where it is, who repaired it last, and what that repair cost.\n\n"  # same take opens in the approved English voice, then this part is cut away
 sh = lambda c: subprocess.run(c, check=True)
@@ -58,6 +59,6 @@ for g in GROUPS:
         log["scenes"][str(i + 1)] = {"seconds": round((b - a) / float(os.environ.get("TEMPO", "1.10")), 1), "match": round(r, 3), "heard": h}; print(i + 1, log["scenes"][str(i + 1)], flush=True)
     json.dump(log, open(f"{O}/log.json", "w"), indent=1, ensure_ascii=False); time.sleep(20)
 json.dump(log, open(f"{O}/log.json", "w"), indent=1, ensure_ascii=False)
-left = [i + 1 for i in range(len(T)) if str(i + 1) not in log["scenes"]]
+left = [i + 1 for g in GROUPS for i in g if str(i + 1) not in log["scenes"]]
 print(f"Audio tokens used: {used}. Scenes not recorded: {left or 'none'}")
 if low or left: sys.exit("::error::NOT FINISHED, scenes left: " + str(left) + "; reasons: " + str(low))
