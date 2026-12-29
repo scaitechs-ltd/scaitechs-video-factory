@@ -1,24 +1,31 @@
 """Records one speaker, several scenes in each request so that the voice stays the same, then cuts them into scenes and checks every word.
-python3 record.py LANG VOICE TEXTS.json OUT   Free Gemini allowance only. Nothing is published. Author: Flavio Negri, SCAITECHS LTD."""
+python3 record.py LANG VOICE TEXTS.json OUT   Uses the prepaid film key first, then the free key. Nothing is published. Author: Flavio Negri, SCAITECHS LTD."""
 import base64, difflib, json, os, re, subprocess, sys, time, urllib.request, urllib.error
 import numpy as np
 LG, VOICE, SRC, O = sys.argv[1:5]; os.makedirs(O, exist_ok=True); T = json.load(open(SRC)); P = json.load(open("film_voice/prompts.json"))[LG]
-API = "https://generativelanguage.googleapis.com/v1beta/"; H = {"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]}
+API = "https://generativelanguage.googleapis.com/v1beta/"; KEYS = [k for k in (os.environ.get("GEMINI_FILM_KEY", "").strip(), os.environ.get("GEMINI_API_KEY", "").strip()) if k]; MAXTOK = int(os.environ.get("MAX_AUDIO_TOKENS", "40000"))
+if not KEYS: sys.exit("::error::No recording key is set")
 MODELS = os.environ.get("MODELS", "gemini-3.1-flash-tts-preview").split(","); TAG = {"en": "[relaxed native London accent, mature man of fifty-five, calm, warm, confident] "}
-GROUPS = json.loads(os.environ.get("GROUPS_", "[[0,1,2,3],[4,5],[6,7,14],[8,9],[10,11],[12,13]]")); log = {"scenes": {}, "errors": [], "groups": {}}; dead = set()
+GROUPS = json.loads(os.environ.get("GROUPS_", "[[0,1,2,3],[4,5],[6,7,14],[8,9],[10,11],[12,13]]")); log = {"scenes": {}, "errors": [], "groups": {}}; dead = set(); used = 0; low = []
 if os.path.exists(f"{O}/log.json"): log = json.load(open(f"{O}/log.json")); log["errors"] = []
 sh = lambda c: subprocess.run(c, check=True)
 def say(text):
-    for m in MODELS:
-        for n in range(4):
-            if m in dead: break
-            b = {"contents": [{"parts": [{"text": (TAG.get(LG, "") if "3.8" in m else P) + text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}}}}
-            try: return base64.b64decode(json.load(urllib.request.urlopen(urllib.request.Request(API + f"models/{m}:generateContent", json.dumps(b).encode(), H), timeout=400))["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
-            except urllib.error.HTTPError as e:
-                t = e.read().decode(); log["errors"].append([m, e.code, re.findall(r'"quota(?:Id|Value)": "([^"]+)', t) or t[:200]]); print(log["errors"][-1], flush=True)
-                if e.code == 429 and "PerDay" in t: dead.add(m)
-            except Exception as e: log["errors"].append([m, type(e).__name__, str(e)[:120]])
-            time.sleep(30)
+    global used
+    for kn, key in enumerate(KEYS):
+        for m in MODELS:
+            for n in range(4):
+                if (kn, m) in dead: break
+                if used >= MAXTOK: print("::error::Safety stop: this run reached its own audio limit"); low.append("limit of the run"); return None
+                b = {"contents": [{"parts": [{"text": (TAG.get(LG, "") if "3.8" in m else P) + text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}}}}
+                try:
+                    a = json.load(urllib.request.urlopen(urllib.request.Request(API + f"models/{m}:generateContent", json.dumps(b).encode(), {"Content-Type": "application/json", "x-goog-api-key": key}), timeout=400))
+                    pcm = base64.b64decode(a["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]); used += len(pcm) // 48000 * 25; return pcm
+                except urllib.error.HTTPError as e:
+                    t = e.read().decode(); log["errors"].append([m, e.code, re.findall(r'"quota(?:Id|Value)": "([^"]+)', t) or t[:200]]); print(log["errors"][-1], flush=True)
+                    if e.code == 402 or (e.code == 429 and "PerDay" in t) or e.code in (400, 401, 403):
+                        dead.add((kn, m)); low.append(f"key {kn + 1} of {len(KEYS)}: HTTP {e.code}"); print(f"::error::Recording credit or key refused (HTTP {e.code}), key {kn + 1} of {len(KEYS)}: Flavio must be told at once", flush=True); break
+                except Exception as e: log["errors"].append([m, type(e).__name__, str(e)[:120]])
+                time.sleep(30)
 from faster_whisper import WhisperModel
 W = WhisperModel("small", device="cpu", compute_type="int8"); nz = lambda s: re.sub(r"[^\w]", "", s.lower())
 def heard(f):
@@ -47,3 +54,6 @@ for g in GROUPS:
         log["scenes"][str(i + 1)] = {"seconds": round((b - a) / float(os.environ.get("TEMPO", "1.10")), 1), "match": round(r, 3), "heard": h}; print(i + 1, log["scenes"][str(i + 1)], flush=True)
     json.dump(log, open(f"{O}/log.json", "w"), indent=1, ensure_ascii=False); time.sleep(20)
 json.dump(log, open(f"{O}/log.json", "w"), indent=1, ensure_ascii=False)
+left = [i + 1 for i in range(len(T)) if str(i + 1) not in log["scenes"]]
+print(f"Audio tokens used: {used}. Scenes not recorded: {left or 'none'}")
+if low or left: sys.exit("::error::NOT FINISHED, scenes left: " + str(left) + "; reasons: " + str(low))
