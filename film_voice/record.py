@@ -2,7 +2,9 @@
 python3 record.py LANG VOICE TEXTS.json OUT   Uses the prepaid film key first, then the free key. Nothing is published. Author: Flavio Negri, SCAITECHS LTD."""
 import base64, difflib, json, os, re, subprocess, sys, time, urllib.request, urllib.error
 import numpy as np
-LG, VOICE, SRC, O = sys.argv[1:5]; os.makedirs(O, exist_ok=True); T = json.load(open(SRC)); P = json.load(open("film_voice/prompts.json"))[LG]
+LG, VOICE, SRC, O = sys.argv[1:5]; 
+if json.load(open("film_voice/approved.json"))["approved"].get(LG) != VOICE: sys.exit(f"::error::NOT APPROVED by Flavio: {LG} {VOICE}. Nothing recorded, nothing spent")
+os.makedirs(O, exist_ok=True); T = json.load(open(SRC)); P = json.load(open("film_voice/prompts.json"))[LG]
 API = "https://generativelanguage.googleapis.com/v1beta/"; KEYS = [k for k in (os.environ.get("GEMINI_FILM_KEY", "").strip(), os.environ.get("GEMINI_API_KEY", "").strip()) if k]; MAXTOK = int(os.environ.get("MAX_AUDIO_TOKENS", "40000"))
 if not KEYS: sys.exit("::error::No recording key is set")
 MODELS = os.environ.get("MODELS", "gemini-3.1-flash-tts-preview").split(","); TAG = {"en": "[relaxed native London accent, mature man of fifty-five, calm, warm, confident] "}
