@@ -1,11 +1,11 @@
 # Puts recorded corrected sentences (ep/KEY/fixes.json, ep/KEY/patch) into the word times of a film: longform/fix.py apply.
-# The new word times are printed in the log for the person who corrects the storyboard. Read only: nothing is stored or published, no voice is made.
+# The new word times are printed in the log for the person who corrects the storyboard. With "patches_run" the recorded sentences of that run are first stored in ep/KEY/patch. Nothing is published, no voice is made.
 name: Long videos, word times with corrected sentences (read only)
 on:
   push:
     branches: [long-videos-v5]
     paths: [longform/apply_queue.json]
-permissions: { contents: read, actions: read }
+permissions: { contents: write, actions: read }
 jobs:
   apply:
     runs-on: ubuntu-latest
@@ -21,12 +21,21 @@ jobs:
       - run: |
           sudo apt-get -o Acquire::Retries=3 install -y ffmpeg >/dev/null; pip install -q numpy
           export FAC="$PWD/rec"; cd longform
+          P=$(jq -r '.patches_run // empty' apply_queue.json)
+          if [ -n "$P" ]; then
+            gh run download "$P" -R "$GITHUB_REPOSITORY" -n patches -D /tmp/p; ls /tmp/p | wc -l
+            for d in /tmp/p/*/; do k=$(basename "$d"); mkdir -p "ep/$k/patch"; cp "$d"*.mp3 "ep/$k/patch/"; git add -f "ep/$k/patch"; done
+            git config user.name 'Flavio Negri'; git config user.email info@scaitechs.com
+            git diff --cached --quiet || { git commit -qm 'Corrected sentences for 40 films, recorded 28 Dec, stored'; for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep 5; done; }
+          fi
           jq -r '.items[]|[.key,.voice]|@tsv' apply_queue.json | while read -r k run; do
             gh run download "$run" -R "$GITHUB_REPOSITORY" -n "v4-audio-$k" -D "/tmp/a/$k" </dev/null || { echo "MISSING $k"; continue; }
             K=$k python - <<'P' && python fix.py apply $k </dev/null || { echo "FAILED $k"; continue; }
           import json,os,glob
           k=os.environ['K']; have={os.path.basename(p):p for p in glob.glob(f'/tmp/a/{k}/**/*.mp3',recursive=True)}; f=f'ep/{k}/words.json'; w=json.load(open(f))
-          for p in w['parts']: p[0]=have[os.path.basename(p[0])]
+          for p in w['parts']:
+            p[0]=have[os.path.basename(p[0])]
+          import subprocess; D=[float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',p[0]],capture_output=True,text=True).stdout) for p in w['parts']]; print('LENGTHS',k,[round(p[2],1) for p in w['parts']],[round(x,1) for x in D],len(w.get('edits',[])),'edits')
           json.dump(w,open(f,'w'))
           # "only": apply only the corrections whose reason starts with these words (the others are in the word times already)
           o=next(x for x in json.load(open('apply_queue.json'))['items'] if x['key']==k).get('only')
