@@ -4,14 +4,15 @@ import base64, difflib, json, os, re, subprocess, sys, time, urllib.request, url
 import numpy as np
 LG, VOICE, SRC, O = sys.argv[1:5]; os.makedirs(O, exist_ok=True); T = json.load(open(SRC)); P = json.load(open("film_voice/prompts.json"))[LG]
 API = "https://generativelanguage.googleapis.com/v1beta/"; H = {"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]}
+MODELS = os.environ.get("MODELS", "gemini-3.1-flash-tts-preview").split(","); TAG = {"en": "[relaxed native London accent, mature man of fifty-five, calm, warm, confident] "}
 GROUPS = json.loads(os.environ.get("GROUPS_", "[[0,1,2,3],[4,5],[6,7,14],[8,9],[10,11],[12,13]]")); log = {"scenes": {}, "errors": [], "groups": {}}; dead = set()
 if os.path.exists(f"{O}/log.json"): log = json.load(open(f"{O}/log.json")); log["errors"] = []
 sh = lambda c: subprocess.run(c, check=True)
 def say(text):
-    for m in ("gemini-3.1-flash-tts-preview",):
+    for m in MODELS:
         for n in range(4):
-            if m in dead: return None
-            b = {"contents": [{"parts": [{"text": P + text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}}}}
+            if m in dead: break
+            b = {"contents": [{"parts": [{"text": (TAG.get(LG, "") if "3.8" in m else P) + text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}}}}
             try: return base64.b64decode(json.load(urllib.request.urlopen(urllib.request.Request(API + f"models/{m}:generateContent", json.dumps(b).encode(), H), timeout=400))["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
             except urllib.error.HTTPError as e:
                 t = e.read().decode(); log["errors"].append([m, e.code, re.findall(r'"quota(?:Id|Value)": "([^"]+)', t) or t[:200]]); print(log["errors"][-1], flush=True)
