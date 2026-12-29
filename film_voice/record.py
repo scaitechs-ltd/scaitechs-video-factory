@@ -9,7 +9,7 @@ os.makedirs(O, exist_ok=True); T = json.load(open(SRC)); P = json.load(open("fil
 API = "https://generativelanguage.googleapis.com/v1beta/"; KEYS = [k for k in (os.environ.get("GEMINI_FILM_KEY", "").strip(), os.environ.get("GEMINI_API_KEY", "").strip()) if k]; MAXTOK = int(os.environ.get("MAX_AUDIO_TOKENS", "40000"))
 if not KEYS: sys.exit("::error::No recording key is set")
 MODELS = os.environ.get("MODELS", "gemini-3.1-flash-tts-preview").split(","); TAG = {"en": "[relaxed native London accent, mature man of fifty-five, calm, warm, confident] "}
-GROUPS = json.loads(os.environ.get("GROUPS_", "[[0,1,2,3],[4,5],[6,7,14],[8,9],[10,11],[12,13]]")); GROUPS = [[0]] if SAMPLE else GROUPS; log = {"scenes": {}, "errors": [], "groups": {}}; dead = set(); used = 0; low = []
+GROUPS = json.loads(os.environ.get("GROUPS_", "[[0,1,2,3],[4,5],[6,7,14],[8,9],[10,11],[12,13]]") if len(T) == 15 else json.dumps([list(range(len(T)))[i:i + 3] for i in range(0, len(T), 3)])); GROUPS = [[0]] if SAMPLE else GROUPS; log = {"scenes": {}, "errors": [], "groups": {}}; dead = set(); used = 0; low = []
 if os.path.exists(f"{O}/log.json"): log = json.load(open(f"{O}/log.json")); log["errors"] = []
 ANCHOR = "" if LG == "en" else "Think of one compressor in a building's air conditioning. Somebody has to know where it is, who repaired it last, and what that repair cost.\n\n"  # same take opens in the approved English voice, then this part is cut away
 sh = lambda c: subprocess.run(c, check=True)
