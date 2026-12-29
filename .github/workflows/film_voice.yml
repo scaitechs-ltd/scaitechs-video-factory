@@ -1,0 +1,21 @@
+name: Company film, voices (free Gemini, nothing published)
+on:
+  push:
+    branches: [film-voice]
+    paths: ["film_voice/order.txt"]
+permissions: { contents: write }
+concurrency: { group: film-voice, cancel-in-progress: false }
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: command -v ffmpeg || (sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg)
+      - run: pip install -q faster-whisper numpy
+      - env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: while read -r a; do [ -n "$a" ] && python3 -u film_voice/record.py $a; done < film_voice/order.txt
+      - if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add -f film_voice && git commit -qm "Company film, voices [voice]" && git pull -q --rebase && git push -q

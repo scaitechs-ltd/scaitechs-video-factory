@@ -1,0 +1,48 @@
+"""Records one speaker, several scenes in each request so that the voice stays the same, then cuts them into scenes and checks every word.
+python3 record.py LANG VOICE TEXTS.json OUT   Free Gemini allowance only. Nothing is published. Author: Flavio Negri, SCAITECHS LTD."""
+import base64, difflib, json, os, re, subprocess, sys, time, urllib.request, urllib.error
+import numpy as np
+LG, VOICE, SRC, O = sys.argv[1:5]; os.makedirs(O, exist_ok=True); T = json.load(open(SRC)); P = json.load(open("film_voice/prompts.json"))[LG]
+API = "https://generativelanguage.googleapis.com/v1beta/"; H = {"Content-Type": "application/json", "x-goog-api-key": os.environ["GEMINI_API_KEY"]}
+GROUPS = json.loads(os.environ.get("GROUPS_", "[[0,1,2,3],[4,5],[6,7,14],[8,9],[10,11],[12,13]]")); log = {"scenes": {}, "errors": [], "groups": {}}; dead = set()
+if os.path.exists(f"{O}/log.json"): log = json.load(open(f"{O}/log.json")); log["errors"] = []
+sh = lambda c: subprocess.run(c, check=True)
+def say(text):
+    for m in ("gemini-3.1-flash-tts-preview",):
+        for n in range(4):
+            if m in dead: return None
+            b = {"contents": [{"parts": [{"text": P + text}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICE}}}}}
+            try: return base64.b64decode(json.load(urllib.request.urlopen(urllib.request.Request(API + f"models/{m}:generateContent", json.dumps(b).encode(), H), timeout=400))["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+            except urllib.error.HTTPError as e:
+                t = e.read().decode(); log["errors"].append([m, e.code, re.findall(r'"quota(?:Id|Value)": "([^"]+)', t) or t[:200]]); print(log["errors"][-1], flush=True)
+                if e.code == 429 and "PerDay" in t: dead.add(m)
+            except Exception as e: log["errors"].append([m, type(e).__name__, str(e)[:120]])
+            time.sleep(30)
+from faster_whisper import WhisperModel
+W = WhisperModel("small", device="cpu", compute_type="int8"); nz = lambda s: re.sub(r"[^\w]", "", s.lower())
+def heard(f):
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True, check=True).stdout, np.float32)
+    return [w for s in W.transcribe(x, language=LG, word_timestamps=True)[0] for w in s.words]
+for g in GROUPS:
+    if all(str(i + 1) in log["scenes"] for i in g): continue
+    pcm = say("\n\n".join(T[i] for i in g))
+    if not pcm: break
+    n = f"{O}/raw_" + "_".join(str(i + 1) for i in g); open("/tmp/g.pcm", "wb").write(pcm); sh(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", "/tmp/g.pcm", "/tmp/g.wav"]); sh(["ffmpeg", "-loglevel", "error", "-y", "-i", "/tmp/g.wav", "-b:a", "160k", n + ".mp3"])
+    w = heard("/tmp/g.wav"); A = [nz(x.word) for x in w]; B = []; own = []
+    for i in g:
+        for x in T[i].split(): B.append(nz(x)); own.append(i)
+    m = difflib.SequenceMatcher(None, A, B, autojunk=False); first, last, hit = {}, {}, {}
+    for a, b, k in m.get_matching_blocks():
+        for q in range(k): i = own[b + q]; first.setdefault(i, a + q); last[i] = a + q; hit[i] = hit.get(i, 0) + 1
+    sil = subprocess.run(["ffmpeg", "-i", "/tmp/g.wav", "-af", "silencedetect=n=-40dB:d=0.25", "-f", "null", "-"], capture_output=True, text=True).stderr
+    S = list(zip([float(x) for x in re.findall(r"silence_start: ([\d.]+)", sil)], [float(x) for x in re.findall(r"silence_end: ([\d.]+)", sil)])); cuts = [0]
+    for a, b in zip(g, g[1:]):
+        mid = (w[last[a]].end + w[first[b]].start) / 2; cuts.append(min(S, key=lambda s: abs((s[0] + s[1]) / 2 - mid) - .3 * (s[1] - s[0])))
+    cuts.append(len(pcm) / 48000)
+    for j, i in enumerate(g):
+        a = cuts[j][1] - .12 if j else 0; b = cuts[j + 1][0] + .25 if j < len(g) - 1 else cuts[-1]; f = f"{O}/scene_{i + 1:02d}.mp3"
+        sh(["ffmpeg", "-loglevel", "error", "-y", "-ss", f"{a:.3f}", "-to", f"{b:.3f}", "-i", "/tmp/g.wav", "-af", "atempo=" + os.environ.get("TEMPO", "1.10"), "-b:a", "160k", f])
+        h = " ".join(x.word.strip() for x in heard(f)); r = difflib.SequenceMatcher(None, [nz(x) for x in h.split()], [nz(x) for x in T[i].split()], autojunk=False).ratio()
+        log["scenes"][str(i + 1)] = {"seconds": round((b - a) / float(os.environ.get("TEMPO", "1.10")), 1), "match": round(r, 3), "heard": h}; print(i + 1, log["scenes"][str(i + 1)], flush=True)
+    json.dump(log, open(f"{O}/log.json", "w"), indent=1, ensure_ascii=False); time.sleep(20)
+json.dump(log, open(f"{O}/log.json", "w"), indent=1, ensure_ascii=False)
