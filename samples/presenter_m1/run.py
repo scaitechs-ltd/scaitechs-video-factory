@@ -1,12 +1,12 @@
 import base64, json, os, random, re, subprocess, time, urllib.request, urllib.error
-O = "samples/presenter_m1/italian"; os.makedirs(O, exist_ok=True)
+O = "samples/presenter_m1/spanish_french"; os.makedirs(O, exist_ok=True)
 API = "https://generativelanguage.googleapis.com/v1beta/"; key = os.environ["GEMINI_API_KEY"]; H = {"Content-Type": "application/json", "x-goog-api-key": key}
-TEXT = ("Pensate a un compressore nell'impianto di condizionamento di un edificio. Qualcuno deve sapere dov'è, chi l'ha riparato l'ultima volta e quanto è costata quella riparazione. "
-        "In Scai Tecs ci occupiamo del software che custodisce queste risposte: i sistemi E A M e C A F M. "
-        "Lavoriamo con società di facility management e proprietari di immobili, e con i servizi pubblici, i trasporti, la finanza e la pubblica amministrazione, nel Regno Unito e in Europa.")
+TX = {"es": "Piensen en un compresor del aire acondicionado de un edificio. Alguien tiene que saber dónde está, quién lo reparó por última vez y cuánto costó esa reparación. En Scai Tecs nos ocupamos del software que guarda esas respuestas: los sistemas E A M y C A F M. Trabajamos con empresas de facility management y propietarios de inmuebles, y con los sectores del agua y la energía, el transporte, las finanzas y la administración pública, en el Reino Unido y en Europa.",
+ "fr": "Pensez à un compresseur dans la climatisation d'un bâtiment. Quelqu'un doit savoir où il se trouve, qui l'a réparé en dernier et combien cette réparation a coûté. Chez Scai Tecs, nous nous occupons des logiciels qui conservent ces réponses : les systèmes E A M et C A F M. Nous travaillons avec des sociétés de facility management et des propriétaires immobiliers, ainsi qu'avec les secteurs de l'eau et de l'énergie, des transports, de la finance et du service public, au Royaume-Uni et en Europe."}
+TEXT = ""
 BASE = "He is a company director of about fifty-five, speaking calmly to one person across a table: warm, lively, confident, clear, natural pauses, not like an advert. "
 NOT = "Natural, slightly brisk pace. Never a foreign accent, never a regional caricature. "
-S = {"italian": "ACCENT: a native Italian from Northern Italy, educated standard Italian, natural and relaxed. English words such as software and facility management are said the way Italian professionals say them. "}
+S = {"es": "ACCENT: a native speaker of Castilian Spanish from Spain, educated standard Spanish of Madrid, natural and relaxed. ", "fr": "ACCENT: a native French speaker from Paris, educated standard French, natural and relaxed. "}
 def post(p, b, t=120): return json.load(urllib.request.urlopen(urllib.request.Request(API + p, json.dumps(b).encode(), H), timeout=t))
 L = []; tok = ""
 while True:
@@ -18,7 +18,7 @@ new = sorted([m for m in tts if re.search(r"3\.[89]|gemini-4", m)], reverse=True
 def take(name, model, style, voice="Iapetus"):
     full = "Read aloud. " + BASE + style + NOT + "Read only the text after the colon: " + TEXT
     sc = {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}
-    tag = "native Italian from Northern Italy, standard Italian, calm, warm, slightly brisk"
+    tag = ("native Castilian Spanish from Spain" if "Castilian" in style else "native French from Paris") + ", calm, warm, slightly brisk"
     if "3.8" in model:   # this model reads instructions aloud when they stand in the text
         ways = [("system", {"systemInstruction": {"parts": [{"text": BASE + style + NOT}]}, "contents": [{"parts": [{"text": TEXT}]}], "generationConfig": sc}),
                 ("tag", {"contents": [{"parts": [{"text": f"[{tag}] {TEXT}"}]}], "generationConfig": sc})]
@@ -43,11 +43,14 @@ def best(name, style, voice):
         if take(name, m, style, voice): return
         if log["errors"] and "PerDay" in str(log["errors"][-1]): dead_tts.add((m, "day"))
 dead_tts = set()
-take("Iapetus_italian_31", M31, S["italian"]); take("Iapetus_italian_38lite", "gemini-3.8-flash-lite-tts", S["italian"]); take("Iapetus_italian_25pro", "gemini-2.5-pro-preview-tts", S["italian"])
+for l in TX:
+    TEXT = TX[l]
+    take(f"Iapetus_{l}_31", M31, S[l]) or take(f"Iapetus_{l}_25pro", "gemini-2.5-pro-preview-tts", S[l]) or take(f"Iapetus_{l}_25", "gemini-2.5-flash-preview-tts", S[l])
+    take(f"Iapetus_{l}_38lite", "gemini-3.8-flash-lite-tts", S[l])
 json.dump(log, open(f"{O}/log.json", "w"), indent=1, ensure_ascii=False)
-subprocess.run(f"git add -f {O} && git commit -qm 'Italian voice samples [samples]' && git pull -q --rebase && git push -q", shell=True)
+subprocess.run(f"git add -f {O} && git commit -qm 'Spanish and French voice samples [samples]' && git pull -q --rebase && git push -q", shell=True)
 # blind check: the listener does not know what was asked
-Q = ("Listen to this Italian recording. You are an Italian phonetician. Answer in JSON only: accent (what the speaker's first language sounds like), native_italian 0-100, foreign_trace (which, or none), clarity 0-10, natural 0-10, mispronounced (list of words said wrongly), transcript, note (one sentence).")
+Q = ("Listen to this recording in Spanish or French. You are a native phonetician of that language. Answer in JSON only: accent (what the speaker's first language sounds like), native 0-100, region, foreign_trace (which, or none), clarity 0-10, natural 0-10, mispronounced (list of words said wrongly), transcript, note (one sentence).")
 J = [m for m in L if re.match(r"gemini-(4|3\.[5-9]|3-flash|flash)", m) and not re.search(r"tts|image|live|audio|embed|robot|computer|transcri|translate|omni|research|cyber", m)]
 J.sort(key=lambda m: ("lite" in m, m)); log["listeners"] = J
 files = list(log["takes"]); random.shuffle(files); dead = set()
