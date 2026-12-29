@@ -18,6 +18,7 @@ def take(name, prompt):
             try:
                 pcm = base64.b64decode(post(f"models/{m}:generateContent", {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Iapetus"}}}}})["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
                 subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", "-", f"/tmp/{name}.wav"], input=pcm, check=True)
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"/tmp/{name}.wav", "-b:a", "128k", f"{O}/{name}_raw.mp3"], check=True)
                 log["takes"][name] = {"model": m, "seconds": round(len(pcm) / 48000, 1)}; time.sleep(20); return True
             except urllib.error.HTTPError as e:
                 t = e.read().decode(); log["errors"].append([name, m, e.code, re.findall(r'"quota(?:Id|Value)": "([^"]+)', t) or t[:200]])
@@ -25,7 +26,9 @@ def take(name, prompt):
             except Exception as e: log["errors"].append([name, m, type(e).__name__, str(e)[:120]])
             time.sleep(25)
     return False
+import numpy as np
 from faster_whisper import WhisperModel
+pcm16 = lambda f: np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", f, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True, check=True).stdout, np.float32)
 W = WhisperModel("small", device="cpu", compute_type="int8")
 for l in ("it", "es", "fr"):
     a = take(f"{l}_one_take", f"Read aloud, as one recording by the same man. {MAN}He says the first paragraph in English, with the accent of a native Londoner. Then, after a pause of two seconds, he says the second paragraph in {NAME[l]}. It is exactly the same voice, the same man, the same pitch and the same age in both paragraphs. Read only the text after the colon: \n\n{EN}\n\n{TX[l]}")
@@ -34,11 +37,11 @@ for l in ("it", "es", "fr"):
         cut = 0
         if "one_take" in n:   # the English part is cut away at the first word of the second language
             sil = subprocess.run(["ffmpeg", "-i", f"/tmp/{n}.wav", "-af", "silencedetect=n=-38dB:d=0.7", "-f", "null", "-"], capture_output=True, text=True).stderr
-            E_ = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", sil)]; w = [x for s in W.transcribe(f"/tmp/{n}.wav", language="en", word_timestamps=True)[0] for x in s.words]
+            E_ = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", sil)]; w = [x for s in W.transcribe(pcm16(f"/tmp/{n}.wav"), language="en", word_timestamps=True)[0] for x in s.words]
             c = next((x.end for x in w if x.start > 4 and re.sub(r"\W", "", x.word.lower()) in ("cost", "costs")), 8.5); cut = max(0, min([e for e in E_ if e > c - .3] or [c + .3], key=lambda e: abs(e - c)) - .15); log["takes"][n]["cut"] = cut
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", f"/tmp/{n}.wav", "-t", str(cut), "-b:a", "128k", f"{O}/{n}_english_part.mp3"])
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(cut), "-i", f"/tmp/{n}.wav", "-b:a", "128k", f"{O}/{n}.mp3"], check=True)
-        log["takes"][n]["heard"] = " ".join(s.text.strip() for s in W.transcribe(f"{O}/{n}.mp3", language=l)[0])
+        log["takes"][n]["heard"] = " ".join(s.text.strip() for s in W.transcribe(pcm16(f"{O}/{n}.mp3"), language=l)[0])
 Q = "Two recordings. The first is the reference. For the second answer in JSON only: age (your estimate in years of the second speaker), age_reference (same for the first), same_man 0-100 (could it be the same man), native 0-100 (native accent in its own language), clarity 0-10, note (one sentence)."
 ref = base64.b64encode(open("samples/presenter_m1/london/Iapetus_london_31.mp3", "rb").read()).decode(); bad = set()
 for n in log["takes"]:
