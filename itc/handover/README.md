@@ -22,7 +22,8 @@ Nothing here starts a run. Worktrees the scripts expect: `/home/claude/wt-itc` (
 4. 28 shorts have a text and no drawing; 10 of them still need the second reader: nw_07, nw_12, nw_17, nw_18, nw_19, nw_52, nw_56, nw_58, nw_202, nw_206. `make.py` says why it leaves one out ("open faults": `lib.check`, `lib.bad_label`).
 5. Italian texts of 422 newer clips (`itc/text.run`), NOT nw_503 to nw_550, which the Italian films chat writes.
    - 30 Dec 2026: 8 of the 422 written by Claude (nw_362, 405, 407, 366, 32, 148, 183, 187, all shorts), automatic checks without faults. They have no `reviewed` field: `tr.py` gives them to the second reader by itself, before new translations when 8 or more wait. No text run was started: the free Gemini allowance is kept for the Italian and English film reviews.
-   - Left: 414. For 380 the storyboard is in `en/`; 34 (24 ada_r, 3 pfit_l, 4 aims_j, 3 fndr_k) are in `itc/lost.json` without one and need `itc/collect.run` first. nw_482 short is on the hold list: leave it out.
+   - 30 Dec 2026, second group: 8 more written by Claude (nw_188, 82, 146, 134, 140, 117, 128, 160, all shorts), automatic checks without faults, no `reviewed` field, second read still to do.
+   - Left: 406. For 372 the storyboard is in `en/`; 34 (24 ada_r, 3 pfit_l, 4 aims_j, 3 fndr_k) are in `itc/lost.json` without one and need `itc/collect.run` first. nw_482 short is on the hold list: leave it out.
    - To write by hand: `lib.skeleton()` gives the lines and labels, fill `units[].t.it` and `labels`, leave `reviewed` out, run `lib.check` and `lib.bad_label`, push to shorts_it on i18n-results. It needs `i18n` and `tools` of branch i18n-v1 in `tl/`.
 6. Every few days: an English clip that was corrected gets a new url and its Italian one disappears from the site. `holdst.py` shows them as LIVEOLD. Collect, renew the sentence, draw, check.
 
