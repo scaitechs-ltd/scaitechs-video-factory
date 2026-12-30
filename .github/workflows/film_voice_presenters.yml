@@ -1,0 +1,79 @@
+name: Presenter voices, samples on the free allowance (nothing published)
+permissions:
+  contents: write
+concurrency:
+  group: film-voice-presenters
+  cancel-in-progress: false
+jobs:
+  scene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+        - who: pedro
+          voice: Achird
+        - who: pedro
+          voice: Umbriel
+        - who: claire
+          voice: Sulafat
+        - who: claire
+          voice: Vindemiatrix
+        - who: lucia
+          voice: Aoede
+        - who: lucia
+          voice: Laomedeia
+        - who: marco
+          voice: Algieba
+        - who: marco
+          voice: Sadaltager
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      MODELS: gemini-3.1-flash-tts-preview
+      SAMPLE: '1'
+      MAX_AUDIO_TOKENS: '2000'
+      TEMPO: '1.00'
+      STYLE: presenter_${{ matrix.who }}
+      OUT: out_v2/${{ matrix.who }}_${{ matrix.voice }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: film_voice
+    - run: command -v ffmpeg || (pip install -q imageio-ffmpeg; sudo ln -s $(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())') /usr/local/bin/ffmpeg)
+    - run: pip install -q faster-whisper numpy
+    - run: python3 -u film_voice/record.py en ${{ matrix.voice }} film_voice/presenter_${{ matrix.who }}_en_say.json $OUT
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: pres-${{ matrix.who }}-${{ matrix.voice }}
+        path: out_v2
+        if-no-files-found: ignore
+        retention-days: 14
+  save:
+    needs: scene
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: film_voice
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: pres-*
+        path: film_voice/out/presenter_samples
+        merge-multiple: true
+    - run: 'git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+
+        git add -f film_voice/out && git commit -qm "Presenter voice samples [voice]" || exit 0
+
+        for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 7)); done; exit 1
+
+        '
+'on':
+  push:
+    branches:
+    - film-voice
+    paths:
+    - film_voice/presenter_samples.txt
