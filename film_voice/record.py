@@ -5,6 +5,12 @@ import numpy as np
 LG, VOICE, SRC, O = sys.argv[1:5]; 
 SAMPLE = os.environ.get("SAMPLE") == "1"  # one short sample of scene 1, for the owner to hear before he approves a voice
 if not SAMPLE and json.load(open("film_voice/approved.json"))["approved"].get(LG) != VOICE: sys.exit(f"::error::NOT APPROVED by Flavio: {LG} {VOICE}. Nothing recorded, nothing spent")
+# REVIEW LOCK (Flavio, 30 Dec 2026): no recording unless Gemini, ChatGPT and Perplexity have all reviewed exactly this text and Flavio has said yes to it
+import hashlib
+if not SAMPLE:
+    H = hashlib.sha256(open(SRC, "rb").read()).hexdigest(); RV = json.load(open("film_voice/reviews.json")).get(H, {})
+    MISS = [x for x in ("Gemini", "ChatGPT", "Perplexity", "Flavio yes") if not RV.get(x)]
+    if MISS: sys.exit(f"::error::REVIEW LOCK: {SRC} is missing: {', '.join(MISS)}. Nothing recorded, nothing spent")
 os.makedirs(O, exist_ok=True); T = json.load(open(SRC)); P = json.load(open("film_voice/prompts.json"))[os.environ.get("SOLO") or os.environ.get("STYLE") or LG]
 API = "https://generativelanguage.googleapis.com/v1beta/"; KEYS = [k for k in (os.environ.get("GEMINI_FILM_KEY", "").strip(), os.environ.get("GEMINI_API_KEY", "").strip()) if k]; MAXTOK = int(os.environ.get("MAX_AUDIO_TOKENS", "40000"))
 if not KEYS: sys.exit("::error::No recording key is set")
