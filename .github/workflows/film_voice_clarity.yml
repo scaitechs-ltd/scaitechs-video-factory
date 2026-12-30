@@ -13,10 +13,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: film_voice }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
       - run: |
           command -v ffmpeg || (pip install -q imageio-ffmpeg; sudo ln -s $(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())') /usr/local/bin/ffmpeg)
-          pip install -q "torch==2.7.1" "torchaudio==2.7.1" --index-url https://download.pytorch.org/whl/cpu
-          pip install -q faster-whisper "torchmetrics[audio]" librosa requests numpy
+          pip install -q --extra-index-url https://download.pytorch.org/whl/cpu "torch==2.7.1+cpu" "torchaudio==2.7.1+cpu" faster-whisper torchmetrics librosa requests numpy || { pip install --extra-index-url https://download.pytorch.org/whl/cpu "torch==2.7.1+cpu" "torchaudio==2.7.1+cpu" faster-whisper torchmetrics librosa requests numpy 2>&1 | tail -4 | sed 's/^/::error::/'; exit 1; }
       - run: mkdir -p rep; python3 -u film_voice/clarity.py ${{ matrix.lang }} film_voice/check_in film_voice/check_in/texts.json rep/${{ matrix.lang }}.json
       - if: always()
         uses: actions/upload-artifact@v4
