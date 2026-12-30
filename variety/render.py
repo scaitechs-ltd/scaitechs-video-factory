@@ -10,6 +10,24 @@ def build(path):
     s = S.load(path); m = importlib.import_module('variety.formats.' + s['format'])
     return s, m.make(s, core.style(s['theme'], s.get('ground', 'paper')), SIZES[s.get('size', '16:9')])
 
+def sound(s, base, start, end):
+    """(ffmpeg inputs, filter graph ending in [a], files to delete): voice, effects and music of a story, whichever it has; ([], '', []) for a silent film."""
+    cmd = []; k = len(s['audio']); graph = []; parts = []; tmp = []
+    for x in s['audio']: cmd += ['-i', os.path.join(S.REPO, x['mp3'])]
+    if k: graph.append(''.join(f'[{i + 1}:a]' for i in range(k)) + f"concat=n={k}:v=0:a=1,atempo={s.get('speed', 1.0)},aresample=48000[v]"); parts.append('[v]')
+    try:
+        from variety import sfx as X; sfx = X.track(s, base + '.sfx.wav')
+    except ImportError: sfx = None
+    if sfx: tmp.append(sfx); cmd += ['-i', sfx]; parts.append(f'[{k + len(tmp)}:a]')
+    if s.get('music'):
+        from variety import align, music as M
+        tmp.append(M.track(s['music'], s['total'], base + '.music.wav', lufs=align.voice_lufs(s) + M.UNDER_VOICE_DB if k else M.ALONE_LUFS)); cmd += ['-i', tmp[-1]]; parts.append(f'[{k + len(tmp)}:a]')
+    if not parts: return [], '', []
+    m = parts[0]
+    if len(parts) > 1: graph.append(''.join(parts) + f"amix=inputs={len(parts)}:duration={'first' if k else 'longest'}:normalize=0[m]"); m = '[m]'
+    level = -14 if k else -20                                            # a film without a voice is quieter (music.ALONE_LUFS)
+    graph.append(f'{m}atrim={start}:{end},asetpts=PTS-STARTPTS,loudnorm=I={level}:TP=-1.5:LRA=9,aresample=48000[a]'); return cmd, ';'.join(graph), tmp
+
 def main():
     a = argparse.ArgumentParser(); a.add_argument('story'); a.add_argument('--out', required=True); a.add_argument('--scale', type=float, default=1.0)
     a.add_argument('--from', dest='f', type=float); a.add_argument('--to', type=float); a.add_argument('--fps', type=int, default=30)
@@ -23,6 +41,9 @@ def main():
         for t in map(float, a.stills.split(',')): F.draw(g, t); im = g.bgr(); cv2.putText(im, f'{t:.1f}s', (8, 20), 0, .6, (0, 0, 255), 2); ims.append(im)
         n = 3 if W > H else 5; ims += [np.zeros_like(ims[0])] * (-len(ims) % n)
         cv2.imwrite(a.out + '.png', np.vstack([np.hstack(ims[i:i + n]) for i in range(0, len(ims), n)])); return print(a.out + '.png')
+    if s.get('music') and not a.chunk:
+        from variety import music
+        if s['music'] not in music.PIECES: sys.exit(f"unknown music {s['music']!r}: see python3 -m variety.music --list")
     if a.chunk:
         g = core.G(W, H, a.scale); i0, i1 = round(a.f * a.fps), round(end * a.fps)
         p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{g.pw}x{g.ph}', '-r', str(a.fps), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-threads', '1', a.out], stdin=subprocess.PIPE)
@@ -34,14 +55,9 @@ def main():
         P.append(subprocess.Popen([sys.executable, '-m', 'variety.render', a.story, '--chunk', '--out', C[-1], '--from', f'{x0:.5f}', '--to', f'{x1:.5f}', '--scale', str(a.scale), '--fps', str(a.fps)], cwd=S.REPO))
     if any([p.wait() for p in P]): sys.exit('a chunk failed')
     open(base + '.txt', 'w').write(''.join(f"file '{os.path.abspath(c)}'\n" for c in C))
-    cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', base + '.txt']; fl = []
-    for x in s['audio']: cmd += ['-i', os.path.join(S.REPO, x['mp3'])]
-    k = len(s['audio']); sfx = None
-    try:
-        from variety import sfx as X; sfx = X.track(s, base + '.sfx.wav')
-    except ImportError: pass
-    voice = ''.join(f'[{i + 1}:a]' for i in range(k)) + f"concat=n={k}:v=0:a=1,atempo={s.get('speed', 1.0)},aresample=48000[v]"
-    if sfx: cmd += ['-i', sfx]; voice += f';[v][{k + 1}:a]amix=inputs=2:duration=first:normalize=0[m]'
-    cmd += ['-filter_complex', voice + f";[{'m' if sfx else 'v'}]atrim={a.f}:{end},asetpts=PTS-STARTPTS,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]", '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-shortest', a.out]
-    subprocess.check_call(cmd); [os.remove(c) for c in C + [base + '.txt'] + ([sfx] if sfx else [])]; print(a.out, f'{L:.1f}s')
+    cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', base + '.txt']
+    more, graph, tmp = sound(s, base, a.f, end); cmd += more
+    if graph: cmd += ['-filter_complex', graph, '-map', '0:v', '-map', '[a]', '-c:a', 'aac', '-b:a', '160k']
+    cmd += ['-c:v', 'copy', '-movflags', '+faststart', '-shortest', a.out]
+    subprocess.check_call(cmd); [os.remove(c) for c in C + [base + '.txt'] + tmp]; print(a.out, f'{L:.1f}s')
 if __name__ == '__main__': main()
