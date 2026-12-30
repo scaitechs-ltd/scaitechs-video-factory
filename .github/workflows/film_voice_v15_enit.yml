@@ -1,0 +1,153 @@
+name: Company film version 15, English and Italian (nothing published)
+permissions:
+  contents: write
+concurrency:
+  group: film-voice-v2
+  cancel-in-progress: false
+jobs:
+  scene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+        - id: en01
+          lang: en
+          n: 0
+          solo: ''
+        - id: en02
+          lang: en
+          n: 1
+          solo: ''
+        - id: en03
+          lang: en
+          n: 2
+          solo: ''
+        - id: en04
+          lang: en
+          n: 3
+          solo: ''
+        - id: en05
+          lang: en
+          n: 4
+          solo: ''
+        - id: en06
+          lang: en
+          n: 5
+          solo: ''
+        - id: en07
+          lang: en
+          n: 6
+          solo: ''
+        - id: en08
+          lang: en
+          n: 7
+          solo: ''
+        - id: en09
+          lang: en
+          n: 8
+          solo: ''
+        - id: en10
+          lang: en
+          n: 9
+          solo: ''
+        - id: en07part2
+          lang: en
+          n: 10
+          solo: ''
+        - id: it01
+          lang: it
+          n: 0
+          solo: it_solo_calm
+        - id: it02
+          lang: it
+          n: 1
+          solo: ''
+        - id: it03
+          lang: it
+          n: 2
+          solo: ''
+        - id: it04
+          lang: it
+          n: 3
+          solo: ''
+        - id: it05
+          lang: it
+          n: 4
+          solo: ''
+        - id: it06
+          lang: it
+          n: 5
+          solo: ''
+        - id: it07
+          lang: it
+          n: 6
+          solo: ''
+        - id: it08
+          lang: it
+          n: 7
+          solo: ''
+        - id: it09
+          lang: it
+          n: 8
+          solo: ''
+        - id: it10
+          lang: it
+          n: 9
+          solo: ''
+        - id: it07part2
+          lang: it
+          n: 10
+          solo: ''
+    env:
+      GEMINI_FILM_KEY: ${{ secrets.GEMINI_FILM_KEY }}
+      MODELS: gemini-3.1-flash-tts-preview
+      GROUPS_: '[[${{ matrix.n }}]]'
+      MAX_AUDIO_TOKENS: '4000'
+      SAY: film_voice/say_v15_${{ matrix.lang }}.json
+      OUT: out_v2/${{ matrix.id }}
+      TEMPO: '1.00'
+      SOLO: ${{ matrix.solo }}
+      STYLE: ${{ matrix.lang }}_calm
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: film_voice
+    - run: command -v ffmpeg || (pip install -q imageio-ffmpeg; sudo ln -s $(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())') /usr/local/bin/ffmpeg)
+    - run: pip install -q faster-whisper numpy
+    - run: for t in a b; do python3 -u film_voice/record.py ${{ matrix.lang }} Iapetus $SAY ${OUT}_$t || break; done; ls -R out_v2; test -f ${OUT}_a/log.json
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: v2-${{ matrix.id }}
+        path: out_v2
+        if-no-files-found: ignore
+        retention-days: 14
+  save:
+    needs: scene
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: film_voice
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: v2-*
+        path: film_voice/out/company_v15
+        merge-multiple: true
+    - run: 'git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+
+        git add -f film_voice/out && git commit -qm "Company film version 15, English and Italian [voice]" || exit 0
+
+        for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 7)); done; exit 1
+
+        '
+'on':
+  push:
+    branches:
+    - film-voice
+    paths:
+    - film_voice/scenes_v15_enit.txt
