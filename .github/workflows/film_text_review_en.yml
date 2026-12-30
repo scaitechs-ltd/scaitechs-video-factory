@@ -1,0 +1,15 @@
+name: Film text English, review by Gemini (free, nothing published)
+on:
+  push:
+    branches: [film-voice]
+    paths: ["film_voice/en_text_review.txt"]
+permissions: { contents: read }
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: film_voice }
+      - env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: python3 -u film_voice/text_review.py film_voice/en_text_review.txt

@@ -7,6 +7,12 @@ Non toccare: Scena 1 (testo del committente, segnala solo errori di grammatica);
 Rispondi SOLO con JSON: {"verdict":"pronto|da correggere","comment":"una frase","corrections":[{"scene":n,"speaker":"","current":"frase esatta copiata dal testo","replacement":"frase nuova","reason":"poche parole","serious":true|false}]}. Massimo 20 correzioni.
 
 """
+if "en_text" in sys.argv[1]: ASK = """You are a strict British editor of spoken scripts for senior executives. This text will be read aloud in a company film for CEOs and senior IT managers in a hurry. SCAITECHS is a UK IT consultancy; Flavio is its director; the six presenters are AI characters.
+Find real faults only: clumsy or flat sentences, anything hard to say aloud, repetition between scenes, grammar, technical errors about the products and test tools, claims a CIO would challenge.
+Do not touch: the supply chain opening; the sector list; the Scene 1 paragraph that starts 'Our core'; Scene 10; product names in UPPER CASE; the list of test tools; 'approaches, tools and strategies'; SLA in Ada's part.
+Answer ONLY with JSON: {"verdict":"ready|to correct","comment":"one sentence","corrections":[{"scene":n,"speaker":"","current":"exact sentence copied from the text","replacement":"new sentence","reason":"few words","serious":true|false}]}. At most 15 corrections.
+
+"""
 for m in ["gemini-3.1-pro-preview", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-2.5-flash"] * 2:
     try:
         b = json.dumps({"contents": [{"parts": [{"text": ASK + T}]}], "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"}}).encode()
