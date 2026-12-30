@@ -45,13 +45,13 @@ class Film(Base):
         W, H = self.W, self.H; g.clear(BLACK)
         if pid:
             n = sum(u >= c for c in cuts); a = ([0] + list(cuts))[n]; e = (list(cuts) + [d])[n]; p = clamp((u - a) / max(e - a, .1)); z = [1.0, 1.22, 1.08, 1.3, 1.14][n % 5] + .05 * p
-            f = [.72, .5] if side == 'r' and not self.v else None                    # keep the quiet part of the picture under the words
-            who = record(pid)['people'] in ('face', 'side'); photo(g, pid, 0, 0, W, H, plain if who else steel, 'plain' if who else 'steel', z, dx=0 if f else [0, .1, -.12, .08, 0][n % 5], focus=f, dy=[0, .25, -.2, .1, 0][n % 5], up=3.0)
+            f = [.5, .5] if side == 'r' and not self.v else None                    # keep the quiet part of the picture under the words
+            who = record(pid)['people'] in ('face', 'side'); photo(g, pid, 0, 0, W * (.62 if f else 1), H, plain if who else steel, 'plain' if who else 'steel', z, dx=0 if f else [0, .1, -.12, .08, 0][n % 5], focus=f, dy=[0, .25, -.2, .1, 0][n % 5], up=3.0)
         if deep: g.rect(0, 0, W, H, BLACK, a=deep)
         if self.v: shade(g, 0, H * .36, W, H * .34, BLACK, 0, .88); g.rect(0, H * .70 - 1, W, H * .30 + 1, BLACK, a=.88); shade(g, 0, 0, W, 300, BLACK, .62, 0)
         else:
             if side == 'l': shade(g, 0, 0, W * .68, H, BLACK, .94, 0, 'right'); shade(g, W * .62, 0, W * .38, H, BLACK, 0, .5, 'right')
-            else: shade(g, W * .36, 0, W * .2, H, BLACK, 0, .82, 'right'); g.rect(W * .56 - .5, 0, W * .44 + 1, H, BLACK, a=.82)
+            else: shade(g, W * .34, 0, W * .28 + 1, H, BLACK, 0, 1, 'right')
             shade(g, 0, 0, W, 210, BLACK, .5, 0); shade(g, 0, H - 230, W, 230, BLACK, 0, .75)
         grain(g, self.t)
     def frame(self, g, b):

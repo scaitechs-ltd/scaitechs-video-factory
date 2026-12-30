@@ -17,6 +17,7 @@ PAPER, INK, DIM, BLUE, PALE, WASH = '#EFE7D8', '#2A2520', '#6A5F52', '#1B4B9B', 
 TYPE, BODY = 'V4 Special Elite', 'V4 Courier Prime'
 # base: a point on the top edge of the old front; slope: its fall to the right; keep: lines of the front to trace (height at the left edge, slope); cols: column edges (x0, y0, x1)
 DRAW = {'stock_exchange': dict(base=(.30, .004), slope=.58, keep=((-.170, .58), (-.095, .58), (.168, .49)), cols=((.0, .50), (.135, .56), (.335, .70), (.505, .76)))}
+DRAW['classical_front'] = DRAW['stock_exchange']          # the same picture without its lettering
 PLAIN = dict(base=(.30, .10), slope=.0, keep=((.10, 0), (.16, 0)), cols=())
 FLOORS = (3, 3, 4, 5, 6, 7, 7)
 
@@ -136,6 +137,7 @@ class Film(Base):
             hs, x0 = 74, self.m
             if v and g.width(b['head'], 74) > hw or ph and v: g.para(b['head'], x0, 170, hw, 70, INK, max_lines=3, min_size=50, lead=1.2)
             else: g.text(b['head'], x0, 300 if v else 226, fit(g, b['head'], hs, hw), INK)
+        logo(g, self.m, 84 if v else 60, 58 if v else 54)
         if ph:
             pw = 322; px, py = (682, 84) if v else (1500, 66); g.push(); g.move(px, py); g.rot(.03); g.move(-px, -py); self.card(g, b, px, py, pw, small=True); g.pop()
         for k, it in enumerate(I):

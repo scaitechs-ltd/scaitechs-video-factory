@@ -582,7 +582,7 @@ class Film:
     def hud(s, g, t, z, k, show):
         P = s.p; a = clamp((z - .34) / .2) * show
         if a <= 0: return
-        x0, x1, y0, y1 = s.mb; m = min(260 / (x1 - x0), 150 / (y1 - y0)); w, h = (x1 - x0) * m, (y1 - y0) * m; q = s.stops[k]; f = s.leg(t)[1]; swap = k and s.stops[k - 1].d != q.d; d = s.stops[k - 1].d if swap and f < .5 else q.d; a *= clamp(abs(f - .5) * 5 - .2) if swap else 1; bx, by = (60 if d > 0 else s.W - 60 - w - 36), 60; g.rect(bx, by, w + 36, h + 32, P.bg, r=18, a=.9 * a); g.rect(bx, by, w + 36, h + 32, None, P.rail, 3, 18, a)
+        x0, x1, y0, y1 = s.mb; m = min(260 / (x1 - x0), 150 / (y1 - y0)); w, h = (x1 - x0) * m, (y1 - y0) * m; q = s.stops[k]; f = s.leg(t)[1]; swap = k and s.stops[k - 1].d != q.d; d = s.stops[k - 1].d if swap and f < .5 else q.d; a *= max(clamp(1 - 6 * f), clamp(6 * f - 5)) if k and f < 1 else 1; bx, by = (60 if d > 0 else s.W - 60 - w - 36), 60; g.rect(bx, by, w + 36, h + 32, P.bg, r=18, a=.9 * a); g.rect(bx, by, w + 36, h + 32, None, P.rail, 3, 18, a)
         F = lambda p: (bx + 18 + (p[0] - x0) * m, by + 16 + (p[1] - y0) * m); T = s.where(t); tk = F(T)
         for i, kind, p in s.mini:
             full = i < k or (i == k and kind == 'leg' and s.leg(t)[1] >= 1); g.line([F(q) for q in p], P.full if full else P.rail, 8 if full else 6, a=a)

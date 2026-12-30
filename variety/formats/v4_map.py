@@ -121,9 +121,13 @@ class Film(Base):
                     X, Y = ok[0]
                     c = g.c; g.font(size, True); c.move_to(X, Y); c.text_path(name); c.set_source_rgba(*hx('#1B3438')); c.set_line_width(8); c.set_line_join(cairo.LINE_JOIN_ROUND); c.stroke(); g.text(name, X, Y, size, INK, True)
     def source(self, g, routes=True):
-        v = self.v; s = 44 if v else 34; L = (['Example routes'] if routes and self.data[self.i][1] else []) + ['Map: Natural Earth']
+        v = self.v; s = 44 if v else 34; L = (['Example sites'] if routes and self.data[self.i][1] else []) + ['Map: Natural Earth']
         with face(g, FONT):
-            w = max(g.width(l, s) for l in L); hh = len(L) * s * 1.3; g.rect(self.W - 72 - w - 18, (1612 if v else 976) - hh + s * .12, w + 36, hh + s * .3, SEA, a=.78)
+            w = max(g.width(l, s) for l in L); hh = len(L) * s * 1.3; left = not v and routes
+            if not left: g.rect(self.W - 72 - w - 18, (1612 if v else 976) - hh + s * .12, w + 36, hh + s * .3, SEA, a=.78)
+            if left:                                                      # over open sea, away from the islands
+                for k, l in enumerate(L): g.text(l, self.m, 1004 - (len(L) - 1 - k) * s * 1.3, s, DIM)
+                return
             for k, l in enumerate(L): g.text(l, self.W - 72, (1612 if v else 976) - (len(L) - 1 - k) * s * 1.3, s, DIM, align='r')
     def open_sea(self, b):
         """True when, with the camera at rest, no land lies under the words: then the veil stops short of the coast."""
