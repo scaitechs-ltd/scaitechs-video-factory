@@ -46,8 +46,11 @@ jobs:
     - uses: actions/checkout@v4
       with:
         sparse-checkout: film_voice
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
     - run: command -v ffmpeg || (pip install -q imageio-ffmpeg; sudo ln -s $(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())') /usr/local/bin/ffmpeg)
-    - run: pip install -q --extra-index-url https://download.pytorch.org/whl/cpu "torch==2.7.1+cpu" "torchaudio==2.7.1+cpu" faster-whisper torchmetrics onnxruntime librosa requests numpy speechbrain
+    - run: pip install -q --extra-index-url https://download.pytorch.org/whl/cpu "torch==2.7.1+cpu" "torchaudio==2.7.1+cpu" faster-whisper torchmetrics onnxruntime librosa requests numpy soundfile speechbrain
     - run: python3 -u film_voice/pair.py ${{ matrix.voice }} $OUT
     - if: always()
       uses: actions/upload-artifact@v4
