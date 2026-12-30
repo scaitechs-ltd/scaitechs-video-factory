@@ -1,0 +1,88 @@
+name: Company film, English opening, five other Google voices, short samples (nothing published)
+permissions:
+  contents: write
+concurrency:
+  group: film-voice-v2
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: film_voice
+    - run: |
+        python3 film_voice/allowance.py gemini-2.5-flash-preview-tts film_voice/sample_v20_open_en.json alt_Charon:0 alt_Schedar:0 alt_Rasalgethi:0 alt_Alnilam:0 alt_Orus:0
+        git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+        git add film_voice/allowance.json; git commit -qm "Allowance booked, English voice alternatives [voice]"
+        for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1
+  scene:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+        - id: alt_Charon
+          voice: Charon
+        - id: alt_Schedar
+          voice: Schedar
+        - id: alt_Rasalgethi
+          voice: Rasalgethi
+        - id: alt_Alnilam
+          voice: Alnilam
+        - id: alt_Orus
+          voice: Orus
+    env:
+      GEMINI_FILM_KEY: ${{ secrets.GEMINI_FILM_KEY }}
+      MODELS: gemini-2.5-flash-preview-tts
+      GROUPS_: '[[0]]'
+      MAX_AUDIO_TOKENS: '4000'
+      SAY: film_voice/sample_v20_open_en.json
+      OUT: out_v2/${{ matrix.id }}
+      TEMPO: '1.00'
+      SOLO: en_deep_brisk
+      SAMPLE: '1'
+      STYLE: en_calm
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: film_voice
+    - run: command -v ffmpeg || (pip install -q imageio-ffmpeg; sudo ln -s $(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())') /usr/local/bin/ffmpeg)
+    - run: pip install -q faster-whisper numpy
+    - run: for t in 1 2 3; do r=0; python3 -u film_voice/record.py en ${{ matrix.voice }} $SAY ${OUT}_a > /tmp/o 2>&1 || r=$?; cat /tmp/o; grep -q HfHubHTTPError /tmp/o || break; sleep $((RANDOM % 40 + 20)); done; exit $r
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: v2-${{ matrix.id }}
+        path: out_v2
+        if-no-files-found: ignore
+        retention-days: 14
+  save:
+    needs: scene
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: film_voice
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: v2-*
+        path: film_voice/out/voice_alternatives_en
+        merge-multiple: true
+    - run: 'git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+
+        git add -f film_voice/out && git commit -qm "Company film final, English voice alternatives [voice]" || exit 0
+
+        for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 7)); done; exit 1
+
+        '
+'on':
+  push:
+    branches:
+    - film-voice
+    paths:
+    - film_voice/samples_en_alt.txt

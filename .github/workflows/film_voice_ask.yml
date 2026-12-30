@@ -1,0 +1,15 @@
+name: Film voice, Gemini hears all versions and advises (nothing published)
+on:
+  push:
+    branches: [film-voice]
+    paths: ["film_voice/ask_gemini.py"]
+permissions: { contents: read }
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: film_voice }
+      - env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GEMINI_FILM_KEY: "${{ secrets.GEMINI_FILM_KEY }}" }
+        run: python3 -u film_voice/ask_gemini.py
