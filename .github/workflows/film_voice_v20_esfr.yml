@@ -117,7 +117,7 @@ jobs:
         sparse-checkout: film_voice
     - run: command -v ffmpeg || (pip install -q imageio-ffmpeg; sudo ln -s $(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())') /usr/local/bin/ffmpeg)
     - run: pip install -q faster-whisper numpy
-    - run: for t in 1 2 3; do python3 -u film_voice/record.py ${{ matrix.lang }} Iapetus $SAY ${OUT}_a > /tmp/o 2>&1; r=$?; cat /tmp/o; grep -q HfHubHTTPError /tmp/o || break; sleep $((RANDOM % 40 + 20)); done; exit $r
+    - run: for t in 1 2 3; do r=0; python3 -u film_voice/record.py ${{ matrix.lang }} Iapetus $SAY ${OUT}_a > /tmp/o 2>&1 || r=$?; cat /tmp/o; grep -q HfHubHTTPError /tmp/o || break; sleep $((RANDOM % 40 + 20)); done; exit $r
     - if: always()
       uses: actions/upload-artifact@v4
       with:
