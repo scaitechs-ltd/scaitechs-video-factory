@@ -1,0 +1,18 @@
+name: Film voice, audio review by Gemini (nothing published)
+on:
+  push:
+    branches: [film-voice]
+    paths: ["film_voice/listen.txt"]
+permissions: { contents: read }
+concurrency: { group: film-voice-listen, cancel-in-progress: false }
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: film_voice }
+      - env: { GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}", GEMINI_FILM_KEY: "${{ secrets.GEMINI_FILM_KEY }}" }
+        run: |
+          O=film_voice/out/company_v20
+          python3 -u film_voice/listen.py $O/it01_a/scene_01.mp3 English film_voice/say_v20_en.json /tmp/r.json old=1=$O/en01_a/scene_01.mp3 A=1=$O/en01deepA_a/scene_01.mp3 B=1=$O/en01deepB_a/scene_01.mp3
