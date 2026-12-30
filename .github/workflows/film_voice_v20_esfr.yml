@@ -5,12 +5,25 @@ concurrency:
   group: film-voice-v2
   cancel-in-progress: false
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: film_voice
+    - run: |
+        python3 film_voice/allowance.py gemini-2.5-flash-preview-tts film_voice/say_v20_es.json es01:0 es02:1 es03:2 es04:3 es05:4 es06:5 es07:6 es08:7 es09:8 es10:9 es07part2:10
+        python3 film_voice/allowance.py gemini-2.5-flash-preview-tts film_voice/say_v20_fr.json fr01:0 fr02:1 fr03:2 fr04:3 fr05:4 fr06:5 fr07:6 fr08:7 fr09:8 fr10:9 fr07part2:10
+        git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+        git add film_voice/allowance.json; git commit -qm "Allowance booked, Spanish and French [voice]"
+        for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1
   scene:
+    needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      max-parallel: 11
+      max-parallel: 8
       matrix:
         include:
         - id: es01
@@ -103,7 +116,7 @@ jobs:
           solo: ''
     env:
       GEMINI_FILM_KEY: ${{ secrets.GEMINI_FILM_KEY }}
-      MODELS: gemini-3.1-flash-tts-preview
+      MODELS: gemini-2.5-flash-preview-tts
       GROUPS_: '[[${{ matrix.n }}]]'
       MAX_AUDIO_TOKENS: '4000'
       SAY: film_voice/say_v20_${{ matrix.lang }}.json
