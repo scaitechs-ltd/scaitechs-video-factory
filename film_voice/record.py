@@ -68,4 +68,6 @@ for g in GROUPS:
 json.dump(log, open(f"{O}/log.json", "w"), indent=1, ensure_ascii=False)
 left = [i + 1 for g in GROUPS for i in g if str(i + 1) not in log["scenes"]]
 print(f"Audio tokens used: {used}. Scenes not recorded: {left or 'none'}")
+bad = [k for k, v in log["scenes"].items() if v["match"] < .7 or not 6 < v["seconds"] < 130]
+if bad: sys.exit(f"::error::WORD CHECK FAILED, scenes {bad}: not to be used")
 if low or left: sys.exit("::error::NOT FINISHED, scenes left: " + str(left) + "; reasons: " + str(low))
