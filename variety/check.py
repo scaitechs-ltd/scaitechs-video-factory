@@ -10,6 +10,7 @@ film is drawn at small size instead. --remember adds the film to fingerprints.js
 LIMITS were calibrated on 22 Dec 2026: see CALIBRATION below."""
 import argparse, json, math, os, re, subprocess, sys
 import numpy as np
+CLOSING = 4.0          # seconds of the last picture added to a drawn film (variety/formats/v4_base.py)
 from variety import core, pictures, story as S
 from variety.render import SIZES, build
 ROOT = S.REPO; PRINTS = os.path.join(ROOT, 'variety', 'fingerprints.json')
@@ -111,7 +112,7 @@ def on_screen(F, s, T):
     b = s['beats'][-1]; out['end'] = at(b['t0'] + .8 * (b['t1'] - b['t0'])); out['all'] |= out['end']; return out
 def start(s): return s['beats'][0]['t0']        # above 0 when a short skips the spoken introduction ("start_on")
 def pace(s):
-    n = sum(1 for w in s['words'] if re.search(r'\w', w[0]) and w[1] >= start(s) - .01); d = s['total'] - start(s); return 60 * n / d if d > 0 else 0
+    n = sum(1 for w in s['words'] if re.search(r'\w', w[0]) and w[1] >= start(s) - .01); d = s['total'] - start(s) - (CLOSING if s.get('closing') else 0); return 60 * n / d if d > 0 else 0
 def story_report(path, draw=True):
     """dict(fail=[...], warn=[...], info={...}, story, film)"""
     fail, warn, info, bad = [], [], {}, []; r = dict(fail=fail, warn=warn, info=info, story=None, film=None)
@@ -129,6 +130,9 @@ def story_report(path, draw=True):
     fail += [f'title {x}' for x in wording(s.get('title', ''), True)]
     fail += [f'beat {b.get("on", "")!r}: {t[:60]!r} {x}' for b in s['beats'] for t in strings(b) for x in wording(t)]
     if any('flavio' in w[0].lower() and w[1] >= start(s) - .01 for w in s['words']): fail.append('the narration says the name Flavio: this part must be recorded again (beats cannot fix it)')
+    if s.get('style') == 'drawn':
+        c = s.get('closing') or {}
+        if c.get('version') != '4.0' or not pictures.MONTH.search(str(c.get('date', ''))): fail.append('a drawn film needs "closing": {"version": "4.0", "date": "December 2026"}')
     if draw and r['film']:
         T, bad = texts(r['film'], s.get('size', '16:9'), s['total'], start=start(s)); f, w = judge_texts(T, s.get('size', '16:9')); fail += bad + [x for x in f if x not in fail]; warn += w; info['texts'] = len(T)
     if str(s.get('format', '')).startswith('v4_'):

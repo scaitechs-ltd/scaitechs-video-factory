@@ -8,7 +8,11 @@ SIZES = {'16:9': (1920, 1080), '9:16': (1080, 1920)}
 
 def build(path):
     s = S.load(path); m = importlib.import_module('variety.formats.' + s['format'])
-    return s, m.make(s, core.style(s['theme'], s.get('ground', 'paper')), SIZES[s.get('size', '16:9')])
+    st, size = core.style(s['theme'], s.get('ground', 'paper')), SIZES[s.get('size', '16:9')]; F = m.make(s, st, size)
+    if s.get('closing'):                                                 # style 'drawn': the older formats get the logo and the v4 last picture
+        from variety.formats.v4_base import Closing
+        F = Closing(F, s, st, size)
+    return s, F
 
 def sound(s, base, start, end):
     """(ffmpeg inputs, filter graph ending in [a], files to delete): voice, effects and music of a story, whichever it has; ([], '', []) for a silent film."""
@@ -26,7 +30,7 @@ def sound(s, base, start, end):
     m = parts[0]
     if len(parts) > 1: graph.append(''.join(parts) + f"amix=inputs={len(parts)}:duration={'first' if k else 'longest'}:normalize=0[m]"); m = '[m]'
     level = -14 if k else -20                                            # a film without a voice is quieter (music.ALONE_LUFS)
-    graph.append(f'{m}atrim={start}:{end},asetpts=PTS-STARTPTS,loudnorm=I={level}:TP=-1.5:LRA=9,aresample=48000[a]'); return cmd, ';'.join(graph), tmp
+    graph.append(f"{m}{'apad,' if s.get('closing') else ''}atrim={start}:{end},asetpts=PTS-STARTPTS,loudnorm=I={level}:TP=-1.5:LRA=9,aresample=48000[a]"); return cmd, ';'.join(graph), tmp
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument('story'); a.add_argument('--out', required=True); a.add_argument('--scale', type=float, default=1.0)

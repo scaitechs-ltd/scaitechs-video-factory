@@ -106,3 +106,17 @@ class Base:
             g.text(b['date'], W / 2, y + 400, 48 if v else 40, P['dim'], align='c'); yy = H - (150 if v else 90)
             g.text(NOTE, W / 2, yy, 30 if v else 28, P['dim'], align='c')
             if self.ai: g.text(pictures.AI_LABEL, W / 2, yy - 48, 30 if v else 28, P['dim'], align='c')
+
+class Closing:
+    """Puts the logo on an older drawn film and adds the v4 last picture: "closing": {"version": "4.0", "date": "December 2026"}."""
+    SECONDS = 4.0
+    def __init__(self, film, story, style, size):
+        self.film, self.at, (self.W, self.H) = film, story['total'], size; self.T0 = getattr(film, 'T0', 0.0); self.b = dict(story['closing'], kind='end'); story['total'] += self.SECONDS
+        for k in ('version', 'date'):
+            if not self.b.get(k): raise ValueError(f'closing: {k!r} is missing')
+        dark = sum(hx(style['bg'])[:3]) < 1.35; self.dark = dark; e = Base.__new__(Base); e.W, e.H, e.v, e.ai = *size, size[1] > size[0], False
+        e.PAGE = dict(bg=style['bg'], ink=style['ink'], dim=style['dim'], accent=style['pop'], dark=dark, head='Inter', body='Inter'); self.end = e
+    def draw(self, g, t):
+        if t >= self.at: return self.end.k_end(g, self.b, t - self.at, self.SECONDS)
+        self.film.draw(g, t); h = 40; w = h * 1554 / 292; v = self.H > self.W; x, y = self.W - 60 - w, 44 if v else self.H - 60 - h
+        g.rect(x - 16, y - 12, w + 32, h + 24, '#0B1220' if self.dark else '#FFFFFF', r=10, a=.9); logo(g, x, y, h, self.dark)
