@@ -94,7 +94,7 @@ class Base:
     def credit(self, b):
         """What must be written on the picture: the AI label, or the photo credit."""
         if not b.get('photo'): return ''
-        r = record(b['photo']); return pictures.AI_LABEL if r['kind'] == 'ai_people' else 'Photo: ' + r['author']
+        r = record(b['photo']); return pictures.AI_LABEL if r['kind'] == 'ai_people' else 'Photo: ' + r['author'] + (' (edited)' if r.get('edited') else '')
     def k_end(self, g, b, u, d):
         """The last picture. A style may override it, but must keep: logo, version with month and year, address, disclaimer, AI note."""
         P = self.PAGE; W, H, v = self.W, self.H, self.v; g.clear(P['bg']); p = seg(u, 0, .8); lh = 120 if v else 110; y = H * .36

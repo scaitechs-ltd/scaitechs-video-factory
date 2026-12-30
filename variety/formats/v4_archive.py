@@ -118,9 +118,9 @@ class Film(Base):
         last = k == n - 1 and n > 2 or k >= 2
         if last:
             for i in range(4):
-                for j in range(6):
-                    a = .15 + .06 * (i + j); X, Y = .60 + i * .10, .0 + j * .13; R(X, Y, .10, .13, a, '#B9CCE4' if (i * 2 + j) % 5 == 0 else WASH); L([(X, Y), (X + .10, Y), (X + .10, Y + .13), (X, Y + .13), (X, Y)], a, 2.6, .35)
-            if k == 3: R(.50, .05, .10, .10, .9)
+                for j in range(4):
+                    a = .15 + .06 * (i + j); X, Y = .06 + i * .10, .40 + j * .13; R(X, Y, .10, .13, a, '#B9CCE4' if (i * 2 + j) % 5 == 0 else WASH); L([(X, Y), (X + .10, Y), (X + .10, Y + .13), (X, Y + .13), (X, Y)], a, 2.6, .35)
+            g.poly([(x, y - .40 * s), (x + .52 * s, y - .40 * s), (x + .26 * s, y - .56 * s)], fill=BLUE, a=q(.3))          # the old front stays in front
         dash = [10, 9] if k == 0 else None; solid = k >= 1
         if solid:
             for i in range(4): R(.055 + i * .128, .06, .055, .28, .25 + .1 * i)
