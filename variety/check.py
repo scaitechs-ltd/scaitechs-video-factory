@@ -10,7 +10,7 @@ film is drawn at small size instead. --remember adds the film to fingerprints.js
 LIMITS were calibrated on 22 Dec 2026: see CALIBRATION below."""
 import argparse, json, math, os, re, subprocess, sys
 import numpy as np
-from variety import core, story as S
+from variety import core, pictures, story as S
 from variety.render import SIZES, build
 ROOT = S.REPO; PRINTS = os.path.join(ROOT, 'variety', 'fingerprints.json')
 LIMITS = dict(wpm=(155, 185), gap_fail=10.0, gap_warn=7.0, min_text={'16:9': 34, '9:16': 44}, max_words=7, still_seconds=6.0, still_share=.10, likeness=.76)
@@ -26,8 +26,8 @@ quiz 0.87, so the limit may be too strict for shorts of one format: look again w
 # ---------- wording ----------
 NOTES = re.compile(r'\b(appears?|shown|revealed) one (by|after) (one|another)\b|\banimat(e|es|ed|ing|ion|ions)\b|\((tick|cross|icon|arrow|pause)\)|\bmov(es?|ing) from position\b|\bfad(es?|ing) (in|out)\b'
                    r'|\bslid(es?|ing) (in|out)\b|\bzoom(s|ing)? (in|out)\b|\bcamera (moves|pans|zooms|follows)\b|\bcut to\b|\bon[- ]screen:|\bvoice-?over\b|\bb-?roll\b|\bplaceholder\b|\btodo\b|\blorem ipsum\b|\[[A-Z][A-Z ]{3,}\]|(\.\.\.|\u2026)$', re.I)
-SMALL_OK = re.compile(r'\b(invented|synthetic|illustrative)\b', re.I)
-SKIP = {'on', 'kind', 'icon', 'tone', 't0', 't1', 'mp3', 'ssml'}
+SMALL_OK = re.compile(r'\b(invented|synthetic|illustrative)\b|^Acted scene, AI-generated people$|^www\.scaitechs\.com$|^Real photo\b|^Photo:|^General information, not professional advice$', re.I)
+SKIP = {'on', 'photo', 'photos', 'clip', 'clips', 'kind', 'icon', 'tone', 't0', 't1', 'mp3', 'ssml'}
 
 def strings(x):
     if isinstance(x, str): yield x
@@ -95,25 +95,33 @@ def judge_texts(T, size):
         q = f'{s[:60]!r} (first at {r["first"]:.0f} s)'; least = 22 if SMALL_OK.search(s) else low; n = len(re.findall(r'[A-Za-z0-9]\S*', s))
         if r['size'] < least - .5: fail.append(f'text {q} is at most {r["size"]:.0f} px, minimum {least}')
         elif r['small'] > .5 * r['seen'] and least == low: warn.append(f'text {q} is under {low} px for {r["small"]:.0f} of {r["seen"]:.0f} s')
-        if n > LIMITS['max_words'] and not r['mono']: fail.append(f'text {q} has {n} words, maximum {LIMITS["max_words"]}')
+        if n > LIMITS['max_words'] and not r['mono'] and not s.startswith('Photo:'): fail.append(f'text {q} has {n} words, maximum {LIMITS["max_words"]}')
         if r['cut'] >= 2: warn.append(f'text {q} crosses the edge of the picture for {r["cut"]:.0f} s')
         w = [x for x in wording(s) if 'capitals' not in x or not r['mono']]; fail += [f'text {q} {x}' for x in w]
     return fail, warn
 
 # ---------- story ----------
+def on_screen(F, s, T):
+    """What pictures.problems wants to know: all texts, those of the end card, and those in the middle of every beat with a picture."""
+    size = s.get('size', '16:9'); g = core.G(*SIZES[size], scale=.25); out = dict(all=set(T), end=set()); W, H = SIZES[size]
+    def at(t):
+        with Spy(g) as spy: F.draw(g, float(t)); return {n['s'] for n in spy.now if n['box'][2] > 0 and n['box'][3] > 0 and n['box'][0] < W and n['box'][1] < H}
+    for k, b in enumerate(s['beats']):
+        if pictures.shown(b): out[k] = at((b['t0'] + b['t1']) / 2)
+    b = s['beats'][-1]; out['end'] = at(b['t0'] + .8 * (b['t1'] - b['t0'])); out['all'] |= out['end']; return out
 def start(s): return s['beats'][0]['t0']        # above 0 when a short skips the spoken introduction ("start_on")
 def pace(s):
     n = sum(1 for w in s['words'] if re.search(r'\w', w[0]) and w[1] >= start(s) - .01); d = s['total'] - start(s); return 60 * n / d if d > 0 else 0
 def story_report(path, draw=True):
     """dict(fail=[...], warn=[...], info={...}, story, film)"""
-    fail, warn, info = [], [], {}; r = dict(fail=fail, warn=warn, info=info, story=None, film=None)
+    fail, warn, info, bad = [], [], {}, []; r = dict(fail=fail, warn=warn, info=info, story=None, film=None)
     try: s = r['story'] = S.load(path)
     except Exception as e: fail.append(f'story cannot be read: {str(e)[:300]}'); return r
     try: s, r['film'] = build(path); r['story'] = s
     except ModuleNotFoundError as e: fail.append(f'format {s.get("format")!r} is not available: {e}')
     except Exception as e: fail.append(f'the format refuses the story: {str(e)[:300]}')
     wpm = info['wpm'] = round(pace(s)); lo, hi = LIMITS['wpm']
-    if not lo <= wpm <= hi:
+    if not lo <= wpm <= hi and not (s.get('sample') and not s.get('audio')):
         x = f'narration runs at {wpm} words per minute, wanted {lo}-{hi}: use speed {s.get("speed", 1) * (165 / wpm if wpm else 1):.2f}'; (warn if s.get('stop_on') else fail).append(x + (' (an extract: checked on the full film)' if s.get('stop_on') else ''))
     gaps = [(b['t1'] - b['t0'], b) for b in s['beats']]; info['longest_gap'] = round(max(g for g, _ in gaps), 1)
     fail += [f'beat {b.get("on", "")!r} lasts {g:.1f} s, maximum {LIMITS["gap_fail"]:.0f}: add a beat' for g, b in gaps if g > LIMITS['gap_fail']]
@@ -123,6 +131,8 @@ def story_report(path, draw=True):
     if any('flavio' in w[0].lower() and w[1] >= start(s) - .01 for w in s['words']): fail.append('the narration says the name Flavio: this part must be recorded again (beats cannot fix it)')
     if draw and r['film']:
         T, bad = texts(r['film'], s.get('size', '16:9'), s['total'], start=start(s)); f, w = judge_texts(T, s.get('size', '16:9')); fail += bad + [x for x in f if x not in fail]; warn += w; info['texts'] = len(T)
+    if str(s.get('format', '')).startswith('v4_'):
+        seen = on_screen(r['film'], s, T) if draw and r['film'] and not bad else None; fail += [x for x in pictures.problems(s, pictures.recent_films(), drawn=seen) if x not in fail]
     return r
 def story_problems(path): return story_report(path)['fail']
 

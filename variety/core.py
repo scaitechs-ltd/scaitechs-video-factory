@@ -2,7 +2,8 @@
 
 Every format draws with the G class below, on a 1920x1080 (or 1080x1920) stage. Time is always seconds.
 Nothing here decides a layout: layouts belong to the format modules, so that two formats never share one."""
-import math, re
+import math, os, re
+os.environ.setdefault('FONTCONFIG_FILE', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts', 'fonts.conf'))   # adds the V4 fonts to the system ones
 import cairocffi as cairo
 import numpy as np
 
@@ -124,7 +125,7 @@ class G:
     def font(self, size, bold=False, mono=False, italic=False):
         self.c.select_font_face(self.MONO if mono else self.SANS, cairo.FONT_SLANT_ITALIC if italic else cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL); self.c.set_font_size(size)
     def width(self, s, size, bold=False, mono=False):
-        k = (s, size, bold, mono)
+        k = (self.SANS, s, size, bold, mono)
         if k not in self._m: self.font(size, bold, mono); self._m[k] = self.c.text_extents(s)[4]
         return self._m[k]
     def text(self, s, x, y, size=40, col='#000000', bold=False, mono=False, align='l', a=1.0, italic=False):
