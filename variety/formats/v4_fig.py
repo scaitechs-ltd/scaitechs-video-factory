@@ -113,21 +113,22 @@ class Film:
             if not tall and e < 1: g.rect(W * .54 if left else W * .46 * e, 0, W * .46 * (1 - e), H, P['bg'])
             X, w, y, size = (80, W - 160, H * .555, 112) if tall else (96 if left else W * .52, W * .40, H * .30, 104); g.rect(X, y - 44, 170 * e, 10, P['accent']); col, dim = P['ink'], P['dim']; al = 'l'
         else:
-            dark, light = ('#070B14', '#C9D6E8'); s.clip(g, f, u + off, (0, 0, W, H), lambda a: B.tone(a, dark, light, 1.15) * .62, 1.08 + .05 * u / max(d, 1)); g.rect(0, 0, W, H, P['accent'], a=.10); X, w = (80, W - 160) if tall else (W * .12, W * .76); size = (300 if tall else 330) if num else (128 if tall else 138); y = H * (.26 if num else .34) if tall else H * (.20 if num else .30); col, dim = '#FFFFFF', '#E3E9F2'; al = 'c'
+            dark, light = ('#070B14', '#C9D6E8'); s.clip(g, f, u + off, (0, 0, W, H), lambda a: B.tone(a, dark, light, 1.15) * .44, 1.08 + .05 * u / max(d, 1)); g.rect(0, 0, W, H, P['accent'], a=.10); X, w = (80, W - 160) if tall else (W * .12, W * .76); size = (300 if tall else 330) if num else (128 if tall else 138); y = H * (.26 if num else .34) if tall else H * (.20 if num else .30); col, dim = '#FFFFFF', '#E3E9F2'; al = 'c'
             if num and re.fullmatch(r'[\d,]+', head): k = int(head.replace(',', '')); q = round(k * out3(clamp(u / 1.2))); head = f'{q:,}' if ',' in head else str(q)
         with B.face(g, P['head']):
             while max(g.width(l, size, True) for l in g.wrap(head, size, w, True, False)) > w or len(g.wrap(head, size, w, True, False)) > (4 if tall else 3): size -= 4
             x = X + (w / 2 if al == 'c' else 0); h = g.para(head, X if al == 'l' else x - w / 2, y + (1 - e) * 40, w, size, P['accent'] if num else col, True, align=al, a=clamp(u * 3), lead=1.12, max_lines=4, min_size=40)
         if al == 'c' and not num: g.rect(W / 2 - 100 * e, y - 50, 200 * e, 10, P['accent'])
         with B.face(g, P['body']): g.para(sub, X, y + h + 26, w, 64 if num else 50, dim, num, align=al, a=clamp((u - .4) * 2.5), max_lines=3, min_size=30)
-        if tall and b['mode'] == 'split': B.shade(g, 0, 0, W, 220, '#05080F', .55, 0)
+        if tall and b['mode'] == 'split': B.shade(g, 0, 0, W, 260, '#05080F', .72, 0)
+        if not tall and b['mode'] == 'split' and v % 2 == 0: B.shade(g, W * .54, 0, W * .46, 190, '#05080F', .72, 0)
         B.logo(g, W - 60, 60 if not tall else 80, 46, b['mode'] == 'tint' or tall or (b['mode'] == 'split' and v % 2 == 0) or P['dark'], 'r')
     def scene(s, g, b, u, d, v):
         import cv2; W, H, P = s.W, s.H, s.page; tall = H > W; s.__dict__.setdefault('cap', {}); im = s.frame(b['clip'], u); g.rect(0, 0, W, H, '#0B1220')
         if im is not None:
             pw, ph = g.pw, g.ph; ih, iw = im.shape[:2]; z = max(pw / iw, ph / ih) * (1.04 + .05 * (u / max(d, 1) if v % 2 else 1 - u / max(d, 1))); vw, vh = pw / z, ph / z; fx = b.get('fx', .5); x0 = min(max(fx * iw - vw / 2, 0), iw - vw); y0 = (ih - vh) / 2
             a = cv2.warpAffine(im, np.float32([[z, 0, -x0 * z], [0, z, -y0 * z]]), (pw, ph), flags=cv2.INTER_LINEAR).astype(np.float32) / 255; q = B._to_surface(a); c = g.c; c.save(); c.identity_matrix(); c.set_source_surface(q, 0, 0); c.paint(); c.restore()
-        B.shade(g, 0, H * (.40 if tall else .42), W, H * (.60 if tall else .58), '#05080F', 0, .86); e = out3(clamp(u / .7)); size = 128 if tall else 116; x = 70 if tall else 96; w = W - 2 * x if tall else W * .66
+        B.shade(g, 0, 0, W, 260 if tall else 190, '#05080F', .72, 0); B.shade(g, 0, H * (.40 if tall else .42), W, H * (.60 if tall else .58), '#05080F', 0, .86); e = out3(clamp(u / .7)); size = 128 if tall else 116; x = 70 if tall else 96; w = W - 2 * x if tall else W * .66
         with B.face(g, P['head']):
             while len(g.wrap(b['head'], size, w, True, False)) > 2: size -= 6
             n = len(g.wrap(b['head'], size, w, True, False)); y = H * (.68 if tall else .80) - n * size * 1.18 + (1 - e) * 60; g.rect(x, y - 34, 200 * e, 10, P['accent']); g.para(b['head'], x, y, w, size, '#FFFFFF', True, a=clamp(u * 3), lead=1.14, max_lines=3, min_size=40)
