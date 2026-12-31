@@ -1,0 +1,115 @@
+name: Website change requests, free check
+
+# 26 Dec 2026, Flavio Negri: the private website repository has no GitHub minutes left and no payment card is accepted.
+# This repository is public, so its machines are free: the check of every website change request runs here instead.
+# Same tests as language_check.yml of the website repository: complete build with all gates, known errors, review records.
+# Nothing is published. The output is not shown here, only the name of the test that stopped.
+# To see why: check out the request and run   bash tools/build_site.sh /tmp/factory
+# By hand: Actions > this workflow > request number, or gh api .../website_requests.yml/dispatches -f ref=main -f 'inputs[request]=146'
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+  workflow_dispatch:
+    inputs:
+      request:
+        description: "Number of the website change request (empty: all new ones)"
+        type: string
+        default: ""
+
+run-name: "Website change requests ${{ inputs.request }}"
+permissions:
+  contents: read
+concurrency:
+  group: website-requests-${{ inputs.request || 'all' }}
+  cancel-in-progress: false
+
+jobs:
+  find:
+    if: github.repository == 'scaitechs-ltd/scaitechs-video-factory' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      list: ${{ steps.find.outputs.list }}
+    steps:
+      - name: Which requests are open and new?
+        id: find
+        env:
+          READ: ${{ secrets.WEBSITE_READ_TOKEN }}
+          ASKED: ${{ inputs.request }}
+        run: |
+          set -euo pipefail
+          case "$ASKED" in *[!0-9]*) echo "::error::The request must be a number"; exit 1;; esac
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$READ" | base64 -w0)"
+          # only an open request that can be merged has a merge version
+          git ls-remote https://github.com/scaitechs-ltd/scaitechs-website 'refs/pull/*/merge' > "$RUNNER_TEMP/refs"
+          python3 - "$RUNNER_TEMP/refs" <<'P'
+          import json, os, re, sys, time, datetime, urllib.request
+          H = {"Authorization": "Bearer " + os.environ["READ"], "Accept": "application/vnd.github+json"}
+          out = []
+          for l in open(sys.argv[1]):
+              sha, ref = l.split(); n = ref.split("/")[2]
+              if os.environ["ASKED"]:
+                  if n == os.environ["ASKED"]: out.append({"n": n, "sha": sha})
+                  continue
+              r = urllib.request.Request("https://api.github.com/repos/scaitechs-ltd/scaitechs-website/commits/" + sha, headers=H)
+              when = json.load(urllib.request.urlopen(r, timeout=30))["commit"]["committer"]["date"]
+              if datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(when.replace("Z", "+00:00")) < datetime.timedelta(days=2): out.append({"n": n, "sha": sha})
+          print(len(out), "request(s) to look at")
+          if os.environ["ASKED"] and not out: print("::error::This request is not open, or it has a conflict"); sys.exit(1)
+          open(os.environ["GITHUB_OUTPUT"], "a").write("list=" + json.dumps(out) + "\n")
+          P
+
+  check:
+    needs: find
+    if: needs.find.outputs.list != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        request: ${{ fromJSON(needs.find.outputs.list) }}
+    name: Request ${{ matrix.request.n }}
+    steps:
+      - name: Checked before?
+        id: seen
+        if: inputs.request == ''
+        uses: actions/cache/restore@v4
+        with:
+          path: seen-mark
+          key: website-request-${{ matrix.request.sha }}
+          lookup-only: true
+      - name: Get the request
+        if: steps.seen.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: scaitechs-ltd/scaitechs-website
+          ref: ${{ matrix.request.sha }}
+          token: ${{ secrets.WEBSITE_READ_TOKEN }}
+          persist-credentials: false
+          path: site
+      - name: Mark as seen
+        if: steps.seen.outputs.cache-hit != 'true' && inputs.request == ''
+        run: echo seen > seen-mark
+      - name: Keep the mark
+        if: steps.seen.outputs.cache-hit != 'true' && inputs.request == ''
+        uses: actions/cache/save@v4
+        with:
+          path: seen-mark
+          key: website-request-${{ matrix.request.sha }}
+      - name: Build with all gates
+        if: steps.seen.outputs.cache-hit != 'true'
+        run: |
+          export STEP_FILE="$RUNNER_TEMP/step"
+          bash site/tools/build_site.sh "$RUNNER_TEMP/factory" > "$RUNNER_TEMP/log" 2>&1 || { echo "::error::Request ${{ matrix.request.n }}: the build stopped at step $(tr -cd 0-9 < "$STEP_FILE")"; exit 1; }
+          echo "Build and all its gates passed"
+      - name: Known errors and review records
+        if: steps.seen.outputs.cache-hit != 'true'
+        run: |
+          cd site; bad=0
+          t() { if "${@:2}" >> "$RUNNER_TEMP/log" 2>&1; then echo "passed: $1"; else echo "::error::Request ${{ matrix.request.n }}: $1 failed"; bad=1; fi; }
+          t "language check catches known errors" python3 tools/language_check.py test dist
+          t "quality gate self-test" python3 tools/quality_gate.py test
+          t "every article has a passed review" python3 tools/quality_gate.py strict dist api
+          exit $bad

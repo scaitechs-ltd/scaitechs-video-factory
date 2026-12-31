@@ -1,0 +1,60 @@
+name: Azure keyless login test
+
+# One-off check of the keyless GitHub -> Azure set-up: signs in with OIDC (no stored key), writes a tiny
+# test blob to scaitechsvideos/videos, confirms it is there, deletes it and confirms it is gone.
+# Result is committed to uploads/oidc_test.json. Run it by hand or by editing .github/triggers/oidc_test.txt.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/triggers/oidc_test.txt"]
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Azure login (keyless, OIDC)
+        id: azlogin
+        continue-on-error: true
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Write, verify and delete a test blob
+        id: t
+        if: steps.azlogin.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -e
+          A="--auth-mode login --account-name scaitechsvideos --container-name videos --only-show-errors"
+          echo "keyless test $(date -u +%FT%TZ)" > t.txt
+          az storage blob upload $A --name _oidc_test.txt --file t.txt --overwrite true --output none
+          SIZE=$(az storage blob show $A --name _oidc_test.txt --query properties.contentLength -o tsv)
+          echo "landed=$SIZE" >> "$GITHUB_OUTPUT"
+          az storage blob delete $A --name _oidc_test.txt
+          EXISTS=$(az storage blob exists $A --name _oidc_test.txt --query exists -o tsv)
+          echo "exists_after_delete=$EXISTS" >> "$GITHUB_OUTPUT"
+      - name: Record the result
+        if: always()
+        run: |
+          mkdir -p uploads
+          cat > uploads/oidc_test.json <<JSON
+          {"at": "$(date -u +%FT%TZ)", "run_id": "${{ github.run_id }}", "login": "${{ steps.azlogin.outcome }}",
+           "blob_test": "${{ steps.t.outcome }}", "landed_bytes": "${{ steps.t.outputs.landed }}",
+           "exists_after_delete": "${{ steps.t.outputs.exists_after_delete }}"}
+          JSON
+          cat uploads/oidc_test.json
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add uploads/oidc_test.json
+          git commit -m "Azure keyless login test result [oidc-test]" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done

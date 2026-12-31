@@ -1,0 +1,136 @@
+name: Gemini review
+
+# Peer review of every rendered episode with the Gemini API.
+# Runs automatically after "Render video" succeeds, or by hand for chosen episodes.
+# Needs the repository secret GEMINI_API_KEY. Optional repository variables:
+#   GEMINI_MODEL (e.g. gemini-2.5-pro; default gemini-flash-latest), GEMINI_MEDIA_RESOLUTION (e.g. MEDIA_RESOLUTION_LOW).
+# Results are committed to reviews/ and shown in the run summary.
+# 15 Dec 2026: own timer removed; the Keeper starts this job (it ran twice before).
+on:
+  workflow_run:
+    workflows: ["Render video"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: [".github/triggers/review.txt"]
+  workflow_dispatch:
+    inputs:
+      episodes:
+        description: "Episode folders or names, space separated (blank = every MP4 in the render run)"
+        required: false
+        default: ""
+      run_id:
+        description: "Render video run id to take the MP4s from (blank = latest successful run)"
+        required: false
+        default: ""
+      force:
+        description: "Review again even if this render was already reviewed (e.g. after a prompt correction)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: gemini-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60  # autopilot 14 Dec: typical 1-2 min per lane; fail fast instead of hanging 2 h
+    # v1.6 (13 Dec 2026): three parallel lanes; each video goes to one lane by a stable hash of its name
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg (cached; 22 Dec 2026, six runs failed on Ubuntu mirror timeouts)
+        timeout-minutes: 15
+        uses: ./.github/actions/system-packages
+        with:
+          packages: ffmpeg
+          key: ffmpeg
+      - name: Install requests
+        run: |
+          command -v ffmpeg >/dev/null
+          python -m pip install --quiet requests
+
+      - name: Work out which render run to review
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          WR_ID: ${{ github.event.workflow_run.id }}
+          IN_ID: ${{ github.event.inputs.run_id }}
+        run: |
+          if [ "$EVENT" = "workflow_run" ]; then ID="$WR_ID"
+          elif [ "$EVENT" = "push" ]; then ID=$(grep -Eo '^[0-9]+' .github/triggers/render_runs.txt | tr '\n' ' ')
+          elif [ "$EVENT" = "schedule" ] || [ "$IN_ID" = "sweep" ]; then
+            PENDING=$(python -c "import json;s=json.load(open('status/pipeline.json'));print(sum(1 for e in s['episodes'].values() if e.get('next','').startswith('narration, render and Gemini review pending')))")
+            echo "Sweep: $PENDING newest version(s) without a review"
+            if [ "$PENDING" = "0" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+            SINCE=$(date -u -d '3 days ago' +%Y-%m-%dT%H:%M:%SZ)
+            ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/render.yml/runs?status=success&per_page=100&created=>$SINCE" --jq '.workflow_runs[].id' | tr '\n' ' ')
+            echo "sweep=1" >> "$GITHUB_OUTPUT"
+          elif [ -n "$IN_ID" ]; then ID="$IN_ID"
+          else ID=$(gh run list -R "$GITHUB_REPOSITORY" --workflow render.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          fi
+          if [ -z "$ID" ]; then echo "::error::No successful Render video run found"; exit 1; fi
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          echo "Render run: $ID"
+
+      - name: Download the rendered videos
+        if: steps.run.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p rendered
+          for id in ${{ steps.run.outputs.id }}; do
+            gh run download "$id" -R "$GITHUB_REPOSITORY" --pattern 'video-*' -D "rendered/$id" || echo "::warning::no video artifact in run $id"
+          done
+          find rendered -name '*.mp4' | sort
+
+      - name: Review with Gemini
+        if: steps.run.outputs.skip != '1'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          GEMINI_MEDIA_RESOLUTION: ${{ vars.GEMINI_MEDIA_RESOLUTION || 'MEDIA_RESOLUTION_LOW' }}
+          RENDER_RUN_ID: ${{ steps.run.outputs.id }}
+          EPISODES: ${{ github.event.inputs.episodes }}
+          FORCE_REVIEW: ${{ github.event.inputs.force == 'true' && '1' || '' }}
+          SWEEP: ${{ steps.run.outputs.sweep }}
+          LANE: ${{ matrix.lane }}
+          LANES: "3"
+        run: |
+          # up to three passes: finished videos are skipped, so a retry only redoes the ones that failed
+          for i in 1 2 3; do
+            set +e; python tools/gemini_review.py rendered --episodes "$EPISODES"; rc=$?; set -e
+            [ $rc -eq 0 ] && exit 0
+            if [ $rc -eq 4 ]; then echo "::warning::Gemini daily quota used up: deferred to the hourly sweep"; exit 0; fi
+            echo "::warning::review pass $i ended with code $rc; retrying in $((i*90)) s"; sleep $((i*90))
+          done
+          # some videos reviewed, some not: do not fail the run (the others must keep moving); the sweep retries the rest
+          if [ $rc -eq 3 ]; then echo "::warning::some reviews failed; they are retried by the next sweep"; exit 0; fi
+          exit $rc
+
+      - name: Commit the reviews
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add reviews/*.json reviews/*.md 2>/dev/null || true
+          if git diff --cached --quiet; then echo "No new reviews"; exit 0; fi
+          git commit -m "Gemini review of render run ${{ steps.run.outputs.id }} [review]"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done

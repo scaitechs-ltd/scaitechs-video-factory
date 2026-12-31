@@ -1,0 +1,26 @@
+name: Unpack factory payload
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["factory_payload.zip"]
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack and commit
+        run: |
+          unzip -o factory_payload.zip -x '.github/*'
+          git rm -q --cached factory_payload.zip
+          rm -f factory_payload.zip
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack factory payload [bootstrap]" || echo "Nothing to commit"
+          git push

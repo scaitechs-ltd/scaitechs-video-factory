@@ -1,0 +1,46 @@
+name: Delete replaced YouTube videos (by hand only)
+
+# Deletes old versions listed in academy/<name>/replaced.json, each one only when its corrected version is public (tools/youtube_delete_replaced.py).
+on:
+  workflow_dispatch:
+    inputs:
+      list:
+        description: "List file, e.g. academy/ada-corrected-20261226/replaced.json"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: youtube-upload
+  cancel-in-progress: false
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            tools
+            uploads
+            academy
+      - run: python3 -c "import requests" 2>/dev/null || python3 -m pip install --quiet --break-system-packages requests
+      - name: Delete
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          LIST: ${{ inputs.list }}
+        run: python3 tools/youtube_delete_replaced.py "$LIST"
+      - name: Record
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add uploads/uploaded.json
+          if git diff --cached --quiet; then echo "Nothing to record"; exit 0; fi
+          git commit -m "YouTube record: replaced videos deleted [upload]"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break; sleep 5; done

@@ -1,0 +1,109 @@
+name: Approved by Flavio - publish to website
+
+# v1.0, 21 Dec 2026. Flavio reviews each preview of the Azure narration run (azure_narrate_all.yml) and replies OK; the
+# orchestrator then appends that ONE item to .github/triggers/approved.txt (e.g. mas92_ep05 or nt_19/short) and pushes.
+# This job (tools/approve_publish.py, details in its header), for every listed item not yet published, and nothing else:
+#   manual verdict GREEN "approved by Flavio <date>" (reviews/manual_verdicts.json)
+#   -> pronunciation gate on the current narration (long videos; tools/listen_check.py)
+#   -> house gates (Building Safety blocked, second review BLOCK; G1 publish_hold lifted by the approval)
+#   -> MP4 + SRT from the newest azure-preview artifact of that item (GITHUB_TOKEN, actions: read)
+#   -> keyless upload (GitHub OIDC -> Entra ID, as publish_web.yml) to the website storage
+#   -> records: uploads/web_uploaded.json or uploads/reels_uploaded.json, status/pipeline.json, status/approvals.json.
+# The website (scaitechs-ltd/scaitechs-website) rebuilds its Videos pages from those records at its hourly check
+# (minute 23); with the optional secret SITE_DISPATCH_TOKEN (fine-grained token, Actions: write on scaitechs-website
+# only) it is started at once. The post-publish auto-review then runs (post_publish_review.yml). YouTube and LinkedIn
+# are not touched. Idempotent: items already published with the same version are skipped.
+on:
+  push:
+    branches: [main]
+    paths: [".github/triggers/approved.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+  id-token: write
+
+concurrency:
+  group: approve-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Items approved and not yet published
+        id: p
+        run: |
+          python -m pip install --quiet requests
+          P=$(python3 tools/approve_publish.py --pending | xargs)
+          L=$(python3 tools/approve_publish.py --pending | grep -v / | xargs || true)
+          echo "Pending: ${P:-none}"
+          echo "items=$P" >> "$GITHUB_OUTPUT"
+          echo "long=$L" >> "$GITHUB_OUTPUT"
+
+      - name: Pronunciation gate on the current narration (long videos)
+        if: steps.p.outputs.long != ''
+        env:
+          LONG: ${{ steps.p.outputs.long }}
+        run: |
+          for i in 1 2 3; do { sudo apt-get -o Acquire::Retries=3 update -qq || true; } && sudo apt-get -o Acquire::Retries=3 install -y -qq ffmpeg && break; sleep $((i*15)); done
+          python -m pip install --quiet faster-whisper
+          python3 tools/listen_check.py $LONG || echo "::warning::pronunciation gate did not pass for every item (held, see the summary)"
+
+      - name: Azure login (keyless, OIDC)
+        if: steps.p.outputs.items != ''
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Fetch the approved previews and publish them
+        if: steps.p.outputs.items != ''
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ITEMS: ${{ steps.p.outputs.items }}
+        run: python3 tools/approve_publish.py --run /tmp/approve_changes.json $ITEMS
+
+      - name: Commit the records
+        if: steps.p.outputs.items != ''
+        env:
+          ITEMS: ${{ steps.p.outputs.items }}
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          FILES="reviews/manual_verdicts.json uploads/web_uploaded.json uploads/reels_uploaded.json status/pipeline.json status/approvals.json status/listen_check.json"
+          record() {
+            python3 tools/approve_publish.py --apply /tmp/approve_changes.json
+            for f in $FILES; do if [ -e "$f" ]; then git add "$f"; fi; done
+            git diff --cached --quiet || git commit -qm "Approved by Flavio: ${ITEMS}[approve-publish]"
+          }
+          git checkout -- status/listen_check.json 2>/dev/null || true   # re-applied from the change file
+          record
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            if git pull -q --rebase origin main && git push -q origin HEAD:main; then echo "pushed"; exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            git fetch -q origin main && git reset -q --hard origin/main && record
+            sleep $((i * 5 + RANDOM % 8))
+          done
+          echo "::error::could not push the approval records after 10 tries"; exit 1
+
+      - name: Start the website build now (optional token)
+        if: steps.p.outputs.items != ''
+        env:
+          TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "No SITE_DISPATCH_TOKEN: the website picks this up at its next hourly check (minute 23)"; exit 0; fi
+          curl -fsS -X POST -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/scaitechs-ltd/scaitechs-website/actions/workflows/azure-static-web-apps-salmon-field-006dddd10.yml/dispatches \
+            -d '{"ref":"main"}' && echo "website build started" || echo "::warning::could not start the website build (it runs at its hourly check)"

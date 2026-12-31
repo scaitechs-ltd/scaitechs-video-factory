@@ -1,0 +1,33 @@
+name: Daily index notice
+# Asked for by Flavio Negri, 25 December 2026. Once a day it tells the search engines which pages of www.scaitechs.com are new, changed or gone.
+# It reads only public pages and changes nothing on the website. Google does not take these notices: it reads the site map by itself.
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry: { description: "Test only, send nothing", type: boolean, default: false }
+permissions: { contents: read }
+concurrency: { group: daily-index-notice, cancel-in-progress: false }
+jobs:
+  notice:
+    if: github.repository == 'scaitechs-ltd/scaitechs-video-factory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/index_daily.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/cache/restore@v4
+        with: { path: index-state.json, key: "index-state-${{ github.run_id }}", restore-keys: index-state- }
+      - shell: bash
+        env: { DRY: "${{ inputs.dry && '--dry' || '' }}" }
+        run: |
+          set -o pipefail
+          python3 -u tools/index_daily.py index-state.json $DRY | tee out.txt; r=$?
+          { echo "### Daily index notice"; echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $r
+      - if: success() && !inputs.dry
+        uses: actions/cache/save@v4
+        with: { path: index-state.json, key: "index-state-${{ github.run_id }}" }
