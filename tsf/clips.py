@@ -1,7 +1,7 @@
 """clips.py ITEM DIR: one moving clip from Pixabay for every 'scene' (Pixabay Content License). Writes DIR/clips.json {line: {file, page, author}}."""
 import json, os, re, subprocess, sys
 import common as C
-import media_fill as M
+import pixabay as M
 BAD = re.compile(r'\b(child|children|kid|kids|baby|boy|girl|teen|school|patient|hospital|doctor|nurse|police|soldier|military|army|war|weapon|gun|logo|brand|apple|iphone|macbook|google|facebook|tesla|flag|religion|church|bikini|sexy|beach|alcohol|beer|wine|smoking|cigarette|horror|cartoon|animation|3d|render|game|money|cash)\b', re.I)
 WHO = re.compile(r'\b(woman|women|man|men|people|person|worker|workers|businessman|businesswoman|team|colleagues|engineer|technician|adult|employee|staff|hands?|crowd|pedestrians)\b', re.I)
 def main(item, d):

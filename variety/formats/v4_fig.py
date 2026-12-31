@@ -20,9 +20,11 @@ class Film:
         s.caps = story.get('captions', []); s.cap = {}; s.page = s.inner.PAGE; s.pic = {b['file']: cairo.ImageSurface.create_from_png(b['file']) for b in s.fig}
     def __getattr__(s, k): return getattr(s.__dict__['inner'], k)
     def draw(s, g, t):
-        s.draw_(g, t); s.captions(g, t)
+        s.draw_(g, t); s.captions(g, t); tall = s.H > s.W
+        if t >= s.beats[-1]['t0']: g.text('Invented examples. AI-generated voice.', s.W / 2, s.H - (90 if tall else 46), 34 if tall else 28, s.page['dim'], align='c')
     def draw_(s, g, t):
         B_ = s.beats; k = next((i for i, b in enumerate(B_) if b['t0'] <= t < b['t1']), len(B_) - 1); b = B_[k]; own = s.name != 'v4_big_words' and not b.get('photo')
+        if b.get('mode') and b['kind'] in ('title', 'number'): return s.mixed(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k])
         if own and b['kind'] == 'list' and (s.seq[k] % 5 != 4 or s.name == 'v4_archive'): return s.lst(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k] % (4 if s.name == 'v4_archive' else 5))
         if own and b['kind'] == 'number' and s.seq[k] % 3 != 2: return s.num(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k] % 3)
         if own and b['kind'] == 'title': return s.ttl(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k])
@@ -98,6 +100,28 @@ class Film:
             while at < w: ok, im = cap.read(); at += 1
             if ok: s.last[f] = im
         s.cap[f] = (cap, fps, n, at); return s.last.get(f)
+    def clip(s, g, f, u, box, grade=None, z0=1.05):
+        import cv2; x, y, w, h = box; s.__dict__.setdefault('cap', {}); im = s.frame(f, u)
+        if im is None: return
+        pw, ph = max(2, int(w * g.pw / s.W)), max(2, int(h * g.ph / s.H)); ih, iw = im.shape[:2]; z = max(pw / iw, ph / ih) * z0; vw, vh = pw / z, ph / z; a = cv2.warpAffine(im, np.float32([[z, 0, -(iw - vw) / 2 * z], [0, z, -(ih - vh) / 2 * z]]), (pw, ph), flags=cv2.INTER_LINEAR).astype(np.float32) / 255
+        if grade: a = grade(a)
+        q = B._to_surface(a); c = g.c; c.save(); c.identity_matrix(); c.translate(int(x * g.pw / s.W), int(y * g.ph / s.H)); c.set_source_surface(q, 0, 0); c.rectangle(0, 0, pw, ph); c.fill(); c.restore()
+    def mixed(s, g, b, u, d, v):
+        W, H, P = s.W, s.H, s.page; tall = H > W; f, off = b['clip'], b.get('off', 0); e = out3(clamp(u / .8)); num = b['kind'] == 'number'; head = str(b['value'] if num else b['head']).replace('*', ''); sub = b['text'] if num else b.get('sub', '')
+        if b['mode'] == 'split':
+            g.rect(0, 0, W, H, P['bg']); left = v % 2 == 0; box = (0, 0, W, H * .52 * e) if tall else ((W * .54, 0, W * .46, H) if left else (0, 0, W * .46, H)); s.clip(g, f, u + off, box, z0=1.06 + .04 * u / max(d, 1))
+            if not tall and e < 1: g.rect(W * .54 if left else W * .46 * e, 0, W * .46 * (1 - e), H, P['bg'])
+            X, w, y, size = (80, W - 160, H * .555, 112) if tall else (96 if left else W * .52, W * .40, H * .30, 104); g.rect(X, y - 44, 170 * e, 10, P['accent']); col, dim = P['ink'], P['dim']; al = 'l'
+        else:
+            dark, light = ('#070B14', '#C9D6E8'); s.clip(g, f, u + off, (0, 0, W, H), lambda a: B.tone(a, dark, light, 1.15) * .62, 1.08 + .05 * u / max(d, 1)); g.rect(0, 0, W, H, P['accent'], a=.10); X, w = (80, W - 160) if tall else (W * .12, W * .76); size = (300 if tall else 330) if num else (128 if tall else 138); y = H * (.26 if num else .34) if tall else H * (.20 if num else .30); col, dim = '#FFFFFF', '#E3E9F2'; al = 'c'
+            if num and re.fullmatch(r'[\d,]+', head): k = int(head.replace(',', '')); q = round(k * out3(clamp(u / 1.2))); head = f'{q:,}' if ',' in head else str(q)
+        with B.face(g, P['head']):
+            while max(g.width(l, size, True) for l in g.wrap(head, size, w, True, False)) > w or len(g.wrap(head, size, w, True, False)) > (4 if tall else 3): size -= 4
+            x = X + (w / 2 if al == 'c' else 0); h = g.para(head, X if al == 'l' else x - w / 2, y + (1 - e) * 40, w, size, P['accent'] if num else col, True, align=al, a=clamp(u * 3), lead=1.12, max_lines=4, min_size=40)
+        if al == 'c' and not num: g.rect(W / 2 - 100 * e, y - 50, 200 * e, 10, P['accent'])
+        with B.face(g, P['body']): g.para(sub, X, y + h + 26, w, 64 if num else 50, dim, num, align=al, a=clamp((u - .4) * 2.5), max_lines=3, min_size=30)
+        if tall and b['mode'] == 'split': B.shade(g, 0, 0, W, 220, '#05080F', .55, 0)
+        B.logo(g, W - 60, 60 if not tall else 80, 46, b['mode'] == 'tint' or tall or (b['mode'] == 'split' and v % 2 == 0) or P['dark'], 'r')
     def scene(s, g, b, u, d, v):
         import cv2; W, H, P = s.W, s.H, s.page; tall = H > W; s.__dict__.setdefault('cap', {}); im = s.frame(b['clip'], u); g.rect(0, 0, W, H, '#0B1220')
         if im is not None:

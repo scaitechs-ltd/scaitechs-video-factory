@@ -32,6 +32,12 @@ def main(item, vd, cd, out, draft):
             if B and s['at'] - B[-1]['at'] < .4: s['at'] = round(B[-1]['at'] + .4, 2)
             B.append(s)
         times.append(t); subs += phrases(l['say'], t, t + d, 80); caps += [] if long else phrases(l['say'], t, t + d, 27); t += d + (TURN if i + 1 < len(L) and L[i + 1]['who'] != l['who'] else GAP)
+    pool = [c['file'] for c in clips.values()]; nt = nn = 0                 # titles and numbers move too: beside a clip, over a tinted clip, or drawn
+    for b in B:
+        if not pool or b['kind'] not in ('title', 'number'): continue
+        if b['kind'] == 'title': nt += 1; mode = ('', 'split', 'tint')[nt % 3]
+        else: nn += 1; mode = ('', 'tint')[nn % 2]
+        if mode: b.update(mode=mode, clip=pool[(nt * 5 + nn * 3) % len(pool)], off=2 + (nt + nn) % 5)
     end = t; hold = HOLD if long else 3.2; B.append(dict(kind='end', at=round(end, 2), version='4.0', date='December 2026')); total = round(end + hold, 2)
     st = dict(id=item, title=f['title'], theme='maximo', ground='paper', format='v4_fig', style='v4_' + f['style'], size='16:9' if long else '9:16', beats=B, captions=[(a, b, C.re.sub(r'(?i)scaitechs dot com', 'www.scaitechs.com', x)) for a, b, x in caps], total=total)
     p = f'{out}/{N}.story.json'; json.dump(st, open(p, 'w'), indent=1); base = f'{out}/{N}'
