@@ -1,0 +1,33 @@
+"""Free speech test of the finished Italian films: a recogniser that never sees the script writes down what it hears, the fixed limits of i18n/film/speech_judge.py compare it with the subtitles.
+Every machine first has to find planted wrong speech.   python3 tsf/speech_test.py PART PARTS   Results: /tmp/speech/ITEM.json. Nothing is published.   Author: Flavio Negri, SCAITECHS LTD."""
+import glob, json, os, re, shutil, subprocess, sys, time
+import numpy as np
+PART, N = int(sys.argv[1]), int(sys.argv[2]); REPO = os.environ['GITHUB_REPOSITORY']; Q = json.load(open('tsf/speech_queue.json'))['items']
+sys.path.insert(0, '/tmp/i18n/i18n/film'); sys.argv = [sys.argv[0], '/tmp/none', 'it', 'large-v3-turbo', '/tmp/none']
+import speech_hear as H, speech_judge as J
+OUT = '/tmp/speech'; os.makedirs(OUT, exist_ok=True)
+sec = lambda s: sum(float(x) * y for x, y in zip(s.replace(',', '.').split(':'), (3600, 60, 1)))
+def load(i):
+    D = '/tmp/one'; shutil.rmtree(D, ignore_errors=True); subprocess.run(['gh', 'run', 'download', str(Q[i]), '-R', REPO, '-n', 'film-' + i, '-D', D], check=True)
+    m = glob.glob(D + '/**/*.mp4', recursive=True)[0]; W = []
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', m, '-vn', '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).copy()
+    for b in re.split(r'\n\s*\n', open(m[:-4] + '.srt', encoding='utf8').read().strip()):
+        l = b.split('\n'); t = [k for k, z in enumerate(l) if '-->' in z]
+        if not t: continue
+        a, e = [sec(z.strip()) for z in l[t[0]].split('-->')]; w = ' '.join(l[t[0] + 1:]).split(); c = sum(len(z) + 1 for z in w); p = 0
+        for z in w: W.append([z, round(a - J.LEAD + (e - a) * p / c, 2)]); p += len(z) + 1       # the judge adds LEAD, these films have none
+    return x, W, os.path.basename(m)[:-4]
+L = sorted(Q)[PART::N]; W = H.model(); proof = None
+for i in L:
+    try: x, w, name = load(i)
+    except Exception as e: print(i, 'not read', repr(e)[:150], flush=True); continue
+    d = len(x) / 16000; h = H.hear(W, x); r = J.judge(w, h, d); second = None
+    if proof is None:
+        y, at = H.plant(x); p = J.judge(w, H.hear(W, y), d); near = lambda q: [z for z in q['faults'] if at - 5 <= z['at'] <= at + 10]; good = bool(near(p)) and not near(r); print('PROOF on', i, 'found:', good, flush=True)
+        if good: proof = i
+    if not r['passed']:                                              # second hearing two seconds later on the clock: only what is wrong both times counts
+        g = [[z[0], round(z[1] - 2, 2), round(z[2] - 2, 2), *z[3:]] for z in H.hear(W, np.concatenate([np.zeros(32000, np.float32), x]))]; r2 = J.judge(w, g, d); second = dict(passed=r2['passed'], faults=r2['faults'], heard=r2['heard'])
+        if r2['passed']: r = r2
+    json.dump(dict(item=i, name=name, run=Q[i], at=time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime()), second=second, **r, words=h), open(f'{OUT}/{i}.json', 'w', encoding='utf8'), ensure_ascii=False)
+    print(i, 'PASS' if r['passed'] else 'FAIL', r['heard'], [(z['why'], z['at'], z['text'][:70]) for z in r['faults']], round(d), 's', flush=True)
+for f in glob.glob(OUT + '/*.json'): r = json.load(open(f)); r['proof'] = proof; json.dump(r, open(f, 'w', encoding='utf8'), ensure_ascii=False)      # no planted speech found on this machine: proof is null and the verdicts do not count
