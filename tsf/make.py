@@ -32,6 +32,10 @@ def main(item, vd, cd, out, draft):
             if B and s['at'] - B[-1]['at'] < .4: s['at'] = round(B[-1]['at'] + .4, 2)
             B.append(s)
         times.append(t); subs += phrases(l['say'], t, t + d, 80); caps += [] if long else phrases(l['say'], t, t + d, 27); t += d + (TURN if i + 1 < len(L) and L[i + 1]['who'] != l['who'] else GAP)
+    for b in B:
+        for q in ('head', 'sub', 'text'):
+            if isinstance(b.get(q), str): b[q] = re.sub(r'"([^"]*)"', '\u201c\\1\u201d', b[q])
+        if b.get('items'): b['items'] = [re.sub(r'"([^"]*)"', '\u201c\\1\u201d', x) for x in b['items']]
     if f['style'] == 'big_words':                                           # poster lines hold 14 characters
         import textwrap
         for b in B:
@@ -40,15 +44,18 @@ def main(item, vd, cd, out, draft):
                     q = textwrap.wrap(b['head'].replace('\n', ' '), w, break_long_words=False)
                     if len(q) <= 5 and max(map(len, q)) <= 14: b['head'] = '\n'.join(q); break
             if b['kind'] == 'number': b['text'] = b['text'].replace(' (invented example)', '')
-    pool = [c['file'] for c in clips.values()]; nt = nn = 0                 # titles and numbers move too: beside a clip, over a tinted clip, or drawn
+    lib = json.load(open(C.H + '/library.json')); calm = lambda c: lib.get(re.sub(r'\D', '', os.path.basename(c['file'])), {}).get('mood') not in ('success', 'problem')
+    pool = [c['file'] for c in clips.values() if calm(c)] or [c['file'] for c in clips.values()]; nt = nn = 0                 # titles and numbers move too: beside a clip, over a tinted clip, or drawn
     for b in B:
         if not pool or b['kind'] not in ('title', 'number'): continue
         if b['kind'] == 'title': nt += 1; mode = ('', 'split', 'tint')[nt % 3]
         else: nn += 1; mode = ('', 'tint')[nn % 2]
+        j = B.index(b); hold = (B[j + 1]['at'] if j + 1 < len(B) else t) - b['at']
+        if not mode and f['style'] == 'big_words' and (hold > 4.6 or 'scaitechs' in str(b.get('head')).lower()): mode = 'tint'      # a still poster never stands long
         if mode:
             i = B.index(b); need = (B[i + 1]['at'] if i + 1 < len(B) else t) - b['at'] + .6; near = {x.get('clip') for x in B[max(0, i - 2):i + 3]}; q = [c for c in pool if c not in near] or pool; c = q[(nt * 5 + nn * 3) % len(q)]
             b.update(mode=mode, clip=c, off=round(max(0, min(2 + (nt + nn) % 5, dur(c) - need)), 2))
-    end = t; hold = HOLD if long else 3.2; B.append(dict(kind='end', at=round(end, 2), version='4.0', date='December 2026')); total = round(end + hold, 2)
+    end = t; hold = HOLD if long else 3.2; B.append(dict(kind='end', at=round(end, 2), version='5.0' if long else '4.0', date='December 2026')); total = round(end + hold, 2)
     st = dict(id=item, title=f['title'], theme='maximo', ground='paper', format='v4_fig', style='v4_' + f['style'], size='16:9' if long else '9:16', beats=B, captions=[(a, b, C.re.sub(r'(?i)scaitechs dot com', 'www.scaitechs.com', x)) for a, b, x in caps], total=total)
     p = f'{out}/{N}.story.json'; json.dump(st, open(p, 'w'), indent=1); base = f'{out}/{N}'
     if draft:
