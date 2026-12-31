@@ -44,13 +44,14 @@ def main(item, vd, cd, out, draft):
                     q = textwrap.wrap(b['head'].replace('\n', ' '), w, break_long_words=False)
                     if len(q) <= 5 and max(map(len, q)) <= 14: b['head'] = '\n'.join(q); break
             if b['kind'] == 'number': b['text'] = b['text'].replace(' (invented example)', '')
-    lib = json.load(open(C.H + '/library.json')); calm = lambda c: lib.get(re.sub(r'\D', '', os.path.basename(c['file'])), {}).get('mood') not in ('success', 'problem')
+    lib = json.load(open(C.H + '/library.json')); calm = lambda c: lib.get((re.findall(r'\d{2,}', os.path.basename(c['file'])) or ['0'])[0], {}).get('mood') not in ('success', 'problem')
     pool = [c['file'] for c in clips.values() if calm(c)] or [c['file'] for c in clips.values()]; nt = nn = 0                 # titles and numbers move too: beside a clip, over a tinted clip, or drawn
     for b in B:
         if not pool or b['kind'] not in ('title', 'number'): continue
         if b['kind'] == 'title': nt += 1; mode = ('', 'split', 'tint')[nt % 3]
         else: nn += 1; mode = ('', 'tint')[nn % 2]
         j = B.index(b); hold = (B[j + 1]['at'] if j + 1 < len(B) else t) - b['at']
+        if not mode and hold > 6.5: mode = 'tint'
         if not mode and f['style'] == 'big_words' and (hold > 4.6 or 'scaitechs' in str(b.get('head')).lower()): mode = 'tint'      # a still poster never stands long
         if mode:
             i = B.index(b); need = (B[i + 1]['at'] if i + 1 < len(B) else t) - b['at'] + .6; near = {x.get('clip') for x in B[max(0, i - 2):i + 3]}; q = [c for c in pool if c not in near] or pool; c = q[(nt * 5 + nn * 3) % len(q)]

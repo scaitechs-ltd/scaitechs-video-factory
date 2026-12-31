@@ -26,7 +26,7 @@ class Film:
     def draw_(s, g, t):
         B_ = s.beats; k = next((i for i, b in enumerate(B_) if b['t0'] <= t < b['t1']), len(B_) - 1); b = B_[k]; own = s.name != 'v4_big_words' and not b.get('photo')
         if b.get('mode') and b['kind'] in ('title', 'number'): return s.mixed(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k])
-        if own and b['kind'] == 'list' and (s.H > s.W or s.seq[k] % 5 != 4 or s.name == 'v4_archive'): return s.lst(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k] % (4 if s.name == 'v4_archive' else 5))
+        if own and b['kind'] == 'list' and (s.H > s.W or s.seq[k] % 5 != 4 or s.name in ('v4_archive', 'v4_city')): return s.lst(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k] % (4 if s.name in ('v4_archive', 'v4_city') else 5))
         if own and b['kind'] == 'number' and (s.H > s.W or s.name == 'v4_city' or s.seq[k] % 3 != 2): return s.num(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k] % 3 % 2)
         if own and b['kind'] == 'title': return s.ttl(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k])
         if b['kind'] == 'scene': return s.scene(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k])
