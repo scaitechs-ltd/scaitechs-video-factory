@@ -32,6 +32,14 @@ def main(item, vd, cd, out, draft):
             if B and s['at'] - B[-1]['at'] < .4: s['at'] = round(B[-1]['at'] + .4, 2)
             B.append(s)
         times.append(t); subs += phrases(l['say'], t, t + d, 80); caps += [] if long else phrases(l['say'], t, t + d, 27); t += d + (TURN if i + 1 < len(L) and L[i + 1]['who'] != l['who'] else GAP)
+    if f['style'] == 'big_words':                                           # poster lines hold 14 characters
+        import textwrap
+        for b in B:
+            if b['kind'] == 'title' and '\n' in b.get('head', '') and max(map(len, b['head'].split('\n'))) > 14:
+                for w in range(8, 15):
+                    q = textwrap.wrap(b['head'].replace('\n', ' '), w, break_long_words=False)
+                    if len(q) <= 5 and max(map(len, q)) <= 14: b['head'] = '\n'.join(q); break
+            if b['kind'] == 'number': b['text'] = b['text'].replace(' (invented example)', '')
     pool = [c['file'] for c in clips.values()]; nt = nn = 0                 # titles and numbers move too: beside a clip, over a tinted clip, or drawn
     for b in B:
         if not pool or b['kind'] not in ('title', 'number'): continue

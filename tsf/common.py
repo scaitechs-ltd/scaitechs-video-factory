@@ -10,6 +10,15 @@ def items(only=None):
         if os.path.exists(f'{H}/reels/{k}.json'): out += [f"{k}-{r['id']}" for r in json.load(open(f'{H}/reels/{k}.json'))['reels']]
     return [i for i in out if only is None or i in only]
 def load(item):
+    f = load0(item); a = f"{H}/assign/{item.split('-')[0]}.json"
+    if os.path.exists(a):                                                       # clips chosen by eye
+        for i, c in json.load(open(a)).get(item, {}).items():
+            s = f['lines'][int(i)].get('show') or {}
+            if s.get('kind') == 'scene':
+                if c: s['clip'] = c
+                else: s.update(kind='title', sub='')
+    return f
+def load0(item):
     """style, title, lines with who, say, show"""
     k, p = item.split('-')
     if p.startswith('R'):
