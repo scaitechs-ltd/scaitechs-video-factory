@@ -32,8 +32,11 @@ class Film:
         if b['kind'] != 'figure': return s.inner.draw(g, t)
         W, H, P = s.W, s.H, s.page; u = t - b['t0']; g.rect(0, 0, W, H, P['bg']); p = s.pic[b['file']]; iw, ih = p.get_width(), p.get_height(); tall = H > W
         top = 330 if tall else 190; bw, bh = W - 100, (H - 700 if tall else H - 290); k = min(bw / iw, bh / ih); w, h = iw * k, ih * k; x, y = (W - w) / 2, top + (bh - h) / 2; e = out3(clamp(u / min(2.6, (b['t1'] - b['t0']) * .6)))
-        c = g.c; c.save(); c.rectangle(x, y, w * e, h); c.clip(); c.translate(x, y); c.scale(k, k); c.set_source_surface(p, 0, 0); c.get_source().set_filter(cairo.FILTER_BEST); c.paint(); c.restore()
-        if 0 < e < 1: g.rect(x + w * e - 3, y, 6, h, P['accent'])
+        dd = max(.1, b['t1'] - b['t0'])
+        if tall and iw > ih * 1.25: k = min(860 / ih, 2.3); w, h = iw * k, ih * k; q = clamp((u - .5) / max(.1, dd - 1.1)); q = q * q * (3 - 2 * q); x = 40 - q * max(0, w - W + 80); y = top + 60 + (bh - 120 - h) / 2
+        else: q = 1 + .045 * clamp(u / dd); k *= q; w, h = iw * k, ih * k; x, y = (W - w) / 2, top + (bh - h) / 2
+        c = g.c; c.save(); c.rectangle(max(0, x), y, (min(W, x + w) - max(0, x)) * e if tall else w * e, h); c.clip(); c.translate(x, y); c.scale(k, k); c.set_source_surface(p, 0, 0); c.get_source().set_filter(cairo.FILTER_BEST); c.paint(); c.restore()
+        if 0 < e < 1: g.rect((max(0, x) + (min(W, x + w) - max(0, x)) * e if tall else x + w * e) - 3, y, 6, h, P['accent'])
         with B.face(g, P['head']): 
             size = 64 if tall else 60
             while g.width(b.get('head', ''), size, True) > W - 420 * (not tall) - 120: size -= 2
@@ -51,7 +54,7 @@ class Film:
         bot = H - (330 if tall else 110); col = P['ink']; ac = P['accent']; soft = .13 if P['dark'] else .10
         with B.face(g, P['body']):
             for i, x in enumerate(I):
-                p = out3(seg(u, .25 + i * gap, .7)); live = i == min(n - 1, int(max(0, u - .25) / gap)) 
+                p = out3(seg(u, .25 + i * gap, .7)); at = max(0, u - .25) / gap; live = i == (int(at) if at < n else int((u - .25 - n * gap) / 1.25) % n) 
                 if p <= 0: continue
                 if tall or v == 2:                                        # rows, one after the other, sliding in
                     h = (bot - top) / n; y = top + i * h; dx = (1 - p) * 260 * (1 if i % 2 else -1); g.rect(60 + dx, y + 10, W - 120, h - 24, ac if live else col, r=26, a=(.22 if live else soft) * p); g.icon(ic[i], 170 + dx, y + h / 2, min(120, h * .5), ac, p); g.para(x, 280 + dx, y + h / 2 - 44, W - 400, 58 if tall else 54, col, True, a=p, max_lines=2, min_size=26)
@@ -68,9 +71,9 @@ class Film:
         W, H, P = s.W, s.H, s.page; tall = H > W; s.page_(g, '', u); p = out3(clamp(u / 1.3)); val = str(b['value']); m = re.fullmatch(r'([^\d]*)(\d[\d,]*)([^\d.:]*)', val)
         if m: k = int(m[2].replace(',', '')); q = round(k * p); val = m[1] + (f'{q:,}' if ',' in m[2] else str(q)) + m[3]
         cx, cy = (W / 2, H * .40) if tall else (W * .30, H * .50); r = 350 if tall else 300; per = re.fullmatch(r'(\d+)%', str(b['value'])); f = min(1, int(per[1]) / 100) if per else 1
-        if v == 0: g.circle(cx, cy, r, None, P['ink'], 26, .13); g.arc(cx, cy, r, -math.pi / 2, -math.pi / 2 + 2 * math.pi * f * p * .9999, P['accent'], 26)
+        if v == 0: g.circle(cx, cy, r, None, P['ink'], 26, .13); g.arc(cx, cy, r, -math.pi / 2, -math.pi / 2 + 2 * math.pi * f * p * .9999, P['accent'], 26); an = -math.pi / 2 + u * .9; g.circle(cx + r * math.cos(an), cy + r * math.sin(an), 24, P['bg'], P['accent'], 9)
         else:
-            for i in range(12): a_ = i * math.pi / 6 + u * .12; g.line([(cx + (r - 20) * math.cos(a_), cy + (r - 20) * math.sin(a_)), (cx + (r + 34) * math.cos(a_), cy + (r + 34) * math.sin(a_))], P['accent'], 10, p, .8 if i / 12 <= p else .2)
+            for i in range(12): a_ = i * math.pi / 6 + u * .35; g.line([(cx + (r - 20) * math.cos(a_), cy + (r - 20) * math.sin(a_)), (cx + (r + 34) * math.cos(a_), cy + (r + 34) * math.sin(a_))], P['accent'], 10, p, .8 if i / 12 <= p else .2)
         size = 300
         with B.face(g, P['head']):
             while g.width(str(b['value']), size, True) > r * 1.62: size -= 6

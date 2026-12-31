@@ -60,7 +60,7 @@ def main(item, vd, cd, out, draft):
         w = x.split(); j = min(range(1, len(w)), key=lambda j: abs(len(' '.join(w[:j])) - len(' '.join(w[j:])))); return ' '.join(w[:j]) + '\n' + ' '.join(w[j:])
     open(base + '.srt', 'w').write('\n'.join(f"{i + 1}\n{ts(a)} --> {ts(b)}\n{two(re.sub(r'(?i)scaitechs dot com', 'www.scaitechs.com', x))}\n" for i, (a, b, x) in enumerate(subs)))
     run('ffmpeg', '-v', 'error', '-y', '-ss', max(.5, (B[1]['at'] if len(B) > 1 else 2) - .4), '-i', film, '-frames:v', 1, '-q:v', 3, base + '.jpg')
-    run('ffmpeg', '-v', 'error', '-y', '-i', film, '-vf', f"fps=1/{6 if long else 2.5},scale={480 if long else 216}:-2,tile={'6x6' if long else '12x3'}", '-q:v', 4, out + '/look_%02d.jpg')
+    run('ffmpeg', '-v', 'error', '-y', '-i', film, '-vf', f"fps=1/{5 if long else 2.5},scale={480 if long else 216}:-2,tile={'7x5' if long else '12x3'}", '-q:v', 4, out + '/look_%02d.jpg')
     # checks without outside AI
     log = subprocess.run(['ffmpeg', '-hide_banner', '-i', film, '-vf', 'scale=480:-2,blackdetect=d=0.1:pix_th=0.04:pic_th=0.99,freezedetect=n=0.0006:d=1.5', '-af', 'ebur128=peak=true,silencedetect=n=-50dB:d=1.5', '-f', 'null', '-'], capture_output=True, text=True).stderr; s_ = log.split('Summary:')[1]; d = dur(film)
     q = dict(duration=round(d, 2), expected=total, loudness=float(re.search(r'I:\s+(-?[\d.]+)', s_)[1]), peak=float(re.search(r'Peak:\s+(-?[\d.]+)', s_)[1]), black=re.findall(r'black_start:([\d.]+)', log), frozen=[(a, b) for a, b in zip(re.findall(r'freeze_start: ([\d.]+)', log), re.findall(r'freeze_duration: ([\d.]+)', log)) if float(a) < end - 1], silence=[x for x in re.findall(r'silence_start: ([\d.]+)', log) if float(x) < end - 1], longest_picture=round(max(b['at'] - a['at'] for a, b in zip(B, B[1:])), 1), clips=len(clips), forbidden=[])
@@ -69,6 +69,7 @@ def main(item, vd, cd, out, draft):
     import numpy as np; au = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', film, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).copy()
     seg, _ = WhisperModel('small.en', device='cpu', compute_type='int8').transcribe(au, beam_size=1, condition_on_previous_text=False); heard = ' '.join(x.text for x in seg)
     nz = lambda x: re.sub(r'[^a-z0-9 ]+', ' ', x.lower().replace("'", '')).split(); a = nz(' '.join(l['say'] for l in L)); b = nz(heard); sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
+    from numbers_alike import num; na, nb = num(' '.join(l['say'] for l in L)), num(heard); a, b = na, nb; sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
     hit = sum(x.size for x in sm.get_matching_blocks()) / len(a); gaps = [(' '.join(a[i:j]), ' '.join(b[x:y])) for t_, i, j, x, y in sm.get_opcodes() if t_ != 'equal' and j - i >= 7]
     lc = dict(match=round(hit, 3), gaps=gaps, red_flags=[], diff=[(' '.join(a[i:j]), ' '.join(b[x:y])) for t_, i, j, x, y in sm.get_opcodes() if t_ != 'equal'][:60]); lc['pass'] = hit >= .86 and not gaps
     K = item.split('-')[0]; meta = json.load(open(C.H + '/meta.json')).get(K, {}) if os.path.exists(C.H + '/meta.json') else {}
