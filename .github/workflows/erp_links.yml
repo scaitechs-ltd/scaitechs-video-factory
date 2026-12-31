@@ -1,18 +1,14 @@
-name: Articles around the ERP, link test (nothing published)
+name: Articles around the ERP, test of the live pages
 on:
   push:
     branches: [erp-links-31dec]
 permissions: { contents: read }
 jobs:
-  links:
+  live:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - run: |
-          cd t && python3 - <<'P'
-          import json, link_check as L
-          r = L.run([u.strip() for u in open('links.txt') if u.strip()])
-          for u, x in sorted(r.items(), key=lambda q: q[1][0]): print('LINK', x[0], x[1], u)
-          print('RECORD ' + json.dumps(L.record(r)))
-          P
+          for s in insights-approval-chain-outside-maximo insights-asset-data-repair-loop insights-conduct-or-react-process insights-four-ways-to-get-erp-data-out insights-matching-orders-receipts-invoices insights-modern-process-from-ibm-i-or-mainframe insights-new-contractor-in-five-systems insights-one-set-of-business-rules insights-outside-process-real-cost-worksheet insights-read-freely-write-through-the-front-door insights-replace-one-workflow-safely insights-response-time-clock-outside-helpdesk insights-when-the-outside-process-fails; do c=$(curl -s -o /tmp/p.html -w '%{http_code}' "https://www.scaitechs.com/$s"); echo "PAGE $c $s | $(grep -oE '<title>[^<]*' /tmp/p.html | head -1)"; for u in $(grep -oE 'href="/library/[^"]+"' /tmp/p.html | cut -d'"' -f2 | grep -E 'files/|\.pdf' | sort -u); do echo "FILE $(curl -sL -o /dev/null -w '%{http_code} %{size_download}' "https://www.scaitechs.com$u") $u"; done; done
+          curl -s https://www.scaitechs.com/insights | grep -c "insights-one-set-of-business-rules" | sed 's/^/LIBRARY /'
