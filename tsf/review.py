@@ -44,7 +44,11 @@ def main(item, d, out):
     n = sum(ok(p, t) for p, t in zip(v.get('proof', []), CP)); v['proof_ok'] = f'{n}/8'; high = [x for x in v.get('issues', []) if x.get('severity') == 'high']; R['film'] = dict(model=m, **v); R['when'] = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     R['verdict'] = 'GREEN' if v.get('verdict') == 'GREEN' and not high and n >= 5 and R['automatic']['pass'] and R['listening']['pass'] else 'NOT_REVIEWED' if m is None else 'NOT_GREEN'
     for x in glob.glob(d + '/*'): shutil.copy(x, out)
-    json.dump(R, open(out + '/result.json', 'w'), indent=1, ensure_ascii=False)
+    ch = []
+    for c in json.load(open(d + '/meta.json')).get('chapters', []):
+        if not ch or c['at'] - ch[-1]['at'] >= 32: ch.append(dict(title=c['title'][:60], at=round(c['at'], 1) if ch else 0))
+    R['chapters'] = ch; json.dump(R, open(out + '/result.json', 'w'), indent=1, ensure_ascii=False)
+    J = json.load(open(out + '/meta.json')); z = json.load(open(C.H + '/meta.json'))[k]; J.update(tags=z['tags'], area=z['area'], description=z['description'], page='https://www.scaitechs.com/' + z['slug']); json.dump(J, open(out + '/meta.json', 'w'), indent=1, ensure_ascii=False)
     if not item.endswith('long'): json.dump(dict(name=N, verdict=R['verdict'], model=m, at=R['when'], seconds=dur, issues=v.get('issues', []), score=v.get('score')), open(f'{out}/{N}.review.json', 'w'), indent=1); open(f'{out}/{N}.txt', 'w').write(f"{N} {'PASS' if R['automatic']['pass'] and R['listening']['pass'] else 'FAIL'} | {json.dumps(R['automatic'])}\n")
     print(item, N, R['verdict'], 'score', v.get('score'), 'proof', v['proof_ok'], 'high', len(high)); [print('  ', x['severity'], x['time'], x['type'], '|', x['detail']) for x in v.get('issues', [])]
 if __name__ == '__main__': main(*sys.argv[1:4])
