@@ -1,0 +1,21 @@
+# Tests the outside links of the new articles (tsf/links.txt). Nothing is published.
+name: Testing series, link test
+on:
+  push:
+    branches: [testing-films-31dec]
+    paths: [tsf/links.txt]
+permissions: { contents: read }
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tsf }
+      - run: |
+          cd tsf && python3 - <<'P'
+          import json, link_check as L
+          r = L.run([u.strip() for u in open('links.txt') if u.strip()]); json.dump(L.record(r), open('/tmp/links.json', 'w'), indent=1)
+          for u, x in sorted(r.items(), key=lambda q: q[1][0]): print(x[0], x[1], u, x[2] if x[2] != u else '')
+          P
+      - uses: actions/upload-artifact@v4
+        with: { name: links, path: /tmp/links.json, retention-days: 7 }

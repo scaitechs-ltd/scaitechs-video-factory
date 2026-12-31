@@ -5,7 +5,7 @@ NOW = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'
 GAP, TURN, LEAD, HOLD = .28, .42, .45, 5.0
 run = lambda *a, **k: subprocess.run([str(x) for x in a], check=True, **k)
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
-def name(item): k, p = item.split('-'); return f'TWG_{k}_v5.0' if p == 'long' else f"TWG_{k}{'_60s' if p == 'short' else '' if p == 'reel' else '_' + p}_v4.0_Reel_v3.0_916"
+def name(item): k, p = item.split('-'); return f'TWG_{k}_v5.0' if p == 'long' else f"TWG_{k}{'' if p == 'short' else '_60s' if p == 'reel' else '_' + p + '_60s'}_v4.0_Reel_v3.0_916"   # as on the website: the reel is the 60s one
 def phrases(say, a, b, top):
     """caption pieces of at most `top` characters, time shared by length"""
     out, cur = [], ''
