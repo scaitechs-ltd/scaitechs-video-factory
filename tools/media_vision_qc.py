@@ -2,14 +2,9 @@
 """Gemini vision check for stock-media candidates (used by media_fill.py, 22 Dec 2026).
 
 For each candidate (small thumbnail + the cue's search query) Gemini answers:
-  people    - none / back / far / side / face: how recognisable the people are
-  minors    - a child or teenager is visible
-  uniform   - none / police / military / patient
-  logo      - a brand logo, trademark or readable product/company name is visible (also on helmets, jackets, trains)
-  mood_ok   - nobody looks hurt, afraid, ill, humiliated or at risk
+  face      - an identifiable human face is visible
+  logo      - a brand logo, trademark or readable product/company name is visible
   relevance - 0..1, how well the picture fits the query
-passes() then applies the people rule of visual v4 (30 Dec 2026, see variety/pictures.py): people at work are welcome; a
-visible face only when the licence of the source allows it, and nobody recognisable next to a negative cue.
 Several candidates go into one request (batch) to keep the call count low; calls are hard-capped
 (GEMINI_MAX_CALLS, default 600) and cached on disk by (image id, query). Uses the cheapest capable
 vision model (gemini-flash-lite-latest, then gemini-2.5-flash-lite, then gemini-flash-latest).
@@ -20,27 +15,12 @@ API = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateConte
 MODELS = [m for m in os.environ.get("GEMINI_VISION_MODELS", "gemini-flash-lite-latest,gemini-2.5-flash-lite,gemini-flash-latest").split(",") if m]
 UA = "scaitechs-video-factory media_vision_qc/1.0"
 
-PROMPT = """You check stock pictures for a corporate training video. People at work are welcome; children, patients, police, military and brands are not.
+PROMPT = """You check stock pictures for a corporate training video. No identifiable people and no brands are allowed.
 For EACH numbered image below, answer:
-- people: one word for the MOST recognisable person in the picture. "none" = nobody, or only hands; "back" = seen from behind, or a dark silhouette; "far" = too small or blurred for facial features; "side" = working, talking or walking, seen from the side, face turned away or only partly visible; "face" = a face that could identify a person. When in doubt between two, choose the more recognisable one.
-- minors: true if anybody could be under 18.
-- uniform: "police", "military", "patient" (a person being treated or in hospital clothes) or "none". Helmets, overalls and high-visibility jackets are "none".
-- logo: true if a brand logo, trademark, or readable company/product name is visible, also on a helmet, jacket, badge, train or aircraft (generic words, numbers or code on screens do not count).
-- mood_ok: false if anybody looks hurt, ill, afraid, angry, humiliated or in danger, or if the picture is suggestive; otherwise true.
+- face: true if any human face is visible that could identify a person (frontal or profile, even small or partly visible). Hands, backs of heads, distant blurred silhouettes without visible facial features are NOT faces.
+- logo: true if a brand logo, trademark, or readable company/product name is visible (generic words, numbers or code on screens do not count).
 - relevance: number 0 to 1, how well the picture illustrates the search query given for that image (1 = clearly shows the subject; 0.5 = loosely related; 0 = unrelated).
-Return ONLY a JSON array, one object per image: [{"i": <number>, "people": string, "minors": bool, "uniform": string, "logo": bool, "mood_ok": bool, "relevance": number}]"""
-RULES = "people-v4"   # part of the cache key: change it whenever the questions change, so that old answers are not used again
-PEOPLE = ("none", "back", "far", "side", "face")
-UNIFORMS = ("none", "police", "military", "patient")
-
-
-def read_answer(a):
-    """One answer of the model as a verdict. Anything missing or unknown counts as the stricter case."""
-    people, uniform = str(a.get("people", "")).strip().lower(), str(a.get("uniform", "")).strip().lower()
-    return {"people": people if people in PEOPLE else "face", "minors": a.get("minors") is not False,
-            "uniform": uniform if uniform in UNIFORMS else "unknown", "logo": a.get("logo") is not False,
-            "mood_ok": a.get("mood_ok") is True,
-            "relevance": round(max(0.0, min(1.0, float(a.get("relevance", 0)))), 2)}
+Return ONLY a JSON array, one object per image: [{"i": <number>, "face": bool, "logo": bool, "relevance": number}]"""
 
 
 class VisionQC:
@@ -60,7 +40,7 @@ class VisionQC:
 
     @staticmethod
     def ck(img_id, query):
-        return hashlib.sha1(f"{RULES}|{img_id}|{(query or '').lower()}".encode()).hexdigest()
+        return hashlib.sha1(f"{img_id}|{(query or '').lower()}".encode()).hexdigest()
 
     def get(self, img_id, query):
         return self.cache.get(self.ck(img_id, query))
@@ -92,7 +72,7 @@ class VisionQC:
 
     def _ask(self, parts):
         body = {"contents": [{"parts": parts}],
-                "generationConfig": {"temperature": 0, "responseMimeType": "application/json", "maxOutputTokens": 2048,
+                "generationConfig": {"temperature": 0, "responseMimeType": "application/json", "maxOutputTokens": 1024,
                                      "mediaResolution": "MEDIA_RESOLUTION_LOW"}}
         models = [self.model] if self.model else MODELS
         last = None
@@ -151,8 +131,8 @@ class VisionQC:
             try:
                 n = int(a.get("i")) - 1
                 it = idx[n]
-                if n < 0: continue
-                v = read_answer(a)
+                v = {"face": bool(a.get("face")), "logo": bool(a.get("logo")),
+                     "relevance": round(max(0.0, min(1.0, float(a.get("relevance", 0)))), 2)}
             except Exception:
                 continue
             with self.lock: self.cache[self.ck(it["id"], it["query"])] = v
@@ -171,23 +151,5 @@ class VisionQC:
         return sum(1 for it in todo if self.ck(it["id"], it["query"]) not in self.cache)
 
 
-def face_licence(licence):
-    """Sources whose own licence allows recognisable people in ordinary, not offensive use. A CC licence says nothing about the
-    person in the picture, so it is not enough here: such a picture needs a human decision (face_ok in the picture library)."""
-    return bool(re.match(r"(pixabay|pexels|unsplash)\b", (licence or "").strip(), re.I))
-
-
-def reject_reason(v, min_rel=0.5, licence="", negative=False):
-    """'' = accepted, otherwise the first rule the picture breaks. negative: the cue is about a mistake, failure, breach..."""
-    if not v: return "unchecked"
-    if v["minors"]: return "minors"
-    if v["uniform"] != "none": return "uniform"
-    if v["logo"]: return "logo"
-    if v["people"] == "face" and not face_licence(licence): return "face_licence"
-    if v["people"] in ("face", "side") and negative: return "negative_cue"
-    if not v["mood_ok"]: return "mood"
-    return "relevance" if v["relevance"] < min_rel else ""
-
-
-def passes(v, min_rel=0.5, licence="", negative=False):
-    return reject_reason(v, min_rel, licence, negative) == ""
+def passes(v, min_rel=0.5):
+    return bool(v) and not v["face"] and not v["logo"] and v["relevance"] >= min_rel

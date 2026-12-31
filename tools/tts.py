@@ -150,12 +150,31 @@ def save_json(p, data):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     json.dump(data, open(p, "w", encoding="utf-8"), indent=1, sort_keys=True)
 
+def azure_budget():
+    return load_json(os.path.join(ROOT, "status", "azure_budget.json"), {})
+
+def azure_period(today=None):
+    """Meter bucket for Azure characters: the calendar month while the Azure credit lasts, then ONE bucket that never
+    restarts (Flavio, 22 Dec 2026: the money paid after the credit is a total, not a monthly amount)."""
+    until = azure_budget().get("credit", {}).get("until")
+    today = today or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return f"after-credit-{until}" if until and today > until else today[:7]
+
+def azure_limit(today=None):
+    """Characters allowed in the current bucket (status/azure_budget.json); AZURE_TTS_HARD_CAP can only lower it."""
+    b = azure_budget()
+    env = os.environ.get("AZURE_TTS_HARD_CAP")
+    if not b:
+        return int(env or "1500000")
+    n = b["after"]["total"] if azure_period(today).startswith("after-credit") else b["credit"]["ceiling"]
+    return min(int(n), int(env)) if env else int(n)
+
 def azure_used():
-    return int(load_json(USAGE, {}).get(month(), {}).get("azure_chars", 0))
+    return int(load_json(USAGE, {}).get(azure_period(), {}).get("azure_chars", 0))
 
 def add_azure_usage(n):
     data = load_json(USAGE, {})
-    m = data.setdefault(month(), {"azure_chars": 0})
+    m = data.setdefault(azure_period(), {"azure_chars": 0})
     m["azure_chars"] = int(m.get("azure_chars", 0)) + n
     m["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     save_json(USAGE, data)
@@ -175,8 +194,7 @@ def current_parts(episode, files, cfg):
 # ---------------------------------------------------------------- Azure
 # 21 Dec 2026 (Flavio): Azure moves to the paid Standard S0 tier with a spending cap. This is the factory's own hard
 # stop, independent of the Azure budget alert: no Azure request is sent once this month's metered characters would
-# pass AZURE_TTS_HARD_CAP (default 1,500,000, roughly GBP 18 at the standard neural rate). Raise it only on his OK.
-AZURE_HARD_CAP = int(os.environ.get("AZURE_TTS_HARD_CAP", "1500000"))
+# pass azure_limit() (status/azure_budget.json since 22 Dec 2026). Raise it only on his OK.
 
 
 AZURE_SPEAKERS = {}          # speaker name in <p speaker="..."> -> Azure voice (voices.json "azure_speakers" + episode.json)
@@ -260,9 +278,9 @@ def azure_ssml(ssml_path, voice, lang=None, speakers=None, host=None, rate=None)
 def synth_azure(ssml_path, mp3_path, key, region, voice=None, lang=None, rate=None):
     url = f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1"
     body = azure_ssml(ssml_path, voice or AZURE_VOICE, lang, rate=rate).encode("utf-8")
-    if azure_used() + len(body) > AZURE_HARD_CAP:
-        raise SystemExit(f"{ssml_path}: Azure spending cap reached ({azure_used()} of {AZURE_HARD_CAP} characters this "
-                         f"month). Nothing sent. Raising the cap needs Flavio's OK.")
+    if azure_used() + len(body) > azure_limit():
+        raise SystemExit(f"{ssml_path}: Azure spending cap reached ({azure_used()} of {azure_limit()} characters in "
+                         f"{azure_period()}). Nothing sent. Raising the cap needs Flavio's OK.")
     req = urllib.request.Request(url, data=body, method="POST", headers={
         "Ocp-Apim-Subscription-Key": key,
         "Content-Type": "application/ssml+xml",

@@ -11,10 +11,7 @@ Rules (Visual Standard v3, 3.4, plus the 22 Dec addendum):
   * only cues tagged family=photo; query = query= or the first kw= part (second kw part and a 3-word shortening are
     retries); a cue without any query falls back to its drawn plate
   * 'broll' cues (and hook bursts with a broll= description) prefer Pixabay videos, then photos; all others use photos
-  * hits whose tags mention children, patients, police, military, brands or logos are rejected
-  * people at work are welcome (visual v4, 30 Dec 2026): the AI check says how recognisable they are; a visible face needs a
-    source licence that allows it, and no recognisable person goes next to a cue about a mistake, failure, breach, cost
-    overrun, illness or crime. A picture the AI check has not seen is used only when its tags mention no people
+  * hits whose tags mention people, faces, bodies, brands or logos are rejected (no identifiable faces, no logos)
   * Pexels is skipped when PEXELS_API_KEY is absent (Pexels API key issuance is paused)
   * Pixabay limits: <= 90 API requests per rolling 60 s (limit is 100), X-RateLimit-Remaining honoured, 429 retried;
     API answers cached for 24 h (Pixabay requires caching) and identical queries asked once; files downloaded, never
@@ -24,13 +21,10 @@ import argparse, collections, csv, glob, hashlib, io, json, os, re, subprocess, 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
-sys.path.insert(0, HERE); sys.path.append(ROOT)
+sys.path.insert(0, HERE)
 from mas92_v3_from_scenecues import parse_cue  # noqa: E402
-from media_vision_qc import passes, reject_reason  # noqa: E402
-from variety.pictures import NEGATIVE  # noqa: E402
 
 UA = "scaitechs-video-factory media_fill/1.0"
-# Used only for pictures the AI check has not seen: people in them cannot be judged from the tags alone.
 PEOPLE = (r"\b(man|men|woman|women|person|people|persons|face|faces|facial|portrait|selfie|girl|girls|boy|boys|child|children|"
           r"kid|kids|baby|lady|ladies|guy|guys|male|female|adult|human|humans|team|businessman|businesswoman|businesspeople|"
           r"crowd|model|couple|family|worker|workers|engineer|student|smile|smiling|beard|eyes|eye|lips|head|hair|body|"
@@ -39,17 +33,13 @@ PEOPLE = (r"\b(man|men|woman|women|person|people|persons|face|faces|facial|portr
           r"supervisor|manager|managers|developer|developers|administrator|mechanic|mechanics|silhouette|boss|colleague|"
           r"colleagues|office worker|consultant|programmer|businessmen|businesswomen|hand shake|handshake|meeting|"
           r"teamwork|worker's|portraits|kids|toddler|teen|teenager)\b")
-# Never wanted, whatever the AI check says.
-BANNED = (r"\b(child|children|childhood|kid|kids|baby|babies|toddler|toddlers|teen|teens|teenager|teenagers|boy|boys|girl|girls|"
-          r"patient|patients|police|policeman|policemen|policewoman|cop|cops|military|soldier|soldiers|army|troops)\b")
 BRANDS = (r"\b(logo|logos|brand|brands|trademark|apple|google|microsoft|windows|amazon|ibm|oracle|iphone|ipad|macbook|imac|"
           r"samsung|dell|cisco|hp|lenovo|sony|nike|coca|facebook|instagram|twitter|youtube|tesla|bmw|audi|mercedes)\b")
 LICENCE = "Pixabay Content License (https://pixabay.com/service/license-summary/)"
 SERIES = [("a2_nt", "nt_mark"), ("nt_", "nt_ada_mei"), ("mas92_", "mas92"), ("a2_int_", "integration"),
           ("a2_evom_", "evom"), ("evo_", "evo"), ("sup_", "sup"), ("ai92_", "ai92")]
 FIELDS = ["file", "source_url", "licence", "query", "tags", "episode", "cue", "series", "kind", "author", "status",
-          "people", "minors", "uniform", "logo", "mood_ok", "relevance", "negative_cue", "ai_checked", "reuse_global", "note"]
-VERDICT = ["people", "minors", "uniform", "logo", "mood_ok", "relevance"]   # columns filled by the AI check
+          "face", "logo", "relevance", "ai_checked", "reuse_global", "note"]
 PLANT_ROOM = [("plant rooms", "boiler room pipes"), ("plant room", "boiler room pipes"), ("plantroom", "mechanical room hvac")]
 
 
@@ -60,18 +50,7 @@ def series_of(ep):
 
 
 def clean(text):
-    """Tag filter: only what is never wanted."""
-    return not re.search(BANNED, text or "", re.I) and not re.search(BRANDS, text or "", re.I)
-
-
-def usable(tags, v, min_rel, negative):
-    """The whole rule for one candidate: the AI verdict decides; without one, only pictures whose tags mention no people."""
-    if v: return passes(v, min_rel, LICENCE, negative)
-    return clean(tags) and not re.search(PEOPLE, tags or "", re.I)
-
-
-def verdict_columns(v):
-    return {k: v[k] if v else "" for k in VERDICT}
+    return not re.search(PEOPLE, text or "", re.I) and not re.search(BRANDS, text or "", re.I)
 
 
 def _fix_query(q):
@@ -106,7 +85,7 @@ def collect_cues():
             video = d.get("_kind") == "broll" or (d.get("_kind") == "hook_burst" and bool(d.get("broll")))
             out.append({"episode": ep, "series": series_of(ep), "cue": cid, "kind": d.get("_kind"),
                         "queries": qs[:3], "want": "video" if video else "photo", "text": d.get("text", ""),
-                        "override": bool(ov), "negative": bool(NEGATIVE.search(" ".join(str(v) for v in d.values()) + " " + " ".join(qs)))})
+                        "override": bool(ov)})
     return out
 
 
@@ -225,9 +204,9 @@ def contact_sheets(rows, out_dir, sheet_dir):
                 dr.rectangle([x + 4, y + 4, x + 52, y + 22], fill=(31, 95, 191)); dr.text((x + 8, y + 5), "VIDEO", fill="white", font=font)
             if r["status"] == "matched":
                 if r.get("ai_checked") == "yes":
-                    bad = r.get("minors") in (True, "True") or r.get("logo") in (True, "True") or r.get("uniform") not in ("none", "", None)
+                    bad = r["face"] in (True, "True") or r["logo"] in (True, "True")
                     col = (190, 40, 40) if bad else ((40, 150, 70) if float(r["relevance"] or 0) >= 0.7 else (200, 140, 0))
-                    lbl = f"AI {r.get('people') or '?'} rel {float(r['relevance'] or 0):.1f}"
+                    lbl = f"AI ok rel {float(r['relevance']):.1f}"
                 else:
                     col, lbl = (110, 110, 110), "AI unchecked"
                 dr.rectangle([x + tw - 132, y + 4, x + tw - 4, y + 22], fill=col); dr.text((x + tw - 128, y + 5), lbl, fill="white", font=font)
@@ -241,20 +220,15 @@ def contact_sheets(rows, out_dir, sheet_dir):
 
 def qc_only(a, cues, px, vq, MIN_REL):
     """Finish the AI image check on a previous media-library (already extracted into --out): check only matched rows with
-    ai_checked=no or checked under the old rule (no people column), replace rejects (see media_vision_qc.reject_reason) with the next candidate in the usual order
+    ai_checked=no, replace rejects (face / logo / relevance < MIN_REL) with the next candidate in the usual order
     (checked too), keep every other row and file as they are, then rewrite manifest, summary and contact sheets."""
+    from media_vision_qc import passes
     man = os.path.join(a.out, "manifest.csv")
     rows = list(csv.DictReader(open(man, encoding="utf-8")))
     prev_summary = {}
     try: prev_summary = json.load(open(os.path.join(a.out, "summary.json"), encoding="utf-8"))
     except Exception: pass
-    for r in rows:
-        if r.get("ai_checked") == "yes" and not r.get("people"): r["ai_checked"] = "no"   # answered under the old rule: ask again
     cue_ix = {(c["episode"], c["cue"]): i for i, c in enumerate(cues)}
-
-    def negative(r):
-        ci = cue_ix.get((r["episode"], r["cue"]))
-        return cues[ci]["negative"] if ci is not None else bool(NEGATIVE.search(r["query"] or ""))
     pools, cand = {}, {}
 
     def pool(q, kind):
@@ -299,10 +273,9 @@ def qc_only(a, cues, px, vq, MIN_REL):
         v = vq.get(rid(r), r["query"])
         if not v: continue
         checked_now += 1
-        r.update({**verdict_columns(v), "negative_cue": "yes" if negative(r) else "no", "ai_checked": "yes"})
-        why = reject_reason(v, MIN_REL, r.get("licence") or LICENCE, negative(r))
-        if why:
-            rej[why] += 1; r["note"] = why
+        r.update({"face": v["face"], "logo": v["logo"], "relevance": v["relevance"], "ai_checked": "yes"})
+        if not passes(v, MIN_REL):
+            rej["face" if v["face"] else "logo" if v["logo"] else "relevance"] += 1
             rejected_rows.append(r)
     print(f"qc_only: {checked_now} checked, rejected {dict(rej)}", flush=True)
 
@@ -316,10 +289,10 @@ def qc_only(a, cues, px, vq, MIN_REL):
     pending = []
     for r in rejected_rows:
         ci = cue_ix.get((r["episode"], r["cue"]))
-        old = {k: r[k] for k in ("file", "source_url", "tags", "author", "note")}
+        old = {k: r[k] for k in ("file", "source_url", "tags", "author", "face", "logo", "relevance")}
         r.update({"file": "", "source_url": "", "licence": "", "tags": "", "author": "", "status": "fallback_drawn",
-                  **verdict_columns(None), "ai_checked": "", "reuse_global": "",
-                  "note": f"AI check rejected {old['file']} ({old['note']}); "
+                  "face": "", "logo": "", "relevance": "", "ai_checked": "", "reuse_global": "",
+                  "note": f"AI check rejected {old['file']} (face={old['face']} logo={old['logo']} rel={old['relevance']}); "
                           "no accepted replacement"})
         if ci is not None: pending.append((ci, r))
     for lo, hi in [(0, 4), (4, 12), (12, 24)]:
@@ -329,7 +302,7 @@ def qc_only(a, cues, px, vq, MIN_REL):
         still = []
         for ci, r in pending:
             lst = [(h, q) for h, q in candidates(ci, hi) if h["id"] not in failed and h["id"] not in bad_ids
-                   and h["id"] not in ep_used[r["episode"]] and usable(h["tags"], vq.get(h["id"], q), MIN_REL, negative(r))]
+                   and h["id"] not in ep_used[r["episode"]] and (not vq.get(h["id"], q) or passes(vq.get(h["id"], q), MIN_REL))]
             checked = [x for x in lst if vq.get(x[0]["id"], x[1])]
             last_round = hi == 24
             pool_ = checked or (lst if last_round else [])
@@ -349,7 +322,7 @@ def qc_only(a, cues, px, vq, MIN_REL):
             v = vq.get(h["id"], q); c = cues[ci]
             r.update({"file": rel, "source_url": h["page"], "licence": LICENCE, "tags": h["tags"], "kind": h["kind"],
                       "author": h["author"], "status": "matched", "query": q, "reuse_global": glob_used[h["id"]],
-                      **verdict_columns(v), "negative_cue": "yes" if negative(r) else "no",
+                      "face": v["face"] if v else "", "logo": v["logo"] if v else "", "relevance": v["relevance"] if v else "",
                       "ai_checked": "yes" if v else "no",
                       "note": "replaced after AI check" +
                               ("; video wanted, photo used" if c["want"] == "video" and h["kind"] == "photo" else "")})
@@ -359,8 +332,8 @@ def qc_only(a, cues, px, vq, MIN_REL):
     for ci, r in [(cue_ix.get((r["episode"], r["cue"])), r) for r in rejected_rows]:
         for h, q in cand.get(ci, {}).get("list", []) if ci is not None else []:
             v = vq.get(h["id"], q)
-            if v and not passes(v, MIN_REL, LICENCE, negative(r)) and h["id"] not in bad_ids:
-                repl_rej[reject_reason(v, MIN_REL, LICENCE, negative(r))] += 1
+            if v and not passes(v, MIN_REL) and h["id"] not in bad_ids:
+                repl_rej["face" if v["face"] else "logo" if v["logo"] else "relevance"] += 1
     # drop files no row uses any more (rejected pictures)
     used = {r["file"] for r in rows if r["status"] == "matched"}
     removed = 0
@@ -417,7 +390,7 @@ def main():
     print(f"{len(cues)} photo-family cues in {len({c['episode'] for c in cues})} episodes; "
           f"Pixabay key: {'yes' if key else 'no'}; Pexels key: {'yes' if os.environ.get('PEXELS_API_KEY') else 'no (skipped: Pexels API issuance paused)'}")
     if a.dry_run or not key:
-        for c in cues: print(f"  {c['episode']} {c['cue']} [{c['want']}] {' / '.join(c['queries']) or '(no query -> drawn)'}{' (negative: no recognisable people)' if c['negative'] else ''}")
+        for c in cues: print(f"  {c['episode']} {c['cue']} [{c['want']}] {' / '.join(c['queries']) or '(no query -> drawn)'}")
         if not key: print("::warning::PIXABAY_API_KEY not set: nothing fetched")
         return 0 if a.dry_run else 1
     px = Pixabay(key, os.path.join(a.cache, "api"))
@@ -425,13 +398,13 @@ def main():
     gkey = os.environ.get("GEMINI_API_KEY", "").strip()
     vq = None
     if gkey:
-        from media_vision_qc import VisionQC
+        from media_vision_qc import VisionQC, passes
         vq = VisionQC(gkey, os.path.join(a.cache, "vision"), max_calls=int(os.environ.get("GEMINI_MAX_CALLS", "600")),
                       batch=int(os.environ.get("GEMINI_BATCH", "12")), workers=int(os.environ.get("GEMINI_WORKERS", "4")),
                       budget_s=int(os.environ.get("GEMINI_BUDGET_S", "1800")),
                       tries=int(os.environ.get("GEMINI_TRIES", "4")), backoff=os.environ.get("GEMINI_BACKOFF", "linear"))
     else:
-        print("::warning::GEMINI_API_KEY not set: AI image check skipped (tag filter only, so no pictures with people)")
+        print("::warning::GEMINI_API_KEY not set: AI image check skipped (tag filter only)")
     MIN_REL = float(os.environ.get("MIN_RELEVANCE", "0.5"))
     if a.qc_only:
         if not vq: print("::error::qc_only needs GEMINI_API_KEY"); return 1
@@ -466,9 +439,11 @@ def main():
     def verdict(h, q):
         return vq.get(h["id"], q) if vq else None
 
-    def ok(h, q, negative):
+    def ok(h, q):
         if downloaded.get("_fail_" + h["id"]): return False
-        return usable(h["tags"], verdict(h, q), MIN_REL, negative)   # unchecked (no key/cap/budget/error): tags without people only
+        if not vq: return True
+        v = verdict(h, q)
+        return passes(v, MIN_REL) if v else True   # unchecked (cap/budget/error): tag filter only
 
     def select():
         """Pick per cue in order: never a file already used in the same episode; prefer files unused anywhere,
@@ -476,7 +451,7 @@ def main():
         ep_used, glob_used, choice, short = collections.defaultdict(set), collections.Counter(), {}, []
         for ci, c in enumerate(cues):
             best = None
-            lst = [(h, q) for h, q in cand.get(ci, {}).get("list", []) if ok(h, q, c["negative"]) and h["id"] not in ep_used[c["episode"]]]
+            lst = [(h, q) for h, q in cand.get(ci, {}).get("list", []) if ok(h, q) and h["id"] not in ep_used[c["episode"]]]
             checked = [x for x in lst if verdict(*x)] if vq else lst
             for h, q in (checked or lst):   # AI-checked passes first; unchecked only when no checked candidate is left
                 if best is None or glob_used[h["id"]] < glob_used[best[0]["id"]]: best = (h, q)
@@ -523,19 +498,21 @@ def main():
         for h, q in cand.get(ci, {}).get("list", []):
             v = verdict(h, q)
             if v:
-                why = reject_reason(v, MIN_REL, LICENCE, c["negative"])
-                if why: rej[why] += 1
+                if v["face"]: rej["face"] += 1
+                elif v["logo"]: rej["logo"] += 1
+                elif v["relevance"] < MIN_REL: rej["relevance"] += 1
         hit = choice.get(ci)
         row = {"query": c["queries"][0] if c["queries"] else "", "episode": c["episode"], "cue": c["cue"], "series": c["series"],
                "licence": "", "file": "", "source_url": "", "tags": "", "kind": c["want"], "author": "", "status": "fallback_drawn",
-               **verdict_columns(None), "negative_cue": "yes" if c["negative"] else "no", "ai_checked": "", "reuse_global": "", "note": ""}
+               "face": "", "logo": "", "relevance": "", "ai_checked": "", "reuse_global": "", "note": ""}
         if not c["queries"]: row["note"] = "no query in cue"
-        elif not hit: row["note"] = "no accepted hit (tag filter, AI check of people, logo, mood and relevance, same-episode duplicate or no results)"
+        elif not hit: row["note"] = "no accepted hit (tag filter, AI face/logo/relevance check, same-episode duplicate or no results)"
         if hit and hit[0]["id"] in downloaded:
             h, q, reuse = hit; v = verdict(h, q)
             row.update({"file": downloaded[h["id"]], "source_url": h["page"], "licence": LICENCE, "tags": h["tags"], "kind": h["kind"],
                         "author": h["author"], "status": "matched", "query": q, "reuse_global": reuse,
-                        **verdict_columns(v), "ai_checked": "yes" if v else "no",
+                        "face": v["face"] if v else "", "logo": v["logo"] if v else "", "relevance": v["relevance"] if v else "",
+                        "ai_checked": "yes" if v else "no",
                         "note": "video wanted, photo used" if c["want"] == "video" and h["kind"] == "photo" else ""})
         rows.append(row)
     files_used = collections.Counter(r["file"] for r in rows if r["status"] == "matched")
