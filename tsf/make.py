@@ -5,7 +5,10 @@ NOW = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'
 GAP, TURN, LEAD, HOLD = .28, .42, .45, 5.0
 run = lambda *a, **k: subprocess.run([str(x) for x in a], check=True, **k)
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]))
-def name(item): k, p = item.split('-'); return f'TWG_{k}_v5.0' if p == 'long' else f"TWG_{k}{'' if p == 'short' else '_60s' if p == 'reel' else '_' + p + '_60s'}_v4.0_Reel_v3.0_916"   # as on the website: the reel is the 60s one
+def name(item):
+    n = name_en(item)
+    return n if C.LANG != 'it' else n.replace('_v5.0', '_IT_v5.0') if n.endswith('_v5.0') else n.replace('_v4.0_Reel', '_IT_v4.0_Reel')
+def name_en(item): k, p = item.split('-'); return f'TWG_{k}_v5.0' if p == 'long' else f"TWG_{k}{'' if p == 'short' else '_60s' if p == 'reel' else '_' + p + '_60s'}_v4.0_Reel_v3.0_916"   # as on the website: the reel is the 60s one
 def phrases(say, a, b, top):
     """caption pieces of at most `top` characters, time shared by length"""
     out, cur = [], ''
@@ -28,7 +31,7 @@ def main(item, vd, cd, out, draft):
                 if c: s['clip'] = c['file']
                 else: s = dict(kind='title', head=s['head'], sub='', at=s['at'])
             elif s['kind'] == 'figure': s['file'] = os.path.join(C.ROOT, s['file'])
-            elif f['style'] == 'map': s.setdefault('places', [['London', -.1276, 51.5072], ['Edinburgh', -3.1883, 55.9533], ['Bristol', -2.5879, 51.4545]]); s.setdefault('routes', [[0, 1], [1, 2], [2, 0]])
+            elif f['style'] == 'map': s.setdefault('places', [['London' if C.LANG != 'it' else 'Londra', -.1276, 51.5072], ['Edinburgh' if C.LANG != 'it' else 'Edimburgo', -3.1883, 55.9533], ['Bristol', -2.5879, 51.4545]]); s.setdefault('routes', [[0, 1], [1, 2], [2, 0]])
             if B and s['at'] - B[-1]['at'] < .4: s['at'] = round(B[-1]['at'] + .4, 2)
             B.append(s)
         times.append(t); subs += phrases(l['say'], t, t + d, 80); caps += [] if long else phrases(l['say'], t, t + d, 27); t += d + (TURN if i + 1 < len(L) and L[i + 1]['who'] != l['who'] else GAP)
@@ -43,7 +46,7 @@ def main(item, vd, cd, out, draft):
                 for w in range(8, 15):
                     q = textwrap.wrap(b['head'].replace('\n', ' '), w, break_long_words=False)
                     if len(q) <= 5 and max(map(len, q)) <= 14: b['head'] = '\n'.join(q); break
-            if b['kind'] == 'number': b['text'] = b['text'].replace(' (invented example)', '')
+            if b['kind'] == 'number': b['text'] = b['text'].replace(' (invented example)', '').replace(' (esempio inventato)', '')
     lib = json.load(open(C.H + '/library.json')); calm = lambda c: lib.get((re.findall(r'\d{2,}', os.path.basename(c['file'])) or ['0'])[0], {}).get('mood') not in ('success', 'problem')
     pool = [c['file'] for c in clips.values() if calm(c)] or [c['file'] for c in clips.values()]; nt = nn = 0                 # titles and numbers move too: beside a clip, over a tinted clip, or drawn
     for b in B:
@@ -56,8 +59,8 @@ def main(item, vd, cd, out, draft):
         if mode:
             i = B.index(b); need = (B[i + 1]['at'] if i + 1 < len(B) else t) - b['at'] + .6; near = {x.get('clip') for x in B[max(0, i - 2):i + 3]}; q = [c for c in pool if c not in near] or pool; c = q[(nt * 5 + nn * 3) % len(q)]
             b.update(mode=mode, clip=c, off=round(max(0, min(2 + (nt + nn) % 5, dur(c) - need)), 2))
-    end = t; hold = HOLD if long else 3.2; B.append(dict(kind='end', at=round(end, 2), version='5.0' if long else '4.0', date='December 2026')); total = round(end + hold, 2)
-    st = dict(id=item, title=f['title'], theme='maximo', ground='paper', format='v4_fig', style='v4_' + f['style'], size='16:9' if long else '9:16', beats=B, captions=[(a, b, C.re.sub(r'(?i)scaitechs dot com', 'www.scaitechs.com', x)) for a, b, x in caps], total=total)
+    end = t; hold = HOLD if long else 3.2; B.append(dict(kind='end', at=round(end, 2), version='5.0' if long else '4.0', date='December 2026' if C.LANG != 'it' else 'Gennaio 2027')); total = round(end + hold, 2)
+    st = dict(lang=C.LANG, id=item, title=f['title'], theme='maximo', ground='paper', format='v4_fig', style='v4_' + f['style'], size='16:9' if long else '9:16', beats=B, captions=[(a, b, C.re.sub(r'(?i)scaitechs (?:dot|punto) com', 'www.scaitechs.com', x)) for a, b, x in caps], total=total)
     p = f'{out}/{N}.story.json'; json.dump(st, open(p, 'w'), indent=1); base = f'{out}/{N}'
     if draft:
         a = [str(round((x['at'] + y) / 2 + .2, 2)) for x, y in zip(B, [q['at'] for q in B[1:]] + [total])]; return run(sys.executable, '-m', 'variety.render', p, '--stills', ','.join(a), '--out', base, cwd=C.ROOT)
@@ -74,7 +77,7 @@ def main(item, vd, cd, out, draft):
     def two(x):
         if len(x) <= 42: return x
         w = x.split(); j = min(range(1, len(w)), key=lambda j: abs(len(' '.join(w[:j])) - len(' '.join(w[j:])))); return ' '.join(w[:j]) + '\n' + ' '.join(w[j:])
-    open(base + '.srt', 'w').write('\n'.join(f"{i + 1}\n{ts(a)} --> {ts(b)}\n{two(re.sub(r'(?i)scaitechs dot com', 'www.scaitechs.com', x))}\n" for i, (a, b, x) in enumerate(subs)))
+    open(base + '.srt', 'w').write('\n'.join(f"{i + 1}\n{ts(a)} --> {ts(b)}\n{two(re.sub(r'(?i)scaitechs (?:dot|punto) com', 'www.scaitechs.com', x))}\n" for i, (a, b, x) in enumerate(subs)))
     run('ffmpeg', '-v', 'error', '-y', '-ss', max(.5, (B[1]['at'] if len(B) > 1 else 2) - .4), '-i', film, '-frames:v', 1, '-q:v', 3, base + '.jpg')
     run('ffmpeg', '-v', 'error', '-y', '-i', film, '-vf', f"fps=1/{5 if long else 2.5},scale={480 if long else 216}:-2,tile={'7x5' if long else '12x3'}", '-q:v', 4, out + '/look_%02d.jpg')
     # checks without outside AI
@@ -83,11 +86,13 @@ def main(item, vd, cd, out, draft):
     q['why'] = [k for k, v in dict(length=abs(d - total) > .8, loudness=not -16.5 <= q['loudness'] <= -12.5, peak=q['peak'] > -.7, black=q['black'], frozen=[x for x in q['frozen'] if float(x[1]) > (9 if long else 5)], silence=q['silence']).items() if v]; q['pass'] = not q['why']
     from faster_whisper import WhisperModel
     import numpy as np; au = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', film, '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).copy()
-    seg, _ = WhisperModel('small.en', device='cpu', compute_type='int8').transcribe(au, beam_size=1, condition_on_previous_text=False); heard = ' '.join(x.text for x in seg)
+    seg, _ = WhisperModel('small.en' if C.LANG != 'it' else 'large-v3-turbo', device='cpu', compute_type='int8').transcribe(au, language=C.LANG, beam_size=1, condition_on_previous_text=False); heard = ' '.join(x.text for x in seg)
+    if C.LANG == 'it': import numbers_it; lc = numbers_it.compare(L, heard)
     nz = lambda x: re.sub(r'[^a-z0-9 ]+', ' ', x.lower().replace("'", '')).split(); a = nz(' '.join(l['say'] for l in L)); b = nz(heard); sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
     from numbers_alike import num; na, nb = num(' '.join(l['say'] for l in L)), num(heard); a, b = na, nb; sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
-    hit = sum(x.size for x in sm.get_matching_blocks()) / len(a); gaps = [(' '.join(a[i:j]), ' '.join(b[x:y])) for t_, i, j, x, y in sm.get_opcodes() if t_ != 'equal' and j - i >= 7]
-    lc = dict(match=round(hit, 3), gaps=gaps, red_flags=[], diff=[(' '.join(a[i:j]), ' '.join(b[x:y])) for t_, i, j, x, y in sm.get_opcodes() if t_ != 'equal'][:60]); lc['pass'] = hit >= .86 and not gaps
+    if C.LANG != 'it':
+        hit = sum(x.size for x in sm.get_matching_blocks()) / len(a); gaps = [(' '.join(a[i:j]), ' '.join(b[x:y])) for t_, i, j, x, y in sm.get_opcodes() if t_ != 'equal' and j - i >= 7]
+        lc = dict(match=round(hit, 3), gaps=gaps, red_flags=[], diff=[(' '.join(a[i:j]), ' '.join(b[x:y])) for t_, i, j, x, y in sm.get_opcodes() if t_ != 'equal'][:60]); lc['pass'] = hit >= .86 and not gaps
     K = item.split('-')[0]; meta = json.load(open(C.H + '/meta.json')).get(K, {}) if os.path.exists(C.H + '/meta.json') else {}
     json.dump(dict(title=f['title'], description=f.get('caption') or meta.get('description', ''), tags=meta.get('tags', []), playlist='CAFM / EAM Academy', area=meta.get('area', 'Testing and Quality'), chapters=[dict(title=re.sub(r'\s+', ' ', b['head'].replace('*', '')).strip(' .'), at=b['at']) for b in B if b.get('head')] if long else []), open(out + '/meta.json', 'w'), indent=1)
     json.dump(dict(key='twg_' + item.lower().replace('-', '_'), item=item, name=N, title=f['title'], chapters=[], when=NOW, automatic=q, listening=lc, film=dict(verdict='NOT_REVIEWED'), clips=clips, verdict='HOLD'), open(out + '/result.json', 'w'), indent=1); print(N, 'automatic', q['pass'], q['why'], 'listening', lc['pass'], lc['match'], 'length', d, 'longest picture', q['longest_picture'])

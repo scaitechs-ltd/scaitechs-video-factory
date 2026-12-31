@@ -68,7 +68,7 @@ class Film(V.Base):
     def natural(self, g, s, w): m = self.measure(g, s); return m[2] * w / m[1]
     def word(self, g, s, x, y, w, h, col):
         """The word fills the box exactly: its ink is w wide, its capitals are h high."""
-        b, k, cap = self.measure(g, s); z = w / k
+        s = getattr(g, "tr_", str)(s); b, k, cap = self.measure(g, s); z = w / k
         if h < 4: return
         with V.face(g, FONT): g.push(); g.move(x - b * z, y + h); g.zoom(1, h / (cap * z)); g.text(s, 0, 0, z, col); g.pop()
     def picture(self, g, pid, x, y, w, h, u):

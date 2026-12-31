@@ -1,12 +1,12 @@
 # 31 Dec 2026: voices (Azure, inside status/azure_budget.json of main) and films of the testing and workflow series. Nothing is published here.
 # Start: a push to testing-films-31dec that changes tsf/queue.json {"items": [...], "voice_run": id of an earlier run or "", "chars": most characters allowed}
-name: Testing series, voices and films (nothing published)
+name: Testing series in Italian, voices and films (nothing published)
 on:
   push:
-    branches: [testing-films-31dec]
+    branches: [testing-films-it]
     paths: [tsf/queue.json]
 permissions: { contents: write, actions: read }
-concurrency: { group: tsf-make, cancel-in-progress: false }
+concurrency: { group: tsf-make-it, cancel-in-progress: false }
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -18,6 +18,8 @@ jobs:
         env: { AZURE_SPEECH_KEY: "${{ secrets.AZURE_SPEECH_KEY }}", AZURE_SPEECH_REGION: "${{ secrets.AZURE_SPEECH_REGION }}" }
         run: |
           git fetch -q --depth 1 origin main; git show FETCH_HEAD:status/azure_budget.json > status/azure_budget.json; git show FETCH_HEAD:status/tts_usage.json > status/tts_usage.json
+          git fetch -q --depth 1 origin i18n-v1; git show FETCH_HEAD:i18n/budget.json > /tmp/budget_it.json
+          git fetch -q --depth 1 origin i18n-results; mkdir -p /tmp/res; git archive FETCH_HEAD itc/spent/it | tar x -C /tmp/res
           cd tsf && python3 plan.py
   film:
     needs: plan
@@ -60,10 +62,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: "voice-*", path: v }
       - uses: actions/checkout@v4
-        with: { ref: main, path: meter, fetch-depth: 1, sparse-checkout: "tools\nstatus" }
-      - name: Add the characters to the meter on main
+        with: { ref: i18n-results, path: meter, fetch-depth: 1, sparse-checkout: "itc/spent/it" }
+      - name: Write the characters to the Italian meter
         run: |
           S=$(for f in v/*/sent.txt; do [ -f "$f" ] && { cat "$f"; echo; }; done | awk '{s+=$1} END {print s+0}'); echo "sent $S"; [ "$S" -gt 0 ] || exit 0
-          cd meter; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
-          for i in 1 2 3 4 5 6 7 8 9 10; do git fetch -q --depth 1 origin main && git reset -q --hard origin/main; python3 tools/azure_all.py --add-usage "$S"; git add status/tts_usage.json; git commit -qm "Azure meter: +$S characters (testing series, run ${{ github.run_number }}) [azure-narrate]"; git push -q origin HEAD:main && exit 0; sleep $((i * 5 + RANDOM % 10)); done
-          echo "::error::the meter on main was not updated: add $S characters by hand"; exit 1
+          cd meter; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"; F="itc/spent/it/twg_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}.json"
+          for i in 1 2 3 4 5 6 7 8 9 10; do git fetch -q --depth 1 origin i18n-results && git reset -q --hard FETCH_HEAD; mkdir -p itc/spent/it; echo "{\"key\": \"testing series\", \"lang\": \"it\", \"characters\": $S, \"run\": \"$GITHUB_RUN_ID\"}" > "$F"; git add -f "$F"; git commit -qm "Italian meter: +$S characters (testing series) [azure-narrate]"; git push -q origin HEAD:i18n-results && exit 0; sleep $((i * 5 + RANDOM % 10)); done
+          echo "::error::the Italian meter was not updated: add $S characters by hand"; exit 1
