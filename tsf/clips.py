@@ -7,7 +7,7 @@ WHO = re.compile(r'\b(woman|women|man|men|people|person|worker|workers|businessm
 OFF = re.compile(r'\b(lake|sea|ocean|mountains?|forest|nature|animal|bird|dog|cat|flowers?|sunset|boat|kayak|snow|christmas|wedding|dance|dancing|sport|football|gym|yoga|food|cooking|kitchen|coffee|music|guitar|space|galaxy|abstract|loop|background)\b', re.I)
 def length(f): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout or 0)
 def main(item, d):
-    os.makedirs(d, exist_ok=True); px = M.Pixabay(os.environ['PIXABAY_API_KEY'], '.media_cache'); got = {}; used = set(); seed = sum(map(ord, item))
+    os.makedirs(d, exist_ok=True); px = M.Pixabay(os.environ['PIXABAY_API_KEY'], '.media_cache'); got = {}; b_ = f"{C.H}/ban/{item.split('-')[0]}.json"; ban = json.load(open(b_)) if os.path.exists(b_) else []; used = {'pixabay_v' + str(x) for x in ban}; seed = sum(map(ord, item))
     for i, l in enumerate(C.load(item)['lines']):
         s = l.get('show') or {}
         if s.get('kind') != 'scene': continue
