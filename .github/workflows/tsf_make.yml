@@ -63,7 +63,7 @@ jobs:
         with: { ref: main, path: meter, fetch-depth: 1, sparse-checkout: "tools\nstatus" }
       - name: Add the characters to the meter on main
         run: |
-          S=$(cat v/*/sent.txt 2>/dev/null | awk '{s+=$1} END {print s+0}'); echo "sent $S"; [ "$S" -gt 0 ] || exit 0
+          S=$(for f in v/*/sent.txt; do [ -f "$f" ] && { cat "$f"; echo; }; done | awk '{s+=$1} END {print s+0}'); echo "sent $S"; [ "$S" -gt 0 ] || exit 0
           cd meter; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
           for i in 1 2 3 4 5 6 7 8 9 10; do git fetch -q --depth 1 origin main && git reset -q --hard origin/main; python3 tools/azure_all.py --add-usage "$S"; git add status/tts_usage.json; git commit -qm "Azure meter: +$S characters (testing series, run ${{ github.run_number }}) [azure-narrate]"; git push -q origin HEAD:main && exit 0; sleep $((i * 5 + RANDOM % 10)); done
           echo "::error::the meter on main was not updated: add $S characters by hand"; exit 1

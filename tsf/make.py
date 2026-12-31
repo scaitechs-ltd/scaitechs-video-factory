@@ -37,7 +37,9 @@ def main(item, vd, cd, out, draft):
         if not pool or b['kind'] not in ('title', 'number'): continue
         if b['kind'] == 'title': nt += 1; mode = ('', 'split', 'tint')[nt % 3]
         else: nn += 1; mode = ('', 'tint')[nn % 2]
-        if mode: b.update(mode=mode, clip=pool[(nt * 5 + nn * 3) % len(pool)], off=2 + (nt + nn) % 5)
+        if mode:
+            i = B.index(b); need = (B[i + 1]['at'] if i + 1 < len(B) else t) - b['at'] + .6; near = {x.get('clip') for x in B[max(0, i - 2):i + 3]}; q = [c for c in pool if c not in near] or pool; c = q[(nt * 5 + nn * 3) % len(q)]
+            b.update(mode=mode, clip=c, off=round(max(0, min(2 + (nt + nn) % 5, dur(c) - need)), 2))
     end = t; hold = HOLD if long else 3.2; B.append(dict(kind='end', at=round(end, 2), version='4.0', date='December 2026')); total = round(end + hold, 2)
     st = dict(id=item, title=f['title'], theme='maximo', ground='paper', format='v4_fig', style='v4_' + f['style'], size='16:9' if long else '9:16', beats=B, captions=[(a, b, C.re.sub(r'(?i)scaitechs dot com', 'www.scaitechs.com', x)) for a, b, x in caps], total=total)
     p = f'{out}/{N}.story.json'; json.dump(st, open(p, 'w'), indent=1); base = f'{out}/{N}'

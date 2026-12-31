@@ -94,18 +94,22 @@ class Film:
         import cv2
         cap, fps, n, at = s.cap.get(f) or (None,) * 4
         if cap is None: cap = cv2.VideoCapture(f); fps = cap.get(5) or 25; n = int(cap.get(7)) or 1; at = -1; s.last = {}
-        w = int(u * fps); per = max(1, 2 * n - 2); w %= per; w = w if w < n else per - w; w = max(0, min(n - 2, w))
+        w = int(u * fps); w %= max(1, n - 1)
         if w != at:
             if not (at >= 0 and 0 < w - at < 12): cap.set(1, w); at = w - 1
             while at < w: ok, im = cap.read(); at += 1
             if ok: s.last[f] = im
         s.cap[f] = (cap, fps, n, at); return s.last.get(f)
-    def clip(s, g, f, u, box, grade=None, z0=1.05):
+    def paste(s, g, a, x, y):
+        import cv2; b = cv2.cvtColor(a, cv2.COLOR_BGR2BGRA); ph, pw = a.shape[:2]; q = cairo.ImageSurface(cairo.FORMAT_RGB24, pw, ph, memoryview(b.reshape(-1)), pw * 4); c = g.c; c.save(); c.identity_matrix(); c.translate(x, y); c.set_source_surface(q, 0, 0); c.get_source().set_filter(cairo.FILTER_FAST); c.rectangle(0, 0, pw, ph); c.fill(); c.restore()
+    def clip(s, g, f, u, box, grade=False, z0=1.05):
         import cv2; x, y, w, h = box; s.__dict__.setdefault('cap', {}); im = s.frame(f, u)
         if im is None: return
-        pw, ph = max(2, int(w * g.pw / s.W)), max(2, int(h * g.ph / s.H)); ih, iw = im.shape[:2]; z = max(pw / iw, ph / ih) * z0; vw, vh = pw / z, ph / z; a = cv2.warpAffine(im, np.float32([[z, 0, -(iw - vw) / 2 * z], [0, z, -(ih - vh) / 2 * z]]), (pw, ph), flags=cv2.INTER_LINEAR).astype(np.float32) / 255
-        if grade: a = grade(a)
-        q = B._to_surface(a); c = g.c; c.save(); c.identity_matrix(); c.translate(int(x * g.pw / s.W), int(y * g.ph / s.H)); c.set_source_surface(q, 0, 0); c.rectangle(0, 0, pw, ph); c.fill(); c.restore()
+        pw, ph = max(2, int(w * g.pw / s.W)), max(2, int(h * g.ph / s.H)); ih, iw = im.shape[:2]; z = max(pw / iw, ph / ih) * z0; vw, vh = pw / z, ph / z; a = cv2.warpAffine(im, np.float32([[z, 0, -(iw - vw) / 2 * z], [0, z, -(ih - vh) / 2 * z]]), (pw, ph), flags=cv2.INTER_LINEAR)
+        if grade:
+            if 'lut' not in s.__dict__: q = np.clip((np.arange(256) / 255 - .5) * 1.15 + .5, 0, 1)[:, None]; d, l = np.array([20, 11, 7]), np.array([232, 214, 201]); s.lut = np.clip((d + (l - d) * q) * .44, 0, 255).astype(np.uint8)[:, None, :]
+            a = cv2.LUT(cv2.cvtColor(cv2.cvtColor(a, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR), s.lut)
+        s.paste(g, a, int(x * g.pw / s.W), int(y * g.ph / s.H))
     def mixed(s, g, b, u, d, v):
         W, H, P = s.W, s.H, s.page; tall = H > W; f, off = b['clip'], b.get('off', 0); e = out3(clamp(u / .8)); num = b['kind'] == 'number'; head = str(b['value'] if num else b['head']).replace('*', ''); sub = b['text'] if num else b.get('sub', '')
         if b['mode'] == 'split':
@@ -113,10 +117,14 @@ class Film:
             if not tall and e < 1: g.rect(W * .54 if left else W * .46 * e, 0, W * .46 * (1 - e), H, P['bg'])
             X, w, y, size = (80, W - 160, H * .555, 112) if tall else (96 if left else W * .52, W * .40, H * .30, 104); g.rect(X, y - 44, 170 * e, 10, P['accent']); col, dim = P['ink'], P['dim']; al = 'l'
         else:
-            dark, light = ('#070B14', '#C9D6E8'); s.clip(g, f, u + off, (0, 0, W, H), lambda a: B.tone(a, dark, light, 1.15) * .44, 1.08 + .05 * u / max(d, 1)); g.rect(0, 0, W, H, P['accent'], a=.10); X, w = (80, W - 160) if tall else (W * .12, W * .76); size = (300 if tall else 330) if num else (128 if tall else 138); y = H * (.26 if num else .34) if tall else H * (.20 if num else .30); col, dim = '#FFFFFF', '#E3E9F2'; al = 'c'
+            s.clip(g, f, u + off, (0, 0, W, H), True, 1.08 + .05 * u / max(d, 1)); g.rect(0, 0, W, H, P['accent'], a=.10); X, w = (80, W - 160) if tall else (W * .12, W * .76); size = (300 if tall else 330) if num else (128 if tall else 138); y = H * (.26 if num else .34) if tall else H * (.20 if num else .30); col, dim = '#FFFFFF', '#E3E9F2'; al = 'c'
             if num and re.fullmatch(r'[\d,]+', head): k = int(head.replace(',', '')); q = round(k * out3(clamp(u / 1.2))); head = f'{q:,}' if ',' in head else str(q)
         with B.face(g, P['head']):
-            while max(g.width(l, size, True) for l in g.wrap(head, size, w, True, False)) > w or len(g.wrap(head, size, w, True, False)) > (4 if tall else 3): size -= 4
+            full = str(b['value'] if num else b['head']).replace('*', ''); key = (b['t0'], w); Z = s.__dict__.setdefault('sizes', {})
+            if key not in Z:
+                while max(g.width(l, size, True) for l in g.wrap(full, size, w, True, False)) > w or len(g.wrap(full, size, w, True, False)) > (4 if tall else 3): size -= 4
+                Z[key] = size
+            size = Z[key]
             x = X + (w / 2 if al == 'c' else 0); h = g.para(head, X if al == 'l' else x - w / 2, y + (1 - e) * 40, w, size, P['accent'] if num else col, True, align=al, a=clamp(u * 3), lead=1.12, max_lines=4, min_size=40)
         if al == 'c' and not num: g.rect(W / 2 - 100 * e, y - 50, 200 * e, 10, P['accent'])
         with B.face(g, P['body']): g.para(sub, X, y + h + 26, w, 64 if num else 50, dim, num, align=al, a=clamp((u - .4) * 2.5), max_lines=3, min_size=30)
@@ -127,7 +135,7 @@ class Film:
         import cv2; W, H, P = s.W, s.H, s.page; tall = H > W; s.__dict__.setdefault('cap', {}); im = s.frame(b['clip'], u); g.rect(0, 0, W, H, '#0B1220')
         if im is not None:
             pw, ph = g.pw, g.ph; ih, iw = im.shape[:2]; z = max(pw / iw, ph / ih) * (1.04 + .05 * (u / max(d, 1) if v % 2 else 1 - u / max(d, 1))); vw, vh = pw / z, ph / z; fx = b.get('fx', .5); x0 = min(max(fx * iw - vw / 2, 0), iw - vw); y0 = (ih - vh) / 2
-            a = cv2.warpAffine(im, np.float32([[z, 0, -x0 * z], [0, z, -y0 * z]]), (pw, ph), flags=cv2.INTER_LINEAR).astype(np.float32) / 255; q = B._to_surface(a); c = g.c; c.save(); c.identity_matrix(); c.set_source_surface(q, 0, 0); c.paint(); c.restore()
+            s.paste(g, cv2.warpAffine(im, np.float32([[z, 0, -x0 * z], [0, z, -y0 * z]]), (pw, ph), flags=cv2.INTER_LINEAR), 0, 0)
         B.shade(g, 0, 0, W, 260 if tall else 190, '#05080F', .72, 0); B.shade(g, 0, H * (.40 if tall else .42), W, H * (.60 if tall else .58), '#05080F', 0, .86); e = out3(clamp(u / .7)); size = 128 if tall else 116; x = 70 if tall else 96; w = W - 2 * x if tall else W * .66
         with B.face(g, P['head']):
             while len(g.wrap(b['head'], size, w, True, False)) > 2: size -= 6
