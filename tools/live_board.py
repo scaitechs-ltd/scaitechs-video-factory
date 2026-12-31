@@ -534,7 +534,9 @@ def main(out_dir):
             return f"{f} PASS |" in chk and f"{f}: PASS" in chk and (one.get("verdict") == "GREEN" or two.get("verdict") == "GREEN" and f"run {two.get('run')}" in chk)
         gauge("ai_more_ok", "Extra AI reels: passed review", "ai", None if ai is None else sum(map(more_green, more_codes)), len(more_codes), "Extra AI reels, about three for each AI article, whose automatic checks and review passed.")
         gauge("ai_more_live", "Extra AI reels: published", "ai", None if ai is None or seen is None else len(more_live), len(more_codes), f"Extra AI reels found on the live page of their article. {len(ai_more)} are in the website storage.")
-    gauge("youtube", "Public on YouTube", "youtube", len(on_yt), TF + TC * 2 + len(extras) + max(plan.get("reels", 0), len(ai_clips)) + len(more_codes), "New films, shorts and reels that are public on YouTube. The total includes the AI reels.")
+    # Testing series and articles around the ERP (31 December 2026): files named TWG_..., counted among the public videos, so also in the total.
+    testing = sum(x.startswith("TWG_") for x in film) + sum(x.startswith("TWG_") for x in live)
+    gauge("youtube", "Public on YouTube", "youtube", len(on_yt), TF + TC * 2 + len(extras) + max(plan.get("reels", 0), len(ai_clips)) + len(more_codes) + testing, "New films, shorts and reels that are public on YouTube. The total includes the AI reels and the testing series.")
     done_tr = {l: sum(translated(k, l) for k in long_keys) for l in LANGS}
     for l, label in LANGS.items():
         gauge(f"tr_{l}", f"{label} scripts", "languages", done_tr[l], T, "Spoken scripts translated in full and reviewed at least once. Recording follows.")
