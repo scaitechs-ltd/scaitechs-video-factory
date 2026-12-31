@@ -1,0 +1,69 @@
+# 31 Dec 2026: voices (Azure, inside status/azure_budget.json of main) and films of the testing and workflow series. Nothing is published here.
+# Start: a push to testing-films-31dec that changes tsf/queue.json {"items": [...], "voice_run": id of an earlier run or "", "chars": most characters allowed}
+name: Testing series, voices and films (nothing published)
+on:
+  push:
+    branches: [testing-films-31dec]
+    paths: [tsf/queue.json]
+permissions: { contents: write, actions: read }
+concurrency: { group: tsf-make, cancel-in-progress: false }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: "${{ steps.p.outputs.m }}", voice: "${{ steps.p.outputs.voice }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "tsf\ntools\nstatus" }
+      - id: p
+        env: { AZURE_SPEECH_KEY: "${{ secrets.AZURE_SPEECH_KEY }}", AZURE_SPEECH_REGION: "${{ secrets.AZURE_SPEECH_REGION }}" }
+        run: |
+          git fetch -q --depth 1 origin main; git show FETCH_HEAD:status/azure_budget.json > status/azure_budget.json; git show FETCH_HEAD:status/tts_usage.json > status/tts_usage.json
+          cd tsf && python3 plan.py
+  film:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy: { fail-fast: false, max-parallel: 16, matrix: { include: "${{ fromJSON(needs.plan.outputs.m) }}" } }
+    env: { ITEM: "${{ matrix.item }}", GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "tsf\ntools\nvariety\nassets/brand\nstatus\n.github/actions" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          sudo apt-get -o Acquire::Retries=3 update -qq || true; sudo apt-get -o Acquire::Retries=3 install -y -qq ffmpeg libcairo2 fonts-inter fonts-dejavu-core > /dev/null
+          pip install -q -r variety/requirements.txt faster-whisper Pillow pyyaml requests
+          [ -z "${{ needs.plan.outputs.voice }}" ] || gh run download "${{ needs.plan.outputs.voice }}" -R "$GITHUB_REPOSITORY" -n "voice-$ITEM" -D /tmp/voice || true
+          rm -f /tmp/voice/sent.txt
+      - name: Voice
+        env: { AZURE_SPEECH_KEY: "${{ secrets.AZURE_SPEECH_KEY }}", AZURE_SPEECH_REGION: "${{ secrets.AZURE_SPEECH_REGION }}" }
+        run: python3 tsf/voice.py "$ITEM" /tmp/voice "${{ matrix.chars }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "voice-${{ matrix.item }}", path: /tmp/voice, retention-days: 30, if-no-files-found: ignore }
+      - name: Clips
+        env: { PIXABAY_API_KEY: "${{ secrets.PIXABAY_API_KEY }}" }
+        run: python3 tsf/clips.py "$ITEM" /tmp/clips
+      - name: Film
+        run: python3 tsf/make.py "$ITEM" /tmp/voice /tmp/clips /tmp/out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "film-${{ matrix.item }}", path: /tmp/out, retention-days: 30, compression-level: 0, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "look-${{ matrix.item }}", retention-days: 14, if-no-files-found: ignore, path: "/tmp/out/*.jpg\n/tmp/out/*.json" }
+  meter:
+    needs: [plan, film]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "voice-*", path: v }
+      - uses: actions/checkout@v4
+        with: { ref: main, path: meter, fetch-depth: 1, sparse-checkout: "tools\nstatus" }
+      - name: Add the characters to the meter on main
+        run: |
+          S=$(cat v/*/sent.txt 2>/dev/null | awk '{s+=$1} END {print s+0}'); echo "sent $S"; [ "$S" -gt 0 ] || exit 0
+          cd meter; git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8 9 10; do git fetch -q --depth 1 origin main && git reset -q --hard origin/main; python3 tools/azure_all.py --add-usage "$S"; git add status/tts_usage.json; git commit -qm "Azure meter: +$S characters (testing series, run ${{ github.run_number }}) [azure-narrate]"; git push -q origin HEAD:main && exit 0; sleep $((i * 5 + RANDOM % 10)); done
+          echo "::error::the meter on main was not updated: add $S characters by hand"; exit 1

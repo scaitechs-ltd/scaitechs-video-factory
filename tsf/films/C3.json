@@ -1,0 +1,888 @@
+{
+ "title": "Send Automated Test Results to Your Test Management Tool",
+ "long": {
+  "style": "map",
+  "lines": [
+   {
+    "who": "Claire",
+    "say": "Your pipeline says one test failed. Your test tool says not run. Your slide says all fine.",
+    "show": {
+     "kind": "title",
+     "head": "Three numbers.\nWhich one is right?",
+     "sub": "Automated tests and the test tool"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "It's ten minutes to the release meeting. Which number do you believe?",
+    "show": {
+     "kind": "number",
+     "value": "3",
+     "text": "different answers to one question"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Somebody copied those results by hand last night. Somebody else copied them this morning.",
+    "show": {
+     "kind": "title",
+     "head": "Copied by hand",
+     "sub": "twice, by two people"
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "Honestly? The one that lets me go home.",
+    "show": {
+     "kind": "title",
+     "head": "The easy answer",
+     "sub": "is not always the true one"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "That's the danger. So let's follow one change, from the code to the decision.",
+    "show": {
+     "kind": "figure",
+     "file": "tsf/img/C3_c3_chain.png",
+     "head": "The complete chain"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Our example is invented. Quillmarsh University has five campuses, and it repeats thirty tests before a release.",
+    "show": {
+     "kind": "number",
+     "value": "30",
+     "text": "tests before a release. Invented example"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Twenty-four are automated. Six are done by hand.",
+    "show": {
+     "kind": "list",
+     "head": "Quillmarsh University",
+     "items": [
+      "24 automated",
+      "6 by hand",
+      "5 campuses"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "On a Tuesday in March a developer, Leo, changes the message that orders a spare part. It's a small change.",
+    "show": {
+     "kind": "title",
+     "head": "A small change",
+     "sub": "Tuesday 6 March 2029, build 412"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "The pipeline starts. That's a fixed list of steps. It builds the software, and it runs three groups of tests.",
+    "show": {
+     "kind": "list",
+     "head": "Three groups of tests",
+     "items": [
+      "8 in the browser",
+      "10 between systems",
+      "6 for finance"
+     ]
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "Every tool speaks its own language. How do you put them together?",
+    "show": {
+     "kind": "title",
+     "head": "Many tools,\none question",
+     "sub": "Can they write the same file?"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Most can write one simple kind of file. It's called JUnit X M L. Each test has a name, and passed, failed or skipped.",
+    "show": {
+     "kind": "list",
+     "head": "One result file",
+     "items": [
+      "Name of the test",
+      "Time",
+      "Passed, failed, skipped"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Playwright, Cypress and pytest can write it. So can Postman and k6. JMeter has its own file, so you convert it.",
+    "show": {
+     "kind": "list",
+     "head": "Who writes it?",
+     "items": [
+      "Playwright, Cypress, pytest",
+      "Postman, k6",
+      "JMeter: convert first"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "And Selenium only drives the browser. The test framework around it writes the file.",
+    "show": {
+     "kind": "title",
+     "head": "Selenium drives",
+     "sub": "The framework reports"
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "So I need one reader, not seven?",
+    "show": {
+     "kind": "title",
+     "head": "One reader",
+     "sub": "for all the result files"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "One reader, yes. But there's no official standard for this file. So test the reader with your own files.",
+    "show": {
+     "kind": "title",
+     "head": "Test the reader",
+     "sub": "with files from your own tools"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Now look at build four one two. One failed test, says the screen.",
+    "show": {
+     "kind": "figure",
+     "file": "tsf/img/C3_c3_missing.png",
+     "head": "What the screen doesn't say"
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "One of twenty-four. That isn't bad.",
+    "show": {
+     "kind": "number",
+     "value": "1",
+     "text": "failed. But of how many?"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "One of sixteen! Eight results never arrived. One file was lost, and nobody saw it.",
+    "show": {
+     "kind": "number",
+     "value": "8",
+     "text": "results lost in silence"
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "Why didn't the pipeline shout?",
+    "show": {
+     "kind": "title",
+     "head": "A missing result\nmakes no noise",
+     "sub": "Silence looks like success"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Because one test had already failed, so the step that saves the last file was skipped. First rule: keep the files after a failure too.",
+    "show": {
+     "kind": "title",
+     "head": "Keep the files",
+     "sub": "also when a test fails"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Second rule: keep a list of planned tests outside the pipeline. Then count. Planned, twenty-four. Received, sixteen. Stop.",
+    "show": {
+     "kind": "list",
+     "head": "Count first",
+     "items": [
+      "Planned: 24",
+      "Received: 16",
+      "Stop"
+     ]
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "That's an extra list to look after. Is it worth it?",
+    "show": {
+     "kind": "title",
+     "head": "One more list?",
+     "sub": "Somebody has to keep it"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "It's the only way to see what isn't there. Priya, the test lead, owns it.",
+    "show": {
+     "kind": "title",
+     "head": "It shows\nwhat isn't there",
+     "sub": "Owner: Priya Nandel"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "The file is found, and we send the results to the test tool. This can be Zephyr, Xray, Azure Test Plans, TestRail, qTest or PractiTest.",
+    "show": {
+     "kind": "list",
+     "head": "The last metre differs",
+     "items": [
+      "Zephyr, Xray",
+      "Azure Test Plans, TestRail",
+      "qTest, PractiTest"
+     ]
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "What if somebody presses the button twice?",
+    "show": {
+     "kind": "title",
+     "head": "Pressed twice?",
+     "sub": "Same results, sent again"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Nothing happens. Each result has a key: the build and the test number. The same key is stored only once.",
+    "show": {
+     "kind": "title",
+     "head": "412 / T-118",
+     "sub": "One key, one result"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "If the tool is down, the results wait. If its answer is lost, we look for the key first, and only then send again.",
+    "show": {
+     "kind": "list",
+     "head": "When the tool is silent",
+     "items": [
+      "Wait",
+      "Look for the key",
+      "Then send again"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Be careful with one friendly option. Some tools create a missing test for you. Change a name, and a second history can start.",
+    "show": {
+     "kind": "title",
+     "head": "A friendly trap",
+     "sub": "A new name can make a new test"
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "And the test that really failed?",
+    "show": {
+     "kind": "title",
+     "head": "The real failure",
+     "sub": "Test T-118"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "It checks an old weakness. When finance answers late, one request must still make one order. Leo's change made two.",
+    "show": {
+     "kind": "number",
+     "value": "2",
+     "text": "orders instead of one"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "The program opens one defect. At two in the morning the next build fails in the same way.",
+    "show": {
+     "kind": "figure",
+     "file": "tsf/img/C3_c3_one_defect.png",
+     "head": "One fault, one defect"
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "So now there are two defects?",
+    "show": {
+     "kind": "title",
+     "head": "A second defect?",
+     "sub": "Same test, same kind of fault"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "No. The same test and the same kind of fault update the same defect. Otherwise two people repair one thing.",
+    "show": {
+     "kind": "number",
+     "value": "1",
+     "text": "defect, with two builds on it"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Don't compare the text of the error. Times and numbers in it change every night.",
+    "show": {
+     "kind": "title",
+     "head": "Not by the text",
+     "sub": "The words change every night"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "On Thursday the repair is in. All twenty-four tests run again, not just the one that failed.",
+    "show": {
+     "kind": "number",
+     "value": "24",
+     "text": "tests again, all passed"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Why all of them? Because a repair can break something else.",
+    "show": {
+     "kind": "title",
+     "head": "Why all 24?",
+     "sub": "A repair can break something else"
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "Can the program close the defect?",
+    "show": {
+     "kind": "title",
+     "head": "Who closes it?",
+     "sub": "The program, or a person?"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "It says: passed again, a person must close it. Priya, the test lead, reads the evidence. Then she closes it.",
+    "show": {
+     "kind": "title",
+     "head": "A person closes it",
+     "sub": "Priya Nandel, test lead"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "There's one more result that I'd like you to remember. A test failed, and a moment later it passed.",
+    "show": {
+     "kind": "title",
+     "head": "Failed. Then passed.",
+     "sub": "Is that green?"
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "In my report that's green.",
+    "show": {
+     "kind": "title",
+     "head": "Green?",
+     "sub": "Many reports say yes"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Don't accept it. This test checks an urgent alert. If it's unstable, find out why. Give it a name and a date.",
+    "show": {
+     "kind": "list",
+     "head": "Unstable isn't passed",
+     "items": [
+      "One name",
+      "One date",
+      "One reason"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "And count it as its own kind of result. Not as passed, and not as failed.",
+    "show": {
+     "kind": "list",
+     "head": "Four kinds of result",
+     "items": [
+      "Passed",
+      "Failed",
+      "Unstable",
+      "Skipped"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "This time the test itself was wrong. Next time it can be the system.",
+    "show": {
+     "kind": "title",
+     "head": "Test or system?",
+     "sub": "Somebody must look"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "And a word on safety. In a fire, a gas leak or any danger to people, call the emergency number first. Never wait for a system.",
+    "show": {
+     "kind": "title",
+     "head": "People first",
+     "sub": "Emergency number first. Always"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "On Friday Tom, the maintenance manager, gets one page. Planned, received, the defect, the repeated test, and the six tests by hand.",
+    "show": {
+     "kind": "figure",
+     "file": "tsf/img/C3_c3_chain.png",
+     "head": "The last step is a person"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Thirty of thirty. He says release. With one missing, he'd say stop, or he'd sign an exception with his own name.",
+    "show": {
+     "kind": "number",
+     "value": "30",
+     "text": "of 30. Tom decides"
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "Did you run all this for real?",
+    "show": {
+     "kind": "title",
+     "head": "What was really run?",
+     "sub": "An honest answer"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "We ran the counting, the sending and the defect rule, with invented files and a pretend test tool. We didn't call any maker's product.",
+    "show": {
+     "kind": "list",
+     "head": "What we ran",
+     "items": [
+      "Real program, 14 tests",
+      "Pretend test tool",
+      "No maker's product"
+     ]
+    }
+   },
+   {
+    "who": "Ada",
+    "say": "And when should I leave it alone?",
+    "show": {
+     "kind": "title",
+     "head": "When not to do it",
+     "sub": "Not every team needs this"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "If you release twice a year, copy by hand and count. It's fine.",
+    "show": {
+     "kind": "title",
+     "head": "Twice a year?",
+     "sub": "A count sheet is enough"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "And if your tests change their names every week, give them fixed numbers first.",
+    "show": {
+     "kind": "title",
+     "head": "Fixed numbers first",
+     "sub": "One test, one number"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Tomorrow morning, ask for two numbers. How many tests were planned last night? And how many results arrived?",
+    "show": {
+     "kind": "list",
+     "head": "Ask tomorrow",
+     "items": [
+      "How many planned?",
+      "How many arrived?"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "If nobody knows the first number, start there. The article has the program and a workbook.",
+    "show": {
+     "kind": "title",
+     "head": "Start with the plan",
+     "sub": "Article, program and workbook"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "SCAITECHS. Your systems. Our word.",
+    "show": {
+     "kind": "title",
+     "head": "Your systems.\nOur word.",
+     "sub": "www.scaitechs.com"
+    }
+   }
+  ]
+ },
+ "short": {
+  "style": "documentary",
+  "lines": [
+   {
+    "who": "Claire",
+    "say": "One test failed. That's what the screen says. It doesn't say that eight results never arrived.",
+    "show": {
+     "kind": "title",
+     "head": "One failed.\nEight missing.",
+     "sub": "Automated test results",
+     "photo": "technician_cables"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "A missing result makes no noise, so it looks like success.",
+    "show": {
+     "kind": "number",
+     "value": "8",
+     "text": "results lost"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "How does it happen? Often the pipeline keeps its files only when everything passes.",
+    "show": {
+     "kind": "title",
+     "head": "Why lost?",
+     "sub": "Files kept only after success"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Let's follow one change at an invented university. Twenty-four automated tests should run.",
+    "show": {
+     "kind": "number",
+     "value": "24",
+     "text": "planned tests. Invented example"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Only sixteen results come back.",
+    "show": {
+     "kind": "figure",
+     "file": "tsf/img/C3_c3_missing.png",
+     "head": "Count before you trust"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "So the first rule is: count. Keep a list of planned tests outside the pipeline, and compare.",
+    "show": {
+     "kind": "list",
+     "head": "Rule 1: count",
+     "items": [
+      "Planned",
+      "Received",
+      "Stop if they differ"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "The second rule is: send once. Every result has a key, made of the build and the test.",
+    "show": {
+     "kind": "title",
+     "head": "Rule 2:\nsend once",
+     "sub": "Build + test = key"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Press the button twice, and nothing new arrives in your test tool.",
+    "show": {
+     "kind": "number",
+     "value": "0",
+     "text": "new results the second time"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "And if the tool is down? The results wait. They go later, and still only once.",
+    "show": {
+     "kind": "list",
+     "head": "Tool is down?",
+     "items": [
+      "Wait",
+      "Look for the key",
+      "Send"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "The third rule: one fault, one defect. The night run fails in the same way.",
+    "show": {
+     "kind": "figure",
+     "file": "tsf/img/C3_c3_one_defect.png",
+     "head": "Rule 3: one defect"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "It updates the same defect. Otherwise two people repair one fault.",
+    "show": {
+     "kind": "number",
+     "value": "1",
+     "text": "defect for two failures"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Then the tricky one. A test fails, and a moment later it passes.",
+    "show": {
+     "kind": "title",
+     "head": "Failed.\nThen passed.",
+     "sub": "Is that green?"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "That isn't green. It's unstable. Give it one name, one date and one reason.",
+    "show": {
+     "kind": "list",
+     "head": "Rule 4: unstable",
+     "items": [
+      "One name",
+      "One date",
+      "One reason"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "After the repair, run all the tests again, not only the one that failed.",
+    "show": {
+     "kind": "number",
+     "value": "24",
+     "text": "of 24, after the repair"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Four things now stand on one page: the plan, the count, the defect and the repeated test.",
+    "show": {
+     "kind": "list",
+     "head": "One page",
+     "items": [
+      "Plan",
+      "Count",
+      "Defect",
+      "Repeated test"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "The program collects the evidence. It never closes a defect, and it never says release.",
+    "show": {
+     "kind": "figure",
+     "file": "tsf/img/C3_c3_chain.png",
+     "head": "The chain ends with a person"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "A person with a name does that.",
+    "show": {
+     "kind": "title",
+     "head": "Release or stop?",
+     "sub": "A named person decides"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "And that person can also say stop.",
+    "show": {
+     "kind": "title",
+     "head": "Stop is allowed",
+     "sub": "It is a good answer too"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "If people are in danger, call the emergency number first. No test and no system comes before that.",
+    "show": {
+     "kind": "title",
+     "head": "People first",
+     "sub": "Emergency number first"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "We ran our program with invented files and a pretend test tool. No maker's product was called.",
+    "show": {
+     "kind": "list",
+     "head": "What we ran",
+     "items": [
+      "Real program",
+      "Pretend tool",
+      "Invented files"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Tomorrow, ask your team two questions. How many tests were planned last night? How many results arrived?",
+    "show": {
+     "kind": "list",
+     "head": "Two questions",
+     "items": [
+      "How many planned?",
+      "How many arrived?"
+     ]
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "If nobody knows the first number, you've found your first job.",
+    "show": {
+     "kind": "title",
+     "head": "Start there",
+     "sub": "www.scaitechs.com"
+    }
+   }
+  ]
+ },
+ "reel": {
+  "style": "big_words",
+  "lines": [
+   {
+    "who": "Claire",
+    "say": "One test failed.",
+    "show": {
+     "kind": "title",
+     "head": "ONE TEST\nFAILED.",
+     "sub": ""
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "That's what your screen says. But how many results never arrived?",
+    "show": {
+     "kind": "title",
+     "head": "HOW MANY\nARE\nMISSING?",
+     "sub": ""
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Planned, twenty-four. Received, sixteen.",
+    "show": {
+     "kind": "number",
+     "value": "16",
+     "text": "of 24 received"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Eight results are lost, and nobody noticed.",
+    "show": {
+     "kind": "number",
+     "value": "8",
+     "text": "lost"
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "The file was never saved.",
+    "show": {
+     "kind": "title",
+     "head": "FILE\nNOT SAVED.",
+     "sub": ""
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "A missing result makes no noise. It looks like success.",
+    "show": {
+     "kind": "title",
+     "head": "SILENCE\nISN'T\nSUCCESS.",
+     "sub": ""
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "So count first. Then send each result once.",
+    "show": {
+     "kind": "title",
+     "head": "COUNT.\nSEND ONCE.",
+     "sub": ""
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Let one fault open one defect, even when it fails every night.",
+    "show": {
+     "kind": "title",
+     "head": "ONE FAULT.\nONE DEFECT.",
+     "sub": ""
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "And a test that fails, then passes? It isn't green. Somebody must look.",
+    "show": {
+     "kind": "title",
+     "head": "FAILED,\nTHEN\nPASSED?\nLOOK!",
+     "sub": ""
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Give it a name and a date.",
+    "show": {
+     "kind": "title",
+     "head": "NAME.\nDATE.",
+     "sub": ""
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "The machine collects. A person decides.",
+    "show": {
+     "kind": "title",
+     "head": "A PERSON\nDECIDES.",
+     "sub": ""
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "And that person can say stop.",
+    "show": {
+     "kind": "title",
+     "head": "STOP IS\nALLOWED.",
+     "sub": ""
+    }
+   },
+   {
+    "who": "Claire",
+    "say": "Tomorrow, ask: how many did we plan, and how many arrived?",
+    "show": {
+     "kind": "title",
+     "head": "PLANNED?\nARRIVED?",
+     "sub": ""
+    }
+   }
+  ]
+ }
+}
