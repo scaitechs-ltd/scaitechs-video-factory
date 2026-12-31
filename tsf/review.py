@@ -2,7 +2,7 @@
 (long films: result.json, tools/publish_long_v5.py; shorts and reels: NAME.review.json and NAME.txt, nw_clips_web_storage.yml). Publishes nothing."""
 import datetime, glob, json, os, re, shutil, subprocess, sys, time, requests
 import common as C
-API = 'https://generativelanguage.googleapis.com'; KEY = os.environ['GEMINI_API_KEY']; MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest']
+API = 'https://generativelanguage.googleapis.com'; KEY = os.environ['GEMINI_API_KEY']; MODELS = ['gemini-flash-lite-latest'] if '-long' not in sys.argv[1] else ['gemini-flash-latest', 'gemini-flash-lite-latest']   # the strong model has 20 calls a day, shared with the Italian films
 P = '''You are an independent, strict reviewer of films by SCAITECHS LTD, a UK IT consultancy, about testing, workflows around an ERP and trust in data. Watch and LISTEN to the whole film (review copy, small, 4 pictures a second). Judge:
 1 Picture against words: wrong, misleading or contradicting pictures; a clip that does not fit the words at all; a real person's face shown beside words that blame, accuse or speak of fraud, illness or crime; a visible brand, logo, child, patient, police or military; anything at the wrong time (over 2 seconds).
 2 Accuracy: is what is said and written right, and supported by the ARTICLE below? Numbers must add up. No promise, no advice on the law of the viewer's own case.
