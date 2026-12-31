@@ -81,7 +81,7 @@ class Film:
                     w = (W - 120) / n; yy = top + (1 - p) * 160; h = (bot - top) * .92; g.rect(60 + i * w, yy, w - 26, h, col, r=28, a=soft); g.rect(60 + i * w, yy, w - 26, 12, ac, r=6, a=p); g.icon(ic[i], 47 + i * w + w / 2, yy + h * .36, 190, ac if live else col, p); g.para(x, 84 + i * w, yy + h * .64, w - 74, 48, col, True, align='c', a=p, max_lines=3, min_size=26)
     def num(s, g, b, u, d, v):
         W, H, P = s.W, s.H, s.page; tall = H > W; s.page_(g, '', u); p = out3(clamp(u / 1.3)); val = str(b['value']); m = re.fullmatch(r'([^\d]*)(\d[\d,]*)([^\d.:]*)', val)
-        if m and int(m[2].replace(',', '')) >= 100: k = int(m[2].replace(',', '')); q = round(k * clamp(p * 1.6)); val = m[1] + (f'{q:,}' if ',' in m[2] else str(q)) + m[3]
+        if m and int(m[2].replace(',', '')) >= 100000000: k = int(m[2].replace(',', '')); q = round(k * clamp(p * 1.6)); val = m[1] + (f'{q:,}' if ',' in m[2] else str(q)) + m[3]
         cx, cy = (W / 2, H * .40) if tall else (W * .30, H * .50); r = 350 if tall else 300; per = re.fullmatch(r'(\d+)%', str(b['value'])); f = min(1, int(per[1]) / 100) if per else 1
         if v == 0: g.circle(cx, cy, r, None, P['ink'], 26, .13); g.arc(cx, cy, r, -math.pi / 2, -math.pi / 2 + 2 * math.pi * f * p * .9999, P['accent'], 26); an = -math.pi / 2 + u * .9; g.circle(cx + r * math.cos(an), cy + r * math.sin(an), 24, P['bg'], P['accent'], 9)
         else:
