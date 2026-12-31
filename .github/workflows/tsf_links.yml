@@ -17,5 +17,6 @@ jobs:
           r = L.run([u.strip() for u in open('links.txt') if u.strip()]); json.dump(L.record(r), open('/tmp/links.json', 'w'), indent=1)
           for u, x in sorted(r.items(), key=lambda q: q[1][0]): print(x[0], x[1], u, x[2] if x[2] != u else '')
           P
+          for u in $(grep scaitechs.com links.txt); do n=$(curl -sL --max-time 30 "$u" | grep -oE 'TWG_[A-Za-z0-9_.]+' | sort -u | tr '\n' ' '); echo "FILM $u $n"; done | tee /tmp/films.txt; python3 -c "import json;d=json.load(open('/tmp/links.json'));d['_films']=open('/tmp/films.txt').read();json.dump(d,open('/tmp/links.json','w'))"
       - uses: actions/upload-artifact@v4
         with: { name: links, path: /tmp/links.json, retention-days: 7 }

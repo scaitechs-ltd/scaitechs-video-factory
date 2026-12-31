@@ -133,7 +133,7 @@ class Film:
             X, w, y, size = (80, W - 160, H * .555, 112) if tall else (96 if left else W * .52, W * .40, H * .30, 104); g.rect(X, y - 44, 170 * e, 10, P['accent']); col, dim = P['ink'], P['dim']; al = 'l'
         else:
             s.clip(g, f, u + off, (0, 0, W, H), True, 1.08 + .05 * u / max(d, 1)); g.rect(0, 0, W, H, P['accent'], a=.10); X, w = (80, W - 160) if tall else (W * .12, W * .76); size = (300 if tall else 330) if num else (128 if tall else 138); y = H * (.26 if num else .34) if tall else H * (.20 if num else .30); col, dim = '#FFFFFF', '#E3E9F2'; al = 'c'
-            if num and re.fullmatch(r'[\d,]+', head): k = int(head.replace(',', '')); q = round(k * out3(clamp(u / 1.2))); head = f'{q:,}' if ',' in head else str(q)
+            if False and num and re.fullmatch(r'[\d,]+', head): k = int(head.replace(',', '')); q = round(k * out3(clamp(u / 1.2))); head = f'{q:,}' if ',' in head else str(q)
         with B.face(g, P['head']):
             full = str(b['value'] if num else b['head']).replace('*', '').replace('\n', ' '); key = (b['t0'], w); Z = s.__dict__.setdefault('sizes', {})
             if key not in Z:
