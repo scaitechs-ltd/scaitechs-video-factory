@@ -21,6 +21,15 @@ class Pixabay:
             time.sleep(61 - (now - self.stamps[0]) + 0.2)
         self.stamps.append(time.time())
 
+    def search_id(self, i):
+        for a in range(5):
+            self._throttle()
+            try:
+                with urllib.request.urlopen(urllib.request.Request('https://pixabay.com/api/videos/?' + urllib.parse.urlencode({'key': self.key, 'id': i}), headers={'User-Agent': UA}), timeout=30) as r: return json.loads(r.read())['hits'][0]
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or a == 4: raise
+                time.sleep(40)
+
     def search(self, q, kind):
         params = {"q": q[:100], "safesearch": "true", "per_page": 30, "lang": "en"}
         if kind == "photo": params.update({"image_type": "photo", "orientation": "horizontal", "min_width": 1280})

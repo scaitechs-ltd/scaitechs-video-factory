@@ -9,10 +9,12 @@ def length(f): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_ent
 def main(item, d):
     os.makedirs(d, exist_ok=True); px = M.Pixabay(os.environ['PIXABAY_API_KEY'], '.media_cache'); got = {}; b_ = f"{C.H}/ban/{item.split('-')[0]}.json"; ban = json.load(open(b_)) if os.path.exists(b_) else []; used = {'pixabay_v' + str(x) for x in ban}; seed = sum(map(ord, item))
     for i, l in enumerate(C.load(item)['lines']):
-        s = l.get('show') or {}
+        s = l.get('show') or {}; best = None
         if s.get('kind') != 'scene': continue
-        w = s['query'].split(); best = None
-        for q in dict.fromkeys([s['query'], ' '.join(w[:3]), ' '.join(w[:2]), ' '.join(w[-2:]), 'people office work' if s.get('people') else 'city night lights']):
+        if s.get('clip'):                                                  # chosen by eye from library.json
+            z = px.search_id(s['clip']); v = z['videos'].get('medium') or z['videos']['small']; best = dict(id='pixabay_v' + str(s['clip']), dl=v['url'], page=z['pageURL'], author=z['user'], tags=z['tags'])
+        w = s['query'].split() if not best else []
+        for q in [] if best else dict.fromkeys([s['query'], ' '.join(w[:3]), ' '.join(w[:2]), ' '.join(w[-2:]), 'people office work' if s.get('people') else 'city night lights']):
             H = [h for h in M.hits_for(px, q, 'video') if h['id'] not in used and not BAD.search(h['tags']) and (not s.get('people') or WHO.search(h['tags']))]
             stem = lambda x: {re.sub(r'(ing|ers|er|s)$', '', y) for y in re.findall(r'[a-z]{3,}', x.lower())}; Q = stem(s['query']); fit = lambda h: len(Q & stem(h['tags']))
             H = [h for h in H if fit(h) and not (OFF.search(h['tags']) and not OFF.search(s['query']))]; H.sort(key=lambda h: -fit(h))

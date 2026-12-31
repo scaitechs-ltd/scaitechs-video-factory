@@ -13,7 +13,7 @@ class Film:
         s.W, s.H = size; q = copy.deepcopy(story); q['format'] = story['style']; s.fig = [b for b in story['beats'] if b['kind'] == 'figure']; m = importlib.import_module('variety.formats.' + story['style']); s.page = {}
         for b in q['beats']:
             if b['kind'] in ('figure', 'scene'):
-                b.update(kind='list', items=['.', '.'], head='.'); b.pop('file', 0); b.pop('photo', 0)
+                b.update(kind='title', head='\u00a0', sub=''); b.pop('file', 0); b.pop('photo', 0)
                 if story['style'] == 'v4_map': b.update(places=[['London', -.1276, 51.5], ['Milan', 9.19, 45.46]], routes=[[0, 1]])
         s.inner = m.make(q, st, size); s.name = story['style']; s.beats = story['beats']; c = {}; s.seq = []
         for b in s.beats: c[b['kind']] = c.get(b['kind'], sum(map(ord, story['id'])) % 5) + 1; s.seq.append(c[b['kind']])
@@ -21,11 +21,11 @@ class Film:
     def __getattr__(s, k): return getattr(s.__dict__['inner'], k)
     def draw(s, g, t):
         s.draw_(g, t); s.captions(g, t); tall = s.H > s.W
-        if t >= s.beats[-1]['t0']: g.text('Invented examples. AI-generated voice.', s.W / 2, s.H - (90 if tall else 46), 34 if tall else 28, s.page['dim'], align='c')
+        if t >= s.beats[-1]['t0']: g.text('Invented examples. AI-generated voice.', s.W / 2, s.H - (36 if tall else 18), 30 if tall else 24, s.page['dim'], align='c')
     def draw_(s, g, t):
         B_ = s.beats; k = next((i for i, b in enumerate(B_) if b['t0'] <= t < b['t1']), len(B_) - 1); b = B_[k]; own = s.name != 'v4_big_words' and not b.get('photo')
         if b.get('mode') and b['kind'] in ('title', 'number'): return s.mixed(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k])
-        if own and b['kind'] == 'list' and (s.seq[k] % 5 != 4 or s.name == 'v4_archive'): return s.lst(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k] % (4 if s.name == 'v4_archive' else 5))
+        if own and b['kind'] == 'list' and (s.H > s.W or s.seq[k] % 5 != 4 or s.name == 'v4_archive'): return s.lst(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k] % (4 if s.name == 'v4_archive' else 5))
         if own and b['kind'] == 'number' and s.seq[k] % 3 != 2: return s.num(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k] % 3)
         if own and b['kind'] == 'title': return s.ttl(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k])
         if b['kind'] == 'scene': return s.scene(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k])
@@ -128,7 +128,7 @@ class Film:
                 while max(g.width(l, size, True) for l in g.wrap(full, size, w, True, False)) > w or len(g.wrap(full, size, w, True, False)) > (4 if tall else 3): size -= 4
                 Z[key] = size
             size = Z[key]
-            x = X + (w / 2 if al == 'c' else 0); h = g.para(head, X if al == 'l' else x - w / 2, y + (1 - e) * 40, w, size, P['accent'] if num else col, True, align=al, a=clamp(u * 3), lead=1.12, max_lines=4, min_size=40)
+            x = X + (w / 2 if al == 'c' else 0); h = g.para(head, X if al == 'l' else x - w / 2, y + (1 - e) * 40, w, size, (NUMCOL(P['accent']) if b['mode'] == 'tint' else P['accent']) if num else col, True, align=al, a=clamp(u * 3), lead=1.12, max_lines=4, min_size=40)
         if al == 'c' and not num: g.rect(W / 2 - 100 * e, y - 50, 200 * e, 10, P['accent'])
         with B.face(g, P['body']): g.para(sub, X, y + h + 26, w, 64 if num else 50, dim, num, align=al, a=clamp((u - .4) * 2.5), max_lines=3, min_size=30)
         if tall and b['mode'] == 'split': B.shade(g, 0, 0, W, 260, '#05080F', .72, 0)
@@ -147,7 +147,11 @@ class Film:
     def captions(s, g, t):
         c = next((c for c in s.caps if c[0] <= t < c[1]), None)
         if not c or t >= s.beats[-1]['t0']: return
+        b = next((b for b in s.beats if b['t0'] <= t < b['t1']), s.beats[-1])
+        if s.name == 'v4_big_words' and b['kind'] not in ('scene', 'figure') and not b.get('mode'): return      # the poster words are the caption
         W, H = s.W, s.H; size = 58
         while g.width(c[2], size, True) > W - 150: size -= 2
         w = g.width(c[2], size, True) + 60; y = H - 262; g.rect(W / 2 - w / 2, y - 66, w, 94, '#0B1220', r=22, a=.90); g.text(c[2], W / 2, y, size, '#FFFFFF', True, align='c')
+def NUMCOL(c):
+    r, g, b = (int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)); return c if .3 * r + .59 * g + .11 * b > .5 else '#FFFFFF'
 def make(story, st, size): return Film(story, st, size)
