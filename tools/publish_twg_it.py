@@ -15,6 +15,7 @@ def fetch(run, pattern, d): return subprocess.run(["gh", "run", "download", str(
 def names(i):
     k, p = i.split("-"); return dict(long=(f"TWG_{k}", "long"), short=(f"twg_{k.lower()}", "short"), reel=(f"twg_{k.lower()}", "reel")).get(p) or (f"twg_{k.lower()}_{p.lower()}", "reel")
 def english(i):
+    if i == "E1-short": return STORE + "reels/int/TWG_E1_v4.0_Reel_v3.0.1_916"      # corrected 1 Jan 2027
     k, p = i.split("-"); return STORE + ("reels/int/" + {"short": f"TWG_{k}_v4.0_Reel_v3.0_916", "reel": f"TWG_{k}_60s_v4.0_Reel_v3.0_916"}.get(p, f"TWG_{k}_{p}_60s_v4.0_Reel_v3.0_916"))
 def why_not(i, q, d, ok):
     w = []; r = load(f"{d}/result.json"); S = {}
