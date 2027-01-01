@@ -129,7 +129,7 @@ def make(key):
     e,wn=lint(S,ch); M=media(d,S); web=d+'/web'
     for f in glob.glob(H+'/r/*'):
         if os.path.isfile(f) and not f.endswith('sb.json'): shutil.copy(f,web)
-    json.dump(dict(scenes=S,chapters=ch,media=M),open(web+'/sb.json','w')); return d,S,err+e,wn,w
+    import legal_source as ls; json.dump(dict(scenes=S,chapters=ch,media=M,notes=ls.rows(),notes_s=ls.NL,voice_note=ls.voice()),open(web+'/sb.json','w')); return d,S,err+e,wn,w
 if __name__=='__main__':
     cmd,key=sys.argv[1:3]
     if cmd=='prep': prep(key)
