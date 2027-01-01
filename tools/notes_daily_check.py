@@ -448,12 +448,23 @@ class Run:
             c = d["channels"].get(ch) or {}
             if not c.get("read") or not c.get("complete"): self.bad("youtube", "Channel not read", ch, c.get("reason") or "not read completely")
         p["total"] = p["checked"] = len(d["public"])
+        # 1 Jan 2027: while the daily notes job works through its list, what is still to do is counted, not reported as a fault
+        busy = self.notes_job_busy()
         for v in d["public"]:
             w = "https://youtu.be/" + v["id"]; n = len(self.found)
+            if busy and v["kind"] != "not known" and (not v["line2"] or v["line1"] == "no"): p["still_to_do"] = p.get("still_to_do", 0) + 1; continue
             if not v["line2"]: self.bad("youtube", "Protection line in the description", w, "missing")
             if v["kind"] == "not known": p["not_known"] += 1
             elif v["kind"] != "none" and v["line1"] == "no": self.bad("youtube", "AI note in the description", w, "missing")
             p["passed"] += len(self.found) == n and v["kind"] != "not known"
+
+    def notes_job_busy(self):
+        """True only until the end date of the pause file, and only while the job has not finished its list. A damaged file means no."""
+        try:
+            until = json.load(open(self.at("status/youtube_captions_pause.json"), encoding="utf-8"))["until"]
+            s = self.at("status/youtube_notes_state.json"); done = os.path.exists(s) and json.load(open(s, encoding="utf-8")).get("finished")
+            return self.today < datetime.datetime.fromisoformat(until.replace("Z", "+00:00")) and not done
+        except (OSError, ValueError, KeyError, TypeError, AttributeError): return False
 
     def finish(self):
         sig = lambda x: hashlib.sha256("|".join((x["part"], x["rule"], x["where"], re.sub(r"\d+ days| \(on .*", "", x["what"]))).encode()).hexdigest()[:10]

@@ -260,6 +260,13 @@ def test_old_name_of_any_shape(world):
     world.put(nc.LIST, {"allowed": [NEW], "not_allowed": ["FILM_v1.0.mp4"]}); rc, r = world.run(); assert rc == 1 and r["listed"][0]["where"] == "FILM_v1.0.mp4"
 
 
+def test_youtube_list_in_progress_is_no_fault(world):
+    world.youtube(line2=False, line1="no"); P, S = "status/youtube_captions_pause.json", "status/youtube_notes_state.json"
+    world.put(P, {"until": "2999-01-01T00:00:00Z"}); rc, r = world.run(); assert rc == 0 and r["parts"]["youtube"]["still_to_do"] == 1 and r["parts"]["youtube"]["passed"] == 0
+    world.put(S, {"finished": True}); rc, r = world.run(); assert rc == 1                       # finished, and still missing = a fault
+    world.put(S, {}); world.put(P, {"until": "2026-01-01T00:00:00Z"}); rc, r = world.run(); assert rc == 1   # the date is over
+
+
 def test_no_list_of_labelled_videos(world):
     os.remove(world.root / nc.LIST); rc, r = world.run(); assert rc == 1 and r["parts"]["videos"]["state"] == "not run"
 
