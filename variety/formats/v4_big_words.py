@@ -68,9 +68,11 @@ class Film(V.Base):
     def natural(self, g, s, w): m = self.measure(g, s); return m[2] * w / m[1]
     def word(self, g, s, x, y, w, h, col):
         """The word fills the box exactly: its ink is w wide, its capitals are h high."""
-        s = getattr(g, "tr_", str)(s); b, k, cap = self.measure(g, s); z = w / k
+        s = getattr(g, "tr_", str)(s); b, k, cap = self.measure(g, s); z = w / k; y += h
+        if set(s) & set('ÀÈÉÌÒÙQ'):                                         # the accent and the tail of Q stay inside the box
+            c = cairo.Context(cairo.ImageSurface(cairo.FORMAT_A8, 8, 8)); c.select_font_face(FONT); c.set_font_size(1000); e = c.text_extents(s); top, low = -e[1] / 1000, max(0, (e[1] + e[3]) / 1000); q = h / (top + low); y -= low * q; h = cap * q
         if h < 4: return
-        with V.face(g, FONT): g.push(); g.move(x - b * z, y + h); g.zoom(1, h / (cap * z)); g.text(s, 0, 0, z, col); g.pop()
+        with V.face(g, FONT): g.push(); g.move(x - b * z, y); g.zoom(1, h / (cap * z)); g.text(s, 0, 0, z, col); g.pop()
     def picture(self, g, pid, x, y, w, h, u):
         """The blurred photograph, printed in ink and the section colour; it drifts slowly."""
         dark, light = mix(INK, self.main, .12), mix(self.main, WHITE, .3)
