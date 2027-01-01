@@ -136,6 +136,19 @@ jobs:
           done
           echo "::error::Published, but the live site does not show the new version after 5 minutes"; exit 1
 
+      # 1 Jan 2027: date, commit and short titles of this release, kept privately for the owner's statistics page. Nothing of it is printed here.
+      - name: Update mark for the statistics
+        if: steps.go.outputs.go == 'true' && steps.login.outcome == 'success'
+        timeout-minutes: 3
+        continue-on-error: true
+        env:
+          READ: ${{ secrets.WEBSITE_READ_TOKEN }}
+          SHA: ${{ steps.check.outputs.sha }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          [ -f site/tools/visit_counter/update_mark.py ] || exit 0
+          if python3 site/tools/visit_counter/update_mark.py run > /dev/null 2>&1; then echo "Update mark: done"; else echo "::warning::Update mark not saved; the next release makes up for it"; fi
+
       # 26 Dec 2026: ten PDFs as a visitor gets them, at their usual address
       - name: Do the PDFs open?
         if: steps.go.outputs.go == 'true'
