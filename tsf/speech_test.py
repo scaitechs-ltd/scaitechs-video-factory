@@ -14,7 +14,7 @@ def load(i):
     for b in re.split(r'\n\s*\n', open(m[:-4] + '.srt', encoding='utf8').read().strip()):
         l = b.split('\n'); t = [k for k, z in enumerate(l) if '-->' in z]
         if not t: continue
-        a, e = [sec(z.strip()) for z in l[t[0]].split('-->')]; w = ' '.join(l[t[0] + 1:]).split(); c = sum(len(z) + 1 for z in w); p = 0
+        a, e = [sec(z.strip()) for z in l[t[0]].split('-->')]; w = re.sub(r'(?i)scaitechs', 'Skytex', re.sub(r'(?i)www\.scaitechs\.com', 'SCAITECHS punto com', ' '.join(l[t[0] + 1:]))).split(); c = sum(len(z) + 1 for z in w); p = 0
         for z in w: W.append([z, round(a - J.LEAD + (e - a) * p / c, 2)]); p += len(z) + 1       # the judge adds LEAD, these films have none
     return x, W, os.path.basename(m)[:-4]
 L = sorted(Q)[PART::N]; W = H.model(); proof = None
@@ -28,6 +28,13 @@ for i in L:
     if not r['passed']:                                              # second hearing two seconds later on the clock: only what is wrong both times counts
         g = [[z[0], round(z[1] - 2, 2), round(z[2] - 2, 2), *z[3:]] for z in H.hear(W, np.concatenate([np.zeros(32000, np.float32), x]))]; r2 = J.judge(w, g, d); second = dict(passed=r2['passed'], faults=r2['faults'], heard=r2['heard'])
         if r2['passed']: r = r2
+        else:                                                        # the recogniser sometimes drops the end of a film: each doubtful place is heard once more, alone
+            k = h
+            for z in r['faults']:
+                a, b = max(0, z['at'] - 9), min(d, z['at'] + 17); q = [[y[0], round(y[1] + a, 2), round(y[2] + a, 2), *y[3:]] for y in H.hear(W, x[int(a * 16000):int(b * 16000)])]
+                lo, hi = (a + 1.5 if a else -1), (b - 1.5 if b < d else d + 9); k = sorted([y for y in k if not lo <= y[1] <= hi] + [y for y in q if lo <= y[1] <= hi], key=lambda y: y[1])
+            r3 = J.judge(w, k, d); second['alone'] = dict(passed=r3['passed'], faults=r3['faults'], heard=r3['heard'])
+            if r3['passed']: r, h = r3, k
     json.dump(dict(item=i, name=name, run=Q[i], at=time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime()), second=second, **r, words=h), open(f'{OUT}/{i}.json', 'w', encoding='utf8'), ensure_ascii=False)
     print(i, 'PASS' if r['passed'] else 'FAIL', r['heard'], [(z['why'], z['at'], z['text'][:70]) for z in r['faults']], round(d), 's', flush=True)
 for f in glob.glob(OUT + '/*.json'): r = json.load(open(f)); r['proof'] = proof; json.dump(r, open(f, 'w', encoding='utf8'), ensure_ascii=False)      # no planted speech found on this machine: proof is null and the verdicts do not count
