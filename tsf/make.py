@@ -60,11 +60,12 @@ def main(item, vd, cd, out, draft):
             i = B.index(b); need = (B[i + 1]['at'] if i + 1 < len(B) else t) - b['at'] + .6; near = {x.get('clip') for x in B[max(0, i - 2):i + 3]}; q = [c for c in pool if c not in near] or pool; c = q[(nt * 5 + nn * 3) % len(q)]
             b.update(mode=mode, clip=c, off=round(max(0, min(2 + (nt + nn) % 5, dur(c) - need)), 2))
     end = t; hold = HOLD if long else 3.2; B.append(dict(kind='end', at=round(end, 2), version='5.0' if long else '4.0', date='December 2026' if C.LANG != 'it' else 'Gennaio 2027')); total = round(end + hold, 2)
-    st = dict(lang=C.LANG, id=item, title=f['title'], theme='maximo', ground='paper', format='v4_fig', style='v4_' + f['style'], size='16:9' if long else '9:16', beats=B, captions=[(a, b, C.re.sub(r'(?i)scaitechs (?:dot|punto) com', 'www.scaitechs.com', x)) for a, b, x in caps], total=total)
+    st = dict(lang=C.LANG, id=item, title=f['title'], theme='maximo', ground='paper', format='v4_fig', style='v4_' + f['style'], size='16:9' if long else '9:16', beats=B, ai_voice=True, captions=[(a, b, C.re.sub(r'(?i)scaitechs (?:dot|punto) com', 'www.scaitechs.com', x)) for a, b, x in caps], total=total)
     p = f'{out}/{N}.story.json'; json.dump(st, open(p, 'w'), indent=1); base = f'{out}/{N}'
     if draft:
         a = [str(round((x['at'] + y) / 2 + .2, 2)) for x, y in zip(B, [q['at'] for q in B[1:]] + [total])]; return run(sys.executable, '-m', 'variety.render', p, '--stills', ','.join(a), '--out', base, cwd=C.ROOT)
     run(sys.executable, '-m', 'variety.render', p, '--out', out + '/pic.mp4', cwd=C.ROOT)
+    from variety import legal_source; total = round(total + legal_source.NL, 2)          # variety.render adds the notes card after the last picture
     # sound: every line at its place, our own music far below
     from variety import music
     M = [k for k in music.PIECES if k.startswith(f['style'])] or sorted(music.PIECES); music.track(M[sum(map(ord, item)) % len(M)], total, out + '/m.wav', lufs=-37)

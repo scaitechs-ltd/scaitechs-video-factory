@@ -107,6 +107,24 @@ class Base:
             g.text(NOTE, W / 2, yy, 30 if v else 28, P['dim'], align='c')
             if self.ai: g.text(pictures.AI_LABEL, W / 2, yy - 48, 30 if v else 28, P['dim'], align='c')
 
+class Notes:
+    """1 Jan 2027: after every film the protection line alone on its own picture, large enough for a phone. The sentences come from
+    data/legal_notes.json on main (variety/legal_source.py), never from here. "ai_voice": true in the story, or a recorded voice, adds the voice note."""
+    def __init__(self, film, story, style, size):
+        from variety import legal_source as L
+        self.film, self.at, (self.W, self.H), self.S = film, story['total'], size, L.NL; self.T0 = getattr(film, 'T0', 0.0); lang = story.get('lang', 'en')
+        P = getattr(film, 'PAGE', None) or getattr(film, 'page', None) or dict(bg=style['bg'], ink=style['ink'], accent=style['pop']); self.P = P; self.dark = sum(hx(P['bg'])[:3]) < 1.35
+        self.rows = ([L.voice(lang) + '.'] if story.get('audio') or story.get('ai_voice') else []) + L.rows(lang); story['total'] = round(self.at + self.S, 3); story['notes_s'] = self.S; story['notes_text'] = ' '.join(self.rows); self.box = None
+    def draw(self, g, t):
+        if t < self.at: return self.film.draw(g, t)
+        W, H, P = self.W, self.H, self.P; v = H > W; u = t - self.at; a = seg(u, 0, .3); g.clear(P['bg']); x = 90 if v else 180; bw = W - 2 * x; z = 50
+        logo(g, x, H * .17 if v else 120, 84, self.dark); y = H * .17 + 210 if v else 330
+        for r in self.rows:
+            for l in g.wrap(r, z, bw): g.text(l, x, y, z, P['ink'], a=a); y += z * 1.32
+            y += z * .5
+        g.rect(x, 1560 if v else 960, bw * clamp(u / self.S), 9, P['accent'])
+    def __getattr__(self, k): return getattr(self.__dict__['film'], k)
+
 class Closing:
     """Puts the logo on an older drawn film and adds the v4 last picture: "closing": {"version": "4.0", "date": "December 2026"}."""
     SECONDS = 4.0

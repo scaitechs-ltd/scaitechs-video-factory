@@ -9,7 +9,7 @@ def icon_for(s, used=()):
     if re.search(r"\b(never|not|no|trap|wrong|nobody|cannot|can't|don't)\b", s.lower()): return next((i for i in ('warning', 'lens', 'person') if i not in used and i in {w for w, _ in WORDS}), 'warning')
     w = set(re.findall(r'[a-z]+', s.lower())); r = sorted(WORDS, key=lambda x: -len(w & set(x[1].split())) + (.5 if x[0] in used else 0)); return r[0][0] if w & set(r[0][1].split()) else [i for i, _ in WORDS if i not in used][len(s) % 8]
 KINDS = {'figure': 'file, head', 'scene': 'clip, head'}
-IT = {'General information, not professional advice': 'Informazioni generali, non una consulenza professionale', 'Invented examples. AI-generated voice.': 'Esempi inventati. Voce generata con IA.', 'Example sites': 'Sedi di esempio', 'Map: Natural Earth': 'Mappa: Natural Earth'}
+IT = {'General information, not professional advice': 'Informazioni generali, non una consulenza professionale', 'Invented examples.': 'Esempi inventati.', 'Example sites': 'Sedi di esempio', 'Map: Natural Earth': 'Mappa: Natural Earth'}
 def italian(g):
     """the fixed words of the styles in Italian"""
     if getattr(g, 'it_', 0): return
@@ -27,13 +27,13 @@ class Film:
                 if story['style'] == 'v4_map': b.update(places=[['London', -.1276, 51.5], ['Milan', 9.19, 45.46]], routes=[[0, 1]])
         s.inner = m.make(q, st, size); s.name = story['style']; s.beats = story['beats']; c = {}; s.seq = []
         for b in s.beats: c[b['kind']] = c.get(b['kind'], sum(map(ord, story['id'])) % 5) + 1; s.seq.append(c[b['kind']])
-        s.it = story.get('lang') == 'it'
+        s.it = story.get('lang') == 'it'; from variety import legal_source as L; e = 'Invented examples.'; s.voice_note = (IT[e] if s.it else e) + ' ' + L.voice(story.get('lang', 'en')) + '.'
         s.caps = story.get('captions', []); s.cap = {}; s.page = s.inner.PAGE; s.pic = {b['file']: cairo.ImageSurface.create_from_png(b['file']) for b in s.fig}
     def __getattr__(s, k): return getattr(s.__dict__['inner'], k)
     def draw(s, g, t):
         if s.it: italian(g)
         s.draw_(g, t); s.captions(g, t); tall = s.H > s.W
-        if t >= s.beats[-1]['t0']: g.text('Invented examples. AI-generated voice.', s.W / 2, s.H - (36 if tall else 18), 30 if tall else 24, s.page['dim'], align='c')
+        if t >= s.beats[-1]['t0']: g.text(s.voice_note, s.W / 2, s.H - (36 if tall else 18), 30 if tall else 24, s.page['dim'], align='c')
     def draw_(s, g, t):
         B_ = s.beats; k = next((i for i, b in enumerate(B_) if b['t0'] <= t < b['t1']), len(B_) - 1); b = B_[k]; own = s.name != 'v4_big_words' and not b.get('photo')
         if b.get('mode') and b['kind'] in ('title', 'number'): return s.mixed(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k])
