@@ -10,7 +10,8 @@ from . import scenes as S
 from . import slides as SL
 from . import media as M
 
-TAIL = 3.0          # seconds of end card after the last word (music rises)
+NOTES_S = 3.2       # the last seconds show the protection line alone (data/legal_notes.json, scenes.EndCard)
+TAIL = 3.0 + NOTES_S  # seconds of end card after the last word (music rises)
 MAX_STILL = 4.5     # longest gap between picture changes before the director adds a camera accent
 
 

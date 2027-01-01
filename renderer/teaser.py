@@ -20,6 +20,8 @@ import cairocffi as cairo
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import legal_notes  # noqa: E402  (data/legal_notes.json)
 import render as R  # brand palette and area themes (render.C, render.THEMES)
 
 FPS = 30
@@ -27,6 +29,7 @@ SIZES = {"916": (1080, 1920), "11": (1080, 1080), "169": (1920, 1080)}
 FONT = "Inter"
 STYLE_NAMES = ["slide", "pop", "hexgrid", "split"]
 AUTHOR = "Flavio Negri · Director and Chief Architect, SCAITECHS LTD"
+NOTES_S = 3.2   # seconds of the last card: the protection line alone, large enough for a phone (1 Jan 2027)
 CONTACT = "scaitechs.com · info@scaitechs.com · +44 (0)20 4577 0568"
 
 
@@ -123,12 +126,13 @@ def plan(data, paras, total=None):
         kinds.pop(1); draft.pop(1)
     texts = paras if len(paras) == len(kinds) else draft
     est = [max(2.6, words(t) / 2.55 + 0.45) for t in texts]
-    est[-1] += 3.5  # closing card stays a little after the last word
+    tail = 3.5 + NOTES_S
+    est[-1] += tail  # closing card stays a little after the last word, then the notes card
     if total:
         lead = 0.3
-        speech = sum(est) - 3.5
+        speech = sum(est) - tail
         k = (total - lead) / speech if speech else 1
-        est = [e * k for e in est[:-1]] + [(est[-1] - 3.5) * k + 3.5]
+        est = [e * k for e in est[:-1]] + [(est[-1] - tail) * k + tail]
         est[0] += lead
     out, t = [], 0.0
     for (kind, payload), txt, d in zip(kinds, texts, est):
@@ -428,8 +432,31 @@ class Teaser:
                 yy += 12 * u
         cr.pop_group_to_source(); cr.paint_with_alpha(out if kind != "cta" else 1.0)
 
+    def notes_card(self, cr, lt):
+        """The whole protection line on its own card, one sentence under the other."""
+        cr.set_source_rgb(*rgb("#0B1023")); cr.paint(); u = self.u; W, H = self.W, self.H
+        x = (90 if W < H else 130 if W == H else 260) * u; bw = W - 2 * x; size = (54 if W < H else 42 if W == H else 46) * u; parts = legal_notes.line2_short(self.data.get("lang", "en"))
+        while True:
+            Text.set(cr, size, False); rows = []
+            for p in parts:
+                cur = ""
+                for w in p.split():
+                    q = (cur + " " + w).strip()
+                    if cur and cr.text_extents(q)[4] > bw: rows.append((cur, 0)); cur = w
+                    else: cur = q
+                rows.append((cur, 1))
+            high = sum(size * (1.34 + .55 * e) for _, e in rows)
+            if high < H * 0.62 or size < 30 * u: break
+            size *= 0.95
+        y = H * 0.22 if W < H else (H - high) / 2 + 40 * u; a = ease_out(lt / 0.35)
+        self.draw_logo(cr, x, y - 130 * u, 60 * u, a); cr.set_source_rgba(1, 1, 1, a); Text.set(cr, size, False)
+        for s, e in rows:
+            y += size * 1.34; cr.move_to(x, y); cr.show_text(s); y += size * 0.55 * e
+
     def frame(self, t, timeline, caps, total):
         cr = cairo.Context(self.surf)
+        if t >= total - NOTES_S:
+            self.notes_card(cr, t - total + NOTES_S); self.surf.flush(); return self.surf
         cur = next((s for s in timeline if s[2] <= t < s[3]), timeline[-1])
         kind, payload, t0, t1, _ = cur
         self.background(cr, t, t - t0)
@@ -489,7 +516,7 @@ def main():
         cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{tz.W}x{tz.H}",
                "-r", str(FPS), "-i", "-"]
         if audio:
-            cmd += ["-i", audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "160k", "-shortest"]
+            cmd += ["-i", audio, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "160k", "-filter:a", "apad", "-t", f"{end:.3f}"]   # the last cards stay after the voice
         cmd += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out]
         ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         for k in range(int(end * FPS)):

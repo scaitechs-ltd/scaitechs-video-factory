@@ -1,13 +1,15 @@
 """Scene types of the v3 engine. Each scene: schedule() -> [(t, label)] of picture changes (used by the gate),
 draw(cr, t) draws the whole frame content for time t (background included). Layout names are the templates the
 gate counts; the director picks them so the same template never runs twice in a row."""
-import math, re
+import math, os, re, sys
 import cairo
 from . import gfx, kit
 from .gfx import (W, H, src, rgb, text, para, box, shadow, rrect_path, lingrad, radgrad, arrow, check_mark, cross_mark, ring,
                   icon, icon_for, ein, lin, ease, out_cubic, out_back, out_expo, clamp, lerp, font, tw, wrap, fit_size, iso_block, iso_pt)
 from .illustrations import Plate
 from .media import KB
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
+import legal_notes  # noqa: E402  (data/legal_notes.json)
 
 
 def media_plate(sc):
@@ -1201,10 +1203,21 @@ class EndCard(Scene):
     layout = "endcard"; mode = "dark"; captions = False
 
     def sched(self):
-        return [(self.t0 + 0.2, "thanks"), (self.t0 + 1.5, "teaser"), (self.t0 + 3.0, "author"), (self.t0 + 6.0, "disclaimer")]
+        return [(self.t0 + 0.2, "thanks"), (self.t0 + 1.5, "teaser"), (self.t0 + 3.0, "author"), (self.t0 + 6.0, "disclaimer"), (self.t1 - self.notes_s(), "notes")]
+
+    @staticmethod
+    def notes_s():
+        from .director import NOTES_S
+        return NOTES_S
 
     def draw(self, cr, t):
         self.bg(cr, t, (0.75, 0.6))
+        n0 = self.t1 - self.notes_s()
+        if t >= n0:   # the protection line alone, whole, one sentence under the other
+            a = ein(t, n0, 0.35); kit.paint_logo(cr, "dark", M, 150, 58, a); y = 360
+            for s in legal_notes.line2_short(getattr(self.ctx, "plan", {}).get("lang", "en")):
+                y += para(cr, M, y, s, "medium", 46, "#FFFFFF", W - 2 * M, 1.34, a) + 26
+            return
         k = lambda d: ein(t, self.t0 + d, 0.5)
         kit.paint_logo(cr, "dark", M, 90, 58, k(0))
         text(cr, M, 280, "Thanks for watching", "hero", 84, "#FFFFFF", k(0.2))
