@@ -11,6 +11,7 @@ def icon_for(s, used=()):
 KINDS = {'figure': 'file, head', 'scene': 'clip, head'}
 class Film:
     def __init__(s, story, st, size):
+        from variety import legal_source as L; s.voice_note = L.voice(story.get('lang', 'en')) + '.'
         s.W, s.H = size; q = copy.deepcopy(story); q['format'] = story['style']; s.fig = [b for b in story['beats'] if b['kind'] == 'figure']; m = importlib.import_module('variety.formats.' + story['style']); s.page = {}
         for b in q['beats']:
             if b['kind'] in ('figure', 'scene'):
@@ -22,7 +23,7 @@ class Film:
     def __getattr__(s, k): return getattr(s.__dict__['inner'], k)
     def draw(s, g, t):
         s.draw_(g, t); s.captions(g, t); tall = s.H > s.W
-        if t >= s.beats[-1]['t0']: g.text('Invented examples. AI-generated voice.', s.W / 2, s.H - (36 if tall else 18), 30 if tall else 24, s.page['dim'], align='c')
+        if t >= s.beats[-1]['t0']: g.text('Invented examples. ' + s.voice_note, s.W / 2, s.H - (36 if tall else 18), 30 if tall else 24, s.page['dim'], align='c')
     def draw_(s, g, t):
         B_ = s.beats; k = next((i for i, b in enumerate(B_) if b['t0'] <= t < b['t1']), len(B_) - 1); b = B_[k]; own = s.name != 'v4_big_words' and not b.get('photo')
         if b.get('mode') and b['kind'] in ('title', 'number'): return s.mixed(g, b, t - b['t0'], b['t1'] - b['t0'], s.seq[k])

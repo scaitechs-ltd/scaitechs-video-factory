@@ -90,9 +90,10 @@ def texts(F, size, total, step=1.0, scale=.25, start=0.0):
                 r['cut'] += step * (q['main'] and (x0 < -2 or y0 < -2 or x1 > W + 2 or y1 > H + 2))
     return out, bad
 
-def judge_texts(T, size):
+def judge_texts(T, size, notes=''):
     fail, warn = [], []; low = LIMITS['min_text'][size]
     for s, r in T.items():
+        if notes and s in notes: continue                                # lines of the notes card: fixed words
         q = f'{s[:60]!r} (first at {r["first"]:.0f} s)'; least = 22 if SMALL_OK.search(s) else low; n = len(re.findall(r'[A-Za-z0-9]\S*', s))
         if r['size'] < least - .5: fail.append(f'text {q} is at most {r["size"]:.0f} px, minimum {least}')
         elif r['small'] > .5 * r['seen'] and least == low: warn.append(f'text {q} is under {low} px for {r["small"]:.0f} of {r["seen"]:.0f} s')
@@ -112,7 +113,7 @@ def on_screen(F, s, T):
     b = s['beats'][-1]; out['end'] = at(b['t0'] + .8 * (b['t1'] - b['t0'])); out['all'] |= out['end']; return out
 def start(s): return s['beats'][0]['t0']        # above 0 when a short skips the spoken introduction ("start_on")
 def pace(s):
-    n = sum(1 for w in s['words'] if re.search(r'\w', w[0]) and w[1] >= start(s) - .01); d = s['total'] - start(s) - (CLOSING if s.get('closing') else 0); return 60 * n / d if d > 0 else 0
+    n = sum(1 for w in s['words'] if re.search(r'\w', w[0]) and w[1] >= start(s) - .01); d = s['total'] - start(s) - (CLOSING if s.get('closing') else 0) - s.get('notes_s', 0); return 60 * n / d if d > 0 else 0
 def story_report(path, draw=True):
     """dict(fail=[...], warn=[...], info={...}, story, film)"""
     fail, warn, info, bad = [], [], {}, []; r = dict(fail=fail, warn=warn, info=info, story=None, film=None)
@@ -134,7 +135,7 @@ def story_report(path, draw=True):
         c = s.get('closing') or {}
         if c.get('version') != '4.0' or not pictures.MONTH.search(str(c.get('date', ''))): fail.append('a drawn film needs "closing": {"version": "4.0", "date": "December 2026"}')
     if draw and r['film']:
-        T, bad = texts(r['film'], s.get('size', '16:9'), s['total'], start=start(s)); f, w = judge_texts(T, s.get('size', '16:9')); fail += bad + [x for x in f if x not in fail]; warn += w; info['texts'] = len(T)
+        T, bad = texts(r['film'], s.get('size', '16:9'), s['total'], start=start(s)); f, w = judge_texts(T, s.get('size', '16:9'), s.get('notes_text', '')); fail += bad + [x for x in f if x not in fail]; warn += w; info['texts'] = len(T)
     if str(s.get('format', '')).startswith('v4_'):
         seen = on_screen(r['film'], s, T) if draw and r['film'] and not bad else None; fail += [x for x in pictures.problems(s, pictures.recent_films(), drawn=seen) if x not in fail]
     return r
