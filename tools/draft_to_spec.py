@@ -6,7 +6,9 @@ Writes out_dir/<CODE>_article.md, out_dir/<CODE>_spec.json, and the side files (
 Then: python tools/article_pdf.py out_dir/<CODE>_spec.json out_dir/<CODE>_PDF.pdf
 No content lives in this tool; drafts stay private until they pass review.
 """
-import argparse, json, re, os
+import argparse, json, re, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import legal_notes  # noqa: E402
 
 
 def find_output(o):
@@ -39,6 +41,7 @@ def main():
     ap.add_argument("--series", default="SCAITECHS LTD")
     ap.add_argument("--doc", default="")
     ap.add_argument("--theme", default="maximo")
+    ap.add_argument("--lang", default="en")
     a = ap.parse_args()
     raw = open(a.run_output).read()
     out = find_output(json.loads(raw[raw.find("{"):]))
@@ -50,6 +53,7 @@ def main():
     title = art.split("\n")[0].lstrip("# ").strip()
     m = re.search(r"\*Version ([\d.]+) - last updated (.+?)\*", art)
     version, date = (m.group(1), m.group(2)) if m else ("1.0", "")
+    art = legal_notes.description_with_notes(art, a.lang, None, limit=None, hashtags_last=False) + "\n"   # protection line; an image that is AI gets its own note
     open(os.path.join(a.out_dir, f"{code}_article.md"), "w").write(art)
     for k in ("sources", "review", "images", "changes", "diagrams", "pdf_pages"):
         open(os.path.join(a.out_dir, f"{code}_{k}.md"), "w").write(out.get(k) or "")
@@ -81,7 +85,7 @@ def main():
             p["caption"], p["diagram"] = dmap[n]
         pages.append(p)
     sub = " · ".join(x for x in (a.series, a.doc, "By the SCAITECHS LTD architecture team") if x)
-    spec = {"code": code, "title": title, "subtitle": sub, "version": version, "date": date, "theme": a.theme, "pages": pages}
+    spec = {"code": code, "title": title, "subtitle": sub, "version": version, "date": date, "theme": a.theme, "lang": a.lang, "pages": pages}
     json.dump(spec, open(os.path.join(a.out_dir, f"{code}_spec.json"), "w"), indent=1, ensure_ascii=False)
     words = len(art.split())
     print(json.dumps({"code": code, "title": title, "version": version, "pages": len(pages),

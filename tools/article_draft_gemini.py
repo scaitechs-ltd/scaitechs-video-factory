@@ -173,6 +173,8 @@ def main():
             article, revised = fa, True
             d["PDF PAGES"] = section(ftext, "PDF PAGES", ["CHANGES"]) or d["PDF PAGES"]
             changes = section(ftext, "CHANGES", ["ARTICLE"])
+    import legal_notes
+    article = legal_notes.description_with_notes(article, "en", None, limit=None, hashtags_last=False)   # protection line of data/legal_notes.json
     out = {"code": job["code"], "title": job["title"], "version": version, "date": date, "model": model,
            "verdict": r.get("verdict"), "revised": revised, "words": words(article), "article": article,
            "pdf_pages": d["PDF PAGES"], "diagrams": d["DIAGRAMS"], "images": d["IMAGES"], "sources": d["SOURCES"],

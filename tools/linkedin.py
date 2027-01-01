@@ -20,6 +20,9 @@ import sys
 import urllib.error
 import urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import legal_notes  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUEUE = os.path.join(ROOT, "data", "linkedin_queue.json")
 STATE = os.path.join(ROOT, "status", "linkedin_posted.json")
@@ -84,6 +87,14 @@ def little_text(text):
     """LinkedIn Posts API 'little text': escape reserved characters, keep #hashtags as real hashtags."""
     out = re.sub(r"([\\|{}@\[\]()<>#*_~])", r"\\\1", text)
     return re.sub(r"\\#(\w+)", lambda m: "{hashtag|\\#|" + m.group(1) + "}", out)
+
+
+def noted(text, lang="en", ai=None):
+    """1 Jan 2027: the protection line under every post; the AI note only when the post brings the reader to our videos (AI voice).
+    ai: presenter, presenter_m, voice, image, or "none"; not given = read from the text. LinkedIn takes 3,000 characters."""
+    video = FULL_LINE in text or "Watch the 3-minute version" in text or "/videos" in text or ".mp4" in text
+    kind = None if ai == "none" else ai or legal_notes.kind_from(text) or ("voice" if video else None)
+    return legal_notes.description_with_notes(text, lang, kind, limit=3000)
 
 
 def post(token, author, text):
@@ -181,8 +192,8 @@ def run_queue(dry):
         print("::notice::LINKEDIN_TOKEN not set yet: nothing posted (see the private set-up guide).")
         return 0
     for target, q in picked.items():
-        text = with_reel(q["text"], reel_url(q["id"]))
         try:
+            text = noted(with_reel(q["text"], reel_url(q["id"])), q.get("lang", "en"), q.get("ai"))
             author = COMPANY_URN if target == "company" else person_urn(member)
             pid = post(org if target == "company" else member, author, text)
         except TokenExpired:
@@ -244,6 +255,7 @@ def run_announce(dry):
         if parts:
             rows.append(f"\u2022 {t['title']}: {' and '.join(parts)}\n{SITE}/videos/{t['slug']}/")
     text = f"New on the SCAITECHS videos page:\n\n" + "\n\n".join(rows) + "\n\nGeneral information only, not professional advice." if rows else ""
+    text = noted(text, "en", "voice") if text else ""
     to_profile = now().date().isoformat() > PROFILE_QUEUE_UNTIL
     print(json.dumps({"baseline": baseline, "fresh": len(fresh), "new_topics": [t["slug"] for t in new_topics], "to_profile": to_profile}))
     if dry:

@@ -45,7 +45,7 @@ MRI_RX = re.compile(r"\bMRI\b")
 STD_DISCLAIMER = ("Disclaimer: general information only, not professional advice. SCAITECHS LTD accepts no responsibility for "
                   "errors, calculations, information or advice in this video or the article. Check every step against your own "
                   "release, licences and vendor documentation.")
-STD_AI_NOTICE = "The narration voice, and any presenter shown, is AI-generated."
+STD_AI_NOTICE = "The narration voice, and any presenter shown, is AI-generated."   # data/legal_notes.json is added after this, at the upload (youtube_meta, youtube_upload)
 STD_MRI_LINE = ("MRI Evolution is a product of MRI Software; SCAITECHS LTD is independent and not affiliated with MRI Software "
                 "or any other software vendor.")
 STD_VENDOR_LINE = "Product names belong to their owners; SCAITECHS LTD is independent and not affiliated with any software vendor."

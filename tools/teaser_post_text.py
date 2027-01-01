@@ -4,6 +4,8 @@ Writes episodes/<ep>/teaser/<TeaserName>_LinkedIn_Post.txt next to the teaser: h
 the full video (link goes in the first comment), 3-5 hashtags. Plain text, British English, first person singular.
 usage: python3 tools/teaser_post_text.py episodes/evo_ep02 [...]"""
 import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import legal_notes  # noqa: E402
 
 TAGS = {"maximo": ["#IBMMaximo", "#MaximoApplicationSuite", "#EAM", "#AssetManagement"],
         "mri": ["#MRIEvolution", "#CAFM", "#FacilitiesManagement", "#AssetManagement"],
@@ -22,7 +24,8 @@ def post(ep):
     lines += [f"• {p['title']}: {p['line']}" for p in bullets]
     lines += ["", d["why"], "",
               "The full video is linked in the first comment. I'd be glad to hear how you handle this on your own estates.",
-              "", " ".join(TAGS.get(theme, TAGS["maximo"])[:4] + ["#SCAITECHS"]),
+              "", " ".join(TAGS.get(theme, TAGS["maximo"])[:4] + ["#SCAITECHS"])]
+    lines = [legal_notes.description_with_notes("\n".join(lines), d.get("lang", "en"), "voice", limit=3000),   # the teaser has an AI voice
               "", "First comment: Full video: [LINK TO FULL VIDEO]"]
     out = os.path.join(td, f"{d['name']}_LinkedIn_Post.txt")
     open(out, "w", encoding="utf-8").write("\n".join(lines) + "\n")

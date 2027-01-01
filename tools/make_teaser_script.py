@@ -165,7 +165,7 @@ def build(ep):
         "opening": "problem",
         "hook": hook, "points": points, "why": why,
         "cta": "Full video: scaitechs.com",
-        "disclaimer": "General information only, not professional advice. © SCAITECHS LTD.",
+        "disclaimer": "General information only, not professional advice. © SCAITECHS LTD.",   # the renderer adds the last card with data/legal_notes.json
         "locked": False,
     }
     os.makedirs(os.path.join(out_dir, "ssml"), exist_ok=True)

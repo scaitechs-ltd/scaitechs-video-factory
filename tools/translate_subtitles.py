@@ -266,6 +266,8 @@ def youtube():
     if time.gmtime().tm_hour not in (5, 6, 7):
         print("caption tracks are added between 05:00 and 08:00 UTC, after the day's uploads"); return
     import youtube_upload as Y
+    if Y.captions_paused():
+        print("subtitles on YouTube are paused (status/youtube_captions_pause.json): added after the pause"); return
     tok = Y.access_token()
     h = {"Authorization": f"Bearer {tok}"}
     done = jload(f"{OUT}/youtube.json", {})
@@ -292,6 +294,8 @@ def youtube():
             f = f"{OUT}/{L}/{it['vtt'][:-4]}.{L}.vtt"
             if done[it["name"]].get(L) == "ok" or not os.path.exists(f):
                 continue
+            if time.gmtime().tm_hour not in (5, 6, 7):      # a run that started at 07:5x must not use the allowance of the new day
+                print("08:00 UTC: the rest continues tomorrow"); json.dump(done, open(f"{OUT}/youtube.json", "w"), ensure_ascii=False, indent=1); return
             try:
                 boundary = "scaitechs-subs"
                 meta = json.dumps({"snippet": {"videoId": vid, "language": L, "name": label, "isDraft": False}})
