@@ -94,6 +94,14 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
         run: python3 tools/youtube_notes.py apply --confirm "$CONFIRM" --max "$MAX"
+      - name: Read all channels again, for the daily check (a few units)
+        if: github.event_name == 'schedule' && env.MAX != '0'
+        continue-on-error: true   # the allowance can be used up; the next day reads again
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 tools/youtube_notes.py check
       - name: Record
         if: always()
         run: |
