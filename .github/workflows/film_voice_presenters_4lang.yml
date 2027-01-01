@@ -1,0 +1,72 @@
+name: Presenter voices in four languages, samples on the free allowance (nothing published)
+on:
+  push:
+    branches:
+    - film-voice
+    paths:
+    - film_voice/presenters_4lang.txt
+permissions:
+  contents: write
+concurrency:
+  group: film-voice-presenters-4lang
+  cancel-in-progress: false
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - who: pedro
+          voice: Achird
+        - who: pedro
+          voice: Umbriel
+        - who: claire
+          voice: Sulafat
+        - who: claire
+          voice: Vindemiatrix
+        - who: lucia
+          voice: Laomedeia
+        - who: lucia
+          voice: Leda
+        - who: marco
+          voice: Algieba
+        - who: marco
+          voice: Sadaltager
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: |
+          /film_voice/*.py
+          /film_voice/*.json
+        sparse-checkout-cone-mode: false
+    - run: command -v ffmpeg || (pip install -q imageio-ffmpeg; sudo ln -s $(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())') /usr/local/bin/ffmpeg)
+    - run: pip install -q faster-whisper
+    - run: python3 -u film_voice/presenters_4lang.py ${{ matrix.who }} ${{ matrix.voice }} out_v2/${{ matrix.who }}_${{ matrix.voice }}
+    - if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: p4-${{ matrix.who }}-${{ matrix.voice }}
+        path: out_v2
+        if-no-files-found: ignore
+        retention-days: 14
+  save:
+    needs: voice
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: film_voice
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: p4-*
+        path: film_voice/out/presenters_4lang
+        merge-multiple: true
+    - run: |
+        git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+        git add -f film_voice/out/presenters_4lang && git commit -qm "Presenter voice samples in four languages [voice]" || exit 0
+        for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 7)); done; exit 1
