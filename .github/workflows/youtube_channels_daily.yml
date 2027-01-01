@@ -5,6 +5,7 @@ name: Language channels, daily uploads
 on:
   schedule:
     - cron: "20 8 * * *"
+    - cron: "30 6 * * *"   # only the subtitles that had to wait, with what the day left over (the allowance is renewed at 08:00 UTC)
   push:
     branches: [main]
     paths: ["academy/channel-*/upload.json"]
@@ -36,7 +37,19 @@ jobs:
         env:
           CHANNEL_KEYS: ${{ runner.temp }}/channel-keys
         run: bash tools/channel_keys.sh fetch
+      - name: Subtitles that had to wait
+        if: github.event.schedule == '30 6 * * *'
+        continue-on-error: true   # the allowance can run out; the next run goes on
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          CHANNEL_KEYS: ${{ runner.temp }}/channel-keys
+        run: |
+          h=$(date -u +%H); if [ "$h" -ge 7 ]; then echo "Started too late, the new day comes first"; exit 0; fi
+          timeout 50m python3 tools/youtube_upload_direct.py --captions-waiting
       - name: Upload
+        if: github.event.schedule != '30 6 * * *'
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}

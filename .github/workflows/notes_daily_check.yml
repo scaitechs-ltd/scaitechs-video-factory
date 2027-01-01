@@ -1,0 +1,69 @@
+name: Daily check of the AI notes and the protection line
+
+# Asked for by Flavio Negri, 1 January 2027. Every published page, every download, the presenter videos and the last YouTube reading are
+# compared with data/legal_notes.json. Reads only, no AI, no keys for the site. A failed run is reported by GitHub's own email; the phone
+# is used only for NEW exceptions. Result: status/notes_check.json. How a new mistake becomes a new test: top of tools/notes_daily_check.py.
+# Under 15 minutes: the check stops asking after 11 minutes and then counts the rest as not checked, which is a failure.
+on:
+  schedule:
+    - cron: "47 6 * * *"
+  push:
+    branches: [main]
+    paths: [tools/notes_daily_check.py, tests/test_notes_daily_check.py, .github/workflows/notes_daily_check.yml, data/legal_notes.json, data/presenter_videos.json]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: notes-daily-check, cancel-in-progress: false }
+jobs:
+  check:
+    if: github.repository == 'scaitechs-ltd/scaitechs-video-factory'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            /tools/notes_daily_check.py
+            /tools/legal_notes.py
+            /tests/test_notes_daily_check.py
+            /data/legal_notes.json
+            /data/presenter_videos.json
+            /status/notes_check.json
+            /status/notes_check_state.json
+            /status/youtube_notes_check.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -m pip install --quiet pymupdf==1.24.14 pytest
+      - name: Self-test (known mistakes must be caught, otherwise the run stops here)
+        run: |
+          python3 -m pytest -q -p no:cacheprovider tests/test_notes_daily_check.py > /tmp/selftest.txt 2>&1 || { tail -40 /tmp/selftest.txt; echo "::error::the self-test failed: nothing was checked today"; exit 1; }
+          tail -1 /tmp/selftest.txt
+      - name: Check
+        run: python3 -u tools/notes_daily_check.py
+      - name: Record the result
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          for f in status/notes_check.json status/notes_check_state.json; do if [ -f "$f" ]; then git add --sparse -- "$f"; fi; done
+          if git diff --cached --quiet; then echo "Nothing to record"; exit 0; fi
+          git commit -q -m "AI notes check: daily result [skip ci]"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep 7; done
+          echo "::error::the result could not be saved"; exit 1
+      - name: Phone alert, only for new exceptions
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          [ -z "$NTFY_TOPIC" ] && exit 0
+          msg=$(python3 -c "
+          import json, datetime
+          r = json.load(open('status/notes_check.json'))
+          today = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d')
+          if r['checked_at'][:10] != today: print('The daily check of the AI notes did not run.')
+          elif r['new_exceptions']: print(str(r['new_exceptions']) + ' new exceptions: ' + ', '.join(r['by_rule']))
+          " || echo "The daily check of the AI notes did not run.")
+          [ -z "$msg" ] && exit 0
+          curl -fsS -H "Title: SCAITECHS AI notes check" -d "$msg" "https://ntfy.sh/$NTFY_TOPIC" > /dev/null || true

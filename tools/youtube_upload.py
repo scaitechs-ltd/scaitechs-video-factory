@@ -11,6 +11,8 @@ the next run carries on where this one stopped.
 import argparse, datetime, glob, io, json, os, re, sys, tempfile, time, zipfile
 import importlib.util
 import requests
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import legal_notes  # noqa: E402  (1 Jan 2027: the notes of data/legal_notes.json)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE = os.path.join(ROOT, "uploads", "uploaded.json")
@@ -187,10 +189,32 @@ def captions_for(name, folder, dest):
     return out
 
 
+def captions_paused():
+    """Subtitles cost 400 units each. While status/youtube_captions_pause.json has a date in the future, and the notes job is not finished,
+    they wait and are added later. Never an error: a missing or damaged file means no pause."""
+    try:
+        until = json.load(open(os.path.join(ROOT, "status", "youtube_captions_pause.json"), encoding="utf-8"))["until"]
+        if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", until) or NOW() >= until:
+            return False
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    try:
+        return not json.load(open(os.path.join(ROOT, "status", "youtube_notes_state.json"), encoding="utf-8")).get("finished")
+    except (OSError, ValueError, AttributeError):
+        return True
+
+
 # ---------------- YouTube calls ----------------
-def upload_video(tok, path, title, desc, tags, privacy, lang="en-GB", ai_label=False):
+def upload_video(tok, path, title, desc, tags, privacy, lang="en-GB", ai_label=None, ai_kind=None):
+    """1 Jan 2027: the last place before YouTube, so every waiting upload gets the AI note and the protection line here.
+    When they cannot be added (unknown language, too long, no wording file) this stops and nothing is uploaded.
+    ai_label None = on: every voice of this factory is AI. False only for a real person's own voice. ai_kind: presenter, presenter_m, voice."""
+    try:
+        desc, ai_label = legal_notes.for_upload(desc, lang, ai_label, ai_kind)
+    except legal_notes.NotesError as e:
+        raise RuntimeError(f"not uploaded, the notes cannot be added: {e}") from e
     size = os.path.getsize(path)
-    body = {"snippet": {"title": title[:100], "description": desc[:5000], "tags": tags, "categoryId": "28",
+    body = {"snippet": {"title": title[:100], "description": desc, "tags": tags, "categoryId": "28",
                         "defaultLanguage": lang, "defaultAudioLanguage": lang},
             "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False, "embeddable": True,
                        # 24 Dec 2026: label sent with the upload, so no video is ever public without it
@@ -348,14 +372,25 @@ def main():
                     vid = v["id"]
                     rec = {"video_id": vid, "url": f"https://youtu.be/{vid}", "title": title, "uploaded_at": NOW(),
                            "privacy_requested": a.privacy, "privacy_now": v.get("status", {}).get("privacyStatus", ""),
-                           "review": "" if rev.get("short") else f"review_{ep}_{rev['version']}.json", "captions": False, "playlist": ""}
+                           "review": "" if rev.get("short") else f"review_{ep}_{rev['version']}.json", "captions": False, "playlist": "",
+                           "notes": "2027-01-01", **({"ai_label": True} if v.get("status", {}).get("containsSyntheticMedia") is True else {})}
                     state["uploaded"][name] = rec
                     say(f"- {name}: uploaded {rec['url']} ({rec['privacy_now'] or a.privacy})")
                     if a.privacy == "public" and rec["privacy_now"] and rec["privacy_now"] != "public":
                         say(f"  YouTube kept it {rec['privacy_now']}: the Google Cloud project has not passed the YouTube "
                             "API audit yet, so make it public in YouTube Studio for now.")
-                    if srt:
-                        upload_captions(tok, vid, srt); rec["captions"] = True
+                    if srt:   # kept in publish/, so that subtitles that have to wait are never lost
+                        kept = os.path.join(ROOT, "publish", f"{name}_captions_v1.srt")
+                        new = not glob.glob(os.path.join(ROOT, "publish", f"{name}_captions_v*.srt"))
+                        if new:
+                            open(kept, "wb").write(open(srt, "rb").read())
+                        rec["captions_waiting"] = ["en-GB"]
+                    if srt and captions_paused():
+                        say("  captions wait (status/youtube_captions_pause.json), added later by the daily run")
+                    elif srt:
+                        upload_captions(tok, vid, srt); rec["captions"] = True; rec.pop("captions_waiting")
+                        if new:
+                            os.remove(kept)
                         say(f"  captions added from {os.path.basename(srt)}")
                     pl = a.playlist.strip() or playlist_from(desc)
                     if pl:

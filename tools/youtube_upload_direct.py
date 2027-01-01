@@ -2,6 +2,9 @@
 """Upload ready-made videos listed in a job file (e.g. academy/<name>/job.json) to the SCAITECHS LTD YouTube channel.
 
 Each item: name, file, title, description, tags, playlist, captions [{lang, name, file}], ai_label (true/false).
+The AI note and the protection line of data/legal_notes.json are added at the upload (youtube_upload.upload_video); no need to write them in
+the job. ai_label not given = true, because every voice here is AI; false only for a real person's own voice. Optional ai_kind: presenter,
+presenter_m (a man) or voice; not given = read from what the description says.
 file (video or captions) is a path in this repo, or the https address of a file in the website storage (STORAGE).
 ai_label true switches on YouTube's own "altered or synthetic content" label after the upload.
 Items already in uploads/uploaded.json are skipped, so a re-run never duplicates a video.
@@ -11,8 +14,9 @@ or with the locked sign-in from private storage (tools/channel_key.py),
 and stops before any upload when the sign-in does not belong to the expected channel.
 {{url:NAME}} in a description becomes the address of the video NAME uploaded earlier.
 usage: python3 tools/youtube_upload_direct.py academy/cafm-eam-welcome/job.json
+       python3 tools/youtube_upload_direct.py --captions-waiting     only the subtitles that had to wait ("captions_waiting" in uploads/uploaded.json)
 """
-import json, os, re, sys, tempfile
+import glob, json, os, re, sys, tempfile
 import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import youtube_upload as yu
@@ -75,7 +79,57 @@ def captions(tok, vid, path, lang, name):
              f"Captions {lang}")
 
 
-def main(job_path):
+STOPPED = []      # filled when the daily allowance is used up
+
+
+def captions_step(tok, rec, state, todo):
+    """todo: [(language, name, function that gives the file)]. What is not added stays in captions_waiting. Returns False when one failed."""
+    ok = True; rec["captions_waiting"] = [l for l, _, _ in todo]
+    for lang, name, path in todo:
+        if yu.captions_paused():
+            yu.say(f"  captions {lang} wait (status/youtube_captions_pause.json), added later by the daily run"); continue
+        try:
+            captions(tok, rec["video_id"], path(), lang, name)
+        except yu.StopForToday as e:
+            STOPPED.append(str(e)); ok = False; yu.say(f"  captions {lang} wait: {e}"); break
+        except Exception as e:
+            if "captionExists" not in str(e):      # already there = the wanted end state
+                ok = False; yu.say(f"  captions {lang} FAILED: {e}"); continue
+        rec["captions"] = True; rec["captions_waiting"].remove(lang); yu.save(state); yu.say(f"  captions {lang} added")
+    if not rec["captions_waiting"]:
+        rec.pop("captions_waiting")
+    yu.save(state)
+    return ok
+
+
+def captions_waiting():
+    """Every video with captions_waiting, oldest first. Stops when the allowance is used up; the next run goes on."""
+    if yu.captions_paused():
+        yu.say("Subtitles are paused: nothing done."); return 0
+    rec = json.load(open(yu.STATE, encoding="utf-8")).get("uploaded", {}) if os.path.exists(yu.STATE) else {}; rc = 0
+    names = [n for n, r in rec.items() if r.get("captions_waiting")]; own = os.environ.get("YT_REFRESH_TOKEN", "")
+    yu.say(f"{len(names)} videos wait for subtitles")
+    jobs = dict.fromkeys(m.group(1) for n in names for m in [re.match(r"direct upload, job (\S+)", rec[n].get("review", ""))] if m)
+    for job in jobs:
+        try:
+            main(job, True)
+        except (SystemExit, OSError, ValueError) as e:
+            rc = 1; yu.say(f"- {job}: not finished ({type(e).__name__})")
+        finally:
+            os.environ["YT_REFRESH_TOKEN"] = own       # a job of a language channel signs in with another one
+        if STOPPED:
+            return rc
+    rest = [n for n in names if not rec[n].get("review", "").startswith("direct upload") and glob.glob(os.path.join(ROOT, "publish", f"{n}_captions_v*.srt"))]
+    if rest:
+        state = json.load(open(yu.STATE, encoding="utf-8")); tok = yu.access_token()
+        for n in rest:
+            rc |= not captions_step(tok, state["uploaded"][n], state, [("en-GB", "English (United Kingdom)", lambda: yu.captions_for(n, "", tempfile.gettempdir()))])
+            if STOPPED:
+                break
+    return int(rc)
+
+
+def main(job_path, only_captions=False):
     job = json.load(open(os.path.join(ROOT, job_path), encoding="utf-8"))
     channel = job.get("channel", "")
     if channel:
@@ -104,9 +158,12 @@ def main(job_path):
     failed = False
     dest = tempfile.mkdtemp()
     for it in job["items"]:
+        labelled = it.get("ai_label") is not False
         name = it["name"]
         if name in state["uploaded"]:
             rec = state["uploaded"][name]
+            if only_captions and not rec.get("captions_waiting"):
+                continue
             yu.say(f"- {name}: already uploaded ({rec['url']}), not uploaded again")
             if it.get("playlist") and not rec.get("playlist"):  # finish a playlist step that failed last time
                 try:
@@ -122,40 +179,36 @@ def main(job_path):
                     yu.say("  AI label set")
                 except Exception as e:
                     failed = True; yu.say(f"  AI label FAILED: {e}")
-            if it.get("captions") and rec.get("captions") is False:
-                for c in it["captions"]:
-                    try:
-                        captions(tok, rec["video_id"], local(c["file"], dest), c["lang"], c["name"]); rec["captions"] = True; yu.save(state)
-                        yu.say(f"  captions {c['lang']} added")
-                    except Exception as e:
-                        failed = True; yu.say(f"  captions {c['lang']} FAILED: {e}")
+            if it.get("captions") and (rec.get("captions") is False or rec.get("captions_waiting")):
+                wait = rec.get("captions_waiting") or [c["lang"] for c in it["captions"]]
+                failed |= not captions_step(tok, rec, state, [(c["lang"], c["name"], lambda c=c: local(c["file"], dest)) for c in it["captions"] if c["lang"] in wait])
+                if STOPPED:
+                    break
+            continue
+        if only_captions:
             continue
         try:
             # fetch everything first, so a missing file never leaves a half-finished video on the channel
             video = local(it["file"], dest)
             subs = [(c, local(c["file"], dest)) for c in it.get("captions", [])]
-            v = yu.upload_video(tok, video, it["title"], fill_links(it["description"], state), it.get("tags", []), privacy, it.get("language") or "en-GB", bool(it.get("ai_label")))
+            v = yu.upload_video(tok, video, it["title"], fill_links(it["description"], state), it.get("tags", []), privacy, it.get("language") or channel or "en-GB", it.get("ai_label"), it.get("ai_kind"))
             vid = v["id"]
             rec = {"video_id": vid, "url": f"https://youtu.be/{vid}", "title": it["title"], "uploaded_at": yu.NOW(),
                    "privacy_requested": privacy, "privacy_now": v.get("status", {}).get("privacyStatus", ""),
                    "review": "direct upload, job " + job_path, "captions": False, "playlist": "", **({"channel": channel} if channel else {})}
             state["uploaded"][name] = rec; yu.save(state)
             yu.say(f"- {name}: uploaded {rec['url']} ({rec['privacy_now'] or privacy})")
-            if it.get("ai_label") and v.get("status", {}).get("containsSyntheticMedia") is True:
+            if labelled and v.get("status", {}).get("containsSyntheticMedia") is True:
                 rec["ai_label"] = True; yu.save(state)  # YouTube confirmed the label sent with the upload
                 yu.say("  AI label set with the upload")
-            elif it.get("ai_label"):
+            elif labelled:
                 try:
                     ai_label(tok, vid, rec["privacy_now"] or privacy); rec["ai_label"] = True
                     yu.say("  AI label set")
                 except Exception as e:
                     failed = True; yu.say(f"  AI label FAILED: {e}")
-            for c, sub in subs:
-                try:
-                    captions(tok, vid, sub, c["lang"], c["name"]); rec["captions"] = True
-                    yu.say(f"  captions {c['lang']} added")
-                except Exception as e:
-                    failed = True; yu.say(f"  captions {c['lang']} FAILED: {e}")
+            if subs:
+                failed |= not captions_step(tok, rec, state, [(c["lang"], c["name"], lambda s=s: s) for c, s in subs])
             if it.get("playlist"):
                 try:
                     pid = yu.playlist_id(tok, it["playlist"], lists, privacy)
@@ -178,4 +231,4 @@ def main(job_path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    sys.exit(captions_waiting() if sys.argv[1] == "--captions-waiting" else main(sys.argv[1]))

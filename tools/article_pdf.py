@@ -6,7 +6,10 @@ spec.json:
   {"code": "E01", "title": "...", "subtitle": "...", "version": "1.0", "date": "14 December 2026",
    "theme": "maximo|mri|powerbi|oracle", "pages": [
       {"title": "...", "points": ["...", "..."], "takeaway": "...",
-       "diagram": "<mermaid source>", "caption": "...", "image": "path.png", "credit": "..."}]}
+       "diagram": "<mermaid source>", "caption": "...", "image": "path.png", "credit": "...", "image_source": "photo|drawn|AI"}],
+   "lang": "en|it|es|fr"}
+Every page carries the protection line of data/legal_notes.json in the footer. A page with an image must say image_source;
+"AI" writes the AI image note under the picture.
 Diagrams are rendered with mmdc (Mermaid CLI). Pages are 16:9 (338.7 x 190.5 mm), British English text as given.
 No content lives in this tool: drafts stay private until published.
 """
@@ -15,6 +18,8 @@ from reportlab.lib.colors import HexColor
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import ImageReader
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import legal_notes  # noqa: E402  (data/legal_notes.json)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -68,9 +73,20 @@ def chrome(c, P, spec, n, total):
     c.setFillColor(HexColor("#FFFFFF")); c.setFont("Helvetica", 9)
     c.drawRightString(W - 10 * mm, H - 8.5 * mm, f"{spec['code']} | {spec['title']}")
     c.setFillColor(HexColor(P["ink"])); c.setFont("Helvetica", 8)
-    c.drawString(10 * mm, 6 * mm, f"Version {spec['version']} - last updated {spec['date']} | (c) SCAITECHS LTD | www.scaitechs.com")
+    c.drawString(10 * mm, 6 * mm, f"Version {spec['version']} - last updated {spec['date']} | www.scaitechs.com")
+    note_line(c, spec, 10 * mm, 2.4 * mm, W - 20 * mm, 8)
     c.drawRightString(W - 10 * mm, 6 * mm, f"{n} / {total}")
     c.setFillColor(HexColor(P["accent"])); c.rect(10 * mm, 10 * mm, W - 20 * mm, 0.6 * mm, stroke=0, fill=1)
+
+
+def note_line(c, spec, x, y, width, size):
+    """Protection line, whole, never cut: smaller only down to 7 points, then on more lines upwards."""
+    t = legal_notes.line2(spec.get("lang", "en"))
+    while c.stringWidth(t, "Helvetica", size) > width and size > 7:
+        size -= 0.25
+    c.setFont("Helvetica", size); L = wrap(c, t, "Helvetica", size, width)
+    for i, line in enumerate(L):
+        c.drawString(x, y + (len(L) - 1 - i) * size * 1.25, line)
 
 
 def cover(c, P, spec, total):
@@ -88,6 +104,7 @@ def cover(c, P, spec, total):
         c.drawString(22 * mm, y - 2 * mm, line); y -= 8 * mm
     c.setFont("Helvetica", 11)
     c.drawString(22 * mm, 22 * mm, f"By the SCAITECHS LTD architecture team | {spec['code']} | Version {spec['version']} - last updated {spec['date']}")
+    note_line(c, spec, 22 * mm, 12 * mm, W - 40 * mm, 10)
     c.showPage()
 
 
@@ -128,6 +145,12 @@ def page(c, P, spec, pg, n, total, workdir):
         dw, dh = iw * s, ih * s
         c.drawImage(img, bx + (bw - dw) / 2, by + 9 * mm + (bh - 14 * mm - dh) / 2, width=dw, height=dh, mask="auto")
         cap = pg.get("caption") or pg.get("credit") or ""
+        if pg.get("image") and pg.get("_png") == pg["image"]:
+            src = str(pg.get("image_source", "")).lower()
+            if src not in ("photo", "drawn", "ai"):
+                raise SystemExit(f"page {pg['title']!r}: say image_source photo, drawn or AI")
+            if src == "ai":
+                cap = (legal_notes.line1("image", spec.get("lang", "en")) + " " + cap[:100]).strip()
         if cap:
             c.setFont("Helvetica-Oblique", 8.5); c.setFillColor(HexColor(P["ink"]))
             c.drawCentredString(bx + bw / 2, by + 3.5 * mm, cap[:150])

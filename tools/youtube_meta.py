@@ -15,6 +15,7 @@ import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import youtube_upload as yu  # noqa: E402  (same OAuth client, error handling and caption upload)
+import legal_notes  # noqa: E402
 
 _TOK = {}
 
@@ -51,7 +52,10 @@ def update_text(vid, title=None, description=None):
     if title is not None:
         body["snippet"]["title"] = title[:100]
     if description is not None:
-        body["snippet"]["description"] = description[:5000]
+        # 1 Jan 2027: a corrected text keeps the notes. The AI note only when the old or the new text says that AI was used.
+        lang = sn.get("defaultLanguage") or sn.get("defaultAudioLanguage") or "en"
+        kind = legal_notes.kind_from(description) or legal_notes.kind_from(sn.get("description", ""))
+        body["snippet"]["description"] = legal_notes.description_with_notes(description, lang, kind)
     yu.check(requests.put(f"{yu.YT}/videos", params={"part": "snippet"}, json=body, headers=_h(), timeout=60), "Update snippet")
     return True
 
@@ -68,6 +72,8 @@ def set_privacy(vid, privacy):
 
 
 def replace_captions(vid, srt):
+    if yu.captions_paused():      # before the old ones are deleted
+        raise RuntimeError("subtitles are paused, the present ones stay")
     r = yu.check(requests.get(f"{yu.YT}/captions", params={"part": "snippet", "videoId": vid}, headers=_h(), timeout=60), "List captions").json()
     for c in r.get("items", []):
         sn = c.get("snippet", {})

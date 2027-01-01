@@ -147,7 +147,7 @@ def build(ep):
         "opening": "problem",
         "hook": hook, "chapters": chapters, "why": why,
         "cta": "Full video on scaitechs.com",
-        "disclaimer": "General information only, not professional advice. © SCAITECHS LTD.",
+        "disclaimer": "General information only, not professional advice. © SCAITECHS LTD.",   # the renderer adds the last card with data/legal_notes.json
         "avatar": {"engine": "sadtalker", "label": "AI presenter (synthetic, not a real person)",
                    "segments": ["hook", "why", "cta"]},
         "max_seconds": 179, "locked": False,

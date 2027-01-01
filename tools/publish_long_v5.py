@@ -91,13 +91,14 @@ def chapters(j):
     return "\n".join(f"{int(c['at'] // 60):02d}:{int(c['at'] % 60):02d} {c['title']}" for c in j.get("chapters", []))
 
 
-def describe(j, meta, limit=4900):
+def describe(j, meta):
+    import legal_notes
     t = (f"{meta['description']}\n\nChapters\n{chapters(j)}\n\nArticles, guides and all videos: https://www.scaitechs.com/videos\n"
          f"Questions: info@scaitechs.com\n\nPlaylist: {meta['playlist']}, on the SCAITECHS channel\n\n"
          "The presenter voices are AI-generated. Worked examples are illustrative. Independent and educational: SCAITECHS LTD is not "
          "affiliated with IBM, MRI Software, Microsoft or Red Hat, whose names and trademarks belong to their owners. Always check the vendor "
          "documentation for your release.\n\nMusic: AudioDollar, Pixabay. (c) 2026 SCAITECHS LTD")
-    return t[:limit]
+    return legal_notes.description_with_notes(t, "en", "voice")   # never cut: too long stops here
 
 
 def web(vdir):
@@ -190,7 +191,10 @@ def youtube(vdir):
                     failed = True; print(f"  {key} FAILED: {str(e)[:200]}")
                 yu.save(state)
             step("ai_label", lambda: yd.ai_label(tok, vid, "public"))
-            step("captions", lambda: yd.captions(tok, vid, os.path.join(d, n + ".srt"), "en-GB", "English (United Kingdom)"))
+            if yu.captions_paused() and not rec.get("captions"):
+                print("  captions wait (status/youtube_captions_pause.json); the run after the pause adds them")
+            else:
+                step("captions", lambda: yd.captions(tok, vid, os.path.join(d, n + ".srt"), "en-GB", "English (United Kingdom)"))
             def pl():
                 yu.add_to_playlist(tok, yu.playlist_id(tok, meta["playlist"], state, "public"), vid); return meta["playlist"]
             step("playlist", pl)
@@ -217,7 +221,9 @@ def youtube(vdir):
                     s = it[0]["snippet"]; line = f"A newer version of this video is here: https://youtu.be/{vid}\n{CORRECTION if old[ov] == 'correction' else ''}\n"
                     if not s["description"].startswith("A newer version"):
                         sn = {k: s[k] for k in ("title", "categoryId", "tags", "defaultLanguage", "defaultAudioLanguage") if k in s}
-                        sn["description"] = (line + s["description"])[:5000]
+                        sn["description"] = line + s["description"]
+                        if len(sn["description"]) > 5000:      # cutting would take away the notes at the end
+                            print(f"::warning::older version {ov}: its description has no room for the link, left as it is"); continue
                         yu.check(requests.put(f"{yu.YT}/videos", params={"part": "snippet"}, headers=H, json={"id": ov, "snippet": sn}, timeout=60), "Link on old version")
                     if held is not None or ov not in UNLIST_OK:   # nothing already on YouTube is unlisted before its id is confirmed (status/youtube_unlist_ok.json)
                         print(f"  older version {ov} stays as it is, with a link to the new one"); continue
@@ -238,12 +244,14 @@ def youtube(vdir):
 def pending():
     """Films still to do: first those not on the website (60 a run), then those waiting for YouTube (see youtube_places), in queue order."""
     U = load("uploads/uploaded.json", {}).get("uploaded", {}); W = load("uploads/web_uploaded.json", {}).get("uploaded", {}); web_, yt = [], []
+    import youtube_upload as yu
+    need = [x for x in ("video_id", "ai_label", "captions", "playlist", "replaced") if x != "captions" or not yu.captions_paused()]   # waiting subtitles must not take the places of new films
     for it in load(QUEUE, {}).get("items", []):
         r = U.get(it["name"], {}); k = f"{it['key']}:{it['run']}"
         w = W.get(it["name"], {})
         if str(w.get("mp4_status")) not in ("200", "201") or (it.get("replace") and w.get("long_run") != it["run"]):
             web_.append(k)
-        elif not (not r and not_yet(it["name"], it.get("title", ""))) and not all(r.get(x) for x in ("video_id", "ai_label", "captions", "playlist", "replaced")):
+        elif not (not r and not_yet(it["name"], it.get("title", ""))) and not all(r.get(x) for x in need):
             yt.append(k)
     held = on_hold()
     if held is not None:

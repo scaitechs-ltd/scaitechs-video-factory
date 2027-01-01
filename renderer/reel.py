@@ -37,10 +37,11 @@ def plan(data, paras, total=None):
         kinds.pop(1); draft.pop(1)
     texts = paras if len(paras) == len(kinds) else draft
     est = [max(2.8, words(t) / 2.55 + 0.5) for t in texts]
-    est[-1] += 4.0
+    tail = 4.0 + TZ.NOTES_S
+    est[-1] += tail
     if total:
-        lead = 0.3; speech = sum(est) - 4.0; k = (total - lead) / speech
-        est = [e * k for e in est[:-1]] + [(est[-1] - 4.0) * k + 4.0]; est[0] += lead
+        lead = 0.3; speech = sum(est) - tail; k = (total - lead) / speech
+        est = [e * k for e in est[:-1]] + [(est[-1] - tail) * k + tail]; est[0] += lead
     out, t = [], 0.0
     for (kind, payload), txt, d in zip(kinds, texts, est):
         out.append((kind, payload, t, t + d, txt)); t += d
@@ -234,6 +235,8 @@ class Reel(TZ.Teaser):
 
     def frame(self, t, timeline, caps, total):
         cr = cairo.Context(self.surf)
+        if t >= total - TZ.NOTES_S:
+            self.notes_card(cr, t - total + TZ.NOTES_S); self.surf.flush(); return self.surf
         cur = next((s for s in timeline if s[2] <= t < s[3]), timeline[-1])
         kind, payload, t0, t1, _ = cur
         self.background(cr, t, t - t0)
@@ -271,8 +274,9 @@ def build_timeline(ep, silent=False):
     audio = None if silent or not os.path.exists(mp3) else mp3
     alen = audio_len(audio) if audio else None
     atempo = None
-    if alen and alen > data.get("max_seconds", 179) - 4:      # hard cap: speed up slightly rather than overrun
-        atempo = min(1.10, alen / (data.get("max_seconds", 179) - 4)); alen /= atempo
+    room = data.get("max_seconds", 179) - 4 - TZ.NOTES_S
+    if alen and alen > room:      # hard cap: speed up slightly rather than overrun
+        atempo = min(1.10, alen / room); alen /= atempo
     timeline = plan(data, paras, alen)
     return data, timeline, audio, atempo, timeline[-1][3]
 
