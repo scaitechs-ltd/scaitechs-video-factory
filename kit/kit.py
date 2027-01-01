@@ -6,6 +6,7 @@
   kit.py render NAME...        full video out/NAME.mp4 (needs the recording)
 NAME = KEY_reel or KEY_short"""
 import sys,os,re,json,glob,html,subprocess,functools,threading,http.server
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import legal_source
 H=os.path.dirname(os.path.abspath(__file__)); W=os.path.dirname(H); EP=f'{W}/f/episodes'; AU=f'{W}/a4'
 nz=lambda s:re.sub(r'[^a-z0-9]','',s.lower().replace('’',"'"))
 
@@ -156,7 +157,7 @@ def compile_(name):
             for i,q in enumerate(s['rows']): q['t']=round(min(q['t'],s['s']+.2+1.1*i),2)
         if s['type']=='counter' and s['t']-s['s']>1.2: s['t']=round(s['s']+.8,2)
     for s in scenes: s['beats']=beats(s,gap) if s['type'] not in ('end','validate') else []
-    d={k:b[k] for k in b if k!='scenes'}; d['scenes']=scenes; d['parts']=max([s.get('part',0) for s in scenes]); d['dur']=round(t,2); d['cuts']=cuts; d['caps']=caps; d['real']=bool(RW)
+    d={k:b[k] for k in b if k!='scenes'}; d['scenes']=scenes; d['parts']=max([s.get('part',0) for s in scenes]); d['dur']=round(t,2); d['cuts']=cuts; d['caps']=caps; d['real']=bool(RW); legal_source.add_card(d)
     json.dump(d,open(f'{H}/timed/{name}.json','w'),ensure_ascii=False)
     return key,kind,d,prob
 
@@ -179,11 +180,12 @@ def lint(name):
     try: key,kind,d,prob=compile_(name)
     except Bad as e: return None,[str(e)]
     S=d['scenes']; ty=[s['type'] for s in S]; lo,hi=(40,60) if kind.endswith('reel') else (120,180)
-    if not lo<=d['dur']<=hi: prob.append(f'length {d["dur"]:.0f} s, must be {lo} to {hi}')
+    own=d['dur']-d['notes_add']   # without the notes card
+    if not lo<=own<=hi: prob.append(f'length {own:.0f} s, must be {lo} to {hi}')
     if ty[0] not in ('versus','stamp','counter','big','quote','table','grid'): prob.append('scene 1 must be a hook: versus, stamp, counter, big, quote, table or grid')
     if S[0]['e']>(8.6 if kind=='short' else 8.7): prob.append(f'hook scene lasts {S[0]["e"]:.1f} s, too long')
     if ty[-1]!='end' or ty[-2]!='validate': prob.append('the last two scenes must be validate then end')
-    if not 4.5<=S[-1]['e']-S[-1]['s']<=7: prob.append('end card must last 4.5 to 7 s (dur)')
+    if not 4.5<=S[-1]['e']-S[-1]['s']-d['notes_add']<=7: prob.append('end card must last 4.5 to 7 s (dur)')
     for i in range(1,len(S)):
         if ty[i]==ty[i-1]: prob.append(f'scenes {i} and {i+1} have the same layout ({ty[i]})')
         if S[i].get('bg','deep')==S[i-1].get('bg','deep') and not S[i].get('media') and not S[i-1].get('media') and not {ty[i],ty[i-1]}&{'versus','stamp','validate','end'}: prob.append(f'scenes {i} and {i+1} have the same background')
