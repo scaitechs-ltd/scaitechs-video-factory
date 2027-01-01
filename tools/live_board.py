@@ -566,20 +566,21 @@ def main(out_dir):
         except (ValueError, TypeError):
             planned = 0
             PROBLEMS.append("list of the Italian clips not readable")
-        total = max(planned, sum(r["Done"] for r in rows if r["Key"] in ("short_live", "reel_live", "x3_live", "extra_live", "ai_reel_live", "ai_more_live") and r["Done"] != ""))
+        total = max(planned, sum(r["Done"] for r in rows if r["Key"] in ("short_live", "reel_live", "x3_live", "extra_live", "ai_reel_live", "ai_more_live") and r["Done"] != "") + sum(x.startswith("TWG_") for x in live))   # TWG_ = testing series and articles around the ERP
         name_of = lambda p: p.rsplit("/", 1)[1][:-5]
         def results(form):
             return {name_of(p): json.loads(x) for p, x in show_many("i18n-results", [p for p in tr if re.fullmatch(form, p)]).items()}
         text, clip, look = results(r"shorts_it/\w+\.json"), results(r"itc/\w+\.json"), results(r"itc_rev/\w+\.json")
         drawn = {k: j for k, j in clip.items() if f"{k} PASS |" in (j.get("check") or "") and not j.get("error")}
-        gauge("itc_text", "Italian shorts and reels: texts ready", "languages", sum(bool(j.get("en_sig") and j.get("reviewed")) for j in text.values()), total, "Italian texts of shorts and reels read by a second editor, out of every English short and reel on the website.")
-        gauge("itc_made", "Italian shorts and reels: made", "languages", len(drawn), total, "Italian shorts and reels with voice, pictures and captions whose automatic checks passed. Not yet reviewed or published.")
-        gauge("itc_ok", "Italian shorts and reels: passed review", "languages", sum(j.get("verdict") == "GREEN" and k in drawn and j.get("run") == drawn[k].get("run") for k, j in look.items()), total, "Italian shorts and reels with a GREEN result from the Gemini review of their newest drawing.")
         shown = {base(x) for x in reels if new_version(x) and re.search(r"_IT_v\d", x)}
         try:   # since 27 December 2026 lang_clips_publish.yml keeps its own list; the upload record above no longer has them all
             shown |= {base(d["url"].rsplit("/", 1)[-1]) for c in json.load(open(os.path.join(ROOT, "status", "lang_clips.json"), encoding="utf-8")).values() for d in (c.get("it") or {}).values() if d.get("url")}
         except (OSError, ValueError, AttributeError):
             PROBLEMS.append("list of the Italian clips on the website not readable")
+        twg = sum(x.startswith("TWG_") for x in shown)   # made by their own job, with no file on i18n-results: on the website proves text, drawing and review
+        gauge("itc_text", "Italian shorts and reels: texts ready", "languages", sum(bool(j.get("en_sig") and j.get("reviewed")) for j in text.values()) + twg, total, "Italian texts of shorts and reels read by a second editor, out of every English short and reel on the website.")
+        gauge("itc_made", "Italian shorts and reels: made", "languages", len(drawn) + twg, total, "Italian shorts and reels with voice, pictures and captions whose automatic checks passed. Not yet reviewed or published.")
+        gauge("itc_ok", "Italian shorts and reels: passed review", "languages", sum(j.get("verdict") == "GREEN" and k in drawn and j.get("run") == drawn[k].get("run") for k, j in look.items()) + twg, total, "Italian shorts and reels with a GREEN result from the Gemini review of their newest drawing.")
         gauge("itc_live", "Italian shorts and reels: published", "languages", len(shown), total, "Italian shorts and reels in the website's video storage or in the list of those released to it.")
 
     try:   # recordings in English: characters sent to Azure this month against the limit in force
