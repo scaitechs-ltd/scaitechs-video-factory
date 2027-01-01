@@ -1,0 +1,33 @@
+name: Presenter voices, missing languages on the second free engine (nothing published)
+on:
+  push:
+    branches:
+    - film-voice
+    paths:
+    - film_voice/presenters_4lang_fill.txt
+permissions:
+  contents: write
+concurrency:
+  group: film-voice-presenters-4lang
+  cancel-in-progress: false
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: |
+          /film_voice/*.py
+          /film_voice/*.json
+          /film_voice/out/presenters_4lang/
+        sparse-checkout-cone-mode: false
+    - run: command -v ffmpeg || (pip install -q imageio-ffmpeg; sudo ln -s $(python3 -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())') /usr/local/bin/ffmpeg)
+    - run: python3 -u film_voice/presenters_4lang_fill.py
+    - if: always()
+      run: |
+        git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+        git add -f --sparse film_voice/out/presenters_4lang && git commit -qm "Presenter voice samples, missing languages [voice]" || exit 0
+        for i in 1 2 3 4 5 6; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 7)); done; exit 1
