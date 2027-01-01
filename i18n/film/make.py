@@ -144,7 +144,9 @@ for f in os.listdir(ENG+'/r'):
                 t+="\nconst LX=(s,q)=>{s=String(s);if(!q&&/^(7\\.6|8\\.\\d+|9\\.[0-2])$/.test(s))return s;return s.replace(/(\\d)\\.(\\d)/g,'$1\\u0001$2').replace(/\\d{1,3}(?:,\\d{3})+(?!\\d)/g,m=>m.replace(/,/g,"+json.dumps('' if lang=='es' else TS)+")).replace(/\\u0001/g,',')};\n"
             t=t.replace("'en-GB'",f"'{cues.c.LOC[lang]}'"); open(f'{web}/{f}','w',encoding='utf8').write(t)
         else: shutil.copy(p,web)
-json.dump(dict(scenes=S,chapters=ch,media=M),open(web+'/sb.json','w'))
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))+'/..'); import legal_source as ls   # 1 Jan 2027: the notes card at the end, in this language
+if 'notesCard' not in open(web+'/types.js',encoding='utf8').read(): sys.exit('the film builder of long-videos-v5 has no notes card yet: apply its patch first')
+json.dump(dict(scenes=S,chapters=ch,media=M,notes=ls.rows(lang),notes_s=ls.NL,voice_note=ls.voice(lang)),open(web+'/sb.json','w'))
 json.dump(dict(key=key,lang=lang,title=out['title'],chapters=[dict(at=round(max(0,c['start']+.7),1),title=c['title']) for c in ch],dur=W['dur'],cues=len(C),by_position=miss,short=short),open(OUT+'.json','w'),ensure_ascii=False,indent=1)
 if CHECK:
     import cv2,numpy as np; from film import run
