@@ -18,6 +18,7 @@ def load(i):
         for z in w: W.append([z, round(a - J.LEAD + (e - a) * p / c, 2)]); p += len(z) + 1       # the judge adds LEAD, these films have none
     db = lambda y: 20 * np.log10(np.sqrt((y ** 2).mean()) + 1e-6) if len(y) else -99     # the end card has no voice: it is cut off, but only when it is really quiet, because the recogniser invents "grazie a tutti" there
     c = int((e + .6) * 16000); quiet = db(x[c:]) < db(x[int((e - 4) * 16000):int(e * 16000)]) - 12
+    global B; B = [[sec(z.strip()) for z in l.split('-->')] for l in open(m[:-4] + '.srt', encoding='utf8') if '-->' in l]
     return (x[:c] if quiet else x), W, os.path.basename(m)[:-4]
 L = sorted(Q)[PART::N]; W = H.model(); proof = None
 for i in L:
@@ -37,6 +38,14 @@ for i in L:
                 lo, hi = (a + 1.5 if a else -1), (b - 1.5 if b < d else d + 9); k = sorted([y for y in k if not lo <= y[1] <= hi] + [y for y in q if lo <= y[1] <= hi], key=lambda y: y[1])
             r3 = J.judge(w, k, d); second['alone'] = dict(passed=r3['passed'], faults=r3['faults'], heard=r3['heard'])
             if r3['passed']: r, h = r3, k
+            else:                                                    # last: each subtitle of the doubtful eight seconds alone, with one second of silence around it
+                for z in r3['faults']:
+                    for a, b in B:
+                        if b < z['at'] - .7 or a > z['at'] + J.WIN: continue
+                        a, b = max(0, a - .1), min(d, b + .2); pad = np.zeros(16000, np.float32); q = [[y[0], round(y[1] + a - 1, 2), round(y[2] + a - 1, 2), *y[3:]] for y in H.hear(W, np.concatenate([pad, x[int(a * 16000):int(b * 16000)], pad]))]
+                        k = sorted([y for y in k if not a <= y[1] <= b] + [y for y in q if y[1] <= b + .3], key=lambda y: y[1])
+                r4 = J.judge(w, k, d); second['subtitles'] = dict(passed=r4['passed'], faults=r4['faults'], heard=r4['heard'])
+                if r4['passed']: r, h = r4, k
     json.dump(dict(item=i, name=name, run=Q[i], at=time.strftime('%Y-%m-%dT%H:%MZ', time.gmtime()), second=second, **r, words=h), open(f'{OUT}/{i}.json', 'w', encoding='utf8'), ensure_ascii=False)
     print(i, 'PASS' if r['passed'] else 'FAIL', r['heard'], [(z['why'], z['at'], z['text'][:70]) for z in r['faults']], round(d), 's', flush=True)
 for f in glob.glob(OUT + '/*.json'): r = json.load(open(f)); r['proof'] = proof; json.dump(r, open(f, 'w', encoding='utf8'), ensure_ascii=False)      # no planted speech found on this machine: proof is null and the verdicts do not count
