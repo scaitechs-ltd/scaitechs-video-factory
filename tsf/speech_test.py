@@ -16,7 +16,9 @@ def load(i):
         if not t: continue
         a, e = [sec(z.strip()) for z in l[t[0]].split('-->')]; w = re.sub(r'(?i)scaitechs', 'Skytex', re.sub(r'(?i)www\.scaitechs\.com', 'SCAITECHS punto com', ' '.join(l[t[0] + 1:]))).split(); c = sum(len(z) + 1 for z in w); p = 0
         for z in w: W.append([z, round(a - J.LEAD + (e - a) * p / c, 2)]); p += len(z) + 1       # the judge adds LEAD, these films have none
-    return x, W, os.path.basename(m)[:-4]
+    db = lambda y: 20 * np.log10(np.sqrt((y ** 2).mean()) + 1e-6) if len(y) else -99     # the end card has no voice: it is cut off, but only when it is really quiet, because the recogniser invents "grazie a tutti" there
+    c = int((e + .6) * 16000); quiet = db(x[c:]) < db(x[int((e - 4) * 16000):int(e * 16000)]) - 12
+    return (x[:c] if quiet else x), W, os.path.basename(m)[:-4]
 L = sorted(Q)[PART::N]; W = H.model(); proof = None
 for i in L:
     try: x, w, name = load(i)
@@ -31,7 +33,7 @@ for i in L:
         else:                                                        # the recogniser sometimes drops the end of a film: each doubtful place is heard once more, alone
             k = h
             for z in r['faults']:
-                a, b = max(0, z['at'] - 9), min(d, z['at'] + 17); q = [[y[0], round(y[1] + a, 2), round(y[2] + a, 2), *y[3:]] for y in H.hear(W, x[int(a * 16000):int(b * 16000)])]
+                a, b = max(0, z['at'] - 2), min(d, z['at'] + 11); q = [[y[0], round(y[1] + a, 2), round(y[2] + a, 2), *y[3:]] for y in H.hear(W, x[int(a * 16000):int(b * 16000)])]
                 lo, hi = (a + 1.5 if a else -1), (b - 1.5 if b < d else d + 9); k = sorted([y for y in k if not lo <= y[1] <= hi] + [y for y in q if lo <= y[1] <= hi], key=lambda y: y[1])
             r3 = J.judge(w, k, d); second['alone'] = dict(passed=r3['passed'], faults=r3['faults'], heard=r3['heard'])
             if r3['passed']: r, h = r3, k
