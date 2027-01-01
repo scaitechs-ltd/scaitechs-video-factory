@@ -1,0 +1,36 @@
+name: Italian films of the testing series to website storage
+
+# 1 Jan 2027. publish/twg_it.json lists the films; tools/publish_twg_it.py takes only those that passed every test (see its header). YouTube is not touched.
+on:
+  push:
+    branches: [main]
+    paths: [publish/twg_it.json]
+  workflow_dispatch:
+permissions: { contents: write, id-token: write, actions: read }
+concurrency: { group: twg-it-publish, cancel-in-progress: false }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, sparse-checkout: "tools\nuploads\nstatus\npublish" }
+      - run: python3 -c "import requests" 2>/dev/null || python3 -m pip install --quiet --break-system-packages requests
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - run: python3 -u tools/publish_twg_it.py upload 200
+      - name: Records
+        if: always()
+        run: |
+          [ -f /tmp/twg_it_new.json ] || { echo "nothing new"; exit 0; }
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7 8; do
+            git fetch -q origin main; git reset -q --hard FETCH_HEAD; python3 tools/publish_twg_it.py record
+            git add uploads/twg_it_uploaded.json status/lang_films.json status/lang_clips.json; git diff --cached --quiet && exit 0
+            git commit -qm "Italian films of the testing series on the website [upload]"; git push -q origin HEAD:main && exit 0; sleep $((i*6))
+          done
+          echo "::error::records not pushed"; exit 1
