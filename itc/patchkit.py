@@ -13,6 +13,14 @@ for n in('kit.js','base.js','people.js'):
         assert a in s,'versus counter'
         s=s.replace(a,"const w=m[2],th=/^\\d{1,3}(\\.\\d{3})+$/.test(w),co=w.includes(','),n=th?+w.replace(/\\./g,''):co?+w.replace(/\\./g,'').replace(',','.'):+w,d=th?0:co?w.split(',')[1].length:(w.split('.')[1]||'').length,q=io(cl((T-c.s+.2)/1.05));let u=num(n*lerp(.2,1,q),d);if(!th&&!co)u=n<1000?u.replace(',','.'):u;v=c.still||q>=1||isNaN(n)?b.value:m[1]+u+m[3]")
         s=s.replace("{st:'font-size:58px;white-space:nowrap',o:P(s+1.2)}","{st:'font-size:52px;white-space:nowrap',o:P(s+1.2)}")
+    if n=='kit.js':   # 1 Jan 2027: kits of other branches get the notes card too; the words come with the timed file (legal_source.py)
+        if 'notesCard' not in s:
+            a='end(c){'; assert s.count(a)==1,'end card'; s=s.replace(a,a+'if(isNotes(c))return notesCard(c);')
+            s+='''
+const isNotes=c=>c.type=='end'&&D.notes&&T>c.e-D.notes_s;
+function notesCard(c){const t0=c.e-D.notes_s,o=P(t0,.3);return `<div class=a style="inset:0;background:linear-gradient(160deg,#0d1530,${B2})"></div>`+blocks('#fff',.05,40)+`<div class=a style="left:90px;top:330px;width:900px;opacity:${o}"><img src=logo.png style="width:440px;display:block;margin-bottom:56px">${[D.voice_note+'.',...D.notes].map(x=>`<div style="font-size:50px;font-weight:600;line-height:1.3;margin-bottom:30px">${x}</div>`).join('')}</div>`+svg(line(90,1560,lerp(90,990,cl((T-t0)/D.notes_s)),1560,Y,10))}
+'''
+        s=re.sub(r"(?<!\|\|)'Voce generata dall’IA'","(D.voice_note||'Voce generata dall’IA')",s).replace("'Voce generata dall’IA · '+","(D.voice_note||'Voce generata dall’IA')+' · '+")
     open(p,'w',encoding='utf8').write(s)
 # long Italian words: the letters of one text become a little smaller (list "fit" of the storyboard, written by make.py), never the wording first
 p=f'{K}/kit.js'; s=open(p,encoding='utf8').read(); a=' await Promise.all([...document.images].map(x=>x.decode().catch(()=>0)))};'; assert s.count(a)==1,'seek'

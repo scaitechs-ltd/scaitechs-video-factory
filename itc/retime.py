@@ -83,6 +83,6 @@ if T.get('disc'):
     P='<span style="color:#F5C518;font-size:32px">SCAITECHS is independent and not a partner of Palantir.</span><br>'
     if not T['disc'].replace(P,'').startswith('General information only') or '<' in T['disc'].replace(P,''): sys.exit('new kind of disclaimer: '+T['disc'])
     out['disc']=(P.replace('is independent and not a partner of Palantir','è indipendente e non è partner di Palantir') if P in T['disc'] else '')+DISC
-out.update(dur=round(t,2),cuts=cuts,caps=caps,real=True,lang=lang); os.makedirs(f'{KIT}/timed',exist_ok=True); json.dump(out,open(f'{KIT}/timed/{name}.json','w',encoding='utf8'),ensure_ascii=False)
+out.update(dur=round(t,2),cuts=cuts,caps=caps,real=True,lang=lang); import legal_source; legal_source.add_card(out,lang); os.makedirs(f'{KIT}/timed',exist_ok=True); json.dump(out,open(f'{KIT}/timed/{name}.json','w',encoding='utf8'),ensure_ascii=False)
 d=f'{KIT}/../a4/{key}'; os.makedirs(d,exist_ok=True); import shutil; [os.remove(d+'/'+z) for z in os.listdir(d)]; shutil.copy(f,d+'/x_part1.mp3')
 print(name,round(T['dur'],1),'->',out['dur'],'s |',len(cuts),'spoken scenes')
