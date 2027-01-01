@@ -29,6 +29,15 @@ jobs:
           sparse-checkout: |
             tools
             web_storage
+      # 1 Jan 2027: large new files wait on a branch of their own ("branch" in the list), so that main does not grow by hundreds of MB
+      - name: Files that wait on another branch
+        run: |
+          python3 -c 'import json;print("\n".join(sorted({f["branch"]+" "+f["file"] for f in json.load(open("web_storage/welcome.json"))["files"] if f.get("branch")})))' | while read -r b f; do
+            [ -n "$b" ] || continue
+            [[ "$b" =~ ^[a-z0-9-]+$ && "$f" =~ ^[a-z0-9-]+\.mp4$ ]] || { echo "::error::name not allowed"; exit 1; }
+            git fetch -q --depth 1 origin "refs/heads/$b"
+            git show "FETCH_HEAD:web_storage/$f" > "web_storage/$f"
+          done
       - name: Check the list and the files
         run: python3 tools/welcome_web_storage.py check
       - name: Azure login (keyless, OIDC)
