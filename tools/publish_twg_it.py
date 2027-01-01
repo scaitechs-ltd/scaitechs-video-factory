@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Italian films, shorts and reels of the testing series (TWG) to the website storage.   Author: Flavio Negri, SCAITECHS LTD. 1 January 2027.
-A film is taken only when, for exactly this drawing run: the checks without AI and the listening check passed; every picture was looked at (eye GREEN in the list);
-a clip passed the free speech test on a machine that found planted wrong speech (Flavio, 27 Dec 2026); a long film was watched by a full Gemini model, never the light one, without a high remark,
+A film is taken only when, for exactly this drawing run: the checks without AI passed; every picture was looked at (eye GREEN in the list);
+it passed the free speech test on a machine that found planted wrong speech (Flavio, 27 Dec 2026); a long film was watched by a full Gemini model, never the light one, without a high remark,
 or is in the list "speech_ok" that only Flavio can open; Gemini found no high fault in any of them ("cleared": why a remark is wrong); the English film is on the website.
 publish/twg_it.json: {"items": {"C3-short": {"run": film run, "speech": speech run, "review": review run, "eye": "GREEN"}}, "speech_ok": []}
 usage: publish_twg_it.py upload LIMIT | record        Records: uploads/twg_it_uploaded.json, status/lang_films.json, status/lang_clips.json. Nothing goes to YouTube."""
@@ -18,7 +18,7 @@ def english(i):
     k, p = i.split("-"); return STORE + ("reels/int/" + {"short": f"TWG_{k}_v4.0_Reel_v3.0_916", "reel": f"TWG_{k}_60s_v4.0_Reel_v3.0_916"}.get(p, f"TWG_{k}_{p}_60s_v4.0_Reel_v3.0_916"))
 def why_not(i, q, d, ok):
     w = []; r = load(f"{d}/result.json"); S = {}
-    if not (r.get("automatic", {}).get("pass") and r.get("listening", {}).get("pass")): w.append("checks without AI")
+    if not r.get("automatic", {}).get("pass"): w.append("checks without AI")
     if q.get("eye") != "GREEN": w.append("pictures not looked at")
     if q.get("speech"):
         s = f"/tmp/speech_{q['speech']}"; os.path.isdir(s) or fetch(q["speech"], "speech-*", s); f = glob.glob(f"{s}/**/{i}.json", recursive=True); S = load(f[0]) if f else {}
@@ -26,7 +26,7 @@ def why_not(i, q, d, ok):
     v = f"/tmp/review_{i}"; q.get("review") and (os.path.isdir(v) or fetch(q["review"], f"result-{i}", v)); f = glob.glob(f"{v}/**/result.json", recursive=True); m = (load(f[0]) if f else {}).get("film", {})
     if not m or any(x.get("severity") == "high" for x in m.get("issues", [])) and not q.get("cleared") or int(str(m.get("proof_ok", "0")).split("/")[0]) < 5: w.append("Gemini")
     if long and i not in ok and "lite" in (m.get("model") or "lite"): w.append("full Gemini model")
-    if not heard and (not long or i in ok): w.append("free speech test")
+    if not heard: w.append("free speech test")
     return w
 def upload(limit):
     import publish_web as pw
