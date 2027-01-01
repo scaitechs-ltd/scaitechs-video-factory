@@ -1,6 +1,6 @@
 # One listening file per language: the six presenters in film order, name on screen, same loudness. Author: Flavio Negri, SCAITECHS LTD
 cd ~; mkdir -p snd mei lst; R=https://raw.githubusercontent.com/scaitechs-ltd/scaitechs-video-factory/film-voice/film_voice/out/company_v20/mei
-for l in EN IT ES FR; do [ -f snd/FILM_v20_S05_Mei_${l}_voice_v1.mp3 ] || curl -sfL -o snd/FILM_v20_S05_Mei_${l}_voice_v1.mp3 $R/FILM_v20_S05_Mei_${l}_voice_v1.mp3; f="ad/FILM v20 S04 Ada $l voice v1.mp4"; ffmpeg -v error -y -i "$f" -vn -ac 1 -ar 48000 -b:a 192k snd/FILM_v20_S04_Ada_${l}_voice_v1.mp3; done
+for l in EN IT ES FR; do [ -f snd/FILM_v20_S05_Mei_${l}_voice_v1.mp3 ] || curl -sfL --create-dirs -o snd/FILM_v20_S05_Mei_${l}_voice_v1.mp3 $R/FILM_v20_S05_Mei_${l}_voice_v1.mp3; f="ad/FILM v20 S04 Ada $l voice v1.mp4"; ffmpeg -v error -y -i "$f" -vn -ac 1 -ar 48000 -b:a 192k snd/FILM_v20_S04_Ada_${l}_voice_v1.mp3; done
 cat > lst.py <<'E'
 import subprocess,json,sys
 from PIL import Image,ImageDraw,ImageFont
@@ -25,4 +25,4 @@ for l in N:
     o=f"lst/FILM_v20_ALL_SIX_{l}_LISTEN_v1.mp4";print(run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i","lst/l.txt","-c","copy","-metadata","artist=Flavio Negri",o]).stderr)
     print(o,run(["ffprobe","-v","error","-show_entries","format=duration,size","-of","csv=p=0",o]).stdout.strip(),flush=True)
 E
-/usr/bin/python3.14 lst.py 2>&1 || python3 lst.py
+python3 lst.py
