@@ -49,6 +49,9 @@ jobs:
         with:
           packages: ffmpeg fonts-inter fontconfig
       - run: pip install -q requests pillow
+      - name: Self-test (a good film must pass, a bad one must be blocked)
+        timeout-minutes: 5
+        run: python3 tools/vertical_job.py selftest
       - uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -57,6 +60,8 @@ jobs:
       - name: Make, check, repair, upload
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
         run: python3 tools/vertical_job.py run ${{ matrix.lane }} 8
       - name: Record
         if: always()

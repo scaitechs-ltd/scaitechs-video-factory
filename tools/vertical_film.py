@@ -43,6 +43,16 @@ def probe(p):
     return dict(w=v and v[0]['width'],h=v and v[0]['height'],a=bool(a),s=float(j.get('format',{}).get('duration',0)),mb=int(j.get('format',{}).get('size',0))/1e6)
 def loud(p,n):
     m=re.findall(r'I:\s+(-?[\d.]+) LUFS',run(['ffmpeg','-nostats','-t',str(n),'-i',p,'-vn','-af','ebur128','-f','null','-']).stderr);return float(m[-1]) if m else -99
+def match(src,out,t):
+    """how well the picture in the vertical film matches the original at time t (frames taken one by one: works with every ffmpeg version)"""
+    a,b=out+'.a.png',out+'.b.png';best=0
+    run(['ffmpeg','-y','-v','error','-ss',f'{t:.3f}','-i',src,'-frames:v','1','-vf',f'scale={W}:{FH}',a])
+    for d in(0,.04,-.04,.08,-.08):
+        run(['ffmpeg','-y','-v','error','-ss',f'{max(0,t+d):.3f}','-i',out,'-frames:v','1','-vf',f'crop={W}:{FH}:0:{FY}',b])
+        m=re.search(r'All:([\d.]+)',run(['ffmpeg','-hide_banner','-i',a,'-i',b,'-filter_complex','[0]format=yuv420p[x];[1]format=yuv420p[y];[x][y]ssim','-f','null','-']).stderr)
+        best=max(best,float(m[1]) if m else 0)
+        if best>=.93: break
+    return best
 def gate(src,out,C,box,mx,n):
     p=probe(out);q=probe(src);n=min(n or q['s'],q['s']);R={}
     R['size 1080x1920']=(p['w'],p['h'])==(W,H);R['sound present']=p['a'];R['length same as film']=abs(p['s']-n)<0.5;R['under 15 minutes']=p['s']<900;R['file under 500 MB']=p['mb']<500
@@ -52,8 +62,7 @@ def gate(src,out,C,box,mx,n):
     c=[x for x in C if x[0]<n];last=c[-1][1] if c else 0;R['subtitles cover the film']=bool(c) and c[0][0]<8 and n-last<20 and max([b[0]-a[1] for a,b in zip(c,c[1:])]+[0])<12
     low=1
     for i in range(1,9):
-        t=n*i/9;x=run(['ffmpeg','-ss',f'{t:.2f}','-i',src,'-ss',f'{t:.2f}','-i',out,'-filter_complex',f'[0]scale={W}:{FH}[a];[1]crop={W}:{FH}:0:{FY}[b];[a][b]ssim','-frames:v','1','-f','null','-']).stderr
-        m=re.search(r'All:([\d.]+)',x);low=min(low,float(m[1]) if m else 0)
+        low=min(low,match(src,out,n*i/9))
     R['whole film visible, nothing cropped']=low>=0.9;R['_lowest match']=round(low,3);R['_loudness']=(l,k)
     # subtitles must really be on the picture: bright pixels below the film while a line is spoken
     hit=0;S=[x for x in c if x[1]<=n and x[1]-x[0]>1][::max(1,len(c)//8)][:8]
@@ -81,3 +90,12 @@ def frames(out,jpg):
     s=probe(out)['s'];c=['ffmpeg','-y','-v','error']
     for k in(.12,.35,.6,.85): c+=['-ss',f'{s*k:.1f}','-i',out]
     run(c+['-filter_complex','[0][1][2][3]hstack=4,scale=2160:-1','-frames:v','1',jpg])
+def selftest():
+    """a good film must pass and a cropped one must be blocked, before any real film is touched"""
+    import tempfile
+    d=tempfile.mkdtemp();src,vtt,out=d+'/s.mp4',d+'/s.vtt',d+'/o.mp4'
+    run(['ffmpeg','-y','-v','error','-f','lavfi','-i','smptebars=s=1920x1080:r=25:d=12','-f','lavfi','-i','sine=440:d=12','-af','volume=8dB','-c:v','libx264','-preset','ultrafast','-c:a','aac','-shortest',src])
+    open(vtt,'w').write('WEBVTT\n\n1\n00:00:00.500 --> 00:00:05.000\nThis is the first test line.\n\n2\n00:00:05.200 --> 00:00:11.500\nThis is the second test line, a little longer.\n')
+    ok,R,log=auto(src,vtt,'Self-test of the vertical film job',out);C=cues(vtt);box=back('Self-test',d+'/t.png')
+    run(['ffmpeg','-y','-v','error','-i',src,'-vf','scale=-2:1920,crop=1080:1920','-c:v','libx264','-preset','ultrafast','-c:a','copy',d+'/bad.mp4'])
+    bad,_=gate(src,d+'/bad.mp4',C,box,2,0);print('self-test: good film',ok,log,R,'| bad film blocked',not bad);return ok and not bad

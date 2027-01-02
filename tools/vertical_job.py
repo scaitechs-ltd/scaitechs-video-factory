@@ -45,6 +45,18 @@ def get(path,to):
         r.raise_for_status()
         with open(to,'wb') as f:
             for c in r.iter_content(1<<20): f.write(c)
+def login():
+    """fresh keyless storage login before each upload: the first one lasts only minutes"""
+    import subprocess
+    e=os.environ
+    if 'ACTIONS_ID_TOKEN_REQUEST_URL' not in e: return
+    for i in range(3):
+        try:
+            t=requests.get(e['ACTIONS_ID_TOKEN_REQUEST_URL']+'&audience=api://AzureADTokenExchange',headers={'Authorization':'bearer '+e['ACTIONS_ID_TOKEN_REQUEST_TOKEN']},timeout=60).json()['value']
+            if subprocess.run(['az','login','--service-principal','-u',e['AZURE_CLIENT_ID'],'-t',e['AZURE_TENANT_ID'],'--federated-token',t,'--output','none'],capture_output=True).returncode==0: return
+        except Exception: pass
+        time.sleep(10)
+    raise RuntimeError('storage login failed')
 def one(x):
     import vertical_film as V
     from publish_web import az_put
@@ -57,19 +69,23 @@ def one(x):
         V.frames(out,'w/f.jpg');g=second('w/f.jpg');s['second_check']=g
         if g['pass'] is False: s['status']='blocked'
         else:
-            code,err=az_put(path,out,'video/mp4')
+            login();code,err=az_put(path,out,'video/mp4')
             s.update(status='blocked',upload_error=err) if code!=201 else s.update(status='ready' if g['pass'] else 'waiting',file=path,url=BASE+path,seconds=round(V.probe(out)['s'],1),mb=round(os.path.getsize(out)/1e6,1))
         if s['status']=='waiting': s['tries']=0
     else: s['status']='blocked'
     json.dump(s,open(st(b),'w'),ensure_ascii=False,indent=1);print(b,s['status'],log[-1]['failed'],s.get('second_check'),flush=True)
     for p in glob.glob('w/*'): os.remove(p)
+    return s['status']
 if __name__=='__main__':
+    if sys.argv[1]=='selftest':
+        import vertical_film as V;sys.exit(0 if V.selftest() else 1)
     L=plan()
     if sys.argv[1]=='plan': print(len(L))
     else:
-        i,n=int(sys.argv[2]),int(sys.argv[3]);os.makedirs('w',exist_ok=True);os.makedirs('vertical/status',exist_ok=True);t0=time.time();bad=0
+        i,n=int(sys.argv[2]),int(sys.argv[3]);os.makedirs('w',exist_ok=True);os.makedirs('vertical/status',exist_ok=True);t0=time.time();bad=0;done=[]
         for x in L[i::n]:
             if time.time()-t0>4.5*3600: break
-            try: one(x)
+            try: done.append(one(x))
             except Exception as e: bad+=1;print(f"::error::{x['base']}: {type(e).__name__} {e}",flush=True)
+        if len(done)>1 and set(done)=={'blocked'}: print('::error::every film of this lane was blocked: fault in the job, not in the films');bad=1
         sys.exit(1 if bad else 0)
