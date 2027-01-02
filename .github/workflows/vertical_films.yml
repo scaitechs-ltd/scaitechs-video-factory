@@ -1,0 +1,67 @@
+name: Vertical films
+
+# v1.0, 2 Jan 2027: turns every new long film into a 1080x1920 version for Instagram and Facebook, checks it, repairs it
+# and checks it again (tools/vertical_film.py), then a second check by Gemini. No human step. Only films with
+# status "ready" in vertical/status may be posted. Starts by itself after each publication on the website storage.
+on:
+  workflow_run:
+    workflows: ["Publish to website storage"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths: [".github/triggers/vertical.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: vertical-films
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      n: ${{ steps.p.outputs.n }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - run: pip install -q requests
+      - id: p
+        run: |
+          N=$(python3 tools/vertical_job.py plan | tail -1); echo "films to do: $N"; echo "n=$N" >> "$GITHUB_OUTPUT"
+  make:
+    needs: plan
+    if: needs.plan.outputs.n != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - name: Install ffmpeg and fonts (cached)
+        uses: ./.github/actions/system-packages
+        with:
+          packages: ffmpeg fonts-inter fontconfig
+      - run: pip install -q requests pillow
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Make, check, repair, upload
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 tools/vertical_job.py run ${{ matrix.lane }} 8
+      - name: Record
+        if: always()
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"; git config user.email "video-factory@users.noreply.github.com"
+          git add vertical/status; git diff --cached --quiet && exit 0
+          git commit -qm "Vertical films lane ${{ matrix.lane }} [skip ci]"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep $((RANDOM%20+5)); done; exit 1
