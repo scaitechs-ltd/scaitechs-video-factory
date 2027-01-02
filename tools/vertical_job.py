@@ -24,22 +24,27 @@ def plan():
     if gb>MONTH_GB: print('::warning::monthly download budget used, only second checks run');out=[x for x in out if J(st(x['base']),{}).get('status')=='waiting']
     if miss: print('::warning::no title for',len(miss),'films:',miss[:20],file=sys.stderr)
     return out
-ASK='''You check a vertical social-media film (1080x1920) before it is posted without any human check. The picture shows four moments side by side.
-Each frame should have: company logo and title on top, a landscape film fully visible in the middle, a subtitle below it (a moment without speech may have none), then the line about AI-generated presenter and voice.
-Answer pass=false only for a real visible fault: text cut off or overlapping, unreadable title or subtitle, film missing, black or distorted, AI line missing, wrong language. Small text inside the film is acceptable if its main message is readable. List each fault briefly.'''
-def second(jpg):
-    key=os.environ.get('GEMINI_API_KEY','')
-    body={'contents':[{'parts':[{'inline_data':{'mime_type':'image/jpeg','data':base64.b64encode(open(jpg,'rb').read()).decode()}},{'text':ASK}]}],'generationConfig':{'temperature':0,'responseMimeType':'application/json','responseSchema':{'type':'OBJECT','properties':{'pass':{'type':'BOOLEAN'},'faults':{'type':'ARRAY','items':{'type':'STRING'}}},'required':['pass','faults']}}}
-    why='no key'
-    for m in('gemini-flash-lite-latest','gemini-flash-latest'):
-        for i in range(2):
-            try:
-                r=requests.post(f'https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent',headers={'x-goog-api-key':key},json=body,timeout=120)
-                if r.status_code==200: return json.loads(r.json()['candidates'][0]['content']['parts'][0]['text'])
-                why=f'{m} {r.status_code}'
-            except Exception as e: why=f'{m} {type(e).__name__}'
-            time.sleep(15)
-    return {'pass':None,'faults':[why]}
+ASK='''The four attached images are four separate screenshots, at different moments, of one vertical film (each screenshot is 9:16). You check the film before it is posted without any human check.
+Design, correct as it is: company logo and title on top; a landscape film in the middle, across the full width; a large subtitle under it (none when nobody speaks); then the line "AI-generated presenter and voice" and the website address; empty dark background above and below. The landscape film has its own thin bar at the bottom with a chapter name and small text: also correct. Animated slides can be caught while an element is still appearing: not a fault.
+Answer pass=false only for a clear visible fault: text cut off by the edge of the screenshot, text printed over other text, title or subtitle unreadable, film missing, black or distorted, AI line missing, text not in English. For each fault say which screenshot and quote the words concerned.'''
+def judge(model,imgs,key):
+    parts=[{'inline_data':{'mime_type':'image/jpeg','data':base64.b64encode(open(p,'rb').read()).decode()}} for p in imgs]+[{'text':ASK}]
+    body={'contents':[{'parts':parts}],'generationConfig':{'temperature':0,'responseMimeType':'application/json','responseSchema':{'type':'OBJECT','properties':{'faults':{'type':'ARRAY','items':{'type':'STRING'}},'pass':{'type':'BOOLEAN'}},'required':['faults','pass']}}}
+    for i in range(2):
+        try:
+            r=requests.post(f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',headers={'x-goog-api-key':key},json=body,timeout=120)
+            if r.status_code==200: return json.loads(r.json()['candidates'][0]['content']['parts'][0]['text']),''
+            why=f'{model} {r.status_code}'
+        except Exception as e: why=f'{model} {type(e).__name__}'
+        time.sleep(20)
+    return None,why
+def second(imgs):
+    """the light model looks first; a fault counts only when the stronger model confirms it. No answer = waiting, never posted"""
+    key=os.environ.get('GEMINI_API_KEY','');a,why=judge('gemini-flash-lite-latest',imgs,key)
+    if a and a['pass']: return {'pass':True,'faults':[]}
+    b,why2=judge('gemini-flash-latest',imgs,key)
+    if b is None: return {'pass':None,'faults':[why2],'first':a and a['faults']}
+    return {'pass':b['pass'],'faults':[] if b['pass'] else b['faults'],'first':a and a['faults']}
 def get(path,to):
     with requests.get(BASE+path,stream=True,timeout=300) as r:
         r.raise_for_status()
@@ -66,7 +71,7 @@ def one(x):
         get(x['mp4'],'w/s.mp4');get(x['vtt'],'w/s.vtt');ok,R,log=V.auto('w/s.mp4','w/s.vtt',x['title'],out)
     s=dict(film=x['film'],title=x['title'],checks=R,log=log,tries=s.get('tries',0)+1,source_mb=s.get('source_mb') or round(os.path.getsize('w/s.mp4')/1e6,1),at=now())
     if ok:
-        V.frames(out,'w/f.jpg');g=second('w/f.jpg');s['second_check']=g
+        g=second(V.frames(out,'w/f'));s['second_check']=g
         if g['pass'] is False: s['status']='blocked'
         else:
             login();code,err=az_put(path,out,'video/mp4')

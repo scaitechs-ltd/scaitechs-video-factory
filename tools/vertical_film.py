@@ -86,10 +86,12 @@ def auto(src,vtt,title,out,n=0):
         if 'whole film visible, nothing cropped' in F: o['crf']=17
         if 'same loudness' in F: o['af']='loudnorm=I=-16:TP=-1.5'
     return ok,R,log
-def frames(out,jpg):
-    s=probe(out)['s'];c=['ffmpeg','-y','-v','error']
-    for k in(.12,.35,.6,.85): c+=['-ss',f'{s*k:.1f}','-i',out]
-    run(c+['-filter_complex','[0][1][2][3]hstack=4,scale=2160:-1','-frames:v','1',jpg])
+def frames(out,base):
+    """four single screenshots, each one a full vertical picture"""
+    s=probe(out)['s'];L=[]
+    for i,k in enumerate((.12,.35,.6,.85)):
+        L.append(f'{base}{i}.jpg');run(['ffmpeg','-y','-v','error','-ss',f'{s*k:.1f}','-i',out,'-frames:v','1','-vf','scale=720:-1',L[-1]])
+    return L
 def selftest():
     """a good film must pass and a cropped one must be blocked, before any real film is touched"""
     import tempfile
