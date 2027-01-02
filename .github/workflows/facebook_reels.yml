@@ -1,0 +1,79 @@
+name: Facebook daily posts
+
+# v2.0, 2 January 2027. Once a day the English queue is built again from the records on main and posted to the Facebook Page "Scaitechs LTD".
+# Until the secrets FB_PAGE_ID and FB_PAGE_TOKEN exist, every run ends in order and says that it waits for the approval.
+# The first run that posts sends exactly one item; later runs up to 10 a day, 25 minutes apart. Captions have no links.
+# Link posts stay off unless the repository variable FB_LINKS_PER_MONTH is set above 0.
+# By hand: without "publish" it only checks the queue and the video links. Record: social/facebook_en_posted.json.
+on:
+  schedule:
+    - cron: "37 11 * * *"
+  workflow_dispatch:
+    inputs:
+      count: {description: "How many items at most (1 to 10)", default: "1"}
+      publish: {description: "Post them (false only checks)", type: boolean, default: false}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: facebook-reels
+  cancel-in-progress: false
+
+jobs:
+  post:
+    if: github.repository == 'scaitechs-ltd/scaitechs-video-factory' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+      COUNT: ${{ github.event_name == 'schedule' && '10' || inputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/
+            /social/
+            /data/
+            /uploads/
+            /status/content_holds.json
+            /web_storage/welcome.json
+            /academy/*/job.json
+      - run: python3 -m pip install --quiet --break-system-packages requests
+      - name: Token check, read only
+        if: env.PUBLISH == 'true'
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: python3 tools/facebook_reels.py --check-token
+      - name: Build the queue
+        run: |
+          git fetch -q --depth 1 --filter=blob:none origin +refs/heads/shorts-render:refs/remotes/origin/shorts-render
+          mkdir -p out
+          python3 tools/facebook_queue.py out/facebook_en_queue.json out/facebook_en_links.json
+      - name: Check only
+        if: env.PUBLISH != 'true'
+        run: python3 tools/facebook_reels.py out/facebook_en_queue.json social/facebook_en_posted.json --count "$COUNT"
+      - name: Post
+        if: env.PUBLISH == 'true'
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_LINKS_PER_MONTH: ${{ vars.FB_LINKS_PER_MONTH || '0' }}
+          FB_RECORD_PUSH: "1"
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          python3 -u tools/facebook_reels.py out/facebook_en_queue.json social/facebook_en_posted.json --links out/facebook_en_links.json --count "$COUNT" --gap 1500 --publish
+      - name: Record what was posted
+        if: always() && env.PUBLISH == 'true'
+        run: |
+          git config user.name "scaitechs-video-factory[bot]"
+          git config user.email "video-factory@users.noreply.github.com"
+          git add social/facebook_en_posted.json
+          git diff --cached --quiet || git commit -qm "Facebook record [upload]"
+          if [ -z "$(git log origin/main..HEAD --oneline)" ]; then echo "Nothing to record"; exit 0; fi
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep 5; done
+          exit 1
